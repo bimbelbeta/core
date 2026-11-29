@@ -1,3 +1,9 @@
+import {
+	type SubjectCategory,
+	SubjectCategorySchema,
+	TryoutStatusSchema,
+	type TryoutStatus as TryoutStatusValue,
+} from "@bimbelbeta/contract/common/enums";
 import { ArrowCounterClockwiseIcon, CalendarIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
@@ -15,14 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import {
-	SUBJECT_CATEGORY_LABELS,
-	type SubjectCategory,
-	subjectCategorySchema,
-	TRYOUT_STATUS_BADGE,
-	type TryoutStatus as TryoutStatusValue,
-	tryoutStatusSchema,
-} from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS, TRYOUT_STATUS_BADGE } from "@/lib/schemas";
 import { FormStateNotifier, type TryoutSettingsFormState } from "./form-state";
 
 interface TryoutSettingsTabProps {
@@ -84,8 +83,8 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 			onChange: type({
 				title: "string >= 1",
 				"description?": "string",
-				category: subjectCategorySchema,
-				status: tryoutStatusSchema,
+				category: SubjectCategorySchema,
+				status: TryoutStatusSchema,
 			}),
 		},
 	});
@@ -154,7 +153,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 									<div className="space-y-1.5">
 										<Select
 											value={field.state.value}
-											onValueChange={(val) => field.handleChange(subjectCategorySchema.assert(val))}
+											onValueChange={(val) => field.handleChange(SubjectCategorySchema.assert(val))}
 										>
 											<SelectTrigger id={field.name} className="w-full">
 												<SelectValue placeholder="Pilih kategori" />
@@ -215,7 +214,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 									<div className="space-y-1.5">
 										<Select
 											value={field.state.value}
-											onValueChange={(val) => field.handleChange(tryoutStatusSchema.assert(val))}
+											onValueChange={(val) => field.handleChange(TryoutStatusSchema.assert(val))}
 										>
 											<SelectTrigger id={field.name} className="w-full">
 												<SelectValue placeholder="Pilih status">
@@ -225,7 +224,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 											<SelectContent>
 												{Object.keys(TRYOUT_STATUS_BADGE).map((value) => (
 													<SelectItem key={value} value={value}>
-														<TryoutStatus status={tryoutStatusSchema.assert(value)} />
+														<TryoutStatus status={TryoutStatusSchema.assert(value)} />
 													</SelectItem>
 												))}
 											</SelectContent>

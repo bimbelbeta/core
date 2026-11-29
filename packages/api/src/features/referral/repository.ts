@@ -2,6 +2,7 @@ import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
 import { referralCode, referralUsage } from "@bimbelbeta/db/schema/referral";
 import { and, asc, desc, eq, gt, ilike, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { createUserRepository } from "@/features/user/repository";
 import { escapeLikePattern } from "@/lib/utils";
 
 export type ReferralCodeFilter = {
@@ -145,12 +146,7 @@ export function createReferralRepository(client: DbClient) {
 				.set({ status: false, updatedAt: new Date() })
 				.where(inArray(referralCode.id, codeIds));
 		},
-		async grantPremium(userId: string, premiumExpiresAt: Date) {
-			await client
-				.update(user)
-				.set({ isPremium: true, premiumExpiresAt, updatedAt: new Date() })
-				.where(eq(user.id, userId));
-		},
+		grantPremium: createUserRepository(client).grantPremium,
 		transaction,
 	};
 }

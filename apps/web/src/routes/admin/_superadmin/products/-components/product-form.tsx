@@ -1,3 +1,9 @@
+import {
+	type ProductType,
+	ProductTypeSchema,
+	type ProductVariant,
+	ProductVariantSchema,
+} from "@bimbelbeta/contract/common/enums";
 import { FloppyDiskIcon, XIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
@@ -12,10 +18,9 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
-import { type ProductType, type ProductVariant, productTypeSchema, productVariantSchema } from "@/lib/schemas";
 import { isProductVariant, months } from "../-utils";
 
-const isProductType = (v: string): v is ProductType => productTypeSchema.allows(v);
+const isProductType = (v: string): v is ProductType => ProductTypeSchema.allows(v);
 
 interface ProductFormProps {
 	initialData?: {
@@ -79,8 +84,8 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 			onChange: type({
 				name: "string >= 1",
 				price: "string >= 1",
-				type: productTypeSchema,
-				variant: productVariantSchema,
+				type: ProductTypeSchema,
+				variant: ProductVariantSchema,
 			}),
 		},
 	});

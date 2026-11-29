@@ -1,3 +1,4 @@
+import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
 import { DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -47,21 +48,15 @@ import { Typography } from "@/components/ui/typography";
 import { extractTextFromTiptap } from "@/lib/content-text";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import {
-	QUESTION_TYPE_LABELS,
-	QUESTION_TYPE_SHORT_LABELS,
-	questionTypeSchema,
-	SUBJECT_CATEGORY_LABELS,
-	subjectCategorySchema,
-} from "@/lib/schemas";
+import { QUESTION_TYPE_LABELS, QUESTION_TYPE_SHORT_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { useQuestionsSearch } from "./-hooks/use-questions-search";
 
 const searchSchema = type({
 	"...": PaginationInputSchema,
 	"search?": "string",
-	"type?": questionTypeSchema,
-	"category?": subjectCategorySchema,
+	"type?": QuestionTypeSchema,
+	"category?": SubjectCategorySchema,
 	"tag?": "string",
 });
 

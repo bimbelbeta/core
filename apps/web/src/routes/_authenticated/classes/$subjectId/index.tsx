@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useEffect, useRef } from "react";
 import { ClassHeader } from "@/components/classes/class-header";
@@ -109,17 +109,25 @@ function RouteComponent() {
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>
-						<BreadcrumbLink href="/classes">Kelas</BreadcrumbLink>
+						<BreadcrumbLink asChild>
+							<Link to="/classes">Kelas</Link>
+						</BreadcrumbLink>
 					</BreadcrumbItem>
 					<BreadcrumbSeparator />
 					<BreadcrumbItem className="uppercase">
-						<BreadcrumbLink href={`/classes/?category=${contents.data.subject.category}`}>
-							{contents.data.subject.category}
+						<BreadcrumbLink asChild>
+							<Link to="/classes" search={{ category: contents.data.subject.category }}>
+								{contents.data.subject.category}
+							</Link>
 						</BreadcrumbLink>
 					</BreadcrumbItem>
 					<BreadcrumbSeparator />
 					<BreadcrumbItem>
-						<BreadcrumbLink href={`/classes/${contents.data.subject.id}`}>{contents.data.subject.name}</BreadcrumbLink>
+						<BreadcrumbLink asChild>
+							<Link to="/classes/$subjectId" params={{ subjectId: rawSubjectId }}>
+								{contents.data.subject.name}
+							</Link>
+						</BreadcrumbLink>
 					</BreadcrumbItem>
 				</BreadcrumbList>
 			</Breadcrumb>
@@ -135,7 +143,6 @@ function RouteComponent() {
 					onLoadMore={() => updateSearch({ after: contents.data?.pageInfo?.endCursor ?? undefined })}
 					userIsPremium={userIsPremium}
 					userRole={userRole}
-					subjectId={subjectId}
 				/>
 			</div>
 		</div>

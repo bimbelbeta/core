@@ -1,6 +1,6 @@
-import { type ProductVariant, productVariantSchema } from "@/lib/schemas";
+import { type ProductVariant, ProductVariantSchema } from "@bimbelbeta/contract/common/enums";
 
-export const isProductVariant = (v: string): v is ProductVariant => productVariantSchema.allows(v);
+export const isProductVariant = (v: string): v is ProductVariant => ProductVariantSchema.allows(v);
 
 export const months = [
 	{ value: 1, label: "Januari" },

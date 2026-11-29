@@ -8,7 +8,7 @@ import {
 	PlayCircleIcon,
 	TrashIcon,
 } from "@phosphor-icons/react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import type { useDragControls } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -60,7 +60,6 @@ export function ContentCard({
 	dragControls,
 	userIsPremium,
 	userRole,
-	subjectId,
 	subtestOrder,
 }: {
 	item: ContentListItem;
@@ -71,21 +70,18 @@ export function ContentCard({
 	dragControls?: ReturnType<typeof useDragControls>;
 	userIsPremium?: boolean;
 	userRole?: string;
-	subjectId?: number;
 	subtestOrder?: number;
 }) {
 	const isAdmin = useIsAdmin();
-	const location = useLocation();
+	const { subjectId } = useParams({ from: "/_authenticated/classes/$subjectId/" });
 	const basePath = isAdmin ? "/admin/classes" : "/classes";
-	const subjectIdIndex = isAdmin ? 3 : 2;
-	const subtestSubjectId = subjectId || Number(location.pathname.split("/")[subjectIdIndex]) || 0;
 	// Use canAccessContent to determine if this content is premium locked
 	// item.order is = content order (1-based), subtestOrder is = subtest order
 	const isPremiumContent =
 		!isAdmin && !canAccessContent(userIsPremium ?? false, userRole, subtestOrder ?? 1, item.order);
 
 	const params = {
-		subjectId: subtestSubjectId.toString(),
+		subjectId,
 		contentId: item.id.toString(),
 	};
 

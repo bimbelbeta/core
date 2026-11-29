@@ -1,3 +1,4 @@
+import type { StudyProgramCategory } from "@bimbelbeta/contract/common/enums";
 import type { DbClient } from "@bimbelbeta/db";
 import { programYearlyData, studyProgram, university, universityStudyProgram } from "@bimbelbeta/db/schema/university";
 import { and, asc, desc, eq, gt, ilike, lt, or, sql } from "drizzle-orm";
@@ -42,7 +43,7 @@ export type StudyProgramRecordRow = {
 	name: string;
 	slug: string;
 	description: string | null;
-	category: "SAINTEK" | "SOSHUM" | null;
+	category: StudyProgramCategory | null;
 };
 
 export type UniversityProgramRecord = typeof universityStudyProgram.$inferSelect;
@@ -54,7 +55,7 @@ export type UniversityProgramRow = {
 	universitySlug: string;
 	studyProgramId: number;
 	studyProgramName: string;
-	studyProgramCategory: "SAINTEK" | "SOSHUM" | null;
+	studyProgramCategory: StudyProgramCategory | null;
 	tuition: number | null;
 	capacity: number | null;
 	accreditation: string | null;
@@ -109,7 +110,7 @@ export type UniversityPageQuery = {
 	isActive?: boolean;
 };
 
-export type StudyProgramPageQuery = UniversityPageQuery & { category?: "SAINTEK" | "SOSHUM" };
+export type StudyProgramPageQuery = UniversityPageQuery & { category?: StudyProgramCategory };
 
 export type UniversityProgramPageQuery = {
 	limit: number;
@@ -143,7 +144,7 @@ export type ProgramCardRow = {
 export type ProgramYearlyRow = {
 	programId: number;
 	programName: string;
-	programCategory: "SAINTEK" | "SOSHUM" | null;
+	programCategory: StudyProgramCategory | null;
 	tuition: number | null;
 	capacity: number | null;
 	accreditation: string | null;
@@ -438,7 +439,7 @@ export function createUniversityRepository(db: DbClient) {
 			name: string;
 			slug: string;
 			description?: string;
-			category: "SAINTEK" | "SOSHUM";
+			category: StudyProgramCategory;
 		}): Promise<StudyProgramRecord | undefined> {
 			const [row] = await db
 				.insert(studyProgram)

@@ -1,5 +1,5 @@
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import type { BodyOutputs } from "@/lib/orpc";
-import type { SubjectCategory } from "@/lib/schemas";
 
 export type SubjectListItem = BodyOutputs["subject"]["list"]["items"][number];
 

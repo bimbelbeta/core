@@ -1,12 +1,17 @@
+import {
+	type QuestionType,
+	QuestionTypeSchema,
+	type SubjectCategory,
+	SubjectCategorySchema,
+} from "@bimbelbeta/contract/common/enums";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { type QuestionType, questionTypeSchema, type SubjectCategory, subjectCategorySchema } from "@/lib/schemas";
 import { withoutSearchKey } from "@/lib/tanstack-router-utils";
 
 type QuestionCategory = SubjectCategory;
 
-const isQuestionType = (v: string): v is QuestionType => questionTypeSchema.allows(v);
+const isQuestionType = (v: string): v is QuestionType => QuestionTypeSchema.allows(v);
 function isQuestionCategory(v: string): v is QuestionCategory {
-	return subjectCategorySchema.allows(v);
+	return SubjectCategorySchema.allows(v);
 }
 
 export function useQuestionsSearch() {

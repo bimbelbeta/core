@@ -1,3 +1,4 @@
+import { type StudyProgramCategory, StudyProgramCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { generateSlug } from "@bimbelbeta/contract/utils";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
@@ -18,6 +19,8 @@ interface CreateProgramTabProps {
 	onProgramCreate: (program: { id: number; name: string }) => void;
 }
 
+const defaultCategory: StudyProgramCategory = "SAINTEK";
+
 export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 	const form = useForm({
 		defaultValues: {
@@ -25,7 +28,7 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 			autoGenerateSlug: true,
 			slug: "",
 			description: "",
-			category: "SAINTEK" as "SAINTEK" | "SOSHUM",
+			category: defaultCategory,
 		},
 		onSubmit: async ({ value }) => {
 			createMutation.mutate({
@@ -39,7 +42,7 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 			onChange: type({
 				name: "string >= 1",
 				slug: "string >= 1",
-				category: '"SAINTEK" | "SOSHUM"',
+				category: StudyProgramCategorySchema,
 			}),
 		},
 	});
@@ -146,7 +149,10 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 			<form.Field name="category">
 				{(field) => (
 					<AdminFieldRow label="Kategori *" htmlFor={field.name}>
-						<Select value={field.state.value} onValueChange={(val) => field.handleChange(val as "SAINTEK" | "SOSHUM")}>
+						<Select
+							value={field.state.value}
+							onValueChange={(val) => field.handleChange(StudyProgramCategorySchema.assert(val))}
+						>
 							<SelectTrigger id={field.name} className="w-full">
 								<SelectValue placeholder="Pilih kategori" />
 							</SelectTrigger>

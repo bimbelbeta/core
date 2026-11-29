@@ -9,7 +9,7 @@ import {
 	userSubjectView,
 	videoMaterial,
 } from "@bimbelbeta/db/schema/subject";
-import { and, count, desc, eq, gt, ilike, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, inArray, lt, or, sql } from "drizzle-orm";
 import { reorderRows } from "@/lib/reorder";
 import { escapeLikePattern } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ export type SubjectListRow = {
 
 export type ListSubjectsQuery = {
 	limit: number;
-	cursorId: number | null;
+	cursor: { order: number; id: number } | null;
 	backward: boolean;
 	category?: SubjectRow["category"];
 	search?: string;
@@ -129,10 +129,16 @@ export function createSubjectRepository(client: DbClient) {
 				and(
 					query.category ? eq(subject.category, query.category) : undefined,
 					query.search ? ilike(subject.name, `%${escapeLikePattern(query.search)}%`) : undefined,
-					query.cursorId !== null
+					query.cursor
 						? query.backward
-							? lt(subject.id, query.cursorId)
-							: gt(subject.id, query.cursorId)
+							? or(
+									lt(subject.order, query.cursor.order),
+									and(eq(subject.order, query.cursor.order), lt(subject.id, query.cursor.id)),
+								)
+							: or(
+									gt(subject.order, query.cursor.order),
+									and(eq(subject.order, query.cursor.order), gt(subject.id, query.cursor.id)),
+								)
 						: undefined,
 				),
 			)
@@ -145,7 +151,7 @@ export function createSubjectRepository(client: DbClient) {
 				subject.category,
 				subject.gradeLevel,
 			)
-			.orderBy(query.backward ? desc(subject.id) : subject.order)
+			.orderBy(...(query.backward ? [desc(subject.order), desc(subject.id)] : [asc(subject.order), asc(subject.id)]))
 			.limit(query.limit + 1);
 	}
 

@@ -1,3 +1,4 @@
+import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { DotsThreeIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -38,13 +39,13 @@ import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stac
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
-import { SUBJECT_CATEGORY_LABELS, type SubjectCategory, subjectCategorySchema } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { createMeta } from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
 
 const searchSchema = type({
 	"q?": "string",
-	"category?": subjectCategorySchema,
+	"category?": SubjectCategorySchema,
 });
 
 export const Route = createFileRoute("/admin/classes/")({

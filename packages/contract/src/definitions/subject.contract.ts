@@ -2,6 +2,7 @@ import { contentItem, noteMaterial, subject, videoMaterial } from "@bimbelbeta/d
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
 import { ChoiceWithAnswerSchema } from "@/common/choices";
+import { QuestionTypeSchema, SubjectCategorySchema } from "@/common/enums";
 import { PageInfoSchema } from "@/common/pagination";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
@@ -53,7 +54,7 @@ const PracticeQuestionSchema = type({
 	order: "number",
 	question: "unknown",
 	discussion: "unknown",
-	type: "'multiple_choice' | 'multiple_choice_complex' | 'essay'",
+	type: QuestionTypeSchema,
 	essayCorrectAnswer: "string | null",
 	answers: ChoiceWithAnswerSchema.array(),
 });
@@ -101,7 +102,7 @@ export const subjectContract = {
 		})
 		.input(
 			type({
-				"category?": "'sd' | 'smp' | 'sma' | 'utbk'",
+				"category?": SubjectCategorySchema,
 				"search?": "string",
 				"limit?": "number >= 1",
 				"after?": "string",

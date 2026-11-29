@@ -1,13 +1,5 @@
+import type { ProductVariant, QuestionType, SubjectCategory, TryoutStatus } from "@bimbelbeta/contract/common/enums";
 import { ArchiveIcon, CalendarIcon, ClockIcon, CreditCardIcon, EyeIcon, FileIcon } from "@phosphor-icons/react";
-import { type } from "arktype";
-
-export const subjectCategorySchema = type("'sd' | 'smp' | 'sma' | 'utbk'");
-
-export const tryoutStatusSchema = type("'draft' | 'published' | 'archived'");
-
-export type SubjectCategory = typeof subjectCategorySchema.infer;
-
-export type TryoutStatus = typeof tryoutStatusSchema.infer;
 
 export const SUBJECT_CATEGORY_LABELS: Record<SubjectCategory, string> = {
 	sd: "SD",
@@ -45,10 +37,6 @@ export const TRYOUT_STATUS_BADGE = {
 	}
 >;
 
-export const questionTypeSchema = type("'multiple_choice' | 'multiple_choice_complex' | 'essay'");
-
-export type QuestionType = typeof questionTypeSchema.infer;
-
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
 	multiple_choice: "Pilihan Ganda",
 	multiple_choice_complex: "Pilihan Ganda Kompleks",
@@ -61,15 +49,7 @@ export const QUESTION_TYPE_SHORT_LABELS: Record<QuestionType, string> = {
 	essay: "Esai",
 };
 
-export const productVariantSchema = type("'fixed_date' | 'monthly' | 'credits'");
-
-export type ProductVariant = typeof productVariantSchema.infer;
-
 export const isSubscriptionVariant = (variant: ProductVariant) => variant !== "credits";
-
-export const productTypeSchema = type("'subscription' | 'product'");
-
-export type ProductType = typeof productTypeSchema.infer;
 
 export const variantConfig = {
 	fixed_date: {

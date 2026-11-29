@@ -1,6 +1,7 @@
 import { product } from "@bimbelbeta/db/schema/transaction";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
+import { ProductVariantSchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
@@ -10,7 +11,7 @@ const ProductSchema = createSelectSchema(product);
 const ProductListInputSchema = type({
 	"...": PaginationInputSchema,
 	search: "string?",
-	variant: "'fixed_date' | 'monthly' | 'credits'?",
+	"variant?": ProductVariantSchema,
 	includeDeleted: "boolean?",
 });
 
@@ -58,7 +59,7 @@ export const adminProductContract = {
 				description: "string | null?",
 				price: "string",
 				type: "'product' | 'subscription'",
-				variant: "'fixed_date' | 'monthly' | 'credits'",
+				variant: ProductVariantSchema,
 				fixedExpiryMonth: "number | null?",
 				fixedExpiryDay: "number | null?",
 				durationDays: "number | null?",
@@ -80,7 +81,7 @@ export const adminProductContract = {
 				description: "string | null?",
 				price: "string?",
 				type: "'product' | 'subscription'?",
-				variant: "'fixed_date' | 'monthly' | 'credits'?",
+				"variant?": ProductVariantSchema,
 				fixedExpiryMonth: "number | null?",
 				fixedExpiryDay: "number | null?",
 				durationDays: "number | null?",

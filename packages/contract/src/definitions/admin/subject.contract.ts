@@ -1,6 +1,7 @@
 import { questionChoice } from "@bimbelbeta/db/schema/question";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
+import { QuestionTypeSchema, SubjectCategorySchema } from "@/common/enums";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
 
@@ -18,7 +19,7 @@ export const adminSubjectContract = {
 				shortName: "string",
 				description: "string?",
 				order: "number?",
-				category: "'sd' | 'smp' | 'sma' | 'utbk'?",
+				"category?": SubjectCategorySchema,
 				gradeLevel: "number?",
 			}),
 		)
@@ -32,7 +33,7 @@ export const adminSubjectContract = {
 				shortName: "string?",
 				description: "string?",
 				order: "number?",
-				category: "'sd' | 'smp' | 'sma' | 'utbk'?",
+				"category?": SubjectCategorySchema,
 				gradeLevel: "number?",
 			}),
 		)
@@ -106,7 +107,7 @@ export const adminContentContract = {
 					{
 						questionId: "number",
 						order: "number",
-						type: "'multiple_choice' | 'multiple_choice_complex' | 'essay'",
+						type: QuestionTypeSchema,
 						content: "Record<string, unknown>",
 						discussion: "Record<string, unknown> | null",
 						tags: "string[]",

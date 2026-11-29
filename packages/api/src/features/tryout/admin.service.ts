@@ -1,3 +1,4 @@
+import type { TryoutCategory, TryoutStatus } from "@bimbelbeta/contract/common/enums";
 import { db } from "@bimbelbeta/db";
 import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError } from "@/lib/domain-error";
@@ -40,14 +41,11 @@ export type AdminServiceRepository = Pick<
 	| "deleteSubtestQuestion"
 >;
 
-type TryoutCategory = "sd" | "smp" | "sma" | "utbk";
-type TryoutStatusValue = "draft" | "published" | "archived";
-
 export type CreateTryoutInput = {
 	title: string;
 	description?: string | null;
 	category: TryoutCategory;
-	status?: TryoutStatusValue;
+	status?: TryoutStatus;
 	startsAt?: string;
 	endsAt?: string;
 };
@@ -57,7 +55,7 @@ export type UpdateTryoutInput = {
 	title?: string;
 	description?: string | null;
 	category?: TryoutCategory;
-	status?: TryoutStatusValue;
+	status?: TryoutStatus;
 	startsAt?: string;
 	endsAt?: string;
 };
@@ -68,7 +66,7 @@ export type ListTryoutInput = {
 	before?: string;
 	search?: string;
 	category?: TryoutCategory;
-	status?: TryoutStatusValue;
+	status?: TryoutStatus;
 	sort?: "terbaru" | "terlama";
 };
 

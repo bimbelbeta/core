@@ -1,5 +1,6 @@
+import { isDefinedError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { PremiumGateModal } from "@/components/premium/premium-gate-modal";
 import { BackButton } from "@/components/shared/back-button";
@@ -14,38 +15,22 @@ export const Route = createFileRoute("/_authenticated/classes/$subjectId/$conten
 });
 
 function RouteComponent() {
-	const { subjectId: rawSubjectId, contentId: rawContentId } = Route.useParams();
-	const subjectId = parseRouteParamToNumber(rawSubjectId);
+	const { subjectId, contentId: rawContentId } = Route.useParams();
 	const contentId = parseRouteParamToNumber(rawContentId);
 	const navigate = useNavigate();
-	const location = useLocation();
+	const matchRoute = useMatchRoute();
 	const queryClient = useQueryClient();
 	const [showPremiumModal, setShowPremiumModal] = useState(false);
 
-	const content = useQuery({
-		...orpc.subject.findContent.queryOptions({
-			input: { contentId },
-		}),
-		// Don't retry on 403 FORBIDDEN - user doesn't have access
-		retry: (failureCount, error) => {
-			// Don't retry if it's a forbidden/premium error
-			if (error?.message?.includes("premium") || error?.message?.includes("FORBIDDEN")) {
-				return false;
-			}
-			// Default retry behavior for other errors (max 3 retries)
-			return failureCount < 3;
-		},
-	});
+	const content = useQuery(orpc.subject.findContent.queryOptions({ input: { contentId } }));
 
 	const trackViewMutation = useMutation(orpc.subject.trackView.mutationOptions());
 
 	const mutateRef = useRef(trackViewMutation.mutate);
 	mutateRef.current = trackViewMutation.mutate;
 
-	// Check if error is FORBIDDEN (premium content)
-	const isForbiddenError = content.isError && content.error?.message?.includes("premium");
+	const isForbiddenError = isDefinedError(content.error) && content.error.code === "FORBIDDEN";
 
-	// Show premium modal when accessing premium content
 	useEffect(() => {
 		if (isForbiddenError) {
 			setShowPremiumModal(true);
@@ -79,13 +64,11 @@ function RouteComponent() {
 		}
 	}, [content.data, contentId, queryClient.invalidateQueries]);
 
-	// Handle premium modal close - redirect back to class list
 	const handlePremiumModalClose = () => {
 		setShowPremiumModal(false);
-		navigate({ to: `/classes/${subjectId}` });
+		navigate({ to: "/classes/$subjectId", params: { subjectId } });
 	};
 
-	// Show premium modal for forbidden content
 	if (isForbiddenError) {
 		return (
 			<Container className="min-h-screen border-x border-neutral-200 bg-white pt-28 sm:gap-6">
@@ -94,46 +77,26 @@ function RouteComponent() {
 		);
 	}
 
-	const currentPath = location.pathname;
-	const currentTab: "video" | "notes" | "latihan-soal" = currentPath.endsWith("/latihan-soal")
+	const params = { subjectId, contentId: rawContentId };
+	const currentTab = matchRoute({ to: "/classes/$subjectId/$contentId/latihan-soal", params })
 		? "latihan-soal"
-		: currentPath.endsWith("/notes")
+		: matchRoute({ to: "/classes/$subjectId/$contentId/notes", params })
 			? "notes"
 			: "video";
-
-	const handleTabChange = (value: string) => {
-		navigate({
-			to:
-				value === "video"
-					? `/classes/${subjectId}/${contentId}/video`
-					: value === "notes"
-						? `/classes/${subjectId}/${contentId}/notes`
-						: `/classes/${subjectId}/${contentId}/latihan-soal`,
-			params: { subjectId: subjectId.toString(), contentId: contentId.toString() },
-		});
-	};
 
 	return (
 		<Container className="min-h-screen border-x border-neutral-200 bg-white pt-28 sm:gap-6">
 			<div className="flex justify-between">
-				<BackButton
-					to={currentTab === "video" ? `/classes/${subjectId}` : `/classes/${subjectId}/${contentId}/video`}
-				/>
-				{currentTab === "video" && (
-					<NextButton
-						to={`/classes/${subjectId}/${contentId}/notes`}
-						className={!location.pathname.includes("/video") ? "hidden" : ""}
-					/>
+				{currentTab === "video" ? (
+					<BackButton to="/classes/$subjectId" params={{ subjectId }} />
+				) : (
+					<BackButton to="/classes/$subjectId/$contentId/video" params={params} />
 				)}
-				{currentTab === "notes" && (
-					<NextButton
-						to={`/classes/${subjectId}/${contentId}/latihan-soal`}
-						className={!location.pathname.includes("/notes") ? "hidden" : ""}
-					/>
-				)}
+				{currentTab === "video" && <NextButton to="/classes/$subjectId/$contentId/notes" params={params} />}
+				{currentTab === "notes" && <NextButton to="/classes/$subjectId/$contentId/latihan-soal" params={params} />}
 			</div>
 
-			<Tabs value={currentTab} onValueChange={handleTabChange}>
+			<Tabs value={currentTab}>
 				<TabsContent value={currentTab}>
 					<Outlet />
 				</TabsContent>

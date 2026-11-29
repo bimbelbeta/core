@@ -1,8 +1,10 @@
+import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { type } from "arktype";
 import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,7 +14,7 @@ import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
 
 const searchSchema = type({
-	token: "string",
+	"token?": "string",
 });
 
 export const Route = createFileRoute("/_auth/reset-password")({
@@ -27,16 +29,45 @@ export const Route = createFileRoute("/_auth/reset-password")({
 });
 
 function RouteComponent() {
+	const { token } = Route.useSearch();
+
 	return (
 		<main className="flex min-h-screen w-full flex-col items-center pt-32">
-			<ResetPasswordForm />
+			{token ? <ResetPasswordForm token={token} /> : <InvalidResetLink />}
 		</main>
 	);
 }
 
-function ResetPasswordForm() {
+function InvalidResetLink() {
+	return (
+		<div className="w-full max-w-md">
+			<Image src="/avatar/study-avatar.webp" alt="Study Avatar" width={128} height={128} className="mx-auto" />
+			<Card variant="unpadded" className="border-primary/50 w-full rounded-sm p-8 shadow-lg">
+				<div className="flex flex-col items-center gap-2 text-center">
+					<Typography variant="display" className="text-primary">
+						<span className="font-bold">Reset </span>
+						Password
+					</Typography>
+				</div>
+
+				<div className="mt-8 space-y-6">
+					<Alert variant="destructive">
+						<WarningCircleIcon className="h-5 w-5" weight="fill" />
+						<AlertTitle className="font-bold">Link Tidak Valid</AlertTitle>
+						<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
+					</Alert>
+
+					<Button asChild className="w-full">
+						<Link to="/forgot-password">Minta Link Baru</Link>
+					</Button>
+				</div>
+			</Card>
+		</div>
+	);
+}
+
+function ResetPasswordForm({ token }: { token: string }) {
 	const navigate = useNavigate();
-	const search = Route.useSearch();
 
 	const form = useForm({
 		defaultValues: {
@@ -51,7 +82,7 @@ function ResetPasswordForm() {
 			await authClient.resetPassword(
 				{
 					newPassword: value.newPassword,
-					token: search.token,
+					token,
 				},
 				{
 					onSuccess: () => {

@@ -1,4 +1,4 @@
-import { type SubjectCategory, subjectCategorySchema } from "@/lib/schemas";
+import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 
 export const gradeRanges: Record<Exclude<SubjectCategory, "utbk">, [number, number]> = {
 	sd: [1, 6],
@@ -7,7 +7,7 @@ export const gradeRanges: Record<Exclude<SubjectCategory, "utbk">, [number, numb
 };
 
 export function isValidCategory(v: string): v is SubjectCategory {
-	return subjectCategorySchema.allows(v);
+	return SubjectCategorySchema.allows(v);
 }
 
 /** Returns a validation error message if gradeLevel is out of range, or null if valid. */

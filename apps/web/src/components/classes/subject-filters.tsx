@@ -1,12 +1,13 @@
+import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { buttonVariants } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { SUBJECT_CATEGORY_LABELS, subjectCategorySchema } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import type { SubjectFilter } from "./classes-types";
 
 const FILTERS: { value: SubjectFilter; label: string }[] = [
 	{ value: "all", label: "Semua kelas" },
 	...Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({
-		value: subjectCategorySchema.assert(value),
+		value: SubjectCategorySchema.assert(value),
 		label,
 	})),
 ];

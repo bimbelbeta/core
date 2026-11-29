@@ -1,4 +1,5 @@
 import { type } from "arktype";
+import { TryoutCategorySchema, TryoutStatusSchema } from "@/common/enums";
 import { oc } from "@/lib/contract-definition";
 
 const DashboardStatsSchema = type({
@@ -13,8 +14,8 @@ const DashboardStatsSchema = type({
 		{
 			id: "number",
 			title: "string",
-			status: "'draft' | 'published' | 'archived'",
-			category: "'sd' | 'smp' | 'sma' | 'utbk'",
+			status: TryoutStatusSchema,
+			category: TryoutCategorySchema,
 			updatedAt: "string | null",
 			subtestCount: "number",
 			attemptCount: "number",

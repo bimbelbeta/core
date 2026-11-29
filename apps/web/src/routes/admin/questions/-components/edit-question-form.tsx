@@ -1,3 +1,4 @@
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { FloppyDiskIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +29,7 @@ import type { Choice } from "./types";
 interface EditQuestionFormProps {
 	question: {
 		id: number;
-		type: "multiple_choice" | "multiple_choice_complex" | "essay";
+		type: QuestionType;
 		content: Record<string, unknown>;
 		discussion: Record<string, unknown>;
 		essayCorrectAnswer?: string;

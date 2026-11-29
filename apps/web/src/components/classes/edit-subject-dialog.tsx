@@ -1,3 +1,4 @@
+import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
@@ -17,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
-import { SUBJECT_CATEGORY_LABELS, subjectCategorySchema } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { isValidCategory, validateGradeLevel } from "./classes-constants";
 import type { SubjectListItem } from "./classes-types";
 
@@ -77,7 +78,7 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 				name: "string >= 1",
 				shortName: "string >= 1",
 				description: "string",
-				category: subjectCategorySchema.optional(),
+				category: SubjectCategorySchema.optional(),
 				gradeLevel: "string",
 			}),
 		},

@@ -1,3 +1,4 @@
+import type { TryoutCategory } from "@bimbelbeta/contract/common/enums";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
@@ -44,7 +45,7 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 						after?: string;
 						before?: string;
 						level?: "utbk" | "tka";
-						category?: "sd" | "smp" | "sma" | "utbk";
+						category?: TryoutCategory;
 				  }
 				| undefined,
 			caller: Session["user"],

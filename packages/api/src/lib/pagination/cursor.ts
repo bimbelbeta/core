@@ -81,6 +81,18 @@ export function parseDateStringIdCursor(cursor: string): { date: Date; id: strin
 	return { date, id: parsed[1] };
 }
 
+export function createOrderIdCursor(order: number, id: number): string {
+	return encodeCursor(`${order}:${id}`);
+}
+
+export function parseOrderIdCursor(cursor: string): { order: number; id: number } {
+	const match = /^(-?\d+):(-?\d+)$/.exec(decodeCursor(cursor));
+	if (!match?.[1] || !match[2]) {
+		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+	}
+	return { order: Number.parseInt(match[1], 10), id: Number.parseInt(match[2], 10) };
+}
+
 export function createStringIdCursor(id: string): string {
 	return encodeCursor(id);
 }
@@ -124,6 +136,11 @@ export function decodeDateStringIdPage(input: PageInput | undefined, defaultLimi
 	const { limit, backward, cursor, hasCursor } = decodePageInput(input, defaultLimit);
 	return { limit, backward, cursorDateStringId: cursor ? parseDateStringIdCursor(cursor) : undefined, hasCursor };
 }
+export function decodeOrderIdPage(input: PageInput | undefined, defaultLimit = 20) {
+	const { limit, backward, cursor, hasCursor } = decodePageInput(input, defaultLimit);
+	return { limit, backward, cursorOrderId: cursor ? parseOrderIdCursor(cursor) : undefined, hasCursor };
+}
+
 export interface IdCursorPageInfo {
 	hasNextPage: boolean;
 	hasPreviousPage: boolean;
@@ -187,6 +204,15 @@ export function buildDateStringIdCursorPage<T extends { createdAt: Date; id: str
 ): { items: T[]; pageInfo: IdCursorPageInfo } {
 	return buildCursorPage(rows, limit, isBackward, hasCursor, (row) => createDateStringIdCursor(row.createdAt, row.id));
 }
+export function buildOrderIdCursorPage<T extends { order: number; id: number }>(
+	rows: T[],
+	limit: number,
+	isBackward: boolean,
+	hasCursor: boolean,
+): { items: T[]; pageInfo: IdCursorPageInfo } {
+	return buildCursorPage(rows, limit, isBackward, hasCursor, (row) => createOrderIdCursor(row.order, row.id));
+}
+
 /**
  * Like buildIdCursorPage but for tables with string primary keys (e.g. better-auth users).
  */
