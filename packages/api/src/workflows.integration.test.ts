@@ -169,10 +169,10 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 			])
 			.returning();
 		await db.insert(tryoutSubtestQuestion).values({ subtestId: subtests[0]!.id, questionId, order: 1 });
-		const started = await call(appRouter.tryout.start, { id: tryoutId, useCredit: true }, options);
-		expect(started.usedCredit).toBe(true);
-		expect((await db.select().from(user).where(eq(user.id, id)))[0]!.tryoutCredits).toBe(0);
-		expect(await db.select().from(creditTransaction).where(eq(creditTransaction.userId, id))).toHaveLength(1);
+		const started = await call(appRouter.tryout.start, { id: tryoutId }, options);
+		expect(started.usedCredit).toBe(false);
+		expect((await db.select().from(user).where(eq(user.id, id)))[0]!.tryoutCredits).toBe(1);
+		expect(await db.select().from(creditTransaction).where(eq(creditTransaction.userId, id))).toHaveLength(0);
 		expect(
 			await db.select().from(tryoutSubtestAttempt).where(eq(tryoutSubtestAttempt.tryoutAttemptId, started.id)),
 		).toHaveLength(1);
@@ -188,6 +188,10 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 			subtestId: subtests[1]!.id,
 			deadline: started.deadline,
 		});
+		await db
+			.update(tryoutSubtestAttempt)
+			.set({ deadline: new Date(Date.now() - 120_000) })
+			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, started.id));
 		const errorLog = spyOn(console, "error").mockImplementation(() => {});
 		try {
 			await expect(
@@ -204,9 +208,14 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 		await db
 			.delete(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.id, attemptsAfterFailure.find((item) => item.subtestId === subtests[1]!.id)!.id));
+		await db
+			.update(tryoutSubtestAttempt)
+			.set({ deadline: new Date(Date.now() + 30 * 60_000) })
+			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, started.id));
 		expect(await call(appRouter.tryout.submitSubtest, { tryoutId, subtestId: subtests[0]!.id }, options)).toMatchObject(
 			{ tryoutCompleted: false, nextSubtestId: subtests[1]!.id },
 		);
+		await call(appRouter.tryout.startSubtest, { tryoutId, subtestId: subtests[1]!.id }, options);
 		expect(await call(appRouter.tryout.submitSubtest, { tryoutId, subtestId: subtests[1]!.id }, options)).toMatchObject(
 			{ tryoutCompleted: true, score: 1000 },
 		);

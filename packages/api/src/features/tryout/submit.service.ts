@@ -1,8 +1,14 @@
 import { db } from "@bimbelbeta/db";
 
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
-import { computeSubtestDeadline } from "./deadline";
-import { createTryoutRepository, type TryoutRepository, type TryoutTransaction } from "./repository";
+import { parseNullableInt } from "@/lib/utils";
+import {
+	createTryoutRepository,
+	type SubmissionAttempt,
+	type SubtestAttemptInsert,
+	type TryoutRepository,
+	type TryoutTransaction,
+} from "./repository";
 import {
 	calcTotalScore,
 	getScoreFromMap,
@@ -12,11 +18,20 @@ import {
 	scoreMultipleChoice,
 	type TryoutScoreResult,
 } from "./scoring";
+import {
+	planMissingSubtestsForFinalization,
+	planSubmitSubtest,
+	reconcileTimeline,
+	type TimelineMutation,
+} from "./timeline";
 import { runInTransaction } from "./transaction";
 
 export type SubmitRepository = Pick<
 	TryoutRepository,
+	| "lockAttemptForUpdate"
+	| "lockAttemptByIdForUpdate"
 	| "findAttemptForSubmission"
+	| "findAttemptForSubmissionById"
 	| "listSubtestAttemptScoreInputs"
 	| "listAnswersWithSelectedChoice"
 	| "listSubtestQuestionPairs"
@@ -26,15 +41,38 @@ export type SubmitRepository = Pick<
 	| "finishSubtestAttempt"
 	| "finishAttempt"
 	| "saveScores"
-	| "insertSubtestAttempt"
+	| "insertSubtestAttempts"
+	| "updateAttemptBreakAndDeadline"
 >;
+
+export type TimelineMutationRepository = Omit<
+	SubmitRepository,
+	| "lockAttemptForUpdate"
+	| "lockAttemptByIdForUpdate"
+	| "findAttemptForSubmission"
+	| "findAttemptForSubmissionById"
+	| "listExpiredOngoingAttemptIds"
+>;
+
+export function toTimelineInput(
+	attempt: Pick<SubmissionAttempt, "status" | "deadline" | "breakEndsAt" | "subtestAttempts">,
+	subtests: NonNullable<SubmissionAttempt["tryout"]>["subtests"],
+) {
+	return {
+		attemptStatus: attempt.status,
+		attemptDeadline: attempt.deadline,
+		breakEndsAt: attempt.breakEndsAt ?? null,
+		subtests: subtests.map((s) => ({ id: s.id, order: s.order, durationMinutes: s.duration })),
+		subtestAttempts: attempt.subtestAttempts,
+	};
+}
 
 export type SubmitServiceDependencies = {
 	repository: SubmitRepository;
 	withTransaction: <T>(fn: (tx: TryoutTransaction<SubmitRepository>) => Promise<T>) => Promise<T>;
 };
 
-async function calculateScores(repository: SubmitRepository, attemptId: number): Promise<TryoutScoreResult> {
+async function calculateScores(repository: TimelineMutationRepository, attemptId: number): Promise<TryoutScoreResult> {
 	const subtestAttempts = await repository.listSubtestAttemptScoreInputs(attemptId);
 	if (subtestAttempts.length === 0) {
 		return { subtests: [], totalScore: 0 };
@@ -122,12 +160,23 @@ const EXPIRED_ATTEMPT_BATCH = 200;
 export function createSubmitService(deps: SubmitServiceDependencies) {
 	const { repository } = deps;
 
-	async function finalizeAttempt(attemptId: number): Promise<void> {
-		const scores = await calculateScores(repository, attemptId);
+	async function closeAndScoreAttempt(repo: TimelineMutationRepository, attemptId: number, completedAt?: Date) {
+		await repo.finishAttempt(attemptId, { completedAt, autoSubmitted: true });
+		const scores = await calculateScores(repo, attemptId);
+		await repo.saveScores(attemptId, scores);
+		return scores;
+	}
 
+	async function finalizeAttempt(attemptId: number, now = new Date()): Promise<void> {
 		await deps.withTransaction(async ({ repository: repo }) => {
-			await repo.finishAttempt(attemptId);
-			await repo.saveScores(attemptId, scores);
+			await repo.lockAttemptByIdForUpdate(attemptId);
+			const attempt = await repo.findAttemptForSubmissionById(attemptId);
+			if (attempt?.status === "finished") return;
+			if (attempt?.tryout) {
+				const missing = planMissingSubtestsForFinalization(toTimelineInput(attempt, attempt.tryout.subtests), now);
+				await repo.insertSubtestAttempts(missing.map(({ kind: _k, ...v }) => ({ tryoutAttemptId: attemptId, ...v })));
+			}
+			await closeAndScoreAttempt(repo, attemptId, now);
 		});
 	}
 
@@ -135,8 +184,60 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 		await withErrorFallback("Gagal menyimpan skor tryout.", () => finalizeAttempt(attemptId));
 	}
 
+	async function applyTimelineMutations(
+		repo: TimelineMutationRepository,
+		attemptId: number,
+		mutations: TimelineMutation[],
+	) {
+		const inserts: SubtestAttemptInsert[] = [];
+		for (const m of mutations) {
+			if (m.kind === "finish_subtest") {
+				await repo.finishSubtestAttempt(m.subtestAttemptId, {
+					completedAt: m.completedAt,
+					autoSubmitted: m.autoSubmitted,
+				});
+			} else if (m.kind === "insert_subtest") {
+				const { kind: _kind, ...values } = m;
+				inserts.push({ tryoutAttemptId: attemptId, ...values });
+			}
+		}
+		const insertedSubtests = await repo.insertSubtestAttempts(inserts);
+		let scores: TryoutScoreResult | null = null;
+		for (const m of mutations) {
+			if (m.kind === "set_break") await repo.updateAttemptBreakAndDeadline(attemptId, m.breakEndsAt, m.overallDeadline);
+			if (m.kind === "finish_attempt") {
+				scores = await withErrorFallback("Gagal menyimpan skor tryout.", () =>
+					closeAndScoreAttempt(repo, attemptId, m.completedAt),
+				);
+			}
+		}
+		return { insertedSubtests, scores };
+	}
+
 	return {
+		applyTimelineMutations,
 		finalizeExpiredAttempt,
+
+		async reconcileFindAttempt(tryoutId: number, userId: string, now = new Date()) {
+			return withErrorFallback("Gagal memproses batas waktu subtest.", () =>
+				deps.withTransaction(async ({ repository: repo }) => {
+					await repo.lockAttemptForUpdate(tryoutId, userId);
+					const attempt = await repo.findAttemptForSubmission(tryoutId, userId);
+					if (!attempt || attempt.isRevoked || !attempt.tryout) {
+						return { attempt, phase: { phase: "finished" as const, autoSubmittedSubtestId: null } };
+					}
+
+					const reconciled = reconcileTimeline(toTimelineInput(attempt, attempt.tryout.subtests), now);
+					if (reconciled.mutations.length === 0) return { attempt, phase: reconciled.phase };
+
+					await applyTimelineMutations(repo, attempt.id, reconciled.mutations);
+					return {
+						attempt: (await repo.findAttemptForSubmission(tryoutId, userId)) ?? attempt,
+						phase: reconciled.phase,
+					};
+				}),
+			);
+		},
 
 		async sweepExpiredAttempts(now = new Date()): Promise<{ finalized: number; failedAttemptIds: number[] }> {
 			const attemptIds = await repository.listExpiredOngoingAttemptIds(now, EXPIRED_ATTEMPT_BATCH);
@@ -145,7 +246,7 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 
 			for (const attemptId of attemptIds) {
 				try {
-					await finalizeAttempt(attemptId);
+					await finalizeAttempt(attemptId, now);
 					finalized++;
 				} catch (error) {
 					failedAttemptIds.push(attemptId);
@@ -156,69 +257,47 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 			return { finalized, failedAttemptIds };
 		},
 
-		async submitSubtest(input: { tryoutId: number; subtestId: number }, userId: string) {
-			const attempt = await repository.findAttemptForSubmission(input.tryoutId, userId);
-			if (!attempt) throw new DomainError("BAD_REQUEST", "Gagal menemukan pengerjaan tryout.");
-
-			const currentSubtestAttempt = attempt.subtestAttempts.find(
-				(sa) => sa.subtestId === input.subtestId && sa.status === "ongoing",
-			);
-			if (!currentSubtestAttempt) throw new DomainError("BAD_REQUEST", "Subtest tidak aktif");
-
-			const tryoutData = attempt.tryout;
-			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
-
-			const currentIndex = tryoutData.subtests.findIndex((s) => s.id === input.subtestId);
-			if (currentIndex === -1) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
-
-			const now = new Date();
-			if (attempt.deadline && attempt.deadline < now) {
-				throw new DomainError("BAD_REQUEST", "Tryout telah berakhir");
-			}
-
-			const nextSubtest = tryoutData.subtests[currentIndex + 1];
-			if (nextSubtest) {
-				const nextDeadline = computeSubtestDeadline(nextSubtest.duration, attempt.deadline);
-				await withErrorFallback("Gagal menyimpan progres subtest.", () =>
-					deps.withTransaction(async ({ repository: repo }) => {
-						await repo.finishSubtestAttempt(currentSubtestAttempt.id);
-						await repo.insertSubtestAttempt({
-							tryoutAttemptId: attempt.id,
-							subtestId: nextSubtest.id,
-							deadline: nextDeadline,
-						});
-					}),
-				);
-				return {
-					success: true as const,
-					tryoutCompleted: false as const,
-					nextSubtestId: nextSubtest.id,
-					breakDeadline: null,
-					autoCompletedByTimer: false,
-				};
-			}
-
-			const scores = await calculateScores(repository, attempt.id);
-
-			await withErrorFallback("Gagal menyimpan skor tryout.", () =>
+		async submitSubtest(input: { tryoutId: number; subtestId: number }, userId: string, now = new Date()) {
+			return withErrorFallback("Gagal menyimpan progres subtest.", () =>
 				deps.withTransaction(async ({ repository: repo }) => {
-					await repo.finishSubtestAttempt(currentSubtestAttempt.id);
-					await repo.finishAttempt(attempt.id);
-					await repo.saveScores(attempt.id, scores);
+					await repo.lockAttemptForUpdate(input.tryoutId, userId);
+					const attempt = await repo.findAttemptForSubmission(input.tryoutId, userId);
+					if (!attempt) throw new DomainError("BAD_REQUEST", "Gagal menemukan pengerjaan tryout.");
+					if (attempt.isRevoked) throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
+					if (!attempt.tryout) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+
+					const plan = planSubmitSubtest(toTimelineInput(attempt, attempt.tryout.subtests), input.subtestId, now);
+					if (plan.kind === "invalid") throw new DomainError("BAD_REQUEST", "Subtest tidak aktif");
+
+					const applied =
+						plan.mutations.length > 0 ? await applyTimelineMutations(repo, attempt.id, plan.mutations) : null;
+					if (plan.kind === "next") {
+						return {
+							success: true as const,
+							tryoutCompleted: false as const,
+							nextSubtestId: plan.nextSubtestId,
+							breakDeadline: plan.breakDeadline,
+							autoCompletedByTimer: plan.autoCompletedByTimer,
+						};
+					}
+
+					return {
+						success: true as const,
+						tryoutCompleted: true as const,
+						score: applied?.scores?.totalScore ?? parseNullableInt(attempt.score) ?? 0,
+						autoCompletedByTimer: plan.autoCompletedByTimer,
+					};
 				}),
 			);
-
-			return {
-				success: true as const,
-				tryoutCompleted: true as const,
-				score: scores.totalScore,
-				autoCompletedByTimer: false,
-			};
 		},
 
 		async submitTryout(input: { tryoutId: number }, userId: string) {
 			const attempt = await repository.findAttemptForSubmission(input.tryoutId, userId);
 			if (!attempt) throw new DomainError("BAD_REQUEST", "Gagal menemukan pengerjaan tryout.");
+			if (attempt.isRevoked) throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
+			if (attempt.status === "finished") {
+				return { success: true as const, score: parseNullableInt(attempt.score) ?? 0 };
+			}
 
 			const scores = await calculateScores(repository, attempt.id);
 

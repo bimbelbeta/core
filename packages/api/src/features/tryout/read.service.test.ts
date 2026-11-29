@@ -1,18 +1,22 @@
 import { describe, expect, test } from "bun:test";
 import type { Session } from "@/context";
 import { createDateIdCursor } from "@/lib/pagination/cursor";
+import type { SubtestQuestionRow } from "./question-utils";
 import type { ReadServiceDependencies } from "./read.service";
 import { createTryoutReadService } from "./read.service";
 import type {
+	ActiveAttemptRow,
 	AttemptWithSubtestAttempts,
 	FeaturedTryoutRow,
 	HistoryRow,
+	MemberListQuery,
 	MemberTryoutListItem,
 	ResultRow,
 	ReviewAttemptRow,
 	SubtestScoringInput,
 	TryoutWithSubtests,
 } from "./repository";
+import type { TimelinePhase } from "./timeline";
 
 const caller: Session["user"] = {
 	id: "user-1",
@@ -77,6 +81,7 @@ const subtestAttemptFinished = {
 	deadline: new Date("2100-01-01"),
 	status: "finished" as const,
 	score: "800",
+	autoSubmitted: false,
 };
 const subtestAttemptOngoing = {
 	id: 6,
@@ -87,6 +92,7 @@ const subtestAttemptOngoing = {
 	deadline: new Date("2100-01-01"),
 	status: "ongoing" as const,
 	score: null,
+	autoSubmitted: false,
 };
 const attempt: AttemptWithSubtestAttempts = {
 	id: 8,
@@ -112,6 +118,7 @@ const questionRows = [
 		questionContent: "Berapa hasil 1 + 1?",
 		questionContentJson: null,
 		questionType: "multiple_choice" as const,
+		essayCorrectAnswer: null,
 		discussion: "Pembahasan",
 		discussionJson: null,
 		choiceId: 31,
@@ -130,15 +137,17 @@ type ReadRepositoryOverrides = {
 	tryout?: TryoutWithSubtests | undefined;
 	attempts?: Array<AttemptWithSubtestAttempts | undefined>;
 	attempt?: AttemptWithSubtestAttempts | undefined;
+	activeAttempts?: ActiveAttemptRow[];
 	featured?: FeaturedTryoutRow | undefined;
 	history?: HistoryRow[];
 	scoringInputs?: SubtestScoringInput[];
 	result?: ResultRow | undefined;
 	reviewAttempt?: ReviewAttemptRow | undefined;
 	subtestName?: { name: string } | undefined;
-	rows?: (typeof questionRows)[];
-	subtestQuestionRows?: (typeof questionRows)[];
-	finalized: number[];
+	rows?: SubtestQuestionRow[][];
+	subtestQuestionRows?: SubtestQuestionRow[][];
+	reconciled?: Array<{ tryoutId: number; userId: string }>;
+	reconcileResult?: { attempt: AttemptWithSubtestAttempts | undefined; phase: TimelinePhase };
 };
 
 function makeRepository(overrides: ReadRepositoryOverrides) {
@@ -152,6 +161,7 @@ function makeRepository(overrides: ReadRepositoryOverrides) {
 			pendingAttempts.length > 0 ? pendingAttempts.shift() : overrides.attempt,
 		listSubtestsForTryout: async () => subtests,
 		listForMember: async (): Promise<MemberTryoutListItem[]> => [],
+		listActiveAttempts: async (): Promise<ActiveAttemptRow[]> => overrides.activeAttempts ?? [],
 		findFeatured: async () => overrides.featured,
 		listHistory: async () => overrides.history ?? [],
 		listSubtestScoringInputs: async () => overrides.scoringInputs ?? [],
@@ -166,15 +176,22 @@ function makeService(overrides: ReadRepositoryOverrides) {
 	const repository = makeRepository(overrides);
 	const deps: ReadServiceDependencies = {
 		repository,
-		finalizeExpiredAttempt: async (attemptId: number) => {
-			overrides.finalized.push(attemptId);
+		reconcileFindAttempt: async (tryoutId: number, userId: string) => {
+			overrides.reconciled = overrides.reconciled ?? [];
+			overrides.reconciled.push({ tryoutId, userId });
+			return (
+				overrides.reconcileResult ?? {
+					attempt: overrides.attempt,
+					phase: { phase: "finished", autoSubmittedSubtestId: null },
+				}
+			);
 		},
 	};
 	return { service: createTryoutReadService(deps), repository };
 }
 
 function baseOverrides(): ReadRepositoryOverrides {
-	return { finalized: [] };
+	return {};
 }
 
 describe("tryout find (resume)", () => {
@@ -220,22 +237,46 @@ describe("tryout find (resume)", () => {
 		expect(found.attempt.score).toBe(700);
 	});
 
-	test("finalizes an expired ongoing attempt instead of resuming it", async () => {
-		const overrides = baseOverrides();
-		const { service } = makeService({
-			...overrides,
+	test("chain-finishes an expired ongoing attempt via locked reconciliation", async () => {
+		const expiredFirst = {
+			...subtestAttemptOngoing,
+			id: 5,
+			subtestId: 10,
+			deadline: new Date(Date.now() - 180 * 60_000),
+		};
+		const finishedSecond = {
+			...subtestAttemptFinished,
+			id: 6,
+			subtestId: 11,
+			completedAt: new Date(Date.now() - 140 * 60_000),
+			autoSubmitted: true,
+		};
+		const overrides: ReadRepositoryOverrides = {
+			...baseOverrides(),
 			tryout,
-			attempt: { ...attempt, deadline: new Date(Date.now() - 60_000) },
-		});
-		const found = await service.find({ id: 1 }, caller);
-		expect(overrides.finalized).toEqual([8]);
+			attempt: { ...attempt, deadline: new Date(Date.now() - 60_000), subtestAttempts: [expiredFirst] },
+			reconcileResult: {
+				attempt: {
+					...attempt,
+					status: "finished",
+					completedAt: finishedSecond.completedAt,
+					score: "400",
+					subtestAttempts: [{ ...expiredFirst, status: "finished", autoSubmitted: true }, finishedSecond],
+				},
+				phase: { phase: "finished", autoSubmittedSubtestId: 11 },
+			},
+		};
+		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
 		expect(found).toMatchObject({
 			currentSubtest: null,
+			breakDeadline: null,
+			autoSubmittedSubtestId: 11,
 			totalSubtests: 2,
-			completedSubtests: 1,
+			completedSubtests: 2,
 		});
 		expect(found.attempt.status).toBe("finished");
-		expect(found.attempt.completedAt).toBeInstanceOf(Date);
+		expect(found.attempt.score).toBe(400);
 	});
 
 	test("resumes the current subtest with its questions and deadline", async () => {
@@ -275,31 +316,162 @@ describe("tryout find (resume)", () => {
 		]);
 	});
 
-	test("presents an untouched current subtest as not_started without questions", async () => {
-		const { service } = makeService({
-			...baseOverrides(),
+	test("presents an active break subtest as not_started without questions and zero locks", async () => {
+		const breakEndsAt = new Date(Date.now() + 45_000);
+		const breakOverallDeadline = new Date(breakEndsAt.getTime() + 30 * 60_000);
+		const manualOverrides = baseOverrides();
+		const manualFound = await makeService({
+			...manualOverrides,
 			tryout,
-			attempt: { ...attempt, subtestAttempts: [subtestAttemptFinished] },
-		});
-		const found = await service.find({ id: 1 }, caller);
-		expect(found.currentSubtest).toMatchObject({
+			attempt: { ...attempt, deadline: breakOverallDeadline, breakEndsAt, subtestAttempts: [subtestAttemptFinished] },
+		}).service.find({ id: 1 }, caller);
+		expect(manualOverrides.reconciled).toBeUndefined();
+		expect(manualFound.currentSubtest).toMatchObject({
 			id: 11,
 			questions: [],
 			deadline: null,
 			status: "not_started",
 		});
+		expect(manualFound.breakDeadline).toEqual(breakEndsAt);
+		expect(manualFound.autoSubmittedSubtestId).toBeNull();
+
+		const timeoutOverrides = baseOverrides();
+		const timeoutFound = await makeService({
+			...timeoutOverrides,
+			tryout,
+			attempt: {
+				...attempt,
+				deadline: breakOverallDeadline,
+				breakEndsAt,
+				subtestAttempts: [{ ...subtestAttemptFinished, autoSubmitted: true }],
+			},
+		}).service.find({ id: 1 }, caller);
+		expect(timeoutOverrides.reconciled).toBeUndefined();
+		expect(timeoutFound.breakDeadline).toEqual(breakEndsAt);
+		expect(timeoutFound.autoSubmittedSubtestId).toBe(10);
 	});
 
-	test("reports all subtests complete when every one is finished", async () => {
+	test("reconciles expired subtest into finished when all subtests are done", async () => {
 		const finishedSecond = { ...subtestAttemptFinished, subtestId: 11, id: 7 };
-		const { service } = makeService({
+		const overrides: ReadRepositoryOverrides = {
 			...baseOverrides(),
 			tryout,
 			attempt: { ...attempt, subtestAttempts: [subtestAttemptFinished, finishedSecond] },
-		});
-		const found = await service.find({ id: 1 }, caller);
+			reconcileResult: {
+				attempt: { ...attempt, status: "finished", subtestAttempts: [subtestAttemptFinished, finishedSecond] },
+				phase: { phase: "finished", autoSubmittedSubtestId: null },
+			},
+		};
+		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
 		expect(found.currentSubtest).toBeNull();
 		expect(found.completedSubtests).toBe(2);
+	});
+
+	test("uses lock-free fast path when active subtest has not expired or attempt is finished", async () => {
+		const activeOverrides = baseOverrides();
+		const activeResult = await makeService({
+			...activeOverrides,
+			tryout,
+			attempt: { ...attempt, subtestAttempts: [subtestAttemptFinished, subtestAttemptOngoing] },
+		}).service.find({ id: 1 }, caller);
+		expect(activeOverrides.reconciled).toBeUndefined();
+		expect(activeResult.autoSubmittedSubtestId).toBeNull();
+
+		const finishedOverrides = baseOverrides();
+		const finishedResult = await makeService({
+			...finishedOverrides,
+			tryout,
+			attempt: { ...attempt, status: "finished", completedAt: new Date(), score: "750" },
+		}).service.find({ id: 1 }, caller);
+		expect(finishedOverrides.reconciled).toBeUndefined();
+		expect(finishedResult.autoSubmittedSubtestId).toBeNull();
+	});
+
+	test("reconciles expired ongoing subtest within 60s into break with autoSubmittedSubtestId", async () => {
+		const subtestDeadline = new Date(Date.now() - 10_000);
+		const breakEndsAt = new Date(subtestDeadline.getTime() + 60_000);
+		const expiredFirst = { ...subtestAttemptOngoing, id: 5, subtestId: 10, deadline: subtestDeadline };
+		const overrides: ReadRepositoryOverrides = {
+			...baseOverrides(),
+			tryout,
+			attempt: { ...attempt, subtestAttempts: [expiredFirst] },
+			reconcileResult: {
+				attempt: {
+					...attempt,
+					breakEndsAt,
+					subtestAttempts: [{ ...expiredFirst, status: "finished", completedAt: subtestDeadline, autoSubmitted: true }],
+				},
+				phase: { phase: "break", nextSubtestId: 11, breakEndsAt, autoSubmittedSubtestId: 10 },
+			},
+		};
+		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
+		expect(found.autoSubmittedSubtestId).toBe(10);
+		expect(found.breakDeadline).toEqual(breakEndsAt);
+		expect(found.currentSubtest).toMatchObject({ id: 11, status: "not_started", deadline: null, questions: [] });
+		expect(found.completedSubtests).toBe(1);
+	});
+
+	test("reconciles expired break / offline advance to ongoing next subtest with null autoSubmittedSubtestId", async () => {
+		const expiredFirst = { ...subtestAttemptOngoing, id: 5, subtestId: 10, deadline: new Date(Date.now() - 300_000) };
+		const startedAt = new Date(expiredFirst.deadline.getTime() + 60_000);
+		const openedSecond = {
+			...subtestAttemptOngoing,
+			id: 6,
+			subtestId: 11,
+			startedAt,
+			deadline: new Date(Date.now() + 600_000),
+		};
+		const overrides: ReadRepositoryOverrides = {
+			...baseOverrides(),
+			tryout,
+			attempt: { ...attempt, subtestAttempts: [expiredFirst] },
+			reconcileResult: {
+				attempt: {
+					...attempt,
+					subtestAttempts: [
+						{ ...expiredFirst, status: "finished", completedAt: expiredFirst.deadline, autoSubmitted: true },
+						openedSecond,
+					],
+				},
+				phase: { phase: "ongoing_subtest", subtestId: 11, startedAt, deadline: openedSecond.deadline },
+			},
+		};
+		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
+		expect(found.autoSubmittedSubtestId).toBeNull();
+		expect(found.breakDeadline).toBeNull();
+		expect(found.currentSubtest).toMatchObject({ id: 11, status: "ongoing", deadline: openedSecond.deadline });
+		expect(found.completedSubtests).toBe(1);
+	});
+
+	test("reconciles expired final subtest to finished status with autoSubmittedSubtestId", async () => {
+		const expiredFinal = { ...subtestAttemptOngoing, id: 6, subtestId: 11, deadline: new Date(Date.now() - 60_000) };
+		const overrides: ReadRepositoryOverrides = {
+			...baseOverrides(),
+			tryout,
+			attempt: { ...attempt, subtestAttempts: [subtestAttemptFinished, expiredFinal] },
+			reconcileResult: {
+				attempt: {
+					...attempt,
+					status: "finished",
+					completedAt: expiredFinal.deadline,
+					score: "900",
+					subtestAttempts: [
+						subtestAttemptFinished,
+						{ ...expiredFinal, status: "finished", completedAt: expiredFinal.deadline, autoSubmitted: true },
+					],
+				},
+				phase: { phase: "finished", autoSubmittedSubtestId: 11 },
+			},
+		};
+		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
+		expect(found.attempt.status).toBe("finished");
+		expect(found.attempt.score).toBe(900);
+		expect(found.currentSubtest).toBeNull();
+		expect(found.autoSubmittedSubtestId).toBe(11);
 	});
 });
 
@@ -398,10 +570,15 @@ describe("tryout list", () => {
 				attemptStatus: null,
 			},
 		];
+		const listCalls: MemberListQuery[] = [];
 		const repository = {
 			findPublishedTryoutWithSubtests: async () => undefined,
 			findAttemptWithSubtestAttempts: async () => undefined,
-			listForMember: async () => rows,
+			listForMember: async (query: MemberListQuery) => {
+				listCalls.push(query);
+				return rows;
+			},
+			listActiveAttempts: async () => [],
 			findFeatured: async () => undefined,
 			listHistory: async () => [],
 			listSubtestScoringInputs: async () => [],
@@ -411,7 +588,13 @@ describe("tryout list", () => {
 			listSubtestQuestionRows: async () => [],
 			listSubtestsForTryout: async () => subtests,
 		};
-		const service = createTryoutReadService({ repository, finalizeExpiredAttempt: async () => {} });
+		const service = createTryoutReadService({
+			repository,
+			reconcileFindAttempt: async () => ({
+				attempt: undefined,
+				phase: { phase: "finished", autoSubmittedSubtestId: null },
+			}),
+		});
 
 		const listed = await service.list({ limit: 20, after: createDateIdCursor(rows[0]!.startsAt, 1) }, caller);
 
@@ -427,6 +610,133 @@ describe("tryout list", () => {
 			startCursor: createDateIdCursor(rows[0]!.startsAt, 1),
 			endCursor: createDateIdCursor(rows[3]!.startsAt, 4),
 		});
+
+		await service.list({ level: "tka", category: "smp" }, caller);
+		expect(listCalls[1]).toMatchObject({
+			userId: caller.id,
+			level: "tka",
+			category: "smp",
+		});
+	});
+});
+
+describe("active tryouts", () => {
+	test("maps ongoing, break, and non-published active attempts", async () => {
+		const ongoingDeadline = new Date("2100-01-01T10:00:00Z");
+		const breakDeadline = new Date("2100-01-01T10:05:00Z");
+		const activeAttempts: ActiveAttemptRow[] = [
+			{
+				id: 101,
+				attemptNumber: 1,
+				breakEndsAt: new Date("2100-01-01T09:59:00Z"),
+				tryout: {
+					id: 1,
+					title: "UTBK Ongoing",
+					category: "utbk",
+					status: "published",
+					subtests: [
+						{ id: 10, name: "PU", order: 1 },
+						{ id: 11, name: "PBM", order: 2 },
+					],
+				},
+				subtestAttempts: [
+					{ subtestId: 10, status: "finished", deadline: new Date("2100-01-01T09:30:00Z") },
+					{ subtestId: 11, status: "ongoing", deadline: ongoingDeadline },
+				],
+			},
+			{
+				id: 102,
+				attemptNumber: 2,
+				breakEndsAt: breakDeadline,
+				tryout: {
+					id: 2,
+					title: "TKA Break",
+					category: "sma",
+					status: "published",
+					subtests: [
+						{ id: 20, name: "Matematika", order: 1 },
+						{ id: 21, name: "Fisika", order: 2 },
+						{ id: 22, name: "Kimia", order: 3 },
+					],
+				},
+				subtestAttempts: [{ subtestId: 20, status: "finished", deadline: new Date("2100-01-01T09:30:00Z") }],
+			},
+			{
+				id: 103,
+				attemptNumber: 1,
+				breakEndsAt: null,
+				tryout: {
+					id: 3,
+					title: "Draft Hidden",
+					category: "sd",
+					status: "draft",
+					subtests: [{ id: 30, name: "Sub", order: 1 }],
+				},
+				subtestAttempts: [{ subtestId: 30, status: "ongoing", deadline: ongoingDeadline }],
+			},
+			{
+				id: 104,
+				attemptNumber: 1,
+				breakEndsAt: null,
+				tryout: null,
+				subtestAttempts: [],
+			},
+			{
+				id: 105,
+				attemptNumber: 1,
+				breakEndsAt: null,
+				tryout: {
+					id: 5,
+					title: "All Finished",
+					category: "smp",
+					status: "published",
+					subtests: [{ id: 50, name: "Only", order: 1 }],
+				},
+				subtestAttempts: [{ subtestId: 50, status: "finished", deadline: new Date("2100-01-01T09:30:00Z") }],
+			},
+		];
+		const { service } = makeService({ ...baseOverrides(), activeAttempts });
+
+		const result = await service.active(caller);
+
+		expect(result).toEqual([
+			{
+				id: 1,
+				attemptId: 101,
+				attemptNumber: 1,
+				title: "UTBK Ongoing",
+				category: "utbk",
+				totalSubtests: 2,
+				completedSubtests: 1,
+				activeSubtestName: "PBM",
+				activeDeadline: ongoingDeadline,
+				breakDeadline: null,
+			},
+			{
+				id: 2,
+				attemptId: 102,
+				attemptNumber: 2,
+				title: "TKA Break",
+				category: "sma",
+				totalSubtests: 3,
+				completedSubtests: 1,
+				activeSubtestName: "Fisika",
+				activeDeadline: null,
+				breakDeadline,
+			},
+			{
+				id: 5,
+				attemptId: 105,
+				attemptNumber: 1,
+				title: "All Finished",
+				category: "smp",
+				totalSubtests: 1,
+				completedSubtests: 1,
+				activeSubtestName: null,
+				activeDeadline: null,
+				breakDeadline: null,
+			},
+		]);
 	});
 });
 
@@ -544,8 +854,6 @@ describe("subtest review", () => {
 			reviewAttempt: {
 				id: 8,
 				attemptNumber: 1,
-				usedCredit: true,
-				usedAccessCode: false,
 				subtestAttempts: [subtestAttemptOngoing],
 			},
 		});
@@ -555,56 +863,47 @@ describe("subtest review", () => {
 		});
 	});
 
-	test("hides discussions without premium, credit, or access code", async () => {
-		const premium = { ...caller, isPremium: true };
-		const credits = makeService({
-			...baseOverrides(),
-			reviewAttempt: {
-				id: 8,
-				attemptNumber: 1,
-				usedCredit: true,
-				usedAccessCode: false,
-				subtestAttempts: [subtestAttemptFinished],
+	test("always exposes discussions and essay correct answers for finished subtests", async () => {
+		const essayRows = [
+			{
+				questionId: 22,
+				questionContent: "Jelaskan!",
+				questionContentJson: null,
+				questionType: "essay" as const,
+				essayCorrectAnswer: "Kunci esai",
+				discussion: "Pembahasan esai",
+				discussionJson: null,
+				choiceId: null,
+				choiceContent: null,
+				choiceCode: null,
+				isCorrectChoice: null,
+				userSelectedChoiceId: null,
+				userSelectedChoiceIds: null,
+				userEssayAnswer: "Jawaban",
+				userIsDoubtful: false,
 			},
-			subtestName: { name: "First" },
-		});
-		const withCredits = await credits.service.review({ attemptId: 8, subtestId: 10 }, caller);
-		expect(withCredits.questions[0]?.discussion).toEqual({
-			type: "doc",
-			content: [{ type: "paragraph", content: [{ type: "text", text: "Pembahasan" }] }],
-		});
-		expect(withCredits.subtest).toEqual({ name: "First" });
-
+		];
 		const free = makeService({
 			...baseOverrides(),
 			reviewAttempt: {
 				id: 8,
 				attemptNumber: 1,
-				usedCredit: false,
-				usedAccessCode: false,
 				subtestAttempts: [subtestAttemptFinished],
 			},
 			subtestName: { name: "First" },
+			subtestQuestionRows: [[...questionRows, ...essayRows]],
 		});
-		const withoutDiscussion = await free.service.review({ attemptId: 8, subtestId: 10 }, caller);
-		expect(withoutDiscussion.questions[0]?.discussion).toBeNull();
-
-		const paidByCode = makeService({
-			...baseOverrides(),
-			reviewAttempt: {
-				id: 8,
-				attemptNumber: 1,
-				usedCredit: false,
-				usedAccessCode: true,
-				subtestAttempts: [subtestAttemptFinished],
-			},
-			subtestName: { name: "First" },
-		});
-		const withCode = await paidByCode.service.review({ attemptId: 8, subtestId: 10 }, premium);
-		expect(withCode.questions[0]?.discussion).toEqual({
+		const result = await free.service.review({ attemptId: 8, subtestId: 10 }, { ...caller, isPremium: false });
+		expect(result.questions[0]?.discussion).toEqual({
 			type: "doc",
 			content: [{ type: "paragraph", content: [{ type: "text", text: "Pembahasan" }] }],
 		});
+		expect(result.questions[1]?.discussion).toEqual({
+			type: "doc",
+			content: [{ type: "paragraph", content: [{ type: "text", text: "Pembahasan esai" }] }],
+		});
+		expect(result.questions[1]?.essayCorrectAnswer).toBe("Kunci esai");
+		expect(result.subtest).toEqual({ name: "First" });
 	});
 
 	test("rejects a removed subtest after the attempt check", async () => {
@@ -613,8 +912,6 @@ describe("subtest review", () => {
 			reviewAttempt: {
 				id: 8,
 				attemptNumber: 1,
-				usedCredit: true,
-				usedAccessCode: false,
 				subtestAttempts: [subtestAttemptFinished],
 			},
 			subtestName: undefined,

@@ -4,15 +4,17 @@ import { DomainError } from "@/lib/domain-error";
 import { buildDateIdCursorPage, decodeDateIdPage } from "@/lib/pagination/cursor";
 import { parseNullableInt } from "@/lib/utils";
 import { flattenReviewQuestions, flattenTryoutQuestions } from "./question-utils";
-import { createTryoutRepository, type TryoutRepository } from "./repository";
+import { type AttemptWithSubtestAttempts, createTryoutRepository, type TryoutRepository } from "./repository";
 import { calcTryoutMaxScore } from "./scoring";
-import { submitService } from "./submit.service";
+import { submitService, toTimelineInput } from "./submit.service";
+import { reconcileTimeline, type TimelinePhase } from "./timeline";
 
 export type ReadRepository = Pick<
 	TryoutRepository,
 	| "findPublishedTryoutWithSubtests"
 	| "findAttemptWithSubtestAttempts"
 	| "listForMember"
+	| "listActiveAttempts"
 	| "findFeatured"
 	| "listHistory"
 	| "listSubtestScoringInputs"
@@ -24,7 +26,11 @@ export type ReadRepository = Pick<
 
 export type ReadServiceDependencies = {
 	repository: ReadRepository;
-	finalizeExpiredAttempt: (attemptId: number) => Promise<void>;
+	reconcileFindAttempt: (
+		tryoutId: number,
+		userId: string,
+		now: Date,
+	) => Promise<{ attempt: AttemptWithSubtestAttempts | undefined; phase: TimelinePhase }>;
 };
 
 export function createTryoutReadService(deps: ReadServiceDependencies) {
@@ -51,6 +57,8 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 				limit,
 				backward: isBackward,
 				cursorStartsAt: cursorDateId ?? null,
+				level: input?.level,
+				category: input?.category,
 			});
 
 			const { items, pageInfo } = buildDateIdCursorPage(rows, limit, isBackward, hasCursor);
@@ -64,8 +72,34 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			};
 		},
 
-		async active(_caller: Session["user"]) {
-			return [];
+		async active(caller: Session["user"]) {
+			const rows = await repository.listActiveAttempts(caller.id, new Date());
+			return rows.flatMap((row) => {
+				if (row.tryout?.status !== "published") return [];
+				const tryoutData = row.tryout;
+				const completedSubtestIds = new Set(
+					row.subtestAttempts.filter((sa) => sa.status === "finished").map((sa) => sa.subtestId),
+				);
+				const ongoing = row.subtestAttempts.find((sa) => sa.status === "ongoing");
+				const activeSubtest = ongoing
+					? tryoutData.subtests.find((s) => s.id === ongoing.subtestId)
+					: tryoutData.subtests.find((s) => !completedSubtestIds.has(s.id));
+
+				return [
+					{
+						id: tryoutData.id,
+						attemptId: row.id,
+						attemptNumber: row.attemptNumber,
+						title: tryoutData.title,
+						category: tryoutData.category,
+						totalSubtests: tryoutData.subtests.length,
+						completedSubtests: completedSubtestIds.size,
+						activeSubtestName: activeSubtest?.name ?? null,
+						activeDeadline: ongoing ? ongoing.deadline : null,
+						breakDeadline: ongoing ? null : (row.breakEndsAt ?? null),
+					},
+				];
+			});
 		},
 
 		async featured(caller: Session["user"]) {
@@ -83,10 +117,20 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const tryoutData = await repository.findPublishedTryoutWithSubtests(input.id);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
 
-			const attempt = await repository.findAttemptWithSubtestAttempts(input.id, caller.id);
+			const initialAttempt = await repository.findAttemptWithSubtestAttempts(input.id, caller.id);
+			if (!initialAttempt || initialAttempt.isRevoked) {
+				throw new DomainError("UNAUTHORIZED", "Gagal menemukan pengerjaan tryout.");
+			}
+
+			const now = new Date();
+			const initialReconciled = reconcileTimeline(toTimelineInput(initialAttempt, tryoutData.subtests), now);
+			const reconciled =
+				initialReconciled.mutations.length > 0 ? await deps.reconcileFindAttempt(input.id, caller.id, now) : null;
+			const attempt = reconciled ? reconciled.attempt : initialAttempt;
 			if (!attempt || attempt.isRevoked) {
 				throw new DomainError("UNAUTHORIZED", "Gagal menemukan pengerjaan tryout.");
 			}
+			const phase = reconciled ? reconciled.phase : initialReconciled.phase;
 
 			const normalizedAttempt = { ...attempt, score: parseNullableInt(attempt.score) };
 			const mappedSubtests = tryoutData.subtests.map((subtest) => ({
@@ -95,14 +139,14 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			}));
 			const baseTryoutData = { ...tryoutData, subtests: mappedSubtests };
 
-			if (normalizedAttempt.status === "finished") {
+			if (phase.phase === "finished") {
 				return {
 					...baseTryoutData,
 					attempt: normalizedAttempt,
 					currentSubtest: null,
 					overallDeadline: normalizedAttempt.deadline,
 					breakDeadline: null,
-					autoSubmittedSubtestId: null,
+					autoSubmittedSubtestId: phase.autoSubmittedSubtestId,
 					totalSubtests: mappedSubtests.length,
 					completedSubtests: mappedSubtests.length,
 				};
@@ -111,26 +155,8 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const completedSubtestIds = new Set(
 				normalizedAttempt.subtestAttempts.filter((sa) => sa.status === "finished").map((sa) => sa.subtestId),
 			);
-			const currentSubtest = mappedSubtests.find((s) => !completedSubtestIds.has(s.id));
-
-			if (
-				Date.now() > normalizedAttempt.deadline.getTime() &&
-				!normalizedAttempt.completedAt &&
-				normalizedAttempt.status === "ongoing"
-			) {
-				await deps.finalizeExpiredAttempt(normalizedAttempt.id);
-
-				return {
-					...baseTryoutData,
-					attempt: { ...normalizedAttempt, status: "finished" as const, completedAt: new Date() },
-					currentSubtest: null,
-					overallDeadline: normalizedAttempt.deadline,
-					breakDeadline: null,
-					autoSubmittedSubtestId: null,
-					totalSubtests: mappedSubtests.length,
-					completedSubtests: completedSubtestIds.size,
-				};
-			}
+			const targetSubtestId = phase.phase === "break" ? phase.nextSubtestId : phase.subtestId;
+			const currentSubtest = mappedSubtests.find((s) => s.id === targetSubtestId);
 
 			if (!currentSubtest) {
 				return {
@@ -138,16 +164,14 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 					attempt: normalizedAttempt,
 					currentSubtest: null,
 					overallDeadline: normalizedAttempt.deadline,
-					breakDeadline: normalizedAttempt.breakEndsAt ?? null,
-					autoSubmittedSubtestId: null,
+					breakDeadline: phase.phase === "break" ? phase.breakEndsAt : null,
+					autoSubmittedSubtestId: phase.phase === "break" ? phase.autoSubmittedSubtestId : null,
 					totalSubtests: mappedSubtests.length,
 					completedSubtests: completedSubtestIds.size,
 				};
 			}
 
-			const currentSubtestAttempt = normalizedAttempt.subtestAttempts.find((sa) => sa.subtestId === currentSubtest.id);
-
-			if (!currentSubtestAttempt) {
+			if (phase.phase === "break") {
 				return {
 					...baseTryoutData,
 					attempt: normalizedAttempt,
@@ -158,8 +182,8 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 						status: "not_started" as const,
 					},
 					overallDeadline: normalizedAttempt.deadline,
-					breakDeadline: normalizedAttempt.breakEndsAt ?? null,
-					autoSubmittedSubtestId: null,
+					breakDeadline: phase.breakEndsAt,
+					autoSubmittedSubtestId: phase.autoSubmittedSubtestId,
 					totalSubtests: mappedSubtests.length,
 					completedSubtests: completedSubtestIds.size,
 				};
@@ -174,8 +198,8 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 				currentSubtest: {
 					...currentSubtest,
 					questions,
-					deadline: currentSubtestAttempt.deadline,
-					status: currentSubtestAttempt.status,
+					deadline: phase.deadline,
+					status: "ongoing" as const,
 				},
 				overallDeadline: normalizedAttempt.deadline,
 				breakDeadline: null,
@@ -239,15 +263,13 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const attempt = await repository.findAttemptForReview(input.attemptId, caller.id);
 			if (!attempt) throw new DomainError("NOT_FOUND", "Gagal menemukan pengerjaan tryout.");
 
-			const canSeeDiscussion = caller.isPremium || attempt.usedCredit || attempt.usedAccessCode;
-
 			const subtestAttempt = attempt.subtestAttempts.find((sa) => sa.subtestId === input.subtestId);
 			if (subtestAttempt?.status !== "finished") {
 				throw new DomainError("BAD_REQUEST", "Subtest belum selesai atau tidak ditemukan.");
 			}
 
 			const rows = await repository.listSubtestQuestionRows(input.subtestId, attempt.id);
-			const questions = flattenReviewQuestions(rows, canSeeDiscussion);
+			const questions = flattenReviewQuestions(rows);
 
 			const subtestData = await repository.findSubtestName(input.subtestId);
 			if (!subtestData) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
@@ -265,5 +287,5 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 
 export const tryoutReadService = createTryoutReadService({
 	repository: createTryoutRepository(db),
-	finalizeExpiredAttempt: (attemptId) => submitService.finalizeExpiredAttempt(attemptId),
+	reconcileFindAttempt: (tryoutId, userId, now) => submitService.reconcileFindAttempt(tryoutId, userId, now),
 });

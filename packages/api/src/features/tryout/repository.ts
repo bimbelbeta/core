@@ -49,11 +49,11 @@ export type SubmissionAttempt = AttemptRow & {
 	tryout: TryoutWithSubtests | null;
 	subtestAttempts: SubtestAttemptRow[];
 };
-export type SubtestStartAttempt = Pick<AttemptRow, "id" | "deadline"> & {
+export type SubtestStartAttempt = Pick<AttemptRow, "id" | "status" | "deadline" | "breakEndsAt" | "isRevoked"> & {
 	subtestAttempts: SubtestAttemptRow[];
 	tryout: (Pick<TryoutRow, "id"> & { subtests: SubtestRow[] }) | null;
 };
-export type ActiveSessionAttempt = Pick<AttemptRow, "id"> & {
+export type ActiveSessionAttempt = Pick<AttemptRow, "id" | "breakEndsAt"> & {
 	subtestAttempts: Array<Pick<SubtestAttemptRow, "status" | "deadline">>;
 };
 export type MemberTryoutListItem = {
@@ -99,9 +99,17 @@ export type ResultRow = {
 	};
 	subtestAttempts: Array<Pick<SubtestAttemptRow, "id" | "subtestId" | "status" | "completedAt" | "score">>;
 };
-export type ReviewAttemptRow = Pick<AttemptRow, "id" | "attemptNumber" | "usedCredit" | "usedAccessCode"> & {
+export type ReviewAttemptRow = Pick<AttemptRow, "id" | "attemptNumber"> & {
 	tryout?: { id: number; title: string; category: TryoutRow["category"] } | null;
 	subtestAttempts: SubtestAttemptRow[];
+};
+export type ActiveAttemptRow = Pick<AttemptRow, "id" | "attemptNumber" | "breakEndsAt"> & {
+	tryout:
+		| (Pick<TryoutRow, "id" | "title" | "category" | "status"> & {
+				subtests: Array<Pick<SubtestRow, "id" | "name" | "order">>;
+		  })
+		| null;
+	subtestAttempts: Array<Pick<SubtestAttemptRow, "subtestId" | "status" | "deadline">>;
 };
 export type ScoringAnswerRow = {
 	questionId: number;
@@ -158,6 +166,8 @@ export type MemberListQuery = {
 	limit: number;
 	backward: boolean;
 	cursorStartsAt: { date: Date | null; id: number } | null;
+	level?: "utbk" | "tka";
+	category?: TryoutRow["category"];
 };
 export type AdminListQuery = {
 	limit: number;
@@ -219,6 +229,8 @@ export function createTryoutRepository(client: DbClient) {
 		limit,
 		cursorStartsAt,
 		backward,
+		level,
+		category,
 	}: MemberListQuery): Promise<MemberTryoutListItem[]> {
 		return client
 			.select({
@@ -235,10 +247,41 @@ export function createTryoutRepository(client: DbClient) {
 			.from(tryout)
 			.leftJoin(tryoutAttempt, and(eq(tryoutAttempt.tryoutId, tryout.id), eq(tryoutAttempt.userId, userId)))
 			.where(
-				and(eq(tryout.status, "published"), cursorStartsAt ? memberCursorFilter(cursorStartsAt, backward) : undefined),
+				and(
+					eq(tryout.status, "published"),
+					category ? eq(tryout.category, category) : undefined,
+					level === "utbk"
+						? eq(tryout.category, "utbk")
+						: level === "tka"
+							? inArray(tryout.category, ["sd", "smp", "sma"])
+							: undefined,
+					cursorStartsAt ? memberCursorFilter(cursorStartsAt, backward) : undefined,
+				),
 			)
 			.orderBy(backward ? asc(tryout.startsAt) : desc(tryout.startsAt), backward ? asc(tryout.id) : desc(tryout.id))
 			.limit(limit + 1);
+	}
+
+	async function listActiveAttempts(userId: string, now: Date): Promise<ActiveAttemptRow[]> {
+		return client.query.tryoutAttempt.findMany({
+			columns: { id: true, attemptNumber: true, breakEndsAt: true },
+			where: { userId: { eq: userId }, status: { eq: "ongoing" }, isRevoked: { eq: false }, deadline: { gt: now } },
+			orderBy: { startedAt: "desc" },
+			with: {
+				tryout: {
+					columns: { id: true, title: true, category: true, status: true },
+					with: {
+						subtests: {
+							orderBy: (subtests, { asc }) => [asc(subtests.order)],
+							columns: { id: true, name: true, order: true },
+						},
+					},
+				},
+				subtestAttempts: {
+					columns: { subtestId: true, status: true, deadline: true },
+				},
+			},
+		});
 	}
 
 	async function findFeatured(userId: string): Promise<FeaturedTryoutRow | undefined> {
@@ -307,7 +350,7 @@ export function createTryoutRepository(client: DbClient) {
 
 	async function findAttemptForReview(attemptId: number, userId: string): Promise<ReviewAttemptRow | undefined> {
 		return client.query.tryoutAttempt.findFirst({
-			columns: { id: true, attemptNumber: true, usedCredit: true, usedAccessCode: true },
+			columns: { id: true, attemptNumber: true },
 			where: { id: { eq: attemptId }, userId: { eq: userId } },
 			with: {
 				subtestAttempts: true,
@@ -355,6 +398,21 @@ export function createTryoutRepository(client: DbClient) {
 			.orderBy(tryoutSubtestQuestion.order);
 	}
 
+	async function lockAttemptByIdForUpdate(id: number): Promise<AttemptRow | undefined> {
+		const [row] = await client.select().from(tryoutAttempt).where(eq(tryoutAttempt.id, id)).for("update").limit(1);
+		return row;
+	}
+
+	async function lockAttemptForUpdate(tryoutId: number, userId: string): Promise<AttemptRow | undefined> {
+		const [row] = await client
+			.select()
+			.from(tryoutAttempt)
+			.where(and(eq(tryoutAttempt.tryoutId, tryoutId), eq(tryoutAttempt.userId, userId)))
+			.for("update")
+			.limit(1);
+		return row;
+	}
+
 	async function findAttempt(tryoutId: number, userId: string): Promise<AttemptRow | undefined> {
 		const [row] = await client
 			.select()
@@ -379,7 +437,7 @@ export function createTryoutRepository(client: DbClient) {
 		userId: string,
 	): Promise<ActiveSessionAttempt | undefined> {
 		return client.query.tryoutAttempt.findFirst({
-			columns: { id: true },
+			columns: { id: true, breakEndsAt: true },
 			where: { tryoutId: { eq: tryoutId }, userId: { eq: userId }, status: { eq: "ongoing" } },
 			with: { subtestAttempts: { columns: { status: true, deadline: true } } },
 		});
@@ -387,7 +445,17 @@ export function createTryoutRepository(client: DbClient) {
 
 	async function findAttemptForSubmission(tryoutId: number, userId: string): Promise<SubmissionAttempt | undefined> {
 		return client.query.tryoutAttempt.findFirst({
-			where: { tryoutId: { eq: tryoutId }, userId: { eq: userId }, status: { eq: "ongoing" } },
+			where: { tryoutId: { eq: tryoutId }, userId: { eq: userId } },
+			with: {
+				subtestAttempts: true,
+				tryout: { with: { subtests: { orderBy: (subtests, { asc }) => [asc(subtests.order)] } } },
+			},
+		});
+	}
+
+	async function findAttemptForSubmissionById(id: number): Promise<SubmissionAttempt | undefined> {
+		return client.query.tryoutAttempt.findFirst({
+			where: { id: { eq: id } },
 			with: {
 				subtestAttempts: true,
 				tryout: { with: { subtests: { orderBy: (subtests, { asc }) => [asc(subtests.order)] } } },
@@ -400,7 +468,7 @@ export function createTryoutRepository(client: DbClient) {
 		userId: string,
 	): Promise<SubtestStartAttempt | undefined> {
 		return client.query.tryoutAttempt.findFirst({
-			columns: { id: true, deadline: true },
+			columns: { id: true, status: true, deadline: true, breakEndsAt: true, isRevoked: true },
 			where: { tryoutId: { eq: tryoutId }, userId: { eq: userId } },
 			with: {
 				subtestAttempts: true,
@@ -425,13 +493,30 @@ export function createTryoutRepository(client: DbClient) {
 	}
 
 	async function insertAttempt(values: AttemptInsert): Promise<AttemptRow | undefined> {
-		const [row] = await client.insert(tryoutAttempt).values(values).returning();
+		const [row] = await client
+			.insert(tryoutAttempt)
+			.values(values)
+			.onConflictDoNothing({ target: [tryoutAttempt.userId, tryoutAttempt.tryoutId, tryoutAttempt.attemptNumber] })
+			.returning();
 		return row;
 	}
 
 	async function insertSubtestAttempt(values: SubtestAttemptInsert): Promise<SubtestAttemptRow | undefined> {
 		const [row] = await client.insert(tryoutSubtestAttempt).values(values).returning();
 		return row;
+	}
+
+	async function insertSubtestAttempts(values: SubtestAttemptInsert[]): Promise<SubtestAttemptRow[]> {
+		if (values.length === 0) return [];
+		return client.insert(tryoutSubtestAttempt).values(values).returning();
+	}
+
+	async function updateAttemptBreakAndDeadline(
+		attemptId: number,
+		breakEndsAt: Date | null,
+		deadline: Date,
+	): Promise<void> {
+		await client.update(tryoutAttempt).set({ breakEndsAt, deadline }).where(eq(tryoutAttempt.id, attemptId));
 	}
 
 	async function consumeAccessCodeQuota(codeId: number): Promise<Pick<AccessCodeRow, "id"> | undefined> {
@@ -544,19 +629,26 @@ export function createTryoutRepository(client: DbClient) {
 		return rows.map((row) => row.id);
 	}
 
-	async function finishSubtestAttempt(id: number): Promise<void> {
+	async function finishSubtestAttempt(id: number, options?: { completedAt?: Date; autoSubmitted?: boolean }) {
 		await client
 			.update(tryoutSubtestAttempt)
-			.set({ status: "finished", completedAt: new Date() })
+			.set({
+				status: "finished",
+				completedAt: options?.completedAt ?? new Date(),
+				autoSubmitted: options?.autoSubmitted ?? false,
+			})
 			.where(eq(tryoutSubtestAttempt.id, id));
 	}
 
-	async function finishAttempt(id: number): Promise<void> {
-		const now = new Date();
-		await client.update(tryoutAttempt).set({ completedAt: now, status: "finished" }).where(eq(tryoutAttempt.id, id));
+	async function finishAttempt(id: number, options?: { completedAt?: Date; autoSubmitted?: boolean }) {
+		const completedAt = options?.completedAt ?? new Date();
+		await client
+			.update(tryoutAttempt)
+			.set({ completedAt, status: "finished", breakEndsAt: null })
+			.where(and(eq(tryoutAttempt.id, id), eq(tryoutAttempt.status, "ongoing")));
 		await client
 			.update(tryoutSubtestAttempt)
-			.set({ status: "finished", completedAt: now })
+			.set({ status: "finished", completedAt, autoSubmitted: options?.autoSubmitted ?? false })
 			.where(and(eq(tryoutSubtestAttempt.tryoutAttemptId, id), eq(tryoutSubtestAttempt.status, "ongoing")));
 	}
 
@@ -957,22 +1049,28 @@ export function createTryoutRepository(client: DbClient) {
 		findTryoutById,
 		findTryoutId,
 		listForMember,
+		listActiveAttempts,
 		findFeatured,
 		listHistory,
 		findFinishedAttemptResult,
 		findAttemptForReview,
 		findSubtestName,
 		listSubtestQuestionRows,
+		lockAttemptByIdForUpdate,
+		lockAttemptForUpdate,
 		findAttempt,
 		findAttemptWithSubtestAttempts,
 		findOngoingAttemptForSession,
 		findAttemptForSubmission,
+		findAttemptForSubmissionById,
 		findAttemptForSubtestStart,
 		listSubtestsForTryout,
 		countForAdmin,
 		listRecentWithCounts,
 		insertAttempt,
 		insertSubtestAttempt,
+		insertSubtestAttempts,
+		updateAttemptBreakAndDeadline,
 		consumeAccessCodeQuota,
 		upsertAnswer,
 		toggleAnswerDoubtful,
