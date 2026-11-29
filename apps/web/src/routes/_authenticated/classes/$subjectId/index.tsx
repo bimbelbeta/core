@@ -11,7 +11,6 @@ import {
 	BreadcrumbList,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Container } from "@/components/ui/container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
@@ -77,24 +76,16 @@ function RouteComponent() {
 	}, [contents.data?.subject?.id, mutate]);
 
 	if (contents.isPending) {
-		return (
-			<Container>
-				<Skeleton className="h-70 w-full" />
-			</Container>
-		);
+		return <Skeleton className="h-70 w-full" />;
 	}
 
 	if (contents.isError) {
-		return (
-			<Container>
-				<Typography tone="destructive">Error: {contents.error.message}</Typography>
-			</Container>
-		);
+		return <Typography tone="destructive">Error: {contents.error.message}</Typography>;
 	}
 	if (!contents.data) return notFound();
 
 	return (
-		<div className="-mt-5 space-y-4 sm:-mt-3">
+		<>
 			<ClassHeader subject={contents.data.subject} />
 
 			{/* Since search is admin only feature */}
@@ -132,19 +123,17 @@ function RouteComponent() {
 				</BreadcrumbList>
 			</Breadcrumb>
 
-			<div className="space-y-4">
-				<ContentList
-					items={contents.data.items}
-					isLoading={contents.isPending}
-					error={undefined}
-					searchQuery={searchQuery}
-					showCount={Boolean(searchQuery)}
-					hasMore={!!contents.data.pageInfo?.hasNextPage}
-					onLoadMore={() => updateSearch({ after: contents.data?.pageInfo?.endCursor ?? undefined })}
-					userIsPremium={userIsPremium}
-					userRole={userRole}
-				/>
-			</div>
-		</div>
+			<ContentList
+				items={contents.data.items}
+				isLoading={contents.isPending}
+				error={undefined}
+				searchQuery={searchQuery}
+				showCount={Boolean(searchQuery)}
+				hasMore={!!contents.data.pageInfo?.hasNextPage}
+				onLoadMore={() => updateSearch({ after: contents.data?.pageInfo?.endCursor ?? undefined })}
+				userIsPremium={userIsPremium}
+				userRole={userRole}
+			/>
+		</>
 	);
 }

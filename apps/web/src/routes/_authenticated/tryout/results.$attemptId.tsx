@@ -43,7 +43,7 @@ function RouteComponent() {
 
 	if (isPending) {
 		return (
-			<div className="flex flex-col gap-8">
+			<>
 				<div className="space-y-4">
 					<Skeleton className="h-10 w-32" />
 					<Skeleton className="h-10 w-64" />
@@ -56,7 +56,7 @@ function RouteComponent() {
 					<Skeleton className="h-8 w-48" />
 					<Skeleton className="h-96 w-full" />
 				</div>
-			</div>
+			</>
 		);
 	}
 
@@ -74,7 +74,7 @@ function RouteComponent() {
 	const isPassed = score >= scaledPassingGrade;
 
 	return (
-		<div className="flex flex-col gap-8">
+		<>
 			{/* Header Section */}
 			<div className="space-y-6">
 				<Button variant="default" asChild>
@@ -204,6 +204,6 @@ function RouteComponent() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
-		</div>
+		</>
 	);
 }

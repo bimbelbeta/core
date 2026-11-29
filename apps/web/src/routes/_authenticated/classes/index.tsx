@@ -65,20 +65,16 @@ function RouteComponent() {
 	});
 
 	return (
-		<div className="-mt-5 sm:-mt-3">
+		<>
 			<SubjectHeader />
 
-			{/*<hr className="my-3 sm:my-4" />*/}
-
-			<div className="my-3 space-y-3 sm:my-4">
-				<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-					<SubjectFilters
-						activeFilter={activeFilter}
-						onChange={(category) => updateSearch({ category: category === "all" ? undefined : category })}
-					/>
-					<div className="max-w-md flex-1">
-						<SearchInput value={searchQuery} onChange={(q) => updateSearch({ q })} placeholder="Cari kelas..." />
-					</div>
+			<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+				<SubjectFilters
+					activeFilter={activeFilter}
+					onChange={(category) => updateSearch({ category: category === "all" ? undefined : category })}
+				/>
+				<div className="max-w-md flex-1">
+					<SearchInput value={searchQuery} onChange={(q) => updateSearch({ q })} placeholder="Cari kelas..." />
 				</div>
 			</div>
 
@@ -117,6 +113,6 @@ function RouteComponent() {
 					defaultCategory={activeFilter === "all" ? undefined : activeFilter}
 				/>
 			)}
-		</div>
+		</>
 	);
 }
