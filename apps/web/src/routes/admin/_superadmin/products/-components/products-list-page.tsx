@@ -26,7 +26,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
@@ -79,34 +79,36 @@ export function ProductsListPage() {
 					searchPlaceholder="Cari nama produk..."
 					onReset={hasFilters ? handleReset : undefined}
 				>
-					<Select value={variant ?? "all"} onValueChange={handleVariantChange}>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua varian" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua varian</SelectItem>
-							{Object.entries(variantConfig).map(([value, config]) => {
-								const VariantIcon = config.icon;
-								return (
-									<SelectItem key={value} value={value}>
-										<span className="text-muted-foreground inline-flex items-center gap-1.5">
-											<VariantIcon className="size-3.5 shrink-0" />
-											{config.label}
-										</span>
-									</SelectItem>
-								);
-							})}
-						</SelectContent>
-					</Select>
-					<Select value={includeDeleted ? "true" : "false"} onValueChange={handleIncludeDeletedChange}>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Status" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="true">Semua produk</SelectItem>
-							<SelectItem value="false">Hanya aktif</SelectItem>
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "variant",
+								label: "Varian",
+								value: variant ?? "all",
+								onValueChange: handleVariantChange,
+								options: Object.entries(variantConfig).map(([value, config]) => {
+									const VariantIcon = config.icon;
+									return {
+										value,
+										label: (
+											<span className="text-muted-foreground inline-flex items-center gap-1.5">
+												<VariantIcon className="size-3.5 shrink-0" />
+												{config.label}
+											</span>
+										),
+									};
+								}),
+							},
+							{
+								key: "includeDeleted",
+								label: "Produk",
+								value: includeDeleted ? "true" : "false",
+								emptyValue: "false",
+								onValueChange: handleIncludeDeletedChange,
+								options: [{ value: "true", label: "Termasuk yang dihapus" }],
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>

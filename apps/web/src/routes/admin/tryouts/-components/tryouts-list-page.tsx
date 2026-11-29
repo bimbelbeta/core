@@ -37,6 +37,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { FilterMenu } from "@/components/ui/filter-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
@@ -101,32 +102,27 @@ export function TryoutsListPage() {
 						</Select>
 					}
 				>
-					<Select value={category ?? "all"} onValueChange={handleCategoryChange}>
-						<SelectTrigger className="w-full sm:w-44">
-							<SelectValue placeholder="Semua kategori" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua kategori</SelectItem>
-							{Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => (
-								<SelectItem key={value} value={value}>
-									{label}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-					<Select value={status ?? "all"} onValueChange={handleStatusChange}>
-						<SelectTrigger className="w-full sm:w-44">
-							<SelectValue placeholder="Semua status" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua status</SelectItem>
-							{Object.entries(TRYOUT_STATUS_BADGE).map(([value]) => (
-								<SelectItem key={value} value={value}>
-									<TryoutStatus status={TryoutStatusSchema.assert(value)} />
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "category",
+								label: "Kategori",
+								value: category ?? "all",
+								onValueChange: handleCategoryChange,
+								options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
+							},
+							{
+								key: "status",
+								label: "Status",
+								value: status ?? "all",
+								onValueChange: handleStatusChange,
+								options: Object.keys(TRYOUT_STATUS_BADGE).map((value) => ({
+									value,
+									label: <TryoutStatus status={TryoutStatusSchema.assert(value)} />,
+								})),
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>

@@ -30,7 +30,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
@@ -121,23 +121,20 @@ function RouteComponent() {
 					searchPlaceholder="Cari universitas..."
 					onReset={search || isActive !== undefined ? handleReset : undefined}
 				>
-					<Select
-						value={isActive === undefined ? "all" : isActive ? "true" : "false"}
-						onValueChange={handleStatusChange}
-					>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua status" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua status</SelectItem>
-							<SelectItem value="true">
-								<AdminStatus tone="positive">Aktif</AdminStatus>
-							</SelectItem>
-							<SelectItem value="false">
-								<AdminStatus tone="neutral">Nonaktif</AdminStatus>
-							</SelectItem>
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "status",
+								label: "Status",
+								value: isActive === undefined ? "all" : isActive ? "true" : "false",
+								onValueChange: handleStatusChange,
+								options: [
+									{ value: "true", label: <AdminStatus tone="positive">Aktif</AdminStatus> },
+									{ value: "false", label: <AdminStatus tone="neutral">Nonaktif</AdminStatus> },
+								],
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>

@@ -36,7 +36,7 @@ export function AdminTableToolbar({
 				placeholder={searchPlaceholder}
 				className={cn("h-8 w-full shadow-none sm:max-w-xs", searchClassName)}
 			/>
-			{children && <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">{children}</div>}
+			{children && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{children}</div>}
 			{trailing && <div className="w-full sm:ml-auto sm:w-auto">{trailing}</div>}
 			{onReset && (
 				<Button variant="ghost-muted" size="xs" onClick={onReset}>

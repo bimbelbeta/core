@@ -26,7 +26,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
@@ -71,26 +71,22 @@ export function ReferralListPage() {
 					searchPlaceholder="Cari kode referral..."
 					onReset={hasFilters ? handleReset : undefined}
 				>
-					<Select value={status} onValueChange={handleStatusChange}>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua status" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua status</SelectItem>
-							<SelectItem value="aktif">
-								<AdminStatus tone="positive">Aktif</AdminStatus>
-							</SelectItem>
-							<SelectItem value="nonaktif">
-								<AdminStatus tone="neutral">Nonaktif</AdminStatus>
-							</SelectItem>
-							<SelectItem value="kedaluwarsa">
-								<AdminStatus tone="danger">Kedaluwarsa</AdminStatus>
-							</SelectItem>
-							<SelectItem value="kuota_habis">
-								<AdminStatus tone="warning">Kuota habis</AdminStatus>
-							</SelectItem>
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "status",
+								label: "Status",
+								value: status ?? "all",
+								onValueChange: handleStatusChange,
+								options: [
+									{ value: "aktif", label: <AdminStatus tone="positive">Aktif</AdminStatus> },
+									{ value: "nonaktif", label: <AdminStatus tone="neutral">Nonaktif</AdminStatus> },
+									{ value: "kedaluwarsa", label: <AdminStatus tone="danger">Kedaluwarsa</AdminStatus> },
+									{ value: "kuota_habis", label: <AdminStatus tone="warning">Kuota habis</AdminStatus> },
+								],
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>

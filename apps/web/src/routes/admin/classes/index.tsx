@@ -34,7 +34,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
@@ -124,24 +124,21 @@ function RouteComponent() {
 					searchPlaceholder="Cari kelas..."
 					onReset={hasFilters ? () => updateSearch({ q: undefined, category: undefined }) : undefined}
 				>
-					<Select
-						value={activeFilter}
-						onValueChange={(value) =>
-							updateSearch({ category: value === "all" ? undefined : (value as SubjectCategory) })
-						}
-					>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua kelas" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua kelas</SelectItem>
-							{Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => (
-								<SelectItem key={value} value={value}>
-									<AdminChip>{label}</AdminChip>
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "category",
+								label: "Kategori",
+								value: activeFilter,
+								onValueChange: (value) =>
+									updateSearch({ category: SubjectCategorySchema.allows(value) ? value : undefined }),
+								options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({
+									value,
+									label: <AdminChip>{label}</AdminChip>,
+								})),
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>

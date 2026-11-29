@@ -20,7 +20,7 @@ import {
 import { AdminTablePaginationWrapper, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import { PaginationButtons } from "@/components/admin/pagination-buttons";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FilterMenu } from "@/components/ui/filter-menu";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
@@ -96,30 +96,24 @@ function QuestionsListPage() {
 							: undefined
 					}
 				>
-					<Select value={questionType ?? "all"} onValueChange={handleTypeChange}>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua tipe" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua tipe</SelectItem>
-							<SelectItem value="multiple_choice">{QUESTION_TYPE_LABELS.multiple_choice}</SelectItem>
-							<SelectItem value="multiple_choice_complex">{QUESTION_TYPE_LABELS.multiple_choice_complex}</SelectItem>
-							<SelectItem value="essay">{QUESTION_TYPE_LABELS.essay}</SelectItem>
-						</SelectContent>
-					</Select>
-					<Select value={category ?? "all"} onValueChange={handleCategoryChange}>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua kategori" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua kategori</SelectItem>
-							{Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => (
-								<SelectItem key={value} value={value}>
-									{label}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "type",
+								label: "Tipe",
+								value: questionType ?? "all",
+								onValueChange: handleTypeChange,
+								options: Object.entries(QUESTION_TYPE_LABELS).map(([value, label]) => ({ value, label })),
+							},
+							{
+								key: "category",
+								label: "Kategori",
+								value: category ?? "all",
+								onValueChange: handleCategoryChange,
+								options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>

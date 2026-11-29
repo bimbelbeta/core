@@ -48,7 +48,18 @@
 		],
 		"shadcn/no-arbitrary-values": "error",
 		"shadcn/no-inline-styles": "error",
-		"shadcn/require-static-classes": "error"
+		"shadcn/require-static-classes": "error",
+		"no-restricted-imports": [
+			"error",
+			{
+				"patterns": [
+					{
+						"group": ["radix-ui", "@radix-ui/**", "@ui-sdk/**"],
+						"message": "Import the primitive from @/components/ui instead. Only components/ui wraps radix-ui and @ui-sdk (docs/adr/0002)."
+					}
+				]
+			}
+		]
 	},
 	"overrides": [
 		{
@@ -75,7 +86,8 @@
 				"react/purity": "off",
 				"react/immutability": "off",
 				"react/use-memo": "off",
-				"jsx-a11y/no-autofocus": "off"
+				"jsx-a11y/no-autofocus": "off",
+				"no-restricted-imports": "off"
 			}
 		},
 		{
@@ -90,7 +102,8 @@
 				"shadcn/no-restyle": "off",
 				"shadcn/no-arbitrary-values": "off",
 				"shadcn/no-raw-colors": "off",
-				"shadcn/require-static-classes": "off"
+				"shadcn/require-static-classes": "off",
+				"no-restricted-imports": "off"
 			}
 		}
 	],
