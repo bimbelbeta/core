@@ -12,7 +12,7 @@ import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
 
 const searchSchema = type({
-	token: "string",
+	"token?": "string",
 });
 
 export const Route = createFileRoute("/_auth/reset-password")({
@@ -27,16 +27,38 @@ export const Route = createFileRoute("/_auth/reset-password")({
 });
 
 function RouteComponent() {
+	const { token } = Route.useSearch();
+
 	return (
 		<main className="flex min-h-screen w-full flex-col items-center pt-32">
-			<ResetPasswordForm />
+			{token ? <ResetPasswordForm token={token} /> : <InvalidResetLink />}
 		</main>
 	);
 }
 
-function ResetPasswordForm() {
+function InvalidResetLink() {
+	return (
+		<div className="w-full max-w-md">
+			<Image src="/avatar/study-avatar.webp" alt="Study Avatar" width={128} height={128} className="mx-auto" />
+			<Card
+				variant="unpadded"
+				className="border-primary/50 flex w-full flex-col items-center gap-4 rounded-sm p-8 text-center shadow-lg"
+			>
+				<Typography variant="display" className="text-primary">
+					<span className="font-bold">Link </span>
+					Tidak Valid
+				</Typography>
+				<Typography>Link reset password tidak valid atau sudah kedaluwarsa.</Typography>
+				<Button asChild className="w-full">
+					<Link to="/forgot-password">Minta Link Baru</Link>
+				</Button>
+			</Card>
+		</div>
+	);
+}
+
+function ResetPasswordForm({ token }: { token: string }) {
 	const navigate = useNavigate();
-	const search = Route.useSearch();
 
 	const form = useForm({
 		defaultValues: {
@@ -51,7 +73,7 @@ function ResetPasswordForm() {
 			await authClient.resetPassword(
 				{
 					newPassword: value.newPassword,
-					token: search.token,
+					token,
 				},
 				{
 					onSuccess: () => {

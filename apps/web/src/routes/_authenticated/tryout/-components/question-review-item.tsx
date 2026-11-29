@@ -1,3 +1,4 @@
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { CaretUpIcon, CheckCircleIcon, CheckSquare, Square, XCircleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
@@ -11,7 +12,7 @@ type QuestionReviewItemProps = {
 	question: {
 		id: number;
 		content: unknown;
-		type: "multiple_choice" | "multiple_choice_complex" | "essay";
+		type: QuestionType;
 		choices: Array<{
 			id: number;
 			content: string;

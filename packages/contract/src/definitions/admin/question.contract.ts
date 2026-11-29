@@ -1,6 +1,7 @@
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
+import { QuestionTypeSchema, SubjectCategorySchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
@@ -8,7 +9,6 @@ import { oc } from "@/lib/contract-definition";
 const ChoiceSchema = createSelectSchema(questionChoice)
 	.pick("questionId", "code", "content", "isCorrect", "createdAt", "updatedAt")
 	.merge({ id: "number" });
-const QuestionTypeSchema = "'multiple_choice' | 'multiple_choice_complex' | 'essay'";
 const QuestionChoiceInputSchema = type({
 	content: "string",
 	isCorrect: "boolean",
@@ -64,9 +64,9 @@ export const adminQuestionContract = {
 			type({
 				"...": PaginationInputSchema,
 				search: "string?",
-				type: "'multiple_choice' | 'multiple_choice_complex' | 'essay'?",
+				"type?": QuestionTypeSchema,
 				tag: "string?",
-				category: "'sd' | 'smp' | 'sma' | 'utbk'?",
+				"category?": SubjectCategorySchema,
 				excludeIds: "number[]?",
 			}),
 		)

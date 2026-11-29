@@ -1,3 +1,9 @@
+import {
+	type QuestionType,
+	QuestionTypeSchema,
+	type SubjectCategory,
+	SubjectCategorySchema,
+} from "@bimbelbeta/contract/common/enums";
 import { CheckCircleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
@@ -9,25 +15,17 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Item } from "@/components/ui/item";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { orpc } from "@/lib/orpc";
-import {
-	QUESTION_TYPE_BADGE,
-	QUESTION_TYPE_LABELS,
-	type QuestionType,
-	questionTypeSchema,
-	SUBJECT_CATEGORY_LABELS,
-	type SubjectCategory,
-	subjectCategorySchema,
-} from "@/lib/schemas";
+import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
 type CategoryFilter = "all" | SubjectCategory;
 type TypeFilter = "all" | QuestionType;
 
 function isCategoryFilter(v: string): v is CategoryFilter {
-	return v === "all" || subjectCategorySchema.allows(v);
+	return v === "all" || SubjectCategorySchema.allows(v);
 }
 
-const isTypeFilter = (v: string): v is TypeFilter => v === "all" || questionTypeSchema.allows(v);
+const isTypeFilter = (v: string): v is TypeFilter => v === "all" || QuestionTypeSchema.allows(v);
 
 interface QuestionPickerDialogProps {
 	open: boolean;

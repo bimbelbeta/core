@@ -251,7 +251,7 @@ function SignUpForm() {
 					onClick={() =>
 						authClient.signIn.social({
 							provider: "google",
-							callbackURL: `${window.location.href}/dashboard`,
+							callbackURL: `${window.location.origin}/dashboard`,
 						})
 					}
 					variant="outline"

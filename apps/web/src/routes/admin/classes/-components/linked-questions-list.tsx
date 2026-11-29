@@ -1,3 +1,4 @@
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { DotsSixVertical, Trash } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { Reorder, useDragControls } from "motion/react";
@@ -24,7 +25,7 @@ import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS } from "@/lib/schemas";
 interface LinkedQuestion {
 	questionId: number;
 	order: number;
-	type: "multiple_choice" | "multiple_choice_complex" | "essay";
+	type: QuestionType;
 	content: unknown;
 	discussion: unknown;
 	tags: string[];

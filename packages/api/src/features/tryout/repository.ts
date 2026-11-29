@@ -1,3 +1,4 @@
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
@@ -35,7 +36,6 @@ export type SubtestChanges = Partial<SubtestInsert>;
 
 export type TryoutStatus = TryoutRow["status"];
 export type AttemptStatus = AttemptRow["status"];
-export type QuestionType = "multiple_choice" | "multiple_choice_complex" | "essay";
 
 export type TryoutWithSubtests = TryoutRow & { subtests: Array<SubtestRow & { questionCount?: number }> };
 export type AttemptWithSubtestAttempts = AttemptRow & { subtestAttempts: SubtestAttemptRow[] };

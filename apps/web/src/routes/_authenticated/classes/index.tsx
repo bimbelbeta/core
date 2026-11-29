@@ -1,3 +1,4 @@
+import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -13,12 +14,11 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
-import { type SubjectCategory, subjectCategorySchema } from "@/lib/schemas";
 import { createMeta } from "@/lib/seo-utils";
 
 const searchSchema = type({
 	"q?": "string",
-	"category?": subjectCategorySchema,
+	"category?": SubjectCategorySchema,
 });
 
 export const Route = createFileRoute("/_authenticated/classes/")({

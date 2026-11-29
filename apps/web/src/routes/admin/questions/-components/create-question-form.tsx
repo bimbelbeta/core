@@ -1,3 +1,4 @@
+import { type QuestionType, QuestionTypeSchema } from "@bimbelbeta/contract/common/enums";
 import { FloppyDiskIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
@@ -21,13 +22,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TagInput } from "@/components/ui/tag-input";
 import { Typography } from "@/components/ui/typography";
 import { orpc, queryClient } from "@/lib/orpc";
-import { QUESTION_TYPE_SHORT_LABELS, type QuestionType, questionTypeSchema } from "@/lib/schemas";
+import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { MultipleChoiceComplexQuestionForm } from "./multiple-choice-complex-question-form";
 import { MultipleChoiceQuestionForm } from "./multiple-choice-question-form";
 import type { Choice } from "./types";
 
 interface CreateQuestionFormProps {
-	questionType: "multiple_choice" | "multiple_choice_complex" | "essay";
+	questionType: QuestionType;
 	subtestId?: number;
 	onSuccess: () => void;
 	onCancel: () => void;
@@ -165,7 +166,7 @@ export function CreateQuestionForm({
 								<Tabs
 									value={questionType}
 									onValueChange={(val) => {
-										if (questionTypeSchema.allows(val)) setQuestionType(val);
+										if (QuestionTypeSchema.allows(val)) setQuestionType(val);
 									}}
 								>
 									<TabsList>

@@ -1,3 +1,4 @@
+import type { StudyProgramCategory } from "@bimbelbeta/contract/common/enums";
 import { db } from "@bimbelbeta/db";
 import { DomainError } from "@/lib/domain-error";
 import { buildIdCursorPage, decodeIdPage } from "@/lib/pagination/cursor";
@@ -41,7 +42,7 @@ export type CreateStudyProgramServiceInput = {
 	name: string;
 	slug: string;
 	description?: string;
-	category: "SAINTEK" | "SOSHUM";
+	category: StudyProgramCategory;
 };
 
 export type UpdateStudyProgramServiceInput = {
@@ -49,7 +50,7 @@ export type UpdateStudyProgramServiceInput = {
 	name?: string;
 	slug?: string;
 	description?: string;
-	category?: "SAINTEK" | "SOSHUM";
+	category?: StudyProgramCategory;
 };
 
 export type UpdateUniversityProgramServiceInput = {
@@ -328,7 +329,7 @@ export function createUniversityService({ repository }: { repository: University
 			return { items, pageInfo: { ...pageInfo, totalCount } };
 		},
 
-		async listStudyPrograms(input: PageServiceInput & { search?: string; category?: "SAINTEK" | "SOSHUM" }) {
+		async listStudyPrograms(input: PageServiceInput & { search?: string; category?: StudyProgramCategory }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
 			const rows = await repository.listStudyPrograms({
 				limit,

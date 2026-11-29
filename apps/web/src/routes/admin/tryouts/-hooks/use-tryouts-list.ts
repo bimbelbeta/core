@@ -1,10 +1,10 @@
+import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
 import { orpc } from "@/lib/orpc";
-import { subjectCategorySchema, tryoutStatusSchema } from "@/lib/schemas";
 import { withoutSearchKey } from "@/lib/tanstack-router-utils";
 
 export function useTryoutsList() {
@@ -59,14 +59,14 @@ export function useTryoutsList() {
 	const handleCategoryChange = (value: string) => {
 		const rest = withoutSearchKey(baseSearchParams, "category");
 		navigate({
-			search: value !== "all" ? { ...rest, category: subjectCategorySchema.assert(value) } : rest,
+			search: value !== "all" ? { ...rest, category: SubjectCategorySchema.assert(value) } : rest,
 		});
 	};
 
 	const handleStatusChange = (value: string) => {
 		const rest = withoutSearchKey(baseSearchParams, "status");
 		navigate({
-			search: value !== "all" ? { ...rest, status: tryoutStatusSchema.assert(value) } : rest,
+			search: value !== "all" ? { ...rest, status: TryoutStatusSchema.assert(value) } : rest,
 		});
 	};
 

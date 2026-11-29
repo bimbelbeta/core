@@ -1,3 +1,4 @@
+import { TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
 import { DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -40,7 +41,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
-import { SUBJECT_CATEGORY_LABELS, TRYOUT_STATUS_BADGE, tryoutStatusSchema } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS, TRYOUT_STATUS_BADGE } from "@/lib/schemas";
 import { useTryoutsList } from "../-hooks/use-tryouts-list";
 import { AddTryoutDialog } from "./add-tryout-dialog";
 
@@ -121,7 +122,7 @@ export function TryoutsListPage() {
 							<SelectItem value="all">Semua status</SelectItem>
 							{Object.entries(TRYOUT_STATUS_BADGE).map(([value]) => (
 								<SelectItem key={value} value={value}>
-									<TryoutStatus status={tryoutStatusSchema.assert(value)} />
+									<TryoutStatus status={TryoutStatusSchema.assert(value)} />
 								</SelectItem>
 							))}
 						</SelectContent>

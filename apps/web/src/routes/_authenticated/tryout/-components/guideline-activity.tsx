@@ -1,3 +1,4 @@
+import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { ArrowUpRightIcon, CalendarBlankIcon, InfoIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -10,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
-import { SUBJECT_CATEGORY_LABELS, type SubjectCategory, subjectCategorySchema } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { TryoutStartConfirmation } from "./tryout-start-confirmation";
 
 const LEVEL_CATEGORIES: Record<"tka" | "utbk", readonly SubjectCategory[]> = {
@@ -23,7 +24,7 @@ type TryoutLevel = keyof typeof LEVEL_CATEGORIES;
 function normalizeTryoutCategory(category: string | null | undefined): SubjectCategory | null {
 	if (!category) return null;
 	const normalized = category.trim().toLowerCase();
-	return subjectCategorySchema.allows(normalized) ? normalized : null;
+	return SubjectCategorySchema.allows(normalized) ? normalized : null;
 }
 
 interface GuidelineActivityProps {

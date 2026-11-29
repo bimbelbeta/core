@@ -1,22 +1,19 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { Link } from "@tanstack/react-router";
+import { createLink } from "@tanstack/react-router";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "../ui/button";
 
-type BackButtonProps = {
-	to: string;
-	search?: Record<string, string | number | boolean | undefined>;
-};
-
-export function BackButton({ to, search }: BackButtonProps) {
+function BackButtonAnchor({ className, children: _children, ...props }: ComponentProps<"a">) {
 	return (
-		<Link
-			to={to}
-			search={search}
-			className={cn(buttonVariants({ size: "sm" }), "gap-2 px-3.5 py-2 text-xs text-white shadow-xs")}
+		<a
+			{...props}
+			className={cn(buttonVariants({ size: "sm" }), "gap-2 px-3.5 py-2 text-xs text-white shadow-xs", className)}
 		>
 			<ArrowLeftIcon size={20} weight="bold" />
 			Kembali
-		</Link>
+		</a>
 	);
 }
+
+export const BackButton = createLink(BackButtonAnchor);

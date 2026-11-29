@@ -1,6 +1,7 @@
 import { studyProgram } from "@bimbelbeta/db/schema/university";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
+import { StudyProgramCategorySchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { oc } from "@/lib/contract-definition";
 
@@ -11,7 +12,7 @@ const StudyProgramSchema = createSelectSchema(studyProgram)
 export const adminStudyProgramsContract = {
 	list: oc
 		.route({ path: "/admin/study-programs", method: "GET", tags: ["Admin - Study Programs"] })
-		.input(type({ "...": PaginationInputSchema, search: "string?", category: '"SAINTEK" | "SOSHUM"?' }))
+		.input(type({ "...": PaginationInputSchema, search: "string?", "category?": StudyProgramCategorySchema }))
 		.output(type({ items: StudyProgramSchema.array(), pageInfo: PageInfoSchema })),
 	find: oc
 		.route({ path: "/admin/study-programs/{id}", method: "GET", tags: ["Admin - Study Programs"] })
@@ -19,7 +20,7 @@ export const adminStudyProgramsContract = {
 		.output(StudyProgramSchema),
 	create: oc
 		.route({ path: "/admin/study-programs", method: "POST", tags: ["Admin - Study Programs"] })
-		.input(type({ name: "string", slug: "string", description: "string?", category: '"SAINTEK" | "SOSHUM"' }))
+		.input(type({ name: "string", slug: "string", description: "string?", category: StudyProgramCategorySchema }))
 		.output(type({ message: "string", id: "number" })),
 	update: oc
 		.route({ path: "/admin/study-programs/{id}", method: "PATCH", tags: ["Admin - Study Programs"] })
@@ -29,7 +30,7 @@ export const adminStudyProgramsContract = {
 				name: "string?",
 				slug: "string?",
 				description: "string?",
-				category: '"SAINTEK" | "SOSHUM"?',
+				"category?": StudyProgramCategorySchema,
 			}),
 		)
 		.output(type({ message: "string" })),

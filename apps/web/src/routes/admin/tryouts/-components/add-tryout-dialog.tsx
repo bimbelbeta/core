@@ -1,3 +1,9 @@
+import {
+	type SubjectCategory,
+	SubjectCategorySchema,
+	TryoutStatusSchema,
+	type TryoutStatus as TryoutStatusValue,
+} from "@bimbelbeta/contract/common/enums";
 import { CalendarIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
@@ -24,14 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import {
-	SUBJECT_CATEGORY_LABELS,
-	type SubjectCategory,
-	subjectCategorySchema,
-	TRYOUT_STATUS_BADGE,
-	type TryoutStatus as TryoutStatusValue,
-	tryoutStatusSchema,
-} from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS, TRYOUT_STATUS_BADGE } from "@/lib/schemas";
 
 export function AddTryoutDialog({
 	open,
@@ -82,9 +81,9 @@ export function AddTryoutDialog({
 		validators: {
 			onChange: type({
 				title: "string >= 1",
-				category: subjectCategorySchema,
+				category: SubjectCategorySchema,
 				duration: "1 <= number <= 500",
-				status: tryoutStatusSchema,
+				status: TryoutStatusSchema,
 			}),
 		},
 	});
@@ -166,7 +165,7 @@ export function AddTryoutDialog({
 									<AdminFieldRow label="Kategori" htmlFor={field.name}>
 										<Select
 											value={field.state.value}
-											onValueChange={(val) => field.handleChange(subjectCategorySchema.assert(val))}
+											onValueChange={(val) => field.handleChange(SubjectCategorySchema.assert(val))}
 										>
 											<SelectTrigger id={field.name} className="w-full">
 												<SelectValue placeholder="Pilih kategori" />
@@ -188,7 +187,7 @@ export function AddTryoutDialog({
 									<AdminFieldRow label="Status" htmlFor={field.name}>
 										<Select
 											value={field.state.value}
-											onValueChange={(val) => field.handleChange(tryoutStatusSchema.assert(val))}
+											onValueChange={(val) => field.handleChange(TryoutStatusSchema.assert(val))}
 										>
 											<SelectTrigger id={field.name} className="w-full">
 												<SelectValue placeholder="Pilih status">
@@ -198,7 +197,7 @@ export function AddTryoutDialog({
 											<SelectContent>
 												{Object.keys(TRYOUT_STATUS_BADGE).map((value) => (
 													<SelectItem key={value} value={value}>
-														<TryoutStatus status={tryoutStatusSchema.assert(value)} />
+														<TryoutStatus status={TryoutStatusSchema.assert(value)} />
 													</SelectItem>
 												))}
 											</SelectContent>

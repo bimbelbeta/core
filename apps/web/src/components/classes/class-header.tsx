@@ -1,7 +1,7 @@
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
-import type { SubjectCategory } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { BackButton } from "../shared/back-button";
 import { Badge } from "../ui/badge";
@@ -16,13 +16,12 @@ type SubjectHeaderProps = {
 
 export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
 	const isAdmin = useIsAdmin();
-	const backPath = isAdmin ? "/admin/classes/" : "/classes/";
 
 	return (
 		<Card className={cn("relative h-auto overflow-hidden border border-neutral-200 bg-white p-4 shadow-md")}>
 			<div className="flex h-full justify-between pb-5">
 				<div className="my-auto space-y-4">
-					<BackButton to={backPath} />
+					<BackButton to={isAdmin ? "/admin/classes" : "/classes"} />
 					<div>
 						<Typography variant="title" as="h3" className="text-pretty">
 							{subject?.name}

@@ -1,3 +1,4 @@
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { readTiptapContent } from "@/lib/content-utils";
 import type { ReviewQuestion, TryoutQuestion } from "@/types/question";
 
@@ -5,7 +6,7 @@ export type SubtestQuestionRow = {
 	questionId: number;
 	questionContent: string;
 	questionContentJson: unknown;
-	questionType: "multiple_choice" | "multiple_choice_complex" | "essay";
+	questionType: QuestionType;
 	essayCorrectAnswer?: string | null;
 	discussion: string;
 	discussionJson: unknown;

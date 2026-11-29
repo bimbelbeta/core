@@ -5,7 +5,7 @@ import type { QuestionRepository } from "@/features/question/repository";
 import { createQuestionRepository } from "@/features/question/repository";
 import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
-import { buildIdCursorPage, decodeIdPage } from "@/lib/pagination/cursor";
+import { buildIdCursorPage, buildOrderIdCursorPage, decodeIdPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
 import { createSubjectRepository, type SubjectChanges, type SubjectRepository, type SubjectRow } from "./repository";
 import { validateGradeLevel } from "./utils";
@@ -72,16 +72,16 @@ function classNotFound() {
 export function createSubjectService(deps: SubjectServiceDependencies) {
 	return {
 		async list(input: MemberListInput | undefined, caller: Session["user"]) {
-			const { limit, backward, cursorId, hasCursor } = decodeIdPage(input);
+			const { limit, backward, cursorOrderId, hasCursor } = decodeOrderIdPage(input);
 			const rows = await deps.repository.listSubjects({
 				limit,
-				cursorId: cursorId ?? null,
+				cursor: cursorOrderId ?? null,
 				backward,
 				category: input?.category,
 				search: input?.search,
 				userId: caller.id,
 			});
-			return buildIdCursorPage(rows, limit, backward, hasCursor);
+			return buildOrderIdCursorPage(rows, limit, backward, hasCursor);
 		},
 
 		async listContent(input: ListContentInput, caller: Session["user"]) {

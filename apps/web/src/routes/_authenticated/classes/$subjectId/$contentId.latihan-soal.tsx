@@ -15,8 +15,7 @@ export const Route = createFileRoute("/_authenticated/classes/$subjectId/$conten
 });
 
 function RouteComponent() {
-	const { subjectId: rawSubjectId, contentId: rawContentId } = Route.useParams();
-	const subjectId = parseRouteParamToNumber(rawSubjectId);
+	const { subjectId, contentId: rawContentId } = Route.useParams();
 	const contentId = parseRouteParamToNumber(rawContentId);
 	const queryClient = useQueryClient();
 
@@ -64,7 +63,7 @@ function RouteComponent() {
 		return (
 			<div className="space-y-4">
 				<div className="flex justify-start">
-					<BackButton to={`/classes/${subjectId}/${contentId}/video`} />
+					<BackButton to="/classes/$subjectId/$contentId/video" params={{ subjectId, contentId: rawContentId }} />
 				</div>
 				<Typography variant="subtitle4" as="p" tone="accent">
 					Latihan Soal

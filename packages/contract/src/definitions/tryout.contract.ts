@@ -9,11 +9,11 @@ import {
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
 import { ChoiceSchema, ChoiceWithAnswerSchema } from "@/common/choices";
+import { TryoutCategorySchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { oc } from "@/lib/contract-definition";
 
 const TryoutAttemptStatus = "'not_started' | 'ongoing' | 'finished'";
-const TryoutCategory = "'sd' | 'smp' | 'sma' | 'utbk'";
 
 // ChoiceSchema and ChoiceWithAnswerSchema imported from common/choices
 
@@ -100,7 +100,7 @@ const TryoutHistoryItemSchema = type({
 	tryout: {
 		id: "number",
 		title: "string",
-		category: TryoutCategory,
+		category: TryoutCategorySchema,
 	},
 });
 
@@ -116,7 +116,7 @@ export const tryoutContract = {
 				"after?": "string",
 				"before?": "string",
 				"level?": "'utbk' | 'tka'",
-				"category?": TryoutCategory,
+				"category?": TryoutCategorySchema,
 			}),
 		)
 		.output(
@@ -141,7 +141,7 @@ export const tryoutContract = {
 				attemptId: "number",
 				attemptNumber: "number",
 				title: "string",
-				category: TryoutCategory,
+				category: TryoutCategorySchema,
 				totalSubtests: "number",
 				completedSubtests: "number",
 				activeSubtestName: "string | null",
@@ -269,7 +269,7 @@ export const tryoutContract = {
 				tryout: {
 					id: "number",
 					title: "string",
-					category: TryoutCategory,
+					category: TryoutCategorySchema,
 					passingGrade: "number",
 					subtests: type(
 						{
@@ -348,7 +348,7 @@ export const tryoutContract = {
 				tryout: {
 					id: "number",
 					title: "string",
-					category: TryoutCategory,
+					category: TryoutCategorySchema,
 				},
 				attemptNumber: "number",
 				isRetake: "boolean",

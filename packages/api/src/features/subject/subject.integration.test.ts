@@ -6,6 +6,7 @@ import { contentItem, contentPracticeQuestions, subject } from "@bimbelbeta/db/s
 import { call } from "@orpc/server";
 import { eq, inArray } from "drizzle-orm";
 import type { Session } from "@/context";
+import { encodeCursor } from "@/lib/pagination/cursor";
 import { appRouter } from "@/routers";
 
 const enabled = !!process.env.TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.TEST_DATABASE_URL;
@@ -101,6 +102,56 @@ describe.skipIf(!enabled)("subject feature", () => {
 				hasViewed: false,
 			},
 		]);
+	});
+
+	test("pages the member list by (order, id) across tied order values", async () => {
+		const search = `${id} paged`;
+		const created = await db
+			.insert(subject)
+			.values(
+				[5, 5, 4, 5].map((order, i) => ({
+					name: `${search} ${i}`,
+					shortName: `${id}-p${i}`,
+					order,
+					category: "smp" as const,
+					gradeLevel: 7,
+				})),
+			)
+			.returning();
+		const expected = created.toSorted((a, b) => a.order - b.order || a.id - b.id).map((s) => s.id);
+
+		try {
+			const page1 = await call(appRouter.subject.list, { search, limit: 2 }, memberOptions);
+			expect(page1.items.map((s) => s.id)).toEqual(expected.slice(0, 2));
+			expect(page1.pageInfo.hasNextPage).toBe(true);
+
+			const page2 = await call(
+				appRouter.subject.list,
+				{ search, limit: 2, after: page1.pageInfo.endCursor ?? undefined },
+				memberOptions,
+			);
+			expect(page2.items.map((s) => s.id)).toEqual(expected.slice(2));
+			expect(page2.pageInfo.hasNextPage).toBe(false);
+
+			const back = await call(
+				appRouter.subject.list,
+				{ search, limit: 1, before: page2.pageInfo.startCursor ?? undefined },
+				memberOptions,
+			);
+			expect(back.items.map((s) => s.id)).toEqual(expected.slice(1, 2));
+			expect(back.pageInfo.hasPreviousPage).toBe(true);
+
+			await expect(
+				call(appRouter.subject.list, { search, after: encodeCursor("not-a-cursor") }, memberOptions),
+			).rejects.toMatchObject({ code: "BAD_REQUEST" });
+		} finally {
+			await db.delete(subject).where(
+				inArray(
+					subject.id,
+					created.map((s) => s.id),
+				),
+			);
+		}
 	});
 
 	test("reorders subjects through the CASE expression", async () => {

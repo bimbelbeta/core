@@ -1,3 +1,4 @@
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 /**
  * Unified Question and Choice types used across the application.
  * These types are shared between tryout, practice, and review contexts.
@@ -37,7 +38,7 @@ export type UserAnswer = {
 export type BaseQuestion = {
 	id: number;
 	content: Record<string, unknown>;
-	type: "multiple_choice" | "multiple_choice_complex" | "essay";
+	type: QuestionType;
 };
 
 /**

@@ -47,7 +47,6 @@ export function ContentList({
 	onReorder,
 	userIsPremium,
 	userRole,
-	subjectId,
 	subtestOrder,
 	searchQuery,
 	showCount,
@@ -65,7 +64,6 @@ export function ContentList({
 	onReorder?: (newItems: ContentListItem[]) => void;
 	userIsPremium?: boolean;
 	userRole?: string;
-	subjectId?: number;
 	subtestOrder?: number;
 	searchQuery?: string;
 	showCount?: boolean;
@@ -162,7 +160,6 @@ export function ContentList({
 								onDelete={onDelete ? () => onDelete(item) : undefined}
 								userIsPremium={userIsPremium}
 								userRole={userRole}
-								subjectId={subjectId}
 								subtestOrder={subtestOrder}
 							/>
 						))}

@@ -1,10 +1,11 @@
+import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { PAYMENTS_ENABLED } from "@/lib/billing-config";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatRupiah } from "@/lib/formatter";
-import { isSubscriptionVariant, type ProductVariant } from "@/lib/schemas";
+import { isSubscriptionVariant } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
 export interface Plan {

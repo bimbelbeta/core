@@ -1,6 +1,7 @@
 import { tryout, tryoutAccessCode, tryoutAttempt, tryoutSubtest } from "@bimbelbeta/db/schema/tryout";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
+import { TryoutCategorySchema, TryoutStatusSchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { oc } from "@/lib/contract-definition";
 
@@ -94,7 +95,7 @@ export const adminTryoutAttemptContract = {
 				tryout: {
 					id: "number",
 					title: "string",
-					category: "'sd' | 'smp' | 'sma' | 'utbk'",
+					category: TryoutCategorySchema,
 				},
 				subtests: type(
 					{
@@ -141,8 +142,8 @@ export const adminTryoutContract = {
 			type({
 				title: "string",
 				description: "string | null?",
-				category: "'sd' | 'smp' | 'sma' | 'utbk'",
-				status: "'draft' | 'published' | 'archived'?",
+				category: TryoutCategorySchema,
+				"status?": TryoutStatusSchema,
 				startsAt: "string?",
 				endsAt: "string?",
 			}),
@@ -154,8 +155,8 @@ export const adminTryoutContract = {
 			type({
 				"...": PaginationInputSchema,
 				search: "string?",
-				category: "'sd' | 'smp' | 'sma' | 'utbk'?",
-				status: "'draft' | 'published' | 'archived'?",
+				"category?": TryoutCategorySchema,
+				"status?": TryoutStatusSchema,
 				sort: "'terbaru' | 'terlama'?",
 			}),
 		)
@@ -171,8 +172,8 @@ export const adminTryoutContract = {
 				id: "number",
 				title: "string?",
 				description: "string | null?",
-				category: "'sd' | 'smp' | 'sma' | 'utbk'?",
-				status: "'draft' | 'published' | 'archived'?",
+				"category?": TryoutCategorySchema,
+				"status?": TryoutStatusSchema,
 				startsAt: "string?",
 				endsAt: "string?",
 			}),
