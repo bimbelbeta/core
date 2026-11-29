@@ -65,7 +65,7 @@ function ProgramPricingCard({
 						<Typography variant="display" as="span" className="relative inline-block text-neutral-600">
 							{formatRupiah(originalPrice)}
 
-							<span className="-origin-center pointer-events-none absolute top-1/2 left-0 h-1 w-full rotate-6 bg-red-400" />
+							<span className="bg-destructive pointer-events-none absolute top-1/2 left-0 h-1 w-full rotate-6" />
 						</Typography>
 					)}
 
@@ -82,7 +82,7 @@ function ProgramPricingCard({
 
 			<ul className="mb-6 grid flex-1 grid-cols-1 xl:grid-cols-2">
 				{features.map((f) => (
-					<li key={f} className="items-items-start flex gap-2">
+					<li key={f} className="flex items-start gap-2">
 						<CheckIcon size={16} weight="bold" className="mt-1 shrink-0" />
 						<span>{f}</span>
 					</li>

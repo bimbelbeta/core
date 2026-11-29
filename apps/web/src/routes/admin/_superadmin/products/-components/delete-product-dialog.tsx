@@ -40,7 +40,7 @@ export function DeleteProductDialog({ productId, open, onOpenChange, onSuccess }
 					<DialogTitle className="text-base">Delete Product</DialogTitle>
 					<DialogDescription>Product akan dihapus secara soft delete dan dapat dipulihkan kembali.</DialogDescription>
 				</DialogHeader>
-				<DialogFooter className="">
+				<DialogFooter>
 					<Button size="xs" variant="outline" onClick={() => onOpenChange(false)}>
 						Batal
 					</Button>

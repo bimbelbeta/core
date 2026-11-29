@@ -212,7 +212,7 @@ export function QuestionPickerDialog({
 												className="flex min-w-0 flex-1 items-start gap-3 text-left disabled:cursor-default"
 											>
 												<div className="min-w-0 flex-1 space-y-1">
-													<div className="prose prose-sm line-clamp-2 min-w-0 text-sm [&_*]:!m-0 [&_p]:line-clamp-2">
+													<div className="line-clamp-2 min-w-0 text-sm [&_*]:!m-0 [&_p]:line-clamp-2">
 														<TiptapRenderer content={question.content} />
 													</div>
 													<div className="flex flex-wrap items-center gap-1.5">

@@ -114,7 +114,7 @@ function QuestionDetailPage() {
 				<div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_14rem]">
 					<div className="flex min-w-0 flex-col gap-4">
 						<AdminSection title="Konten soal">
-							<TiptapRenderer content={question.content} className="prose prose-sm max-w-none rounded-md border p-4" />
+							<TiptapRenderer content={question.content} className="max-w-none rounded-md border p-4" />
 						</AdminSection>
 
 						{question.type === "multiple_choice" && choices && (
@@ -195,7 +195,7 @@ function QuestionDetailPage() {
 							<AdminSection title="Pembahasan">
 								<TiptapRenderer
 									content={question.discussion}
-									className="prose prose-sm bg-muted/30 max-w-none rounded-md border p-4"
+									className="bg-muted/30 max-w-none rounded-md border p-4"
 								/>
 							</AdminSection>
 						)}

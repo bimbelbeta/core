@@ -104,7 +104,7 @@ export function ContentList({
 	};
 
 	return (
-		<div className="">
+		<div>
 			<div className="flex items-center justify-between">
 				{title && (
 					<Typography variant="subtitle2" as="h3">

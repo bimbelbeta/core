@@ -20,7 +20,7 @@ function Trend({ value }: { value: number | null }) {
 			className={cn(
 				"text-meta flex items-center gap-1 font-medium whitespace-nowrap",
 				direction === "up" && "text-green-800",
-				direction === "down" && "text-red-600",
+				direction === "down" && "text-destructive",
 				direction === "flat" && "text-muted-foreground",
 			)}
 		>

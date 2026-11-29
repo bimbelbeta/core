@@ -82,7 +82,7 @@ function LinkedQuestionItem({
 
 			<div className="min-w-0 flex-1 space-y-2">
 				<div className="flex items-start gap-2">
-					<div className="prose prose-sm line-clamp-2 min-w-0 flex-1 text-sm [&_*]:!m-0 [&_p]:line-clamp-2">
+					<div className="line-clamp-2 min-w-0 flex-1 text-sm [&_*]:!m-0 [&_p]:line-clamp-2">
 						<TiptapRenderer content={question.content} />
 					</div>
 				</div>

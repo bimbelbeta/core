@@ -143,7 +143,7 @@ export function AttachQuestionsDialog({
 														</Badge>
 													)}
 												</div>
-												<TiptapRenderer content={question.content} className="prose-sm line-clamp-2 max-w-none" />
+												<TiptapRenderer content={question.content} className="line-clamp-2 max-w-none" />
 											</button>
 										</Item>
 									);

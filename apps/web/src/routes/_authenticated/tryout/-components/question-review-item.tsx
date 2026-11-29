@@ -55,7 +55,7 @@ export function QuestionReviewItem({ index, question, isCorrect }: QuestionRevie
 								{index + 1}
 							</div>
 							<div className="line-clamp-2 max-h-14 overflow-hidden text-sm font-medium">
-								<TiptapRenderer content={question.content} className="prose-sm m-0 p-0 [&>p]:m-0" />
+								<TiptapRenderer content={question.content} className="m-0 p-0 [&>p]:m-0" />
 							</div>
 						</div>
 						<div className="shrink-0">{icon}</div>
@@ -141,7 +141,7 @@ export function QuestionReviewItem({ index, question, isCorrect }: QuestionRevie
 												</div>
 											))}
 									</div>
-									<div className="prose-sm">
+									<div>
 										<Typography variant="body" className="mb-2 font-medium">
 											Pembahasan:
 										</Typography>
