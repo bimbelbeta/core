@@ -148,7 +148,7 @@ export function UserDetailPage() {
 
 					<AdminSection title="Riwayat kredit">
 						{creditHistory.length === 0 ? (
-							<Empty className="bg-card min-h-48 rounded-lg border">
+							<Empty className="min-h-48">
 								<EmptyHeader>
 									<EmptyMedia variant="icon">
 										<CreditCardIcon />

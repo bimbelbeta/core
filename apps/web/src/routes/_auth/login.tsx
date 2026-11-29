@@ -6,10 +6,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { type } from "arktype";
 import { useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Item, ItemContent, ItemDescription, ItemMedia } from "@/components/ui/item";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
@@ -183,8 +184,8 @@ function SignInForm() {
 							{(field) => (
 								<div className="space-y-2">
 									<Label htmlFor={field.name}>Password</Label>
-									<div className="relative">
-										<Input
+									<InputGroup>
+										<InputGroupInput
 											id={field.name}
 											name={field.name}
 											type={showPassword ? "text" : "password"}
@@ -192,24 +193,22 @@ function SignInForm() {
 											autoCapitalize="none"
 											autoCorrect="off"
 											spellCheck={false}
-											className="pr-12"
 											value={field.state.value}
 											onBlur={field.handleBlur}
 											onChange={(e) => field.handleChange(e.target.value)}
 										/>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon"
-											className="absolute top-1/2 right-1 -translate-y-1/2"
-											onMouseDown={(e) => e.preventDefault()}
-											onClick={() => setShowPassword((prev) => !prev)}
-											aria-pressed={showPassword}
-											aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-										>
-											{showPassword ? <EyeSlashIcon /> : <EyeIcon />}
-										</Button>
-									</div>
+										<InputGroupAddon align="inline-end">
+											<InputGroupButton
+												size="icon-xs"
+												onMouseDown={(e) => e.preventDefault()}
+												onClick={() => setShowPassword((prev) => !prev)}
+												aria-pressed={showPassword}
+												aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+											>
+												{showPassword ? <EyeSlashIcon /> : <EyeIcon />}
+											</InputGroupButton>
+										</InputGroupAddon>
+									</InputGroup>
 									{field.state.meta.errors.map((error) => (
 										<Typography key={error?.message} variant="caption" tone="destructive">
 											{error?.message}
@@ -259,14 +258,10 @@ function SignInForm() {
 			</Card>
 
 			{error && (
-				<Item variant="destructive" size="sm" className="mt-3">
-					<ItemMedia variant="destructive">
-						<WarningCircleIcon className="text-destructive" />
-					</ItemMedia>
-					<ItemContent>
-						<ItemDescription className="text-destructive">{error}</ItemDescription>
-					</ItemContent>
-				</Item>
+				<Alert variant="destructive" className="mt-3">
+					<WarningCircleIcon />
+					<AlertDescription>{error}</AlertDescription>
+				</Alert>
 			)}
 
 			<Typography className="mt-4 text-center">

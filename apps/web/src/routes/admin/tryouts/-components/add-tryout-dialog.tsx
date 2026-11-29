@@ -224,7 +224,7 @@ export function AddTryoutDialog({
 											)}
 										</Button>
 									</PopoverTrigger>
-									<PopoverContent className="w-auto p-0" align="start">
+									<PopoverContent variant="flush" align="start">
 										<Calendar
 											mode="range"
 											selected={{

@@ -3,7 +3,6 @@ import type { ChangeEvent } from "react";
 import { AdminTableCell, AdminTableRow } from "@/components/admin/admin-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 interface ComplexChoiceEditRowProps {
 	choice: {
@@ -18,7 +17,7 @@ interface ComplexChoiceEditRowProps {
 
 export function ComplexChoiceEditRow({ choice, onUpdate, onDelete }: ComplexChoiceEditRowProps) {
 	return (
-		<AdminTableRow className={cn(choice.isCorrect && "bg-green-100/40")}>
+		<AdminTableRow tone={choice.isCorrect ? "success" : "default"}>
 			<AdminTableCell>
 				<Input
 					value={choice.content}

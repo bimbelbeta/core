@@ -42,8 +42,8 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 		<section className="flex flex-col gap-6">
 			{/*
 			<Card className="border border-secondary-500 bg-secondary-500/20">
-				<CardHeader className="flex items-center justify-between gap-4">
-					<CardTitle className="font-semibold text-primary-800 sm:text-2xl">Mulai Tryout Sekarang</CardTitle>
+				<CardHeader className="flex items-center justify-between">
+					<CardTitle className="text-primary-800">Mulai Tryout Sekarang</CardTitle>
 				</CardHeader>
 			</Card>
 			*/}
@@ -134,8 +134,8 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 			</section>
 
 			<Card tone="warning">
-				<CardHeader className="flex items-center justify-between gap-4">
-					<CardTitle className="font-normal sm:text-2xl">
+				<CardHeader className="flex items-center justify-between">
+					<CardTitle>
 						Akses Pembahasan Dengan <span className="font-semibold">Tryout Premium</span>
 					</CardTitle>
 					<CardAction className="mt-auto">

@@ -55,7 +55,7 @@ function InvalidResetLink() {
 				<div className="mt-8 space-y-6">
 					<Alert variant="destructive">
 						<WarningCircleIcon className="h-5 w-5" weight="fill" />
-						<AlertTitle className="font-bold">Link Tidak Valid</AlertTitle>
+						<AlertTitle>Link Tidak Valid</AlertTitle>
 						<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
 					</Alert>
 

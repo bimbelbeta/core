@@ -87,7 +87,7 @@ function RouteComponent() {
 					<div className="flex h-full flex-col gap-2">
 						{Array.from({ length: 9 }).map((_, i) => (
 							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
-							<Skeleton key={i.toString()} className="h-[5.25rem] w-full" />
+							<Skeleton key={i.toString()} className="h-21 w-full" />
 						))}
 					</div>
 				)}

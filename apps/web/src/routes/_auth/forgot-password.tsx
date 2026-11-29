@@ -76,10 +76,10 @@ function RouteComponent() {
 
 					{hasSubmitted ? (
 						<div className="mt-8 space-y-6">
-							<Alert className="border-primary/50 bg-primary/5">
+							<Alert>
 								<CheckCircle className="text-primary h-5 w-5" weight="fill" />
-								<AlertTitle className="text-primary font-bold">Email Terkirim!</AlertTitle>
-								<AlertDescription className="text-foreground/80">
+								<AlertTitle>Email Terkirim!</AlertTitle>
+								<AlertDescription>
 									Kami telah mengirimkan instruksi pengaturan ulang kata sandi ke email Anda. Silakan periksa inbox (dan
 									folder spam) Anda.
 								</AlertDescription>

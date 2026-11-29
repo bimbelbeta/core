@@ -33,7 +33,7 @@ export function AdminBreadcrumb() {
 
 	return (
 		<Breadcrumb>
-			<BreadcrumbList className="gap-1.5 text-xs sm:gap-1.5">
+			<BreadcrumbList>
 				{items.map((item, index) => {
 					const isLast = index === items.length - 1;
 
@@ -41,14 +41,14 @@ export function AdminBreadcrumb() {
 						<Fragment key={item.to}>
 							<BreadcrumbItem>
 								{isLast ? (
-									<BreadcrumbPage className="text-foreground font-medium">{item.label}</BreadcrumbPage>
+									<BreadcrumbPage>{item.label}</BreadcrumbPage>
 								) : (
 									<BreadcrumbLink asChild>
 										<Link to={item.to}>{item.label}</Link>
 									</BreadcrumbLink>
 								)}
 							</BreadcrumbItem>
-							{!isLast && <BreadcrumbSeparator className="text-muted-foreground/50 [&>svg]:size-3" />}
+							{!isLast && <BreadcrumbSeparator />}
 						</Fragment>
 					);
 				})}

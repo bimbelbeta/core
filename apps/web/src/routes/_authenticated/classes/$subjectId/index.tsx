@@ -113,7 +113,7 @@ function RouteComponent() {
 						</BreadcrumbLink>
 					</BreadcrumbItem>
 					<BreadcrumbSeparator />
-					<BreadcrumbItem className="uppercase">
+					<BreadcrumbItem>
 						<BreadcrumbLink asChild>
 							<Link to="/classes" search={{ category: contents.data.subject.category }}>
 								{contents.data.subject.category}

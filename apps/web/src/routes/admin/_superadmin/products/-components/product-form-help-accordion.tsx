@@ -3,15 +3,15 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 
 export function ProductFormHelpAccordion() {
 	return (
-		<Accordion type="single" collapsible defaultValue="variant-guide" className="flex flex-col gap-2">
+		<Accordion type="single" collapsible defaultValue="variant-guide" className="flex flex-col">
 			<AccordionItem value="variant-guide">
-				<AccordionTrigger className="px-3 py-2.5 [&>svg]:hidden">
+				<AccordionTrigger className="[&>svg]:hidden">
 					<span className="flex items-start gap-2">
 						<Info className="mt-0.5 size-3.5 shrink-0" />
 						Panduan Varian Produk
 					</span>
 				</AccordionTrigger>
-				<AccordionContent className="px-3 pb-3 text-[0.8125rem] leading-relaxed">
+				<AccordionContent>
 					<div className="space-y-2">
 						<p>
 							<strong>Fixed Date:</strong> Premium berakhir pada tanggal tetap setiap tahun (contoh: 31 Mei). Berapa pun
@@ -29,14 +29,14 @@ export function ProductFormHelpAccordion() {
 				</AccordionContent>
 			</AccordionItem>
 
-			<AccordionItem value="transaction-processing" className="border-destructive/30 bg-destructive/5">
-				<AccordionTrigger className="px-3 py-2.5 [&>svg]:hidden">
+			<AccordionItem value="transaction-processing">
+				<AccordionTrigger className="[&>svg]:hidden">
 					<span className="flex items-start gap-2">
 						<Warning className="text-destructive mt-0.5 size-3.5 shrink-0" />
 						Penting: Pemrosesan Transaksi
 					</span>
 				</AccordionTrigger>
-				<AccordionContent className="px-3 pb-3 text-[0.8125rem] leading-relaxed">
+				<AccordionContent>
 					<div className="space-y-2">
 						<p>Setelah transaksi berhasil, manfaat diberikan otomatis sesuai varian produk:</p>
 						<p>

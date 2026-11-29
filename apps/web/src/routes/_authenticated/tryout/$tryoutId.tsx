@@ -133,7 +133,7 @@ function RouteComponent() {
 	}
 
 	return (
-		<div className={cn("flex flex-col gap-4", view === "questions" && "h-[calc(100vh-2rem)]")}>
+		<div className={cn("flex flex-col gap-4", view === "questions" && "h-screen-inset")}>
 			<div className="flex flex-col gap-1">
 				<Button variant="ghost" size="sm" asChild className="self-start">
 					<Link to="/tryout">

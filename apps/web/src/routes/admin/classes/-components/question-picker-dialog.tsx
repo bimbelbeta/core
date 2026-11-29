@@ -126,7 +126,7 @@ export function QuestionPickerDialog({
 				<div className="flex flex-1 flex-col gap-4 overflow-hidden">
 					<div className="flex flex-wrap items-center gap-3">
 						<div className="flex-1">
-							<InputGroup className="w-full bg-white">
+							<InputGroup className="w-full">
 								<InputGroupAddon>
 									<MagnifyingGlassIcon />
 								</InputGroupAddon>

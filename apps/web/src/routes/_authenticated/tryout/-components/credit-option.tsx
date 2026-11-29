@@ -17,10 +17,10 @@ export function CreditOption({ onUseCredit, isLoading = false }: CreditOptionPro
 	if (!hasCredits) return null;
 
 	return (
-		<div className="rounded-lg border-2 border-amber-200 bg-amber-50 p-4">
+		<div className="rounded-lg border-2 border-yellow-300/60 bg-yellow-100/50 p-4">
 			<div className="flex items-center gap-3">
-				<div className="rounded-full bg-amber-100 p-2">
-					<CoinsIcon size={20} weight="fill" className="text-amber-600" />
+				<div className="rounded-full bg-yellow-100/50 p-2">
+					<CoinsIcon size={20} weight="fill" className="text-yellow-800" />
 				</div>
 				<div className="flex-1">
 					<Typography tone="warning" weight="medium" variant="body">

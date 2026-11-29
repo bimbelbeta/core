@@ -32,7 +32,6 @@ import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatRupiah } from "@/lib/formatter";
 import { variantConfig } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
 import { useProductsList } from "../-hooks/use-products-list";
 import { DeleteProductDialog } from "./delete-product-dialog";
 import { RestoreProductDialog } from "./restore-product-dialog";
@@ -145,7 +144,7 @@ export function ProductsListPage() {
 								const isDeleted = !!product.deletedAt;
 
 								return (
-									<AdminTableRow key={product.id} className={cn(isDeleted && "opacity-50")}>
+									<AdminTableRow key={product.id} tone={isDeleted ? "muted" : "default"}>
 										<AdminTableCell>
 											<TableRowStack
 												title={

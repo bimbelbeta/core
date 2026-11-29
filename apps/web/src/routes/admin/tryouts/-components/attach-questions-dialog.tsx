@@ -87,7 +87,7 @@ export function AttachQuestionsDialog({
 					</DialogDescription>
 				</DialogHeader>
 				<div className="flex flex-1 flex-col gap-4">
-					<InputGroup className="min-h-10 bg-white">
+					<InputGroup className="min-h-10">
 						<InputGroupAddon>
 							<MagnifyingGlassIcon />
 						</InputGroupAddon>
@@ -98,7 +98,7 @@ export function AttachQuestionsDialog({
 						/>
 					</InputGroup>
 
-					<div ref={scrollRef} onScroll={handleScroll} className="max-h-[calc(85vh-14rem)] flex-1 overflow-y-auto">
+					<div ref={scrollRef} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto">
 						{isPending ? (
 							<div className="text-muted-foreground flex items-center justify-center py-8">
 								<Spinner />

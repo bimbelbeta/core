@@ -18,7 +18,7 @@ const MotionTypography = m.create(Typography);
 
 export function Hero() {
 	return (
-		<section className="via-primary-100 to-primary-300/80 relative mx-auto flex w-full flex-col items-center justify-start overflow-hidden bg-radial from-neutral-100 via-66% pt-20 [clip-path:polygon(0_0,100%_0,100%_85%,50%_100%,0%_85%)] *:max-w-5xl">
+		<section className="via-primary-100 to-primary-300/80 clip-hero relative mx-auto flex w-full flex-col items-center justify-start overflow-hidden bg-radial from-neutral-100 via-66% pt-20 *:max-w-5xl">
 			<div className="container mx-auto flex max-w-5xl shrink-0 flex-col items-center px-4 pt-8 md:pt-20">
 				<div className="flex flex-col items-center gap-3 text-center md:gap-4">
 					<MotionTypography

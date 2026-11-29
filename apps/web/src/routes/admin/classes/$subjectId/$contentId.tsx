@@ -85,7 +85,7 @@ function RouteComponent() {
 						<TabsTrigger value="latihan-soal">Latihan Soal</TabsTrigger>
 					</TabsList>
 
-					<TabsContent value={currentTab} className="pt-4">
+					<TabsContent value={currentTab}>
 						<Outlet />
 					</TabsContent>
 				</Tabs>

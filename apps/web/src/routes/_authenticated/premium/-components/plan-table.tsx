@@ -1,5 +1,6 @@
 import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
+import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { PAYMENTS_ENABLED } from "@/lib/billing-config";
@@ -53,7 +54,7 @@ function Tick() {
 }
 
 export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTableProps) {
-	const columns = `minmax(10rem,1.1fr) repeat(${plans.length}, minmax(7rem,1fr))`;
+	const gridStyle: CSSProperties & Record<"--plan-count", number> = { "--plan-count": plans.length };
 
 	const rows: { label: string; render: (plan: Plan) => React.ReactNode }[] = [
 		{
@@ -91,7 +92,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 
 	return (
 		<div className="overflow-x-auto">
-			<div className="grid min-w-[34rem]" style={{ gridTemplateColumns: columns }}>
+			<div className="grid-cols-plan grid min-w-136" style={gridStyle}>
 				<div className="flex flex-col border-b px-4 py-3">
 					<Typography variant="subtitle4">Paket</Typography>
 				</div>

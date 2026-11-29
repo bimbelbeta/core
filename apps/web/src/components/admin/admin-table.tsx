@@ -116,10 +116,22 @@ export function AdminTableBody({
 interface AdminTableRowProps {
 	children: React.ReactNode;
 	className?: string;
+	tone?: "default" | "muted" | "success";
 }
 
-export function AdminTableRow({ children, className }: AdminTableRowProps) {
-	return <TableRow className={cn("group hover:bg-muted/70 relative", className)}>{children}</TableRow>;
+export function AdminTableRow({ children, className, tone = "default" }: AdminTableRowProps) {
+	return (
+		<TableRow
+			className={cn(
+				"group hover:bg-muted/70 relative",
+				tone === "muted" && "opacity-50",
+				tone === "success" && "bg-green-100/40",
+				className,
+			)}
+		>
+			{children}
+		</TableRow>
+	);
 }
 
 interface AdminTableCellProps {

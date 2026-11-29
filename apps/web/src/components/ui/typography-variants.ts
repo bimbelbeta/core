@@ -23,7 +23,7 @@ export const typographyTones = {
 	destructive: "text-red-200",
 	accent: "text-primary-800",
 	primary: "text-primary",
-	inverse: "text-white",
+	inverse: "text-neutral-100",
 	success: "text-green-800",
 	warning: "text-yellow-800",
 } as const;

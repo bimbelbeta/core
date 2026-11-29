@@ -42,7 +42,7 @@ export function ReferralRow() {
 					<InputGroupInput
 						aria-label="Kode referal"
 						aria-invalid={!!error}
-						className="tabular-nums"
+
 						placeholder="Masukkan kode"
 						value={code}
 						onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
@@ -54,7 +54,7 @@ export function ReferralRow() {
 					/>
 					<InputGroupButton
 						variant="default"
-						className="h-full shrink-0 rounded-l-none rounded-r-[calc(var(--radius-md)-1px)] px-3"
+						size="sm"
 						isPending={isPending}
 						type="submit"
 						disabled={isPending || !code.trim()}

@@ -100,7 +100,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 						<TabsContent value="search" className="flex min-h-0 flex-1 flex-col">
 							<SearchProgramTab onProgramSelect={handleProgramSelect} />
 						</TabsContent>
-						<TabsContent value="create" className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
+						<TabsContent value="create" className="-m-1 min-h-0 flex-1 overflow-y-auto">
 							<CreateProgramTab onProgramCreate={handleProgramSelect} />
 						</TabsContent>
 					</Tabs>

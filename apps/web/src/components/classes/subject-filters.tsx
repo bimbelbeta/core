@@ -1,5 +1,4 @@
 import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import { buttonVariants } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import type { SubjectFilter } from "./classes-types";
@@ -28,14 +27,10 @@ export function SubjectFilters({
 				if (filter) onChange(filter.value);
 			}}
 			aria-label="Kategori kelas"
-			className="justify-start overflow-x-auto pb-1 sm:overflow-visible sm:pb-0"
+			className="justify-start overflow-x-auto sm:overflow-visible"
 		>
 			{FILTERS.map((filter) => (
-				<ToggleGroupItem
-					key={filter.value}
-					value={filter.value}
-					className={buttonVariants({ variant: activeFilter === filter.value ? "default" : "outline", size: "xs" })}
-				>
+				<ToggleGroupItem key={filter.value} value={filter.value}>
 					{filter.label}
 				</ToggleGroupItem>
 			))}

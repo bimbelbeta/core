@@ -79,7 +79,7 @@ export function GrantPremiumDialog({
 								{date ? formatDateLong(date) : "Pilih tanggal"}
 							</Button>
 						</PopoverTrigger>
-						<PopoverContent className="w-auto p-0" align="start">
+						<PopoverContent variant="flush" align="start">
 							<Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d < new Date()} />
 						</PopoverContent>
 					</Popover>

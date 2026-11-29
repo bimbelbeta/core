@@ -58,7 +58,7 @@ export function PassingGradeDialog({ className }: { className?: string }) {
 				</Button>
 			</DialogTrigger>
 
-			<DialogContent size="lg" className="flex h-[85vh] flex-col sm:max-w-3xl">
+			<DialogContent size="lg" className="flex h-svh flex-col sm:max-w-3xl">
 				<DialogHeader>
 					<DialogTitle>Passing Grade</DialogTitle>
 					<DialogDescription>Referensi skor terakhir untuk universitas dan prodi tujuanmu.</DialogDescription>

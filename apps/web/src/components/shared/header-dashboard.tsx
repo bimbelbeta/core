@@ -55,7 +55,7 @@ export function HeaderDashboard() {
 		<m.header
 			layoutScroll
 			className={cn(
-				"fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-200",
+				"fixed inset-x-0 top-0 z-50 transition duration-200",
 				scrolled ? "bg-white/70 shadow-xs backdrop-blur-md" : "bg-transparent",
 			)}
 		>
@@ -100,7 +100,7 @@ export function HeaderDashboard() {
 					{/* Desktop User Profile */}
 					<div className="hidden md:flex md:items-center md:gap-4">
 						<DropdownMenu>
-							<DropdownMenuTrigger className="outline-none">
+							<DropdownMenuTrigger>
 								<div className="rounded-default bg-secondary-800 hover:bg-secondary-700 flex size-10 items-center justify-center text-sm font-normal text-white transition-colors">
 									{userInitials}
 								</div>

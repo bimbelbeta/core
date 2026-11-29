@@ -19,7 +19,7 @@ export default function Footer() {
 					alt="background"
 					width={500}
 					height={500}
-					className="absolute inset-0 size-full object-cover object-top xl:-translate-y-[10%]"
+					className="absolute inset-0 size-full object-cover object-top xl:-translate-y-1/10"
 				/>
 			</div>
 

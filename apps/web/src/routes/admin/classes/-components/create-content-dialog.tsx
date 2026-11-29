@@ -123,9 +123,7 @@ function CreateContentForm({
 							checked={field.state.value}
 							onCheckedChange={(checked) => field.handleChange(Boolean(checked))}
 						/>
-						<Label htmlFor={field.name} className="font-normal">
-							Buat catatan materi awal (minimal satu komponen per konten)
-						</Label>
+						<Label htmlFor={field.name}>Buat catatan materi awal (minimal satu komponen per konten)</Label>
 					</div>
 				)}
 			</form.Field>

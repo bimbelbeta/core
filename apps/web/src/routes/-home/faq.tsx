@@ -15,21 +15,21 @@ export function FAQ() {
 				<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:gap-6">
 					<div className="space-y-4 xl:space-y-6">
 						{HOME_PAGE_CONTENT.faq.slice(0, midPoint).map((item) => (
-							<AccordionItem key={item.id} value={item.id.toString()} className="border-border border-b">
+							<AccordionItem key={item.id} value={item.id.toString()}>
 								<AccordionTrigger className="group">
 									<span className="lg:text-base">{item.question}</span>
 								</AccordionTrigger>
-								<AccordionContent className="text-muted-foreground">{item.answer}</AccordionContent>
+								<AccordionContent>{item.answer}</AccordionContent>
 							</AccordionItem>
 						))}
 					</div>
 					<div className="space-y-4 xl:space-y-6">
 						{HOME_PAGE_CONTENT.faq.slice(midPoint).map((item) => (
-							<AccordionItem key={item.id} value={item.id.toString()} className="border-border border-b">
+							<AccordionItem key={item.id} value={item.id.toString()}>
 								<AccordionTrigger className="group">
 									<span className="lg:text-base">{item.question}</span>
 								</AccordionTrigger>
-								<AccordionContent className="text-muted-foreground">{item.answer}</AccordionContent>
+								<AccordionContent>{item.answer}</AccordionContent>
 							</AccordionItem>
 						))}
 					</div>

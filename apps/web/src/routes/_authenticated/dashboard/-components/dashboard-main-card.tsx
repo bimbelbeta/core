@@ -22,7 +22,7 @@ export function DashboardMainCard({ title, description, to, href, src }: Dashboa
 					width={150}
 					alt=""
 					height={150}
-					className="absolute bottom-0 left-0 h-[150%] w-auto select-none"
+					className="absolute bottom-0 left-0 h-3/2 w-auto select-none"
 				/>
 
 				<Button asChild size="icon">

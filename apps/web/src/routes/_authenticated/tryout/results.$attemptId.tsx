@@ -91,12 +91,12 @@ function RouteComponent() {
 			<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 				{/* Score */}
 				<Card tone="info">
-					<CardHeader className="pb-2">
-						<CardTitle className="text-muted-foreground text-sm font-medium">Skor</CardTitle>
+					<CardHeader>
+						<CardTitle>Skor</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<div className="flex items-baseline gap-2">
-							<span className="text-5xl font-semibold text-blue-600">{score}</span>
+							<span className="text-primary-navy-700 text-5xl font-semibold">{score}</span>
 							<span className="text-muted-foreground text-xl font-medium">/ {data.maxScore}</span>
 						</div>
 					</CardContent>
@@ -105,8 +105,8 @@ function RouteComponent() {
 				{/* Passing Grade: show only for UTBK; hidden for SD/SMP/SMA (TKA) */}
 				{tryoutCategory === "utbk" ? (
 					<Card tone="success" className="relative overflow-hidden">
-						<CardHeader className="flex items-center justify-between gap-2 pb-2">
-							<CardTitle className="text-muted-foreground text-sm font-medium">
+						<CardHeader className="flex items-center justify-between">
+							<CardTitle>
 								Passing Grade
 								{target.data?.studyProgram && (
 									<Typography variant="caption">
@@ -118,7 +118,7 @@ function RouteComponent() {
 						</CardHeader>
 						<CardContent className="mt-auto">
 							<div className="flex items-baseline gap-2">
-								<span className={cn("text-5xl font-semibold", isPassed ? "text-green-700" : "text-destructive")}>
+								<span className={cn("text-5xl font-semibold", isPassed ? "text-green-800" : "text-destructive")}>
 									{scaledPassingGrade}
 								</span>
 								<span className="text-muted-foreground text-xl font-medium">/ {data.maxScore}</span>
@@ -139,8 +139,8 @@ function RouteComponent() {
 
 				<Card variant="flush">
 					<Table>
-						<TableHeader className="bg-blue-50/50">
-							<TableRow className="hover:bg-blue-50/50">
+						<TableHeader>
+							<TableRow>
 								<TableHead>Nama Subtes</TableHead>
 								<TableHead>Score</TableHead>
 								<TableHead>Durasi</TableHead>
@@ -152,7 +152,7 @@ function RouteComponent() {
 								const score = subtestScores.get(subtest.id);
 
 								return (
-									<TableRow key={subtest.id} className="hover:bg-blue-50/30">
+									<TableRow key={subtest.id}>
 										<TableCell>{subtest.name}</TableCell>
 										<TableCell>{score ?? 0}</TableCell>
 										<TableCell>{subtest.duration} Menit</TableCell>
