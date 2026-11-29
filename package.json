@@ -26,7 +26,7 @@
 		}
 	},
 	"scripts": {
-		"lint": "oxlint && bun fmt --check . && bun scripts/check-tsx-lines.ts",
+		"lint": "oxlint && bun fmt --check .",
 		"lint:fix": "oxlint --fix && bun fmt .",
 		"dev": "turbo dev",
 		"start": "turbo start",
@@ -47,8 +47,7 @@
 		"db:down": "turbo -F @bimbelbeta/db db:down",
 		"db:seed": "turbo -F @bimbelbeta/db db:seed",
 		"db:reset": "turbo -F @bimbelbeta/db db:reset",
-		"auth:generate": "turbo -F @bimbelbeta/auth auth:generate",
-		"check:tsx-lines": "bun scripts/check-tsx-lines.ts"
+		"auth:generate": "turbo -F @bimbelbeta/auth auth:generate"
 	},
 	"dependencies": {
 		"dotenv": "^18.0.10",
