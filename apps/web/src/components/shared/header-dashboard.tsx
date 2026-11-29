@@ -1,5 +1,5 @@
 import { ListIcon, SignOutIcon, XIcon } from "@phosphor-icons/react";
-import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
+import { Link, useLocation, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, useMotionValueEvent, useScroll } from "motion/react";
 import * as m from "motion/react-m";
 import { useState } from "react";
@@ -45,6 +45,7 @@ export function HeaderDashboard() {
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 	const { scrollY } = useScroll();
+	const isNavigating = useRouterState({ select: (state) => state.isLoading });
 
 	useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 0));
 
@@ -218,6 +219,16 @@ export function HeaderDashboard() {
 					</div>
 				)}
 			</AnimatePresence>
+
+			{isNavigating && (
+				<div
+					role="progressbar"
+					aria-label="Memuat halaman"
+					className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden"
+				>
+					<div className="bg-primary animate-nav-progress h-full w-2/5 rounded-full" />
+				</div>
+			)}
 
 			<LogoutDialog open={open} onOpenChange={setOpen} />
 		</m.header>
