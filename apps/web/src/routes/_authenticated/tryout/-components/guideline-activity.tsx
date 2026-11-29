@@ -42,8 +42,8 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 		<section className="flex flex-col gap-6">
 			{/*
 			<Card className="border border-secondary-500 bg-secondary-500/20">
-				<CardHeader className="flex items-center justify-between gap-4">
-					<CardTitle className="font-semibold text-primary-800 sm:text-2xl">Mulai Tryout Sekarang</CardTitle>
+				<CardHeader className="flex items-center justify-between">
+					<CardTitle className="text-primary-800">Mulai Tryout Sekarang</CardTitle>
 				</CardHeader>
 			</Card>
 			*/}
@@ -102,13 +102,11 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 							{visibleTryouts.map((tryout) => {
 								const category = normalizeTryoutCategory(tryout.category) ?? "utbk";
 								return (
-									<Card key={tryout.id} className="flex flex-col gap-4 p-4">
+									<Card key={tryout.id} variant="panel">
 										<div className="space-y-2">
 											<div className="flex items-start justify-between gap-3">
 												<div className="space-y-1">
-													<Typography variant="subtitle4" className="leading-tight">
-														{tryout.title}
-													</Typography>
+													<Typography variant="subtitle4">{tryout.title}</Typography>
 													<Typography tone="muted">{SUBJECT_CATEGORY_LABELS[category]}</Typography>
 												</div>
 												<Badge variant={tryout.isOpen ? "default" : "secondary"} className="shrink-0">
@@ -135,9 +133,9 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 				})()}
 			</section>
 
-			<Card className="border-secondary-500 bg-secondary-500/20 border">
-				<CardHeader className="flex items-center justify-between gap-4">
-					<CardTitle className="font-normal sm:text-2xl">
+			<Card tone="warning">
+				<CardHeader className="flex items-center justify-between">
+					<CardTitle>
 						Akses Pembahasan Dengan <span className="font-semibold">Tryout Premium</span>
 					</CardTitle>
 					<CardAction className="mt-auto">
@@ -157,8 +155,8 @@ function TryoutGuidelinesContent() {
 	return (
 		<div className="space-y-4 text-sm">
 			<div className="space-y-2">
-				<Typography variant="subtitle4" className="flex items-center gap-2">
-					<span>🔒</span> Aturan Pengerjaan
+				<Typography variant="subtitle4">
+					<span className="mr-2">🔒</span>Aturan Pengerjaan
 				</Typography>
 				<ul className="list-disc space-y-1 pl-5">
 					<li>Setiap subtes hanya bisa dikerjakan sekali selama masa aktif tryout berlangsung.</li>
@@ -172,8 +170,8 @@ function TryoutGuidelinesContent() {
 			</div>
 
 			<div className="space-y-2">
-				<Typography variant="subtitle4" className="flex items-center gap-2">
-					<span>💡</span> Tips
+				<Typography variant="subtitle4">
+					<span className="mr-2">💡</span>Tips
 				</Typography>
 				<ul className="list-disc space-y-1 pl-5">
 					<li>Pastikan baterai perangkat dan koneksi internet dalam kondisi aman dan stabil.</li>
@@ -186,7 +184,7 @@ function TryoutGuidelinesContent() {
 				</ul>
 			</div>
 
-			<Typography variant="body" className="font-medium">
+			<Typography weight="medium" variant="body">
 				Siap? Yuk mulai tryoutnya! Semangat 💪🔥
 			</Typography>
 		</div>
@@ -195,7 +193,7 @@ function TryoutGuidelinesContent() {
 
 function PublishedTryoutSkeleton() {
 	return (
-		<Card className="flex flex-col gap-4 p-4">
+		<Card variant="panel">
 			<div className="space-y-2">
 				<Skeleton className="h-5 w-3/4" />
 				<Skeleton className="h-4 w-20" />

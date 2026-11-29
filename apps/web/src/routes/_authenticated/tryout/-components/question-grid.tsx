@@ -19,10 +19,10 @@ export function QuestionGrid() {
 
 	return (
 		<Card className="h-fit lg:min-w-40">
-			<CardHeader className="px-4">
-				<CardTitle className="font-semibold">Navigasi</CardTitle>
+			<CardHeader>
+				<CardTitle>Navigasi</CardTitle>
 			</CardHeader>
-			<CardContent className="grid grid-cols-8 gap-2 px-4 lg:grid-cols-4">
+			<CardContent className="grid grid-cols-8 lg:grid-cols-4">
 				{questions.map((question, index) => {
 					const isCurrent = index === currentQuestionIndex;
 					const isDoubtful = raguRaguIds.has(question.id) || question.userAnswer?.isDoubtful;

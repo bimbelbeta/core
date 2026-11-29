@@ -52,7 +52,7 @@ export function ResultsActivity() {
 
 function ResultsActivitySkeleton() {
 	return (
-		<Card className="flex flex-col gap-2 p-4">
+		<Card variant="panel">
 			<Skeleton className="h-6 w-3/4" />
 			<Separator className="my-0" />
 			<Skeleton className="h-6 w-20 translate-y-1" />
@@ -73,7 +73,7 @@ type ResultCardProps = {
 
 const ResultCard = memo(function ResultCard({ attemptId, title, score, maxScore }: ResultCardProps) {
 	return (
-		<Card className="flex flex-col gap-2 p-4">
+		<Card variant="panel">
 			<Typography variant="subtitle4">{title}</Typography>
 			<Separator className="my-0" />
 			<div className="text-muted-foreground translate-y-1 text-base">Total Score</div>

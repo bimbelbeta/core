@@ -106,7 +106,7 @@ export function UserDetailPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent>
-				<div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+				<div className="lg:grid-cols-split grid gap-4">
 					<AdminSection title="Informasi pengguna">
 						<div className="bg-card text-meta flex flex-col gap-2 rounded-lg border p-3">
 							<div className="flex justify-between">
@@ -148,7 +148,7 @@ export function UserDetailPage() {
 
 					<AdminSection title="Riwayat kredit">
 						{creditHistory.length === 0 ? (
-							<Empty className="bg-card min-h-48 rounded-lg border">
+							<Empty className="min-h-48">
 								<EmptyHeader>
 									<EmptyMedia variant="icon">
 										<CreditCardIcon />
@@ -169,7 +169,7 @@ export function UserDetailPage() {
 									<AdminTableBody columns={4}>
 										{creditHistory.map((tx) => (
 											<AdminTableRow key={tx.id}>
-												<AdminTableCell className="text-muted-foreground whitespace-nowrap tabular-nums">
+												<AdminTableCell variant="muted" className="whitespace-nowrap">
 													{formatDateTime(tx.createdAt)}
 												</AdminTableCell>
 												<AdminTableCell>
@@ -178,8 +178,8 @@ export function UserDetailPage() {
 														{tx.amount}
 													</span>
 												</AdminTableCell>
-												<AdminTableCell className="tabular-nums">{tx.balanceAfter}</AdminTableCell>
-												<AdminTableCell className="max-w-50 truncate">{tx.note || "-"}</AdminTableCell>
+												<AdminTableCell>{tx.balanceAfter}</AdminTableCell>
+												<AdminTableCell>{tx.note || "-"}</AdminTableCell>
 											</AdminTableRow>
 										))}
 									</AdminTableBody>

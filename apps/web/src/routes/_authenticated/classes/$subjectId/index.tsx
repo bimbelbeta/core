@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { ClassHeader } from "@/components/classes/class-header";
 import { ContentList } from "@/components/classes/content-list";
 import {
@@ -11,11 +11,11 @@ import {
 	BreadcrumbList,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Container } from "@/components/ui/container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 const searchSchema = type({
@@ -66,35 +66,26 @@ function RouteComponent() {
 
 	const trackSubjectViewMutation = useMutation(orpc.subject.trackSubjectView.mutationOptions());
 
-	const mutateRef = useRef(trackSubjectViewMutation.mutate);
-	mutateRef.current = trackSubjectViewMutation.mutate;
+	const { mutate } = trackSubjectViewMutation;
 
 	// Track subject view when content loads successfully
 	useEffect(() => {
 		if (contents.data?.subject?.id) {
-			mutateRef.current({ subjectId: contents.data.subject.id });
+			mutate({ subjectId: contents.data.subject.id });
 		}
-	}, [contents.data?.subject?.id]);
+	}, [contents.data?.subject?.id, mutate]);
 
 	if (contents.isPending) {
-		return (
-			<Container className="space-y-6">
-				<Skeleton className="h-70 w-full" />
-			</Container>
-		);
+		return <Skeleton className="h-70 w-full" />;
 	}
 
 	if (contents.isError) {
-		return (
-			<Container className="pt-12">
-				<Typography tone="destructive">Error: {contents.error.message}</Typography>
-			</Container>
-		);
+		return <Typography tone="destructive">Error: {contents.error.message}</Typography>;
 	}
 	if (!contents.data) return notFound();
 
 	return (
-		<div className="-mt-5 space-y-4 sm:-mt-3">
+		<>
 			<ClassHeader subject={contents.data.subject} />
 
 			{/* Since search is admin only feature */}
@@ -114,10 +105,10 @@ function RouteComponent() {
 						</BreadcrumbLink>
 					</BreadcrumbItem>
 					<BreadcrumbSeparator />
-					<BreadcrumbItem className="uppercase">
+					<BreadcrumbItem>
 						<BreadcrumbLink asChild>
 							<Link to="/classes" search={{ category: contents.data.subject.category }}>
-								{contents.data.subject.category}
+								{SUBJECT_CATEGORY_LABELS[contents.data.subject.category]}
 							</Link>
 						</BreadcrumbLink>
 					</BreadcrumbItem>
@@ -132,19 +123,17 @@ function RouteComponent() {
 				</BreadcrumbList>
 			</Breadcrumb>
 
-			<div className="space-y-4">
-				<ContentList
-					items={contents.data.items}
-					isLoading={contents.isPending}
-					error={undefined}
-					searchQuery={searchQuery}
-					showCount={Boolean(searchQuery)}
-					hasMore={!!contents.data.pageInfo?.hasNextPage}
-					onLoadMore={() => updateSearch({ after: contents.data?.pageInfo?.endCursor ?? undefined })}
-					userIsPremium={userIsPremium}
-					userRole={userRole}
-				/>
-			</div>
-		</div>
+			<ContentList
+				items={contents.data.items}
+				isLoading={contents.isPending}
+				error={undefined}
+				searchQuery={searchQuery}
+				showCount={Boolean(searchQuery)}
+				hasMore={!!contents.data.pageInfo?.hasNextPage}
+				onLoadMore={() => updateSearch({ after: contents.data?.pageInfo?.endCursor ?? undefined })}
+				userIsPremium={userIsPremium}
+				userRole={userRole}
+			/>
+		</>
 	);
 }

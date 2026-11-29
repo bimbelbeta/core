@@ -272,7 +272,10 @@ export function createUniversityRepository(db: DbClient) {
 					.groupBy(university.id)
 					.orderBy(query.isBackward ? desc(university.id) : asc(university.id))
 					.limit(query.limit + 1),
-				db.select({ count: sql<number>`count(*)::int` }).from(university).where(filters),
+				db
+					.select({ count: sql<number>`count(*)::int` })
+					.from(university)
+					.where(filters),
 			]);
 
 			return { rows, totalCount: totals?.count ?? 0 };

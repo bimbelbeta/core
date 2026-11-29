@@ -37,12 +37,12 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-sm">
 				<DialogHeader>
-					<DialogTitle className="text-base">Restore Product</DialogTitle>
+					<DialogTitle>Restore Product</DialogTitle>
 					<DialogDescription>
 						Product ini akan dipulihkan dan akan muncul kembali di daftar product aktif.
 					</DialogDescription>
 				</DialogHeader>
-				<DialogFooter className="gap-2 sm:gap-0">
+				<DialogFooter>
 					<Button size="xs" variant="outline" onClick={() => onOpenChange(false)}>
 						Batal
 					</Button>
@@ -50,7 +50,6 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 						size="xs"
 						isPending={restoreMutation.isPending}
 						variant="outline"
-						className="text-green-800 hover:text-green-800"
 						onClick={() => restoreMutation.mutate({ productId })}
 						disabled={restoreMutation.isPending}
 					>

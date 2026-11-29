@@ -40,6 +40,7 @@ export function AnswerPanel() {
 	const mutationStateRef = useRef<Record<number, QuestionMutationState>>({});
 
 	const saveAnswerMutation = useMutation(
+		// oxlint-disable-next-line react/refs -- refs are read inside mutation callbacks, never during render
 		orpc.tryout.saveAnswer.mutationOptions({
 			retry: 2,
 			retryDelay: 1000,
@@ -203,10 +204,8 @@ export function AnswerPanel() {
 									variant="outline"
 									selected={isSelected}
 									asChild
-									className={cn(
-										"w-full flex-nowrap items-start justify-between gap-3 rounded-lg text-left text-base",
-										!isSelected && "hover:bg-secondary/5",
-									)}
+									size="lg"
+									className="w-full flex-nowrap items-start justify-between text-left"
 								>
 									<button
 										type="button"
@@ -265,12 +264,7 @@ function AnswerOption({
 	onSelect: () => void;
 }) {
 	return (
-		<Item
-			variant="outline"
-			selected={selected}
-			asChild
-			className={cn("flex-nowrap gap-3 text-start text-base", !selected && "hover:bg-secondary/5")}
-		>
+		<Item variant="outline" selected={selected} asChild size="lg" className="flex-nowrap text-start">
 			<label className="flex w-full cursor-pointer touch-manipulation flex-nowrap items-center gap-3">
 				<input type="radio" className="sr-only" checked={selected} onChange={onSelect} />
 				<span

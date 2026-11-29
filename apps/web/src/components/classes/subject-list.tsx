@@ -24,14 +24,14 @@ export function SubjectList({
 	searchQuery?: string;
 }) {
 	const isAdmin = useIsAdmin();
-	const [localItems, setLocalItems] = useState<SubjectListItem[]>([]);
+	const [localItems, setLocalItems] = useState(items);
+	const [syncedItems, setSyncedItems] = useState(items);
 	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-	useEffect(() => {
-		if (items) {
-			setLocalItems(items);
-		}
-	}, [items]);
+	if (items !== syncedItems) {
+		setSyncedItems(items);
+		setLocalItems(items);
+	}
 
 	useEffect(() => {
 		return () => {

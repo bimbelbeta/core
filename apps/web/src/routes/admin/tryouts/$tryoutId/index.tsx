@@ -89,7 +89,7 @@ function TryoutDetailPage() {
 						<Skeleton className="h-48 w-full" />
 					</div>
 				) : (
-					<Tabs value={tab} onValueChange={handleTabChange} className="w-full gap-4">
+					<Tabs value={tab} onValueChange={handleTabChange} className="w-full">
 						<TabsList>
 							<TabsTrigger value="settings">Pengaturan</TabsTrigger>
 							<TabsTrigger value="subtests">

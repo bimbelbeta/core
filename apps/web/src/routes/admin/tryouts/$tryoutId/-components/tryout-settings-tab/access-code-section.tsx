@@ -150,7 +150,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							<AdminTableBody columns={5}>
 								{accessCodesQuery.data.map((accessCodeItem) => (
 									<AdminTableRow key={accessCodeItem.id}>
-										<AdminTableCell className="text-row-title">{accessCodeItem.label || "Tanpa label"}</AdminTableCell>
+										<AdminTableCell>{accessCodeItem.label || "Tanpa label"}</AdminTableCell>
 										<AdminTableCell>
 											<div className="flex items-center gap-1">
 												<span className="text-meta font-mono tabular-nums">{accessCodeItem.codePreview}</span>
@@ -158,7 +158,6 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 													type="button"
 													size="icon-xs"
 													variant="ghost"
-													className="size-6"
 													aria-label={`Salin pratinjau kode akses ${accessCodeItem.label ?? accessCodeItem.codePreview}`}
 													onClick={() => {
 														navigator.clipboard.writeText(accessCodeItem.codePreview);
@@ -169,11 +168,11 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 												</Button>
 											</div>
 										</AdminTableCell>
-										<AdminTableCell className="text-meta tabular-nums">
+										<AdminTableCell variant="muted">
 											{accessCodeItem.usedCount}
 											{accessCodeItem.maxUses ? ` / ${accessCodeItem.maxUses}` : ""}
 										</AdminTableCell>
-										<AdminTableCell className="text-meta">
+										<AdminTableCell variant="muted">
 											{accessCodeItem.expiresAt ? formatDateTime(accessCodeItem.expiresAt) : "—"}
 										</AdminTableCell>
 										<AdminTableCell className="text-right">

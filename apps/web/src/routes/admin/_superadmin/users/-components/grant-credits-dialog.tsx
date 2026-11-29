@@ -57,7 +57,7 @@ export function GrantCreditsDialog({
 		>
 			<DialogContent size="lg">
 				<DialogHeader>
-					<DialogTitle className="text-base">Add Credits</DialogTitle>
+					<DialogTitle>Add Credits</DialogTitle>
 					<DialogDescription>Tambahkan tryout credits untuk user "{userName}"</DialogDescription>
 				</DialogHeader>
 				<AdminFieldRow

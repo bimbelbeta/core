@@ -1,8 +1,8 @@
 import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { ImagePlusIcon } from "@/components/tiptap-icons/image-plus-icon";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { useIsBreakpoint } from "@/hooks/use-is-breakpoint";
 import { isExtensionAvailable } from "@/lib/tiptap-utils";
 

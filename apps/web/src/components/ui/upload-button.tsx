@@ -24,7 +24,7 @@ export function UploadButton({
 
 	return (
 		<Button isPending={isPending} disabled={isPending} className="relative" type="button">
-			<label htmlFor={_id || id} className="absolute inset-0 cursor-pointer">
+			<label htmlFor={_id || id} aria-label="Pilih berkas" className="absolute inset-0 cursor-pointer">
 				<input
 					id={_id || id}
 					className="absolute inset-0 size-0 opacity-0"

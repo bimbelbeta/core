@@ -15,17 +15,14 @@ interface DashboardMainCardProps {
 
 export function DashboardMainCard({ title, description, to, href, src }: DashboardMainCardProps) {
 	return (
-		<Card
-			variant="unpadded"
-			className="h-full space-y-6 overflow-visible rounded-sm border-neutral-200 p-4 shadow-none"
-		>
+		<Card variant="panel" className="h-full overflow-visible">
 			<div className="bg-secondary-100 relative flex h-21.5 w-full justify-end overflow-visible rounded-sm p-1.5">
 				<Image
 					src={src}
 					width={150}
 					alt=""
 					height={150}
-					className="absolute bottom-0 left-0 h-[150%] w-auto select-none"
+					className="absolute bottom-0 left-0 h-3/2 w-auto select-none"
 				/>
 
 				<Button asChild size="icon">
@@ -42,7 +39,7 @@ export function DashboardMainCard({ title, description, to, href, src }: Dashboa
 			</div>
 
 			<div className="text-secondary-800 space-y-1">
-				<Typography variant="subtitle1" className="text-secondary-800">
+				<Typography tone="primary" variant="subtitle1">
 					{title}
 				</Typography>
 				<Typography variant="subtitle3">{description}</Typography>

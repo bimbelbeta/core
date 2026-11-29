@@ -4,7 +4,6 @@ import { useRouteContext } from "@tanstack/react-router";
 import { useState } from "react";
 import { LogoutDialog } from "@/components/shared/logout-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -13,7 +12,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarFooter } from "@/components/ui/sidebar";
+import { SidebarFooter, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
 const ROLE_LABELS = {
 	[ROLES.SUPER_ADMIN]: "Superadmin",
@@ -39,40 +38,44 @@ export function NavFooter() {
 		: "Pengguna";
 
 	return (
-		<SidebarFooter className="border-t p-2">
-			<DropdownMenu>
-				<DropdownMenuTrigger asChild>
-					<Button
-						variant="ghost"
-						size="none"
-						className="h-auto w-full gap-2.5 px-2.5 py-2 text-left group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
-					>
-						<Avatar className="size-7 shrink-0">
-							{session?.user?.image && <AvatarImage src={session.user.image} alt={session.user.name || "Admin"} />}
-							<AvatarFallback className="text-xs">{userInitials}</AvatarFallback>
-						</Avatar>
-						<div className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
-							<span className="text-meta truncate font-medium">{session?.user?.name || "Admin User"}</span>
-							<span className="text-muted-foreground text-meta">{roleLabel}</span>
-						</div>
-						<span className="flex size-7 shrink-0 items-center justify-center group-data-[collapsible=icon]:hidden">
-							<DotsThreeIcon className="text-muted-foreground size-4.5" />
-						</span>
-					</Button>
-				</DropdownMenuTrigger>
-				<DropdownMenuContent side="top" align="start" className="w-64">
-					<DropdownMenuLabel className="font-normal">
-						<p className="text-meta font-medium">{session?.user?.name || "Admin User"}</p>
-						<p className="text-muted-foreground text-meta mt-0.5 break-all">{session?.user?.email || ""}</p>
-						<p className="text-muted-foreground text-meta mt-1">{roleLabel}</p>
-					</DropdownMenuLabel>
-					<DropdownMenuSeparator />
-					<DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setOpen(true)}>
-						<SignOutIcon className="size-4" />
-						Keluar
-					</DropdownMenuItem>
-				</DropdownMenuContent>
-			</DropdownMenu>
+		<SidebarFooter>
+			<SidebarMenu>
+				<SidebarMenuItem>
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<SidebarMenuButton size="lg">
+								<Avatar className="size-7 shrink-0">
+									{session?.user?.image && <AvatarImage src={session.user.image} alt={session.user.name || "Admin"} />}
+									<AvatarFallback>{userInitials}</AvatarFallback>
+								</Avatar>
+								<div className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
+									<span className="text-meta text-foreground truncate font-medium">
+										{session?.user?.name || "Admin User"}
+									</span>
+									<span className="text-muted-foreground text-meta">{roleLabel}</span>
+								</div>
+								<span className="flex size-7 shrink-0 items-center justify-center group-data-[collapsible=icon]:hidden">
+									<DotsThreeIcon className="text-muted-foreground size-4.5" />
+								</span>
+							</SidebarMenuButton>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent side="top" align="start" className="w-64">
+							<DropdownMenuLabel>
+								<p className="text-meta font-medium">{session?.user?.name || "Admin User"}</p>
+								<p className="text-muted-foreground text-meta mt-0.5 font-normal break-all">
+									{session?.user?.email || ""}
+								</p>
+								<p className="text-muted-foreground text-meta mt-1 font-normal">{roleLabel}</p>
+							</DropdownMenuLabel>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem variant="destructive" onSelect={() => setOpen(true)}>
+								<SignOutIcon className="size-4" />
+								Keluar
+							</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
+				</SidebarMenuItem>
+			</SidebarMenu>
 			<LogoutDialog open={open} onOpenChange={setOpen} />
 		</SidebarFooter>
 	);

@@ -1,6 +1,6 @@
 import { useUploadFile } from "@better-upload/client";
 import { UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Typography } from "@/components/ui/typography";
@@ -39,6 +39,9 @@ export function UploadPaymentProof({ onUploadComplete, onError, onRemove, disabl
 			onError?.(err);
 		},
 	});
+	const progressStyle: CSSProperties & Record<"--upload-progress", string> = {
+		"--upload-progress": `${progress * 100}%`,
+	};
 
 	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
@@ -91,11 +94,11 @@ export function UploadPaymentProof({ onUploadComplete, onError, onRemove, disabl
 						{!isUploading && (
 							<Button
 								type="button"
-								variant="ghost"
+								variant="white"
 								size="icon"
 								aria-label="Hapus bukti pembayaran"
 								onClick={handleRemoveFile}
-								className="bg-background/80 hover:bg-background absolute top-2 right-2 rounded-full"
+								className="absolute top-2 right-2"
 							>
 								<XIcon className="size-4" />
 							</Button>
@@ -111,10 +114,17 @@ export function UploadPaymentProof({ onUploadComplete, onError, onRemove, disabl
 					</div>
 					{isUploading && (
 						<div className="bg-muted mt-2 h-2 overflow-hidden rounded-full">
-							<div className="bg-primary h-full transition-all duration-300" style={{ width: `${progress * 100}%` }} />
+							<div
+								className="bg-primary h-full w-(--upload-progress) transition-all duration-300"
+								style={progressStyle}
+							/>
 						</div>
 					)}
-					{isComplete && <Typography className="mt-2 text-center text-green-700">Upload berhasil!</Typography>}
+					{isComplete && (
+						<Typography tone="success" className="mt-2 text-center">
+							Upload berhasil!
+						</Typography>
+					)}
 				</div>
 			)}
 			{error && <Typography tone="destructive">{error}</Typography>}

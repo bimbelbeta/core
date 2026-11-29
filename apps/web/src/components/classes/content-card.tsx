@@ -36,7 +36,7 @@ const CONTENT_ACTIONS = [
 		icon: NoteIcon,
 		enabled: (i: ContentActionItem) => i.hasNote,
 		className: (completed?: boolean | null) =>
-			completed ? "bg-green-50 text-green-700" : "bg-tertiary-500 text-neutral-100",
+			completed ? "bg-green-50 text-green-800" : "bg-tertiary-500 text-neutral-100",
 		width: "w-fit",
 	},
 	{
@@ -46,7 +46,7 @@ const CONTENT_ACTIONS = [
 		icon: NoteIcon,
 		enabled: (i: ContentActionItem) => i.hasPracticeQuestions,
 		className: (completed?: boolean | null) =>
-			completed ? "bg-green-50 text-green-700" : "bg-primary-100 text-neutral-1000",
+			completed ? "bg-green-50 text-green-800" : "bg-primary-100 text-neutral-1000",
 		width: "w-fit",
 	},
 ] as const;
@@ -87,17 +87,15 @@ export function ContentCard({
 
 	return (
 		<Card
-			className={cn(
-				"border-border/50 relative gap-3 rounded-xl border p-3 shadow-sm transition-colors duration-300 sm:gap-6 sm:p-4 lg:p-5",
-				!isAdmin && completed && "bg-secondary-100 border-neutral-200",
-				isPremiumContent && "overflow-hidden opacity-90",
-			)}
+			variant="panel"
+			tone={!isAdmin && completed ? "success" : "default"}
+			className={cn("relative", isPremiumContent && "overflow-hidden")}
 		>
 			{/* Premium lock overlay */}
 			{isPremiumContent && (
 				<>
 					{/* Dark overlay */}
-					<div className="pointer-events-none absolute inset-0 z-10 bg-black/10 backdrop-blur-[1px]" />
+					<div className="pointer-events-none absolute inset-0 z-10 bg-black/10 backdrop-blur-xs" />
 					{/* Lock badge */}
 					<div className="absolute top-2 right-2 z-20 sm:top-3 sm:right-3">
 						<div className="flex items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 backdrop-blur-sm">
@@ -111,7 +109,7 @@ export function ContentCard({
 			{/* Completed indicator */}
 			{!isAdmin && completed && !isPremiumContent && (
 				<div className="absolute top-2 right-2 sm:top-3 sm:right-3">
-					<CheckCircleIcon className="size-5 text-green-700 sm:size-6" weight="fill" />
+					<CheckCircleIcon className="size-5 text-green-800 sm:size-6" weight="fill" />
 				</div>
 			)}
 
@@ -138,7 +136,7 @@ export function ContentCard({
 					</div>
 
 					<div className="flex h-full items-center pt-0.5">
-						<Typography variant="subtitle4" as="p" className="text-neutral-1000 mr-7">
+						<Typography variant="subtitle4" as="p" className="mr-7">
 							{item.title}
 						</Typography>
 					</div>
@@ -149,14 +147,7 @@ export function ContentCard({
 					{isAdmin && (onEdit || onDelete) && (
 						<div className="flex items-center gap-1">
 							{onEdit && (
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									aria-label={`Edit ${item.title}`}
-									className="h-8 w-8 rounded-lg"
-									onClick={onEdit}
-								>
+								<Button type="button" variant="ghost" size="icon-xs" aria-label={`Edit ${item.title}`} onClick={onEdit}>
 									<PencilSimpleIcon className="size-4 lg:size-5" />
 								</Button>
 							)}
@@ -164,10 +155,9 @@ export function ContentCard({
 							{onDelete && (
 								<Button
 									type="button"
-									variant="ghost"
-									size="icon"
+									variant="ghost-destructive"
+									size="icon-xs"
 									aria-label={`Hapus ${item.title}`}
-									className="text-destructive hover:text-destructive h-8 w-8 rounded-lg"
 									onClick={onDelete}
 								>
 									<TrashIcon className="size-4 lg:size-5" />
@@ -196,9 +186,9 @@ export function ContentCard({
 									isPremiumContent && "pointer-events-none opacity-60",
 								)}
 							>
-								<Icon className="size-4 sm:size-[18px]" weight="bold" />
-								<span className="text-xs font-medium whitespace-nowrap sm:text-[14px]">{label}</span>
-								<CaretRightIcon className="ml-auto size-4 sm:size-[18px]" weight="bold" />
+								<Icon className="size-4 sm:size-4.5" weight="bold" />
+								<span className="text-xs font-medium whitespace-nowrap sm:text-sm">{label}</span>
+								<CaretRightIcon className="ml-auto size-4 sm:size-4.5" weight="bold" />
 							</Link>
 						);
 					},

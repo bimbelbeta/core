@@ -3,6 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/shared/empty-state";
+import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Typography } from "@/components/ui/typography";
@@ -27,6 +28,7 @@ function RouteComponent() {
 	);
 
 	const updateProgressMutation = useMutation(
+		// oxlint-disable-next-line react/refs -- refs are read inside mutation callbacks, never during render
 		orpc.subject.updateProgress.mutationOptions({
 			onSuccess: () => {
 				queryClient.invalidateQueries({
@@ -56,7 +58,7 @@ function RouteComponent() {
 	}, [content.data?.video, contentId, updateProgressMutation]);
 
 	if (content.isPending) {
-		return <Typography className="animate-pulse">Memuat video...</Typography>;
+		return <Loader />;
 	}
 
 	if (content.isError) {

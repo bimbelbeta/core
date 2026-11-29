@@ -17,16 +17,16 @@ export function CreditOption({ onUseCredit, isLoading = false }: CreditOptionPro
 	if (!hasCredits) return null;
 
 	return (
-		<div className="rounded-lg border-2 border-amber-200 bg-amber-50 p-4">
+		<div className="rounded-lg border-2 border-yellow-300/60 bg-yellow-100/50 p-4">
 			<div className="flex items-center gap-3">
-				<div className="rounded-full bg-amber-100 p-2">
-					<CoinsIcon size={20} weight="fill" className="text-amber-600" />
+				<div className="rounded-full bg-yellow-100/50 p-2">
+					<CoinsIcon size={20} weight="fill" className="text-yellow-800" />
 				</div>
 				<div className="flex-1">
-					<Typography variant="body" className="font-medium text-amber-900">
+					<Typography tone="warning" weight="medium" variant="body">
 						Gunakan Kredit Tryout
 					</Typography>
-					<Typography className="text-amber-700">
+					<Typography tone="warning">
 						Kamu punya <strong>{balance}</strong> kredit
 					</Typography>
 				</div>
@@ -35,7 +35,8 @@ export function CreditOption({ onUseCredit, isLoading = false }: CreditOptionPro
 				isPending={isLoading}
 				onClick={onUseCredit}
 				disabled={isLoading || isBalanceLoading}
-				className="mt-3 w-full bg-amber-700 hover:bg-amber-800"
+				variant="warning"
+				className="mt-3 w-full"
 			>
 				{
 					<>

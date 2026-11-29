@@ -26,8 +26,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { FilterMenu } from "@/components/ui/filter-menu";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
@@ -71,37 +71,33 @@ export function ReferralListPage() {
 					searchPlaceholder="Cari kode referral..."
 					onReset={hasFilters ? handleReset : undefined}
 				>
-					<Select value={status} onValueChange={handleStatusChange}>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua status" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua status</SelectItem>
-							<SelectItem value="aktif">
-								<AdminStatus tone="positive">Aktif</AdminStatus>
-							</SelectItem>
-							<SelectItem value="nonaktif">
-								<AdminStatus tone="neutral">Nonaktif</AdminStatus>
-							</SelectItem>
-							<SelectItem value="kedaluwarsa">
-								<AdminStatus tone="danger">Kedaluwarsa</AdminStatus>
-							</SelectItem>
-							<SelectItem value="kuota_habis">
-								<AdminStatus tone="warning">Kuota habis</AdminStatus>
-							</SelectItem>
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "status",
+								label: "Status",
+								value: status ?? "all",
+								onValueChange: handleStatusChange,
+								options: [
+									{ value: "aktif", label: <AdminStatus tone="positive">Aktif</AdminStatus> },
+									{ value: "nonaktif", label: <AdminStatus tone="neutral">Nonaktif</AdminStatus> },
+									{ value: "kedaluwarsa", label: <AdminStatus tone="danger">Kedaluwarsa</AdminStatus> },
+									{ value: "kuota_habis", label: <AdminStatus tone="warning">Kuota habis</AdminStatus> },
+								],
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[38%] pl-3 sm:w-[36%]">Kode</AdminTableHead>
-							<AdminTableHead className="w-[30%] sm:w-[14%]">Status</AdminTableHead>
-							<AdminTableHead className="w-[20%] text-right sm:w-[14%]">Penggunaan</AdminTableHead>
-							<AdminTableHead className="hidden w-[11%] text-right sm:table-cell">Durasi</AdminTableHead>
-							<AdminTableHead className="hidden w-[19%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[12%] pr-3 text-right sm:w-[6%]">
+							<AdminTableHead className="w-19/50 sm:w-9/25">Kode</AdminTableHead>
+							<AdminTableHead className="w-3/10 sm:w-7/50">Status</AdminTableHead>
+							<AdminTableHead className="w-1/5 text-right sm:w-7/50">Penggunaan</AdminTableHead>
+							<AdminTableHead className="hidden w-11/100 text-right sm:table-cell">Durasi</AdminTableHead>
+							<AdminTableHead className="hidden w-19/100 text-right sm:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/25 text-right sm:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -123,7 +119,7 @@ export function ReferralListPage() {
 								const isFull = item.maxUsages !== null && item.usageCount >= item.maxUsages;
 								return (
 									<AdminTableRow key={item.id}>
-										<AdminTableCell className="pl-3">
+										<AdminTableCell>
 											<TableRowStack
 												title={
 													<Link
@@ -159,10 +155,10 @@ export function ReferralListPage() {
 										<AdminTableCell className="hidden text-right sm:table-cell">
 											<span className="tabular-nums">{item.premiumDays} hari</span>
 										</AdminTableCell>
-										<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+										<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 											{formatDateMedium(new Date(item.updatedAt))}
 										</AdminTableCell>
-										<AdminTableCell className="relative z-10 pr-3 text-right">
+										<AdminTableCell className="relative z-10 text-right">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
 													<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${item.code}`}>

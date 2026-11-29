@@ -67,9 +67,13 @@ describe("typographyTones", () => {
 	test("the tone set is closed", () => {
 		expect(Object.values(typographyTones).sort()).toEqual([
 			"",
+			"text-green-800",
 			"text-muted-foreground",
+			"text-neutral-100",
+			"text-primary",
 			"text-primary-800",
 			"text-red-200",
+			"text-yellow-800",
 		]);
 	});
 

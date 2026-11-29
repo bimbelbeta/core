@@ -24,7 +24,7 @@ const DASHBOARD_CONTENT_ACTIONS = [
 		icon: NoteIcon,
 		enabled: (i: ContentActionItem) => i.hasNote,
 		className: (completed?: boolean | null) =>
-			completed ? "bg-green-50 text-green-700" : "bg-tertiary-500 text-neutral-100",
+			completed ? "bg-green-50 text-green-800" : "bg-tertiary-500 text-neutral-100",
 		width: "w-fit",
 	},
 	{
@@ -34,7 +34,7 @@ const DASHBOARD_CONTENT_ACTIONS = [
 		icon: NoteIcon,
 		enabled: (i: ContentActionItem) => i.hasPracticeQuestions,
 		className: (completed?: boolean | null) =>
-			completed ? "bg-green-50 text-green-700" : "bg-primary-100 text-neutral-1000",
+			completed ? "bg-green-50 text-green-800" : "bg-primary-100 text-neutral-1000",
 		width: "w-fit",
 	},
 ] as const;
@@ -61,7 +61,7 @@ export function LastContentViewedCard({
 	};
 
 	return (
-		<Card className="border-border/50 relative gap-3 rounded-xl border p-3 shadow-sm sm:gap-6 sm:p-4 lg:p-5">
+		<Card variant="panel" className="relative">
 			{/* Header */}
 			<div className="flex flex-row justify-between gap-3 sm:items-start">
 				{/* Left: badge + title */}
@@ -71,7 +71,7 @@ export function LastContentViewedCard({
 					</div>
 
 					<div className="flex h-full items-center pt-0.5">
-						<Typography variant="subtitle4" as="p" className="text-neutral-1000 mr-7">
+						<Typography variant="subtitle4" as="p" className="mr-7">
 							{item.title}
 						</Typography>
 					</div>
@@ -101,9 +101,9 @@ export function LastContentViewedCard({
 									width,
 								)}
 							>
-								<Icon className="size-4 sm:size-[18px]" weight="bold" />
-								<span className="text-xs font-medium whitespace-nowrap sm:text-[14px]">{label}</span>
-								<CaretRightIcon className="ml-auto size-4 sm:size-[18px]" weight="bold" />
+								<Icon className="size-4 sm:size-4.5" weight="bold" />
+								<span className="text-xs font-medium whitespace-nowrap sm:text-sm">{label}</span>
+								<CaretRightIcon className="ml-auto size-4 sm:size-4.5" weight="bold" />
 							</Link>
 						);
 					},

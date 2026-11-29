@@ -62,9 +62,9 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 			<DialogTrigger asChild>
 				<Button size="xs">Tambah prodi</Button>
 			</DialogTrigger>
-			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
+			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
-					<DialogTitle className="text-base">Tambah Program Studi</DialogTitle>
+					<DialogTitle>Tambah Program Studi</DialogTitle>
 					<DialogDescription className="sr-only">Tambah program studi ke universitas ini.</DialogDescription>
 
 					<div className="flex flex-col gap-1 pt-1 pb-1">
@@ -72,7 +72,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 							<Typography variant="caption">
 								Langkah {step} dari {STEPS.length}
 							</Typography>
-							<Typography variant="caption" className="text-foreground font-medium">
+							<Typography weight="medium" variant="caption">
 								{STEPS[step - 1]}
 							</Typography>
 						</div>
@@ -91,7 +91,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 					<Tabs
 						value={activeTab}
 						onValueChange={(value) => setActiveTab(value === "create" ? "create" : "search")}
-						className="flex min-h-0 flex-1 flex-col gap-4"
+						className="flex min-h-0 flex-1 flex-col"
 					>
 						<TabsList className="shrink-0">
 							<TabsTrigger value="search">Cari Program</TabsTrigger>
@@ -100,7 +100,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 						<TabsContent value="search" className="flex min-h-0 flex-1 flex-col">
 							<SearchProgramTab onProgramSelect={handleProgramSelect} />
 						</TabsContent>
-						<TabsContent value="create" className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
+						<TabsContent value="create" className="-m-1 min-h-0 flex-1 overflow-y-auto">
 							<CreateProgramTab onProgramCreate={handleProgramSelect} />
 						</TabsContent>
 					</Tabs>
@@ -112,7 +112,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 									<MagnifyingGlassIcon className="size-3.5" />
 								</div>
 								<div className="min-w-0 flex-1">
-									<Typography variant="body" className="truncate font-medium">
+									<Typography truncate weight="medium" variant="body">
 										{selectedProgram.name}
 									</Typography>
 									<Typography variant="caption">Program studi terpilih</Typography>

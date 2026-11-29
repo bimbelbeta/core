@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Item } from "@/components/ui/item";
-import { cn } from "@/lib/utils";
 
 interface ChoiceEditItemProps {
 	choice: {
@@ -19,13 +18,7 @@ interface ChoiceEditItemProps {
 
 export function ChoiceEditItem({ choice, onUpdate, onDelete }: ChoiceEditItemProps) {
 	return (
-		<Item
-			variant="outline"
-			className={cn(
-				"flex-nowrap items-center gap-3 rounded-lg px-3 py-2",
-				choice.isCorrect && "border-green-200 bg-green-100/40",
-			)}
-		>
+		<Item variant={choice.isCorrect ? "success" : "outline"} size="sm" className="flex-nowrap items-center">
 			<div className="bg-muted text-muted-foreground flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold">
 				{choice.code}
 			</div>
@@ -46,13 +39,7 @@ export function ChoiceEditItem({ choice, onUpdate, onDelete }: ChoiceEditItemPro
 				/>
 				<span className="text-meta hidden sm:inline">Benar</span>
 			</label>
-			<Button
-				type="button"
-				variant="ghost"
-				size="icon-xs"
-				onClick={onDelete}
-				className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive shrink-0 rounded"
-			>
+			<Button type="button" variant="ghost-destructive" size="icon-xs" onClick={onDelete} className="shrink-0">
 				<TrashIcon className="size-4" />
 				<span className="sr-only">Hapus pilihan {choice.code}</span>
 			</Button>

@@ -30,8 +30,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { FilterMenu } from "@/components/ui/filter-menu";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
 import { formatDateMedium } from "@/lib/format-date";
@@ -121,34 +121,31 @@ function RouteComponent() {
 					searchPlaceholder="Cari universitas..."
 					onReset={search || isActive !== undefined ? handleReset : undefined}
 				>
-					<Select
-						value={isActive === undefined ? "all" : isActive ? "true" : "false"}
-						onValueChange={handleStatusChange}
-					>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua status" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua status</SelectItem>
-							<SelectItem value="true">
-								<AdminStatus tone="positive">Aktif</AdminStatus>
-							</SelectItem>
-							<SelectItem value="false">
-								<AdminStatus tone="neutral">Nonaktif</AdminStatus>
-							</SelectItem>
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "status",
+								label: "Status",
+								value: isActive === undefined ? "all" : isActive ? "true" : "false",
+								onValueChange: handleStatusChange,
+								options: [
+									{ value: "true", label: <AdminStatus tone="positive">Aktif</AdminStatus> },
+									{ value: "false", label: <AdminStatus tone="neutral">Nonaktif</AdminStatus> },
+								],
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[36%] pl-3">Universitas</AdminTableHead>
-							<AdminTableHead className="w-[10%] text-right">Prodi</AdminTableHead>
-							<AdminTableHead className="hidden w-[13%] text-right sm:table-cell">Skor</AdminTableHead>
-							<AdminTableHead className="w-[13%]">Status</AdminTableHead>
-							<AdminTableHead className="hidden w-[22%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[6%] pr-3 text-right">
+							<AdminTableHead className="w-9/25">Universitas</AdminTableHead>
+							<AdminTableHead className="w-1/10 text-right">Prodi</AdminTableHead>
+							<AdminTableHead className="hidden w-13/100 text-right sm:table-cell">Skor</AdminTableHead>
+							<AdminTableHead className="w-13/100">Status</AdminTableHead>
+							<AdminTableHead className="hidden w-11/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/50 text-right">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -169,7 +166,7 @@ function RouteComponent() {
 						>
 							{data?.items.map((uni) => (
 								<AdminTableRow key={uni.id}>
-									<AdminTableCell className="pl-3">
+									<AdminTableCell>
 										<TableRowStack
 											title={
 												<Link
@@ -200,10 +197,10 @@ function RouteComponent() {
 											{uni.isActive ? "Aktif" : "Nonaktif"}
 										</AdminStatus>
 									</AdminTableCell>
-									<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 										{uni.updatedAt ? formatDateMedium(new Date(uni.updatedAt)) : "—"}
 									</AdminTableCell>
-									<AdminTableCell className="relative z-10 pr-3 text-right">
+									<AdminTableCell className="relative z-10 text-right">
 										<DropdownMenu>
 											<DropdownMenuTrigger asChild>
 												<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${uni.name}`}>

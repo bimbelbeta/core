@@ -31,12 +31,11 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 				onChange={setSearchProgram}
 				placeholder="Cari program studi..."
 				className="shrink-0"
-				autoFocus
 			/>
 			<div className="-m-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1">
 				{isSearchLoading ? (
 					Array.from({ length: 8 }).map((_, i) => (
-						// biome-ignore lint/suspicious/noArrayIndexKey: skeleton items
+						// oxlint-disable-next-line react/no-array-index-key -- skeleton items
 						<div key={i} className="flex items-center gap-3 rounded-md border px-3 py-2">
 							<Skeleton className="h-4 flex-1" />
 							<Skeleton className="h-4 w-16 shrink-0" />
@@ -48,7 +47,7 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 							<MagnifyingGlassIcon className="text-muted-foreground size-5" />
 						</div>
 						<div>
-							<Typography variant="body" className="font-medium">
+							<Typography weight="medium" variant="body">
 								Tidak ditemukan
 							</Typography>
 							<Typography variant="caption">Coba kata kunci lain atau buat program studi baru.</Typography>
@@ -56,25 +55,19 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 					</div>
 				) : searchResults?.items ? (
 					searchResults.items.map((prog) => (
-						<Item
-							asChild
-							key={prog.id}
-							variant="outline"
-							size="sm"
-							className="group hover:border-primary/30 hover:bg-primary/5 w-full flex-nowrap gap-3 rounded-md px-3 py-2 text-left"
-						>
+						<Item asChild key={prog.id} variant="outline" size="sm" className="group w-full flex-nowrap text-left">
 							<button type="button" onClick={() => onProgramSelect({ id: prog.id, name: prog.name })}>
 								<div className="min-w-0 flex-1">
-									<Typography variant="body" as="span" className="block truncate font-medium">
+									<Typography truncate weight="medium" variant="body" as="span" className="block">
 										{prog.name}
 									</Typography>
 									{prog.description && (
-										<Typography variant="caption" as="span" className="block truncate">
+										<Typography truncate variant="caption" as="span" className="block">
 											{prog.description}
 										</Typography>
 									)}
 								</div>
-								<Badge variant="outline" className="text-meta shrink-0">
+								<Badge variant="outline" className="shrink-0">
 									{prog.category}
 								</Badge>
 							</button>
@@ -86,7 +79,7 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 							<MagnifyingGlassIcon className="text-muted-foreground size-5" />
 						</div>
 						<div>
-							<Typography variant="body" className="font-medium">
+							<Typography weight="medium" variant="body">
 								Cari program studi
 							</Typography>
 							<Typography variant="caption">Ketik nama program untuk mencari.</Typography>

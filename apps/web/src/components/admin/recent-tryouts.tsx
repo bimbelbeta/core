@@ -12,7 +12,7 @@ import {
 } from "@/components/admin/admin-table";
 import { TryoutStatus } from "@/components/admin/tryout-status";
 import { Button } from "@/components/ui/button";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
@@ -28,7 +28,7 @@ export function RecentTryouts() {
 				<Typography variant="subtitle4" as="h2">
 					Tryout terbaru
 				</Typography>
-				<Button variant="ghost" size="xs" className="text-muted-foreground text-meta gap-1.5 px-2.5" asChild>
+				<Button variant="ghost-muted" size="xs" asChild>
 					<Link to="/admin/tryouts">
 						Lihat semua tryout
 						<CaretRightIcon className="size-3" />
@@ -85,10 +85,10 @@ export function RecentTryouts() {
 								<AdminTableCell>
 									<TryoutStatus status={tryout.status} />
 								</AdminTableCell>
-								<AdminTableCell className="text-muted-foreground text-meta hidden whitespace-nowrap sm:table-cell">
+								<AdminTableCell variant="muted" className="hidden whitespace-nowrap sm:table-cell">
 									{tryout.updatedAt ? formatDateMedium(new Date(tryout.updatedAt)) : "—"}
 								</AdminTableCell>
-								<AdminTableCell className="text-muted-foreground hidden sm:table-cell">
+								<AdminTableCell variant="muted" className="hidden sm:table-cell">
 									<CaretRightIcon className="size-3.5" />
 								</AdminTableCell>
 							</AdminTableRow>

@@ -1,6 +1,5 @@
 import type { Editor } from "@tiptap/react";
 import { useEffect, useState } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { HeadingIcon } from "@/components/tiptap-icons/heading-icon";
 import {
 	canToggle,
@@ -9,6 +8,7 @@ import {
 	type Level,
 	shouldShowButton,
 } from "@/components/tiptap-ui/heading-button";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 
 /**
  * Configuration for the heading dropdown menu functionality

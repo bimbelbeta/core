@@ -520,15 +520,12 @@ bun db:down      # docker compose down (keeps the volume)
 
 ### Quality
 
-| Command                 | What it does                                                |
-| ----------------------- | ----------------------------------------------------------- |
-| `bun lint`              | Biome check **plus** the 500-line cap on `.tsx` files       |
-| `bun lint:fix`          | Apply safe Biome fixes                                      |
-| `bun lint:fix --unsafe` | Apply fixes including unsafe ones                           |
-| `bun check-types`       | `tsc --noEmit` across the workspace (builds packages first) |
-| `bun test`              | Bun's test runner over the whole repo                       |
-
-`bun lint` is not just Biome. `scripts/check-tsx-lines.ts` fails any `.tsx` file over 500 lines. That is deliberate: it is the signal to split the file, not to raise the limit.
+| Command           | What it does                                                |
+| ----------------- | ----------------------------------------------------------- |
+| `bun lint`        | Oxlint plus `bun fmt --check`                               |
+| `bun lint:fix`    | Apply Oxlint fixes and format with `bun fmt`                |
+| `bun check-types` | `tsc --noEmit` across the workspace (builds packages first) |
+| `bun test`        | Bun's test runner over the whole repo                       |
 
 ### Database
 
@@ -662,11 +659,11 @@ Open a GitHub issue on `bimbelbeta/core`. For "is this broken or am I broken", `
 
 What CI runs on your PR:
 
-| Workflow                         | What it checks                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| `Test`                           | migrations apply, schema matches migrations, packages build, types, Biome, tests |
-| `Build`                          | both Docker images build                                                         |
-| `pr-size` / `pr-vouch` / `label` | PR hygiene                                                                       |
+| Workflow                         | What it checks                                                                    |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `Test`                           | migrations apply, schema matches migrations, packages build, types, Oxlint, tests |
+| `Build`                          | both Docker images build                                                          |
+| `pr-size` / `pr-vouch` / `label` | PR hygiene                                                                        |
 
 Merging to `main` builds and pushes `ghcr.io/bimbelbeta/web:latest` and `ghcr.io/bimbelbeta/server:latest`, then triggers a Coolify deploy webhook. Production migrations run when the new server container starts.
 
@@ -692,7 +689,7 @@ If you are an agent, [`AGENTS.md`](./AGENTS.md) is the source of truth. Read it 
 
 - **No comments.** Code must be self-documenting. The only allowed form is `shortcut: <limit>, <when to upgrade>`.
 - **No prop drilling.** Use `useQuery` in the child (auto-cached, no duplicate request), or zustand, or router context.
-- **No `as` assertions**, ever. And no explicit types where TypeScript can infer them — Biome's `noInferrableTypes` rejects those. Use `as const` for literals.
+- **No `as` assertions**, ever. And no explicit types where TypeScript can infer them — Oxlint's `typescript/no-inferrable-types` rejects those. Use `as const` for literals.
 - **Layers are not negotiable.** Repositories touch the DB. Services hold rules. Handlers know oRPC. Middleware may import repositories, never services.
 - **Cross-feature imports go through repositories**, never services.
 - **All list endpoints are cursor-paginated**, returning `{ items, pageInfo }`, via `buildIdCursorPage` / `parseIdCursor`.

@@ -43,7 +43,7 @@ function RouteComponent() {
 
 	if (isPending) {
 		return (
-			<div className="flex flex-col gap-8">
+			<>
 				<div className="space-y-4">
 					<Skeleton className="h-10 w-32" />
 					<Skeleton className="h-10 w-64" />
@@ -56,7 +56,7 @@ function RouteComponent() {
 					<Skeleton className="h-8 w-48" />
 					<Skeleton className="h-96 w-full" />
 				</div>
-			</div>
+			</>
 		);
 	}
 
@@ -74,10 +74,10 @@ function RouteComponent() {
 	const isPassed = score >= scaledPassingGrade;
 
 	return (
-		<div className="flex flex-col gap-8">
+		<>
 			{/* Header Section */}
 			<div className="space-y-6">
-				<Button variant="default" className="bg-[#009CA6] hover:bg-[#008a93]" asChild>
+				<Button variant="default" asChild>
 					<Link to="/tryout">
 						<ArrowLeftIcon className="mr-2 size-4" />
 						Kembali
@@ -90,13 +90,13 @@ function RouteComponent() {
 			{/* Score Cards */}
 			<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 				{/* Score */}
-				<Card className="border-blue-100 bg-blue-50/50">
-					<CardHeader className="pb-2">
-						<CardTitle className="text-muted-foreground text-sm font-medium">Skor</CardTitle>
+				<Card tone="info">
+					<CardHeader>
+						<CardTitle>Skor</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<div className="flex items-baseline gap-2">
-							<span className="text-5xl font-semibold text-blue-600">{score}</span>
+							<span className="text-primary-navy-700 text-5xl font-semibold">{score}</span>
 							<span className="text-muted-foreground text-xl font-medium">/ {data.maxScore}</span>
 						</div>
 					</CardContent>
@@ -104,9 +104,9 @@ function RouteComponent() {
 
 				{/* Passing Grade: show only for UTBK; hidden for SD/SMP/SMA (TKA) */}
 				{tryoutCategory === "utbk" ? (
-					<Card className="relative overflow-hidden border-green-100 bg-green-50/50">
-						<CardHeader className="flex items-center justify-between gap-2 pb-2">
-							<CardTitle className="text-muted-foreground text-sm font-medium">
+					<Card tone="success" className="relative overflow-hidden">
+						<CardHeader className="flex items-center justify-between">
+							<CardTitle>
 								Passing Grade
 								{target.data?.studyProgram && (
 									<Typography variant="caption">
@@ -118,7 +118,7 @@ function RouteComponent() {
 						</CardHeader>
 						<CardContent className="mt-auto">
 							<div className="flex items-baseline gap-2">
-								<span className={cn("text-5xl font-semibold", isPassed ? "text-green-700" : "text-destructive")}>
+								<span className={cn("text-5xl font-semibold", isPassed ? "text-green-800" : "text-destructive")}>
 									{scaledPassingGrade}
 								</span>
 								<span className="text-muted-foreground text-xl font-medium">/ {data.maxScore}</span>
@@ -139,11 +139,11 @@ function RouteComponent() {
 
 				<Card variant="flush">
 					<Table>
-						<TableHeader className="bg-blue-50/50">
-							<TableRow className="hover:bg-blue-50/50">
-								<TableHead className="font-bold text-blue-900">Nama Subtes</TableHead>
-								<TableHead className="font-bold text-blue-900">Score</TableHead>
-								<TableHead className="font-bold text-blue-900">Durasi</TableHead>
+						<TableHeader>
+							<TableRow>
+								<TableHead>Nama Subtes</TableHead>
+								<TableHead>Score</TableHead>
+								<TableHead>Durasi</TableHead>
 								<TableHead className="w-25 text-right" />
 							</TableRow>
 						</TableHeader>
@@ -152,15 +152,14 @@ function RouteComponent() {
 								const score = subtestScores.get(subtest.id);
 
 								return (
-									<TableRow key={subtest.id} className="hover:bg-blue-50/30">
-										<TableCell className="font-medium">{subtest.name}</TableCell>
-										<TableCell className="font-semibold">{score ?? 0}</TableCell>
+									<TableRow key={subtest.id}>
+										<TableCell>{subtest.name}</TableCell>
+										<TableCell>{score ?? 0}</TableCell>
 										<TableCell>{subtest.duration} Menit</TableCell>
 										<TableCell className="text-right">
 											<Button
-												size="icon"
+												size="icon-xs"
 												aria-label={`Lihat pembahasan ${subtest.name}`}
-												className="h-8 w-8 rounded-md bg-[#009CA6] hover:cursor-pointer hover:bg-[#008a93]"
 												onClick={() => {
 													if (session.data?.user.isPremium || data.usedCredit || data.usedAccessCode) {
 														navigate({
@@ -199,12 +198,12 @@ function RouteComponent() {
 						<Button variant="outline" onClick={() => setShowPremiumDialog(false)}>
 							Tutup
 						</Button>
-						<Button className="bg-[#009CA6] hover:bg-[#008a93]" asChild>
+						<Button asChild>
 							<Link to="/premium">Upgrade Sekarang</Link>
 						</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
-		</div>
+		</>
 	);
 }

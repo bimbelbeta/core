@@ -1,10 +1,10 @@
 import { forwardRef, useCallback } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
-import type { UseBlockquoteConfig } from "@/components/tiptap-ui/blockquote-button";
-import { BLOCKQUOTE_SHORTCUT_KEY, useBlockquote } from "@/components/tiptap-ui/blockquote-button";
 import { Badge } from "@/components/tiptap-ui-primitive/badge";
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button } from "@/components/tiptap-ui-primitive/button";
+import type { UseBlockquoteConfig } from "@/components/tiptap-ui/blockquote-button";
+import { BLOCKQUOTE_SHORTCUT_KEY, useBlockquote } from "@/components/tiptap-ui/blockquote-button";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { parseShortcutKeys } from "@/lib/tiptap-utils";
 
 export interface BlockquoteButtonProps extends Omit<ButtonProps, "type">, UseBlockquoteConfig {

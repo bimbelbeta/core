@@ -56,7 +56,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent size="lg" aria-describedby={undefined}>
 					<DialogHeader>
-						<DialogTitle className="text-base">Buat kode referal</DialogTitle>
+						<DialogTitle>Buat kode referal</DialogTitle>
 					</DialogHeader>
 					<form onSubmit={handleSubmit} className="space-y-3">
 						<AdminFieldRow

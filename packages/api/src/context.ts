@@ -1,5 +1,5 @@
 import { auth } from "@bimbelbeta/auth";
-import { ROLES, type Role, RoleSchema } from "@bimbelbeta/contract/common/roles";
+import { type Role, ROLES, RoleSchema } from "@bimbelbeta/contract/common/roles";
 import { type } from "arktype";
 import type { Context as HonoContext } from "hono";
 

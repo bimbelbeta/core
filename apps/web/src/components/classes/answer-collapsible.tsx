@@ -17,8 +17,8 @@ export function AnswerCollapsible({
 
 	return (
 		<Collapsible open={isOpen} onOpenChange={setIsOpen}>
-			<CollapsibleTrigger className="group flex items-center gap-2 transition-opacity hover:opacity-80">
-				<Typography variant="body" as="span" className="font-medium">
+			<CollapsibleTrigger className="group flex items-center">
+				<Typography weight="medium" variant="body" as="span">
 					{title}
 				</Typography>
 				{isOpen ? <EyeIcon className="size-4" /> : <EyeSlashIcon className="size-4" />}

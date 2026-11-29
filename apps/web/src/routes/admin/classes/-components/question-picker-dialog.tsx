@@ -16,7 +16,6 @@ import { Item } from "@/components/ui/item";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
 
 type CategoryFilter = "all" | SubjectCategory;
 type TypeFilter = "all" | QuestionType;
@@ -115,9 +114,9 @@ export function QuestionPickerDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
+			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
-					<DialogTitle className="text-base">Tambah Latihan Soal</DialogTitle>
+					<DialogTitle>Tambah Latihan Soal</DialogTitle>
 					<DialogDescription>
 						Klik soal untuk langsung menambahkannya ke konten ini. Dialog tetap terbuka agar soal berikutnya bisa
 						ditambahkan.
@@ -127,7 +126,7 @@ export function QuestionPickerDialog({
 				<div className="flex flex-1 flex-col gap-4 overflow-hidden">
 					<div className="flex flex-wrap items-center gap-3">
 						<div className="flex-1">
-							<InputGroup className="w-full bg-white">
+							<InputGroup className="w-full">
 								<InputGroupAddon>
 									<MagnifyingGlassIcon />
 								</InputGroupAddon>
@@ -196,11 +195,10 @@ export function QuestionPickerDialog({
 										<Item
 											key={question.id}
 											variant="outline"
+											size="sm"
 											selected={isAttached}
-											className={cn(
-												"flex-nowrap items-start gap-3 rounded-lg p-3 text-left",
-												isAttached ? "opacity-60" : "hover:bg-muted/50 hover:border-primary/40",
-											)}
+											aria-disabled={isAttached}
+											className="flex-nowrap items-start text-left"
 										>
 											<button
 												type="button"
@@ -212,15 +210,15 @@ export function QuestionPickerDialog({
 												className="flex min-w-0 flex-1 items-start gap-3 text-left disabled:cursor-default"
 											>
 												<div className="min-w-0 flex-1 space-y-1">
-													<div className="prose prose-sm line-clamp-2 min-w-0 text-sm [&_*]:!m-0 [&_p]:line-clamp-2">
+													<div className="line-clamp-2 min-w-0 text-sm [&_*]:!m-0 [&_p]:line-clamp-2">
 														<TiptapRenderer content={question.content} />
 													</div>
 													<div className="flex flex-wrap items-center gap-1.5">
-														<Badge variant={QUESTION_TYPE_BADGE[question.type]} className="text-xs">
+														<Badge variant={QUESTION_TYPE_BADGE[question.type]}>
 															{QUESTION_TYPE_LABELS[question.type]}
 														</Badge>
 														{question.tags?.slice(0, 3).map((tag) => (
-															<Badge key={tag} variant="secondary" className="text-xs">
+															<Badge key={tag} variant="secondary">
 																{tag}
 															</Badge>
 														))}

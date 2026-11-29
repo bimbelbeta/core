@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { type } from "arktype";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Typography } from "@/components/ui/typography";
+import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 
@@ -20,9 +21,7 @@ const saveToStorage = createClientOnlyFn((key: string, data: string) => {
 	localStorage.setItem(key, data);
 });
 
-const getFromStorage = createClientOnlyFn((key: string) => {
-	return localStorage.getItem(key);
-});
+const subscribeToStorage = () => () => {};
 
 export function TargetSelectionDialog() {
 	const queryClient = useQueryClient();
@@ -30,18 +29,21 @@ export function TargetSelectionDialog() {
 	const userKey = session?.user?.email || session?.user?.id || "guest";
 	const { data } = useQuery(orpc.userSettings.findTarget.queryOptions());
 
-	const [open, setOpen] = useState<boolean>(false);
-	useEffect(() => {
-		if (!data || data.studyProgram) return;
-		const dismissedAt = getFromStorage(`target-dialog-dismissed-${userKey}`);
-		if (dismissedAt && Date.now() - new Date(dismissedAt).getTime() < TIME_ELAPSED_BEFORE_SHOWING_AGAIN) return;
-		setOpen(true);
-	}, [data, userKey]);
+	const now = useNow(TIME_ELAPSED_BEFORE_SHOWING_AGAIN);
+	const dismissedAt = useSyncExternalStore(
+		subscribeToStorage,
+		() => localStorage.getItem(`target-dialog-dismissed-${userKey}`),
+		() => null,
+	);
+	const recentlyDismissed =
+		dismissedAt !== null && now - new Date(dismissedAt).getTime() < TIME_ELAPSED_BEFORE_SHOWING_AGAIN;
+	const [closed, setClosed] = useState(false);
+	const open = !!data && !data.studyProgram && !recentlyDismissed && !closed;
 
 	const updateMutation = useMutation(
 		orpc.userSettings.update.mutationOptions({
 			onSuccess: () => {
-				setOpen(false);
+				setClosed(true);
 				queryClient.invalidateQueries({ queryKey: orpc.userSettings.findTarget.queryKey() });
 			},
 			onError: (error: Error) => {
@@ -69,13 +71,13 @@ export function TargetSelectionDialog() {
 	const { data: universities, isPending } = useQuery(orpc.university.list.queryOptions({ input: {} }));
 
 	const dismiss = () => {
-		setOpen(false);
+		setClosed(true);
 		saveToStorage(`target-dialog-dismissed-${userKey}`, new Date().toISOString());
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={(nextOpen) => (nextOpen ? setOpen(true) : dismiss())}>
-			<DialogContent showCloseButton={true} className="max-h-[85vh] overflow-y-auto">
+		<Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && dismiss()}>
+			<DialogContent showCloseButton={true}>
 				<DialogHeader>
 					<DialogTitle>Set Target Universitas Kamu</DialogTitle>
 					<DialogDescription>
@@ -141,7 +143,7 @@ export function TargetSelectionDialog() {
 
 					<form.Subscribe selector={(state) => state.values.universityId}>
 						{(universityId) => {
-							// biome-ignore lint/correctness/useHookAtTopLevel: form.Subscribe creates a new component context where hooks are valid
+							// oxlint-disable-next-line react/rules-of-hooks -- form.Subscribe creates a new component context where hooks are valid
 							const { data: studyPrograms, isFetching } = useQuery(
 								orpc.university.listProgramsByUniversity.queryOptions({
 									input: { universityId: universityId ?? 0 },

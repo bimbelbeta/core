@@ -1,4 +1,4 @@
-import { ROLES, type Role } from "@bimbelbeta/contract/common/roles";
+import { type Role, ROLES } from "@bimbelbeta/contract/common/roles";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -51,7 +51,7 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 		>
 			<DialogContent size="lg">
 				<DialogHeader>
-					<DialogTitle className="text-base">Edit Role</DialogTitle>
+					<DialogTitle>Edit Role</DialogTitle>
 					<DialogDescription>Ubah role untuk user "{userName}"</DialogDescription>
 				</DialogHeader>
 				<AdminFieldRow label="Role baru" htmlFor="edit-role" hint={`Saat ini ${currentRole ?? "user"}`}>

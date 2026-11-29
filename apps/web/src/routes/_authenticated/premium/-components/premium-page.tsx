@@ -11,7 +11,7 @@ export function PremiumPage() {
 	const plans = [...(subscriptionProducts ?? []), ...(productProducts ?? [])];
 
 	return (
-		<div className="flex flex-col gap-8">
+		<>
 			<PremiumHeader />
 
 			<section className="flex flex-col gap-2">
@@ -28,6 +28,6 @@ export function PremiumPage() {
 					</div>
 				)}
 			</section>
-		</div>
+		</>
 	);
 }

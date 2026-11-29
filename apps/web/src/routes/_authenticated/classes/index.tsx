@@ -65,20 +65,16 @@ function RouteComponent() {
 	});
 
 	return (
-		<div className="-mt-5 sm:-mt-3">
+		<>
 			<SubjectHeader />
 
-			{/*<hr className="my-3 sm:my-4" />*/}
-
-			<div className="my-3 space-y-3 sm:my-4">
-				<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-					<SubjectFilters
-						activeFilter={activeFilter}
-						onChange={(category) => updateSearch({ category: category === "all" ? undefined : category })}
-					/>
-					<div className="max-w-md flex-1">
-						<SearchInput value={searchQuery} onChange={(q) => updateSearch({ q })} placeholder="Cari kelas..." />
-					</div>
+			<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+				<SubjectFilters
+					activeFilter={activeFilter}
+					onChange={(category) => updateSearch({ category: category === "all" ? undefined : category })}
+				/>
+				<div className="max-w-md flex-1">
+					<SearchInput value={searchQuery} onChange={(q) => updateSearch({ q })} placeholder="Cari kelas..." />
 				</div>
 			</div>
 
@@ -86,7 +82,8 @@ function RouteComponent() {
 				{!subjectsQuery.data && subjectsQuery.isPending && (
 					<div className="flex h-full flex-col gap-2">
 						{Array.from({ length: 9 }).map((_, i) => (
-							<Skeleton key={i.toString()} className="h-[5.25rem] w-full" />
+							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+							<Skeleton key={i.toString()} className="h-21 w-full" />
 						))}
 					</div>
 				)}
@@ -116,6 +113,6 @@ function RouteComponent() {
 					defaultCategory={activeFilter === "all" ? undefined : activeFilter}
 				/>
 			)}
-		</div>
+		</>
 	);
 }

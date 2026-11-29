@@ -27,7 +27,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { AddSubtestDialog } from "./add-subtest-dialog";
@@ -140,14 +140,14 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 												subtitle={subtest.description && <span className="truncate">{subtest.description}</span>}
 											/>
 										</AdminTableCell>
-										<AdminTableCell className="text-meta text-right tabular-nums">
+										<AdminTableCell variant="muted" className="text-right">
 											{subtest.questionCount}
 										</AdminTableCell>
-										<AdminTableCell className="text-meta text-right tabular-nums">{subtest.duration}</AdminTableCell>
+										<AdminTableCell variant="muted" className="text-right">
+											{subtest.duration}
+										</AdminTableCell>
 										<AdminTableCell className="hidden sm:table-cell">
-											<Badge variant="outline" className="font-normal">
-												{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}
-											</Badge>
+											<Badge variant="outline">{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}</Badge>
 										</AdminTableCell>
 										<AdminTableCell className="relative z-10 text-right">
 											<AlertDialog
@@ -156,17 +156,16 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 											>
 												<AlertDialogTrigger asChild>
 													<Button
-														variant="ghost"
+														variant="ghost-destructive"
 														size="icon-xs"
 														aria-label={`Hapus subtest ${subtest.name}`}
-														className="text-muted-foreground opacity-0 group-hover:opacity-100 focus-within:opacity-100 hover:text-red-600"
 													>
 														<TrashIcon className="size-4" />
 													</Button>
 												</AlertDialogTrigger>
 												<AlertDialogContent>
 													<AlertDialogHeader>
-														<AlertDialogTitle className="text-base">Hapus Subtest</AlertDialogTitle>
+														<AlertDialogTitle>Hapus Subtest</AlertDialogTitle>
 														<AlertDialogDescription>
 															Apakah Anda yakin ingin menghapus subtest "{subtest.name}"? Tindakan ini tidak dapat
 															dibatalkan dan semua soal di dalamnya akan terhapus.

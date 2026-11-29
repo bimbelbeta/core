@@ -1,8 +1,8 @@
 import {
 	type SubjectCategory,
 	SubjectCategorySchema,
-	TryoutStatusSchema,
 	type TryoutStatus as TryoutStatusValue,
+	TryoutStatusSchema,
 } from "@bimbelbeta/contract/common/enums";
 import { CalendarIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
@@ -110,9 +110,9 @@ export function AddTryoutDialog({
 					Tambah tryout
 				</Button>
 			</DialogTrigger>
-			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
+			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
-					<DialogTitle className="text-base">Tambah tryout</DialogTitle>
+					<DialogTitle>Tambah tryout</DialogTitle>
 					<DialogDescription>Tambahkan tryout baru ke dalam sistem. Isi form di bawah ini.</DialogDescription>
 				</DialogHeader>
 				<form
@@ -209,11 +209,7 @@ export function AddTryoutDialog({
 							<AdminFieldRow label="Periode Tryout">
 								<Popover>
 									<PopoverTrigger asChild>
-										<Button
-											variant="input"
-											data-empty={!dateRange.from}
-											className="data-[empty=true]:text-muted-foreground"
-										>
+										<Button variant="input" data-empty={!dateRange.from}>
 											<CalendarIcon className="mr-2 size-4" />
 											{dateRange.from ? (
 												dateRange.to ? (
@@ -228,7 +224,7 @@ export function AddTryoutDialog({
 											)}
 										</Button>
 									</PopoverTrigger>
-									<PopoverContent className="w-auto p-0" align="start">
+									<PopoverContent variant="flush" align="start">
 										<Calendar
 											mode="range"
 											selected={{

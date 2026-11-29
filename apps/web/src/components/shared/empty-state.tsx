@@ -20,7 +20,7 @@ export function EmptyState({
 				{title}
 			</Typography>
 			{desc && (
-				<Typography variant="caption" className="max-w-sm text-balance">
+				<Typography variant="caption" className="max-w-sm">
 					{desc}
 				</Typography>
 			)}

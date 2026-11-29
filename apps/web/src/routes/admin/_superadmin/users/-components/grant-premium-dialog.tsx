@@ -60,7 +60,7 @@ export function GrantPremiumDialog({
 		>
 			<DialogContent size="lg">
 				<DialogHeader>
-					<DialogTitle className="text-base">Grant Premium</DialogTitle>
+					<DialogTitle>Grant Premium</DialogTitle>
 					<DialogDescription>Berikan status premium untuk user "{userName}"</DialogDescription>
 				</DialogHeader>
 				<AdminFieldRow
@@ -74,18 +74,13 @@ export function GrantPremiumDialog({
 				>
 					<Popover>
 						<PopoverTrigger asChild>
-							<Button
-								id="grant-premium-date"
-								variant="input"
-								data-empty={!date}
-								className="data-[empty=true]:text-muted-foreground w-full"
-							>
+							<Button id="grant-premium-date" variant="input" data-empty={!date} className="w-full">
 								<CalendarDotsIcon className="mr-2 size-4" />
 								{date ? formatDateLong(date) : "Pilih tanggal"}
 							</Button>
 						</PopoverTrigger>
-						<PopoverContent className="w-auto p-0" align="start">
-							<Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d < new Date()} autoFocus />
+						<PopoverContent variant="flush" align="start">
+							<Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d < new Date()} />
 						</PopoverContent>
 					</Popover>
 				</AdminFieldRow>

@@ -1,9 +1,9 @@
 import { CoinsIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
 import { type } from "arktype";
 import ErrorComponent from "@/components/shared/error";
+import { PageBanner, PageBannerPill } from "@/components/ui/page-banner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
@@ -40,45 +40,27 @@ function TryoutHeader({ creditBalance, level }: { creditBalance: number; level: 
 	const currentLevel = TRYOUT_LEVELS[level];
 
 	return (
-		<div className="rounded-default from-primary-700 to-secondary-800 relative overflow-hidden bg-linear-to-r">
-			<div className="grid grid-cols-1 gap-6 px-6 pt-8 pb-0 sm:grid-cols-3 sm:items-center sm:px-10 sm:py-10">
-				<div className="relative order-last -mx-6 h-27.5 overflow-hidden sm:order-first sm:mr-0 sm:-ml-10 sm:h-auto sm:overflow-visible">
-					<Image
-						src="/stock/tryout.webp"
-						alt="Tryout Header Avatar"
-						width={260}
-						height={260}
-						className="absolute left-0 size-52.5 -translate-y-10 object-cover select-none sm:bottom-0 sm:translate-y-1/2"
-					/>
-				</div>
-
-				<div className="z-10 max-w-xl space-y-1 sm:col-span-2">
-					<Typography variant="subtitle1" as="h1" className="font-bold text-white">
-						{currentLevel.title}
-					</Typography>
-					<Typography variant="subtitle3" className="leading-5 text-white">
-						{currentLevel.description}
-					</Typography>
-
-					{creditBalance > 0 ? (
-						<div className="mt-3 inline-flex items-center gap-2 rounded-full bg-black/25 px-4 py-2">
-							<CoinsIcon size={20} weight="fill" className="text-yellow-300" />
-							<span className="text-sm font-medium text-white">
-								Kredit Tryout: <strong>{creditBalance}</strong>
-							</span>
-						</div>
-					) : (
-						<Link
-							to="/premium"
-							className="mt-3 inline-flex items-center gap-2 rounded-full bg-black/25 px-4 py-2 transition-colors hover:bg-black/35"
-						>
-							<CoinsIcon size={20} className="text-white" />
-							<span className="text-sm text-white">Beli Kredit Tryout</span>
-						</Link>
-					)}
-				</div>
-			</div>
-		</div>
+		<PageBanner
+			title={currentLevel.title}
+			description={currentLevel.description}
+			image={{ src: "/stock/tryout.webp", alt: "Tryout Header Avatar" }}
+		>
+			{creditBalance > 0 ? (
+				<PageBannerPill>
+					<CoinsIcon weight="fill" className="text-yellow-300" />
+					<span>
+						Kredit Tryout: <strong>{creditBalance}</strong>
+					</span>
+				</PageBannerPill>
+			) : (
+				<PageBannerPill asChild>
+					<Link to="/premium">
+						<CoinsIcon />
+						Beli Kredit Tryout
+					</Link>
+				</PageBannerPill>
+			)}
+		</PageBanner>
 	);
 }
 

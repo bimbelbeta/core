@@ -20,20 +20,24 @@ export function EssayForm({
 
 	const [value, setValue] = useState(defaultAnswer);
 	const [showSaved, setShowSaved] = useState(false);
-	const [wasPending, setWasPending] = useState(false);
+	const [wasPending, setWasPending] = useState(isPending);
+
+	if (wasPending !== isPending) {
+		setWasPending(isPending);
+		if (wasPending && !isPending) {
+			setShowSaved(true);
+		}
+	}
 
 	const MAX_CHARACTERS = 15;
 	const isOverLimit = value.length > MAX_CHARACTERS;
 
 	// Track when isPending transitions from true to false (save completed)
 	useEffect(() => {
-		if (wasPending && !isPending) {
-			setShowSaved(true);
-			const timer = setTimeout(() => setShowSaved(false), 2500);
-			return () => clearTimeout(timer);
-		}
-		setWasPending(isPending);
-	}, [isPending, wasPending]);
+		if (!showSaved) return;
+		const timer = setTimeout(() => setShowSaved(false), 2500);
+		return () => clearTimeout(timer);
+	}, [showSaved]);
 
 	const handleBlur = () => {
 		const trimmedValue = value.trim();

@@ -135,7 +135,7 @@ export function TryoutStartConfirmation({ children, disabled = false, tryoutId }
 						</DialogHeader>
 						<div className="space-y-4 pt-4">
 							<CreditOption onUseCredit={handleStartWithCredit} isLoading={startTryoutMutation.isPending} />
-							<DialogFooter className="flex flex-col gap-3 sm:flex-col">
+							<DialogFooter className="flex flex-col sm:flex-col">
 								<AccessCodeInput onSubmit={handleStartWithAccessCode} isLoading={startTryoutMutation.isPending} />
 								<Button onClick={handleTryoutGratis} variant={hasCredits ? "outline" : "default"} className="w-full">
 									{hasCredits ? "Upload Bukti Pembayaran" : "Tryout Gratis"}

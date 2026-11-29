@@ -37,8 +37,9 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { FilterMenu } from "@/components/ui/filter-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { SUBJECT_CATEGORY_LABELS, TRYOUT_STATUS_BADGE } from "@/lib/schemas";
@@ -101,41 +102,36 @@ export function TryoutsListPage() {
 						</Select>
 					}
 				>
-					<Select value={category ?? "all"} onValueChange={handleCategoryChange}>
-						<SelectTrigger className="w-full sm:w-44">
-							<SelectValue placeholder="Semua kategori" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua kategori</SelectItem>
-							{Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => (
-								<SelectItem key={value} value={value}>
-									{label}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-					<Select value={status ?? "all"} onValueChange={handleStatusChange}>
-						<SelectTrigger className="w-full sm:w-44">
-							<SelectValue placeholder="Semua status" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua status</SelectItem>
-							{Object.entries(TRYOUT_STATUS_BADGE).map(([value]) => (
-								<SelectItem key={value} value={value}>
-									<TryoutStatus status={TryoutStatusSchema.assert(value)} />
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "category",
+								label: "Kategori",
+								value: category ?? "all",
+								onValueChange: handleCategoryChange,
+								options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
+							},
+							{
+								key: "status",
+								label: "Status",
+								value: status ?? "all",
+								onValueChange: handleStatusChange,
+								options: Object.keys(TRYOUT_STATUS_BADGE).map((value) => ({
+									value,
+									label: <TryoutStatus status={TryoutStatusSchema.assert(value)} />,
+								})),
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[36%] pl-3">Tryout</AdminTableHead>
-							<AdminTableHead className="w-[16%]">Status</AdminTableHead>
-							<AdminTableHead className="hidden w-[42%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[6%] pr-3 text-right">
+							<AdminTableHead className="w-9/25">Tryout</AdminTableHead>
+							<AdminTableHead className="w-4/25">Status</AdminTableHead>
+							<AdminTableHead className="hidden w-21/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/50 text-right">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -160,7 +156,7 @@ export function TryoutsListPage() {
 						>
 							{data?.items.map((tryout) => (
 								<AdminTableRow key={tryout.id}>
-									<AdminTableCell className="pl-3">
+									<AdminTableCell>
 										<TableRowStack
 											title={
 												<Link
@@ -183,10 +179,10 @@ export function TryoutsListPage() {
 									<AdminTableCell>
 										<TryoutStatus status={tryout.status} />
 									</AdminTableCell>
-									<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 										{tryout.updatedAt ? formatDateMedium(new Date(tryout.updatedAt)) : "—"}
 									</AdminTableCell>
-									<AdminTableCell className="relative z-10 pr-3 text-right">
+									<AdminTableCell className="relative z-10 text-right">
 										<div className="flex items-center justify-end gap-2">
 											<AlertDialog
 												open={deleteDialogOpen === tryout.id}
@@ -211,7 +207,7 @@ export function TryoutsListPage() {
 												</DropdownMenu>
 												<AlertDialogContent onClick={(e) => e.stopPropagation()}>
 													<AlertDialogHeader>
-														<AlertDialogTitle className="text-base">Hapus Tryout</AlertDialogTitle>
+														<AlertDialogTitle>Hapus Tryout</AlertDialogTitle>
 														<AlertDialogDescription>
 															Apakah Anda yakin ingin menghapus tryout &quot;{tryout.title}&quot;? Tindakan ini tidak
 															dapat dibatalkan.

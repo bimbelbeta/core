@@ -1,10 +1,10 @@
 import { forwardRef, useCallback } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
-import type { UseImageUploadConfig } from "@/components/tiptap-ui/image-upload-button";
-import { IMAGE_UPLOAD_SHORTCUT_KEY, useImageUpload } from "@/components/tiptap-ui/image-upload-button";
 import { Badge } from "@/components/tiptap-ui-primitive/badge";
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button } from "@/components/tiptap-ui-primitive/button";
+import type { UseImageUploadConfig } from "@/components/tiptap-ui/image-upload-button";
+import { IMAGE_UPLOAD_SHORTCUT_KEY, useImageUpload } from "@/components/tiptap-ui/image-upload-button";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { parseShortcutKeys } from "@/lib/tiptap-utils";
 
 type IconProps = React.SVGProps<SVGSVGElement>;

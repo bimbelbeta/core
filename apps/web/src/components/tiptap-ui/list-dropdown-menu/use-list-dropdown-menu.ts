@@ -1,10 +1,10 @@
 import type { Editor } from "@tiptap/react";
 import { useEffect, useMemo, useState } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { ListIcon } from "@/components/tiptap-icons/list-icon";
 import { ListOrderedIcon } from "@/components/tiptap-icons/list-ordered-icon";
 import { ListTodoIcon } from "@/components/tiptap-icons/list-todo-icon";
-import { canToggleList, isListActive, type ListType, listIcons } from "@/components/tiptap-ui/list-button";
+import { canToggleList, isListActive, listIcons, type ListType } from "@/components/tiptap-ui/list-button";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { isNodeInSchema } from "@/lib/tiptap-utils";
 
 /**

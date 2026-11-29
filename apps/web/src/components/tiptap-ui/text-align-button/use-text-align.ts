@@ -1,10 +1,10 @@
 import type { ChainedCommands, Editor } from "@tiptap/react";
 import { useCallback, useEffect, useState } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { AlignCenterIcon } from "@/components/tiptap-icons/align-center-icon";
 import { AlignJustifyIcon } from "@/components/tiptap-icons/align-justify-icon";
 import { AlignLeftIcon } from "@/components/tiptap-icons/align-left-icon";
 import { AlignRightIcon } from "@/components/tiptap-icons/align-right-icon";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { isExtensionAvailable, isNodeTypeSelected } from "@/lib/tiptap-utils";
 
 export type TextAlign = "left" | "center" | "right" | "justify";

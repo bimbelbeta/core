@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
  * @param callback Function to be called on component unmount
  */
 
-// biome-ignore lint/suspicious/noExplicitAny: any is used to allow any function to be called on unmount
+// oxlint-disable-next-line typescript/no-explicit-any -- any is used to allow any function to be called on unmount
 export const useUnmount = (callback: (...args: Array<any>) => any) => {
 	const ref = useRef(callback);
 	ref.current = callback;

@@ -9,7 +9,7 @@ export function PlanTableSkeleton() {
 						<Skeleton className="h-4 w-20" />
 						<Skeleton className="h-6 w-24" />
 						<Skeleton className="h-3 w-28" />
-						<Skeleton className="mt-2 h-8 w-full rounded-md" />
+						<Skeleton className="mt-2 h-8 w-full" />
 					</div>
 				))}
 			</div>
@@ -25,7 +25,7 @@ export function PlanTableSkeleton() {
 					</div>
 					{[1, 2, 3].map((col) => (
 						<div key={col} className="flex items-center justify-center border-b border-l px-4 py-2">
-							<Skeleton className="size-3.5 rounded-full" />
+							<Skeleton className="size-3.5" />
 						</div>
 					))}
 				</div>

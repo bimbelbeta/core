@@ -106,7 +106,7 @@ export function TryoutQuestions({ countdownProps, data }: TryoutQuestionsProps) 
 
 	return (
 		<div className="flex gap-2 max-lg:flex-col-reverse">
-			<Card className="flex flex-1 flex-col gap-4 p-4">
+			<Card variant="panel" className="flex-1">
 				<QuestionHeader countdownProps={countdownProps} />
 				<QuestionBody />
 				<QuestionFooter />

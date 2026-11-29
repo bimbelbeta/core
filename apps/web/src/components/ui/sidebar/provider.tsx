@@ -39,7 +39,7 @@ function SidebarProvider({
 				_setOpen(openState);
 			}
 
-			// biome-ignore lint/suspicious/noDocumentCookie: Cookie needed for persistence
+			// oxlint-disable-next-line unicorn/no-document-cookie -- Cookie needed for persistence
 			document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
 		},
 		[setOpenProp, open],
@@ -88,7 +88,10 @@ function SidebarProvider({
 				<div
 					data-slot="sidebar-wrapper"
 					style={sidebarStyle}
-					className={cn("group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full", className)}
+					className={cn(
+						"group/sidebar-wrapper admin-shell has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full",
+						className,
+					)}
 					{...props}
 				>
 					{children}

@@ -2,7 +2,7 @@ import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
-import { cn } from "@/lib/utils";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { BackButton } from "../shared/back-button";
 import { Badge } from "../ui/badge";
 
@@ -18,12 +18,12 @@ export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
 	const isAdmin = useIsAdmin();
 
 	return (
-		<Card className={cn("relative h-auto overflow-hidden border border-neutral-200 bg-white p-4 shadow-md")}>
+		<Card variant="panel" className="relative h-auto overflow-hidden">
 			<div className="flex h-full justify-between pb-5">
 				<div className="my-auto space-y-4">
 					<BackButton to={isAdmin ? "/admin/classes" : "/classes"} />
 					<div>
-						<Typography variant="title" as="h3" className="text-pretty">
+						<Typography variant="title" as="h3">
 							{subject?.name}
 						</Typography>
 
@@ -39,8 +39,8 @@ export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
 
 				<div className="flex flex-col items-end justify-between gap-y-4.5">
 					<div className="space-x-3">
-						{subject?.category && <Badge className="font-normal uppercase">{subject?.category}</Badge>}
-						{subject.hasViewed && <Badge className="font-normal">Sudah Pernah Dibuka</Badge>}
+						{subject?.category && <Badge>{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>}
+						{subject.hasViewed && <Badge>Sudah Pernah Dibuka</Badge>}
 					</div>
 				</div>
 			</div>

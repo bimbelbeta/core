@@ -101,7 +101,7 @@ export function AdminTableBody({
 		return (
 			<TableBody>
 				<TableRow>
-					<TableCell colSpan={colSpan} className="text-muted-foreground h-32 text-center">
+					<TableCell colSpan={colSpan} className="h-32 text-center">
 						<p>{emptyMessage}</p>
 						{emptyAction && <div className="mt-3 flex justify-center">{emptyAction}</div>}
 					</TableCell>
@@ -116,17 +116,34 @@ export function AdminTableBody({
 interface AdminTableRowProps {
 	children: React.ReactNode;
 	className?: string;
+	tone?: "default" | "muted" | "success";
 }
 
-export function AdminTableRow({ children, className }: AdminTableRowProps) {
-	return <TableRow className={cn("group hover:bg-muted/70 relative", className)}>{children}</TableRow>;
+export function AdminTableRow({ children, className, tone = "default" }: AdminTableRowProps) {
+	return (
+		<TableRow
+			className={cn(
+				"group hover:bg-muted/70 relative",
+				tone === "muted" && "opacity-50",
+				tone === "success" && "bg-green-100/40",
+				className,
+			)}
+		>
+			{children}
+		</TableRow>
+	);
 }
 
 interface AdminTableCellProps {
 	children: React.ReactNode;
 	className?: string;
+	variant?: "default" | "muted";
 }
 
-export function AdminTableCell({ children, className }: AdminTableCellProps) {
-	return <TableCell className={className}>{children}</TableCell>;
+export function AdminTableCell({ children, className, variant = "default" }: AdminTableCellProps) {
+	return (
+		<TableCell className={cn(variant === "muted" && "text-muted-foreground text-meta", className)}>
+			{children}
+		</TableCell>
+	);
 }

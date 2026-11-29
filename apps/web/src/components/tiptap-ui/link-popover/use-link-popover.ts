@@ -1,7 +1,7 @@
 import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useState } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { LinkIcon } from "@/components/tiptap-icons/link-icon";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 
 import { isMarkInSchema, isNodeTypeSelected, sanitizeUrl } from "@/lib/tiptap-utils";
 

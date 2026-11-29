@@ -32,7 +32,7 @@ function RouteComponent() {
 	const { token } = Route.useSearch();
 
 	return (
-		<main className="flex min-h-screen w-full flex-col items-center pt-32">
+		<main className="relative flex min-h-screen w-full flex-col items-center px-4 pt-40 pb-12">
 			{token ? <ResetPasswordForm token={token} /> : <InvalidResetLink />}
 		</main>
 	);
@@ -40,11 +40,13 @@ function RouteComponent() {
 
 function InvalidResetLink() {
 	return (
-		<div className="w-full max-w-md">
-			<Image src="/avatar/study-avatar.webp" alt="Study Avatar" width={128} height={128} className="mx-auto" />
-			<Card variant="unpadded" className="border-primary/50 w-full rounded-sm p-8 shadow-lg">
+		<div className="relative w-full max-w-md">
+			<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
+				<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
+			</div>
+			<Card variant="elevated" className="relative z-10 w-full">
 				<div className="flex flex-col items-center gap-2 text-center">
-					<Typography variant="display" className="text-primary">
+					<Typography tone="primary" variant="display">
 						<span className="font-bold">Reset </span>
 						Password
 					</Typography>
@@ -53,7 +55,7 @@ function InvalidResetLink() {
 				<div className="mt-8 space-y-6">
 					<Alert variant="destructive">
 						<WarningCircleIcon className="h-5 w-5" weight="fill" />
-						<AlertTitle className="font-bold">Link Tidak Valid</AlertTitle>
+						<AlertTitle>Link Tidak Valid</AlertTitle>
 						<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
 					</Alert>
 
@@ -104,12 +106,14 @@ function ResetPasswordForm({ token }: { token: string }) {
 	});
 
 	return (
-		<div className="w-full max-w-md">
-			<Image src="/avatar/study-avatar.webp" alt="Study Avatar" width={128} height={128} className="mx-auto" />
-			<Card variant="unpadded" className="border-primary/50 w-full rounded-sm p-8 shadow-lg">
+		<div className="relative w-full max-w-md">
+			<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
+				<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
+			</div>
+			<Card variant="elevated" className="relative z-10 w-full">
 				<div className="flex flex-col items-center gap-2 text-center">
 					{" "}
-					<Typography variant="display" className="text-primary">
+					<Typography tone="primary" variant="display">
 						<span className="font-bold">Reset </span>
 						Password
 					</Typography>
@@ -133,7 +137,6 @@ function ResetPasswordForm({ token }: { token: string }) {
 										id={field.name}
 										name={field.name}
 										type="password"
-										autoFocus
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}

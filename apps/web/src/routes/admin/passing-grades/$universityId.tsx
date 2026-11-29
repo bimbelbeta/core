@@ -89,7 +89,7 @@ function RouteComponent() {
 			<AdminPageRoot>
 				<AdminPageContent>
 					<div className="flex items-center gap-2">
-						<Skeleton className="size-8 rounded-full" />
+						<Skeleton className="size-8" />
 						<div className="flex flex-col gap-1">
 							<Skeleton className="h-5 w-40" />
 							<Skeleton className="h-4 w-56" />
@@ -142,16 +142,16 @@ function RouteComponent() {
 			<AdminPageContent>
 				<AdminSection title="Program studi">
 					<AdminTableRoot>
-						<AdminTable className="min-w-[800px]">
+						<AdminTable className="min-w-200">
 							<AdminTableHeader>
-								<AdminTableHead className="pl-3">Program studi</AdminTableHead>
+								<AdminTableHead>Program studi</AdminTableHead>
 								<AdminTableHead className="w-28">Kategori</AdminTableHead>
 								<AdminTableHead className="hidden w-24 text-right sm:table-cell">Skor rata-rata</AdminTableHead>
 								<AdminTableHead className="hidden w-32 text-right md:table-cell">Biaya</AdminTableHead>
 								<AdminTableHead className="hidden w-24 text-right md:table-cell">Kapasitas</AdminTableHead>
 								<AdminTableHead className="hidden w-28 sm:table-cell">Akreditasi</AdminTableHead>
 								<AdminTableHead className="w-24">Status</AdminTableHead>
-								<AdminTableHead className="w-16 pr-3 text-right">
+								<AdminTableHead className="w-16 text-right">
 									<span className="sr-only">Aksi</span>
 								</AdminTableHead>
 							</AdminTableHeader>
@@ -163,7 +163,7 @@ function RouteComponent() {
 							>
 								{programs?.items.map((prog) => (
 									<AdminTableRow key={prog.id}>
-										<AdminTableCell className="pl-3">
+										<AdminTableCell>
 											<Button
 												type="button"
 												variant="link"
@@ -172,12 +172,12 @@ function RouteComponent() {
 													setEditProgram(prog);
 													setIsEditDialogOpen(true);
 												}}
-												className="focus-visible:ring-ring/50 after:absolute after:inset-0 after:content-[''] focus-visible:ring-2"
+												className="after:absolute after:inset-0"
 											>
 												{prog.studyProgram.name}
 											</Button>
 										</AdminTableCell>
-										<AdminTableCell className="text-meta">{prog.studyProgram.category ?? "—"}</AdminTableCell>
+										<AdminTableCell variant="muted">{prog.studyProgram.category ?? "—"}</AdminTableCell>
 										<AdminTableCell className="hidden text-right sm:table-cell">
 											<span className="font-semibold tabular-nums">{prog.averageScore}</span>
 										</AdminTableCell>
@@ -187,7 +187,7 @@ function RouteComponent() {
 										<AdminTableCell className="hidden text-right md:table-cell">
 											<span className="tabular-nums">{prog.capacity ?? "—"}</span>
 										</AdminTableCell>
-										<AdminTableCell className="text-meta hidden sm:table-cell">
+										<AdminTableCell variant="muted" className="hidden sm:table-cell">
 											{prog.accreditation ?? "—"}
 										</AdminTableCell>
 										<AdminTableCell>
@@ -195,7 +195,7 @@ function RouteComponent() {
 												{prog.isActive ? "Aktif" : "Tidak Aktif"}
 											</Badge>
 										</AdminTableCell>
-										<AdminTableCell className="relative z-10 pr-3 text-right">
+										<AdminTableCell className="relative z-10 text-right">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
 													<Button

@@ -4,10 +4,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { type } from "arktype";
 import { useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Item, ItemContent, ItemDescription, ItemMedia } from "@/components/ui/item";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
@@ -107,9 +107,9 @@ function SignUpForm() {
 			<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
 				<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
 			</div>
-			<Card variant="unpadded" className="border-primary/50 relative z-10 w-full rounded-sm p-8 shadow-lg">
+			<Card variant="elevated" className="relative z-10 w-full">
 				<div className="flex flex-col items-center gap-2 text-center">
-					<Typography variant="display" className="text-primary">
+					<Typography tone="primary" variant="display">
 						Mari <span className="font-bold">Mulai Bersama!</span>
 					</Typography>
 					<Typography>Bergabung bersama untuk memulai sukses</Typography>
@@ -135,7 +135,6 @@ function SignUpForm() {
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
-										autoFocus
 									/>
 									{field.state.meta.errors.map((error) => (
 										<Typography key={error?.message} variant="caption" tone="destructive">
@@ -182,8 +181,7 @@ function SignUpForm() {
 										type="password"
 										value={field.state.value}
 										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
+										onChange={(e) => field.handleChange(e.target.value)} />
 									{field.state.meta.errors.map((error) => (
 										<Typography key={error?.message} variant="caption" tone="destructive">
 											{error?.message}
@@ -215,8 +213,7 @@ function SignUpForm() {
 										type="password"
 										value={field.state.value}
 										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
+										onChange={(e) => field.handleChange(e.target.value)} />
 									{field.state.meta.errors.map((error) => (
 										<Typography key={error} variant="caption" tone="destructive">
 											{error}
@@ -263,14 +260,10 @@ function SignUpForm() {
 			</Card>
 
 			{error && (
-				<Item variant="destructive" size="sm" className="mt-3">
-					<ItemMedia variant="destructive">
-						<WarningCircleIcon className="text-destructive" />
-					</ItemMedia>
-					<ItemContent>
-						<ItemDescription className="text-destructive">{error}</ItemDescription>
-					</ItemContent>
-				</Item>
+				<Alert variant="destructive" className="mt-3">
+					<WarningCircleIcon />
+					<AlertDescription>{error}</AlertDescription>
+				</Alert>
 			)}
 
 			<Typography className="mt-4 text-center">

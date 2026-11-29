@@ -26,13 +26,12 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { FilterMenu } from "@/components/ui/filter-menu";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatRupiah } from "@/lib/formatter";
 import { variantConfig } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
 import { useProductsList } from "../-hooks/use-products-list";
 import { DeleteProductDialog } from "./delete-product-dialog";
 import { RestoreProductDialog } from "./restore-product-dialog";
@@ -80,45 +79,47 @@ export function ProductsListPage() {
 					searchPlaceholder="Cari nama produk..."
 					onReset={hasFilters ? handleReset : undefined}
 				>
-					<Select value={variant ?? "all"} onValueChange={handleVariantChange}>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua varian" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua varian</SelectItem>
-							{Object.entries(variantConfig).map(([value, config]) => {
-								const VariantIcon = config.icon;
-								return (
-									<SelectItem key={value} value={value}>
-										<span className="text-muted-foreground inline-flex items-center gap-1.5">
-											<VariantIcon className="size-3.5 shrink-0" />
-											{config.label}
-										</span>
-									</SelectItem>
-								);
-							})}
-						</SelectContent>
-					</Select>
-					<Select value={includeDeleted ? "true" : "false"} onValueChange={handleIncludeDeletedChange}>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Status" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="true">Semua produk</SelectItem>
-							<SelectItem value="false">Hanya aktif</SelectItem>
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "variant",
+								label: "Varian",
+								value: variant ?? "all",
+								onValueChange: handleVariantChange,
+								options: Object.entries(variantConfig).map(([value, config]) => {
+									const VariantIcon = config.icon;
+									return {
+										value,
+										label: (
+											<span className="text-muted-foreground inline-flex items-center gap-1.5">
+												<VariantIcon className="size-3.5 shrink-0" />
+												{config.label}
+											</span>
+										),
+									};
+								}),
+							},
+							{
+								key: "includeDeleted",
+								label: "Produk",
+								value: includeDeleted ? "true" : "false",
+								emptyValue: "false",
+								onValueChange: handleIncludeDeletedChange,
+								options: [{ value: "true", label: "Termasuk yang dihapus" }],
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[34%] pl-3 sm:w-[36%]">Nama</AdminTableHead>
-							<AdminTableHead className="w-[16%]">Varian</AdminTableHead>
-							<AdminTableHead className="w-[22%] text-right sm:w-[14%]">Harga</AdminTableHead>
-							<AdminTableHead className="w-[16%]">Tipe</AdminTableHead>
-							<AdminTableHead className="hidden w-[14%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[12%] pr-3 text-right sm:w-[6%]">
+							<AdminTableHead className="w-17/50 sm:w-9/25">Nama</AdminTableHead>
+							<AdminTableHead className="w-4/25">Varian</AdminTableHead>
+							<AdminTableHead className="w-11/50 text-right sm:w-7/50">Harga</AdminTableHead>
+							<AdminTableHead className="w-4/25">Tipe</AdminTableHead>
+							<AdminTableHead className="hidden w-7/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/25 text-right sm:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -145,8 +146,8 @@ export function ProductsListPage() {
 								const isDeleted = !!product.deletedAt;
 
 								return (
-									<AdminTableRow key={product.id} className={cn(isDeleted && "opacity-50")}>
-										<AdminTableCell className="pl-3">
+									<AdminTableRow key={product.id} tone={isDeleted ? "muted" : "default"}>
+										<AdminTableCell>
 											<TableRowStack
 												title={
 													<Link
@@ -180,11 +181,11 @@ export function ProductsListPage() {
 											)}
 										</AdminTableCell>
 
-										<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+										<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 											{product.updatedAt ? formatDateMedium(new Date(product.updatedAt)) : "—"}
 										</AdminTableCell>
 
-										<AdminTableCell className="relative z-10 pr-3 text-right">
+										<AdminTableCell className="relative z-10 text-right">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
 													<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${product.name}`}>

@@ -20,8 +20,9 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useNow } from "@/hooks/use-now";
 import { formatDateLong, formatDateMedium, formatDateTime } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { useUsersList } from "../-hooks/use-users-list";
@@ -32,6 +33,7 @@ import { GrantCreditsDialog } from "./grant-credits-dialog";
 import { GrantPremiumDialog } from "./grant-premium-dialog";
 
 export function UsersTable() {
+	const now = useNow(60_000);
 	const { data, isLoading, refetch } = useUsersList();
 	const pageInfo = data?.pageInfo;
 	const { handleNext, handlePrevious } = useUsersPagination();
@@ -43,11 +45,11 @@ export function UsersTable() {
 		<AdminTableRoot>
 			<AdminTable className="table-fixed">
 				<AdminTableHeader>
-					<AdminTableHead className="w-[46%] pl-3">Nama</AdminTableHead>
-					<AdminTableHead className="w-[17%]">Role</AdminTableHead>
-					<AdminTableHead className="hidden w-[11%] text-right sm:table-cell">Kredit</AdminTableHead>
-					<AdminTableHead className="hidden w-[20%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-					<AdminTableHead className="w-[6%] pr-3 text-right">
+					<AdminTableHead className="w-23/50">Nama</AdminTableHead>
+					<AdminTableHead className="w-17/100">Role</AdminTableHead>
+					<AdminTableHead className="hidden w-11/100 text-right sm:table-cell">Kredit</AdminTableHead>
+					<AdminTableHead className="hidden w-1/5 text-right sm:table-cell">Diperbarui</AdminTableHead>
+					<AdminTableHead className="w-3/50 text-right">
 						<span className="sr-only">Aksi</span>
 					</AdminTableHead>
 				</AdminTableHeader>
@@ -61,12 +63,12 @@ export function UsersTable() {
 						{data?.items.map((user) => {
 							const roleInfo = isValidRole(user.role) ? roleConfig[user.role] : roleConfig.user;
 							const premiumDate = user.premiumExpiresAt ? new Date(user.premiumExpiresAt) : null;
-							const isPremiumExpired = premiumDate ? premiumDate.getTime() < Date.now() : false;
+							const isPremiumExpired = premiumDate ? premiumDate.getTime() < now : false;
 							const updatedDate = new Date(user.updatedAt);
 
 							return (
 								<AdminTableRow key={user.id}>
-									<AdminTableCell className="pl-3">
+									<AdminTableCell>
 										<TableRowStack
 											title={
 												<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
@@ -112,7 +114,7 @@ export function UsersTable() {
 										</span>
 									</AdminTableCell>
 
-									<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 										<Tooltip>
 											<TooltipTrigger asChild>
 												<span>{formatDateMedium(updatedDate)}</span>
@@ -121,7 +123,7 @@ export function UsersTable() {
 										</Tooltip>
 									</AdminTableCell>
 
-									<AdminTableCell className="relative z-10 pr-3 text-right">
+									<AdminTableCell className="relative z-10 text-right">
 										<EditRoleDialog
 											userId={user.id}
 											userName={user.name}

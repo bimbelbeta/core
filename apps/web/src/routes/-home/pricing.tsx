@@ -11,7 +11,7 @@ import { HOME_PAGE_CONTENT } from "./data";
 
 export function Pricing() {
 	return (
-		<Container className="max-w-7xl items-center gap-8 py-30">
+		<Container className="max-w-7xl items-center">
 			<div className="text-center *:text-pretty">
 				<Typography variant="subtitle2" as="p">
 					Jangan sampai menyesal pas UTBK.
@@ -56,24 +56,20 @@ function ProgramPricingCard({
 	variant = "default",
 }: ProgramPricingProps) {
 	return (
-		<Card variant="flush" className="rounded-default h-full border-neutral-200 bg-neutral-100 p-6 shadow-none">
+		<Card variant="panel" tone="muted" className="h-full">
 			<div className="mb-6">
 				<Typography variant="subtitle4">{title}</Typography>
 
 				<div className="flex flex-wrap items-center gap-x-3">
 					{originalPrice && (
-						<Typography variant="display" as="span" className="relative inline-block text-neutral-600">
+						<Typography tone="muted" variant="display" as="span" className="relative inline-block">
 							{formatRupiah(originalPrice)}
 
-							<span className="-origin-center pointer-events-none absolute top-1/2 left-0 h-1 w-full rotate-6 bg-red-400" />
+							<span className="bg-destructive pointer-events-none absolute top-1/2 left-0 h-1 w-full rotate-6" />
 						</Typography>
 					)}
 
-					<Typography
-						variant="display"
-						as="p"
-						className={variant === "highlight" ? "text-secondary-700" : "text-neutral-900"}
-					>
+					<Typography variant="display" as="p" tone={variant === "highlight" ? "primary" : "default"}>
 						{formatRupiah(price)}
 						{period && <span className="text-base font-normal">{period}</span>}
 					</Typography>
@@ -82,7 +78,7 @@ function ProgramPricingCard({
 
 			<ul className="mb-6 grid flex-1 grid-cols-1 xl:grid-cols-2">
 				{features.map((f) => (
-					<li key={f} className="items-items-start flex gap-2">
+					<li key={f} className="flex items-start gap-2">
 						<CheckIcon size={16} weight="bold" className="mt-1 shrink-0" />
 						<span>{f}</span>
 					</li>
@@ -106,9 +102,9 @@ type TryoutPricingProps = {
 
 function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 	return (
-		<Card variant="flush" className="rounded-default space-y-4 border-neutral-200 bg-neutral-100 p-5 shadow-none">
+		<Card variant="panel" tone="muted">
 			<div>
-				<Typography variant="body" as="h3" className="font-medium">
+				<Typography weight="medium" variant="body" as="h3">
 					{title}
 				</Typography>
 				<Typography variant="title" as="p">

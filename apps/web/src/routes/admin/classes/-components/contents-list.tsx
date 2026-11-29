@@ -55,9 +55,10 @@ function ContentRow({
 
 	return (
 		<Reorder.Item as="div" value={item} dragListener={false} dragControls={dragControls}>
-			<Item variant="outline" size="sm" className="bg-card gap-3">
+			<Item variant="outline" size="sm">
 				<ItemMedia
-					className="bg-muted/50 size-8 shrink-0 cursor-grab touch-none rounded-md border-none active:cursor-grabbing"
+					variant="icon"
+					className="cursor-grab touch-none active:cursor-grabbing"
 					onPointerDown={(e) => dragControls.start(e)}
 				>
 					<DotsNineIcon className="text-muted-foreground size-4" weight="bold" />
@@ -67,7 +68,9 @@ function ContentRow({
 				</span>
 				<ItemContent className="min-w-0">
 					<ItemHeader className="justify-start">
-						<ItemTitle className="flex-1 truncate">{item.title}</ItemTitle>
+						<ItemTitle className="flex-1">
+							<span className="truncate">{item.title}</span>
+						</ItemTitle>
 					</ItemHeader>
 					<div className="flex flex-wrap items-center gap-1.5">
 						{CONTENT_LINKS.filter(({ enabled }) => enabled(item)).map(({ key, label, completed }) => (
@@ -124,14 +127,14 @@ export function ContentsList({
 	hasMore?: boolean;
 	onLoadMore?: () => void;
 }) {
-	const [localItems, setLocalItems] = useState<ContentListItem[]>([]);
+	const [localItems, setLocalItems] = useState(items);
+	const [syncedItems, setSyncedItems] = useState(items);
 	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-	useEffect(() => {
-		if (items) {
-			setLocalItems(items);
-		}
-	}, [items]);
+	if (items !== syncedItems) {
+		setSyncedItems(items);
+		setLocalItems(items);
+	}
 
 	useEffect(() => {
 		return () => {
@@ -159,7 +162,8 @@ export function ContentsList({
 		return (
 			<div className="flex flex-col gap-2">
 				{Array.from({ length: 5 }).map((_, i) => (
-					<Skeleton key={i.toString()} className="h-14 w-full rounded-md" />
+					// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+					<Skeleton key={i.toString()} className="h-14 w-full" />
 				))}
 			</div>
 		);

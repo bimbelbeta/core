@@ -46,8 +46,7 @@ function RouteComponent() {
 	}, []);
 
 	const deadline = data?.currentSubtest?.deadline ?? null;
-	// Only run countdown when there's an actual deadline; use a future date as placeholder to avoid immediate expiration
-	const [, hours, minutes, seconds] = useCountdown(deadline ?? new Date(Date.now() + 24 * 60 * 60 * 1000));
+	const [, hours, minutes, seconds] = useCountdown(deadline);
 	const isExpired =
 		typeof hours === "string" && hours === "00" && minutes === "00" && seconds === "00" && deadline !== null;
 
@@ -134,7 +133,7 @@ function RouteComponent() {
 	}
 
 	return (
-		<div className={cn("flex flex-col gap-4", view === "questions" && "h-[calc(100vh-2rem)]")}>
+		<div className={cn("flex flex-col gap-4", view === "questions" && "h-screen-inset")}>
 			<div className="flex flex-col gap-1">
 				<Button variant="ghost" size="sm" asChild className="self-start">
 					<Link to="/tryout">

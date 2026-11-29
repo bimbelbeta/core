@@ -54,19 +54,11 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const getStatusConfig = (status: string) => {
 		switch (status) {
 			case "finished":
-				return {
-					variant: "default" as const,
-					label: "Selesai",
-					className: "bg-green-100 text-green-800 border-green-200",
-				};
+				return { variant: "success" as const, label: "Selesai" };
 			case "ongoing":
-				return {
-					variant: "secondary" as const,
-					label: "Berlangsung",
-					className: "bg-yellow-100 text-yellow-800 border-yellow-300/70",
-				};
+				return { variant: "warning" as const, label: "Berlangsung" };
 			default:
-				return { variant: "outline" as const, label: "Belum Mulai", className: "" };
+				return { variant: "outline" as const, label: "Belum Mulai" };
 		}
 	};
 
@@ -113,7 +105,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 								</AdminTableHead>
 							))}
 							<AdminTableHead className="w-36">Mulai</AdminTableHead>
-							<AdminTableHead className="w-36 pr-3">Selesai</AdminTableHead>
+							<AdminTableHead className="w-36">Selesai</AdminTableHead>
 						</AdminTableHeader>
 						<AdminTableBody columns={tableColumnCount}>
 							{isPending ? (
@@ -132,11 +124,9 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 											<AdminTableRow key={attempt.id}>
 												<AdminTableCell>
 													<div className="flex items-center gap-3">
-														<Avatar className="ring-border size-8 rounded-full ring-2">
+														<Avatar className="size-8">
 															<AvatarImage src={user.image ?? undefined} alt={user.name} />
-															<AvatarFallback className="bg-primary-100 text-primary-800 text-meta font-semibold">
-																{getInitials(user.name)}
-															</AvatarFallback>
+															<AvatarFallback>{getInitials(user.name)}</AvatarFallback>
 														</Avatar>
 														<TableRowStack
 															title={user.name}
@@ -146,12 +136,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 												</AdminTableCell>
 
 												<AdminTableCell>
-													<Badge
-														variant={statusConfig.variant}
-														className={cn("text-meta font-medium", statusConfig.className)}
-													>
-														{statusConfig.label}
-													</Badge>
+													<Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
 												</AdminTableCell>
 
 												<AdminTableCell>
@@ -200,7 +185,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 													)}
 												</AdminTableCell>
 
-												<AdminTableCell className="pr-3">
+												<AdminTableCell>
 													{completedAt ? (
 														<Tooltip>
 															<TooltipTrigger asChild>

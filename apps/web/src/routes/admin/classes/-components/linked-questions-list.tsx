@@ -82,16 +82,14 @@ function LinkedQuestionItem({
 
 			<div className="min-w-0 flex-1 space-y-2">
 				<div className="flex items-start gap-2">
-					<div className="prose prose-sm line-clamp-2 min-w-0 flex-1 text-sm [&_*]:!m-0 [&_p]:line-clamp-2">
+					<div className="line-clamp-2 min-w-0 flex-1 text-sm [&_*]:!m-0 [&_p]:line-clamp-2">
 						<TiptapRenderer content={question.content} />
 					</div>
 				</div>
 				<div className="flex flex-wrap items-center gap-1.5">
-					<Badge variant={QUESTION_TYPE_BADGE[question.type]} className="text-xs">
-						{QUESTION_TYPE_LABELS[question.type]}
-					</Badge>
+					<Badge variant={QUESTION_TYPE_BADGE[question.type]}>{QUESTION_TYPE_LABELS[question.type]}</Badge>
 					{question.tags?.slice(0, 3).map((tag) => (
-						<Badge key={tag} variant="secondary" className="text-xs">
+						<Badge key={tag} variant="secondary">
 							{tag}
 						</Badge>
 					))}
@@ -105,10 +103,10 @@ function LinkedQuestionItem({
 				<AlertDialogTrigger asChild>
 					<Button
 						isPending={removeMutation.isPending}
-						variant="ghost"
+						variant="ghost-destructive"
 						size="icon-xs"
 						aria-label={`Hapus soal ${question.questionId} dari paket`}
-						className="text-muted-foreground hover:text-destructive shrink-0"
+						className="shrink-0"
 						disabled={removeMutation.isPending}
 					>
 						<Trash className="size-4" />
@@ -116,7 +114,7 @@ function LinkedQuestionItem({
 				</AlertDialogTrigger>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle className="text-base">Hapus Soal?</AlertDialogTitle>
+						<AlertDialogTitle>Hapus Soal?</AlertDialogTitle>
 						<AlertDialogDescription>
 							Apakah Anda yakin ingin menghapus soal ini dari konten? Soal tidak akan dihapus dari bank soal.
 						</AlertDialogDescription>

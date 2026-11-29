@@ -1,5 +1,6 @@
 import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
+import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { PAYMENTS_ENABLED } from "@/lib/billing-config";
@@ -53,7 +54,7 @@ function Tick() {
 }
 
 export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTableProps) {
-	const columns = `minmax(10rem,1.1fr) repeat(${plans.length}, minmax(7rem,1fr))`;
+	const gridStyle: CSSProperties & Record<"--plan-count", number> = { "--plan-count": plans.length };
 
 	const rows: { label: string; render: (plan: Plan) => React.ReactNode }[] = [
 		{
@@ -91,7 +92,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 
 	return (
 		<div className="overflow-x-auto">
-			<div className="grid min-w-[34rem]" style={{ gridTemplateColumns: columns }}>
+			<div className="grid-cols-plan grid min-w-136" style={gridStyle}>
 				<div className="flex flex-col border-b px-4 py-3">
 					<Typography variant="subtitle4">Paket</Typography>
 				</div>
@@ -108,7 +109,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 							)}
 						>
 							<Typography variant="subtitle4">{plan.name}</Typography>
-							<Typography as="p" className="text-lg font-semibold tabular-nums">
+							<Typography variant="subtitle2" as="p">
 								{formatRupiah(plan.price)}
 							</Typography>
 							<Typography variant="caption">
@@ -117,11 +118,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 							<Button
 								size="sm"
 								variant="outline"
-								className={cn(
-									"mt-2 w-full",
-									(!PAYMENTS_ENABLED || isOwned) &&
-										"bg-muted/70 text-muted-foreground pointer-events-none border-transparent",
-								)}
+								className="mt-2 w-full"
 								isPending={isPending}
 								disabled={!PAYMENTS_ENABLED || isOwned || isPending}
 								onClick={() => onPurchase(plan.slug)}
@@ -132,7 +129,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 					);
 				})}
 
-				<div className="text-foreground/80 bg-muted/40 col-span-full border-b px-4 py-2 text-[0.8125rem] font-medium">
+				<div className="text-foreground/80 bg-muted/40 col-span-full border-b px-4 py-2 text-sm font-medium">
 					Yang kamu dapatkan
 				</div>
 
@@ -140,7 +137,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 					<div key={row.label} className="contents">
 						<div
 							className={cn(
-								"text-muted-foreground flex items-center px-4 py-2 text-[0.8125rem]",
+								"text-muted-foreground flex items-center px-4 py-2 text-sm",
 								rowIndex < rows.length - 1 && "border-b",
 							)}
 						>
@@ -152,7 +149,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 								<div
 									key={plan.slug}
 									className={cn(
-										"flex min-w-0 items-center justify-center border-l px-4 py-2 text-[0.8125rem]",
+										"flex min-w-0 items-center justify-center border-l px-4 py-2 text-sm",
 										rowIndex < rows.length - 1 && "border-b",
 										isPremiumPlan && "bg-primary-100",
 									)}

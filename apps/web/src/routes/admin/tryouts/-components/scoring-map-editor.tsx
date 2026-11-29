@@ -132,7 +132,7 @@ export function ScoringMapEditor({
 			title="Skoring manual"
 			description="Atur skor untuk tiap jumlah jawaban benar. Kosongkan untuk memakai rumus linear (benar/total × 1000)."
 		>
-			<div className="flex w-full max-w-[880px] flex-col gap-3">
+			<div className="flex w-full max-w-220 flex-col gap-3">
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<div className="text-muted-foreground text-meta flex items-center gap-1.5">
 						<span>Jumlah benar</span>
@@ -145,14 +145,12 @@ export function ScoringMapEditor({
 					</Button>
 				</div>
 
-				<div className="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2">
+				<div className="grid-cols-auto-fit-24 grid gap-2">
 					{Array.from({ length: questionCount }, (_, i) => i + 1).map((num) => {
 						const key = String(num);
 						return (
 							<InputGroup key={key} className="h-8">
-								<InputGroupAddon className="text-muted-foreground pr-1 pl-2 text-xs font-normal tabular-nums">
-									{num}
-								</InputGroupAddon>
+								<InputGroupAddon>{num}</InputGroupAddon>
 								<InputGroupInput
 									type="number"
 									min="0"
@@ -161,7 +159,7 @@ export function ScoringMapEditor({
 									onChange={(e) => handleScoreChange(key, e.target.value)}
 									placeholder={String(linearScore(num))}
 									aria-label={`Skor untuk ${num} jawaban benar`}
-									className="h-8 tabular-nums"
+									className="h-8"
 								/>
 							</InputGroup>
 						);

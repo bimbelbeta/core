@@ -5,6 +5,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
+import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
@@ -32,6 +33,7 @@ export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
 
 	const queryClient = useQueryClient();
 	const { view, setView } = useTryoutStore();
+	const now = useNow();
 	const { hours, minutes, seconds, isExpired } = countdownProps;
 
 	const startSubtestMutation = useMutation(
@@ -57,10 +59,10 @@ export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
 
 	const isCompletedSubtest = isExpired && data.currentSubtest.deadline !== null;
 
-	const isOverallDeadlineExpired = data.overallDeadline && new Date() > new Date(data.overallDeadline);
+	const isOverallDeadlineExpired = data.overallDeadline && now > new Date(data.overallDeadline).getTime();
 
 	return (
-		<Card className="flex w-full flex-col gap-6 p-6">
+		<Card variant="panel" className="w-full">
 			<div className="flex items-center justify-between gap-4">
 				<Typography variant="subtitle2" as="p" tone="muted">
 					Subtest {data.currentSubtest.order}

@@ -1,8 +1,8 @@
 import {
 	type SubjectCategory,
 	SubjectCategorySchema,
-	TryoutStatusSchema,
 	type TryoutStatus as TryoutStatusValue,
+	TryoutStatusSchema,
 } from "@bimbelbeta/contract/common/enums";
 import { ArrowCounterClockwiseIcon, CalendarIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
@@ -246,11 +246,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 						>
 							<Popover>
 								<PopoverTrigger asChild>
-									<Button
-										variant="input"
-										data-empty={!dateRange.from}
-										className="data-[empty=true]:text-muted-foreground w-full"
-									>
+									<Button variant="input" data-empty={!dateRange.from} className="w-full">
 										<CalendarIcon className="mr-2 size-4" />
 										{dateRange.from ? (
 											dateRange.to ? (
@@ -265,7 +261,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 										)}
 									</Button>
 								</PopoverTrigger>
-								<PopoverContent className="w-auto p-0" align="start">
+								<PopoverContent variant="flush" align="start">
 									<Calendar
 										mode="range"
 										selected={{

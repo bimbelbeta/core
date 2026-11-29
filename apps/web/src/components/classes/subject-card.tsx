@@ -6,6 +6,7 @@ import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { authClient } from "@/lib/auth-client";
 import { isSubjectPremium } from "@/lib/premium-config";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import { Button, buttonVariants } from "../ui/button";
@@ -24,7 +25,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 	const isLocked = !isAdmin && isPremiumSubject;
 
 	return (
-		<Card className={cn("relative h-auto overflow-hidden border border-neutral-200 bg-white p-3 shadow-none")}>
+		<Card variant="panel" className="relative h-auto overflow-hidden">
 			{/* Lock overlay for premium content */}
 			{isLocked && (
 				<>
@@ -41,7 +42,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 			)}
 			<div className="flex h-full items-center justify-between gap-4">
 				<div className="min-w-0">
-					<Typography variant="subtitle2" as="h3" className="truncate text-pretty">
+					<Typography truncate variant="subtitle2" as="h3">
 						{subject?.name}
 					</Typography>
 
@@ -64,8 +65,8 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 				) : (
 					<div className="flex shrink-0 flex-col items-end gap-y-2">
 						<div className="space-x-2">
-							{subject?.category && <Badge className="font-normal uppercase">{subject?.category}</Badge>}
-							{subject.hasViewed && <Badge className="font-normal">Sudah Pernah Dibuka</Badge>}
+							{subject?.category && <Badge>{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>}
+							{subject.hasViewed && <Badge>Sudah Pernah Dibuka</Badge>}
 						</div>
 
 						<div className="flex items-center gap-1.5">

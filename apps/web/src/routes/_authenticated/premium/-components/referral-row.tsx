@@ -23,16 +23,14 @@ export function ReferralRow() {
 				className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
 			>
 				<div className="flex min-w-0 flex-col gap-0.5">
-					<Typography as="p" className="text-row-title">
-						Punya kode referal?
-					</Typography>
+					<Typography weight="semibold">Punya kode referal?</Typography>
 					{error ? (
-						<Typography variant="caption" role="alert" className="text-destructive">
+						<Typography tone="destructive" variant="caption" role="alert">
 							{error}
 						</Typography>
 					) : success ? (
-						<Typography variant="caption" className="text-primary-800 flex items-center gap-1">
-							<CheckCircleIcon className="size-3.5 shrink-0" weight="fill" />
+						<Typography tone="accent" variant="caption" className="flex items-center">
+							<CheckCircleIcon className="mr-1 size-3.5 shrink-0" weight="fill" />
 							{success.premiumDays} hari ditambahkan · aktif hingga {formatDateLong(new Date(success.premiumExpiresAt))}
 						</Typography>
 					) : (
@@ -44,7 +42,7 @@ export function ReferralRow() {
 					<InputGroupInput
 						aria-label="Kode referal"
 						aria-invalid={!!error}
-						className="tabular-nums"
+
 						placeholder="Masukkan kode"
 						value={code}
 						onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
@@ -56,7 +54,7 @@ export function ReferralRow() {
 					/>
 					<InputGroupButton
 						variant="default"
-						className="h-full shrink-0 rounded-l-none rounded-r-[calc(var(--radius-md)-1px)] px-3"
+						size="sm"
 						isPending={isPending}
 						type="submit"
 						disabled={isPending || !code.trim()}
@@ -83,15 +81,15 @@ export function ReferralRow() {
 							</m.div>
 
 							<m.div variants={staggerChild}>
-								<DialogHeader className="items-center gap-1 text-center sm:text-center">
+								<DialogHeader className="items-center text-center sm:text-center">
 									<DialogTitle asChild>
-										<Typography variant="subtitle3" className="font-semibold">
+										<Typography weight="semibold" variant="subtitle3">
 											Kamu sekarang Premium
 										</Typography>
 									</DialogTitle>
 									<DialogDescription asChild>
 										<div className="flex flex-col gap-0.5 text-center">
-											<Typography as="span" className="text-foreground text-[0.8125rem] font-medium">
+											<Typography weight="medium" as="span">
 												{success.premiumDays} hari ditambahkan
 											</Typography>
 											<Typography as="span" variant="caption">

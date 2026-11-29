@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import Loader from "@/components/shared/loader";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
@@ -32,21 +33,20 @@ function RouteComponent() {
 		}),
 	);
 
-	const mutateRef = useRef(updateProgressMutation.mutate);
-	mutateRef.current = updateProgressMutation.mutate;
+	const { mutate } = updateProgressMutation;
 
 	// Update progress when notes are viewed
 	useEffect(() => {
 		if (content.data?.note) {
-			mutateRef.current({
+			mutate({
 				contentId,
 				noteCompleted: true,
 			});
 		}
-	}, [content.data?.note, contentId]);
+	}, [content.data?.note, contentId, mutate]);
 
 	if (content.isPending) {
-		return <Typography className="animate-pulse">Memuat catatan...</Typography>;
+		return <Loader />;
 	}
 
 	if (content.isError) {

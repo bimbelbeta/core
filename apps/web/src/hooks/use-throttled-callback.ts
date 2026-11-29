@@ -11,7 +11,7 @@ const defaultOptions: ThrottleSettings = {
 	trailing: true,
 };
 
-// biome-ignore lint/suspicious/noExplicitAny: any is used to allow any function to be throttled
+// oxlint-disable-next-line typescript/no-explicit-any -- any is used to allow any function to be throttled
 function createThrottle<T extends (...args: any[]) => any>(
 	fn: T,
 	wait: number,
@@ -51,6 +51,7 @@ function createThrottle<T extends (...args: any[]) => any>(
 		const remaining = lastCallTime === null ? (leading ? 0 : wait) : wait - (now - lastCallTime);
 
 		lastArgs = args;
+		// oxlint-disable-next-line typescript/no-this-alias -- the throttled call must replay with the caller's this
 		lastThis = this;
 
 		if (remaining <= 0) {
@@ -101,7 +102,7 @@ function createThrottle<T extends (...args: any[]) => any>(
  * @param options The throttle options
  */
 
-// biome-ignore lint/suspicious/noExplicitAny: any is used to allow any function to be throttled
+// oxlint-disable-next-line typescript/no-explicit-any -- any is used to allow any function to be throttled
 export function useThrottledCallback<T extends (...args: any[]) => any>(
 	fn: T,
 	wait = 250,
@@ -114,7 +115,7 @@ export function useThrottledCallback<T extends (...args: any[]) => any>(
 } {
 	const handler = useMemo(
 		() => createThrottle<T>(fn, wait, options),
-		// biome-ignore lint/correctness/useExhaustiveDependencies: dependencies array intentionally managed by caller for custom control
+		// oxlint-disable-next-line react/exhaustive-deps -- dependencies array intentionally managed by caller for custom control
 		dependencies,
 	);
 

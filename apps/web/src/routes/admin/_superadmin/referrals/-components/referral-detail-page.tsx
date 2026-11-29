@@ -22,10 +22,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
+import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
 import { formatDate, formatTimestamp } from "../-utils";
 
 export function ReferralDetailPage() {
+	const now = useNow(60_000);
 	const { codeId } = useParams({ from: "/admin/_superadmin/referrals/$codeId" });
 	const navigate = useNavigate({ from: "/admin/referrals/$codeId" });
 	const { data, isLoading } = useQuery(
@@ -63,7 +65,7 @@ export function ReferralDetailPage() {
 	}
 
 	const { referralCode, items } = data;
-	const isExpired = referralCode.validUntil ? new Date(referralCode.validUntil) < new Date() : false;
+	const isExpired = referralCode.validUntil ? new Date(referralCode.validUntil).getTime() < now : false;
 	const isFull = referralCode.maxUsages !== null && referralCode.usageCount >= referralCode.maxUsages;
 	const isActive = referralCode.status && !isExpired && !isFull;
 
@@ -134,16 +136,16 @@ export function ReferralDetailPage() {
 						<AdminTableRoot>
 							<AdminTable>
 								<AdminTableHeader>
-									<AdminTableHead className="pl-3">Nama</AdminTableHead>
+									<AdminTableHead>Nama</AdminTableHead>
 									<AdminTableHead>Email</AdminTableHead>
 									<AdminTableHead>Status Premium</AdminTableHead>
 									<AdminTableHead>Premium Berakhir</AdminTableHead>
-									<AdminTableHead className="pr-3">Ditukar Pada</AdminTableHead>
+									<AdminTableHead>Ditukar Pada</AdminTableHead>
 								</AdminTableHeader>
 								<AdminTableBody columns={5}>
 									{items.map((item) => (
 										<AdminTableRow key={item.usageId}>
-											<AdminTableCell className="pl-3">
+											<AdminTableCell>
 												<Link
 													to="/admin/users/$userId"
 													params={{ userId: item.userId }}
@@ -152,25 +154,19 @@ export function ReferralDetailPage() {
 													{item.userName}
 												</Link>
 											</AdminTableCell>
-											<AdminTableCell className="text-muted-foreground">{item.userEmail}</AdminTableCell>
+											<AdminTableCell variant="muted">{item.userEmail}</AdminTableCell>
 											<AdminTableCell>
 												{item.isPremium ? (
-													<Badge className="gap-1" variant="outline">
+													<Badge variant="outline">
 														<CrownIcon className="size-3" weight="fill" />
 														Premium
 													</Badge>
 												) : (
-													<Badge variant="secondary" className="text-meta">
-														Non-Premium
-													</Badge>
+													<Badge variant="secondary">Non-Premium</Badge>
 												)}
 											</AdminTableCell>
-											<AdminTableCell className="text-muted-foreground tabular-nums">
-												{formatTimestamp(item.premiumExpiresAt)}
-											</AdminTableCell>
-											<AdminTableCell className="text-muted-foreground pr-3 tabular-nums">
-												{formatTimestamp(item.claimedAt)}
-											</AdminTableCell>
+											<AdminTableCell variant="muted">{formatTimestamp(item.premiumExpiresAt)}</AdminTableCell>
+											<AdminTableCell variant="muted">{formatTimestamp(item.claimedAt)}</AdminTableCell>
 										</AdminTableRow>
 									))}
 								</AdminTableBody>

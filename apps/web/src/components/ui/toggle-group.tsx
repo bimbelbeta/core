@@ -1,9 +1,12 @@
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 import type * as React from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const toggleGroupItemClassName =
-	"border-primary-700 text-primary-800 hover:bg-primary-100 data-[state=on]:bg-primary-700 focus-visible:ring-ring/50 inline-flex items-center justify-center rounded-lg border bg-white px-3 py-1.5 text-xs font-normal whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 data-[state=on]:text-white sm:h-10";
+const toggleGroupItemClassName = cn(
+	buttonVariants({ variant: "outline", size: "xs" }),
+	"data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:hover:bg-primary/90 data-[state=on]:text-white",
+);
 
 const ARROW_STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 const TO_FIRST = ["Home", "PageUp"];

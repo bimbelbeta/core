@@ -1,3 +1,22 @@
 [install]
 linker = "isolated"
 auto = "auto"
+
+[fmt]
+printWidth = 120
+useTabs = true
+editorconfig = false
+sortTailwindcss = true
+ignorePatterns = [
+	"**/routeTree.gen.ts",
+	"**/migrations/",
+	"**/public/",
+	"**/midtrans-client.d.ts",
+	".agents/",
+	".plan/",
+	".desloppify/",
+]
+
+[fmt.sortImports]
+newlinesBetween = false
+partitionByNewline = true

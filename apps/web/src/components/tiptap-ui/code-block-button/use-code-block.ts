@@ -1,8 +1,8 @@
 import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useState } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { CodeBlockIcon } from "@/components/tiptap-icons/code-block-icon";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import {
 	findNodePosition,
 	isNodeInSchema,

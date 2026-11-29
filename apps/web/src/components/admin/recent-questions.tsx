@@ -11,7 +11,7 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { Button } from "@/components/ui/button";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { extractTextFromTiptap } from "@/lib/content-text";
 import { formatDateMedium } from "@/lib/format-date";
@@ -34,7 +34,7 @@ export function RecentQuestions() {
 				<Typography variant="subtitle4" as="h2">
 					Soal terbaru
 				</Typography>
-				<Button variant="ghost" size="xs" className="text-muted-foreground text-meta gap-1.5 px-2.5" asChild>
+				<Button variant="ghost-muted" size="xs" asChild>
 					<Link to="/admin/questions">
 						Lihat semua soal
 						<CaretRightIcon className="size-3" />
@@ -90,7 +90,7 @@ export function RecentQuestions() {
 										}
 									/>
 								</AdminTableCell>
-								<AdminTableCell className="text-muted-foreground hidden sm:table-cell">
+								<AdminTableCell variant="muted" className="hidden sm:table-cell">
 									<CaretRightIcon className="size-3.5" />
 								</AdminTableCell>
 							</AdminTableRow>

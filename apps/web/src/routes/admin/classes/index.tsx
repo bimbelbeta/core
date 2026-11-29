@@ -34,8 +34,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { FilterMenu } from "@/components/ui/filter-menu";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -124,33 +124,30 @@ function RouteComponent() {
 					searchPlaceholder="Cari kelas..."
 					onReset={hasFilters ? () => updateSearch({ q: undefined, category: undefined }) : undefined}
 				>
-					<Select
-						value={activeFilter}
-						onValueChange={(value) =>
-							updateSearch({ category: value === "all" ? undefined : (value as SubjectCategory) })
-						}
-					>
-						<SelectTrigger className="w-full sm:w-40">
-							<SelectValue placeholder="Semua kelas" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">Semua kelas</SelectItem>
-							{Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => (
-								<SelectItem key={value} value={value}>
-									<AdminChip>{label}</AdminChip>
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+					<FilterMenu
+						fields={[
+							{
+								key: "category",
+								label: "Kategori",
+								value: activeFilter,
+								onValueChange: (value) =>
+									updateSearch({ category: SubjectCategorySchema.allows(value) ? value : undefined }),
+								options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({
+									value,
+									label: <AdminChip>{label}</AdminChip>,
+								})),
+							},
+						]}
+					/>
 				</AdminTableToolbar>
 
 				<AdminTableRoot>
 					<AdminTable>
 						<AdminTableHeader>
-							<AdminTableHead className="pl-3">Subject</AdminTableHead>
+							<AdminTableHead>Subject</AdminTableHead>
 							<AdminTableHead className="hidden w-32 sm:table-cell">Kategori</AdminTableHead>
 							<AdminTableHead className="hidden w-36 sm:table-cell">Dibuka</AdminTableHead>
-							<AdminTableHead className="pr-3 text-right">
+							<AdminTableHead className="text-right">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -171,7 +168,7 @@ function RouteComponent() {
 						>
 							{items.map((subject) => (
 								<AdminTableRow key={subject.id}>
-									<AdminTableCell className="pl-3">
+									<AdminTableCell>
 										<TableRowStack
 											title={
 												<Link
@@ -188,10 +185,10 @@ function RouteComponent() {
 									<AdminTableCell className="hidden sm:table-cell">
 										<AdminChip>{subject.category}</AdminChip>
 									</AdminTableCell>
-									<AdminTableCell className="text-muted-foreground hidden sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden sm:table-cell">
 										{subject.hasViewed ? "Sudah dibuka" : "—"}
 									</AdminTableCell>
-									<AdminTableCell className="relative z-10 pr-3 text-right">
+									<AdminTableCell className="relative z-10 text-right">
 										<div className="flex items-center justify-end">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>

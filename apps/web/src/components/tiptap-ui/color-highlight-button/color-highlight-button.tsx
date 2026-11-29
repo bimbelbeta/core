@@ -1,10 +1,10 @@
 import { forwardRef, useCallback, useMemo } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
-import type { UseColorHighlightConfig } from "@/components/tiptap-ui/color-highlight-button";
-import { COLOR_HIGHLIGHT_SHORTCUT_KEY, useColorHighlight } from "@/components/tiptap-ui/color-highlight-button";
 import { Badge } from "@/components/tiptap-ui-primitive/badge";
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button } from "@/components/tiptap-ui-primitive/button";
+import type { UseColorHighlightConfig } from "@/components/tiptap-ui/color-highlight-button";
+import { COLOR_HIGHLIGHT_SHORTCUT_KEY, useColorHighlight } from "@/components/tiptap-ui/color-highlight-button";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { parseShortcutKeys } from "@/lib/tiptap-utils";
 
 export interface ColorHighlightButtonProps extends Omit<ButtonProps, "type">, UseColorHighlightConfig {

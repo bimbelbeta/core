@@ -59,7 +59,7 @@ export function TagInput({
 							type="button"
 							variant="ghost"
 							size="icon"
-							className="hover:bg-destructive hover:text-destructive-foreground size-4 p-0"
+							className="hover:bg-destructive size-4 p-0 hover:text-white"
 							onClick={() => handleRemoveTag(tag)}
 						>
 							<XIcon className="size-3" />

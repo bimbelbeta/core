@@ -90,19 +90,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 	return (
 		<Sidebar collapsible="icon" {...props}>
-			<SidebarHeader className="h-14 justify-center border-b py-0 pr-3 pl-[1.375rem]">
+			<SidebarHeader>
 				<Link
 					to="/admin/dashboard"
 					onClick={() => setOpenMobile(false)}
 					className="flex items-center gap-2.5 overflow-hidden"
 				>
 					<div className="grid min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-						<span className="truncate font-sans text-[0.8125rem] font-semibold tracking-tight">bimbelbeta</span>
+						<span className="text-row-title truncate font-sans">bimbelbeta</span>
 						<span className="text-muted-foreground text-meta truncate">Konsol admin</span>
 					</div>
 				</Link>
 			</SidebarHeader>
-			<SidebarContent className="gap-0.5 pt-2">
+			<SidebarContent>
 				<NavMain groups={navGroups} />
 			</SidebarContent>
 			<NavFooter />

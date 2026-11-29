@@ -1,6 +1,3 @@
 {
-  "recommendations": [
-    "arktypeio.arktype",
-    "biomejs.biome"
-  ]
+	"recommendations": ["arktypeio.arktype", "oxc.oxc-vscode"]
 }

@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect, useLocation, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import { HeaderDashboard } from "@/components/shared/header-dashboard";
 import { Container } from "@/components/ui/container";
 import { $getSession } from "@/lib/get-user";
@@ -34,29 +34,25 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthedLayout() {
 	const location = useLocation();
 	const routerState = useRouterState();
-	const stablePathnameRef = useRef(location.pathname);
-
-	// Only update pathname when route is fully loaded (not pending) to prevent layout shifting yg too soon
 	const isPending = routerState.isLoading;
+	const [stablePathname, setStablePathname] = useState(location.pathname);
 
-	useEffect(() => {
-		if (!isPending) {
-			stablePathnameRef.current = location.pathname;
-		}
-	}, [location.pathname, isPending]);
+	if (!isPending && stablePathname !== location.pathname) {
+		setStablePathname(location.pathname);
+	}
 
-	const pathname = isPending ? stablePathnameRef.current : location.pathname;
+	const pathname = isPending ? stablePathname : location.pathname;
 
 	return (
 		<main className="min-h-screen">
 			<HeaderDashboard />
 
 			{/^\/classes\/[^/]+\/[^/]+\/(video|notes|latihan-soal)/.test(pathname) ? (
-				<Container className="flex flex-col gap-6 py-0 md:py-0">
+				<Container variant="flush">
 					<Outlet />
 				</Container>
 			) : (
-				<Container className="flex flex-col gap-6 pt-24 md:pt-30">
+				<Container variant="page">
 					<Outlet />
 				</Container>
 			)}
