@@ -22,6 +22,8 @@ export const getRouter = () => {
 		scrollRestoration: true,
 		defaultPreloadStaleTime: 0,
 		context: { orpc, queryClient, session: null },
+		defaultPendingMs: 150,
+		defaultPendingMinMs: 300,
 		defaultPendingComponent: () => <Loader />,
 		defaultNotFoundComponent: () => <NotFound />,
 		defaultErrorComponent: ({ error }) => <ErrorComponent error={error} />,
