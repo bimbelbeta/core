@@ -110,6 +110,7 @@ Enforce login using purely the `name` column as a username (no email required fo
 ### Action Required for Developers / Admins
 
 > [!IMPORTANT]
+>
 > - The Drizzle schema (`core/packages/db/src/schema/auth.ts`) has been updated to mark `name` as `.unique()`.
 > - **Since the live database does not enforce unique constraints on the `name` column, developers/administrators must manually add a unique constraint/index to the `name` column of the `user` table on the live database** (or execute a safe schema migration to apply it) before deploying this patch.
 > - Do **NOT** run database resets (`db:reset`) or destructive migrations on production data.
@@ -197,9 +198,10 @@ Implement a complete Referral Code system that allows superadmins to create and 
 > This patch adds two new tables to the database: `referral_code` and `referral_usage`.
 > **The schema has already been pushed to the local dev database via `bun db:push`.**
 > For the **live/production database**, one of the following must be run:
+>
 > - `bun db:push` — if the database is accessible from dev machine and you are comfortable with non-migration-file approach (same as all previous patches in this project).
 > - Or manually execute the two `CREATE TABLE` statements from the generated migration.
-> **Do NOT run `bun db:reset`** — this will wipe all production data.
+>   **Do NOT run `bun db:reset`** — this will wipe all production data.
 
 > [!TIP]
 > The two new tables are lightweight and additive — they reference the existing `user` table via foreign keys with `ON DELETE CASCADE` / `ON DELETE SET NULL`. No existing tables are altered.
@@ -323,6 +325,7 @@ Simplify the registration UX by automatically assigning a fixed password (`"Bimb
 ### No Backend Changes Required
 
 > [!NOTE]
+>
 > > Better-Auth's `signUp.email` still receives a valid password (`"BimbelBeta"`). No changes to `packages/auth`, contracts, or any API router were needed. The login flow (Section 3.2) is untouched — users log in with their Username/Email and the fixed password `"BimbelBeta"`.
 
 ---

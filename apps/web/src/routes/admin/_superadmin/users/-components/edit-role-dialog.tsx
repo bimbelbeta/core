@@ -1,4 +1,4 @@
-import { ROLES, type Role } from "@bimbelbeta/contract/common/roles";
+import { type Role, ROLES } from "@bimbelbeta/contract/common/roles";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";

@@ -12,10 +12,10 @@ import {
 import {
 	calcTotalScore,
 	getScoreFromMap,
-	type SubtestScoreResult,
 	scoreComplexChoice,
 	scoreEssay,
 	scoreMultipleChoice,
+	type SubtestScoreResult,
 	type TryoutScoreResult,
 } from "./scoring";
 import {

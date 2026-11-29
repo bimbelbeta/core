@@ -1,10 +1,10 @@
 import { forwardRef, useCallback } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
-import type { TextAlign, UseTextAlignConfig } from "@/components/tiptap-ui/text-align-button";
-import { TEXT_ALIGN_SHORTCUT_KEYS, useTextAlign } from "@/components/tiptap-ui/text-align-button";
 import { Badge } from "@/components/tiptap-ui-primitive/badge";
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button } from "@/components/tiptap-ui-primitive/button";
+import type { TextAlign, UseTextAlignConfig } from "@/components/tiptap-ui/text-align-button";
+import { TEXT_ALIGN_SHORTCUT_KEYS, useTextAlign } from "@/components/tiptap-ui/text-align-button";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { parseShortcutKeys } from "@/lib/tiptap-utils";
 
 type IconProps = React.SVGProps<SVGSVGElement>;

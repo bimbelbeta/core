@@ -21,7 +21,7 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { extractTextFromTiptap } from "@/lib/content-text";
 import type { BodyOutputs } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";

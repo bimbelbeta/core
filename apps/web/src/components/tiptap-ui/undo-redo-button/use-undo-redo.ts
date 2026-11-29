@@ -1,8 +1,8 @@
 import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useState } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { Redo2Icon } from "@/components/tiptap-icons/redo2-icon";
 import { Undo2Icon } from "@/components/tiptap-icons/undo2-icon";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { isNodeTypeSelected } from "@/lib/tiptap-utils";
 
 export type UndoRedoAction = "undo" | "redo";

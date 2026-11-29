@@ -20,7 +20,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateLong, formatDateMedium, formatDateTime } from "@/lib/format-date";
 import { cn } from "@/lib/utils";

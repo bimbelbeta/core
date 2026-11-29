@@ -1,4 +1,4 @@
-import { Fragment, forwardRef, useMemo } from "react";
+import { forwardRef, Fragment, useMemo } from "react";
 
 // --- Tiptap UI Primitive ---
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tiptap-ui-primitive/tooltip";

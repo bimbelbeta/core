@@ -1,8 +1,8 @@
 import {
 	type SubjectCategory,
 	SubjectCategorySchema,
-	TryoutStatusSchema,
 	type TryoutStatus as TryoutStatusValue,
+	TryoutStatusSchema,
 } from "@bimbelbeta/contract/common/enums";
 import { CalendarIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";

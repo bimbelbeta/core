@@ -12,7 +12,7 @@ import {
 } from "@/components/admin/admin-table";
 import { TryoutStatus } from "@/components/admin/tryout-status";
 import { Button } from "@/components/ui/button";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";

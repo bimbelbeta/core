@@ -1,9 +1,5 @@
 import { forwardRef, useCallback, useState } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { ChevronDownIcon } from "@/components/tiptap-icons/chevron-down-icon";
-import { HeadingButton } from "@/components/tiptap-ui/heading-button";
-import type { UseHeadingDropdownMenuConfig } from "@/components/tiptap-ui/heading-dropdown-menu";
-import { useHeadingDropdownMenu } from "@/components/tiptap-ui/heading-dropdown-menu";
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button, ButtonGroup } from "@/components/tiptap-ui-primitive/button";
 import { Card, CardBody } from "@/components/tiptap-ui-primitive/card";
@@ -13,6 +9,10 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/tiptap-ui-primitive/dropdown-menu";
+import { HeadingButton } from "@/components/tiptap-ui/heading-button";
+import type { UseHeadingDropdownMenuConfig } from "@/components/tiptap-ui/heading-dropdown-menu";
+import { useHeadingDropdownMenu } from "@/components/tiptap-ui/heading-dropdown-menu";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 
 export interface HeadingDropdownMenuProps extends Omit<ButtonProps, "type">, UseHeadingDropdownMenuConfig {
 	/**

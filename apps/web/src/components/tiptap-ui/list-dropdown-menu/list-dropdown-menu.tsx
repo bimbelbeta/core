@@ -1,9 +1,6 @@
 import type { Editor } from "@tiptap/react";
 import { useCallback, useState } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { ChevronDownIcon } from "@/components/tiptap-icons/chevron-down-icon";
-import { ListButton, type ListType } from "@/components/tiptap-ui/list-button";
-import { useListDropdownMenu } from "@/components/tiptap-ui/list-dropdown-menu/use-list-dropdown-menu";
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button, ButtonGroup } from "@/components/tiptap-ui-primitive/button";
 import { Card, CardBody } from "@/components/tiptap-ui-primitive/card";
@@ -13,6 +10,9 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/tiptap-ui-primitive/dropdown-menu";
+import { ListButton, type ListType } from "@/components/tiptap-ui/list-button";
+import { useListDropdownMenu } from "@/components/tiptap-ui/list-dropdown-menu/use-list-dropdown-menu";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 
 export interface ListDropdownMenuProps extends Omit<ButtonProps, "type"> {
 	/**

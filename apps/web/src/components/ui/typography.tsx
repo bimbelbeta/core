@@ -2,8 +2,8 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 import {
 	type TypographyTone,
-	type TypographyVariant,
 	typographyTones,
+	type TypographyVariant,
 	typographyVariants,
 } from "./typography-variants";
 

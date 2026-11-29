@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { DomainError } from "@/lib/domain-error";
-import { type AdminServiceRepository, type CreateTryoutInput, createTryoutAdminService } from "./admin.service";
+import { type AdminServiceRepository, createTryoutAdminService, type CreateTryoutInput } from "./admin.service";
 import type {
 	AccessCodeInsert,
 	AccessCodeRow,

@@ -701,7 +701,10 @@ export function createTryoutRepository(client: DbClient) {
 	}
 
 	async function countForAdmin(filters: AdminFilters): Promise<number> {
-		const [row] = await client.select({ count: sql<number>`count(*)::int` }).from(tryout).where(adminFilters(filters));
+		const [row] = await client
+			.select({ count: sql<number>`count(*)::int` })
+			.from(tryout)
+			.where(adminFilters(filters));
 		return row?.count ?? 0;
 	}
 

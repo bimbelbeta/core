@@ -1,10 +1,10 @@
 import { forwardRef, useCallback } from "react";
-import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
-import type { Mark, UseMarkConfig } from "@/components/tiptap-ui/mark-button";
-import { MARK_SHORTCUT_KEYS, useMark } from "@/components/tiptap-ui/mark-button";
 import { Badge } from "@/components/tiptap-ui-primitive/badge";
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button } from "@/components/tiptap-ui-primitive/button";
+import type { Mark, UseMarkConfig } from "@/components/tiptap-ui/mark-button";
+import { MARK_SHORTCUT_KEYS, useMark } from "@/components/tiptap-ui/mark-button";
+import { useTiptapEditor } from "@/components/tiptap/use-tiptap-editor";
 import { parseShortcutKeys } from "@/lib/tiptap-utils";
 
 export interface MarkButtonProps extends Omit<ButtonProps, "type">, UseMarkConfig {
