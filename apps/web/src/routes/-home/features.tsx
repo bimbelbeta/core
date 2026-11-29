@@ -5,7 +5,7 @@ import { Typography } from "@/components/ui/typography";
 export function Features() {
 	return (
 		<section className="bg-background overflow-x-hidden pb-20 xl:pb-40">
-			<Container className="py-0">
+			<Container variant="flush">
 				<Typography variant="display" as="h2" className="text-center">
 					<span className="text-secondary-700 font-semibold">Bimbel Beta</span> Punya Solusinya
 				</Typography>

@@ -65,7 +65,12 @@
 			}
 		},
 		{
-			"files": ["apps/web/src/components/ui/**"],
+			"files": [
+				"apps/web/src/components/ui/**",
+				"apps/web/src/components/admin/admin-table.tsx",
+				"apps/web/src/components/admin/admin-page.tsx",
+				"apps/web/src/components/admin/admin-table-toolbar.tsx"
+			],
 			"rules": {
 				"shadcn/no-unknown-classes": "off",
 				"shadcn/no-restyle": "off",

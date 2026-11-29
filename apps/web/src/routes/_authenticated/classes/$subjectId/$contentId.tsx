@@ -71,7 +71,7 @@ function RouteComponent() {
 
 	if (isForbiddenError) {
 		return (
-			<Container className="min-h-screen border-x border-neutral-200 bg-white pt-28 sm:gap-6">
+			<Container variant="sheet">
 				<PremiumGateModal isOpen={showPremiumModal} onClose={handlePremiumModalClose} contentType="content" />
 			</Container>
 		);
@@ -85,7 +85,7 @@ function RouteComponent() {
 			: "video";
 
 	return (
-		<Container className="min-h-screen border-x border-neutral-200 bg-white pt-28 sm:gap-6">
+		<Container variant="sheet">
 			<div className="flex justify-between">
 				{currentTab === "video" ? (
 					<BackButton to="/classes/$subjectId" params={{ subjectId }} />

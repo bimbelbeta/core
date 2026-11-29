@@ -81,9 +81,9 @@ export function PassingGradeDialog({ className }: { className?: string }) {
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead className="text-meta h-9 px-3">Universitas</TableHead>
-								<TableHead className="text-meta h-9 px-3">Rank</TableHead>
-								<TableHead className="text-meta h-9 px-3">Skor</TableHead>
+								<TableHead>Universitas</TableHead>
+								<TableHead>Rank</TableHead>
+								<TableHead>Skor</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>
@@ -91,7 +91,7 @@ export function PassingGradeDialog({ className }: { className?: string }) {
 								<TableSkeleton columns={3} />
 							) : programs.length === 0 ? (
 								<TableRow>
-									<TableCell colSpan={3} className="text-muted-foreground h-20 text-center">
+									<TableCell colSpan={3} className="text-center">
 										Gagal menemukan Prodi/Universitas. Silakan coba kata kunci lain.{" "}
 										<SmileySadIcon className="inline" />
 									</TableCell>
@@ -100,10 +100,10 @@ export function PassingGradeDialog({ className }: { className?: string }) {
 								<>
 									{programs.map((program) => (
 										<TableRow key={`${program.id}-${program.studyProgram}`}>
-											<TableCell className="px-3 py-1.5">
+											<TableCell>
 												<TableRowStack title={program.name} subtitle={program.studyProgram} />
 											</TableCell>
-											<TableCell className="px-3 py-1.5">
+											<TableCell>
 												<div className="flex items-center gap-1.5 tabular-nums">
 													<MedalIcon
 														weight="fill"
@@ -112,7 +112,7 @@ export function PassingGradeDialog({ className }: { className?: string }) {
 													{program.rank}
 												</div>
 											</TableCell>
-											<TableCell className="px-3 py-1.5 tabular-nums">{program.score}</TableCell>
+											<TableCell>{program.score}</TableCell>
 										</TableRow>
 									))}
 									{isFetchingNextPage && <TableSkeleton columns={3} rows={2} />}

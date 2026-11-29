@@ -68,7 +68,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 							<span aria-hidden>·</span>
 							<span>{QUESTION_TYPE_SHORT_LABELS[question.type] ?? question.type}</span>
 							{question.tags?.map((t) => (
-								<Badge key={t} variant="outline" className="text-meta font-normal">
+								<Badge key={t} variant="outline">
 									{t}
 								</Badge>
 							))}

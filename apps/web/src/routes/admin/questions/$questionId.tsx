@@ -165,7 +165,7 @@ function QuestionDetailPage() {
 																Benar
 															</Badge>
 														) : (
-															<Badge variant="outline" className="text-muted-foreground">
+															<Badge variant="outline">
 																<XIcon className="size-3" weight="bold" />
 																Salah
 															</Badge>

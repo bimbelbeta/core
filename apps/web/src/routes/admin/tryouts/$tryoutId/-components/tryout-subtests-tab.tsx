@@ -147,9 +147,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 											{subtest.duration}
 										</AdminTableCell>
 										<AdminTableCell className="hidden sm:table-cell">
-											<Badge variant="outline" className="font-normal">
-												{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}
-											</Badge>
+											<Badge variant="outline">{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}</Badge>
 										</AdminTableCell>
 										<AdminTableCell className="relative z-10 text-right">
 											<AlertDialog

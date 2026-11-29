@@ -155,14 +155,12 @@ export function ReferralDetailPage() {
 											<AdminTableCell variant="muted">{item.userEmail}</AdminTableCell>
 											<AdminTableCell>
 												{item.isPremium ? (
-													<Badge className="gap-1" variant="outline">
+													<Badge variant="outline">
 														<CrownIcon className="size-3" weight="fill" />
 														Premium
 													</Badge>
 												) : (
-													<Badge variant="secondary" className="text-meta">
-														Non-Premium
-													</Badge>
+													<Badge variant="secondary">Non-Premium</Badge>
 												)}
 											</AdminTableCell>
 											<AdminTableCell variant="muted">{formatTimestamp(item.premiumExpiresAt)}</AdminTableCell>

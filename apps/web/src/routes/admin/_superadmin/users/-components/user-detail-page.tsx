@@ -179,7 +179,7 @@ export function UserDetailPage() {
 													</span>
 												</AdminTableCell>
 												<AdminTableCell>{tx.balanceAfter}</AdminTableCell>
-												<AdminTableCell className="max-w-50 truncate">{tx.note || "-"}</AdminTableCell>
+												<AdminTableCell>{tx.note || "-"}</AdminTableCell>
 											</AdminTableRow>
 										))}
 									</AdminTableBody>

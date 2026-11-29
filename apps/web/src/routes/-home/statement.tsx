@@ -4,7 +4,7 @@ import { Typography } from "@/components/ui/typography";
 export function Statement() {
 	return (
 		<section className="bg-background py-20 xl:py-35">
-			<Container className="max-w-3xl py-0 xl:max-w-5xl">
+			<Container variant="flush" className="max-w-3xl xl:max-w-5xl">
 				<Typography variant="display" as="h2" className="text-center">
 					<span className="text-secondary-700 font-semibold">Masalah terbesarmu</span> bukan kurang pintar,
 					<br className="hidden xl:block" />

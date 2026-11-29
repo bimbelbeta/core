@@ -56,13 +56,7 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 					</div>
 				) : searchResults?.items ? (
 					searchResults.items.map((prog) => (
-						<Item
-							asChild
-							key={prog.id}
-							variant="outline"
-							size="sm"
-							className="group hover:border-primary/30 hover:bg-primary/5 w-full flex-nowrap gap-3 rounded-md px-3 py-2 text-left"
-						>
+						<Item asChild key={prog.id} variant="outline" size="sm" className="group w-full flex-nowrap text-left">
 							<button type="button" onClick={() => onProgramSelect({ id: prog.id, name: prog.name })}>
 								<div className="min-w-0 flex-1">
 									<Typography truncate weight="medium" variant="body" as="span" className="block">
@@ -74,7 +68,7 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 										</Typography>
 									)}
 								</div>
-								<Badge variant="outline" className="text-meta shrink-0">
+								<Badge variant="outline" className="shrink-0">
 									{prog.category}
 								</Badge>
 							</button>

@@ -150,7 +150,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							<AdminTableBody columns={5}>
 								{accessCodesQuery.data.map((accessCodeItem) => (
 									<AdminTableRow key={accessCodeItem.id}>
-										<AdminTableCell className="text-row-title">{accessCodeItem.label || "Tanpa label"}</AdminTableCell>
+										<AdminTableCell>{accessCodeItem.label || "Tanpa label"}</AdminTableCell>
 										<AdminTableCell>
 											<div className="flex items-center gap-1">
 												<span className="text-meta font-mono tabular-nums">{accessCodeItem.codePreview}</span>

@@ -10,7 +10,6 @@ import { Item } from "@/components/ui/item";
 import { Spinner } from "@/components/ui/spinner";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
 
 export function AttachQuestionsDialog({
 	open,
@@ -116,11 +115,10 @@ export function AttachQuestionsDialog({
 										<Item
 											key={question.id}
 											variant="outline"
+											size="sm"
 											selected={isAttached}
-											className={cn(
-												"flex-col items-stretch gap-3 p-3 text-left",
-												isAttached ? "opacity-60" : "hover:bg-muted/50 hover:border-primary/40 cursor-pointer",
-											)}
+											aria-disabled={isAttached}
+											className="flex-col items-stretch text-left"
 										>
 											<button
 												type="button"
@@ -137,7 +135,7 @@ export function AttachQuestionsDialog({
 													</Badge>
 													<span className="text-muted-foreground text-meta font-mono">#{question.id}</span>
 													{isAttached && (
-														<Badge variant="success" className="ml-auto gap-1">
+														<Badge variant="success" className="ml-auto">
 															<CheckCircleIcon className="size-3" weight="fill" />
 															Ditambahkan
 														</Badge>

@@ -87,11 +87,9 @@ function LinkedQuestionItem({
 					</div>
 				</div>
 				<div className="flex flex-wrap items-center gap-1.5">
-					<Badge variant={QUESTION_TYPE_BADGE[question.type]} className="text-xs">
-						{QUESTION_TYPE_LABELS[question.type]}
-					</Badge>
+					<Badge variant={QUESTION_TYPE_BADGE[question.type]}>{QUESTION_TYPE_LABELS[question.type]}</Badge>
 					{question.tags?.slice(0, 3).map((tag) => (
-						<Badge key={tag} variant="secondary" className="text-xs">
+						<Badge key={tag} variant="secondary">
 							{tag}
 						</Badge>
 					))}

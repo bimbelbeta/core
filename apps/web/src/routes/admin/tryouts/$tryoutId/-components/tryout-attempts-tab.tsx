@@ -54,19 +54,11 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const getStatusConfig = (status: string) => {
 		switch (status) {
 			case "finished":
-				return {
-					variant: "default" as const,
-					label: "Selesai",
-					className: "bg-green-100 text-green-800 border-green-200",
-				};
+				return { variant: "success" as const, label: "Selesai" };
 			case "ongoing":
-				return {
-					variant: "secondary" as const,
-					label: "Berlangsung",
-					className: "bg-yellow-100 text-yellow-800 border-yellow-300/70",
-				};
+				return { variant: "warning" as const, label: "Berlangsung" };
 			default:
-				return { variant: "outline" as const, label: "Belum Mulai", className: "" };
+				return { variant: "outline" as const, label: "Belum Mulai" };
 		}
 	};
 
@@ -144,12 +136,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 												</AdminTableCell>
 
 												<AdminTableCell>
-													<Badge
-														variant={statusConfig.variant}
-														className={cn("text-meta font-medium", statusConfig.className)}
-													>
-														{statusConfig.label}
-													</Badge>
+													<Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
 												</AdminTableCell>
 
 												<AdminTableCell>

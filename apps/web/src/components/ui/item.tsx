@@ -13,18 +13,20 @@ function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Sepa
 }
 
 const itemVariants = cva(
-	"group/item focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-accent/50 data-[selected=true]:border-primary data-[selected=true]:bg-primary/5 flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-[3px] [a]:transition-colors",
+	"group/item focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-accent/50 data-[selected=true]:border-primary data-[selected=true]:bg-primary/5 [button]:hover:bg-muted/50 [label]:hover:bg-muted/50 has-[>button:enabled]:hover:bg-muted/50 flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-[3px] aria-disabled:opacity-60 [a]:transition-colors",
 	{
 		variants: {
 			variant: {
 				default: "bg-transparent",
-				outline: "border-border",
+				outline: "border-border bg-card",
+				success: "border-green-200 bg-green-100/40",
 				muted: "bg-muted/50",
 				destructive: "border-destructive/50 bg-destructive/5",
 			},
 			size: {
 				default: "gap-4 p-4",
 				sm: "gap-2.5 px-4 py-3",
+				lg: "gap-3 p-4 text-base",
 			},
 		},
 		defaultVariants: {

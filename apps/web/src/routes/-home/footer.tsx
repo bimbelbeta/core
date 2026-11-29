@@ -54,7 +54,7 @@ export default function Footer() {
 
 			{/* Footer Content */}
 			<div className="relative z-10 px-10 pt-30 pb-10">
-				<Container className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+				<Container className="justify-between sm:flex-row sm:items-end">
 					<div className="flex flex-col gap-3">
 						<div className="flex items-center gap-2.5">
 							<Typography variant="title" as="h3" className="w-full text-center sm:text-left">

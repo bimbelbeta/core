@@ -101,7 +101,7 @@ export function AdminTableBody({
 		return (
 			<TableBody>
 				<TableRow>
-					<TableCell colSpan={colSpan} className="text-muted-foreground h-32 text-center">
+					<TableCell colSpan={colSpan} className="h-32 text-center">
 						<p>{emptyMessage}</p>
 						{emptyAction && <div className="mt-3 flex justify-center">{emptyAction}</div>}
 					</TableCell>

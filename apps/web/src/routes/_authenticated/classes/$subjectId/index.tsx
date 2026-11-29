@@ -78,7 +78,7 @@ function RouteComponent() {
 
 	if (contents.isPending) {
 		return (
-			<Container className="space-y-6">
+			<Container>
 				<Skeleton className="h-70 w-full" />
 			</Container>
 		);
@@ -86,7 +86,7 @@ function RouteComponent() {
 
 	if (contents.isError) {
 		return (
-			<Container className="pt-12">
+			<Container>
 				<Typography tone="destructive">Error: {contents.error.message}</Typography>
 			</Container>
 		);

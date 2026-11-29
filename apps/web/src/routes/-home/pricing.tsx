@@ -11,7 +11,7 @@ import { HOME_PAGE_CONTENT } from "./data";
 
 export function Pricing() {
 	return (
-		<Container className="max-w-7xl items-center gap-8 py-30">
+		<Container className="max-w-7xl items-center">
 			<div className="text-center *:text-pretty">
 				<Typography variant="subtitle2" as="p">
 					Jangan sampai menyesal pas UTBK.

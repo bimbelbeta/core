@@ -38,8 +38,8 @@ export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
 
 				<div className="flex flex-col items-end justify-between gap-y-4.5">
 					<div className="space-x-3">
-						{subject?.category && <Badge className="font-normal uppercase">{subject?.category}</Badge>}
-						{subject.hasViewed && <Badge className="font-normal">Sudah Pernah Dibuka</Badge>}
+						{subject?.category && <Badge>{subject?.category}</Badge>}
+						{subject.hasViewed && <Badge>Sudah Pernah Dibuka</Badge>}
 					</div>
 				</div>
 			</div>

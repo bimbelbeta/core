@@ -64,8 +64,8 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 				) : (
 					<div className="flex shrink-0 flex-col items-end gap-y-2">
 						<div className="space-x-2">
-							{subject?.category && <Badge className="font-normal uppercase">{subject?.category}</Badge>}
-							{subject.hasViewed && <Badge className="font-normal">Sudah Pernah Dibuka</Badge>}
+							{subject?.category && <Badge>{subject?.category}</Badge>}
+							{subject.hasViewed && <Badge>Sudah Pernah Dibuka</Badge>}
 						</div>
 
 						<div className="flex items-center gap-1.5">

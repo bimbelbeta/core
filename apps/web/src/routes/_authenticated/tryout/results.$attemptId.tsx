@@ -141,9 +141,9 @@ function RouteComponent() {
 					<Table>
 						<TableHeader className="bg-blue-50/50">
 							<TableRow className="hover:bg-blue-50/50">
-								<TableHead className="font-bold text-blue-900">Nama Subtes</TableHead>
-								<TableHead className="font-bold text-blue-900">Score</TableHead>
-								<TableHead className="font-bold text-blue-900">Durasi</TableHead>
+								<TableHead>Nama Subtes</TableHead>
+								<TableHead>Score</TableHead>
+								<TableHead>Durasi</TableHead>
 								<TableHead className="w-25 text-right" />
 							</TableRow>
 						</TableHeader>
@@ -153,8 +153,8 @@ function RouteComponent() {
 
 								return (
 									<TableRow key={subtest.id} className="hover:bg-blue-50/30">
-										<TableCell className="font-medium">{subtest.name}</TableCell>
-										<TableCell className="font-semibold">{score ?? 0}</TableCell>
+										<TableCell>{subtest.name}</TableCell>
+										<TableCell>{score ?? 0}</TableCell>
 										<TableCell>{subtest.duration} Menit</TableCell>
 										<TableCell className="text-right">
 											<Button
