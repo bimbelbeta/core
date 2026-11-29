@@ -22,8 +22,10 @@ const buttonVariants = cva(
 				outline: "border-border bg-card text-foreground hover:bg-muted disabled:opacity-50",
 
 				input:
-					"border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 h-9 w-full min-w-0 justify-start rounded-md border bg-white px-3 py-1 text-left font-normal hover:bg-white focus-visible:ring-[3px] disabled:opacity-50",
+					"border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 data-[empty=true]:text-muted-foreground h-9 w-full min-w-0 justify-start rounded-md border bg-white px-3 py-1 text-left font-normal hover:bg-white focus-visible:ring-[3px] disabled:opacity-50",
 				ghost: "hover:bg-muted disabled:text-muted-foreground/60 disabled:bg-transparent",
+				"ghost-muted": "text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50",
+				"ghost-destructive": "text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50",
 				link: "text-primary underline-offset-4 hover:underline disabled:opacity-50",
 				white: "text-foreground bg-white hover:bg-white/90 disabled:opacity-50",
 				lightBlue:

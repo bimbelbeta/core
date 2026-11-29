@@ -158,7 +158,6 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 													type="button"
 													size="icon-xs"
 													variant="ghost"
-													className="size-6"
 													aria-label={`Salin pratinjau kode akses ${accessCodeItem.label ?? accessCodeItem.codePreview}`}
 													onClick={() => {
 														navigator.clipboard.writeText(accessCodeItem.codePreview);

@@ -61,7 +61,7 @@ export function LastContentViewedCard({
 	};
 
 	return (
-		<Card className="border-border/50 relative gap-3 rounded-xl border p-3 shadow-sm sm:gap-6 sm:p-4 lg:p-5">
+		<Card variant="panel" className="relative">
 			{/* Header */}
 			<div className="flex flex-row justify-between gap-3 sm:items-start">
 				{/* Left: badge + title */}

@@ -132,11 +132,9 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 											<AdminTableRow key={attempt.id}>
 												<AdminTableCell>
 													<div className="flex items-center gap-3">
-														<Avatar className="ring-border size-8 rounded-full ring-2">
+														<Avatar className="size-8">
 															<AvatarImage src={user.image ?? undefined} alt={user.name} />
-															<AvatarFallback className="bg-primary-100 text-primary-800 text-meta font-semibold">
-																{getInitials(user.name)}
-															</AvatarFallback>
+															<AvatarFallback>{getInitials(user.name)}</AvatarFallback>
 														</Avatar>
 														<TableRowStack
 															title={user.name}

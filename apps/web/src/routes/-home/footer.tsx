@@ -40,7 +40,7 @@ export default function Footer() {
 				</div>
 
 				{/* CTA Button */}
-				<Button asChild className="gap-2">
+				<Button asChild>
 					<Link to="/login">
 						Mulai Bersama Bimbel Beta
 						<ArrowRightIcon size={20} weight="bold" />

@@ -77,7 +77,7 @@ function RouteComponent() {
 		<div className="flex flex-col gap-8">
 			{/* Header Section */}
 			<div className="space-y-6">
-				<Button variant="default" className="bg-[#009CA6] hover:bg-[#008a93]" asChild>
+				<Button variant="default" asChild>
 					<Link to="/tryout">
 						<ArrowLeftIcon className="mr-2 size-4" />
 						Kembali
@@ -90,7 +90,7 @@ function RouteComponent() {
 			{/* Score Cards */}
 			<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 				{/* Score */}
-				<Card className="border-blue-100 bg-blue-50/50">
+				<Card tone="info">
 					<CardHeader className="pb-2">
 						<CardTitle className="text-muted-foreground text-sm font-medium">Skor</CardTitle>
 					</CardHeader>
@@ -104,7 +104,7 @@ function RouteComponent() {
 
 				{/* Passing Grade: show only for UTBK; hidden for SD/SMP/SMA (TKA) */}
 				{tryoutCategory === "utbk" ? (
-					<Card className="relative overflow-hidden border-green-100 bg-green-50/50">
+					<Card tone="success" className="relative overflow-hidden">
 						<CardHeader className="flex items-center justify-between gap-2 pb-2">
 							<CardTitle className="text-muted-foreground text-sm font-medium">
 								Passing Grade
@@ -158,9 +158,8 @@ function RouteComponent() {
 										<TableCell>{subtest.duration} Menit</TableCell>
 										<TableCell className="text-right">
 											<Button
-												size="icon"
+												size="icon-xs"
 												aria-label={`Lihat pembahasan ${subtest.name}`}
-												className="h-8 w-8 rounded-md bg-[#009CA6] hover:cursor-pointer hover:bg-[#008a93]"
 												onClick={() => {
 													if (session.data?.user.isPremium || data.usedCredit || data.usedAccessCode) {
 														navigate({
@@ -199,7 +198,7 @@ function RouteComponent() {
 						<Button variant="outline" onClick={() => setShowPremiumDialog(false)}>
 							Tutup
 						</Button>
-						<Button className="bg-[#009CA6] hover:bg-[#008a93]" asChild>
+						<Button asChild>
 							<Link to="/premium">Upgrade Sekarang</Link>
 						</Button>
 					</DialogFooter>

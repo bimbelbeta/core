@@ -74,12 +74,7 @@ export function GrantPremiumDialog({
 				>
 					<Popover>
 						<PopoverTrigger asChild>
-							<Button
-								id="grant-premium-date"
-								variant="input"
-								data-empty={!date}
-								className="data-[empty=true]:text-muted-foreground w-full"
-							>
+							<Button id="grant-premium-date" variant="input" data-empty={!date} className="w-full">
 								<CalendarDotsIcon className="mr-2 size-4" />
 								{date ? formatDateLong(date) : "Pilih tanggal"}
 							</Button>

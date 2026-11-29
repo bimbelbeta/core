@@ -105,10 +105,10 @@ function LinkedQuestionItem({
 				<AlertDialogTrigger asChild>
 					<Button
 						isPending={removeMutation.isPending}
-						variant="ghost"
+						variant="ghost-destructive"
 						size="icon-xs"
 						aria-label={`Hapus soal ${question.questionId} dari paket`}
-						className="text-muted-foreground hover:text-destructive shrink-0"
+						className="shrink-0"
 						disabled={removeMutation.isPending}
 					>
 						<Trash className="size-4" />

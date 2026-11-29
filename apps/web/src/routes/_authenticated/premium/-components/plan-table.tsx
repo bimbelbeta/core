@@ -117,11 +117,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 							<Button
 								size="sm"
 								variant="outline"
-								className={cn(
-									"mt-2 w-full",
-									(!PAYMENTS_ENABLED || isOwned) &&
-										"bg-muted/70 text-muted-foreground pointer-events-none border-transparent",
-								)}
+								className="mt-2 w-full"
 								isPending={isPending}
 								disabled={!PAYMENTS_ENABLED || isOwned || isPending}
 								onClick={() => onPurchase(plan.slug)}

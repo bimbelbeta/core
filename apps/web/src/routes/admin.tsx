@@ -44,21 +44,13 @@ export const Route = createFileRoute("/admin")({
 
 function AdminLayout() {
 	return (
-		<SidebarProvider className="admin-shell [--sidebar-width:13.5rem]!">
+		<SidebarProvider>
 			<AppSidebar />
-			<SidebarInset className="bg-muted min-w-0">
+			<SidebarInset className="h-svh">
 				<header className="bg-card/85 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-4 backdrop-blur-md sm:px-5">
-					<SidebarTrigger
-						title="Buka/tutup navigasi"
-						className="text-muted-foreground hover:bg-muted hover:text-foreground size-8 rounded-md"
-					/>
+					<SidebarTrigger title="Buka/tutup navigasi" />
 					<AdminBreadcrumb />
-					<Button
-						variant="ghost"
-						size="xs"
-						asChild
-						className="text-muted-foreground hover:bg-muted hover:text-foreground ml-auto gap-1.5 px-2.5"
-					>
+					<Button variant="ghost-muted" size="xs" asChild className="ml-auto">
 						<Link to="/dashboard" aria-label="Buka dashboard pengguna">
 							<ArrowSquareInIcon className="size-4" />
 							<span className="hidden sm:inline">Buka dashboard pengguna</span>
@@ -66,7 +58,7 @@ function AdminLayout() {
 						</Link>
 					</Button>
 				</header>
-				<main className="flex h-[calc(100svh-3.5rem)] min-h-0 flex-col overflow-y-auto">
+				<main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<Outlet />
 				</main>
 			</SidebarInset>

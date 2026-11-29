@@ -87,11 +87,9 @@ export function ContentCard({
 
 	return (
 		<Card
-			className={cn(
-				"border-border/50 relative gap-3 rounded-xl border p-3 shadow-sm transition-colors duration-300 sm:gap-6 sm:p-4 lg:p-5",
-				!isAdmin && completed && "bg-secondary-100 border-neutral-200",
-				isPremiumContent && "overflow-hidden opacity-90",
-			)}
+			variant="panel"
+			tone={!isAdmin && completed ? "success" : "default"}
+			className={cn("relative", isPremiumContent && "overflow-hidden")}
 		>
 			{/* Premium lock overlay */}
 			{isPremiumContent && (
@@ -149,14 +147,7 @@ export function ContentCard({
 					{isAdmin && (onEdit || onDelete) && (
 						<div className="flex items-center gap-1">
 							{onEdit && (
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									aria-label={`Edit ${item.title}`}
-									className="h-8 w-8 rounded-lg"
-									onClick={onEdit}
-								>
+								<Button type="button" variant="ghost" size="icon-xs" aria-label={`Edit ${item.title}`} onClick={onEdit}>
 									<PencilSimpleIcon className="size-4 lg:size-5" />
 								</Button>
 							)}
@@ -164,10 +155,9 @@ export function ContentCard({
 							{onDelete && (
 								<Button
 									type="button"
-									variant="ghost"
-									size="icon"
+									variant="ghost-destructive"
+									size="icon-xs"
 									aria-label={`Hapus ${item.title}`}
-									className="text-destructive hover:text-destructive h-8 w-8 rounded-lg"
 									onClick={onDelete}
 								>
 									<TrashIcon className="size-4 lg:size-5" />

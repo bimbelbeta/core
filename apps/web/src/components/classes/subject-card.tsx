@@ -24,7 +24,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 	const isLocked = !isAdmin && isPremiumSubject;
 
 	return (
-		<Card className={cn("relative h-auto overflow-hidden border border-neutral-200 bg-white p-3 shadow-none")}>
+		<Card variant="panel" className="relative h-auto overflow-hidden">
 			{/* Lock overlay for premium content */}
 			{isLocked && (
 				<>

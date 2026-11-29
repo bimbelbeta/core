@@ -158,10 +158,9 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 											>
 												<AlertDialogTrigger asChild>
 													<Button
-														variant="ghost"
+														variant="ghost-destructive"
 														size="icon-xs"
 														aria-label={`Hapus subtest ${subtest.name}`}
-														className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 focus-within:opacity-100"
 													>
 														<TrashIcon className="size-4" />
 													</Button>

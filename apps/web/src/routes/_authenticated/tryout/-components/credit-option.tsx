@@ -35,7 +35,8 @@ export function CreditOption({ onUseCredit, isLoading = false }: CreditOptionPro
 				isPending={isLoading}
 				onClick={onUseCredit}
 				disabled={isLoading || isBalanceLoading}
-				className="mt-3 w-full bg-amber-700 hover:bg-amber-800"
+				variant="warning"
+				className="mt-3 w-full"
 			>
 				{
 					<>

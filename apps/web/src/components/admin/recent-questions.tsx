@@ -34,7 +34,7 @@ export function RecentQuestions() {
 				<Typography variant="subtitle4" as="h2">
 					Soal terbaru
 				</Typography>
-				<Button variant="ghost" size="xs" className="text-muted-foreground text-meta gap-1.5 px-2.5" asChild>
+				<Button variant="ghost-muted" size="xs" asChild>
 					<Link to="/admin/questions">
 						Lihat semua soal
 						<CaretRightIcon className="size-3" />

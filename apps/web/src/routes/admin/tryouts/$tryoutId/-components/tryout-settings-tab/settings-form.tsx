@@ -246,11 +246,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 						>
 							<Popover>
 								<PopoverTrigger asChild>
-									<Button
-										variant="input"
-										data-empty={!dateRange.from}
-										className="data-[empty=true]:text-muted-foreground w-full"
-									>
+									<Button variant="input" data-empty={!dateRange.from} className="w-full">
 										<CalendarIcon className="mr-2 size-4" />
 										{dateRange.from ? (
 											dateRange.to ? (

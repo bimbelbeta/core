@@ -172,7 +172,7 @@ function RouteComponent() {
 													setEditProgram(prog);
 													setIsEditDialogOpen(true);
 												}}
-												className="focus-visible:ring-ring/50 after:absolute after:inset-0 after:content-[''] focus-visible:ring-2"
+												className="after:absolute after:inset-0"
 											>
 												{prog.studyProgram.name}
 											</Button>

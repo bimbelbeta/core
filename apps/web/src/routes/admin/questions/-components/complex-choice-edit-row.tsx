@@ -53,11 +53,10 @@ export function ComplexChoiceEditRow({ choice, onUpdate, onDelete }: ComplexChoi
 			<AdminTableCell>
 				<Button
 					type="button"
-					variant="ghost"
+					variant="ghost-destructive"
 					size="icon-xs"
 					onClick={onDelete}
 					aria-label={`Hapus pilihan ${choice.code}`}
-					className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded"
 				>
 					<TrashIcon className="size-4" />
 				</Button>

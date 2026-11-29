@@ -91,11 +91,11 @@ export function UploadPaymentProof({ onUploadComplete, onError, onRemove, disabl
 						{!isUploading && (
 							<Button
 								type="button"
-								variant="ghost"
+								variant="white"
 								size="icon"
 								aria-label="Hapus bukti pembayaran"
 								onClick={handleRemoveFile}
-								className="bg-background/80 hover:bg-background absolute top-2 right-2 rounded-full"
+								className="absolute top-2 right-2"
 							>
 								<XIcon className="size-4" />
 							</Button>

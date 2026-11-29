@@ -65,7 +65,7 @@ export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
 							{hours}:{minutes}:{seconds}
 						</div>
 					)}
-					<Button size="xs" variant="default" onClick={toggleQuestionGrid} className="gap-2">
+					<Button size="xs" variant="default" onClick={toggleQuestionGrid}>
 						<ListIcon className="size-5" />
 						Daftar Soal
 					</Button>

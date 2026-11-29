@@ -60,14 +60,14 @@ export function Hero() {
 						className="flex w-full flex-wrap items-center justify-center gap-2 *:max-sm:text-xs"
 					>
 						<div>
-							<Button asChild size="lg" className="flex-1 px-3 sm:w-auto sm:flex-initial">
+							<Button asChild size="lg" className="flex-1 sm:w-auto sm:flex-initial">
 								<Link to="/login">
 									Mulai Perjalananmu <ArrowRightIcon size={20} weight="bold" />
 								</Link>
 							</Button>
 						</div>
 						<div>
-							<Button variant="white" size="lg" className="flex-1 px-3 sm:w-auto sm:flex-initial">
+							<Button variant="white" size="lg" className="flex-1 sm:w-auto sm:flex-initial">
 								<Link to="/dashboard">Pelajari Tentang Bimbel Beta</Link>
 							</Button>
 						</div>

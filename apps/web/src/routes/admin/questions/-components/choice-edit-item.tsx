@@ -46,13 +46,7 @@ export function ChoiceEditItem({ choice, onUpdate, onDelete }: ChoiceEditItemPro
 				/>
 				<span className="text-meta hidden sm:inline">Benar</span>
 			</label>
-			<Button
-				type="button"
-				variant="ghost"
-				size="icon-xs"
-				onClick={onDelete}
-				className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive shrink-0 rounded"
-			>
+			<Button type="button" variant="ghost-destructive" size="icon-xs" onClick={onDelete} className="shrink-0">
 				<TrashIcon className="size-4" />
 				<span className="sr-only">Hapus pilihan {choice.code}</span>
 			</Button>

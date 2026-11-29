@@ -105,7 +105,6 @@ export function QuestionFooter() {
 					variant={"warning"}
 					onClick={handleRaguRagu}
 					disabled={toggleRaguRaguMutation.isPending}
-					className="text-white"
 				>
 					{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
 					Ragu-ragu

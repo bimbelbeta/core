@@ -102,7 +102,7 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 							{visibleTryouts.map((tryout) => {
 								const category = normalizeTryoutCategory(tryout.category) ?? "utbk";
 								return (
-									<Card key={tryout.id} className="flex flex-col gap-4 p-4">
+									<Card key={tryout.id} variant="panel">
 										<div className="space-y-2">
 											<div className="flex items-start justify-between gap-3">
 												<div className="space-y-1">
@@ -133,7 +133,7 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 				})()}
 			</section>
 
-			<Card className="border-secondary-500 bg-secondary-500/20 border">
+			<Card tone="warning">
 				<CardHeader className="flex items-center justify-between gap-4">
 					<CardTitle className="font-normal sm:text-2xl">
 						Akses Pembahasan Dengan <span className="font-semibold">Tryout Premium</span>
@@ -193,7 +193,7 @@ function TryoutGuidelinesContent() {
 
 function PublishedTryoutSkeleton() {
 	return (
-		<Card className="flex flex-col gap-4 p-4">
+		<Card variant="panel">
 			<div className="space-y-2">
 				<Skeleton className="h-5 w-3/4" />
 				<Skeleton className="h-4 w-20" />

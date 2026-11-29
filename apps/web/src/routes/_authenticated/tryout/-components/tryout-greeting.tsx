@@ -60,7 +60,7 @@ export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
 	const isOverallDeadlineExpired = data.overallDeadline && new Date() > new Date(data.overallDeadline);
 
 	return (
-		<Card className="flex w-full flex-col gap-6 p-6">
+		<Card variant="panel" className="w-full">
 			<div className="flex items-center justify-between gap-4">
 				<Typography variant="subtitle2" as="p" tone="muted">
 					Subtest {data.currentSubtest.order}

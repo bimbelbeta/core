@@ -56,7 +56,7 @@ function ProgramPricingCard({
 	variant = "default",
 }: ProgramPricingProps) {
 	return (
-		<Card variant="flush" className="rounded-default h-full border-neutral-200 bg-neutral-100 p-6 shadow-none">
+		<Card variant="panel" tone="muted" className="h-full">
 			<div className="mb-6">
 				<Typography variant="subtitle4">{title}</Typography>
 
@@ -102,7 +102,7 @@ type TryoutPricingProps = {
 
 function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 	return (
-		<Card variant="flush" className="rounded-default space-y-4 border-neutral-200 bg-neutral-100 p-5 shadow-none">
+		<Card variant="panel" tone="muted">
 			<div>
 				<Typography weight="medium" variant="body" as="h3">
 					{title}

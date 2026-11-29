@@ -209,11 +209,7 @@ export function AddTryoutDialog({
 							<AdminFieldRow label="Periode Tryout">
 								<Popover>
 									<PopoverTrigger asChild>
-										<Button
-											variant="input"
-											data-empty={!dateRange.from}
-											className="data-[empty=true]:text-muted-foreground"
-										>
+										<Button variant="input" data-empty={!dateRange.from}>
 											<CalendarIcon className="mr-2 size-4" />
 											{dateRange.from ? (
 												dateRange.to ? (

@@ -9,15 +9,25 @@ const cardVariants = cva("bg-card border", {
 			default: "text-card-foreground flex flex-col gap-6 rounded-xl py-6",
 			flush: "text-foreground flex flex-col gap-0 overflow-clip rounded-lg py-0",
 			unpadded: "text-foreground rounded-lg",
+			panel: "text-card-foreground flex flex-col gap-4 rounded-xl p-4 sm:p-5",
+			elevated: "text-card-foreground border-primary/50 rounded-sm p-8 shadow-lg",
+		},
+		tone: {
+			default: "",
+			muted: "border-neutral-200 bg-neutral-100",
+			info: "border-primary-navy-200 bg-primary-navy-50",
+			success: "border-green-100 bg-green-100/35",
+			warning: "border-yellow-300/60 bg-yellow-100/50",
 		},
 	},
 	defaultVariants: {
 		variant: "default",
+		tone: "default",
 	},
 });
 
-function Card({ className, variant, ...props }: React.ComponentProps<"div"> & VariantProps<typeof cardVariants>) {
-	return <div data-slot="card" className={cn(cardVariants({ variant }), className)} {...props} />;
+function Card({ className, variant, tone, ...props }: React.ComponentProps<"div"> & VariantProps<typeof cardVariants>) {
+	return <div data-slot="card" className={cn(cardVariants({ variant, tone }), className)} {...props} />;
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {

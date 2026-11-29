@@ -28,7 +28,7 @@ export function RecentTryouts() {
 				<Typography variant="subtitle4" as="h2">
 					Tryout terbaru
 				</Typography>
-				<Button variant="ghost" size="xs" className="text-muted-foreground text-meta gap-1.5 px-2.5" asChild>
+				<Button variant="ghost-muted" size="xs" asChild>
 					<Link to="/admin/tryouts">
 						Lihat semua tryout
 						<CaretRightIcon className="size-3" />
