@@ -113,12 +113,12 @@ export function ProductsListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[34%] pl-3 sm:w-[36%]">Nama</AdminTableHead>
+							<AdminTableHead className="w-[34%] sm:w-[36%]">Nama</AdminTableHead>
 							<AdminTableHead className="w-[16%]">Varian</AdminTableHead>
 							<AdminTableHead className="w-[22%] text-right sm:w-[14%]">Harga</AdminTableHead>
 							<AdminTableHead className="w-[16%]">Tipe</AdminTableHead>
 							<AdminTableHead className="hidden w-[14%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[12%] pr-3 text-right sm:w-[6%]">
+							<AdminTableHead className="w-[12%] text-right sm:w-[6%]">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -146,7 +146,7 @@ export function ProductsListPage() {
 
 								return (
 									<AdminTableRow key={product.id} className={cn(isDeleted && "opacity-50")}>
-										<AdminTableCell className="pl-3">
+										<AdminTableCell>
 											<TableRowStack
 												title={
 													<Link
@@ -180,11 +180,11 @@ export function ProductsListPage() {
 											)}
 										</AdminTableCell>
 
-										<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+										<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 											{product.updatedAt ? formatDateMedium(new Date(product.updatedAt)) : "—"}
 										</AdminTableCell>
 
-										<AdminTableCell className="relative z-10 pr-3 text-right">
+										<AdminTableCell className="relative z-10 text-right">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
 													<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${product.name}`}>

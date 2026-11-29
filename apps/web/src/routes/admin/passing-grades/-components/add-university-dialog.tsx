@@ -85,7 +85,7 @@ export function AddUniversityDialog({
 			</DialogTrigger>
 			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
 				<DialogHeader className="shrink-0">
-					<DialogTitle className="text-base">Tambah universitas</DialogTitle>
+					<DialogTitle>Tambah universitas</DialogTitle>
 					<DialogDescription>Tambahkan universitas baru ke dalam sistem. Isi form di bawah ini.</DialogDescription>
 				</DialogHeader>
 				<form

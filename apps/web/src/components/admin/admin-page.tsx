@@ -117,7 +117,7 @@ function AdminFieldRow({ label, hint, htmlFor, optional, children, className }: 
 					{optional && <span className="text-muted-foreground font-normal">(Opsional)</span>}
 				</Label>
 				{hint && (
-					<Typography variant="caption" className="mt-1 leading-relaxed">
+					<Typography variant="caption" className="mt-1">
 						{hint}
 					</Typography>
 				)}

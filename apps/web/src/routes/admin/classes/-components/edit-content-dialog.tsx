@@ -28,7 +28,7 @@ export function EditContentDialog({ item, open, onOpenChange }: EditContentDialo
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle className="text-base">Edit Konten</DialogTitle>
+					<DialogTitle>Edit Konten</DialogTitle>
 					<DialogDescription>Ubah judul konten</DialogDescription>
 				</DialogHeader>
 				{item && <EditContentForm item={item} onSaved={() => onOpenChange(false)} />}

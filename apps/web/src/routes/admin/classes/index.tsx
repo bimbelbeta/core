@@ -147,10 +147,10 @@ function RouteComponent() {
 				<AdminTableRoot>
 					<AdminTable>
 						<AdminTableHeader>
-							<AdminTableHead className="pl-3">Subject</AdminTableHead>
+							<AdminTableHead>Subject</AdminTableHead>
 							<AdminTableHead className="hidden w-32 sm:table-cell">Kategori</AdminTableHead>
 							<AdminTableHead className="hidden w-36 sm:table-cell">Dibuka</AdminTableHead>
-							<AdminTableHead className="pr-3 text-right">
+							<AdminTableHead className="text-right">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -171,7 +171,7 @@ function RouteComponent() {
 						>
 							{items.map((subject) => (
 								<AdminTableRow key={subject.id}>
-									<AdminTableCell className="pl-3">
+									<AdminTableCell>
 										<TableRowStack
 											title={
 												<Link
@@ -188,10 +188,10 @@ function RouteComponent() {
 									<AdminTableCell className="hidden sm:table-cell">
 										<AdminChip>{subject.category}</AdminChip>
 									</AdminTableCell>
-									<AdminTableCell className="text-muted-foreground hidden sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden sm:table-cell">
 										{subject.hasViewed ? "Sudah dibuka" : "—"}
 									</AdminTableCell>
-									<AdminTableCell className="relative z-10 pr-3 text-right">
+									<AdminTableCell className="relative z-10 text-right">
 										<div className="flex items-center justify-end">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>

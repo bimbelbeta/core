@@ -51,7 +51,7 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 		>
 			<DialogContent size="lg">
 				<DialogHeader>
-					<DialogTitle className="text-base">Edit Role</DialogTitle>
+					<DialogTitle>Edit Role</DialogTitle>
 					<DialogDescription>Ubah role untuk user "{userName}"</DialogDescription>
 				</DialogHeader>
 				<AdminFieldRow label="Role baru" htmlFor="edit-role" hint={`Saat ini ${currentRole ?? "user"}`}>

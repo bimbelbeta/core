@@ -85,10 +85,10 @@ export function RecentTryouts() {
 								<AdminTableCell>
 									<TryoutStatus status={tryout.status} />
 								</AdminTableCell>
-								<AdminTableCell className="text-muted-foreground text-meta hidden whitespace-nowrap sm:table-cell">
+								<AdminTableCell variant="muted" className="hidden whitespace-nowrap sm:table-cell">
 									{tryout.updatedAt ? formatDateMedium(new Date(tryout.updatedAt)) : "—"}
 								</AdminTableCell>
-								<AdminTableCell className="text-muted-foreground hidden sm:table-cell">
+								<AdminTableCell variant="muted" className="hidden sm:table-cell">
 									<CaretRightIcon className="size-3.5" />
 								</AdminTableCell>
 							</AdminTableRow>

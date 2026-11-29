@@ -42,7 +42,7 @@ export function DashboardMainCard({ title, description, to, href, src }: Dashboa
 			</div>
 
 			<div className="text-secondary-800 space-y-1">
-				<Typography variant="subtitle1" className="text-secondary-800">
+				<Typography tone="primary" variant="subtitle1">
 					{title}
 				</Typography>
 				<Typography variant="subtitle3">{description}</Typography>

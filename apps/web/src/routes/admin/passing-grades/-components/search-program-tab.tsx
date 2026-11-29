@@ -48,7 +48,7 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 							<MagnifyingGlassIcon className="text-muted-foreground size-5" />
 						</div>
 						<div>
-							<Typography variant="body" className="font-medium">
+							<Typography weight="medium" variant="body">
 								Tidak ditemukan
 							</Typography>
 							<Typography variant="caption">Coba kata kunci lain atau buat program studi baru.</Typography>
@@ -65,11 +65,11 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 						>
 							<button type="button" onClick={() => onProgramSelect({ id: prog.id, name: prog.name })}>
 								<div className="min-w-0 flex-1">
-									<Typography variant="body" as="span" className="block truncate font-medium">
+									<Typography truncate weight="medium" variant="body" as="span" className="block">
 										{prog.name}
 									</Typography>
 									{prog.description && (
-										<Typography variant="caption" as="span" className="block truncate">
+										<Typography truncate variant="caption" as="span" className="block">
 											{prog.description}
 										</Typography>
 									)}
@@ -86,7 +86,7 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 							<MagnifyingGlassIcon className="text-muted-foreground size-5" />
 						</div>
 						<div>
-							<Typography variant="body" className="font-medium">
+							<Typography weight="medium" variant="body">
 								Cari program studi
 							</Typography>
 							<Typography variant="caption">Ketik nama program untuk mencari.</Typography>

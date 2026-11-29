@@ -51,7 +51,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 
 	return (
 		<AdminTableRow>
-			<AdminTableCell className="pl-3">
+			<AdminTableCell>
 				<TableRowStack
 					title={
 						<Link
@@ -76,7 +76,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 					}
 				/>
 			</AdminTableCell>
-			<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+			<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 				{question.createdAt ? formatDateMedium(new Date(question.createdAt)) : "—"}
 			</AdminTableCell>
 			<AdminTableCell className="relative z-10 text-right align-top">
@@ -101,7 +101,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 						</DropdownMenu>
 						<AlertDialogContent onClick={(e) => e.stopPropagation()}>
 							<AlertDialogHeader>
-								<AlertDialogTitle className="text-base">Hapus Soal</AlertDialogTitle>
+								<AlertDialogTitle>Hapus Soal</AlertDialogTitle>
 								<AlertDialogDescription>
 									Apakah Anda yakin ingin menghapus soal #{question.id}? Tindakan ini tidak dapat dibatalkan.
 								</AlertDialogDescription>

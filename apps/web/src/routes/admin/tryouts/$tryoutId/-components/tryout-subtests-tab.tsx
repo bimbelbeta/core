@@ -140,10 +140,12 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 												subtitle={subtest.description && <span className="truncate">{subtest.description}</span>}
 											/>
 										</AdminTableCell>
-										<AdminTableCell className="text-meta text-right tabular-nums">
+										<AdminTableCell variant="muted" className="text-right">
 											{subtest.questionCount}
 										</AdminTableCell>
-										<AdminTableCell className="text-meta text-right tabular-nums">{subtest.duration}</AdminTableCell>
+										<AdminTableCell variant="muted" className="text-right">
+											{subtest.duration}
+										</AdminTableCell>
 										<AdminTableCell className="hidden sm:table-cell">
 											<Badge variant="outline" className="font-normal">
 												{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}
@@ -166,7 +168,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 												</AlertDialogTrigger>
 												<AlertDialogContent>
 													<AlertDialogHeader>
-														<AlertDialogTitle className="text-base">Hapus Subtest</AlertDialogTitle>
+														<AlertDialogTitle>Hapus Subtest</AlertDialogTitle>
 														<AlertDialogDescription>
 															Apakah Anda yakin ingin menghapus subtest "{subtest.name}"? Tindakan ini tidak dapat
 															dibatalkan dan semua soal di dalamnya akan terhapus.

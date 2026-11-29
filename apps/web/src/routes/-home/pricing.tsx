@@ -62,18 +62,14 @@ function ProgramPricingCard({
 
 				<div className="flex flex-wrap items-center gap-x-3">
 					{originalPrice && (
-						<Typography variant="display" as="span" className="relative inline-block text-neutral-600">
+						<Typography tone="muted" variant="display" as="span" className="relative inline-block">
 							{formatRupiah(originalPrice)}
 
 							<span className="bg-destructive pointer-events-none absolute top-1/2 left-0 h-1 w-full rotate-6" />
 						</Typography>
 					)}
 
-					<Typography
-						variant="display"
-						as="p"
-						className={variant === "highlight" ? "text-secondary-700" : "text-neutral-900"}
-					>
+					<Typography variant="display" as="p" tone={variant === "highlight" ? "primary" : "default"}>
 						{formatRupiah(price)}
 						{period && <span className="text-base font-normal">{period}</span>}
 					</Typography>
@@ -108,7 +104,7 @@ function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 	return (
 		<Card variant="flush" className="rounded-default space-y-4 border-neutral-200 bg-neutral-100 p-5 shadow-none">
 			<div>
-				<Typography variant="body" as="h3" className="font-medium">
+				<Typography weight="medium" variant="body" as="h3">
 					{title}
 				</Typography>
 				<Typography variant="title" as="p">

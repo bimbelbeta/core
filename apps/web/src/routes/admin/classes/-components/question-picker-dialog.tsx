@@ -117,7 +117,7 @@ export function QuestionPickerDialog({
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
 				<DialogHeader className="shrink-0">
-					<DialogTitle className="text-base">Tambah Latihan Soal</DialogTitle>
+					<DialogTitle>Tambah Latihan Soal</DialogTitle>
 					<DialogDescription>
 						Klik soal untuk langsung menambahkannya ke konten ini. Dialog tetap terbuka agar soal berikutnya bisa
 						ditambahkan.

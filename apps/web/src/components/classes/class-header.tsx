@@ -23,7 +23,7 @@ export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
 				<div className="my-auto space-y-4">
 					<BackButton to={isAdmin ? "/admin/classes" : "/classes"} />
 					<div>
-						<Typography variant="title" as="h3" className="text-pretty">
+						<Typography variant="title" as="h3">
 							{subject?.name}
 						</Typography>
 

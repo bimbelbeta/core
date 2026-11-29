@@ -5,6 +5,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
 import { toast } from "sonner";
+import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import {
@@ -115,7 +116,7 @@ function RouteComponent() {
 	const isValidUrl = !!videoId;
 
 	if (content.isPending) {
-		return <Typography className="animate-pulse">Memuat video...</Typography>;
+		return <Loader />;
 	}
 
 	if (content.isError) {
@@ -160,7 +161,7 @@ function RouteComponent() {
 							</AlertDialogTrigger>
 							<AlertDialogContent>
 								<AlertDialogHeader>
-									<AlertDialogTitle className="text-base">Hapus Video?</AlertDialogTitle>
+									<AlertDialogTitle>Hapus Video?</AlertDialogTitle>
 									<AlertDialogDescription>
 										Apakah Anda yakin ingin menghapus video ini? Tindakan ini tidak dapat dibatalkan.
 									</AlertDialogDescription>

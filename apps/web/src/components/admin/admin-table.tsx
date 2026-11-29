@@ -125,8 +125,13 @@ export function AdminTableRow({ children, className }: AdminTableRowProps) {
 interface AdminTableCellProps {
 	children: React.ReactNode;
 	className?: string;
+	variant?: "default" | "muted";
 }
 
-export function AdminTableCell({ children, className }: AdminTableCellProps) {
-	return <TableCell className={className}>{children}</TableCell>;
+export function AdminTableCell({ children, className, variant = "default" }: AdminTableCellProps) {
+	return (
+		<TableCell className={cn(variant === "muted" && "text-muted-foreground text-meta", className)}>
+			{children}
+		</TableCell>
+	);
 }

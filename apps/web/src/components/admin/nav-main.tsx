@@ -25,7 +25,9 @@ export function NavMain({ groups }: { groups: { label: string; items: NavItem[] 
 				<SidebarGroup key={group.label} className="px-3 py-1">
 					{group.label && (
 						<SidebarGroupLabel asChild className="text-muted-foreground h-6 px-2.5">
-							<Typography className="text-xs font-medium">{group.label}</Typography>
+							<Typography variant="caption" weight="medium">
+								{group.label}
+							</Typography>
 						</SidebarGroupLabel>
 					)}
 					<SidebarMenu className="gap-0.5">

@@ -81,7 +81,7 @@ export function AttachQuestionsDialog({
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
 				<DialogHeader className="shrink-0">
-					<DialogTitle className="text-base">Tambah soal</DialogTitle>
+					<DialogTitle>Tambah soal</DialogTitle>
 					<DialogDescription>
 						Klik soal untuk langsung menambahkannya ke subtest. Dialog tetap terbuka agar soal berikutnya bisa
 						ditambahkan.

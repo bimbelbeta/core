@@ -37,7 +37,7 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-sm">
 				<DialogHeader>
-					<DialogTitle className="text-base">Restore Product</DialogTitle>
+					<DialogTitle>Restore Product</DialogTitle>
 					<DialogDescription>
 						Product ini akan dipulihkan dan akan muncul kembali di daftar product aktif.
 					</DialogDescription>

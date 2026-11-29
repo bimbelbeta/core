@@ -90,7 +90,7 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent size="lg" aria-describedby={undefined}>
 				<DialogHeader>
-					<DialogTitle className="text-base">
+					<DialogTitle>
 						Edit {universityProgram?.studyProgram.name}
 						{universityProgram?.studyProgram.category && ` (${universityProgram.studyProgram.category})`}
 					</DialogTitle>

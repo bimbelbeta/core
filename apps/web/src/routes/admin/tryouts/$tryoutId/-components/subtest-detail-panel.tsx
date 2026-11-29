@@ -69,7 +69,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 					>
 						Kembali ke subtest
 					</AdminBackLink>
-					<Typography variant="subtitle2" className="truncate">
+					<Typography truncate variant="subtitle2">
 						{detail.name}
 					</Typography>
 					<Typography variant="body" tone="muted">

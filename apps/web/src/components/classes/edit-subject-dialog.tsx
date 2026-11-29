@@ -115,7 +115,7 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent size="lg">
 				<DialogHeader>
-					<DialogTitle className="text-base">Edit Subject</DialogTitle>
+					<DialogTitle>Edit Subject</DialogTitle>
 					<DialogDescription>Perbarui informasi kelas.</DialogDescription>
 				</DialogHeader>
 

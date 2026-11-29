@@ -23,10 +23,10 @@ export function CreditOption({ onUseCredit, isLoading = false }: CreditOptionPro
 					<CoinsIcon size={20} weight="fill" className="text-amber-600" />
 				</div>
 				<div className="flex-1">
-					<Typography variant="body" className="font-medium text-amber-900">
+					<Typography tone="warning" weight="medium" variant="body">
 						Gunakan Kredit Tryout
 					</Typography>
-					<Typography className="text-amber-700">
+					<Typography tone="warning">
 						Kamu punya <strong>{balance}</strong> kredit
 					</Typography>
 				</div>

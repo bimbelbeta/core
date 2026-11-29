@@ -27,13 +27,13 @@ export default function Footer() {
 			<div className="relative z-10 flex flex-col items-center gap-7 px-4 py-20">
 				<div className="flex flex-col items-center text-center">
 					{/* Heading */}
-					<Typography variant="display" as="h2" className="text-neutral-1000">
+					<Typography variant="display" as="h2">
 						Satu <span className="text-secondary-700 font-bold">Langkah Kecil</span> Menuju
 						<br className="hidden sm:block" /> Kampus <span className="text-secondary-700 font-bold">Impianmu!</span>
 					</Typography>
 
 					{/* Subheading */}
-					<Typography variant="body" className="text-neutral-1000 mt-2 max-w-xs text-pretty md:max-w-md">
+					<Typography variant="body" className="mt-2 max-w-xs md:max-w-md">
 						Ribuan pesaingmu sudah mulai belajar hari ini.
 						<br className="hidden sm:block" /> Jangan sampai kamu tertinggal.
 					</Typography>
@@ -57,11 +57,11 @@ export default function Footer() {
 				<Container className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 					<div className="flex flex-col gap-3">
 						<div className="flex items-center gap-2.5">
-							<Typography variant="title" as="h3" className="text-neutral-1000 w-full text-center sm:text-left">
+							<Typography variant="title" as="h3" className="w-full text-center sm:text-left">
 								<span className="text-secondary-900">Bimbel</span> <span className="text-tertiary-1000">Beta</span>
 							</Typography>
 						</div>
-						<Typography variant="body" className="text-neutral-1000 text-center sm:text-left">
+						<Typography variant="body" className="text-center sm:text-left">
 							PT Beta Solusi Edukasi
 						</Typography>
 					</div>

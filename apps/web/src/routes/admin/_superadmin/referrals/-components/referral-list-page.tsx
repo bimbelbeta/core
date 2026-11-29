@@ -96,12 +96,12 @@ export function ReferralListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[38%] pl-3 sm:w-[36%]">Kode</AdminTableHead>
+							<AdminTableHead className="w-[38%] sm:w-[36%]">Kode</AdminTableHead>
 							<AdminTableHead className="w-[30%] sm:w-[14%]">Status</AdminTableHead>
 							<AdminTableHead className="w-[20%] text-right sm:w-[14%]">Penggunaan</AdminTableHead>
 							<AdminTableHead className="hidden w-[11%] text-right sm:table-cell">Durasi</AdminTableHead>
 							<AdminTableHead className="hidden w-[19%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[12%] pr-3 text-right sm:w-[6%]">
+							<AdminTableHead className="w-[12%] text-right sm:w-[6%]">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -123,7 +123,7 @@ export function ReferralListPage() {
 								const isFull = item.maxUsages !== null && item.usageCount >= item.maxUsages;
 								return (
 									<AdminTableRow key={item.id}>
-										<AdminTableCell className="pl-3">
+										<AdminTableCell>
 											<TableRowStack
 												title={
 													<Link
@@ -159,10 +159,10 @@ export function ReferralListPage() {
 										<AdminTableCell className="hidden text-right sm:table-cell">
 											<span className="tabular-nums">{item.premiumDays} hari</span>
 										</AdminTableCell>
-										<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+										<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 											{formatDateMedium(new Date(item.updatedAt))}
 										</AdminTableCell>
-										<AdminTableCell className="relative z-10 pr-3 text-right">
+										<AdminTableCell className="relative z-10 text-right">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
 													<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${item.code}`}>

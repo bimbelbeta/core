@@ -22,6 +22,17 @@ export const typographyTones = {
 	muted: "text-muted-foreground",
 	destructive: "text-red-200",
 	accent: "text-primary-800",
+	primary: "text-primary",
+	inverse: "text-white",
+	success: "text-green-800",
+	warning: "text-yellow-800",
 } as const;
 
 export type TypographyTone = keyof typeof typographyTones;
+
+export const typographyWeights = {
+	medium: "font-medium",
+	semibold: "font-semibold",
+} as const;
+
+export type TypographyWeight = keyof typeof typographyWeights;

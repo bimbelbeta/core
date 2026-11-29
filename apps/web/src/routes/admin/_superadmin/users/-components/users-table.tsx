@@ -43,11 +43,11 @@ export function UsersTable() {
 		<AdminTableRoot>
 			<AdminTable className="table-fixed">
 				<AdminTableHeader>
-					<AdminTableHead className="w-[46%] pl-3">Nama</AdminTableHead>
+					<AdminTableHead className="w-[46%]">Nama</AdminTableHead>
 					<AdminTableHead className="w-[17%]">Role</AdminTableHead>
 					<AdminTableHead className="hidden w-[11%] text-right sm:table-cell">Kredit</AdminTableHead>
 					<AdminTableHead className="hidden w-[20%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-					<AdminTableHead className="w-[6%] pr-3 text-right">
+					<AdminTableHead className="w-[6%] text-right">
 						<span className="sr-only">Aksi</span>
 					</AdminTableHead>
 				</AdminTableHeader>
@@ -66,7 +66,7 @@ export function UsersTable() {
 
 							return (
 								<AdminTableRow key={user.id}>
-									<AdminTableCell className="pl-3">
+									<AdminTableCell>
 										<TableRowStack
 											title={
 												<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
@@ -112,7 +112,7 @@ export function UsersTable() {
 										</span>
 									</AdminTableCell>
 
-									<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 										<Tooltip>
 											<TooltipTrigger asChild>
 												<span>{formatDateMedium(updatedDate)}</span>
@@ -121,7 +121,7 @@ export function UsersTable() {
 										</Tooltip>
 									</AdminTableCell>
 
-									<AdminTableCell className="relative z-10 pr-3 text-right">
+									<AdminTableCell className="relative z-10 text-right">
 										<EditRoleDialog
 											userId={user.id}
 											userName={user.name}

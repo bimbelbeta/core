@@ -143,12 +143,12 @@ function RouteComponent() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[36%] pl-3">Universitas</AdminTableHead>
+							<AdminTableHead className="w-[36%]">Universitas</AdminTableHead>
 							<AdminTableHead className="w-[10%] text-right">Prodi</AdminTableHead>
 							<AdminTableHead className="hidden w-[13%] text-right sm:table-cell">Skor</AdminTableHead>
 							<AdminTableHead className="w-[13%]">Status</AdminTableHead>
 							<AdminTableHead className="hidden w-[22%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[6%] pr-3 text-right">
+							<AdminTableHead className="w-[6%] text-right">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -169,7 +169,7 @@ function RouteComponent() {
 						>
 							{data?.items.map((uni) => (
 								<AdminTableRow key={uni.id}>
-									<AdminTableCell className="pl-3">
+									<AdminTableCell>
 										<TableRowStack
 											title={
 												<Link
@@ -200,10 +200,10 @@ function RouteComponent() {
 											{uni.isActive ? "Aktif" : "Nonaktif"}
 										</AdminStatus>
 									</AdminTableCell>
-									<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 										{uni.updatedAt ? formatDateMedium(new Date(uni.updatedAt)) : "—"}
 									</AdminTableCell>
-									<AdminTableCell className="relative z-10 pr-3 text-right">
+									<AdminTableCell className="relative z-10 text-right">
 										<DropdownMenu>
 											<DropdownMenuTrigger asChild>
 												<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${uni.name}`}>

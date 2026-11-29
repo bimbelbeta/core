@@ -53,10 +53,10 @@ function TryoutHeader({ creditBalance, level }: { creditBalance: number; level: 
 				</div>
 
 				<div className="z-10 max-w-xl space-y-1 sm:col-span-2">
-					<Typography variant="subtitle1" as="h1" className="font-bold text-white">
+					<Typography tone="inverse" variant="subtitle1" as="h1">
 						{currentLevel.title}
 					</Typography>
-					<Typography variant="subtitle3" className="leading-5 text-white">
+					<Typography tone="inverse" variant="subtitle3">
 						{currentLevel.description}
 					</Typography>
 

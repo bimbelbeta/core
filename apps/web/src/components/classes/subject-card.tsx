@@ -41,7 +41,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 			)}
 			<div className="flex h-full items-center justify-between gap-4">
 				<div className="min-w-0">
-					<Typography variant="subtitle2" as="h3" className="truncate text-pretty">
+					<Typography truncate variant="subtitle2" as="h3">
 						{subject?.name}
 					</Typography>
 

@@ -24,9 +24,7 @@ function RouteComponent() {
 			<section className="flex items-center gap-2">
 				<div className="text-5xl">🔥</div>
 				<div className="space-y-1">
-					<Typography variant="display" className="text-tertiary-1000">
-						Halo, {firstName}!
-					</Typography>
+					<Typography variant="display">Halo, {firstName}!</Typography>
 					<Typography>Kembali belajar bersama bimbel-beta</Typography>
 				</div>
 			</section>

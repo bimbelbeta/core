@@ -113,7 +113,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 								</AdminTableHead>
 							))}
 							<AdminTableHead className="w-36">Mulai</AdminTableHead>
-							<AdminTableHead className="w-36 pr-3">Selesai</AdminTableHead>
+							<AdminTableHead className="w-36">Selesai</AdminTableHead>
 						</AdminTableHeader>
 						<AdminTableBody columns={tableColumnCount}>
 							{isPending ? (
@@ -200,7 +200,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 													)}
 												</AdminTableCell>
 
-												<AdminTableCell className="pr-3">
+												<AdminTableCell>
 													{completedAt ? (
 														<Tooltip>
 															<TooltipTrigger asChild>

@@ -50,8 +50,8 @@ export function SubtestQuestionsTable({
 		<AdminTableRoot>
 			<AdminTable className="table-fixed">
 				<AdminTableHeader>
-					<AdminTableHead className="pl-3">Soal</AdminTableHead>
-					<AdminTableHead className="w-16 pr-3 text-right">
+					<AdminTableHead>Soal</AdminTableHead>
+					<AdminTableHead className="w-16 text-right">
 						<span className="sr-only">Aksi</span>
 					</AdminTableHead>
 				</AdminTableHeader>
@@ -66,7 +66,7 @@ export function SubtestQuestionsTable({
 
 						return (
 							<AdminTableRow key={item.id}>
-								<AdminTableCell className="pl-3">
+								<AdminTableCell>
 									<TableRowStack
 										title={
 											<Link
@@ -87,7 +87,7 @@ export function SubtestQuestionsTable({
 										}
 									/>
 								</AdminTableCell>
-								<AdminTableCell className="relative z-10 pr-3 text-right">
+								<AdminTableCell className="relative z-10 text-right">
 									<AlertDialog
 										open={removeQuestionId === item.question.id}
 										onOpenChange={(open) => setRemoveQuestionId(open ? item.question.id : null)}
@@ -103,7 +103,7 @@ export function SubtestQuestionsTable({
 										</Button>
 										<AlertDialogContent onClick={(e) => e.stopPropagation()}>
 											<AlertDialogHeader>
-												<AlertDialogTitle className="text-base">Hapus soal dari subtest</AlertDialogTitle>
+												<AlertDialogTitle>Hapus soal dari subtest</AlertDialogTitle>
 												<AlertDialogDescription>
 													Soal nomor {index + 1} akan dilepas dari subtest ini. Soal tetap tersimpan di bank soal.
 												</AlertDialogDescription>

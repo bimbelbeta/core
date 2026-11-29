@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import Loader from "@/components/shared/loader";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
@@ -46,7 +47,7 @@ function RouteComponent() {
 	}, [content.data?.note, contentId]);
 
 	if (content.isPending) {
-		return <Typography className="animate-pulse">Memuat catatan...</Typography>;
+		return <Loader />;
 	}
 
 	if (content.isError) {

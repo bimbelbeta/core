@@ -60,7 +60,7 @@ export function GrantPremiumDialog({
 		>
 			<DialogContent size="lg">
 				<DialogHeader>
-					<DialogTitle className="text-base">Grant Premium</DialogTitle>
+					<DialogTitle>Grant Premium</DialogTitle>
 					<DialogDescription>Berikan status premium untuk user "{userName}"</DialogDescription>
 				</DialogHeader>
 				<AdminFieldRow

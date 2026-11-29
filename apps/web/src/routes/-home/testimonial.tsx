@@ -16,7 +16,7 @@ export default function Testimonial() {
 			<div className="mx-auto mt-3 mb-5 grid w-fit grid-cols-1 gap-x-12 gap-y-4 sm:mt-5 sm:mb-8 sm:grid-cols-2 lg:grid-cols-3 xl:mt-10 xl:gap-x-30">
 				{HOME_PAGE_CONTENT.stats.map((stat) => (
 					<div key={stat.id} className="flex flex-col items-center sm:last:col-span-2 lg:last:col-span-1">
-						<Typography variant="display" as="p" className="text-secondary-700 text-center">
+						<Typography tone="primary" variant="display" as="p" className="text-center">
 							{stat.value}
 						</Typography>
 						<Typography variant="body" className="mt-3 max-w-50 text-center">

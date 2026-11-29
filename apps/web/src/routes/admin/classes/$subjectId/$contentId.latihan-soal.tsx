@@ -4,6 +4,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/shared/empty-state";
+import Loader from "@/components/shared/loader";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -73,7 +74,7 @@ function RouteComponent() {
 	};
 
 	if (content.isPending || practiceQuestions.isPending) {
-		return <Typography className="animate-pulse">Memuat latihan soal...</Typography>;
+		return <Loader />;
 	}
 
 	if (content.isError) {
@@ -110,7 +111,7 @@ function RouteComponent() {
 							</AlertDialogTrigger>
 							<AlertDialogContent>
 								<AlertDialogHeader>
-									<AlertDialogTitle className="text-base">Hapus Semua Latihan Soal?</AlertDialogTitle>
+									<AlertDialogTitle>Hapus Semua Latihan Soal?</AlertDialogTitle>
 									<AlertDialogDescription>
 										Apakah Anda yakin ingin menghapus semua latihan soal dari konten ini? Soal tidak akan dihapus dari
 										bank soal.

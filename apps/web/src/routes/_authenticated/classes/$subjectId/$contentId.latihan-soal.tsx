@@ -5,6 +5,7 @@ import { PracticeQuestion } from "@/components/classes/practice-question";
 import { PracticeQuestionHeader } from "@/components/classes/practice-question-header";
 import { BackButton } from "@/components/shared/back-button";
 import { EmptyState } from "@/components/shared/empty-state";
+import Loader from "@/components/shared/loader";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
@@ -49,7 +50,7 @@ function RouteComponent() {
 	}, [content.data?.practiceQuestions, contentId]);
 
 	if (content.isPending) {
-		return <Typography className="animate-pulse">Memuat latihan soal...</Typography>;
+		return <Loader />;
 	}
 
 	if (content.isError) {
@@ -103,11 +104,7 @@ function RouteComponent() {
 								{q.answers && q.answers.length > 0 && (
 									<div className="space-y-2">
 										{q.answers.map((answer) => (
-											<Typography
-												key={answer.id}
-												tone={answer.isCorrect ? "default" : "muted"}
-												className={answer.isCorrect ? "text-green-700" : undefined}
-											>
+											<Typography key={answer.id} tone={answer.isCorrect ? "success" : "muted"}>
 												<span className={answer.isCorrect ? "font-semibold" : undefined}>
 													{answer.code}. {answer.content}
 													{answer.isCorrect && " ✓"}
@@ -123,7 +120,7 @@ function RouteComponent() {
 								)}
 								{Boolean(q.discussion) && (
 									<div className="mt-3 border-t border-neutral-200 pt-3">
-										<Typography variant="body" as="p" className="mb-1 font-medium">
+										<Typography weight="medium" variant="body" as="p" className="mb-1">
 											Pembahasan:
 										</Typography>
 										<TiptapRenderer content={q.discussion} />

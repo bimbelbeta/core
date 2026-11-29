@@ -134,16 +134,16 @@ export function ReferralDetailPage() {
 						<AdminTableRoot>
 							<AdminTable>
 								<AdminTableHeader>
-									<AdminTableHead className="pl-3">Nama</AdminTableHead>
+									<AdminTableHead>Nama</AdminTableHead>
 									<AdminTableHead>Email</AdminTableHead>
 									<AdminTableHead>Status Premium</AdminTableHead>
 									<AdminTableHead>Premium Berakhir</AdminTableHead>
-									<AdminTableHead className="pr-3">Ditukar Pada</AdminTableHead>
+									<AdminTableHead>Ditukar Pada</AdminTableHead>
 								</AdminTableHeader>
 								<AdminTableBody columns={5}>
 									{items.map((item) => (
 										<AdminTableRow key={item.usageId}>
-											<AdminTableCell className="pl-3">
+											<AdminTableCell>
 												<Link
 													to="/admin/users/$userId"
 													params={{ userId: item.userId }}
@@ -152,7 +152,7 @@ export function ReferralDetailPage() {
 													{item.userName}
 												</Link>
 											</AdminTableCell>
-											<AdminTableCell className="text-muted-foreground">{item.userEmail}</AdminTableCell>
+											<AdminTableCell variant="muted">{item.userEmail}</AdminTableCell>
 											<AdminTableCell>
 												{item.isPremium ? (
 													<Badge className="gap-1" variant="outline">
@@ -165,12 +165,8 @@ export function ReferralDetailPage() {
 													</Badge>
 												)}
 											</AdminTableCell>
-											<AdminTableCell className="text-muted-foreground tabular-nums">
-												{formatTimestamp(item.premiumExpiresAt)}
-											</AdminTableCell>
-											<AdminTableCell className="text-muted-foreground pr-3 tabular-nums">
-												{formatTimestamp(item.claimedAt)}
-											</AdminTableCell>
+											<AdminTableCell variant="muted">{formatTimestamp(item.premiumExpiresAt)}</AdminTableCell>
+											<AdminTableCell variant="muted">{formatTimestamp(item.claimedAt)}</AdminTableCell>
 										</AdminTableRow>
 									))}
 								</AdminTableBody>

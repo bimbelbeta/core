@@ -106,9 +106,7 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 										<div className="space-y-2">
 											<div className="flex items-start justify-between gap-3">
 												<div className="space-y-1">
-													<Typography variant="subtitle4" className="leading-tight">
-														{tryout.title}
-													</Typography>
+													<Typography variant="subtitle4">{tryout.title}</Typography>
 													<Typography tone="muted">{SUBJECT_CATEGORY_LABELS[category]}</Typography>
 												</div>
 												<Badge variant={tryout.isOpen ? "default" : "secondary"} className="shrink-0">
@@ -157,8 +155,8 @@ function TryoutGuidelinesContent() {
 	return (
 		<div className="space-y-4 text-sm">
 			<div className="space-y-2">
-				<Typography variant="subtitle4" className="flex items-center gap-2">
-					<span>🔒</span> Aturan Pengerjaan
+				<Typography variant="subtitle4">
+					<span className="mr-2">🔒</span>Aturan Pengerjaan
 				</Typography>
 				<ul className="list-disc space-y-1 pl-5">
 					<li>Setiap subtes hanya bisa dikerjakan sekali selama masa aktif tryout berlangsung.</li>
@@ -172,8 +170,8 @@ function TryoutGuidelinesContent() {
 			</div>
 
 			<div className="space-y-2">
-				<Typography variant="subtitle4" className="flex items-center gap-2">
-					<span>💡</span> Tips
+				<Typography variant="subtitle4">
+					<span className="mr-2">💡</span>Tips
 				</Typography>
 				<ul className="list-disc space-y-1 pl-5">
 					<li>Pastikan baterai perangkat dan koneksi internet dalam kondisi aman dan stabil.</li>
@@ -186,7 +184,7 @@ function TryoutGuidelinesContent() {
 				</ul>
 			</div>
 
-			<Typography variant="body" className="font-medium">
+			<Typography weight="medium" variant="body">
 				Siap? Yuk mulai tryoutnya! Semangat 💪🔥
 			</Typography>
 		</div>

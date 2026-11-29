@@ -144,14 +144,14 @@ function RouteComponent() {
 					<AdminTableRoot>
 						<AdminTable className="min-w-[800px]">
 							<AdminTableHeader>
-								<AdminTableHead className="pl-3">Program studi</AdminTableHead>
+								<AdminTableHead>Program studi</AdminTableHead>
 								<AdminTableHead className="w-28">Kategori</AdminTableHead>
 								<AdminTableHead className="hidden w-24 text-right sm:table-cell">Skor rata-rata</AdminTableHead>
 								<AdminTableHead className="hidden w-32 text-right md:table-cell">Biaya</AdminTableHead>
 								<AdminTableHead className="hidden w-24 text-right md:table-cell">Kapasitas</AdminTableHead>
 								<AdminTableHead className="hidden w-28 sm:table-cell">Akreditasi</AdminTableHead>
 								<AdminTableHead className="w-24">Status</AdminTableHead>
-								<AdminTableHead className="w-16 pr-3 text-right">
+								<AdminTableHead className="w-16 text-right">
 									<span className="sr-only">Aksi</span>
 								</AdminTableHead>
 							</AdminTableHeader>
@@ -163,7 +163,7 @@ function RouteComponent() {
 							>
 								{programs?.items.map((prog) => (
 									<AdminTableRow key={prog.id}>
-										<AdminTableCell className="pl-3">
+										<AdminTableCell>
 											<Button
 												type="button"
 												variant="link"
@@ -177,7 +177,7 @@ function RouteComponent() {
 												{prog.studyProgram.name}
 											</Button>
 										</AdminTableCell>
-										<AdminTableCell className="text-meta">{prog.studyProgram.category ?? "—"}</AdminTableCell>
+										<AdminTableCell variant="muted">{prog.studyProgram.category ?? "—"}</AdminTableCell>
 										<AdminTableCell className="hidden text-right sm:table-cell">
 											<span className="font-semibold tabular-nums">{prog.averageScore}</span>
 										</AdminTableCell>
@@ -187,7 +187,7 @@ function RouteComponent() {
 										<AdminTableCell className="hidden text-right md:table-cell">
 											<span className="tabular-nums">{prog.capacity ?? "—"}</span>
 										</AdminTableCell>
-										<AdminTableCell className="text-meta hidden sm:table-cell">
+										<AdminTableCell variant="muted" className="hidden sm:table-cell">
 											{prog.accreditation ?? "—"}
 										</AdminTableCell>
 										<AdminTableCell>
@@ -195,7 +195,7 @@ function RouteComponent() {
 												{prog.isActive ? "Aktif" : "Tidak Aktif"}
 											</Badge>
 										</AdminTableCell>
-										<AdminTableCell className="relative z-10 pr-3 text-right">
+										<AdminTableCell className="relative z-10 text-right">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
 													<Button

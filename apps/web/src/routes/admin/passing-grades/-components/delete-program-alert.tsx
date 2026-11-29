@@ -37,7 +37,7 @@ export function DeleteProgramAlert({ id, onSuccess, open, onOpenChange }: Delete
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle className="text-base">Hapus Program Studi?</AlertDialogTitle>
+					<AlertDialogTitle>Hapus Program Studi?</AlertDialogTitle>
 					<AlertDialogDescription>
 						Anda yakin ingin menghapus program studi dari universitas ini? Tindakan ini tidak dapat dibatalkan.
 					</AlertDialogDescription>

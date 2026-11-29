@@ -17,7 +17,7 @@ export default function ErrorComponent({ error }: { error: unknown }) {
 				<div className="bg-destructive/10 rounded-full p-4">
 					<WarningOctagonIcon className="text-destructive size-12" weight="fill" />
 				</div>
-				<Typography variant="display" className="text-neutral-1000 mt-4">
+				<Typography variant="display" className="mt-4">
 					Terjadi Kesalahan
 				</Typography>
 				<Typography variant="body" tone="muted" className="mt-2 max-w-md">

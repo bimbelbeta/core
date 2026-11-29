@@ -64,7 +64,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 			</DialogTrigger>
 			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
 				<DialogHeader className="shrink-0">
-					<DialogTitle className="text-base">Tambah Program Studi</DialogTitle>
+					<DialogTitle>Tambah Program Studi</DialogTitle>
 					<DialogDescription className="sr-only">Tambah program studi ke universitas ini.</DialogDescription>
 
 					<div className="flex flex-col gap-1 pt-1 pb-1">
@@ -72,7 +72,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 							<Typography variant="caption">
 								Langkah {step} dari {STEPS.length}
 							</Typography>
-							<Typography variant="caption" className="text-foreground font-medium">
+							<Typography weight="medium" variant="caption">
 								{STEPS[step - 1]}
 							</Typography>
 						</div>
@@ -112,7 +112,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 									<MagnifyingGlassIcon className="size-3.5" />
 								</div>
 								<div className="min-w-0 flex-1">
-									<Typography variant="body" className="truncate font-medium">
+									<Typography truncate weight="medium" variant="body">
 										{selectedProgram.name}
 									</Typography>
 									<Typography variant="caption">Program studi terpilih</Typography>

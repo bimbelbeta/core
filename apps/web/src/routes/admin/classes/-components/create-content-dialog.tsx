@@ -29,7 +29,7 @@ export function CreateContentDialog({ subjectId, nextOrder, open, onOpenChange }
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle className="text-base">Tambah konten</DialogTitle>
+					<DialogTitle>Tambah konten</DialogTitle>
 					<DialogDescription>Buat konten baru</DialogDescription>
 				</DialogHeader>
 				<CreateContentForm subjectId={subjectId} nextOrder={nextOrder} onCreated={() => onOpenChange(false)} />

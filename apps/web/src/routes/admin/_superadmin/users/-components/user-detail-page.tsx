@@ -169,7 +169,7 @@ export function UserDetailPage() {
 									<AdminTableBody columns={4}>
 										{creditHistory.map((tx) => (
 											<AdminTableRow key={tx.id}>
-												<AdminTableCell className="text-muted-foreground whitespace-nowrap tabular-nums">
+												<AdminTableCell variant="muted" className="whitespace-nowrap">
 													{formatDateTime(tx.createdAt)}
 												</AdminTableCell>
 												<AdminTableCell>
@@ -178,7 +178,7 @@ export function UserDetailPage() {
 														{tx.amount}
 													</span>
 												</AdminTableCell>
-												<AdminTableCell className="tabular-nums">{tx.balanceAfter}</AdminTableCell>
+												<AdminTableCell>{tx.balanceAfter}</AdminTableCell>
 												<AdminTableCell className="max-w-50 truncate">{tx.note || "-"}</AdminTableCell>
 											</AdminTableRow>
 										))}

@@ -46,7 +46,7 @@ function InvalidResetLink() {
 			</div>
 			<Card variant="unpadded" className="border-primary/50 relative z-10 w-full rounded-sm p-8 shadow-lg">
 				<div className="flex flex-col items-center gap-2 text-center">
-					<Typography variant="display" className="text-primary">
+					<Typography tone="primary" variant="display">
 						<span className="font-bold">Reset </span>
 						Password
 					</Typography>
@@ -113,7 +113,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 			<Card variant="unpadded" className="border-primary/50 relative z-10 w-full rounded-sm p-8 shadow-lg">
 				<div className="flex flex-col items-center gap-2 text-center">
 					{" "}
-					<Typography variant="display" className="text-primary">
+					<Typography tone="primary" variant="display">
 						<span className="font-bold">Reset </span>
 						Password
 					</Typography>

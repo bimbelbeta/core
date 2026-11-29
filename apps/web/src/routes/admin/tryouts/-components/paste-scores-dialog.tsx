@@ -67,7 +67,7 @@ export function PasteScoresDialog({ open, onOpenChange, expectedCount, onPaste }
 		<Dialog open={open} onOpenChange={handleClose}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<DialogTitle className="text-base">Tempel skor</DialogTitle>
+					<DialogTitle>Tempel skor</DialogTitle>
 					<DialogDescription>
 						Tempel skor mulai dari 1 jawaban benar, dipisah baris, spasi, atau koma. Sisanya memakai rumus linear.
 					</DialogDescription>
@@ -80,7 +80,7 @@ export function PasteScoresDialog({ open, onOpenChange, expectedCount, onPaste }
 						rows={10}
 						className="tabular-nums"
 					/>
-					<Typography variant="caption" className="tabular-nums">
+					<Typography variant="caption">
 						{parsedScores.length} / {expectedCount} skor
 					</Typography>
 					{error && (

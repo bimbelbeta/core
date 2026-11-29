@@ -12,10 +12,10 @@ export function PremiumHeader() {
 		<div className="rounded-default bg-primary-800 relative overflow-hidden text-white">
 			<div className="grid grid-cols-1 gap-6 px-6 pt-8 pb-0 sm:grid-cols-2 sm:items-center sm:px-10 sm:py-10">
 				<div className="relative z-10 max-w-xl">
-					<Typography variant="subtitle1" className="text-white">
+					<Typography tone="inverse" variant="subtitle1">
 						Premium & Paket Tryout
 					</Typography>
-					<Typography className="mt-2 text-white/90">
+					<Typography tone="inverse" className="mt-2">
 						Investasikan masa depanmu sekarang! Dapatkan akses penuh ke semua fitur atau beli paket tryout sesuai
 						kebutuhanmu.
 					</Typography>

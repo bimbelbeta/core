@@ -76,7 +76,7 @@ export function QuestionReviewItem({ index, question, isCorrect }: QuestionRevie
 
 					<div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
 						<div className="space-y-3 sm:space-y-4">
-							<Typography variant="body" tone="muted" className="font-medium">
+							<Typography weight="medium" variant="body" tone="muted">
 								Jawaban Kamu
 							</Typography>
 							{question.choices.map((choice) => {
@@ -125,7 +125,7 @@ export function QuestionReviewItem({ index, question, isCorrect }: QuestionRevie
 
 						{hasDiscussion && (
 							<div className="space-y-3 sm:space-y-4">
-								<Typography variant="body" tone="muted" className="font-medium">
+								<Typography weight="medium" variant="body" tone="muted">
 									Kunci Jawaban & Pembahasan
 								</Typography>
 								<div className="rounded-lg border bg-blue-50/30 p-3 sm:p-4">
@@ -142,7 +142,7 @@ export function QuestionReviewItem({ index, question, isCorrect }: QuestionRevie
 											))}
 									</div>
 									<div>
-										<Typography variant="body" className="mb-2 font-medium">
+										<Typography weight="medium" variant="body" className="mb-2">
 											Pembahasan:
 										</Typography>
 										<TiptapRenderer content={question.discussion} />

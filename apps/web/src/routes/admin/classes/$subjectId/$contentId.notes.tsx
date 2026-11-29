@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { toast } from "sonner";
+import Loader from "@/components/shared/loader";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import {
 	AlertDialog,
@@ -92,7 +93,7 @@ function RouteComponent() {
 	}
 
 	if (content.isPending) {
-		return <Typography className="animate-pulse">Memuat catatan...</Typography>;
+		return <Loader />;
 	}
 
 	if (content.isError) {
@@ -137,7 +138,7 @@ function RouteComponent() {
 							</AlertDialogTrigger>
 							<AlertDialogContent>
 								<AlertDialogHeader>
-									<AlertDialogTitle className="text-base">Hapus Catatan?</AlertDialogTitle>
+									<AlertDialogTitle>Hapus Catatan?</AlertDialogTitle>
 									<AlertDialogDescription>
 										Apakah Anda yakin ingin menghapus catatan ini? Tindakan ini tidak dapat dibatalkan.
 									</AlertDialogDescription>

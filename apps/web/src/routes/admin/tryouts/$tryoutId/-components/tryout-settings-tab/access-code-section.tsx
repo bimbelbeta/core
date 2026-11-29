@@ -169,11 +169,11 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 												</Button>
 											</div>
 										</AdminTableCell>
-										<AdminTableCell className="text-meta tabular-nums">
+										<AdminTableCell variant="muted">
 											{accessCodeItem.usedCount}
 											{accessCodeItem.maxUses ? ` / ${accessCodeItem.maxUses}` : ""}
 										</AdminTableCell>
-										<AdminTableCell className="text-meta">
+										<AdminTableCell variant="muted">
 											{accessCodeItem.expiresAt ? formatDateTime(accessCodeItem.expiresAt) : "—"}
 										</AdminTableCell>
 										<AdminTableCell className="text-right">

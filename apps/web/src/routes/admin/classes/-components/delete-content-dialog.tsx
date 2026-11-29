@@ -39,7 +39,7 @@ export function DeleteContentDialog({ item, open, onOpenChange }: DeleteContentD
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle className="text-base">Hapus Konten?</AlertDialogTitle>
+					<AlertDialogTitle>Hapus Konten?</AlertDialogTitle>
 					<AlertDialogDescription>
 						Apakah Anda yakin ingin menghapus konten "{item?.title}"? Tindakan ini tidak dapat dibatalkan.
 					</AlertDialogDescription>

@@ -108,7 +108,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 							)}
 						>
 							<Typography variant="subtitle4">{plan.name}</Typography>
-							<Typography as="p" className="text-lg font-semibold tabular-nums">
+							<Typography variant="subtitle2" as="p">
 								{formatRupiah(plan.price)}
 							</Typography>
 							<Typography variant="caption">

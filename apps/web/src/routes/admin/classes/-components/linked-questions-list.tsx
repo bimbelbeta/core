@@ -116,7 +116,7 @@ function LinkedQuestionItem({
 				</AlertDialogTrigger>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle className="text-base">Hapus Soal?</AlertDialogTitle>
+						<AlertDialogTitle>Hapus Soal?</AlertDialogTitle>
 						<AlertDialogDescription>
 							Apakah Anda yakin ingin menghapus soal ini dari konten? Soal tidak akan dihapus dari bank soal.
 						</AlertDialogDescription>

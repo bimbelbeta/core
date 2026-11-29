@@ -125,7 +125,7 @@ function QuestionsListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="pl-3">Soal</AdminTableHead>
+							<AdminTableHead>Soal</AdminTableHead>
 							<AdminTableHead className="hidden w-32 text-right sm:table-cell">Dibuat</AdminTableHead>
 							<AdminTableHead className="w-16 text-right">
 								<span className="sr-only">Aksi</span>
