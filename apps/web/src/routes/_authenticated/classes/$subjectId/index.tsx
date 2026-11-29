@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 const searchSchema = type({
@@ -116,7 +117,7 @@ function RouteComponent() {
 					<BreadcrumbItem>
 						<BreadcrumbLink asChild>
 							<Link to="/classes" search={{ category: contents.data.subject.category }}>
-								{contents.data.subject.category}
+								{SUBJECT_CATEGORY_LABELS[contents.data.subject.category]}
 							</Link>
 						</BreadcrumbLink>
 					</BreadcrumbItem>

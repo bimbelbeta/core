@@ -2,6 +2,7 @@ import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { BackButton } from "../shared/back-button";
 import { Badge } from "../ui/badge";
 
@@ -38,7 +39,7 @@ export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
 
 				<div className="flex flex-col items-end justify-between gap-y-4.5">
 					<div className="space-x-3">
-						{subject?.category && <Badge>{subject?.category}</Badge>}
+						{subject?.category && <Badge>{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>}
 						{subject.hasViewed && <Badge>Sudah Pernah Dibuka</Badge>}
 					</div>
 				</div>

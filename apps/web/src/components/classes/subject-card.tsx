@@ -6,6 +6,7 @@ import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { authClient } from "@/lib/auth-client";
 import { isSubjectPremium } from "@/lib/premium-config";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import { Button, buttonVariants } from "../ui/button";
@@ -64,7 +65,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 				) : (
 					<div className="flex shrink-0 flex-col items-end gap-y-2">
 						<div className="space-x-2">
-							{subject?.category && <Badge>{subject?.category}</Badge>}
+							{subject?.category && <Badge>{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>}
 							{subject.hasViewed && <Badge>Sudah Pernah Dibuka</Badge>}
 						</div>
 
