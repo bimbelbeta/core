@@ -54,8 +54,8 @@ export function HeaderDashboard() {
 		<m.header
 			layoutScroll
 			className={cn(
-				"fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-200",
-				scrolled ? "bg-white shadow-xs" : "bg-transparent",
+				"fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-200",
+				scrolled ? "bg-white/70 shadow-xs backdrop-blur-md" : "bg-transparent",
 			)}
 		>
 			<div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-8">
