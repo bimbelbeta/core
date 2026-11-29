@@ -1,10 +1,11 @@
 import { ListIcon, SignOutIcon, XIcon } from "@phosphor-icons/react";
 import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, useMotionValueEvent, useScroll } from "motion/react";
 import * as m from "motion/react-m";
 import { useState } from "react";
 import { LogoutDialog } from "@/components/shared/logout-dialog";
 import { getInitials } from "@/lib/formatter";
+import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import {
 	DropdownMenu,
@@ -42,11 +43,21 @@ export function HeaderDashboard() {
 	const { session } = useRouteContext({ from: "/_authenticated" });
 	const [open, setOpen] = useState(false);
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+	const [scrolled, setScrolled] = useState(false);
+	const { scrollY } = useScroll();
+
+	useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 0));
 
 	const userInitials = session?.user.name ? getInitials(session.user.name) : "U";
 
 	return (
-		<m.header layoutScroll className="bg-background/85 fixed inset-x-0 top-0 z-50 backdrop-blur-md">
+		<m.header
+			layoutScroll
+			className={cn(
+				"fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-200",
+				scrolled ? "bg-white shadow-xs" : "bg-transparent",
+			)}
+		>
 			<div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-8">
 				<Link to="/" className="leading-none font-bold">
 					<span className="text-secondary-900">Bimbel</span>
