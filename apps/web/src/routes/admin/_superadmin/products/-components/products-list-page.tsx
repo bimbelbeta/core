@@ -113,12 +113,12 @@ export function ProductsListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[34%] sm:w-[36%]">Nama</AdminTableHead>
-							<AdminTableHead className="w-[16%]">Varian</AdminTableHead>
-							<AdminTableHead className="w-[22%] text-right sm:w-[14%]">Harga</AdminTableHead>
-							<AdminTableHead className="w-[16%]">Tipe</AdminTableHead>
-							<AdminTableHead className="hidden w-[14%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[12%] text-right sm:w-[6%]">
+							<AdminTableHead className="w-17/50 sm:w-9/25">Nama</AdminTableHead>
+							<AdminTableHead className="w-4/25">Varian</AdminTableHead>
+							<AdminTableHead className="w-11/50 text-right sm:w-7/50">Harga</AdminTableHead>
+							<AdminTableHead className="w-4/25">Tipe</AdminTableHead>
+							<AdminTableHead className="hidden w-7/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/25 text-right sm:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>

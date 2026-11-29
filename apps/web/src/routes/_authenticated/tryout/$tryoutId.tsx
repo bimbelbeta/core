@@ -46,8 +46,7 @@ function RouteComponent() {
 	}, []);
 
 	const deadline = data?.currentSubtest?.deadline ?? null;
-	// Only run countdown when there's an actual deadline; use a future date as placeholder to avoid immediate expiration
-	const [, hours, minutes, seconds] = useCountdown(deadline ?? new Date(Date.now() + 24 * 60 * 60 * 1000));
+	const [, hours, minutes, seconds] = useCountdown(deadline);
 	const isExpired =
 		typeof hours === "string" && hours === "00" && minutes === "00" && seconds === "00" && deadline !== null;
 

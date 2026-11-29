@@ -132,7 +132,7 @@ export function ScoringMapEditor({
 			title="Skoring manual"
 			description="Atur skor untuk tiap jumlah jawaban benar. Kosongkan untuk memakai rumus linear (benar/total × 1000)."
 		>
-			<div className="flex w-full max-w-[880px] flex-col gap-3">
+			<div className="flex w-full max-w-220 flex-col gap-3">
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<div className="text-muted-foreground text-meta flex items-center gap-1.5">
 						<span>Jumlah benar</span>

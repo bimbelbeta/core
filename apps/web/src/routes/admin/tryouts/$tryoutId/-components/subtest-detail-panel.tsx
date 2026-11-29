@@ -96,7 +96,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 			{isPending ? (
 				<Skeleton className="h-64 w-full" />
 			) : (
-				<Tabs orientation="vertical" defaultValue="soal" className="w-full gap-4 sm:flex-row">
+				<Tabs orientation="vertical" defaultValue="soal" className="w-full sm:flex-row">
 					<TabsList>
 						<TabsTrigger value="soal">Soal</TabsTrigger>
 						<TabsTrigger value="skoring">Skoring</TabsTrigger>

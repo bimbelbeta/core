@@ -110,7 +110,7 @@ export function AddTryoutDialog({
 					Tambah tryout
 				</Button>
 			</DialogTrigger>
-			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
+			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
 					<DialogTitle>Tambah tryout</DialogTitle>
 					<DialogDescription>Tambahkan tryout baru ke dalam sistem. Isi form di bawah ini.</DialogDescription>

@@ -276,6 +276,18 @@
 	letter-spacing: -0.008em;
 }
 
+@utility grid-cols-detail {
+	grid-template-columns: minmax(0, 1fr) 14rem;
+}
+
+@utility grid-cols-split {
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+@utility grid-cols-form {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+}
+
 @utility text-meta {
 	font-size: 0.75rem;
 	line-height: 1.35;

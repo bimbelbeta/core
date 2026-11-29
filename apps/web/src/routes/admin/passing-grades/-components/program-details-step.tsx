@@ -93,7 +93,7 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack 
 				/>
 			</AdminFieldRow>
 
-			<DialogFooter className="flex-row justify-between gap-2 pt-1">
+			<DialogFooter className="flex-row justify-between">
 				<Button size="xs" variant="outline" onClick={onBack} className="mr-auto">
 					<ArrowLeftIcon className="size-3.5" />
 					Kembali

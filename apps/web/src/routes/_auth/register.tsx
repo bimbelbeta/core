@@ -135,7 +135,6 @@ function SignUpForm() {
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
-										autoFocus
 									/>
 									{field.state.meta.errors.map((error) => (
 										<Typography key={error?.message} variant="caption" tone="destructive">

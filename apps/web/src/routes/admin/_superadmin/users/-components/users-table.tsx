@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useNow } from "@/hooks/use-now";
 import { formatDateLong, formatDateMedium, formatDateTime } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { useUsersList } from "../-hooks/use-users-list";
@@ -32,6 +33,7 @@ import { GrantCreditsDialog } from "./grant-credits-dialog";
 import { GrantPremiumDialog } from "./grant-premium-dialog";
 
 export function UsersTable() {
+	const now = useNow(60_000);
 	const { data, isLoading, refetch } = useUsersList();
 	const pageInfo = data?.pageInfo;
 	const { handleNext, handlePrevious } = useUsersPagination();
@@ -43,11 +45,11 @@ export function UsersTable() {
 		<AdminTableRoot>
 			<AdminTable className="table-fixed">
 				<AdminTableHeader>
-					<AdminTableHead className="w-[46%]">Nama</AdminTableHead>
-					<AdminTableHead className="w-[17%]">Role</AdminTableHead>
-					<AdminTableHead className="hidden w-[11%] text-right sm:table-cell">Kredit</AdminTableHead>
-					<AdminTableHead className="hidden w-[20%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-					<AdminTableHead className="w-[6%] text-right">
+					<AdminTableHead className="w-23/50">Nama</AdminTableHead>
+					<AdminTableHead className="w-17/100">Role</AdminTableHead>
+					<AdminTableHead className="hidden w-11/100 text-right sm:table-cell">Kredit</AdminTableHead>
+					<AdminTableHead className="hidden w-1/5 text-right sm:table-cell">Diperbarui</AdminTableHead>
+					<AdminTableHead className="w-3/50 text-right">
 						<span className="sr-only">Aksi</span>
 					</AdminTableHead>
 				</AdminTableHeader>
@@ -61,7 +63,7 @@ export function UsersTable() {
 						{data?.items.map((user) => {
 							const roleInfo = isValidRole(user.role) ? roleConfig[user.role] : roleConfig.user;
 							const premiumDate = user.premiumExpiresAt ? new Date(user.premiumExpiresAt) : null;
-							const isPremiumExpired = premiumDate ? premiumDate.getTime() < Date.now() : false;
+							const isPremiumExpired = premiumDate ? premiumDate.getTime() < now : false;
 							const updatedDate = new Date(user.updatedAt);
 
 							return (

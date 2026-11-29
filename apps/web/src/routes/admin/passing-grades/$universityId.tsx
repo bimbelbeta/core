@@ -89,7 +89,7 @@ function RouteComponent() {
 			<AdminPageRoot>
 				<AdminPageContent>
 					<div className="flex items-center gap-2">
-						<Skeleton className="size-8 rounded-full" />
+						<Skeleton className="size-8" />
 						<div className="flex flex-col gap-1">
 							<Skeleton className="h-5 w-40" />
 							<Skeleton className="h-4 w-56" />
@@ -142,7 +142,7 @@ function RouteComponent() {
 			<AdminPageContent>
 				<AdminSection title="Program studi">
 					<AdminTableRoot>
-						<AdminTable className="min-w-[800px]">
+						<AdminTable className="min-w-200">
 							<AdminTableHeader>
 								<AdminTableHead>Program studi</AdminTableHead>
 								<AdminTableHead className="w-28">Kategori</AdminTableHead>

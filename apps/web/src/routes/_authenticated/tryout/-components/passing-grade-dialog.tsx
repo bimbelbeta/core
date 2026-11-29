@@ -70,7 +70,6 @@ export function PassingGradeDialog({ className }: { className?: string }) {
 					placeholder="Cari universitas atau prodi..."
 					aria-label="Cari universitas atau prodi"
 					debounceMs={300}
-					autoFocus
 				/>
 
 				<div

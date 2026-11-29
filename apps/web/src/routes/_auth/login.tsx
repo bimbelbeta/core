@@ -157,7 +157,6 @@ function SignInForm() {
 										id={field.name}
 										name={field.name}
 										type="text"
-										autoFocus
 										autoComplete="username"
 										autoCapitalize="none"
 										autoCorrect="off"

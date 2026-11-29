@@ -114,7 +114,7 @@ export function QuestionPickerDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
+			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
 					<DialogTitle>Tambah Latihan Soal</DialogTitle>
 					<DialogDescription>

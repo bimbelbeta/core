@@ -1,20 +1,12 @@
-import { useEffect, useState } from "react";
+import { useNow } from "@/hooks/use-now";
 
-const useCountdown = (targetDate: Date | string | number) => {
-	const countDownDate = new Date(targetDate).getTime();
+const PLACEHOLDER_MS = 24 * 60 * 60 * 1000;
 
-	const [countDown, setCountDown] = useState(Math.max(countDownDate - Date.now(), 0));
+const useCountdown = (targetDate: Date | string | number | null) => {
+	const now = useNow();
+	const countDownDate = targetDate === null ? now + PLACEHOLDER_MS : new Date(targetDate).getTime();
 
-	useEffect(() => {
-		setCountDown(Math.max(countDownDate - Date.now(), 0));
-		const interval = setInterval(() => {
-			setCountDown(Math.max(countDownDate - Date.now(), 0));
-		}, 1000);
-
-		return () => clearInterval(interval);
-	}, [countDownDate]);
-
-	return getReturnValues(countDown);
+	return getReturnValues(Math.max(countDownDate - now, 0));
 };
 
 const getReturnValues = (countDown: number) => {

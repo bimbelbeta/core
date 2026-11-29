@@ -28,6 +28,7 @@ function RouteComponent() {
 	);
 
 	const updateProgressMutation = useMutation(
+		// oxlint-disable-next-line react/refs -- refs are read inside mutation callbacks, never during render
 		orpc.subject.updateProgress.mutationOptions({
 			onSuccess: () => {
 				queryClient.invalidateQueries({

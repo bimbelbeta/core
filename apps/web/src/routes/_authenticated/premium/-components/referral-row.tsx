@@ -81,7 +81,7 @@ export function ReferralRow() {
 							</m.div>
 
 							<m.div variants={staggerChild}>
-								<DialogHeader className="items-center gap-1 text-center sm:text-center">
+								<DialogHeader className="items-center text-center sm:text-center">
 									<DialogTitle asChild>
 										<Typography weight="semibold" variant="subtitle3">
 											Kamu sekarang Premium

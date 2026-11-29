@@ -42,7 +42,7 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 						Product ini akan dipulihkan dan akan muncul kembali di daftar product aktif.
 					</DialogDescription>
 				</DialogHeader>
-				<DialogFooter className="gap-2 sm:gap-0">
+				<DialogFooter>
 					<Button size="xs" variant="outline" onClick={() => onOpenChange(false)}>
 						Batal
 					</Button>

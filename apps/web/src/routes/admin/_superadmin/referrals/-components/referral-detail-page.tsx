@@ -22,10 +22,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
+import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
 import { formatDate, formatTimestamp } from "../-utils";
 
 export function ReferralDetailPage() {
+	const now = useNow(60_000);
 	const { codeId } = useParams({ from: "/admin/_superadmin/referrals/$codeId" });
 	const navigate = useNavigate({ from: "/admin/referrals/$codeId" });
 	const { data, isLoading } = useQuery(
@@ -63,7 +65,7 @@ export function ReferralDetailPage() {
 	}
 
 	const { referralCode, items } = data;
-	const isExpired = referralCode.validUntil ? new Date(referralCode.validUntil) < new Date() : false;
+	const isExpired = referralCode.validUntil ? new Date(referralCode.validUntil).getTime() < now : false;
 	const isFull = referralCode.maxUsages !== null && referralCode.usageCount >= referralCode.maxUsages;
 	const isActive = referralCode.status && !isExpired && !isFull;
 

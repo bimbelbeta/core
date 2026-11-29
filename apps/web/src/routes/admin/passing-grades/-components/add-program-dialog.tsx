@@ -62,7 +62,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 			<DialogTrigger asChild>
 				<Button size="xs">Tambah prodi</Button>
 			</DialogTrigger>
-			<DialogContent size="lg" className="flex max-h-[85vh] flex-col">
+			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
 					<DialogTitle>Tambah Program Studi</DialogTitle>
 					<DialogDescription className="sr-only">Tambah program studi ke universitas ini.</DialogDescription>
@@ -91,7 +91,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 					<Tabs
 						value={activeTab}
 						onValueChange={(value) => setActiveTab(value === "create" ? "create" : "search")}
-						className="flex min-h-0 flex-1 flex-col gap-4"
+						className="flex min-h-0 flex-1 flex-col"
 					>
 						<TabsList className="shrink-0">
 							<TabsTrigger value="search">Cari Program</TabsTrigger>

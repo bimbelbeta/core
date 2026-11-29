@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { PracticeQuestion } from "@/components/classes/practice-question";
 import { PracticeQuestionHeader } from "@/components/classes/practice-question-header";
 import { BackButton } from "@/components/shared/back-button";
@@ -36,18 +36,17 @@ function RouteComponent() {
 		}),
 	);
 
-	const mutateRef = useRef(updateProgressMutation.mutate);
-	mutateRef.current = updateProgressMutation.mutate;
+	const { mutate } = updateProgressMutation;
 
 	// Update progress when practice questions are viewed
 	useEffect(() => {
 		if (content.data?.practiceQuestions) {
-			mutateRef.current({
+			mutate({
 				contentId,
 				practiceQuestionsCompleted: true,
 			});
 		}
-	}, [content.data?.practiceQuestions, contentId]);
+	}, [content.data?.practiceQuestions, contentId, mutate]);
 
 	if (content.isPending) {
 		return <Loader />;

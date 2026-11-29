@@ -111,7 +111,7 @@ function QuestionDetailPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent>
-				<div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_14rem]">
+				<div className="xl:grid-cols-detail grid gap-4">
 					<div className="flex min-w-0 flex-col gap-4">
 						<AdminSection title="Konten soal">
 							<TiptapRenderer content={question.content} className="max-w-none rounded-md border p-4" />

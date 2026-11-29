@@ -137,7 +137,6 @@ function ResetPasswordForm({ token }: { token: string }) {
 										id={field.name}
 										name={field.name}
 										type="password"
-										autoFocus
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}

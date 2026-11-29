@@ -106,7 +106,7 @@ export function UserDetailPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent>
-				<div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+				<div className="lg:grid-cols-split grid gap-4">
 					<AdminSection title="Informasi pengguna">
 						<div className="bg-card text-meta flex flex-col gap-2 rounded-lg border p-3">
 							<div className="flex justify-between">

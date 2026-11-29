@@ -11,8 +11,7 @@ export function useDebouncedMutation<TData = unknown, TError = DefaultError, TVa
 	const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 	const isMountedRef = useRef(true);
 	const mutation = useMutation(options);
-	const mutateRef = useRef(mutation.mutate);
-	mutateRef.current = mutation.mutate;
+	const { mutate } = mutation;
 
 	// Cleanup timeout on unmount
 	useEffect(() => {
@@ -33,11 +32,11 @@ export function useDebouncedMutation<TData = unknown, TError = DefaultError, TVa
 
 			timeoutRef.current = setTimeout(() => {
 				if (isMountedRef.current) {
-					mutateRef.current(variables);
+					mutate(variables);
 				}
 			}, delay);
 		},
-		[delay],
+		[delay, mutate],
 	);
 
 	return {

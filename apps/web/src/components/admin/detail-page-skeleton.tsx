@@ -11,7 +11,7 @@ export function DetailPageSkeleton() {
 				</AdminPageHeaderContent>
 			</AdminPageHeader>
 			<AdminPageContent>
-				<div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_14rem]">
+				<div className="xl:grid-cols-detail grid gap-4">
 					<div className="flex flex-col gap-4">
 						<div className="flex flex-col gap-4">
 							<Skeleton className="h-4 w-28" />

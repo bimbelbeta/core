@@ -11,13 +11,18 @@ interface SearchInputProps extends Omit<React.ComponentProps<"input">, "onChange
 
 export function SearchInput({ value, onChange, debounceMs = 500, className, ...props }: SearchInputProps) {
 	const [localValue, setLocalValue] = useState(value);
+	const [syncedValue, setSyncedValue] = useState(value);
 	const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	if (value !== syncedValue) {
+		setSyncedValue(value);
+		setLocalValue(value);
+	}
 
 	useEffect(() => {
 		if (timeoutRef.current) {
 			clearTimeout(timeoutRef.current);
 		}
-		setLocalValue(value);
 	}, [value]);
 
 	useEffect(() => {

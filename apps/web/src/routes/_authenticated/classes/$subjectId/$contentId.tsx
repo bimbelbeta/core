@@ -1,7 +1,7 @@
 import { isDefinedError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { PremiumGateModal } from "@/components/premium/premium-gate-modal";
 import { BackButton } from "@/components/shared/back-button";
 import { NextButton } from "@/components/shared/next-button";
@@ -20,22 +20,17 @@ function RouteComponent() {
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
 	const queryClient = useQueryClient();
-	const [showPremiumModal, setShowPremiumModal] = useState(false);
+	const [premiumModalDismissed, setPremiumModalDismissed] = useState(false);
 
 	const content = useQuery(orpc.subject.findContent.queryOptions({ input: { contentId } }));
 
 	const trackViewMutation = useMutation(orpc.subject.trackView.mutationOptions());
 
-	const mutateRef = useRef(trackViewMutation.mutate);
-	mutateRef.current = trackViewMutation.mutate;
+	const { mutate } = trackViewMutation;
 
 	const isForbiddenError = isDefinedError(content.error) && content.error.code === "FORBIDDEN";
 
-	useEffect(() => {
-		if (isForbiddenError) {
-			setShowPremiumModal(true);
-		}
-	}, [isForbiddenError]);
+	const showPremiumModal = isForbiddenError && !premiumModalDismissed;
 
 	// Track view when content is viewed
 	// Always track to update viewedAt timestamp, even if already tracked in this session
@@ -49,7 +44,7 @@ function RouteComponent() {
 		const DEBOUNCE_MS = 2000; // Track at most once per 2 seconds per content
 
 		if (!lastTracked || now - Number(lastTracked) > DEBOUNCE_MS) {
-			mutateRef.current(
+			mutate(
 				{ contentId },
 				{
 					onSuccess: () => {
@@ -62,10 +57,10 @@ function RouteComponent() {
 				},
 			);
 		}
-	}, [content.data, contentId, queryClient.invalidateQueries]);
+	}, [content.data, contentId, queryClient.invalidateQueries, mutate]);
 
 	const handlePremiumModalClose = () => {
-		setShowPremiumModal(false);
+		setPremiumModalDismissed(true);
 		navigate({ to: "/classes/$subjectId", params: { subjectId } });
 	};
 

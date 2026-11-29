@@ -132,10 +132,10 @@ export function TryoutsListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[36%]">Tryout</AdminTableHead>
-							<AdminTableHead className="w-[16%]">Status</AdminTableHead>
-							<AdminTableHead className="hidden w-[42%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[6%] text-right">
+							<AdminTableHead className="w-9/25">Tryout</AdminTableHead>
+							<AdminTableHead className="w-4/25">Status</AdminTableHead>
+							<AdminTableHead className="hidden w-21/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/50 text-right">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>

@@ -101,7 +101,7 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 				)}
 			</form.Field>
 
-			<div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-start md:gap-8">
+			<div className="md:grid-cols-form grid gap-2 md:items-start md:gap-8">
 				<div className="flex min-w-0 items-center gap-2">
 					<Label htmlFor="slug">Slug</Label>
 					<form.Field name="autoGenerateSlug">
@@ -180,7 +180,7 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 				)}
 			</form.Field>
 
-			<DialogFooter className="pt-1">
+			<DialogFooter>
 				<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
 					{([canSubmit, isSubmitting]) => (
 						<Button size="xs" isPending={isSubmitting} type="submit" disabled={!canSubmit || isSubmitting}>

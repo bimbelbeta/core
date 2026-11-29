@@ -96,12 +96,12 @@ export function ReferralListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-[38%] sm:w-[36%]">Kode</AdminTableHead>
-							<AdminTableHead className="w-[30%] sm:w-[14%]">Status</AdminTableHead>
-							<AdminTableHead className="w-[20%] text-right sm:w-[14%]">Penggunaan</AdminTableHead>
-							<AdminTableHead className="hidden w-[11%] text-right sm:table-cell">Durasi</AdminTableHead>
-							<AdminTableHead className="hidden w-[19%] text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-[12%] text-right sm:w-[6%]">
+							<AdminTableHead className="w-19/50 sm:w-9/25">Kode</AdminTableHead>
+							<AdminTableHead className="w-3/10 sm:w-7/50">Status</AdminTableHead>
+							<AdminTableHead className="w-1/5 text-right sm:w-7/50">Penggunaan</AdminTableHead>
+							<AdminTableHead className="hidden w-11/100 text-right sm:table-cell">Durasi</AdminTableHead>
+							<AdminTableHead className="hidden w-19/100 text-right sm:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/25 text-right sm:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>

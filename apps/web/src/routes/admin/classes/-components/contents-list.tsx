@@ -124,14 +124,14 @@ export function ContentsList({
 	hasMore?: boolean;
 	onLoadMore?: () => void;
 }) {
-	const [localItems, setLocalItems] = useState<ContentListItem[]>([]);
+	const [localItems, setLocalItems] = useState(items);
+	const [syncedItems, setSyncedItems] = useState(items);
 	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-	useEffect(() => {
-		if (items) {
-			setLocalItems(items);
-		}
-	}, [items]);
+	if (items !== syncedItems) {
+		setSyncedItems(items);
+		setLocalItems(items);
+	}
 
 	useEffect(() => {
 		return () => {
@@ -160,7 +160,7 @@ export function ContentsList({
 			<div className="flex flex-col gap-2">
 				{Array.from({ length: 5 }).map((_, i) => (
 					// oxlint-disable-next-line react/no-array-index-key -- skeleton items
-					<Skeleton key={i.toString()} className="h-14 w-full rounded-md" />
+					<Skeleton key={i.toString()} className="h-14 w-full" />
 				))}
 			</div>
 		);

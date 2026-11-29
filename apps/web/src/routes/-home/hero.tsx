@@ -80,7 +80,7 @@ export function Hero() {
 					src="/images/home/Hero Image.png"
 					alt="Hero Illustration"
 					layout="fullWidth"
-					className="aspect-[1355/610] w-full"
+					className="aspect-1355/610 w-full"
 				/>
 			</MotionFloat>
 		</section>

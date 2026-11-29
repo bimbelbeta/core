@@ -129,7 +129,7 @@ function AdminFieldRow({ label, hint, htmlFor, optional, children, className }: 
 
 const AdminFormShell = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
 	({ className, ...props }, ref) => (
-		<div ref={ref} className={cn("flex w-full max-w-[880px] flex-col gap-4", className)} {...props} />
+		<div ref={ref} className={cn("flex w-full max-w-220 flex-col gap-4", className)} {...props} />
 	),
 );
 AdminFormShell.displayName = "AdminFormShell";

@@ -63,7 +63,7 @@ export function ProductDetailPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent className="max-w-none">
-				<div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_14rem]">
+				<div className="xl:grid-cols-detail grid gap-4">
 					<div className="min-w-0">
 						<AdminFormShell>
 							<ProductForm

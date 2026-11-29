@@ -52,7 +52,15 @@
 	},
 	"overrides": [
 		{
-			"files": ["apps/web/src/components/tiptap*/**"],
+			"files": [
+				"apps/web/src/components/tiptap*/**",
+				"apps/web/src/hooks/use-composed-ref.ts",
+				"apps/web/src/hooks/use-element-rect.ts",
+				"apps/web/src/hooks/use-throttled-callback.ts",
+				"apps/web/src/hooks/use-unmount.ts",
+				"apps/web/src/hooks/use-is-breakpoint.ts",
+				"apps/web/src/hooks/use-window-size.ts"
+			],
 			"rules": {
 				"shadcn/no-unknown-classes": "off",
 				"shadcn/no-restyle": "off",
@@ -61,7 +69,13 @@
 				"shadcn/require-static-classes": "off",
 				"shadcn/no-raw-colors": "off",
 				"jsx-a11y/prefer-tag-over-role": "off",
-				"unicorn/no-useless-spread": "off"
+				"unicorn/no-useless-spread": "off",
+				"react/set-state-in-effect": "off",
+				"react/refs": "off",
+				"react/purity": "off",
+				"react/immutability": "off",
+				"react/use-memo": "off",
+				"jsx-a11y/no-autofocus": "off"
 			}
 		},
 		{

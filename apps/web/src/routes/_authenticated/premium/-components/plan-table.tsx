@@ -128,7 +128,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 					);
 				})}
 
-				<div className="text-foreground/80 bg-muted/40 col-span-full border-b px-4 py-2 text-[0.8125rem] font-medium">
+				<div className="text-foreground/80 bg-muted/40 col-span-full border-b px-4 py-2 text-sm font-medium">
 					Yang kamu dapatkan
 				</div>
 
@@ -136,7 +136,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 					<div key={row.label} className="contents">
 						<div
 							className={cn(
-								"text-muted-foreground flex items-center px-4 py-2 text-[0.8125rem]",
+								"text-muted-foreground flex items-center px-4 py-2 text-sm",
 								rowIndex < rows.length - 1 && "border-b",
 							)}
 						>
@@ -148,7 +148,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 								<div
 									key={plan.slug}
 									className={cn(
-										"flex min-w-0 items-center justify-center border-l px-4 py-2 text-[0.8125rem]",
+										"flex min-w-0 items-center justify-center border-l px-4 py-2 text-sm",
 										rowIndex < rows.length - 1 && "border-b",
 										isPremiumPlan && "bg-primary-100",
 									)}

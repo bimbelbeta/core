@@ -40,6 +40,7 @@ export function AnswerPanel() {
 	const mutationStateRef = useRef<Record<number, QuestionMutationState>>({});
 
 	const saveAnswerMutation = useMutation(
+		// oxlint-disable-next-line react/refs -- refs are read inside mutation callbacks, never during render
 		orpc.tryout.saveAnswer.mutationOptions({
 			retry: 2,
 			retryDelay: 1000,
