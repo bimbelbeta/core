@@ -1,0 +1,73 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+	"jsPlugins": ["@shadcn/lint"],
+	"categories": {
+		"correctness": "error"
+	},
+	"rules": {
+		"no-param-reassign": "error",
+		"default-param-last": "error",
+		"one-var": ["error", "never"],
+		"no-else-return": "error",
+		"typescript/prefer-as-const": "error",
+		"typescript/prefer-enum-initializers": "error",
+		"typescript/no-inferrable-types": "error",
+		"typescript/no-explicit-any": "error",
+		"unicorn/prefer-number-properties": "error",
+		"unicorn/no-document-cookie": "error",
+		"react/self-closing-comp": "error",
+		"react/rules-of-hooks": "error",
+		"react/exhaustive-deps": "warn",
+		"react/no-array-index-key": "error",
+		"jsx-a11y/prefer-tag-over-role": "error",
+		"jsx-a11y/click-events-have-key-events": "error",
+		"shadcn/no-unknown-classes": "error",
+		"shadcn/no-raw-colors": "warn",
+		"react/set-state-in-effect": "off",
+		"react/refs": "off",
+		"react/purity": "off",
+		"react/immutability": "off",
+		"react/use-memo": "off",
+		"jsx-a11y/no-autofocus": "off",
+		"jsx-a11y/control-has-associated-label": "off",
+		"jsx-a11y/no-noninteractive-element-interactions": "off",
+		"jsx-a11y/label-has-associated-control": "off",
+		"no-unused-vars": [
+			"error",
+			{
+				"argsIgnorePattern": "^_",
+				"varsIgnorePattern": "^_",
+				"caughtErrorsIgnorePattern": "^_",
+				"destructuredArrayIgnorePattern": "^_"
+			}
+		]
+	},
+	"overrides": [
+		{
+			"files": ["apps/web/src/components/tiptap*/**"],
+			"rules": {
+				"shadcn/no-unknown-classes": "off",
+				"jsx-a11y/prefer-tag-over-role": "off",
+				"unicorn/no-useless-spread": "off"
+			}
+		},
+		{
+			"files": ["apps/web/src/components/ui/sonner.tsx"],
+			"rules": {
+				"shadcn/no-unknown-classes": "off"
+			}
+		}
+	],
+	"ignorePatterns": [
+		"**/routeTree.gen.ts",
+		"**/migrations/**",
+		"**/public/**",
+		"**/midtrans-client.d.ts",
+		"**/dist/**",
+		"**/.output/**",
+		".agents/**",
+		".plan/**",
+		".desloppify/**"
+	]
+}

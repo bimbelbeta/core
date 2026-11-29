@@ -141,7 +141,7 @@ export function TargetSelectionDialog() {
 
 					<form.Subscribe selector={(state) => state.values.universityId}>
 						{(universityId) => {
-							// biome-ignore lint/correctness/useHookAtTopLevel: form.Subscribe creates a new component context where hooks are valid
+							// oxlint-disable-next-line react/rules-of-hooks -- form.Subscribe creates a new component context where hooks are valid
 							const { data: studyPrograms, isFetching } = useQuery(
 								orpc.university.listProgramsByUniversity.queryOptions({
 									input: { universityId: universityId ?? 0 },

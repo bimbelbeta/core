@@ -29,8 +29,8 @@ This repo uses a single-context layout. See `docs/agents/domain.md`.
 ## Build Commands
 
 ```bash
-bun lint              # Check (Biome)
-bun lint:fix --unsafe # Auto-fix incl unsafe
+bun lint              # Oxlint + bun fmt --check
+bun lint:fix          # oxlint --fix + bun fmt
 bun check-types       # Type check all (build packages first)
 bun run build         # Build all packages + apps
 bun build:packages    # Build packages only
@@ -42,7 +42,7 @@ bun test              # Run all tests
 
 ### TypeScript
 
-- No explicit types when inferrable (biome enforced). Never `as something` annotation
+- No explicit types when inferrable (oxlint enforced). Never `as something` annotation
 - `as const` for literal types where needed
 
 ### Query Conventions

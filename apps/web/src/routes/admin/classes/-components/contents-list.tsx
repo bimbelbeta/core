@@ -159,6 +159,7 @@ export function ContentsList({
 		return (
 			<div className="flex flex-col gap-2">
 				{Array.from({ length: 5 }).map((_, i) => (
+					// oxlint-disable-next-line react/no-array-index-key -- skeleton items
 					<Skeleton key={i.toString()} className="h-14 w-full rounded-md" />
 				))}
 			</div>

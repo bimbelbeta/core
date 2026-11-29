@@ -1,7 +1,7 @@
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Transaction } from "@tiptap/pm/state";
 import { AllSelection, NodeSelection, Selection, TextSelection } from "@tiptap/pm/state";
-import { CellSelection, cellAround } from "@tiptap/pm/tables";
+import { cellAround, CellSelection } from "@tiptap/pm/tables";
 import { type Editor, findParentNodeClosestToPos, type NodeWithPos } from "@tiptap/react";
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -347,7 +347,7 @@ type ProtocolOptions = {
 type ProtocolConfig = Array<ProtocolOptions | string>;
 
 const ATTR_WHITESPACE =
-	// biome-ignore lint/suspicious/noControlCharactersInRegex: Control characters are needed to match whitespace patterns
+	// oxlint-disable-next-line no-control-regex -- Control characters are needed to match whitespace patterns
 	/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g;
 
 export function isAllowedUri(uri: string | undefined, protocols?: ProtocolConfig) {

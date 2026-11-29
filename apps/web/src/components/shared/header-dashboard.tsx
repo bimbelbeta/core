@@ -221,13 +221,9 @@ export function HeaderDashboard() {
 			</AnimatePresence>
 
 			{isNavigating && (
-				<div
-					role="progressbar"
-					aria-label="Memuat halaman"
-					className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden"
-				>
+				<output aria-label="Memuat halaman" className="absolute inset-x-0 bottom-0 block h-0.5 overflow-hidden">
 					<div className="bg-primary animate-nav-progress h-full w-2/5 rounded-full" />
-				</div>
+				</output>
 			)}
 
 			<LogoutDialog open={open} onOpenChange={setOpen} />

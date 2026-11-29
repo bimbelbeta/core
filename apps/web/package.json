@@ -7,7 +7,7 @@
 		"build": "bun --bun vite build",
 		"start": "bun --bun .output/server/index.mjs --port=3000",
 		"check-types": "tsc --noEmit",
-		"lint": "bunx biome check . && bun ../../scripts/check-tsx-lines.ts",
+		"lint": "oxlint -c ../../.oxlintrc.json && bun ../../scripts/check-tsx-lines.ts",
 		"test": "bun test src"
 	},
 	"dependencies": {

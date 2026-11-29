@@ -1,5 +1,5 @@
-/** biome-ignore-all lint/a11y/useSemanticElements: shadcn defaults */
-/** biome-ignore-all lint/a11y/useKeyWithClickEvents: shadcn defaults */
+/* oxlint-disable jsx-a11y/prefer-tag-over-role -- shadcn defaults */
+/* oxlint-disable jsx-a11y/click-events-have-key-events -- shadcn defaults */
 
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
