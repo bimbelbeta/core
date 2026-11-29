@@ -48,15 +48,23 @@ const paragraph = (text: string) => ({ type: "paragraph", content: [{ type: "tex
 const doc = (...content: unknown[]) => ({ type: "doc", content });
 let newestId: number;
 
-async function seed(contentJson: unknown, discussionJson: unknown, content = "legacy text", createdAt: Date | null = null) {
-	const [row] = await db.insert(question).values({
-		type: "essay",
-		content,
-		discussion: "",
-		contentJson,
-		discussionJson,
-		createdAt,
-	}).returning({ id: question.id });
+async function seed(
+	contentJson: unknown,
+	discussionJson: unknown,
+	content = "legacy text",
+	createdAt: Date | null = null,
+) {
+	const [row] = await db
+		.insert(question)
+		.values({
+			type: "essay",
+			content,
+			discussion: "",
+			contentJson,
+			discussionJson,
+			createdAt,
+		})
+		.returning({ id: question.id });
 	if (!row) throw new Error("Gagal membuat data pengujian galeri");
 	ids.push(row.id);
 	return row.id;
@@ -132,7 +140,8 @@ describe.skipIf(!enabled)("question image gallery", () => {
 			await expect(list(input)).rejects.toMatchObject({ code: "BAD_REQUEST" });
 		}
 		const first = await list({ limit: 1 });
-		await expect(list({ after: first.pageInfo.endCursor!, before: first.pageInfo.startCursor! }))
-			.rejects.toMatchObject({ code: "BAD_REQUEST" });
+		await expect(list({ after: first.pageInfo.endCursor!, before: first.pageInfo.startCursor! })).rejects.toMatchObject(
+			{ code: "BAD_REQUEST" },
+		);
 	});
 });
