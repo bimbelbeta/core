@@ -1,11 +1,8 @@
 import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
-import { DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
-import { useState } from "react";
-import { toast } from "sonner";
 import {
 	AdminPageContent,
 	AdminPageHeader,
@@ -16,40 +13,18 @@ import {
 import {
 	AdminTable,
 	AdminTableBody,
-	AdminTableCell,
 	AdminTableHead,
 	AdminTableHeader,
 	AdminTableRoot,
-	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { AdminTablePaginationWrapper, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import { PaginationButtons } from "@/components/admin/pagination-buttons";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TableRowStack, tableRowLinkClass } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
-import { extractTextFromTiptap } from "@/lib/content-text";
-import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import { QUESTION_TYPE_LABELS, QUESTION_TYPE_SHORT_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
+import { QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { QuestionRow } from "./-components/question-row";
 import { useQuestionsSearch } from "./-hooks/use-questions-search";
 
 const searchSchema = type({
@@ -79,8 +54,6 @@ function QuestionsListPage() {
 	const { after, before, limit, search, questionType, category, tag } = searchParams;
 	const hasFilters = Boolean(search || questionType || category || tag);
 
-	const [deleteDialogOpen, setDeleteDialogOpen] = useState<number | null>(null);
-
 	const { data, isLoading, isError, refetch } = useQuery(
 		orpc.admin.tryout.questions.list.queryOptions({
 			input: {
@@ -96,27 +69,6 @@ function QuestionsListPage() {
 	);
 
 	const pageInfo = data?.pageInfo;
-
-	const deleteMutation = useMutation(
-		orpc.admin.tryout.questions.remove.mutationOptions({
-			onSuccess: () => {
-				toast.success("Soal berhasil dihapus");
-				setDeleteDialogOpen(null);
-				refetch();
-			},
-			onError: (err) => {
-				toast.error(err.message);
-			},
-		}),
-	);
-
-	const onSearch = (value: string) => {
-		handleSearch(value);
-	};
-
-	const handleDelete = (id: number) => {
-		deleteMutation.mutate({ id });
-	};
 
 	return (
 		<AdminPageRoot>
@@ -134,7 +86,7 @@ function QuestionsListPage() {
 			<AdminPageContent>
 				<AdminTableToolbar
 					searchValue={search ?? ""}
-					onSearchChange={onSearch}
+					onSearchChange={handleSearch}
 					searchPlaceholder="Cari soal..."
 					onReset={
 						hasFilters
@@ -198,81 +150,9 @@ function QuestionsListPage() {
 							}
 							columns={3}
 						>
-							{data?.items.map((q) => {
-								const contentPreview = extractTextFromTiptap(q.content);
-								return (
-									<AdminTableRow key={q.id}>
-										<AdminTableCell className="pl-3">
-											<TableRowStack
-												title={
-													<Link
-														to="/admin/questions/$questionId"
-														params={{ questionId: q.id.toString() }}
-														className={cn(tableRowLinkClass, "line-clamp-2")}
-													>
-														{contentPreview || "(Konten kosong)"}
-													</Link>
-												}
-												subtitle={
-													<>
-														<span className="font-mono">#{q.id}</span>
-														<span aria-hidden>·</span>
-														<span>{QUESTION_TYPE_SHORT_LABELS[q.type] ?? q.type}</span>
-														{q.tags?.map((t) => (
-															<Badge key={t} variant="outline" className="text-meta font-normal">
-																{t}
-															</Badge>
-														))}
-													</>
-												}
-											/>
-										</AdminTableCell>
-										<AdminTableCell className="text-muted-foreground text-meta hidden text-right whitespace-nowrap sm:table-cell">
-											{q.createdAt ? formatDateMedium(new Date(q.createdAt)) : "—"}
-										</AdminTableCell>
-										<AdminTableCell className="relative z-10 text-right align-top">
-											<div className="flex items-center justify-end gap-2">
-												<AlertDialog
-													open={deleteDialogOpen === q.id}
-													onOpenChange={(open) => setDeleteDialogOpen(open ? q.id : null)}
-												>
-													<DropdownMenu>
-														<DropdownMenuTrigger asChild>
-															<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk soal ${q.id}`}>
-																<DotsThreeIcon className="size-4" weight="bold" />
-															</Button>
-														</DropdownMenuTrigger>
-														<DropdownMenuContent align="end">
-															<DropdownMenuItem asChild>
-																<Link to="/admin/questions/$questionId" params={{ questionId: q.id.toString() }}>
-																	Buka soal
-																</Link>
-															</DropdownMenuItem>
-															<DropdownMenuItem variant="destructive" onSelect={() => setDeleteDialogOpen(q.id)}>
-																<TrashIcon className="size-4" /> Hapus soal
-															</DropdownMenuItem>
-														</DropdownMenuContent>
-													</DropdownMenu>
-													<AlertDialogContent onClick={(e) => e.stopPropagation()}>
-														<AlertDialogHeader>
-															<AlertDialogTitle className="text-base">Hapus Soal</AlertDialogTitle>
-															<AlertDialogDescription>
-																Apakah Anda yakin ingin menghapus soal #{q.id}? Tindakan ini tidak dapat dibatalkan.
-															</AlertDialogDescription>
-														</AlertDialogHeader>
-														<AlertDialogFooter>
-															<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-															<AlertDialogAction size="xs" variant="destructive" onClick={() => handleDelete(q.id)}>
-																Hapus
-															</AlertDialogAction>
-														</AlertDialogFooter>
-													</AlertDialogContent>
-												</AlertDialog>
-											</div>
-										</AdminTableCell>
-									</AdminTableRow>
-								);
-							})}
+							{data?.items.map((q) => (
+								<QuestionRow key={q.id} question={q} />
+							))}
 						</AdminTableBody>
 					</AdminTable>
 

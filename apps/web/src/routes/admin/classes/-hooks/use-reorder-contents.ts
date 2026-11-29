@@ -1,0 +1,29 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import type { ContentListItem } from "@/components/classes/classes-types";
+import { orpc } from "@/lib/orpc";
+
+export function useReorderContents(subjectId: number) {
+	const queryClient = useQueryClient();
+
+	const reorderMutation = useMutation(
+		orpc.admin.content.reorder.mutationOptions({
+			onSuccess: (data) => {
+				toast.success(data.message);
+				queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
+			},
+			onError: (error) => {
+				toast.error(error.message || "Gagal mengubah urutan konten");
+			},
+		}),
+	);
+
+	return (items: ContentListItem[]) => {
+		if (items.length === 0) return;
+
+		reorderMutation.mutate({
+			subjectId,
+			items: items.map((item, index) => ({ id: item.id, order: index + 1 })),
+		});
+	};
+}
