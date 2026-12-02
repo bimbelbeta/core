@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Typography } from "@/components/ui/typography";
 import { createMeta } from "@/lib/seo-utils";
 import { LastClasses } from "../-components/last-classes";
+import { DashboardFire } from "./-components/dashboard-fire";
 import { DashboardMainCard } from "./-components/dashboard-main-card";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
@@ -22,7 +23,7 @@ function RouteComponent() {
 	return (
 		<>
 			<section className="flex items-center gap-2">
-				<div className="text-5xl">🔥</div>
+				<DashboardFire />
 				<div className="space-y-1">
 					<Typography variant="display">Halo, {firstName}!</Typography>
 					<Typography>Kembali belajar bersama bimbel-beta</Typography>

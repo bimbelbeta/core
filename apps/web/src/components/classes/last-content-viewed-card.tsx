@@ -64,17 +64,14 @@ export function LastContentViewedCard({
 		<Card variant="panel" className="relative">
 			{/* Header */}
 			<div className="flex flex-row justify-between gap-3 sm:items-start">
-				{/* Left: badge + title */}
-				<div className="flex items-start gap-3">
+				<div className="flex items-center gap-3">
 					<div className="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold shadow-sm sm:size-9">
 						{index + 1}
 					</div>
 
-					<div className="flex h-full items-center pt-0.5">
-						<Typography variant="subtitle4" as="p" className="mr-7">
-							{item.title}
-						</Typography>
-					</div>
+					<Typography variant="subtitle4" as="p" className="mr-7">
+						{item.title}
+					</Typography>
 				</div>
 
 				{/* Right: subject label */}
