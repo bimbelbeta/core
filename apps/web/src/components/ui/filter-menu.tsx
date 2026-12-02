@@ -41,13 +41,30 @@ function FilterMenu({ fields }: { fields: FilterField[] }) {
 
 	return (
 		<div data-slot="filter-menu" className="flex flex-wrap items-center gap-2">
+			{activeFields.map((field) => (
+				<span
+					key={field.key}
+					className="bg-card inline-flex h-8 items-center gap-1.5 rounded-md border pr-1 pl-2.5 text-sm"
+				>
+					<span className="text-muted-foreground">{field.label}</span>
+					{field.options.find((option) => option.value === field.value)?.label ?? field.value}
+					<button
+						type="button"
+						aria-label={`Hapus filter ${field.label}`}
+						onClick={() => field.onValueChange(emptyValueOf(field))}
+						className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-sm p-1"
+					>
+						<XIcon className="size-3.5" />
+					</button>
+				</span>
+			))}
 			<Menu>
 				<MenuTrigger className={buttonVariants({ variant: "outline", size: "xs" })}>
 					<FunnelSimpleIcon />
 					Filter
 					{activeFields.length > 0 && <span className="text-muted-foreground">{activeFields.length}</span>}
 				</MenuTrigger>
-				<MenuContent align="start" sideOffset={4} className={popupClassName}>
+				<MenuContent align="end" sideOffset={4} className={popupClassName}>
 					{fields.map((field) => (
 						<MenuSub key={field.key}>
 							<MenuSubTrigger className={itemClassName}>
@@ -77,23 +94,6 @@ function FilterMenu({ fields }: { fields: FilterField[] }) {
 					))}
 				</MenuContent>
 			</Menu>
-			{activeFields.map((field) => (
-				<span
-					key={field.key}
-					className="bg-card inline-flex h-8 items-center gap-1.5 rounded-md border pr-1 pl-2.5 text-sm"
-				>
-					<span className="text-muted-foreground">{field.label}</span>
-					{field.options.find((option) => option.value === field.value)?.label ?? field.value}
-					<button
-						type="button"
-						aria-label={`Hapus filter ${field.label}`}
-						onClick={() => field.onValueChange(emptyValueOf(field))}
-						className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-sm p-1"
-					>
-						<XIcon className="size-3.5" />
-					</button>
-				</span>
-			))}
 		</div>
 	);
 }
