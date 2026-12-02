@@ -36,13 +36,15 @@ export function AdminTableToolbar({
 				placeholder={searchPlaceholder}
 				className={cn("h-8 w-full shadow-none sm:max-w-xs", searchClassName)}
 			/>
-			{children && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{children}</div>}
-			{trailing && <div className="w-full sm:ml-auto sm:w-auto">{trailing}</div>}
-			{onReset && (
-				<Button variant="ghost-muted" size="xs" onClick={onReset}>
-					Hapus filter
-				</Button>
-			)}
+			<div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+				{onReset && (
+					<Button variant="ghost-muted" size="xs" onClick={onReset}>
+						Hapus filter
+					</Button>
+				)}
+				{children}
+				{trailing && <div className="w-full sm:w-auto">{trailing}</div>}
+			</div>
 		</div>
 	);
 }
