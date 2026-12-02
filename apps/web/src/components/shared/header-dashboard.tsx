@@ -2,11 +2,11 @@ import { ListIcon, SignOutIcon, XIcon } from "@phosphor-icons/react";
 import { Link, useLocation, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, useMotionValueEvent, useScroll } from "motion/react";
 import * as m from "motion/react-m";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { LogoutDialog } from "@/components/shared/logout-dialog";
 import { getInitials } from "@/lib/formatter";
 import { cn } from "@/lib/utils";
-import { Button } from "../ui/button";
+import { Button, buttonVariants } from "../ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -47,7 +47,24 @@ export function HeaderDashboard() {
 	const { scrollY } = useScroll();
 	const isNavigating = useRouterState({ select: (state) => state.isLoading });
 
+	const navRef = useRef<HTMLDivElement>(null);
+	const [activeInset, setActiveInset] = useState<{ left: number; right: number } | null>(null);
+	const activeIndex = links.findIndex((link) => location.pathname.startsWith(link.to));
+
 	useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 0));
+
+	useLayoutEffect(() => {
+		const nav = navRef.current;
+		if (!nav) return;
+		const measure = () => {
+			const item = nav.children[activeIndex];
+			if (!(item instanceof HTMLElement)) return setActiveInset(null);
+			setActiveInset({ left: item.offsetLeft, right: nav.offsetWidth - item.offsetLeft - item.offsetWidth });
+		};
+		const observer = new ResizeObserver(measure);
+		observer.observe(nav);
+		return () => observer.disconnect();
+	}, [activeIndex]);
 
 	const userInitials = session?.user.name ? getInitials(session.user.name) : "U";
 
@@ -67,34 +84,32 @@ export function HeaderDashboard() {
 
 				<div className="flex items-center gap-6">
 					{/* Desktop Navigation */}
-					<div className="hidden h-full items-center gap-2 md:flex">
-						{links.map((link) => {
-							const isActive = !link.external && location.pathname.startsWith(link.to);
-							if (link.external) {
-								return (
-									<Button key={link.to} size="xl" variant="ghost" asChild>
-										<a href={link.to} target="_blank" rel="noopener noreferrer">
-											{link.name}
-										</a>
-									</Button>
-								);
-							}
-
-							return (
-								<Button key={link.to} size="xl" variant="ghost" asChild className="relative">
-									<Link to={link.to}>
-										{isActive && (
-											<m.span
-												layoutId="nav-active-pill"
-												className="bg-primary absolute inset-0 rounded-md"
-												transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
-											/>
-										)}
-										<span className={`relative z-10 ${isActive ? "text-white" : ""}`}>{link.name}</span>
-									</Link>
-								</Button>
-							);
-						})}
+					<div ref={navRef} className="relative hidden h-full items-center gap-2 md:flex">
+						{links.map((link) => (
+							<Button key={link.to} size="xl" variant="ghost" asChild>
+								<Link to={link.to}>{link.name}</Link>
+							</Button>
+						))}
+						{activeInset && (
+							<m.div
+								aria-hidden
+								className="bg-primary pointer-events-none absolute inset-0 flex items-center gap-2"
+								initial={false}
+								animate={{
+									clipPath: `inset(0 ${activeInset.right}px 0 ${activeInset.left}px round var(--radius-md))`,
+								}}
+								transition={{ duration: 0.3, ease: "easeOut" }}
+							>
+								{links.map((link) => (
+									<span
+										key={link.to}
+										className={buttonVariants({ size: "xl", variant: "ghost", className: "text-white" })}
+									>
+										{link.name}
+									</span>
+								))}
+							</m.div>
+						)}
 					</div>
 
 					{/* Desktop User Profile */}
