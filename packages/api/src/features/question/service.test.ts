@@ -50,6 +50,7 @@ function makeRepository(overrides: Partial<QuestionRepository> = {}): QuestionRe
 		listImages: unused, // BE-A2
 		countQuestions: unused,
 		findQuestion: unused,
+		findChoice: unused,
 		listChoices: unused,
 		listQuestionsWithChoices: unused,
 		insertQuestion: unused,
@@ -654,6 +655,7 @@ describe("question service updateChoice and removeChoice", () => {
 	test("updates only the fields the caller provides", async () => {
 		const updates: { id: number; data: ChoiceUpdateData }[] = [];
 		const repository = makeRepository({
+			findChoice: async (id) => makeChoiceRow({ id }),
 			updateChoice: async (id, data) => {
 				updates.push({ id, data });
 				return makeChoiceRow({ id, ...data });
@@ -667,6 +669,7 @@ describe("question service updateChoice and removeChoice", () => {
 
 	test("reports a missing choice as a NOT_FOUND domain error", async () => {
 		const repository = makeRepository({
+			findChoice: async () => undefined,
 			updateChoice: async () => undefined,
 			deleteChoice: async () => undefined,
 		});
@@ -698,5 +701,108 @@ describe("question service updateChoice and removeChoice", () => {
 		await createQuestionService({ repository }).removeChoice({ id: 5 });
 
 		expect(deletedIds).toEqual([5]);
+	});
+});
+
+describe("question service score recalculation triggers", () => {
+	test("skips recalculation on text-only update and triggers on answer key or type change", async () => {
+		const recalculated: number[][] = [];
+		const scoring = {
+			findAffectedTryoutIdsByQuestionId: async () => [10, 20],
+			findAffectedTryoutIdsByChoiceId: async () => [10],
+			recalculateForTryouts: async (ids: number[]) => {
+				recalculated.push(ids);
+			},
+		};
+		const existingChoices = [
+			makeChoiceRow({ id: 11, code: "A", content: "A", isCorrect: true }),
+			makeChoiceRow({ id: 12, code: "B", content: "B", isCorrect: false }),
+		];
+		const repository = makeRepository({
+			findQuestion: async () => makeQuestionRow({ id: 7, type: "multiple_choice" }),
+			listChoices: async () => existingChoices,
+			updateQuestion: async (_id, data) => makeQuestionRow(data),
+			updateChoice: async (id, data) => makeChoiceRow({ id, ...data }),
+			deleteChoices: async () => {},
+		});
+		const service = createQuestionService({ repository, scoring });
+
+		await service.update({
+			id: 7,
+			content: "Edited text only",
+			discussion: "Edited discussion",
+			choices: [
+				{ id: 11, content: "A edited", isCorrect: true },
+				{ id: 12, content: "B edited", isCorrect: false },
+			],
+		});
+		expect(recalculated).toEqual([]);
+
+		await service.update({
+			id: 7,
+			content: "Edited key",
+			discussion: "Edited discussion",
+			choices: [
+				{ id: 11, content: "A", isCorrect: false },
+				{ id: 12, content: "B", isCorrect: true },
+			],
+		});
+		expect(recalculated).toEqual([[10, 20]]);
+	});
+
+	test("skips recalculation on updateChoice when isCorrect is unchanged and triggers when flipped", async () => {
+		const recalculated: number[][] = [];
+		const scoring = {
+			findAffectedTryoutIdsByQuestionId: async () => [15],
+			findAffectedTryoutIdsByChoiceId: async () => [15],
+			recalculateForTryouts: async (ids: number[]) => {
+				recalculated.push(ids);
+			},
+		};
+		const repository = makeRepository({
+			findChoice: async (id) => makeChoiceRow({ id, questionId: 7, isCorrect: false }),
+			updateChoice: async (id, data) => makeChoiceRow({ id, questionId: 7, ...data }),
+		});
+		const service = createQuestionService({ repository, scoring });
+
+		await service.updateChoice({ id: 11, content: "Text only" });
+		await service.updateChoice({ id: 11, isCorrect: false });
+		expect(recalculated).toEqual([]);
+
+		await service.updateChoice({ id: 11, isCorrect: true });
+		expect(recalculated).toEqual([[15]]);
+	});
+
+	test("captures affected tryouts before delete on remove and removeChoice", async () => {
+		const order: string[] = [];
+		const scoring = {
+			findAffectedTryoutIdsByQuestionId: async () => {
+				order.push("find-q");
+				return [30];
+			},
+			findAffectedTryoutIdsByChoiceId: async () => {
+				order.push("find-c");
+				return [40];
+			},
+			recalculateForTryouts: async (ids: number[]) => {
+				order.push(`recalc:${ids.join(",")}`);
+			},
+		};
+		const repository = makeRepository({
+			deleteQuestion: async (id) => {
+				order.push("delete-q");
+				return makeQuestionRow({ id });
+			},
+			deleteChoice: async (id) => {
+				order.push("delete-c");
+				return makeChoiceRow({ id });
+			},
+		});
+		const service = createQuestionService({ repository, scoring });
+
+		await service.remove({ id: 7 });
+		await service.removeChoice({ id: 11 });
+
+		expect(order).toEqual(["find-q", "delete-q", "recalc:30", "find-c", "delete-c", "recalc:40"]);
 	});
 });

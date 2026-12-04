@@ -128,6 +128,7 @@ function makeQuestionRepository(overrides: Partial<QuestionRepository> = {}): Qu
 		listImages: unused, // BE-A2
 		countQuestions: unused,
 		findQuestion: unused,
+		findChoice: unused,
 		listChoices: unused,
 		listQuestionsWithChoices: unused,
 		insertQuestion: unused,
