@@ -20,7 +20,11 @@ const buttonVariants = cva(
 				destructive:
 					"bg-destructive hover:bg-destructive/80 disabled:bg-destructive/15 disabled:text-destructive/75 text-white",
 				outline: "border-border bg-card text-foreground hover:bg-muted disabled:opacity-50",
-
+				"outline-primary":
+					"border-primary-600 text-foreground border bg-transparent hover:bg-transparent disabled:opacity-50",
+				"outline-subtle":
+					"bg-primary-100 text-primary-800 hover:bg-primary-200 border border-transparent disabled:opacity-50",
+				auth: "bg-secondary-700 hover:bg-secondary-800 focus-visible:ring-primary-600 text-white disabled:opacity-50",
 				input:
 					"border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 data-[empty=true]:text-muted-foreground h-9 w-full min-w-0 justify-start rounded-md border bg-white px-3 py-1 text-left font-normal hover:bg-white focus-visible:ring-[3px] disabled:opacity-50",
 				ghost: "hover:bg-muted disabled:text-muted-foreground/60 disabled:bg-transparent",

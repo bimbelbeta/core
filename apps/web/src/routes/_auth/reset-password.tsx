@@ -1,13 +1,21 @@
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import {
+	ArrowLeftIcon,
+	CaretLeftIcon,
+	CheckIcon,
+	EyeIcon,
+	EyeSlashIcon,
+	WarningCircleIcon,
+} from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { type } from "arktype";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
@@ -16,6 +24,8 @@ import { createMeta } from "@/lib/seo-utils";
 const searchSchema = type({
 	"token?": "string",
 });
+
+const HIGHLIGHTS = ["Masukkan email terdaftar", "Cek link reset di emailmu", "Buat password baru"];
 
 export const Route = createFileRoute("/_auth/reset-password")({
 	head: () => ({
@@ -32,7 +42,22 @@ function RouteComponent() {
 	const { token } = Route.useSearch();
 
 	return (
-		<main className="relative flex min-h-screen w-full flex-col items-center px-4 pt-40 pb-12">
+		<main className="from-primary-300 to-primary-600 relative isolate flex min-h-screen w-full flex-col items-center justify-end bg-gradient-to-r pt-5 md:justify-center md:bg-none md:px-8 md:py-12">
+			<div className="mb-auto w-full px-4 md:mb-6 md:max-w-5xl md:px-0">
+				<Link
+					to="/login"
+					aria-label="Kembali"
+					className="inline-flex size-10 items-center justify-center rounded-full bg-white/25 text-white transition-colors hover:bg-white/35 md:hidden"
+				>
+					<CaretLeftIcon weight="bold" className="size-5" />
+				</Link>
+				<Button asChild variant="outline-primary" className="hidden md:inline-flex">
+					<Link to="/login">
+						<ArrowLeftIcon className="h-5 w-5" />
+						Kembali
+					</Link>
+				</Button>
+			</div>
 			{token ? <ResetPasswordForm token={token} /> : <InvalidResetLink />}
 		</main>
 	);
@@ -40,28 +65,67 @@ function RouteComponent() {
 
 function InvalidResetLink() {
 	return (
-		<div className="relative w-full max-w-md">
-			<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
-				<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
+		<div className="relative mt-28 w-full md:mt-0 md:max-w-5xl">
+			<div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-full scale-160 md:hidden">
+				<Image src="/images/tos.png" alt="Study Avatar" width={180} height={180} />
 			</div>
-			<Card variant="elevated" className="relative z-10 w-full">
-				<div className="flex flex-col items-center gap-2 text-center">
-					<Typography tone="primary" variant="display">
-						<span className="font-bold">Reset </span>
-						Password
-					</Typography>
-				</div>
 
-				<div className="mt-8 space-y-6">
-					<Alert variant="destructive">
-						<WarningCircleIcon className="h-5 w-5" weight="fill" />
-						<AlertTitle>Link Tidak Valid</AlertTitle>
-						<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
-					</Alert>
+			<Card variant="auth" className="relative z-10 w-full overflow-hidden">
+				<div className="grid flex-1 md:grid-cols-12">
+					<div className="from-primary-300 to-primary-600 hidden flex-col justify-between bg-gradient-to-b p-10 pb-0 text-white md:col-span-5 md:flex">
+						<div>
+							<p className="text-lg font-bold tracking-tight">BimbelBeta</p>
+							<h2 className="mt-8 text-3xl leading-tight font-bold">Tenang, Kami Bantu!</h2>
+							<p className="text-primary-100 mt-3 text-sm">Pulihkan akunmu dalam beberapa langkah</p>
+							<ul className="mt-8 space-y-4 text-sm">
+								{HIGHLIGHTS.map((item) => (
+									<li key={item} className="flex items-center gap-3">
+										<span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-white">
+											<CheckIcon weight="bold" className="size-3" />
+										</span>
+										<span>{item}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+						<div className="mt-8 flex w-full justify-center">
+							<Image
+								src="/images/tos.png"
+								alt="Study Avatar"
+								layout="fullWidth"
+								className="block h-auto w-full translate-y-6 scale-125 object-cover object-bottom"
+							/>
+						</div>
+					</div>
 
-					<Button asChild className="w-full">
-						<Link to="/forgot-password">Minta Link Baru</Link>
-					</Button>
+					<div className="flex flex-col justify-start px-6 pt-12 pb-8 sm:px-8 md:col-span-7 md:justify-center md:px-10 md:py-12">
+						<div className="flex flex-col items-center gap-1.5 pb-3 text-center md:items-start md:text-left">
+							<Typography tone="primary" variant="display" weight="bold" className="md:hidden">
+								<span className="text-neutral-1000">Reset</span> Password
+							</Typography>
+							<h1 className="text-secondary-1000 hidden text-2xl font-bold md:block">Reset Password</h1>
+							<p className="text-sm text-neutral-700">Buat password baru untuk akunmu.</p>
+						</div>
+
+						<div className="mt-6 space-y-6">
+							<Alert variant="destructive">
+								<WarningCircleIcon className="h-5 w-5" weight="fill" />
+								<AlertTitle>Link Tidak Valid</AlertTitle>
+								<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
+							</Alert>
+
+							<Button asChild variant="auth" className="w-full">
+								<Link to="/forgot-password">Minta Link Baru</Link>
+							</Button>
+						</div>
+
+						<Typography className="mt-6 text-center">
+							Ingat password?{" "}
+							<Link to="/login" className="text-primary font-bold">
+								Masuk Sekarang
+							</Link>
+						</Typography>
+					</div>
 				</div>
 			</Card>
 		</div>
@@ -70,6 +134,8 @@ function InvalidResetLink() {
 
 function ResetPasswordForm({ token }: { token: string }) {
 	const navigate = useNavigate();
+	const [showNewPassword, setShowNewPassword] = useState(false);
+	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
 	const form = useForm({
 		defaultValues: {
@@ -99,102 +165,180 @@ function ResetPasswordForm({ token }: { token: string }) {
 		},
 		validators: {
 			onSubmit: type({
-				newPassword: "string >= 8",
-				confirmPassword: "string >= 8",
+				newPassword: type("string >= 8").configure({
+					message: "Password baru harus memiliki minimal 8 karakter",
+				}),
+				confirmPassword: type("string >= 8").configure({
+					message: "Konfirmasi password harus memiliki minimal 8 karakter",
+				}),
 			}),
 		},
 	});
 
 	return (
-		<div className="relative w-full max-w-md">
-			<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
-				<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
+		<div className="relative mt-28 w-full md:mt-0 md:max-w-5xl">
+			<div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-full scale-160 md:hidden">
+				<Image src="/images/tos.png" alt="Study Avatar" width={180} height={180} />
 			</div>
-			<Card variant="elevated" className="relative z-10 w-full">
-				<div className="flex flex-col items-center gap-2 text-center">
-					{" "}
-					<Typography tone="primary" variant="display">
-						<span className="font-bold">Reset </span>
-						Password
-					</Typography>
-					<Typography>Masukkan password baru anda</Typography>
+
+			<Card variant="auth" className="relative z-10 w-full overflow-hidden">
+				<div className="grid flex-1 md:grid-cols-12">
+					<div className="from-primary-300 to-primary-600 hidden flex-col justify-between bg-gradient-to-b p-10 pb-0 text-white md:col-span-5 md:flex">
+						<div>
+							<p className="text-lg font-bold tracking-tight">BimbelBeta</p>
+							<h2 className="mt-8 text-3xl leading-tight font-bold">Pulihkan Akunmu!</h2>
+							<p className="text-primary-100 mt-3 text-sm">Buat password baru untuk akunmu.</p>
+							<ul className="mt-8 space-y-4 text-sm">
+								{HIGHLIGHTS.map((item) => (
+									<li key={item} className="flex items-center gap-3">
+										<span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-white">
+											<CheckIcon weight="bold" className="size-3" />
+										</span>
+										<span>{item}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+						<div className="mt-8 flex w-full justify-center">
+							<Image
+								src="/images/tos.png"
+								alt="Study Avatar"
+								layout="fullWidth"
+								className="block h-auto w-full scale-110 object-cover object-bottom"
+							/>
+						</div>
+					</div>
+
+					<div className="flex flex-col justify-start px-6 pt-12 pb-8 sm:px-8 md:col-span-7 md:justify-center md:px-10 md:py-12">
+						<div className="flex flex-col items-center gap-1.5 text-center md:items-start md:text-left">
+							<Typography tone="primary" variant="display" weight="bold" className="md:hidden">
+								<span className="text-neutral-1000">Reset</span> Password
+							</Typography>
+							<Typography className="md:hidden">Masukkan password baru kamu</Typography>
+							<h1 className="text-secondary-1000 hidden text-2xl font-bold md:block">Reset Password</h1>
+							<p className="hidden text-sm text-neutral-700 md:block">Masukkan password baru untuk akun kamu</p>
+						</div>
+
+						<form
+							onSubmit={(e) => {
+								e.preventDefault();
+								e.stopPropagation();
+								form.handleSubmit();
+							}}
+							className="mt-6 space-y-4"
+						>
+							<form.Field name="newPassword">
+								{(field) => (
+									<div className="space-y-2">
+										<Label htmlFor={field.name}>Password Baru</Label>
+										<InputGroup size="lg">
+											<InputGroupInput
+												id={field.name}
+												name={field.name}
+												type={showNewPassword ? "text" : "password"}
+												placeholder="Minimal 8 karakter"
+												autoComplete="new-password"
+												autoCapitalize="none"
+												autoCorrect="off"
+												spellCheck={false}
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onChange={(e) => field.handleChange(e.target.value)}
+											/>
+											<InputGroupAddon align="inline-end">
+												<InputGroupButton
+													size="icon-xs"
+													onMouseDown={(e) => e.preventDefault()}
+													onClick={() => setShowNewPassword((prev) => !prev)}
+													aria-pressed={showNewPassword}
+													aria-label={showNewPassword ? "Sembunyikan password baru" : "Tampilkan password baru"}
+												>
+													{showNewPassword ? (
+														<EyeSlashIcon className="text-secondary-700" />
+													) : (
+														<EyeIcon className="text-secondary-700" />
+													)}
+												</InputGroupButton>
+											</InputGroupAddon>
+										</InputGroup>
+										{field.state.meta.errors.map((err) => (
+											<Typography key={err?.message} variant="caption" tone="destructive">
+												{err?.message}
+											</Typography>
+										))}
+									</div>
+								)}
+							</form.Field>
+
+							<form.Field name="confirmPassword">
+								{(field) => (
+									<div className="space-y-2">
+										<Label htmlFor={field.name}>Ulangi Password Baru</Label>
+										<InputGroup size="lg">
+											<InputGroupInput
+												id={field.name}
+												name={field.name}
+												type={showConfirmPassword ? "text" : "password"}
+												placeholder="Ulangi password baru"
+												autoComplete="new-password"
+												autoCapitalize="none"
+												autoCorrect="off"
+												spellCheck={false}
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onChange={(e) => field.handleChange(e.target.value)}
+											/>
+											<InputGroupAddon align="inline-end">
+												<InputGroupButton
+													size="icon-xs"
+													onMouseDown={(e) => e.preventDefault()}
+													onClick={() => setShowConfirmPassword((prev) => !prev)}
+													aria-pressed={showConfirmPassword}
+													aria-label={
+														showConfirmPassword ? "Sembunyikan konfirmasi password" : "Tampilkan konfirmasi password"
+													}
+												>
+													{showConfirmPassword ? (
+														<EyeSlashIcon className="text-secondary-700" />
+													) : (
+														<EyeIcon className="text-secondary-700" />
+													)}
+												</InputGroupButton>
+											</InputGroupAddon>
+										</InputGroup>
+										{field.state.meta.errors.map((err) => (
+											<Typography key={err?.message} variant="caption" tone="destructive">
+												{err?.message}
+											</Typography>
+										))}
+									</div>
+								)}
+							</form.Field>
+
+							<form.Subscribe>
+								{(state) => (
+									<Button
+										isPending={state.isSubmitting}
+										type="submit"
+										variant="auth"
+										className="w-full"
+										disabled={!state.canSubmit || state.isSubmitting}
+									>
+										Simpan
+									</Button>
+								)}
+							</form.Subscribe>
+						</form>
+
+						<Typography className="mt-6 text-center">
+							Sudah punya akun?{" "}
+							<Link to="/login" className="text-primary font-bold">
+								Masuk Sekarang
+							</Link>
+						</Typography>
+					</div>
 				</div>
-
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						form.handleSubmit();
-					}}
-					className="mt-8 space-y-4"
-				>
-					<div>
-						<form.Field name="newPassword">
-							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Password Baru</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										type="password"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error?.message} variant="caption" tone="destructive">
-											{error?.message}
-										</Typography>
-									))}
-								</div>
-							)}
-						</form.Field>
-					</div>
-
-					<div>
-						<form.Field name="confirmPassword">
-							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Konfirmasi Password</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										type="password"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error?.message} variant="caption" tone="destructive">
-											{error?.message}
-										</Typography>
-									))}
-								</div>
-							)}
-						</form.Field>
-					</div>
-
-					<form.Subscribe>
-						{(state) => (
-							<Button
-								isPending={state.isSubmitting}
-								type="submit"
-								className="w-full"
-								disabled={!state.canSubmit || state.isSubmitting}
-							>
-								{"Ubah Password"}
-							</Button>
-						)}
-					</form.Subscribe>
-				</form>
 			</Card>
-
-			<Typography className="mt-4 text-center">
-				Sudah punya akun?{" "}
-				<Link to="/login" className="text-primary font-bold">
-					Masuk
-				</Link>
-			</Typography>
 		</div>
 	);
 }
