@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 const inputSizes = {
 	default: "",
 	sm: "h-9 sm:h-8 px-2.5",
+	lg: "border-primary-100 placeholder:text-neutral-500 h-auto py-2.5",
 } as const;
 
 function Input({
