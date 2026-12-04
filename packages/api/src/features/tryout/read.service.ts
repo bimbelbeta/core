@@ -20,6 +20,8 @@ export type ReadRepository = Pick<
 	| "listHistory"
 	| "listSubtestScoringInputs"
 	| "findFinishedAttemptResult"
+	| "listExportSubtestScores"
+	| "listUserFinishedAttemptsForTryout"
 	| "findAttemptForReview"
 	| "findSubtestName"
 	| "listSubtestQuestionRows"
@@ -216,7 +218,10 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			return attempts.map((attempt) => ({
 				...attempt,
 				score: parseNullableInt(attempt.score),
-				maxScore: calcTryoutMaxScore(scoringInputs.filter((input) => input.tryoutId === attempt.tryout.id)),
+				maxScore: calcTryoutMaxScore(
+					scoringInputs.filter((input) => input.tryoutId === attempt.tryout.id),
+					attempt.tryout.category,
+				),
 				tryout: attempt.tryout,
 			}));
 		},
@@ -225,22 +230,41 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const attempt = await repository.findFinishedAttemptResult(input.attemptId, caller.id);
 			if (!attempt) throw new DomainError("NOT_FOUND", "Gagal menemukan pengerjaan tryout.");
 
-			const scoringInputs = await repository.listSubtestScoringInputs([attempt.tryout.id]);
+			const [scoringInputs, subtestScoreRows, userAttempts] = await Promise.all([
+				repository.listSubtestScoringInputs([attempt.tryout.id]),
+				repository.listExportSubtestScores([attempt.id]),
+				repository.listUserFinishedAttemptsForTryout(attempt.tryout.id, caller.id),
+			]);
+			const countsBySubtestId = new Map(
+				subtestScoreRows.map((row) => [
+					row.subtestId,
+					{ correctCount: row.correctCount, questionCount: row.questionCount },
+				]),
+			);
 
 			return {
 				...attempt,
 				attemptNumber: attempt.attemptNumber,
 				isRetake: attempt.attemptNumber > 1,
 				score: parseNullableInt(attempt.score),
-				maxScore: calcTryoutMaxScore(scoringInputs),
+				maxScore: calcTryoutMaxScore(scoringInputs, attempt.tryout.category),
 				tryout: attempt.tryout,
-				subtestAttempts: attempt.subtestAttempts.map((sa) => ({
-					...sa,
-					score: parseNullableInt(sa.score),
-					correctCount: 0,
-					questionCount: 0,
+				subtestAttempts: attempt.subtestAttempts.map((sa) => {
+					const counts = countsBySubtestId.get(sa.subtestId);
+					return {
+						...sa,
+						score: parseNullableInt(sa.score),
+						correctCount: counts?.correctCount ?? 0,
+						questionCount: counts?.questionCount ?? 0,
+					};
+				}),
+				allAttempts: userAttempts.map((a) => ({
+					id: a.id,
+					attemptNumber: a.attemptNumber,
+					score: parseNullableInt(a.score),
+					status: a.status,
+					completedAt: a.completedAt,
 				})),
-				allAttempts: [],
 			};
 		},
 

@@ -51,7 +51,7 @@ export type SubmissionAttempt = AttemptRow & {
 };
 export type SubtestStartAttempt = Pick<AttemptRow, "id" | "status" | "deadline" | "breakEndsAt" | "isRevoked"> & {
 	subtestAttempts: SubtestAttemptRow[];
-	tryout: (Pick<TryoutRow, "id"> & { subtests: SubtestRow[] }) | null;
+	tryout: (Pick<TryoutRow, "id"> & { category?: TryoutRow["category"]; subtests: SubtestRow[] }) | null;
 };
 export type ActiveSessionAttempt = Pick<AttemptRow, "id" | "breakEndsAt"> & {
 	subtestAttempts: Array<Pick<SubtestAttemptRow, "status" | "deadline">>;
@@ -127,6 +127,7 @@ export type AdminAttemptItem = {
 	attempt: AttemptRow;
 	user: { id: string; name: string; email: string; image: string | null; createdAt: Date };
 };
+export type UserFinishedAttemptSummary = Pick<AttemptRow, "id" | "attemptNumber" | "score" | "status" | "completedAt">;
 export type SubtestScorePair = {
 	tryoutAttemptId: number;
 	subtestId: number;
@@ -348,6 +349,30 @@ export function createTryoutRepository(client: DbClient) {
 		return { ...attempt, tryout: attempt.tryout };
 	}
 
+	async function listUserFinishedAttemptsForTryout(
+		tryoutId: number,
+		userId: string,
+	): Promise<UserFinishedAttemptSummary[]> {
+		return client
+			.select({
+				id: tryoutAttempt.id,
+				attemptNumber: tryoutAttempt.attemptNumber,
+				score: tryoutAttempt.score,
+				status: tryoutAttempt.status,
+				completedAt: tryoutAttempt.completedAt,
+			})
+			.from(tryoutAttempt)
+			.where(
+				and(
+					eq(tryoutAttempt.tryoutId, tryoutId),
+					eq(tryoutAttempt.userId, userId),
+					eq(tryoutAttempt.status, "finished"),
+					eq(tryoutAttempt.isRevoked, false),
+				),
+			)
+			.orderBy(asc(tryoutAttempt.attemptNumber));
+	}
+
 	async function findAttemptForReview(attemptId: number, userId: string): Promise<ReviewAttemptRow | undefined> {
 		return client.query.tryoutAttempt.findFirst({
 			columns: { id: true, attemptNumber: true },
@@ -473,7 +498,7 @@ export function createTryoutRepository(client: DbClient) {
 			with: {
 				subtestAttempts: true,
 				tryout: {
-					columns: { id: true },
+					columns: { id: true, category: true },
 					with: { subtests: { orderBy: (subtests, { asc }) => [asc(subtests.order)] } },
 				},
 			},
@@ -568,6 +593,7 @@ export function createTryoutRepository(client: DbClient) {
 	}
 
 	async function listSubtestScoringInputs(tryoutIds: number[]): Promise<SubtestScoringInput[]> {
+		if (tryoutIds.length === 0) return [];
 		const questionCount =
 			sql<number>`(select count(*) from ${tryoutSubtestQuestion} where ${tryoutSubtestQuestion.subtestId} = ${tryoutSubtest.id})`.mapWith(
 				Number,
@@ -858,6 +884,7 @@ export function createTryoutRepository(client: DbClient) {
 	}
 
 	async function listExportSubtestScores(tryoutAttemptIds: number[]): Promise<ExportSubtestScoreRow[]> {
+		if (tryoutAttemptIds.length === 0) return [];
 		const isCorrect = sql<boolean>`
 			case
 				when ${question.type} = 'multiple_choice' then exists (
@@ -868,6 +895,12 @@ export function createTryoutRepository(client: DbClient) {
 				)
 				when ${question.type} = 'multiple_choice_complex' then
 					${tryoutUserAnswer.selectedChoiceIds} is not null
+					and exists (
+						select 1
+						from ${questionChoice}
+						where ${questionChoice.questionId} = ${question.id}
+						and ${questionChoice.isCorrect}
+					)
 					and not exists (
 						select 1
 						from ${questionChoice}
@@ -1056,6 +1089,7 @@ export function createTryoutRepository(client: DbClient) {
 		findFeatured,
 		listHistory,
 		findFinishedAttemptResult,
+		listUserFinishedAttemptsForTryout,
 		findAttemptForReview,
 		findSubtestName,
 		listSubtestQuestionRows,

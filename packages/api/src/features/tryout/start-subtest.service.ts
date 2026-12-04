@@ -45,6 +45,10 @@ export function createStartSubtestService({ withTransaction = runInTransaction }
 						repo,
 						attempt.id,
 						plan.mutations,
+						{
+							category: attempt.tryout.category,
+							tryoutSubtestIds: attempt.tryout.subtests.map((s) => s.id),
+						},
 					);
 					const created = insertedSubtests.find((row) => row.subtestId === subtestId);
 					if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memulai subtest");
