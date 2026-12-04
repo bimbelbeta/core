@@ -28,10 +28,6 @@ const links = [
 		name: "Tryout",
 		to: "/tryout",
 	},
-	{
-		name: "Premium",
-		to: "/premium",
-	},
 ] as const;
 
 export function HeaderDashboard() {
