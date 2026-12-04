@@ -203,6 +203,10 @@ export type UserRankingRow = {
 	totalParticipants: number;
 	countStrictlyHigher: number;
 };
+export type AttemptRankRow = {
+	attemptId: number;
+	rank: number;
+};
 
 type AdminFilters = { search?: string; category?: TryoutRow["category"]; status?: TryoutStatus };
 
@@ -856,6 +860,28 @@ export function createTryoutRepository(client: DbClient) {
 			.orderBy(asc(tryoutSubtestAttempt.subtestId));
 	}
 
+	async function listAttemptRanks(tryoutId: number, attemptIds: number[]): Promise<AttemptRankRow[]> {
+		if (attemptIds.length === 0) return [];
+		const ranked = client.$with("ranked").as(
+			client
+				.select({
+					attemptId: tryoutAttempt.id,
+					rank: sql<number>`dense_rank() over (order by ${tryoutAttempt.score} desc)::int`.as("rank"),
+				})
+				.from(tryoutAttempt)
+				.where(and(eq(tryoutAttempt.tryoutId, tryoutId), officialRankEligibility())),
+		);
+
+		return client
+			.with(ranked)
+			.select({
+				attemptId: ranked.attemptId,
+				rank: ranked.rank,
+			})
+			.from(ranked)
+			.where(inArray(ranked.attemptId, attemptIds));
+	}
+
 	async function listRanking({
 		tryoutId,
 		limit,
@@ -979,6 +1005,7 @@ export function createTryoutRepository(client: DbClient) {
 			${tryoutAttempt.attemptNumber} = 1
 			and ${tryoutAttempt.status} = 'finished'
 			and ${tryoutAttempt.score} is not null
+			and not ${tryoutAttempt.isRevoked}
 		`;
 		const rank = sql<number | null>`
 			case when ${eligibleForRank} then dense_rank() over (
@@ -1249,6 +1276,7 @@ export function createTryoutRepository(client: DbClient) {
 		updateAccessCodeStatus,
 		listAttemptsWithUsers,
 		listSubtestAttemptScores,
+		listAttemptRanks,
 		listRanking,
 		findUserRanking,
 		listExportAttempts,

@@ -119,6 +119,7 @@ function makeRepository(rows: AdminRows): AdminServiceRepository {
 		updateAccessCodeStatus: async () => (rows.tryout ? { id: 7, isActive: false } : undefined),
 		listAttemptsWithUsers: async () => [],
 		listSubtestAttemptScores: async () => [],
+		listAttemptRanks: async () => [],
 		listExportAttempts: async () => [],
 		listExportSubtestScores: async () => [],
 		findSubtestById: async () => rows.subtest,
@@ -527,5 +528,73 @@ describe("admin subtest question service", () => {
 			code: "NOT_FOUND",
 			message: "Question di subtest tidak ditemukan",
 		});
+	});
+});
+
+describe("admin attempts list", () => {
+	test("attaches global official ranks to eligible attempts and leaves ineligible attempts null", async () => {
+		const now = new Date("2025-06-15T10:00:00.000Z");
+		const rankCalls: Array<{ tryoutId: number; attemptIds: number[] }> = [];
+		const baseAttempt = {
+			userId: "user-1",
+			tryoutId: 1,
+			startedAt: now,
+			deadline: now,
+			completedAt: now,
+			breakEndsAt: null,
+			submittedImageUrl: null,
+			usedCredit: false,
+			usedAccessCode: false,
+			accessCodeId: null,
+		};
+		const baseUser = {
+			id: "user-1",
+			name: "User",
+			email: "user@example.com",
+			image: null,
+			createdAt: now,
+		};
+		const { service } = makeService(baseRows(), {
+			listAttemptsWithUsers: async () => [
+				{
+					attempt: { ...baseAttempt, id: 101, attemptNumber: 1, status: "finished", score: "800.00", isRevoked: false },
+					user: baseUser,
+				},
+				{
+					attempt: { ...baseAttempt, id: 102, attemptNumber: 2, status: "finished", score: "950.00", isRevoked: false },
+					user: baseUser,
+				},
+			],
+			listSubtestAttemptScores: async () => [{ tryoutAttemptId: 101, subtestId: 10, score: "800.00" }],
+			listAttemptRanks: async (tryoutId, attemptIds) => {
+				rankCalls.push({ tryoutId, attemptIds });
+				return [{ attemptId: 101, rank: 3 }];
+			},
+		});
+
+		const result = await service.listAttempts({ id: 1, limit: 10 });
+
+		expect(rankCalls).toEqual([{ tryoutId: 1, attemptIds: [101, 102] }]);
+		expect(result.items.map((item) => ({ id: item.attempt.id, rank: item.attempt.rank }))).toEqual([
+			{ id: 101, rank: 3 },
+			{ id: 102, rank: null },
+		]);
+		expect(result.items[0]?.subtestAttempts).toEqual([{ subtestId: 10, score: 800 }]);
+	});
+
+	test("skips rank lookup when page has no attempts", async () => {
+		let rankCalled = false;
+		const { service } = makeService(baseRows(), {
+			listAttemptsWithUsers: async () => [],
+			listAttemptRanks: async () => {
+				rankCalled = true;
+				return [];
+			},
+		});
+
+		const result = await service.listAttempts({ id: 1, limit: 10 });
+
+		expect(rankCalled).toBe(false);
+		expect(result.items).toEqual([]);
 	});
 });

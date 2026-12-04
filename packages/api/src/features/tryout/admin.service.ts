@@ -23,6 +23,7 @@ export type AdminServiceRepository = Pick<
 	| "updateAccessCodeStatus"
 	| "listAttemptsWithUsers"
 	| "listSubtestAttemptScores"
+	| "listAttemptRanks"
 	| "listExportAttempts"
 	| "listExportSubtestScores"
 	| "findSubtestById"
@@ -240,9 +241,13 @@ export function createTryoutAdminService({ repository }: { repository: AdminServ
 			const { items: pagedItems, pageInfo } = buildIdCursorPage(mappedRows, limit, isBackward, hasCursor);
 			const attemptIds = pagedItems.map((row) => row.id);
 			const subtestAttemptsByAttemptId = new Map<number, { subtestId: number; score: number | null }[]>();
+			const rankByAttemptId = new Map<number, number>();
 
 			if (attemptIds.length > 0) {
-				const subtestAttempts = await repository.listSubtestAttemptScores(attemptIds);
+				const [subtestAttempts, attemptRanks] = await Promise.all([
+					repository.listSubtestAttemptScores(attemptIds),
+					repository.listAttemptRanks(input.id, attemptIds),
+				]);
 				for (const subtestAttempt of subtestAttempts) {
 					const attempts = subtestAttemptsByAttemptId.get(subtestAttempt.tryoutAttemptId) ?? [];
 					attempts.push({
@@ -251,10 +256,17 @@ export function createTryoutAdminService({ repository }: { repository: AdminServ
 					});
 					subtestAttemptsByAttemptId.set(subtestAttempt.tryoutAttemptId, attempts);
 				}
+				for (const attemptRank of attemptRanks) {
+					rankByAttemptId.set(attemptRank.attemptId, attemptRank.rank);
+				}
 			}
 
 			const items = pagedItems.map((row) => ({
 				...row,
+				attempt: {
+					...row.attempt,
+					rank: rankByAttemptId.get(row.id) ?? null,
+				},
 				subtestAttempts: subtestAttemptsByAttemptId.get(row.id) ?? [],
 			}));
 
