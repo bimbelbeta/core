@@ -93,6 +93,35 @@ export function parseOrderIdCursor(cursor: string): { order: number; id: number 
 	return { order: Number.parseInt(match[1], 10), id: Number.parseInt(match[2], 10) };
 }
 
+export type RankingCursor = {
+	score: string;
+	completedAt: Date | null;
+	id: number;
+};
+
+export function createRankingCursor(score: string, completedAt: Date | null, id: number): string {
+	return encodeCursor(`${score}:${completedAt ? completedAt.getTime() : ""}:${id}`);
+}
+
+export function parseRankingCursor(cursor: string): RankingCursor {
+	const match = /^(-?\d+(?:\.\d+)?):(-?\d+)?:(-?\d+)$/.exec(decodeCursor(cursor));
+	if (!match?.[1] || !match[3]) {
+		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+	}
+	if (!Number.isFinite(Number(match[1]))) {
+		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+	}
+	const completedAt = match[2] !== undefined ? new Date(Number(match[2])) : null;
+	if (completedAt !== null && Number.isNaN(completedAt.getTime())) {
+		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+	}
+	const id = Number.parseInt(match[3], 10);
+	if (!Number.isSafeInteger(id)) {
+		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+	}
+	return { score: match[1], completedAt, id };
+}
+
 export function createStringIdCursor(id: string): string {
 	return encodeCursor(id);
 }
@@ -139,6 +168,11 @@ export function decodeDateStringIdPage(input: PageInput | undefined, defaultLimi
 export function decodeOrderIdPage(input: PageInput | undefined, defaultLimit = 20) {
 	const { limit, backward, cursor, hasCursor } = decodePageInput(input, defaultLimit);
 	return { limit, backward, cursorOrderId: cursor ? parseOrderIdCursor(cursor) : undefined, hasCursor };
+}
+
+export function decodeRankingPage(input: PageInput | undefined, defaultLimit = 20) {
+	const { limit, backward, cursor, hasCursor } = decodePageInput(input, defaultLimit);
+	return { limit, backward, cursorRanking: cursor ? parseRankingCursor(cursor) : undefined, hasCursor };
 }
 
 export interface IdCursorPageInfo {
@@ -211,6 +245,17 @@ export function buildOrderIdCursorPage<T extends { order: number; id: number }>(
 	hasCursor: boolean,
 ): { items: T[]; pageInfo: IdCursorPageInfo } {
 	return buildCursorPage(rows, limit, isBackward, hasCursor, (row) => createOrderIdCursor(row.order, row.id));
+}
+
+export function buildRankingCursorPage<T extends { score: string; completedAt: Date | null; id: number }>(
+	rows: T[],
+	limit: number,
+	isBackward: boolean,
+	hasCursor: boolean,
+): { items: T[]; pageInfo: IdCursorPageInfo } {
+	return buildCursorPage(rows, limit, isBackward, hasCursor, (row) =>
+		createRankingCursor(row.score, row.completedAt, row.id),
+	);
 }
 
 /**

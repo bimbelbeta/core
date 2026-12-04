@@ -2,17 +2,21 @@ import { describe, expect, test } from "bun:test";
 import {
 	buildDateStringIdCursorPage,
 	buildIdCursorPage,
+	buildRankingCursorPage,
 	buildStringIdCursorPage,
 	createDateCursor,
 	createDateStringIdCursor,
 	createIdCursor,
+	createRankingCursor,
 	createStringIdCursor,
 	decodeCursor,
 	decodePageInput,
+	decodeRankingPage,
 	encodeCursor,
 	parseDateCursor,
 	parseDateStringIdCursor,
 	parseIdCursor,
+	parseRankingCursor,
 	parseStringIdCursor,
 } from "./cursor";
 
@@ -239,6 +243,107 @@ describe("decodePageInput", () => {
 			backward: true,
 			cursor: "YQ",
 			hasCursor: true,
+		});
+	});
+});
+
+describe("createRankingCursor / parseRankingCursor", () => {
+	test("round-trips integer and decimal scores with non-null completedAt", () => {
+		const completedAt = new Date("2025-06-15T10:00:00.123Z");
+		expect(parseRankingCursor(createRankingCursor("800", completedAt, 42))).toEqual({
+			score: "800",
+			completedAt,
+			id: 42,
+		});
+		expect(parseRankingCursor(createRankingCursor("83.33", completedAt, 7))).toEqual({
+			score: "83.33",
+			completedAt,
+			id: 7,
+		});
+		expect(parseRankingCursor(createRankingCursor("0.00", new Date(0), 1))).toEqual({
+			score: "0.00",
+			completedAt: new Date(0),
+			id: 1,
+		});
+	});
+
+	test("round-trips null completedAt", () => {
+		expect(parseRankingCursor(createRankingCursor("650.50", null, 19))).toEqual({
+			score: "650.50",
+			completedAt: null,
+			id: 19,
+		});
+	});
+
+	test("rejects malformed ranking cursors", () => {
+		const invalidValues = [
+			"",
+			"not-a-cursor",
+			"800:1234",
+			"abc:1750000000000:1",
+			"80.:1750000000000:1",
+			".5:1750000000000:1",
+			"800:not-a-timestamp:1",
+			"800:999999999999999999999:1",
+			"800:1750000000000:abc",
+			"800:1750000000000:",
+			"800:1750000000000:99999999999999999999",
+		];
+		for (const value of invalidValues) {
+			expect(() => parseRankingCursor(encodeCursor(value))).toThrow("Kursor tidak valid");
+		}
+	});
+});
+
+describe("decodeRankingPage / buildRankingCursorPage", () => {
+	test("decodes forward and backward ranking page inputs", () => {
+		const completedAt = new Date("2025-06-15T10:00:00.000Z");
+		const cursor = createRankingCursor("83.33", completedAt, 5);
+
+		expect(decodeRankingPage(undefined)).toEqual({
+			limit: 20,
+			backward: false,
+			cursorRanking: undefined,
+			hasCursor: false,
+		});
+		expect(decodeRankingPage({ limit: 10, after: cursor })).toEqual({
+			limit: 10,
+			backward: false,
+			cursorRanking: { score: "83.33", completedAt, id: 5 },
+			hasCursor: true,
+		});
+		expect(decodeRankingPage({ limit: 10, before: cursor })).toEqual({
+			limit: 10,
+			backward: true,
+			cursorRanking: { score: "83.33", completedAt, id: 5 },
+			hasCursor: true,
+		});
+	});
+
+	test("builds forward and backward pages preserving precision and null completedAt", () => {
+		const t1 = new Date("2025-06-15T10:00:00.000Z");
+		const rows = [
+			{ id: 1, score: "900.50", completedAt: t1 },
+			{ id: 2, score: "83.33", completedAt: null },
+			{ id: 3, score: "83.33", completedAt: t1 },
+		];
+
+		const forward = buildRankingCursorPage(rows, 2, false, false);
+		expect(forward.items.map((row) => row.id)).toEqual([1, 2]);
+		expect(forward.pageInfo).toEqual({
+			hasNextPage: true,
+			hasPreviousPage: false,
+			startCursor: createRankingCursor("900.50", t1, 1),
+			endCursor: createRankingCursor("83.33", null, 2),
+		});
+
+		const backward = buildRankingCursorPage(rows, 2, true, true);
+		expect(backward.items.map((row) => row.id)).toEqual([2, 1]);
+		expect(backward.pageInfo).toEqual({
+			hasNextPage: true,
+			hasPreviousPage: true,
+			startCursor: createRankingCursor("83.33", null, 2),
+			endCursor: createRankingCursor("900.50", t1, 1),
 		});
 	});
 });
