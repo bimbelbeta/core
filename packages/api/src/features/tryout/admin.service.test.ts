@@ -529,3 +529,102 @@ describe("admin subtest question service", () => {
 		});
 	});
 });
+
+describe("tryout admin score recalculation triggers", () => {
+	test("recalculates only when category switches across TKA and UTBK", async () => {
+		const recalculated: number[][] = [];
+		const scoring = {
+			findTryoutIdBySubtestId: async () => 1,
+			recalculateForTryouts: async (ids: number[]) => {
+				recalculated.push(ids);
+			},
+		};
+		const utbkService = createTryoutAdminService({
+			repository: makeRepository(baseRows({ tryout: { ...tryoutRow, category: "utbk" } })),
+			scoring,
+		});
+		await utbkService.update({ id: 1, title: "Renamed" });
+		await utbkService.update({ id: 1, category: "utbk" });
+		expect(recalculated).toEqual([]);
+
+		await utbkService.update({ id: 1, category: "sma" });
+		expect(recalculated).toEqual([[1]]);
+
+		const tkaService = createTryoutAdminService({
+			repository: makeRepository(baseRows({ tryout: { ...tryoutRow, category: "sd" } })),
+			scoring,
+		});
+		await tkaService.update({ id: 1, category: "smp" });
+		expect(recalculated).toEqual([[1]]);
+
+		await tkaService.update({ id: 1, category: "utbk" });
+		expect(recalculated).toEqual([[1], [1]]);
+	});
+
+	test("updateSubtest recalculates only when scoringMap changes on UTBK tryout", async () => {
+		const recalculated: number[][] = [];
+		const scoring = {
+			findTryoutIdBySubtestId: async () => 1,
+			recalculateForTryouts: async (ids: number[]) => {
+				recalculated.push(ids);
+			},
+		};
+		const utbkService = createTryoutAdminService({
+			repository: makeRepository(
+				baseRows({
+					tryout: { ...tryoutRow, category: "utbk" },
+					subtest: { ...subtestRow, scoringMap: { "1": 500 } },
+				}),
+			),
+			scoring,
+		});
+		await utbkService.updateSubtest({ id: 10, name: "Renamed" });
+		await utbkService.updateSubtest({ id: 10, scoringMap: { "1": 500 } });
+		expect(recalculated).toEqual([]);
+
+		await utbkService.updateSubtest({ id: 10, scoringMap: { "1": 750 } });
+		expect(recalculated).toEqual([[1]]);
+
+		const tkaService = createTryoutAdminService({
+			repository: makeRepository(
+				baseRows({
+					tryout: { ...tryoutRow, category: "sma" },
+					subtest: { ...subtestRow, scoringMap: { "1": 500 } },
+				}),
+			),
+			scoring,
+		});
+		await tkaService.updateSubtest({ id: 10, scoringMap: { "1": 750 } });
+		expect(recalculated).toEqual([[1]]);
+	});
+
+	test("triggers recalculation on removeSubtest and subtest question membership mutations", async () => {
+		const recalculated: number[][] = [];
+		const scoring = {
+			findTryoutIdBySubtestId: async () => 1,
+			recalculateForTryouts: async (ids: number[]) => {
+				recalculated.push(ids);
+			},
+		};
+		const service = createTryoutAdminService({
+			repository: makeRepository(
+				baseRows({
+					subtest: subtestRow,
+					subtestQuestion: undefined,
+					subtestQuestionIds: [],
+					removedSubtestQuestions: [subtestQuestionRow],
+					removedSubtestQuestion: [subtestQuestionRow],
+				}),
+			),
+			scoring,
+		});
+
+		await service.addQuestionToSubtest({ subtestId: 10, questionId: 5 });
+		await service.bulkAddQuestionsToSubtest({ subtestId: 10, questionIds: [6, 7] });
+		await service.removeQuestionFromSubtest({ subtestId: 10, questionId: 5 });
+		await service.bulkRemoveQuestionsFromSubtest({ subtestId: 10, questionIds: [6] });
+		await service.removeSubtest({ id: 10 });
+
+		expect(recalculated).toEqual([[1], [1], [1], [1], [1]]);
+	});
+});
