@@ -2,7 +2,12 @@ import type { TryoutCategory } from "@bimbelbeta/contract/common/enums";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
-import { buildDateIdCursorPage, decodeDateIdPage } from "@/lib/pagination/cursor";
+import {
+	buildDateIdCursorPage,
+	buildRankingCursorPage,
+	decodeDateIdPage,
+	decodeRankingPage,
+} from "@/lib/pagination/cursor";
 import { availabilityOf } from "./availability";
 import { flattenReviewQuestions, flattenTryoutQuestions } from "./question-utils";
 import { type AttemptWithSubtestAttempts, createTryoutRepository, type TryoutRepository } from "./repository";
@@ -13,6 +18,7 @@ import { reconcileTimeline, type TimelinePhase } from "./timeline";
 
 export type ReadRepository = Pick<
 	TryoutRepository,
+	| "findTryoutById"
 	| "findPublishedTryoutWithSubtests"
 	| "findAttemptWithSubtestAttempts"
 	| "listForMember"
@@ -24,6 +30,8 @@ export type ReadRepository = Pick<
 	| "findAttemptForReview"
 	| "findSubtestName"
 	| "listSubtestQuestionRows"
+	| "listRanking"
+	| "findUserRanking"
 >;
 
 export type ReadServiceDependencies = {
@@ -262,18 +270,49 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 		},
 
 		async ranking(
-			_input: { id: number; limit?: number; after?: string; before?: string; search?: string; universityId?: number },
-			_caller: Session["user"],
+			input: { id: number; limit?: number; after?: string; before?: string; search?: string; universityId?: number },
+			caller: Session["user"],
 		) {
+			const tryoutData = await repository.findTryoutById(input.id);
+			if (!tryoutData || tryoutData.status === "draft") {
+				throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+			}
+
+			const { limit, backward: isBackward, cursorRanking, hasCursor } = decodeRankingPage(input);
+			const search = input.search?.trim() || undefined;
+
+			const [rows, myRankRow] = await Promise.all([
+				repository.listRanking({
+					tryoutId: input.id,
+					limit,
+					backward: isBackward,
+					cursor: cursorRanking,
+					search,
+					universityId: input.universityId,
+				}),
+				repository.findUserRanking(input.id, caller.id),
+			]);
+
+			const { items, pageInfo } = buildRankingCursorPage(rows, limit, isBackward, hasCursor);
+
 			return {
-				items: [],
-				myRank: null,
-				pageInfo: {
-					hasNextPage: false,
-					hasPreviousPage: false,
-					startCursor: null,
-					endCursor: null,
-				},
+				items: items.map((row) => ({
+					rank: row.rank,
+					userId: row.userId,
+					name: row.name,
+					targetUniversityName: row.targetUniversityName,
+					targetStudyProgramName: row.targetStudyProgramName,
+					score: Number(row.score),
+				})),
+				myRank: myRankRow
+					? {
+							rank: myRankRow.rank,
+							score: Number(myRankRow.score),
+							totalParticipants: myRankRow.totalParticipants,
+							percentile: Math.ceil(((myRankRow.countStrictlyHigher + 1) / myRankRow.totalParticipants) * 100),
+						}
+					: null,
+				pageInfo,
 			};
 		},
 

@@ -99,7 +99,7 @@ export type RankingCursor = {
 	id: number;
 };
 
-export function createRankingCursor(score: string, completedAt: Date | null, id: number): string {
+export function createRankingCursor(score: string | number, completedAt: Date | null, id: number): string {
 	return encodeCursor(`${score}:${completedAt ? completedAt.getTime() : ""}:${id}`);
 }
 
@@ -238,7 +238,7 @@ export function buildOrderIdCursorPage<T extends { order: number; id: number }>(
 	return buildCursorPage(rows, limit, isBackward, hasCursor, (row) => createOrderIdCursor(row.order, row.id));
 }
 
-export function buildRankingCursorPage<T extends { score: string; completedAt: Date | null; id: number }>(
+export function buildRankingCursorPage<T extends { score: string | number; completedAt: Date | null; id: number }>(
 	rows: T[],
 	limit: number,
 	isBackward: boolean,
