@@ -6,8 +6,9 @@ import {
 	tryoutSubtest,
 	tryoutSubtestAttempt,
 	tryoutSubtestQuestion,
+	tryoutUserAnswer,
 } from "@bimbelbeta/db/schema/tryout";
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { SubtestAttemptRow, SubtestRow } from "./repository";
 import type { SubtestMaxScoreInput, TryoutScoreResult } from "./scoring";
 
@@ -20,6 +21,14 @@ export type ScoringAnswerRow = {
 };
 
 export type SubtestScoringInput = SubtestMaxScoreInput & { tryoutId: number };
+
+export type ExportSubtestScoreRow = {
+	tryoutAttemptId: number;
+	subtestId: number;
+	score: number | null;
+	correctCount: number;
+	questionCount: number;
+};
 
 export function createScoringRepository(client: DbClient) {
 	async function listSubtestAttemptScoreInputs(
@@ -37,6 +46,7 @@ export function createScoringRepository(client: DbClient) {
 	}
 
 	async function listSubtestScoringInputs(tryoutIds: number[]): Promise<SubtestScoringInput[]> {
+		if (tryoutIds.length === 0) return [];
 		const questionCount =
 			sql<number>`(select count(*) from ${tryoutSubtestQuestion} where ${tryoutSubtestQuestion.subtestId} = ${tryoutSubtest.id})`.mapWith(
 				Number,
@@ -105,6 +115,72 @@ export function createScoringRepository(client: DbClient) {
 		await client.update(tryoutAttempt).set({ score: scores.totalScore }).where(eq(tryoutAttempt.id, attemptId));
 	}
 
+	async function listExportSubtestScores(tryoutAttemptIds: number[]): Promise<ExportSubtestScoreRow[]> {
+		if (tryoutAttemptIds.length === 0) return [];
+		const isCorrect = sql<boolean>`
+			case
+				when ${question.type} = 'multiple_choice' then exists (
+					select 1
+					from ${questionChoice}
+					where ${questionChoice.id} = ${tryoutUserAnswer.selectedChoiceId}
+					and ${questionChoice.isCorrect}
+				)
+				when ${question.type} = 'multiple_choice_complex' then
+					${tryoutUserAnswer.selectedChoiceIds} is not null
+					and exists (
+						select 1
+						from ${questionChoice}
+						where ${questionChoice.questionId} = ${question.id}
+						and ${questionChoice.isCorrect}
+					)
+					and not exists (
+						select 1
+						from ${questionChoice}
+						where ${questionChoice.questionId} = ${question.id}
+						and (
+							(${questionChoice.isCorrect} and not (${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds})))
+							or (not ${questionChoice.isCorrect} and ${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds}))
+						)
+					)
+				when ${question.type} = 'essay' then
+					${tryoutUserAnswer.essayAnswer} is not null
+					and ${question.essayCorrectAnswer} is not null
+					and btrim(${tryoutUserAnswer.essayAnswer}) <> ''
+					and btrim(${question.essayCorrectAnswer}) <> ''
+					and lower(btrim(${tryoutUserAnswer.essayAnswer})) = lower(btrim(${question.essayCorrectAnswer}))
+				else false
+			end
+		`;
+
+		return client
+			.select({
+				tryoutAttemptId: tryoutSubtestAttempt.tryoutAttemptId,
+				subtestId: tryoutSubtestAttempt.subtestId,
+				score: tryoutSubtestAttempt.score,
+				correctCount: sql<number>`count(*) filter (where ${isCorrect})`.mapWith(Number),
+				questionCount: sql<number>`count(${question.id})`.mapWith(Number),
+			})
+			.from(tryoutSubtestAttempt)
+			.innerJoin(tryoutSubtest, eq(tryoutSubtest.id, tryoutSubtestAttempt.subtestId))
+			.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtestAttempt.subtestId))
+			.leftJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
+			.leftJoin(
+				tryoutUserAnswer,
+				and(
+					eq(tryoutUserAnswer.attemptId, tryoutSubtestAttempt.tryoutAttemptId),
+					eq(tryoutUserAnswer.questionId, tryoutSubtestQuestion.questionId),
+				),
+			)
+			.where(inArray(tryoutSubtestAttempt.tryoutAttemptId, tryoutAttemptIds))
+			.groupBy(
+				tryoutSubtestAttempt.tryoutAttemptId,
+				tryoutSubtestAttempt.subtestId,
+				tryoutSubtestAttempt.score,
+				tryoutSubtest.order,
+			)
+			.orderBy(asc(tryoutSubtestAttempt.tryoutAttemptId), asc(tryoutSubtest.order));
+	}
+
 	return {
 		listSubtestAttemptScoreInputs,
 		listSubtestScoringInputs,
@@ -113,6 +189,7 @@ export function createScoringRepository(client: DbClient) {
 		listQuestionsForScoring,
 		listChoiceCorrectness,
 		saveScores,
+		listExportSubtestScores,
 	};
 }
 

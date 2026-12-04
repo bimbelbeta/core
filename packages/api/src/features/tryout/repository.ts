@@ -51,7 +51,7 @@ export type SubmissionAttempt = AttemptRow & {
 
 export type SubtestStartAttempt = Pick<AttemptRow, "id" | "status" | "deadline" | "breakEndsAt" | "isRevoked"> & {
 	subtestAttempts: SubtestAttemptRow[];
-	tryout: (Pick<TryoutRow, "id"> & { subtests: SubtestRow[] }) | null;
+	tryout: (Pick<TryoutRow, "id"> & { category?: TryoutRow["category"]; subtests: SubtestRow[] }) | null;
 };
 
 export type ActiveSessionAttempt = Pick<AttemptRow, "id" | "breakEndsAt"> & {
@@ -124,6 +124,8 @@ export type AnswerFields = {
 	selectedChoiceIds: number[] | null;
 	essayAnswer: string | null;
 };
+
+export type UserFinishedAttemptSummary = Pick<AttemptRow, "id" | "attemptNumber" | "score" | "status" | "completedAt">;
 
 export type MemberListQuery = {
 	userId: string;
@@ -393,6 +395,30 @@ export function createTryoutRepository(client: DbClient) {
 		});
 	}
 
+	async function listUserFinishedAttemptsForTryout(
+		tryoutId: number,
+		userId: string,
+	): Promise<UserFinishedAttemptSummary[]> {
+		return client
+			.select({
+				id: tryoutAttempt.id,
+				attemptNumber: tryoutAttempt.attemptNumber,
+				score: tryoutAttempt.score,
+				status: tryoutAttempt.status,
+				completedAt: tryoutAttempt.completedAt,
+			})
+			.from(tryoutAttempt)
+			.where(
+				and(
+					eq(tryoutAttempt.tryoutId, tryoutId),
+					eq(tryoutAttempt.userId, userId),
+					eq(tryoutAttempt.status, "finished"),
+					eq(tryoutAttempt.isRevoked, false),
+				),
+			)
+			.orderBy(asc(tryoutAttempt.attemptNumber));
+	}
+
 	async function findAttemptForSubtestStart(
 		tryoutId: number,
 		userId: string,
@@ -403,7 +429,7 @@ export function createTryoutRepository(client: DbClient) {
 			with: {
 				subtestAttempts: true,
 				tryout: {
-					columns: { id: true },
+					columns: { id: true, category: true },
 					with: { subtests: { orderBy: (subtests, { asc }) => [asc(subtests.order)] } },
 				},
 			},
@@ -497,6 +523,7 @@ export function createTryoutRepository(client: DbClient) {
 		findFeatured,
 		listHistory,
 		findFinishedAttemptResult,
+		listUserFinishedAttemptsForTryout,
 		findAttemptForReview,
 		findSubtestName,
 		listSubtestQuestionRows,
