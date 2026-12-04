@@ -3,10 +3,20 @@ import {
 	calcTotalScore,
 	calcTryoutMaxScore,
 	getScoreFromMap,
+	isTkaCategory,
 	scoreComplexChoice,
 	scoreEssay,
 	scoreMultipleChoice,
 } from "./scoring";
+
+describe("isTkaCategory", () => {
+	test("returns true for sd, smp, sma and false for utbk", () => {
+		expect(isTkaCategory("sd")).toBe(true);
+		expect(isTkaCategory("smp")).toBe(true);
+		expect(isTkaCategory("sma")).toBe(true);
+		expect(isTkaCategory("utbk")).toBe(false);
+	});
+});
 
 describe("getScoreFromMap", () => {
 	test("returns mapped score when key exists", () => {
@@ -47,6 +57,15 @@ describe("getScoreFromMap", () => {
 
 	test("returns 0 when totalCount is 0 (prevents NaN)", () => {
 		expect(getScoreFromMap(null, 0, 0)).toBe(0);
+	});
+
+	test("for TKA ignores scoringMap and returns 0-100 rounded to 2 decimal places", () => {
+		const map = { "0": 100, "2": 999, "3": 1000 };
+		expect(getScoreFromMap(map, 2, 3, "sma")).toBe(66.67);
+		expect(getScoreFromMap(map, 1, 3, "smp")).toBe(33.33);
+		expect(getScoreFromMap(map, 3, 3, "sd")).toBe(100);
+		expect(getScoreFromMap(map, 0, 3, "sd")).toBe(0);
+		expect(getScoreFromMap(map, 0, 0, "sma")).toBe(0);
 	});
 });
 
@@ -99,6 +118,20 @@ describe("scoreComplexChoice", () => {
 			{ id: 2, isCorrect: false },
 		];
 		expect(scoreComplexChoice([1], single)).toBe(true);
+	});
+
+	test("returns false when question has zero correct choices", () => {
+		const noCorrect = [
+			{ id: 1, isCorrect: false },
+			{ id: 2, isCorrect: false },
+		];
+		expect(scoreComplexChoice([], noCorrect)).toBe(false);
+		expect(scoreComplexChoice([1], noCorrect)).toBe(false);
+	});
+
+	test("ignores stale deleted choice IDs in selectedIds", () => {
+		expect(scoreComplexChoice([1, 2, 999], choices)).toBe(true);
+		expect(scoreComplexChoice([1, 2, 3, 999], choices)).toBe(false);
 	});
 });
 
@@ -162,6 +195,21 @@ describe("calcTryoutMaxScore", () => {
 	test("no subtests → 0", () => {
 		expect(calcTryoutMaxScore([])).toBe(0);
 	});
+
+	test("for TKA returns 100 when at least one subtest has questions, else 0", () => {
+		expect(calcTryoutMaxScore([{ scoringMap: { "10": 850 }, questionCount: 10 }], "sma")).toBe(100);
+		expect(
+			calcTryoutMaxScore(
+				[
+					{ scoringMap: null, questionCount: 0 },
+					{ scoringMap: { "5": 900 }, questionCount: 5 },
+				],
+				"sd",
+			),
+		).toBe(100);
+		expect(calcTryoutMaxScore([{ scoringMap: { "0": 500 }, questionCount: 0 }], "smp")).toBe(0);
+		expect(calcTryoutMaxScore([], "sma")).toBe(0);
+	});
 });
 
 describe("calcTotalScore", () => {
@@ -179,5 +227,12 @@ describe("calcTotalScore", () => {
 
 	test("rounds to nearest integer", () => {
 		expect(calcTotalScore([500, 501])).toBe(501);
+	});
+
+	test("for TKA rounds average to 2 decimal places", () => {
+		expect(calcTotalScore([66.67, 0], "sma")).toBe(33.34);
+		expect(calcTotalScore([100, 50, 0], "sd")).toBe(50);
+		expect(calcTotalScore([100, 0, 0], "smp")).toBe(33.33);
+		expect(calcTotalScore([], "sma")).toBe(0);
 	});
 });
