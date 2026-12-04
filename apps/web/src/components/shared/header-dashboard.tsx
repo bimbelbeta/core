@@ -1,5 +1,5 @@
 import { ListIcon, SignOutIcon, XIcon } from "@phosphor-icons/react";
-import { Link, useLocation, useRouteContext, useRouterState } from "@tanstack/react-router";
+import { Link, linkOptions, useLocation, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, useMotionValueEvent, useScroll } from "motion/react";
 import * as m from "motion/react-m";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -15,28 +15,37 @@ import {
 	DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 
-const links = [
+const navigationItems = [
 	{
-		name: "Dashboard",
-		to: "/dashboard",
-		external: false,
+		name: "Beranda",
+		matchPath: "/dashboard",
+		linkProps: linkOptions({ to: "/dashboard" }),
 	},
 	{
 		name: "Kelas",
-		to: "/classes",
-		external: false,
+		matchPath: "/classes",
+		linkProps: linkOptions({ to: "/classes" }),
 	},
 	{
-		name: "Tryout",
-		to: "/tryout",
-		external: false,
+		name: "Tryout UTBK",
+		matchPath: "/tryout",
+		matchLevel: "utbk",
+		linkProps: linkOptions({ to: "/tryout", search: { level: "utbk" } }),
 	},
 	{
-		name: "Premium",
-		to: "/premium",
-		external: false,
+		name: "Tryout TKA",
+		matchPath: "/tryout",
+		matchLevel: "tka",
+		linkProps: linkOptions({ to: "/tryout", search: { level: "tka" } }),
 	},
 ] as const;
+
+function isNavigationItemActive(item: (typeof navigationItems)[number], pathname: string, searchStr: string) {
+	if (!pathname.startsWith(item.matchPath)) return false;
+	if (!("matchLevel" in item)) return true;
+	const level = new URLSearchParams(searchStr).get("level") ?? "utbk";
+	return level === item.matchLevel;
+}
 
 export function HeaderDashboard() {
 	const location = useLocation();
@@ -49,7 +58,9 @@ export function HeaderDashboard() {
 
 	const navRef = useRef<HTMLDivElement>(null);
 	const [activeInset, setActiveInset] = useState<{ left: number; right: number } | null>(null);
-	const activeIndex = links.findIndex((link) => location.pathname.startsWith(link.to));
+	const activeIndex = navigationItems.findIndex((item) =>
+		isNavigationItemActive(item, location.pathname, location.searchStr),
+	);
 
 	useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 0));
 
@@ -83,11 +94,10 @@ export function HeaderDashboard() {
 				</Link>
 
 				<div className="flex items-center gap-6">
-					{/* Desktop Navigation */}
 					<div ref={navRef} className="relative hidden h-full items-center gap-2 md:flex">
-						{links.map((link) => (
-							<Button key={link.to} size="xl" variant="ghost" asChild>
-								<Link to={link.to}>{link.name}</Link>
+						{navigationItems.map((item) => (
+							<Button key={item.name} size="xl" variant="ghost" asChild>
+								<Link {...item.linkProps}>{item.name}</Link>
 							</Button>
 						))}
 						{activeInset && (
@@ -100,19 +110,18 @@ export function HeaderDashboard() {
 								}}
 								transition={{ duration: 0.3, ease: "easeOut" }}
 							>
-								{links.map((link) => (
+								{navigationItems.map((item) => (
 									<span
-										key={link.to}
+										key={item.name}
 										className={buttonVariants({ size: "xl", variant: "ghost", className: "text-white" })}
 									>
-										{link.name}
+										{item.name}
 									</span>
 								))}
 							</m.div>
 						)}
 					</div>
 
-					{/* Desktop User Profile */}
 					<div className="hidden md:flex md:items-center md:gap-4">
 						<DropdownMenu>
 							<DropdownMenuTrigger>
@@ -130,7 +139,6 @@ export function HeaderDashboard() {
 						</DropdownMenu>
 					</div>
 
-					{/* Mobile Menu Button */}
 					<Button
 						variant="ghost"
 						size="icon"
@@ -143,7 +151,6 @@ export function HeaderDashboard() {
 				</div>
 			</div>
 
-			{/* Mobile Menu Overlay */}
 			<AnimatePresence>
 				{mobileMenuOpen && (
 					<div className="fixed inset-0 z-50 md:hidden">
@@ -178,34 +185,19 @@ export function HeaderDashboard() {
 								animate={{ opacity: 1, y: 0 }}
 								transition={{ delay: 0.1, duration: 0.3 }}
 							>
-								{links.map((link) => {
-									const isActive = !link.external && location.pathname.startsWith(link.to);
-
-									if (link.external) {
-										return (
-											<a
-												key={link.to}
-												href={link.to}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="text-secondary-900 hover:bg-accent rounded-md px-4 py-3 text-lg font-medium"
-												onClick={() => setMobileMenuOpen(false)}
-											>
-												{link.name}
-											</a>
-										);
-									}
+								{navigationItems.map((item) => {
+									const isActive = isNavigationItemActive(item, location.pathname, location.searchStr);
 
 									return (
 										<Link
-											key={link.to}
-											to={link.to}
+											key={item.name}
+											{...item.linkProps}
 											className={`hover:bg-accent rounded-md px-4 py-3 text-lg ${
 												isActive ? "bg-secondary-100/50 text-secondary-800 font-bold" : "text-secondary-900 font-medium"
 											}`}
 											onClick={() => setMobileMenuOpen(false)}
 										>
-											{link.name}
+											{item.name}
 										</Link>
 									);
 								})}

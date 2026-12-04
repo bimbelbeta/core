@@ -1,11 +1,10 @@
 import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import { ArrowUpRightIcon, CalendarBlankIcon, InfoIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, InfoIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,19 +39,11 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 
 	return (
 		<section className="flex flex-col gap-6">
-			{/*
-			<Card className="border border-secondary-500 bg-secondary-500/20">
-				<CardHeader className="flex items-center justify-between">
-					<CardTitle className="text-primary-800">Mulai Tryout Sekarang</CardTitle>
-				</CardHeader>
-			</Card>
-			*/}
-
 			<section className="space-y-4">
 				<div className="flex items-end justify-between gap-4">
 					<div className="space-y-1">
 						<Typography variant="subtitle2">Tryout yang tersedia</Typography>
-						<Typography tone="muted">Pilih TO publik lalu masukkan kode akses seperti biasa.</Typography>
+						<Typography tone="muted">Pilih tryout publik yang tersedia untuk mulai mengerjakan.</Typography>
 					</div>
 					<Dialog>
 						<DialogTrigger asChild>
@@ -116,7 +107,7 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 											<Separator />
 											<Typography tone="muted">
 												{tryout.isOpen
-													? "Siap dipilih dan dimulai dengan kode akses."
+													? "Tryout siap dipilih dan langsung dikerjakan."
 													: "Tryout ini sudah dipublikasikan, tetapi jadwalnya belum dibuka."}
 											</Typography>
 										</div>
@@ -132,21 +123,6 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 					);
 				})()}
 			</section>
-
-			<Card tone="warning">
-				<CardHeader className="flex items-center justify-between">
-					<CardTitle>
-						Akses Pembahasan Dengan <span className="font-semibold">Tryout Premium</span>
-					</CardTitle>
-					<CardAction className="mt-auto">
-						<Button size="icon" asChild>
-							<Link to="/premium" aria-label="Lihat Tryout Premium">
-								<ArrowUpRightIcon weight="bold" />
-							</Link>
-						</Button>
-					</CardAction>
-				</CardHeader>
-			</Card>
 		</section>
 	);
 }

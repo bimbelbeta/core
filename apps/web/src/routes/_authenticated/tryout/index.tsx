@@ -1,12 +1,8 @@
-import { CoinsIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type } from "arktype";
-import ErrorComponent from "@/components/shared/error";
-import { PageBanner, PageBannerPill } from "@/components/ui/page-banner";
+import { PageBanner } from "@/components/ui/page-banner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
-import { orpc } from "@/lib/orpc";
 import { TargetSelectionDialog } from "@/routes/_authenticated/-components/target-selection-dialog";
 import { GuidelineActivity } from "./-components/guideline-activity";
 import { PassingGradeDialog } from "./-components/passing-grade-dialog";
@@ -36,7 +32,7 @@ const TRYOUT_LEVELS = {
 
 type TryoutLevel = keyof typeof TRYOUT_LEVELS;
 
-function TryoutHeader({ creditBalance, level }: { creditBalance: number; level: TryoutLevel }) {
+function TryoutHeader({ level }: { level: TryoutLevel }) {
 	const currentLevel = TRYOUT_LEVELS[level];
 
 	return (
@@ -44,23 +40,7 @@ function TryoutHeader({ creditBalance, level }: { creditBalance: number; level: 
 			title={currentLevel.title}
 			description={currentLevel.description}
 			image={{ src: "/stock/tryout.webp", alt: "Tryout Header Avatar" }}
-		>
-			{creditBalance > 0 ? (
-				<PageBannerPill>
-					<CoinsIcon weight="fill" className="text-yellow-300" />
-					<span>
-						Kredit Tryout: <strong>{creditBalance}</strong>
-					</span>
-				</PageBannerPill>
-			) : (
-				<PageBannerPill asChild>
-					<Link to="/premium">
-						<CoinsIcon />
-						Beli Kredit Tryout
-					</Link>
-				</PageBannerPill>
-			)}
-		</PageBanner>
+		/>
 	);
 }
 
@@ -76,18 +56,18 @@ function RouteComponent() {
 		});
 	};
 
-	const creditBalanceQuery = useQuery(orpc.credit.balance.queryOptions());
-	const creditBalance = creditBalanceQuery.data?.balance ?? 0;
-
-	if (creditBalanceQuery.isError) {
-		return <ErrorComponent error={creditBalanceQuery.error} />;
-	}
-
 	return (
 		<>
 			<TargetSelectionDialog />
-			<TryoutHeader creditBalance={creditBalance} level={activeLevel} />
-			<Tabs value={activeLevel} onValueChange={(value) => setLevel(value as TryoutLevel)}>
+			<TryoutHeader level={activeLevel} />
+			<Tabs
+				value={activeLevel}
+				onValueChange={(value) => {
+					if (value === "tka" || value === "utbk") {
+						setLevel(value);
+					}
+				}}
+			>
 				<TabsList>
 					{Object.entries(TRYOUT_LEVELS).map(([levelKey, config]) => (
 						<TabsTrigger key={levelKey} value={levelKey}>
