@@ -1,18 +1,5 @@
 import type * as React from "react";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-
-function SidebarInput({ className, ...props }: React.ComponentProps<typeof Input>) {
-	return (
-		<Input
-			data-slot="sidebar-input"
-			data-sidebar="input"
-			className={cn("bg-background h-8 w-full shadow-none", className)}
-			{...props}
-		/>
-	);
-}
 
 function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
 	return (
@@ -36,17 +23,6 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof Separator>) {
-	return (
-		<Separator
-			data-slot="sidebar-separator"
-			data-sidebar="separator"
-			className={cn("bg-sidebar-border mx-2 w-auto", className)}
-			{...props}
-		/>
-	);
-}
-
 function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
@@ -61,4 +37,4 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-export { SidebarContent, SidebarFooter, SidebarHeader, SidebarInput, SidebarSeparator };
+export { SidebarContent, SidebarFooter, SidebarHeader };

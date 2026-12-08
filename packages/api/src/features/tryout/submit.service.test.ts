@@ -1,80 +1,18 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { DomainError } from "@/lib/domain-error";
-import type { AttemptRow, ScoringAnswerRow, SubmissionAttempt } from "./repository";
+import { makeAttemptRow, makeSubtest, makeSubtestAttempt, makeTryout } from "@/test-fixtures";
+import type { ScoringAnswerRow, SubmissionAttempt } from "./repository";
 import type { TryoutScoreResult } from "./scoring";
 import { createSubmitService, type SubmitRepository, type SubmitServiceDependencies } from "./submit.service";
 
 const deadline = new Date("2100-01-01");
-const subtests = [
-	{
-		id: 1,
-		tryoutId: 1,
-		name: "First",
-		description: null,
-		duration: 30,
-		questionOrder: "sequential",
-		order: 1,
-		scoringMap: null,
-		createdAt: null,
-		updatedAt: null,
-	},
-	{
-		id: 2,
-		tryoutId: 1,
-		name: "Second",
-		description: null,
-		duration: 30,
-		questionOrder: "sequential",
-		order: 2,
-		scoringMap: null,
-		createdAt: null,
-		updatedAt: null,
-	},
-];
-const attemptRow = {
-	id: 8,
-	userId: "user-1",
-	tryoutId: 1,
-	attemptNumber: 1,
-	startedAt: new Date(),
-	deadline,
-	completedAt: null,
-	breakEndsAt: null,
-	status: "ongoing" as const,
-	score: null,
-	submittedImageUrl: null,
-	isRevoked: false,
-	usedCredit: false,
-	usedAccessCode: false,
-	accessCodeId: null,
-};
-const ongoingSubtestAttempt = {
-	id: 5,
-	tryoutAttemptId: 8,
-	subtestId: 1,
-	startedAt: new Date(),
-	completedAt: null,
-	deadline,
-	status: "ongoing" as const,
-	score: null,
-	autoSubmitted: false,
-};
+const subtests = [makeSubtest({ id: 1, name: "First", order: 1 }), makeSubtest({ id: 2, name: "Second", order: 2 })];
+const attemptRow = makeAttemptRow({ deadline });
+const ongoingSubtestAttempt = makeSubtestAttempt({ deadline });
 const attempt: SubmissionAttempt = {
-	...(attemptRow satisfies AttemptRow),
+	...attemptRow,
 	subtestAttempts: [ongoingSubtestAttempt],
-	tryout: {
-		id: 1,
-		title: "Tryout",
-		description: null,
-		passingGrade: 600,
-		category: "utbk" as const,
-		status: "published" as const,
-		startsAt: null,
-		endsAt: null,
-		createdAt: null,
-		updatedAt: null,
-		subtests,
-	},
+	tryout: { ...makeTryout(), subtests },
 };
 
 type InsertedSubtestAttempt = {

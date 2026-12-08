@@ -1,4 +1,4 @@
-import { canAccessContent } from "@bimbelbeta/contract/common/content-access";
+import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import type { QuestionRepository } from "@/features/question/repository";

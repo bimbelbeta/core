@@ -1,3 +1,4 @@
+import { isSubjectPremium } from "@bimbelbeta/contract/common/feature-flags";
 import { ArrowRightIcon, LockIcon, LockKeyIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -6,7 +7,6 @@ import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { authClient } from "@/lib/auth-client";
-import { isSubjectPremium } from "@/lib/premium-config";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";

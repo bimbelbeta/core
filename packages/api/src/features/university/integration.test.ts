@@ -3,40 +3,13 @@ import { db } from "@bimbelbeta/db";
 import { university } from "@bimbelbeta/db/schema/university";
 import { call } from "@orpc/server";
 import { like } from "drizzle-orm";
-import type { Session } from "@/context";
 import { appRouter } from "@/routers";
+import { makeSession } from "@/test-fixtures";
 
 const enabled = !!process.env.TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.TEST_DATABASE_URL;
 const testSessionId = `university-integration-${crypto.randomUUID()}`;
 const slugPrefix = "university-integration-";
-const now = new Date();
-const session = {
-	user: {
-		id: testSessionId,
-		name: testSessionId,
-		email: `${testSessionId}@example.com`,
-		emailVerified: false,
-		image: null,
-		createdAt: now,
-		updatedAt: now,
-		role: "admin",
-		isPremium: false,
-		premiumExpiresAt: null,
-		tryoutCredits: 0,
-		targetUniversityId: null,
-		targetStudyProgramId: null,
-	},
-	session: {
-		id: testSessionId,
-		userId: testSessionId,
-		token: testSessionId,
-		expiresAt: new Date("2100-01-01"),
-		createdAt: now,
-		updatedAt: now,
-		ipAddress: null,
-		userAgent: null,
-	},
-} satisfies Session;
+const session = makeSession({ id: testSessionId, role: "admin", tryoutCredits: 0 });
 const options = { context: { session } };
 const missingId = 999_999_999;
 

@@ -1,19 +1,5 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
-	"ignore": [
-		"**/dist/**",
-		"apps/web/src/components/ui/**",
-		"apps/web/src/components/tiptap-*/**",
-		"apps/web/src/lib/tiptap-utils.ts",
-		"apps/web/src/hooks/use-composed-ref.ts",
-		"apps/web/src/hooks/use-element-rect.ts",
-		"apps/web/src/hooks/use-throttled-callback.ts",
-		"apps/web/src/hooks/use-unmount.ts"
-	],
-	"ignoreDependencies": ["shadcn"],
-	"workspaces": {
-		"packages/auth": {
-			"ignoreDependencies": ["zod"]
-		}
-	}
+	"ignore": ["**/dist/**"],
+	"ignoreDependencies": ["shadcn"]
 }

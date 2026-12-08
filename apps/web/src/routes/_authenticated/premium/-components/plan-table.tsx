@@ -1,9 +1,9 @@
 import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
+import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
-import { PAYMENTS_ENABLED } from "@/lib/billing-config";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatRupiah } from "@/lib/formatter";
 import { isSubscriptionVariant } from "@/lib/schemas";
@@ -120,10 +120,16 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 								variant="outline"
 								className="mt-2 w-full"
 								isPending={isPending}
-								disabled={!PAYMENTS_ENABLED || isOwned || isPending}
+								disabled={!FEATURE_FLAGS.payments || isOwned || isPending}
 								onClick={() => onPurchase(plan.slug)}
 							>
-								{isOwned ? "Paket aktif" : !PAYMENTS_ENABLED ? "Segera hadir" : isPremiumPlan ? "Langganan" : "Beli"}
+								{isOwned
+									? "Paket aktif"
+									: !FEATURE_FLAGS.payments
+										? "Segera hadir"
+										: isPremiumPlan
+											? "Langganan"
+											: "Beli"}
 							</Button>
 						</div>
 					);
