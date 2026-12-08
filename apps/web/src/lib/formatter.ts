@@ -1,16 +1,18 @@
+const rupiahFormatter = new Intl.NumberFormat("id-ID", {
+	style: "currency",
+	currency: "IDR",
+	maximumFractionDigits: 0,
+});
+
+const countFormatter = new Intl.NumberFormat("id-ID");
+
 export function formatRupiah(value: number | string) {
 	const num = typeof value === "string" ? Number.parseFloat(value) : value;
-	return new Intl.NumberFormat("id-ID", {
-		style: "currency",
-		currency: "IDR",
-		maximumFractionDigits: 0,
-	})
-		.format(num)
-		.replace(/\s/g, "");
+	return rupiahFormatter.format(num).replace(/\s/g, "");
 }
 
 export function formatCount(value: number) {
-	return new Intl.NumberFormat("id-ID").format(value);
+	return countFormatter.format(value);
 }
 
 export function gradeLabel(category: string, gradeLevel: number | null) {

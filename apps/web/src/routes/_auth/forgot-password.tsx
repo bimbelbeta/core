@@ -19,6 +19,7 @@ const resetPasswordSearchSchema = type({
 });
 
 export const Route = createFileRoute("/_auth/forgot-password")({
+	validateSearch: resetPasswordSearchSchema,
 	head: () => ({
 		meta: createMeta({
 			title: "Lupa Password",
@@ -26,7 +27,6 @@ export const Route = createFileRoute("/_auth/forgot-password")({
 		}),
 	}),
 	component: RouteComponent,
-	validateSearch: resetPasswordSearchSchema,
 });
 
 function RouteComponent() {
@@ -41,17 +41,22 @@ function RouteComponent() {
 		},
 		onSubmit: async ({ value }) => {
 			setIsSubmitting(true);
-			const { error } = await authClient.requestPasswordReset({
-				email: value.email,
-				redirectTo: `${window.location.origin}/reset-password`,
-			});
+			try {
+				const { error } = await authClient.requestPasswordReset({
+					email: value.email,
+					redirectTo: `${window.location.origin}/reset-password`,
+				});
 
-			if (error) {
-				toast.error(error.message || "Terjadi kesalahan. Silakan coba lagi.");
-			} else {
-				setHasSubmitted(true);
+				if (error) {
+					toast.error(error.message || "Terjadi kesalahan. Silakan coba lagi.");
+				} else {
+					setHasSubmitted(true);
+				}
+				setIsSubmitting(false);
+			} catch (err) {
+				setIsSubmitting(false);
+				throw err;
 			}
-			setIsSubmitting(false);
 		},
 		validators: {
 			onSubmit: type({

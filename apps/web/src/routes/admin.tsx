@@ -10,13 +10,6 @@ import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/admin")({
 	staticData: { breadcrumb: "Admin" },
-	head: () => ({
-		meta: createMeta({
-			title: "Admin",
-			description: "Panel admin untuk mengelola konten bimbelbeta.",
-			noIndex: true,
-		}),
-	}),
 	beforeLoad: async ({ context, preload }) => {
 		if (preload) return;
 		const { session } = await $getSession(context.queryClient);
@@ -39,6 +32,13 @@ export const Route = createFileRoute("/admin")({
 				},
 			});
 	},
+	head: () => ({
+		meta: createMeta({
+			title: "Admin",
+			description: "Panel admin untuk mengelola konten bimbelbeta.",
+			noIndex: true,
+		}),
+	}),
 	component: AdminLayout,
 });
 

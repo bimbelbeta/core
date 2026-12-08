@@ -4,9 +4,10 @@ import { AnimatePresence, useMotionValueEvent, useScroll } from "motion/react";
 import * as m from "motion/react-m";
 import { useLayoutEffect, useRef, useState } from "react";
 import { LogoutDialog } from "@/components/shared/logout-dialog";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { getInitials } from "@/lib/formatter";
 import { cn } from "@/lib/utils";
-import { Button, buttonVariants } from "../ui/button";
+import { Button } from "../ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,

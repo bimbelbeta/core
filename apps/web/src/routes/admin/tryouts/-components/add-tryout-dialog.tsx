@@ -11,7 +11,6 @@ import { type } from "arktype";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AdminFieldRow } from "@/components/admin/admin-page";
-import { TryoutStatus } from "@/components/admin/tryout-status";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -30,7 +29,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import { SUBJECT_CATEGORY_LABELS, TRYOUT_STATUS_BADGE } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { TryoutStatusSelect } from "./tryout-status-select";
 
 export function AddTryoutDialog({
 	open,
@@ -185,23 +185,11 @@ export function AddTryoutDialog({
 							<form.Field name="status">
 								{(field) => (
 									<AdminFieldRow label="Status" htmlFor={field.name}>
-										<Select
+										<TryoutStatusSelect
+											id={field.name}
 											value={field.state.value}
-											onValueChange={(val) => field.handleChange(TryoutStatusSchema.assert(val))}
-										>
-											<SelectTrigger id={field.name} className="w-full">
-												<SelectValue placeholder="Pilih status">
-													<TryoutStatus status={field.state.value} />
-												</SelectValue>
-											</SelectTrigger>
-											<SelectContent>
-												{Object.keys(TRYOUT_STATUS_BADGE).map((value) => (
-													<SelectItem key={value} value={value}>
-														<TryoutStatus status={TryoutStatusSchema.assert(value)} />
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
+											onChange={(val) => field.handleChange(val)}
+										/>
 									</AdminFieldRow>
 								)}
 							</form.Field>

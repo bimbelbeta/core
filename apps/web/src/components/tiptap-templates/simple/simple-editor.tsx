@@ -146,7 +146,9 @@ export function SimpleEditor({ content, onChange }: SimpleEditorProps) {
 	const isMobile = useIsBreakpoint();
 	const { height } = useWindowSize();
 	const [mobileView, setMobileView] = useState<"main" | "highlighter" | "link">("main");
+	const [toolbarHeight, setToolbarHeight] = useState(0);
 	const toolbarRef = useRef<HTMLDivElement>(null);
+	const activeMobileView = isMobile ? mobileView : "main";
 
 	const editor = useEditor({
 		immediatelyRender: false,
@@ -195,14 +197,18 @@ export function SimpleEditor({ content, onChange }: SimpleEditorProps) {
 
 	const rect = useCursorVisibility({
 		editor,
-		overlayHeight: toolbarRef.current?.getBoundingClientRect().height ?? 0,
+		overlayHeight: toolbarHeight,
 	});
 
 	useEffect(() => {
-		if (!isMobile && mobileView !== "main") {
-			setMobileView("main");
-		}
-	}, [isMobile, mobileView]);
+		const el = toolbarRef.current;
+		if (!el) return;
+		const observer = new ResizeObserver(() => {
+			setToolbarHeight(el.getBoundingClientRect().height);
+		});
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
 
 	// Update editor content when content prop changes
 	useEffect(() => {
@@ -228,7 +234,7 @@ export function SimpleEditor({ content, onChange }: SimpleEditorProps) {
 							: {}),
 					}}
 				>
-					{mobileView === "main" ? (
+					{activeMobileView === "main" ? (
 						<MainToolbarContent
 							onHighlighterClick={() => setMobileView("highlighter")}
 							onLinkClick={() => setMobileView("link")}
@@ -236,7 +242,7 @@ export function SimpleEditor({ content, onChange }: SimpleEditorProps) {
 						/>
 					) : (
 						<MobileToolbarContent
-							type={mobileView === "highlighter" ? "highlighter" : "link"}
+							type={activeMobileView === "highlighter" ? "highlighter" : "link"}
 							onBack={() => setMobileView("main")}
 						/>
 					)}

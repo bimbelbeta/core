@@ -2,6 +2,7 @@ import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
 import * as React from "react";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -134,6 +135,21 @@ const AdminFormShell = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTM
 );
 AdminFormShell.displayName = "AdminFormShell";
 
+function AdminPageSkeleton() {
+	return (
+		<AdminPageRoot>
+			<AdminPageHeader>
+				<AdminPageHeaderContent>
+					<Skeleton className="h-7 w-48" />
+				</AdminPageHeaderContent>
+			</AdminPageHeader>
+			<AdminPageContent className="max-w-none">
+				<Skeleton className="h-96 w-full" />
+			</AdminPageContent>
+		</AdminPageRoot>
+	);
+}
+
 export {
 	AdminBackButton,
 	AdminBackLink,
@@ -144,5 +160,6 @@ export {
 	AdminPageHeaderActions,
 	AdminPageHeaderContent,
 	AdminPageRoot,
+	AdminPageSkeleton,
 	AdminSection,
 };

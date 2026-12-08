@@ -1,6 +1,7 @@
 import { ArrowRightIcon, LockIcon, LockKeyIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
@@ -9,7 +10,7 @@ import { isSubjectPremium } from "@/lib/premium-config";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
-import { Button, buttonVariants } from "../ui/button";
+import { Button } from "../ui/button";
 import type { SubjectListItem } from "./classes-types";
 import { DeleteSubjectDialog } from "./delete-subject-dialog";
 import { EditSubjectDialog } from "./edit-subject-dialog";

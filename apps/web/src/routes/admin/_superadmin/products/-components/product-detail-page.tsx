@@ -7,8 +7,8 @@ import {
 	AdminPageHeader,
 	AdminPageHeaderContent,
 	AdminPageRoot,
+	AdminPageSkeleton,
 } from "@/components/admin/admin-page";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { ProductForm } from "./product-form";
@@ -25,18 +25,7 @@ export function ProductDetailPage() {
 	const handleBack = () => navigate({ to: "/admin/products" });
 
 	if (isLoading) {
-		return (
-			<AdminPageRoot>
-				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Skeleton className="h-8 w-48" />
-					</AdminPageHeaderContent>
-				</AdminPageHeader>
-				<AdminPageContent className="max-w-none">
-					<Skeleton className="h-96 w-full" />
-				</AdminPageContent>
-			</AdminPageRoot>
-		);
+		return <AdminPageSkeleton />;
 	}
 
 	if (!data?.product) {

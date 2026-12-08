@@ -21,6 +21,8 @@ interface TryoutQuestionsProps {
 	data: NonNullable<BodyOutputs["tryout"]["find"]>;
 }
 
+const EMPTY_QUESTIONS: NonNullable<NonNullable<BodyOutputs["tryout"]["find"]>["currentSubtest"]>["questions"] = [];
+
 export function TryoutQuestions({ countdownProps, data }: TryoutQuestionsProps) {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
@@ -36,7 +38,7 @@ export function TryoutQuestions({ countdownProps, data }: TryoutQuestionsProps) 
 		setQuestions,
 	} = useTryoutStore();
 
-	const questions = data?.currentSubtest?.questions ?? [];
+	const questions = data?.currentSubtest?.questions ?? EMPTY_QUESTIONS;
 	const subtestId = data?.currentSubtest?.id;
 	const hasInitialized = useRef(false);
 	const prevTryoutId = useRef<number | null>(null);

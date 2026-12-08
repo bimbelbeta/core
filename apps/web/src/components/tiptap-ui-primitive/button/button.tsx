@@ -23,7 +23,7 @@ export const ShortcutDisplay: React.FC<{ shortcuts: string[] }> = ({ shortcuts }
 	return (
 		<div>
 			{shortcuts.map((key, index) => (
-				<Fragment key={`${key}-${index.toString()}`}>
+				<Fragment key={key}>
 					{index > 0 && <kbd>+</kbd>}
 					<kbd>{key}</kbd>
 				</Fragment>

@@ -87,8 +87,7 @@ export function TargetSelectionDialog() {
 				</DialogHeader>
 
 				<form
-					onSubmit={(e) => {
-						e.preventDefault();
+					action={() => {
 						form.handleSubmit();
 					}}
 					className="space-y-6"
@@ -142,56 +141,23 @@ export function TargetSelectionDialog() {
 					</form.Field>
 
 					<form.Subscribe selector={(state) => state.values.universityId}>
-						{(universityId) => {
-							// oxlint-disable-next-line react/rules-of-hooks -- form.Subscribe creates a new component context where hooks are valid
-							const { data: studyPrograms, isFetching } = useQuery(
-								orpc.university.listProgramsByUniversity.queryOptions({
-									input: { universityId: universityId ?? 0 },
-									enabled: universityId !== null,
-								}),
-							);
-
-							return (
-								<form.Field
-									name="studyProgramId"
-									validators={{
-										onChange: type("number"),
-									}}
-								>
-									{(field) => (
-										<div className="space-y-2">
-											<Label htmlFor={field.name}>
-												Program Studi
-												{isFetching && <Spinner className="inline size-3" />}
-											</Label>
-											<Select
-												value={field.state.value?.toString() ?? ""}
-												onValueChange={(value) => field.handleChange(Number.parseInt(value, 10))}
-												disabled={isFetching || !studyPrograms?.items}
-											>
-												<SelectTrigger id={field.name}>
-													<SelectValue
-														placeholder={!studyPrograms?.items ? "Pilih universitas dulu" : "Pilih program studi"}
-													/>
-												</SelectTrigger>
-												<SelectContent>
-													{studyPrograms?.items?.map((program) => (
-														<SelectItem key={program.id} value={program.id.toString()}>
-															{program.name}
-														</SelectItem>
-													))}
-												</SelectContent>
-											</Select>
-											{studyPrograms?.items && studyPrograms.items.length < 1 && (
-												<Typography variant="caption" tone="destructive">
-													Belum ada data Program Studi untuk Universitas ini. Silahkan coba lagi nanti
-												</Typography>
-											)}
-										</div>
-									)}
-								</form.Field>
-							);
-						}}
+						{(universityId) => (
+							<form.Field
+								name="studyProgramId"
+								validators={{
+									onChange: type("number"),
+								}}
+							>
+								{(field) => (
+									<StudyProgramField
+										universityId={universityId}
+										name={field.name}
+										value={field.state.value}
+										onChange={(val) => field.handleChange(val)}
+									/>
+								)}
+							</form.Field>
+						)}
 					</form.Subscribe>
 
 					<div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
@@ -214,5 +180,54 @@ export function TargetSelectionDialog() {
 				</form>
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+function StudyProgramField({
+	universityId,
+	name,
+	value,
+	onChange,
+}: {
+	universityId: number | null;
+	name: string;
+	value: number | null;
+	onChange: (value: number) => void;
+}) {
+	const { data: studyPrograms, isFetching } = useQuery(
+		orpc.university.listProgramsByUniversity.queryOptions({
+			input: { universityId: universityId ?? 0 },
+			enabled: universityId !== null,
+		}),
+	);
+
+	return (
+		<div className="space-y-2">
+			<Label htmlFor={name}>
+				Program Studi
+				{isFetching && <Spinner className="inline size-3" />}
+			</Label>
+			<Select
+				value={value?.toString() ?? ""}
+				onValueChange={(val) => onChange(Number.parseInt(val, 10))}
+				disabled={isFetching || !studyPrograms?.items}
+			>
+				<SelectTrigger id={name}>
+					<SelectValue placeholder={!studyPrograms?.items ? "Pilih universitas dulu" : "Pilih program studi"} />
+				</SelectTrigger>
+				<SelectContent>
+					{studyPrograms?.items?.map((program) => (
+						<SelectItem key={program.id} value={program.id.toString()}>
+							{program.name}
+						</SelectItem>
+					))}
+				</SelectContent>
+			</Select>
+			{studyPrograms?.items && studyPrograms.items.length < 1 && (
+				<Typography variant="caption" tone="destructive">
+					Belum ada data Program Studi untuk Universitas ini. Silahkan coba lagi nanti
+				</Typography>
+			)}
+		</div>
 	);
 }

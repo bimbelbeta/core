@@ -5,21 +5,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/shared/empty-state";
 import Loader from "@/components/shared/loader";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
 import { LinkedQuestionsList } from "../-components/linked-questions-list";
 import { QuestionPickerDialog } from "../-components/question-picker-dialog";
 
@@ -89,50 +79,22 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col gap-3">
-			<div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-				<Typography variant="subtitle4">Edit Latihan Soal</Typography>
-				<div className="flex items-center gap-2">
-					<Button type="button" variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
-						<Plus className="mr-1 size-4" />
-						Tambah soal
-					</Button>
-					{hasQuestions && (
-						<AlertDialog>
-							<AlertDialogTrigger asChild>
-								<Button
-									isPending={unlinkAllMutation.isPending}
-									type="button"
-									variant="destructive"
-									disabled={unlinkAllMutation.isPending}
-									size="xs"
-								>
-									Hapus Semua
-								</Button>
-							</AlertDialogTrigger>
-							<AlertDialogContent>
-								<AlertDialogHeader>
-									<AlertDialogTitle>Hapus Semua Latihan Soal?</AlertDialogTitle>
-									<AlertDialogDescription>
-										Apakah Anda yakin ingin menghapus semua latihan soal dari konten ini? Soal tidak akan dihapus dari
-										bank soal.
-									</AlertDialogDescription>
-								</AlertDialogHeader>
-								<AlertDialogFooter>
-									<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-									<AlertDialogAction
-										size="xs"
-										onClick={() => {
-											unlinkAllMutation.mutate({ id: contentId });
-										}}
-									>
-										Hapus Semua
-									</AlertDialogAction>
-								</AlertDialogFooter>
-							</AlertDialogContent>
-						</AlertDialog>
-					)}
-				</div>
-			</div>
+			<AdminContentEditorHeader title="Edit Latihan Soal">
+				<Button type="button" variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
+					<Plus className="mr-1 size-4" />
+					Tambah soal
+				</Button>
+				{hasQuestions && (
+					<AdminContentDeleteDialog
+						triggerLabel="Hapus Semua"
+						title="Hapus Semua Latihan Soal?"
+						description="Apakah Anda yakin ingin menghapus semua latihan soal dari konten ini? Soal tidak akan dihapus dari bank soal."
+						confirmLabel="Hapus Semua"
+						isPending={unlinkAllMutation.isPending}
+						onConfirm={() => unlinkAllMutation.mutate({ id: contentId })}
+					/>
+				)}
+			</AdminContentEditorHeader>
 
 			<hr />
 

@@ -11,7 +11,8 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { Button } from "@/components/ui/button";
-import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
+import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { extractTextFromTiptap } from "@/lib/content-text";
 import { formatDateMedium } from "@/lib/format-date";

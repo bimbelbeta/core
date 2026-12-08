@@ -1,32 +1,38 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
-// --- Icons ---
 import { MoonStarIcon } from "@/components/tiptap-icons/moon-star-icon";
 import { SunIcon } from "@/components/tiptap-icons/sun-icon";
 import { Button } from "@/components/tiptap-ui-primitive/button";
 
+function subscribeColorScheme(onStoreChange: () => void) {
+	const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+	mediaQuery.addEventListener("change", onStoreChange);
+	return () => mediaQuery.removeEventListener("change", onStoreChange);
+}
+
+function getSystemDarkMode() {
+	return (
+		!!document.querySelector('meta[name="color-scheme"][content="dark"]') ||
+		window.matchMedia("(prefers-color-scheme: dark)").matches
+	);
+}
+
+function getServerDarkMode() {
+	return false;
+}
+
 export function ThemeToggle() {
-	const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
-
-	useEffect(() => {
-		const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-		const handleChange = () => setIsDarkMode(mediaQuery.matches);
-		mediaQuery.addEventListener("change", handleChange);
-		return () => mediaQuery.removeEventListener("change", handleChange);
-	}, []);
-
-	useEffect(() => {
-		const initialDarkMode =
-			!!document.querySelector('meta[name="color-scheme"][content="dark"]') ||
-			window.matchMedia("(prefers-color-scheme: dark)").matches;
-		setIsDarkMode(initialDarkMode);
-	}, []);
+	const systemDarkMode = useSyncExternalStore(subscribeColorScheme, getSystemDarkMode, getServerDarkMode);
+	const [override, setOverride] = useState<boolean | null>(null);
+	const isDarkMode = override ?? systemDarkMode;
 
 	useEffect(() => {
 		document.documentElement.classList.toggle("dark", isDarkMode);
 	}, [isDarkMode]);
 
-	const toggleDarkMode = () => setIsDarkMode((isDark) => !isDark);
+	const toggleDarkMode = () => {
+		setOverride(!isDarkMode);
+	};
 
 	return (
 		<Button onClick={toggleDarkMode} aria-label={`Switch to ${isDarkMode ? "light" : "dark"} mode`} data-style="ghost">

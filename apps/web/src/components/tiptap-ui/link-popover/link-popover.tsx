@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/react";
-import { forwardRef, useCallback, useEffect, useState } from "react";
+import { forwardRef, useCallback, useState } from "react";
 import { CornerDownLeftIcon } from "@/components/tiptap-icons/corner-down-left-icon";
 import { ExternalLinkIcon } from "@/components/tiptap-icons/external-link-icon";
 import { LinkIcon } from "@/components/tiptap-icons/link-icon";
@@ -185,6 +185,7 @@ export const LinkPopover = forwardRef<HTMLButtonElement, LinkPopoverProps>(
 	) => {
 		const { editor } = useTiptapEditor(providedEditor);
 		const [isOpen, setIsOpen] = useState(false);
+		const [prevAutoOpen, setPrevAutoOpen] = useState(false);
 
 		const { isVisible, canSet, isActive, url, setUrl, setLink, removeLink, openLink, label, Icon } = useLinkPopover({
 			editor,
@@ -214,11 +215,13 @@ export const LinkPopover = forwardRef<HTMLButtonElement, LinkPopoverProps>(
 			[onClick, isOpen],
 		);
 
-		useEffect(() => {
-			if (autoOpenOnLinkActive && isActive) {
-				setIsOpen(true);
-			}
-		}, [autoOpenOnLinkActive, isActive]);
+		const shouldAutoOpen = Boolean(autoOpenOnLinkActive && isActive);
+		if (shouldAutoOpen && !prevAutoOpen) {
+			setPrevAutoOpen(true);
+			setIsOpen(true);
+		} else if (!shouldAutoOpen && prevAutoOpen) {
+			setPrevAutoOpen(false);
+		}
 
 		if (!isVisible) {
 			return null;

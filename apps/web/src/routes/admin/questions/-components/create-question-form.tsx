@@ -221,15 +221,19 @@ export function CreateQuestionForm({
 														placeholder="Masukkan kunci jawaban..."
 														maxLength={15}
 													/>
-													{field.state.meta.errors.map((error, idx) => (
-														<Typography
-															key={typeof error === "string" ? error : `error-${idx}`}
-															variant="caption"
-															tone="destructive"
-														>
-															{typeof error === "string" ? error : (error as { message: string })?.message}
-														</Typography>
-													))}
+													{field.state.meta.errors.map((error) => {
+														const message =
+															typeof error === "string"
+																? error
+																: error && typeof error === "object" && "message" in error
+																	? String(error.message)
+																	: String(error);
+														return (
+															<Typography key={message} variant="caption" tone="destructive">
+																{message}
+															</Typography>
+														);
+													})}
 												</div>
 											)}
 										</form.Field>

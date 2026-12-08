@@ -9,7 +9,7 @@ export function useSubjectContents() {
 	const { q = "", after } = useSearch({ from: "/admin/classes/$subjectId/" });
 	const navigate = useNavigate({ from: "/admin/classes/$subjectId/" });
 
-	const updateSearch = (updates: { q?: string; after?: string }) => {
+	const handleSearchUpdate = (updates: { q?: string; after?: string }) => {
 		const newQ = updates.q !== undefined ? updates.q : q;
 		const newAfter = updates.q !== undefined && updates.q !== q ? undefined : updates.after;
 
@@ -29,5 +29,5 @@ export function useSubjectContents() {
 		}),
 	);
 
-	return { subjectId, searchQuery: q, updateSearch, contents };
+	return { subjectId, searchQuery: q, updateSearch: handleSearchUpdate, contents };
 }

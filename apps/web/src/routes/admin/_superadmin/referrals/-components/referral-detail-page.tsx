@@ -7,6 +7,7 @@ import {
 	AdminPageHeader,
 	AdminPageHeaderContent,
 	AdminPageRoot,
+	AdminPageSkeleton,
 	AdminSection,
 } from "@/components/admin/admin-page";
 import { AdminStatus } from "@/components/admin/admin-status";
@@ -20,7 +21,6 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
@@ -38,18 +38,7 @@ export function ReferralDetailPage() {
 	const handleBack = () => navigate({ to: "/admin/referrals" });
 
 	if (isLoading) {
-		return (
-			<AdminPageRoot>
-				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Skeleton className="h-7 w-48" />
-					</AdminPageHeaderContent>
-				</AdminPageHeader>
-				<AdminPageContent className="max-w-none">
-					<Skeleton className="h-96 w-full" />
-				</AdminPageContent>
-			</AdminPageRoot>
-		);
+		return <AdminPageSkeleton />;
 	}
 
 	if (!data) {
