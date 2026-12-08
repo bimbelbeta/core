@@ -1,25 +1,14 @@
-import { createFileRoute, Outlet, redirect, useLocation, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { HeaderDashboard } from "@/components/shared/header-dashboard";
 import { Container } from "@/components/ui/container";
-import { $getSession } from "@/lib/get-user";
+import { loadRouteSession, requireRouteSession } from "@/lib/route-guards";
 import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/_authenticated")({
-	beforeLoad: async ({ context, preload }) => {
-		if (preload) return;
-		const { session } = await $getSession(context.queryClient);
-
-		return { session };
-	},
+	beforeLoad: loadRouteSession,
 	loader: ({ location, context }) => {
-		if (!context.session)
-			throw redirect({
-				to: "/login",
-				search: {
-					redirect: location.href,
-				},
-			});
+		requireRouteSession(context.session, location.href);
 	},
 	head: () => ({
 		meta: createMeta({

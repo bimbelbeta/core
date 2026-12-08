@@ -19,7 +19,7 @@ import { Typography } from "@/components/ui/typography";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { isValidCategory, validateGradeLevel } from "./classes-constants";
 
-export interface SubjectFormValues {
+interface SubjectFormValues {
 	name: string;
 	shortName: string;
 	description: string;
@@ -27,7 +27,7 @@ export interface SubjectFormValues {
 	gradeLevel: string;
 }
 
-export interface SubjectSubmitPayload {
+interface SubjectSubmitPayload {
 	name: string;
 	shortName: string;
 	description?: string;

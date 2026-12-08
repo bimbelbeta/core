@@ -4,6 +4,21 @@ import { programYearlyData, studyProgram, university, universityStudyProgram } f
 import { and, asc, desc, eq, gt, ilike, lt, or, sql } from "drizzle-orm";
 import { escapeLikePattern } from "@/lib/utils";
 
+const universityProgramSelect = {
+	id: universityStudyProgram.id,
+	universityId: university.id,
+	universityName: university.name,
+	universitySlug: university.slug,
+	studyProgramId: studyProgram.id,
+	studyProgramName: studyProgram.name,
+	studyProgramCategory: studyProgram.category,
+	tuition: universityStudyProgram.tuition,
+	capacity: universityStudyProgram.capacity,
+	accreditation: universityStudyProgram.accreditation,
+	averageScore: universityStudyProgram.averageScore,
+	isActive: universityStudyProgram.isActive,
+};
+
 export type UniversityDetailRow = {
 	id: number;
 	name: string;
@@ -308,20 +323,7 @@ export function createUniversityRepository(db: DbClient) {
 
 		async listUniversityPrograms(query: UniversityProgramPageQuery): Promise<UniversityProgramRow[]> {
 			return db
-				.select({
-					id: universityStudyProgram.id,
-					universityId: university.id,
-					universityName: university.name,
-					universitySlug: university.slug,
-					studyProgramId: studyProgram.id,
-					studyProgramName: studyProgram.name,
-					studyProgramCategory: studyProgram.category,
-					tuition: universityStudyProgram.tuition,
-					capacity: universityStudyProgram.capacity,
-					accreditation: universityStudyProgram.accreditation,
-					averageScore: universityStudyProgram.averageScore,
-					isActive: universityStudyProgram.isActive,
-				})
+				.select(universityProgramSelect)
 				.from(universityStudyProgram)
 				.innerJoin(university, eq(university.id, universityStudyProgram.universityId))
 				.innerJoin(studyProgram, eq(studyProgram.id, universityStudyProgram.studyProgramId))
@@ -475,20 +477,7 @@ export function createUniversityRepository(db: DbClient) {
 
 		async findUniversityProgram(id: number): Promise<UniversityProgramRow | undefined> {
 			const [row] = await db
-				.select({
-					id: universityStudyProgram.id,
-					universityId: university.id,
-					universityName: university.name,
-					universitySlug: university.slug,
-					studyProgramId: studyProgram.id,
-					studyProgramName: studyProgram.name,
-					studyProgramCategory: studyProgram.category,
-					tuition: universityStudyProgram.tuition,
-					capacity: universityStudyProgram.capacity,
-					accreditation: universityStudyProgram.accreditation,
-					averageScore: universityStudyProgram.averageScore,
-					isActive: universityStudyProgram.isActive,
-				})
+				.select(universityProgramSelect)
 				.from(universityStudyProgram)
 				.innerJoin(university, eq(university.id, universityStudyProgram.universityId))
 				.innerJoin(studyProgram, eq(studyProgram.id, universityStudyProgram.studyProgramId))

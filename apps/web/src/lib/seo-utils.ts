@@ -8,19 +8,6 @@ export interface MetaProps {
 	canonical?: string;
 }
 
-export interface JsonLdProps {
-	"@context": string;
-	"@type": string;
-	[key: string]: unknown;
-}
-
-export function createJsonLd(data: JsonLdProps) {
-	return {
-		type: "application/ld+json",
-		children: JSON.stringify(data),
-	};
-}
-
 export function createMeta({ title, description, image, noIndex, canonical }: MetaProps = {}) {
 	const fullTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.name;
 	const metaDescription = description || siteConfig.description;

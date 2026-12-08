@@ -28,7 +28,6 @@
 		"@bimbelbeta/db": "workspace:*",
 		"arktype": "catalog:",
 		"better-auth": "catalog:",
-		"dotenv": "catalog:",
 		"resend": "^6.42.0",
 		"zod": "^4.6.7"
 	}

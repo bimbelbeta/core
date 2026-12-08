@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { cn } from "@/lib/utils";
+import { PaginationButtons } from "./pagination-buttons";
 
 interface AdminTableToolbarProps {
 	searchValue: string;
@@ -56,4 +57,32 @@ interface AdminTablePaginationWrapperProps {
 
 export function AdminTablePaginationWrapper({ children, className }: AdminTablePaginationWrapperProps) {
 	return <div className={cn("border-t px-3 py-2", className)}>{children}</div>;
+}
+
+export function AdminTablePagination({
+	onPrevious,
+	onNext,
+	hasPrevious,
+	hasNext,
+	totalCount,
+	className,
+}: {
+	onPrevious: () => void;
+	onNext: () => void;
+	hasPrevious: boolean;
+	hasNext: boolean;
+	totalCount?: number;
+	className?: string;
+}) {
+	return (
+		<AdminTablePaginationWrapper className={className}>
+			<PaginationButtons
+				onPrevious={onPrevious}
+				onNext={onNext}
+				hasPrevious={hasPrevious}
+				hasNext={hasNext}
+				totalCount={totalCount}
+			/>
+		</AdminTablePaginationWrapper>
+	);
 }

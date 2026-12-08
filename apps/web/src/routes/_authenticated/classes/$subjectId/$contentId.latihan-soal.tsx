@@ -1,6 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useEffect } from "react";
 import { PracticeQuestion } from "@/components/classes/practice-question";
 import { PracticeQuestionHeader } from "@/components/classes/practice-question-header";
 import { BackButton } from "@/components/shared/back-button";
@@ -8,7 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import Loader from "@/components/shared/loader";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Typography } from "@/components/ui/typography";
-import { orpc } from "@/lib/orpc";
+import { useContentWithProgress } from "@/hooks/use-content-progress";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 export const Route = createFileRoute("/_authenticated/classes/$subjectId/$contentId/latihan-soal")({
@@ -18,35 +16,7 @@ export const Route = createFileRoute("/_authenticated/classes/$subjectId/$conten
 function RouteComponent() {
 	const { subjectId, contentId: rawContentId } = Route.useParams();
 	const contentId = parseRouteParamToNumber(rawContentId);
-	const queryClient = useQueryClient();
-
-	const content = useQuery(
-		orpc.subject.findContent.queryOptions({
-			input: { contentId },
-		}),
-	);
-
-	const updateProgressMutation = useMutation(
-		orpc.subject.updateProgress.mutationOptions({
-			onSuccess: () => {
-				queryClient.invalidateQueries({
-					queryKey: orpc.subject.stats.key(),
-				});
-			},
-		}),
-	);
-
-	const { mutate } = updateProgressMutation;
-
-	// Update progress when practice questions are viewed
-	useEffect(() => {
-		if (content.data?.practiceQuestions) {
-			mutate({
-				contentId,
-				practiceQuestionsCompleted: true,
-			});
-		}
-	}, [content.data?.practiceQuestions, contentId, mutate]);
+	const content = useContentWithProgress(contentId, "practiceQuestions");
 
 	if (content.isPending) {
 		return <Loader />;

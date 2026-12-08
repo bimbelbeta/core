@@ -1,6 +1,5 @@
 import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
@@ -13,7 +12,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
-import { orpc } from "@/lib/orpc";
+import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subject-list";
 import { createMeta } from "@/lib/seo-utils";
 
 const searchSchema = type({
@@ -45,24 +44,10 @@ function RouteComponent() {
 
 	const navigate = Route.useNavigate();
 	const updateSearch = (updates: { q?: string; category?: SubjectCategory }) => {
-		navigate({
-			search: {
-				q: "q" in updates ? updates.q || undefined : q || undefined,
-				category: "category" in updates ? updates.category : category,
-			},
-		});
+		navigate({ search: buildSubjectSearchUpdates({ q, category }, updates) });
 	};
 
-	const subjectsQuery = useQuery({
-		...orpc.subject.list.queryOptions({
-			input: {
-				category: activeFilter === "all" ? undefined : activeFilter,
-				search: searchQuery || undefined,
-			},
-		}),
-		placeholderData: (previousData) => previousData,
-		staleTime: 1000 * 60 * 5,
-	});
+	const subjectsQuery = useSubjectListQuery(activeFilter, searchQuery);
 
 	return (
 		<>

@@ -1,7 +1,6 @@
 import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { DotsThreeIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
@@ -38,8 +37,8 @@ import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
+import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subject-list";
 import { gradeLabel } from "@/lib/formatter";
-import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { createMeta } from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
@@ -77,24 +76,10 @@ function RouteComponent() {
 
 	const navigate = Route.useNavigate();
 	const updateSearch = (updates: { q?: string; category?: SubjectCategory }) => {
-		navigate({
-			search: {
-				q: "q" in updates ? updates.q || undefined : q || undefined,
-				category: "category" in updates ? updates.category : category,
-			},
-		});
+		navigate({ search: buildSubjectSearchUpdates({ q, category }, updates) });
 	};
 
-	const subjectsQuery = useQuery({
-		...orpc.subject.list.queryOptions({
-			input: {
-				category: activeFilter === "all" ? undefined : activeFilter,
-				search: searchQuery || undefined,
-			},
-		}),
-		placeholderData: (previousData) => previousData,
-		staleTime: 1000 * 60 * 5,
-	});
+	const subjectsQuery = useSubjectListQuery(activeFilter, searchQuery);
 
 	const items = subjectsQuery.data?.items ?? [];
 

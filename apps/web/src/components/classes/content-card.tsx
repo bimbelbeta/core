@@ -165,16 +165,16 @@ function ContentCardHeader({
 	);
 }
 
-function ContentActionLinks({
+export function ContentActionLinks({
 	item,
 	basePath,
 	params,
-	isPremiumContent,
+	isPremiumContent = false,
 }: {
-	item: ContentListItem;
+	item: ContentActionItem;
 	basePath: "/admin/classes" | "/classes";
 	params: { subjectId: string; contentId: string };
-	isPremiumContent: boolean;
+	isPremiumContent?: boolean;
 }) {
 	return (
 		<div className="mt-2 flex gap-2 overflow-x-auto sm:gap-3">

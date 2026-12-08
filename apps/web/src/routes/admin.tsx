@@ -5,26 +5,15 @@ import { AdminBreadcrumb } from "@/components/admin/admin-breadcrumb";
 import { AppSidebar } from "@/components/admin/app-sidebar";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { $getSession } from "@/lib/get-user";
+import { loadRouteSession, requireRouteSession } from "@/lib/route-guards";
 import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/admin")({
 	staticData: { breadcrumb: "Admin" },
-	beforeLoad: async ({ context, preload }) => {
-		if (preload) return;
-		const { session } = await $getSession(context.queryClient);
-
-		return { session };
-	},
+	beforeLoad: loadRouteSession,
 	loader: ({ location, context }) => {
-		if (!context.session)
-			throw redirect({
-				to: "/login",
-				search: {
-					redirect: location.href,
-				},
-			});
-		if (context.session.user.role !== ROLES.ADMIN && context.session.user.role !== ROLES.SUPER_ADMIN)
+		const session = requireRouteSession(context.session, location.href);
+		if (session.user.role !== ROLES.ADMIN && session.user.role !== ROLES.SUPER_ADMIN)
 			throw redirect({
 				to: "/dashboard",
 				search: {

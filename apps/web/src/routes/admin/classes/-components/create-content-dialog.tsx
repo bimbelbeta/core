@@ -12,10 +12,9 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
+import { ContentTitleField } from "./content-title-field";
 
 type CreateContentDialogProps = {
 	subjectId: number;
@@ -97,22 +96,13 @@ function CreateContentForm({
 		>
 			<form.Field name="title">
 				{(field) => (
-					<div className="space-y-2">
-						<Label htmlFor={field.name}>Judul</Label>
-						<Input
-							id={field.name}
-							name={field.name}
-							value={field.state.value}
-							onBlur={field.handleBlur}
-							onChange={(e) => field.handleChange(e.target.value)}
-							placeholder="Masukkan judul konten"
-						/>
-						{field.state.meta.errors.map((error) => (
-							<Typography key={error?.message} tone="destructive">
-								{error?.message}
-							</Typography>
-						))}
-					</div>
+					<ContentTitleField
+						name={field.name}
+						value={field.state.value}
+						onBlur={field.handleBlur}
+						onChange={field.handleChange}
+						errors={field.state.meta.errors}
+					/>
 				)}
 			</form.Field>
 			<form.Field name="withNote">
