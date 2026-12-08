@@ -1,4 +1,4 @@
-import type { PaymentEvent, PaymentFailureCode } from "./failures";
+import type { PaymentEvent, PaymentStatusUpdate } from "./failures";
 import type { PurchaseBenefits, TransactionWithProduct } from "./types";
 
 export type NotificationOutcome =
@@ -6,8 +6,7 @@ export type NotificationOutcome =
 	| { action: "amount_mismatch"; expected: string; received: string }
 	| { action: "user_deleted" }
 	| { action: "process_success"; userId: string; benefits: PurchaseBenefits }
-	| { action: "update_status"; status: "failed"; failure?: PaymentFailureCode; detail?: string }
-	| { action: "update_status"; status: "pending" }
+	| { action: "update_status"; update: PaymentStatusUpdate }
 	| { action: "noop" };
 
 /**
@@ -44,11 +43,11 @@ export function resolveNotificationOutcome(
 	}
 
 	if (event.status === "failed") {
-		return { action: "update_status", status: "failed", failure: event.failure, detail: event.detail };
+		return { action: "update_status", update: { status: "failed", failure: event.failure, detail: event.detail } };
 	}
 
 	if (event.status === "pending") {
-		return { action: "update_status", status: "pending" };
+		return { action: "update_status", update: { status: "pending" } };
 	}
 
 	return { action: "noop" };

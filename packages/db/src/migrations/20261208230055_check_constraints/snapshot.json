@@ -1,0 +1,228 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "60c21799-af19-4475-b4c0-5d65a3823563",
+  "prevIds": [
+    "c20cc9c4-d8d2-4202-915f-9199977892c1"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "credit_transaction"
+      ],
+      "writes": [
+        "s|ck|app.credit_transaction.credit_transaction_grant_or_consumption",
+        "n|ck|app.credit_transaction.credit_transaction_grant_or_consumption",
+        "e|ck|app.credit_transaction.credit_transaction_grant_or_consumption",
+        "n|con|app.credit_transaction.credit_transaction_grant_or_consumption"
+      ],
+      "reads": [
+        "n|tbl|app.credit_transaction",
+        "n|sch|app",
+        "n|col|app.credit_transaction.transaction_id",
+        "n|col|app.credit_transaction.tryout_attempt_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "credit_transaction"
+      ],
+      "writes": [
+        "s|ck|app.credit_transaction.credit_transaction_grant_adds",
+        "n|ck|app.credit_transaction.credit_transaction_grant_adds",
+        "e|ck|app.credit_transaction.credit_transaction_grant_adds",
+        "n|con|app.credit_transaction.credit_transaction_grant_adds"
+      ],
+      "reads": [
+        "n|tbl|app.credit_transaction",
+        "n|sch|app",
+        "n|col|app.credit_transaction.transaction_id",
+        "n|col|app.credit_transaction.amount"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "credit_transaction"
+      ],
+      "writes": [
+        "s|ck|app.credit_transaction.credit_transaction_consumption_deducts",
+        "n|ck|app.credit_transaction.credit_transaction_consumption_deducts",
+        "e|ck|app.credit_transaction.credit_transaction_consumption_deducts",
+        "n|con|app.credit_transaction.credit_transaction_consumption_deducts"
+      ],
+      "reads": [
+        "n|tbl|app.credit_transaction",
+        "n|sch|app",
+        "n|col|app.credit_transaction.tryout_attempt_id",
+        "n|col|app.credit_transaction.amount"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "product"
+      ],
+      "writes": [
+        "s|ck|app.product.product_variant_fields",
+        "n|ck|app.product.product_variant_fields",
+        "e|ck|app.product.product_variant_fields",
+        "n|con|app.product.product_variant_fields"
+      ],
+      "reads": [
+        "n|tbl|app.product",
+        "n|sch|app",
+        "n|col|app.product.variant",
+        "n|col|app.product.fixed_expiry_month",
+        "n|col|app.product.fixed_expiry_day",
+        "n|col|app.product.duration_days",
+        "n|col|app.product.credits"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "transaction"
+      ],
+      "writes": [
+        "s|ck|app.transaction.transaction_success_is_paid",
+        "n|ck|app.transaction.transaction_success_is_paid",
+        "e|ck|app.transaction.transaction_success_is_paid",
+        "n|con|app.transaction.transaction_success_is_paid"
+      ],
+      "reads": [
+        "n|tbl|app.transaction",
+        "n|sch|app",
+        "n|col|app.transaction.status",
+        "n|col|app.transaction.paid_at",
+        "n|col|app.transaction.failure_code"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "transaction"
+      ],
+      "writes": [
+        "s|ck|app.transaction.transaction_failed_has_code",
+        "n|ck|app.transaction.transaction_failed_has_code",
+        "e|ck|app.transaction.transaction_failed_has_code",
+        "n|con|app.transaction.transaction_failed_has_code"
+      ],
+      "reads": [
+        "n|tbl|app.transaction",
+        "n|sch|app",
+        "n|col|app.transaction.status",
+        "n|col|app.transaction.failure_code"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "tryout_user_answer"
+      ],
+      "writes": [
+        "s|ck|app.tryout_user_answer.tryout_user_answer_single_kind",
+        "n|ck|app.tryout_user_answer.tryout_user_answer_single_kind",
+        "e|ck|app.tryout_user_answer.tryout_user_answer_single_kind",
+        "n|con|app.tryout_user_answer.tryout_user_answer_single_kind"
+      ],
+      "reads": [
+        "n|tbl|app.tryout_user_answer",
+        "n|sch|app",
+        "n|col|app.tryout_user_answer.selected_choice_id",
+        "n|col|app.tryout_user_answer.selected_choice_ids",
+        "n|col|app.tryout_user_answer.essay_answer"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "credit_transaction",
+        "name": "credit_transaction_grant_or_consumption",
+        "value": "\"transaction_id\" IS NULL OR \"tryout_attempt_id\" IS NULL",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "credit_transaction",
+        "name": "credit_transaction_grant_adds",
+        "value": "\"transaction_id\" IS NULL OR \"amount\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "credit_transaction",
+        "name": "credit_transaction_consumption_deducts",
+        "value": "\"tryout_attempt_id\" IS NULL OR \"amount\" < 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "product",
+        "name": "product_variant_fields",
+        "value": "CASE \"variant\"\n\t\t\t\tWHEN 'fixed_date' THEN \"fixed_expiry_month\" IS NOT NULL AND \"fixed_expiry_day\" IS NOT NULL AND \"duration_days\" IS NULL AND \"credits\" IS NULL\n\t\t\t\tWHEN 'monthly' THEN \"duration_days\" IS NOT NULL AND \"fixed_expiry_month\" IS NULL AND \"fixed_expiry_day\" IS NULL AND \"credits\" IS NULL\n\t\t\t\tWHEN 'credits' THEN \"credits\" IS NOT NULL AND \"fixed_expiry_month\" IS NULL AND \"fixed_expiry_day\" IS NULL AND \"duration_days\" IS NULL\n\t\t\tEND",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "transaction",
+        "name": "transaction_success_is_paid",
+        "value": "\"status\" <> 'success' OR (\"paid_at\" IS NOT NULL AND \"failure_code\" IS NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "transaction",
+        "name": "transaction_failed_has_code",
+        "value": "\"status\" <> 'failed' OR \"failure_code\" IS NOT NULL",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "tryout_user_answer",
+        "name": "tryout_user_answer_single_kind",
+        "value": "num_nonnulls(\"selected_choice_id\", \"selected_choice_ids\", \"essay_answer\") <= 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

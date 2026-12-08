@@ -13,10 +13,10 @@ export const paymentFailureCodes = [
 
 export type PaymentFailureCode = (typeof paymentFailureEnum.enumValues)[number];
 
-export type PaymentEvent = {
-	status: "paid" | "pending" | "failed" | "unknown";
-	failure?: PaymentFailureCode;
-	detail?: string;
+export type PaymentStatusUpdate =
+	{ status: "failed"; failure: PaymentFailureCode; detail?: string | undefined } | { status: "pending" };
+
+export type PaymentEvent = (PaymentStatusUpdate | { status: "paid" | "unknown" }) & {
 	providerTransactionId?: string;
 	amountPaid?: string;
 	paymentMethod?: string;

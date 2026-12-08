@@ -1,5 +1,16 @@
-import { defineRelationsPart } from "drizzle-orm";
-import { boolean, index, integer, jsonb, numeric, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { defineRelationsPart, sql } from "drizzle-orm";
+import {
+	boolean,
+	check,
+	index,
+	integer,
+	jsonb,
+	numeric,
+	primaryKey,
+	text,
+	timestamp,
+	unique,
+} from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
 import { user } from "@/schema/auth";
 import { question, questionChoice } from "@/schema/question";
@@ -159,7 +170,13 @@ export const tryoutUserAnswer = app.table(
 		createdAt: timestamp("created_at").defaultNow(),
 		updatedAt: timestamp("updated_at").defaultNow(),
 	},
-	(t) => [primaryKey({ columns: [t.attemptId, t.questionId] })],
+	(t) => [
+		primaryKey({ columns: [t.attemptId, t.questionId] }),
+		check(
+			"tryout_user_answer_single_kind",
+			sql`num_nonnulls(${t.selectedChoiceId}, ${t.selectedChoiceIds}, ${t.essayAnswer}) <= 1`,
+		),
+	],
 );
 
 export const tryoutRelations = defineRelationsPart(

@@ -126,6 +126,7 @@ describe("notification service", () => {
 		const { deps, service } = setup();
 		deps.fetchStatus.mockResolvedValue({
 			status: "failed",
+			failure: "card_declined",
 			paymentMethod: "qris",
 			amountPaid: "10000.00",
 			providerTransactionId: "midtrans-123",

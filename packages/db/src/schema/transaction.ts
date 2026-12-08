@@ -1,4 +1,5 @@
-import { decimal, index, integer, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { check, decimal, index, integer, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
 import { user } from "@/schema/auth";
 
@@ -49,25 +50,46 @@ export const transaction = app.table(
 			.$onUpdate(() => /* @__PURE__ */ new Date())
 			.notNull(),
 	},
-	(t) => [index("idx_transaction_user_id").on(t.userId), index("idx_transaction_product_id").on(t.productId)],
+	(t) => [
+		index("idx_transaction_user_id").on(t.userId),
+		index("idx_transaction_product_id").on(t.productId),
+		check(
+			"transaction_success_is_paid",
+			sql`${t.status} <> 'success' OR (${t.paidAt} IS NOT NULL AND ${t.failureCode} IS NULL)`,
+		),
+		check("transaction_failed_has_code", sql`${t.status} <> 'failed' OR ${t.failureCode} IS NOT NULL`),
+	],
 );
 
-export const product = app.table("product", {
-	id: uuid().defaultRandom().primaryKey(),
-	name: text().notNull(),
-	slug: text().notNull().unique(),
-	description: text(),
-	price: decimal().notNull(),
-	type: typeEnum("type").notNull(),
-	variant: productVariantEnum("variant").notNull().default("credits"),
-	fixedExpiryMonth: integer("fixed_expiry_month"),
-	fixedExpiryDay: integer("fixed_expiry_day"),
-	durationDays: integer("duration_days"),
-	credits: integer(),
-	createdAt: timestamp("created_at").defaultNow(),
-	updatedAt: timestamp("updated_at")
-		.defaultNow()
-		.$onUpdate(() => /* @__PURE__ */ new Date())
-		.notNull(),
-	deletedAt: timestamp("deleted_at"),
-});
+export const product = app.table(
+	"product",
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		name: text().notNull(),
+		slug: text().notNull().unique(),
+		description: text(),
+		price: decimal().notNull(),
+		type: typeEnum("type").notNull(),
+		variant: productVariantEnum("variant").notNull().default("credits"),
+		fixedExpiryMonth: integer("fixed_expiry_month"),
+		fixedExpiryDay: integer("fixed_expiry_day"),
+		durationDays: integer("duration_days"),
+		credits: integer(),
+		createdAt: timestamp("created_at").defaultNow(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => /* @__PURE__ */ new Date())
+			.notNull(),
+		deletedAt: timestamp("deleted_at"),
+	},
+	(t) => [
+		check(
+			"product_variant_fields",
+			sql`CASE ${t.variant}
+				WHEN 'fixed_date' THEN ${t.fixedExpiryMonth} IS NOT NULL AND ${t.fixedExpiryDay} IS NOT NULL AND ${t.durationDays} IS NULL AND ${t.credits} IS NULL
+				WHEN 'monthly' THEN ${t.durationDays} IS NOT NULL AND ${t.fixedExpiryMonth} IS NULL AND ${t.fixedExpiryDay} IS NULL AND ${t.credits} IS NULL
+				WHEN 'credits' THEN ${t.credits} IS NOT NULL AND ${t.fixedExpiryMonth} IS NULL AND ${t.fixedExpiryDay} IS NULL AND ${t.durationDays} IS NULL
+			END`,
+		),
+	],
+);
