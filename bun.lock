@@ -204,7 +204,7 @@
     "@orpc/experimental-ratelimit": "^1.17.3",
     "@orpc/openapi": "^1.17.3",
     "@orpc/server": "^1.17.3",
-    "arktype": "^2.2.10",
+    "arktype": "^3.0.4",
     "better-auth": "^1.7.29",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^1.0.0-rc.6",
@@ -1033,9 +1033,7 @@
 
     "aria-query": ["aria-query@5.3.0", "", { "dependencies": { "dequal": "^2.0.3" } }, "sha512-b0P0sZPKtyu8HkeRAfCq0IfURZK+SuwMjY1UXGBU27wpAiTwQAIlq56IbIO+ytk/JjS1fMR14ee5WBBfKi5J6A=="],
 
-    "arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
-
-    "arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+    "arktype": ["arktype@3.0.4", "", { "bin": { "ark": "out/cli.js" } }, "sha512-oPr5Oea7N8ssQ36QxBQ6PSHe7dOhGy+h1ub3AYQea5l/Ej+LSKYRsCn8m+YL4tJDRrwKpJNLWghzrHfLxBeyJw=="],
 
     "ast-types": ["ast-types@0.16.3", "", { "dependencies": { "tslib": "^2.0.1" } }, "sha512-FvWoWYfSCM6kRxCSH+MGLHIKKGRL6A6AW7Zek2O32REPQRdg131428uRTKMBYAeRd3XXAaHDS60Wpri7CdKDrA=="],
 
