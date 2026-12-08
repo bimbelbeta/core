@@ -1,7 +1,6 @@
 import { db } from "@bimbelbeta/db";
 
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
-import { parseNullableInt } from "@/lib/utils";
 import {
 	createTryoutRepository,
 	type SubmissionAttempt,
@@ -18,6 +17,7 @@ import {
 	type SubtestScoreResult,
 	type TryoutScoreResult,
 } from "./scoring";
+import { createScoringRepository, type ScoringRepository } from "./scoring.repository";
 import {
 	planMissingSubtestsForFinalization,
 	planSubmitSubtest,
@@ -32,15 +32,9 @@ export type SubmitRepository = Pick<
 	| "lockAttemptByIdForUpdate"
 	| "findAttemptForSubmission"
 	| "findAttemptForSubmissionById"
-	| "listSubtestAttemptScoreInputs"
-	| "listAnswersWithSelectedChoice"
-	| "listSubtestQuestionPairs"
-	| "listQuestionsForScoring"
-	| "listChoiceCorrectness"
 	| "listExpiredOngoingAttemptIds"
 	| "finishSubtestAttempt"
 	| "finishAttempt"
-	| "saveScores"
 	| "insertSubtestAttempts"
 	| "updateAttemptBreakAndDeadline"
 >;
@@ -53,6 +47,18 @@ export type TimelineMutationRepository = Omit<
 	| "findAttemptForSubmissionById"
 	| "listExpiredOngoingAttemptIds"
 >;
+
+export type SubmitScoring = Pick<
+	ScoringRepository,
+	| "listSubtestAttemptScoreInputs"
+	| "listAnswersWithSelectedChoice"
+	| "listSubtestQuestionPairs"
+	| "listQuestionsForScoring"
+	| "listChoiceCorrectness"
+	| "saveScores"
+>;
+
+export type TimelineWriters = { repository: TimelineMutationRepository; scoring: SubmitScoring };
 
 export function toTimelineInput(
 	attempt: Pick<SubmissionAttempt, "status" | "deadline" | "breakEndsAt" | "subtestAttempts">,
@@ -69,20 +75,21 @@ export function toTimelineInput(
 
 export type SubmitServiceDependencies = {
 	repository: SubmitRepository;
-	withTransaction: <T>(fn: (tx: TryoutTransaction<SubmitRepository>) => Promise<T>) => Promise<T>;
+	scoring: SubmitScoring;
+	withTransaction: <T>(fn: (tx: TryoutTransaction<SubmitRepository, SubmitScoring>) => Promise<T>) => Promise<T>;
 };
 
-async function calculateScores(repository: TimelineMutationRepository, attemptId: number): Promise<TryoutScoreResult> {
-	const subtestAttempts = await repository.listSubtestAttemptScoreInputs(attemptId);
+async function calculateScores(scoring: SubmitScoring, attemptId: number): Promise<TryoutScoreResult> {
+	const subtestAttempts = await scoring.listSubtestAttemptScoreInputs(attemptId);
 	if (subtestAttempts.length === 0) {
 		return { subtests: [], totalScore: 0 };
 	}
 
-	const userAnswers = await repository.listAnswersWithSelectedChoice(attemptId);
+	const userAnswers = await scoring.listAnswersWithSelectedChoice(attemptId);
 	const answerMap = new Map(userAnswers.map((a) => [a.questionId, a]));
 
 	const subtestIds = subtestAttempts.map((sa) => sa.subtestId);
-	const allSubtestQuestions = await repository.listSubtestQuestionPairs(subtestIds);
+	const allSubtestQuestions = await scoring.listSubtestQuestionPairs(subtestIds);
 	const questionsBySubtest = new Map<number, number[]>();
 	for (const sq of allSubtestQuestions) {
 		if (!questionsBySubtest.has(sq.subtestId)) {
@@ -92,12 +99,12 @@ async function calculateScores(repository: TimelineMutationRepository, attemptId
 	}
 
 	const allQuestionIds = allSubtestQuestions.map((sq) => sq.questionId);
-	const allQuestions = allQuestionIds.length > 0 ? await repository.listQuestionsForScoring(allQuestionIds) : [];
+	const allQuestions = allQuestionIds.length > 0 ? await scoring.listQuestionsForScoring(allQuestionIds) : [];
 	const questionMap = new Map(allQuestions.map((q) => [q.id, q]));
 
 	const complexQuestionIds = allQuestions.filter((q) => q.type === "multiple_choice_complex").map((q) => q.id);
 	const allComplexChoices =
-		complexQuestionIds.length > 0 ? await repository.listChoiceCorrectness(complexQuestionIds) : [];
+		complexQuestionIds.length > 0 ? await scoring.listChoiceCorrectness(complexQuestionIds) : [];
 	const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
 	for (const choice of allComplexChoices) {
 		if (!choicesByQuestion.has(choice.questionId)) {
@@ -160,15 +167,16 @@ const EXPIRED_ATTEMPT_BATCH = 200;
 export function createSubmitService(deps: SubmitServiceDependencies) {
 	const { repository } = deps;
 
-	async function closeAndScoreAttempt(repo: TimelineMutationRepository, attemptId: number, completedAt?: Date) {
-		await repo.finishAttempt(attemptId, { completedAt, autoSubmitted: true });
-		const scores = await calculateScores(repo, attemptId);
-		await repo.saveScores(attemptId, scores);
+	async function closeAndScoreAttempt(tx: TimelineWriters, attemptId: number, completedAt?: Date) {
+		await tx.repository.finishAttempt(attemptId, { completedAt, autoSubmitted: true });
+		const scores = await calculateScores(tx.scoring, attemptId);
+		await tx.scoring.saveScores(attemptId, scores);
 		return scores;
 	}
 
 	async function finalizeAttempt(attemptId: number, now = new Date()): Promise<void> {
-		await deps.withTransaction(async ({ repository: repo }) => {
+		await deps.withTransaction(async (tx) => {
+			const repo = tx.repository;
 			await repo.lockAttemptByIdForUpdate(attemptId);
 			const attempt = await repo.findAttemptForSubmissionById(attemptId);
 			if (attempt?.status === "finished") return;
@@ -176,7 +184,7 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 				const missing = planMissingSubtestsForFinalization(toTimelineInput(attempt, attempt.tryout.subtests), now);
 				await repo.insertSubtestAttempts(missing.map(({ kind: _k, ...v }) => ({ tryoutAttemptId: attemptId, ...v })));
 			}
-			await closeAndScoreAttempt(repo, attemptId, now);
+			await closeAndScoreAttempt(tx, attemptId, now);
 		});
 	}
 
@@ -184,11 +192,8 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 		await withErrorFallback("Gagal menyimpan skor tryout.", () => finalizeAttempt(attemptId));
 	}
 
-	async function applyTimelineMutations(
-		repo: TimelineMutationRepository,
-		attemptId: number,
-		mutations: TimelineMutation[],
-	) {
+	async function applyTimelineMutations(tx: TimelineWriters, attemptId: number, mutations: TimelineMutation[]) {
+		const repo = tx.repository;
 		const inserts: SubtestAttemptInsert[] = [];
 		for (const m of mutations) {
 			if (m.kind === "finish_subtest") {
@@ -207,7 +212,7 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 			if (m.kind === "set_break") await repo.updateAttemptBreakAndDeadline(attemptId, m.breakEndsAt, m.overallDeadline);
 			if (m.kind === "finish_attempt") {
 				scores = await withErrorFallback("Gagal menyimpan skor tryout.", () =>
-					closeAndScoreAttempt(repo, attemptId, m.completedAt),
+					closeAndScoreAttempt(tx, attemptId, m.completedAt),
 				);
 			}
 		}
@@ -220,7 +225,8 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 
 		async reconcileFindAttempt(tryoutId: number, userId: string, now = new Date()) {
 			return withErrorFallback("Gagal memproses batas waktu subtest.", () =>
-				deps.withTransaction(async ({ repository: repo }) => {
+				deps.withTransaction(async (tx) => {
+					const repo = tx.repository;
 					await repo.lockAttemptForUpdate(tryoutId, userId);
 					const attempt = await repo.findAttemptForSubmission(tryoutId, userId);
 					if (!attempt || attempt.isRevoked || !attempt.tryout) {
@@ -230,7 +236,7 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 					const reconciled = reconcileTimeline(toTimelineInput(attempt, attempt.tryout.subtests), now);
 					if (reconciled.mutations.length === 0) return { attempt, phase: reconciled.phase };
 
-					await applyTimelineMutations(repo, attempt.id, reconciled.mutations);
+					await applyTimelineMutations(tx, attempt.id, reconciled.mutations);
 					return {
 						attempt: (await repo.findAttemptForSubmission(tryoutId, userId)) ?? attempt,
 						phase: reconciled.phase,
@@ -259,7 +265,8 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 
 		async submitSubtest(input: { tryoutId: number; subtestId: number }, userId: string, now = new Date()) {
 			return withErrorFallback("Gagal menyimpan progres subtest.", () =>
-				deps.withTransaction(async ({ repository: repo }) => {
+				deps.withTransaction(async (tx) => {
+					const repo = tx.repository;
 					await repo.lockAttemptForUpdate(input.tryoutId, userId);
 					const attempt = await repo.findAttemptForSubmission(input.tryoutId, userId);
 					if (!attempt) throw new DomainError("BAD_REQUEST", "Gagal menemukan pengerjaan tryout.");
@@ -270,7 +277,7 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 					if (plan.kind === "invalid") throw new DomainError("BAD_REQUEST", "Subtest tidak aktif");
 
 					const applied =
-						plan.mutations.length > 0 ? await applyTimelineMutations(repo, attempt.id, plan.mutations) : null;
+						plan.mutations.length > 0 ? await applyTimelineMutations(tx, attempt.id, plan.mutations) : null;
 					if (plan.kind === "next") {
 						return {
 							success: true as const,
@@ -284,7 +291,7 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 					return {
 						success: true as const,
 						tryoutCompleted: true as const,
-						score: applied?.scores?.totalScore ?? parseNullableInt(attempt.score) ?? 0,
+						score: applied?.scores?.totalScore ?? attempt.score ?? 0,
 						autoCompletedByTimer: plan.autoCompletedByTimer,
 					};
 				}),
@@ -296,15 +303,15 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 			if (!attempt) throw new DomainError("BAD_REQUEST", "Gagal menemukan pengerjaan tryout.");
 			if (attempt.isRevoked) throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
 			if (attempt.status === "finished") {
-				return { success: true as const, score: parseNullableInt(attempt.score) ?? 0 };
+				return { success: true as const, score: attempt.score ?? 0 };
 			}
 
-			const scores = await calculateScores(repository, attempt.id);
+			const scores = await calculateScores(deps.scoring, attempt.id);
 
 			await withErrorFallback("Gagal menyimpan skor tryout.", () =>
-				deps.withTransaction(async ({ repository: repo }) => {
+				deps.withTransaction(async ({ repository: repo, scoring }) => {
 					await repo.finishAttempt(attempt.id);
-					await repo.saveScores(attempt.id, scores);
+					await scoring.saveScores(attempt.id, scores);
 				}),
 			);
 
@@ -315,5 +322,6 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 
 export const submitService = createSubmitService({
 	repository: createTryoutRepository(db),
+	scoring: createScoringRepository(db),
 	withTransaction: runInTransaction,
 });

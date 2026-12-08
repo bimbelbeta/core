@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { DomainError } from "@/lib/domain-error";
-import type { ScoringAnswerRow, SubtestAttemptInsert, SubtestAttemptRow, SubtestStartAttempt } from "./repository";
+import type { SubtestAttemptInsert, SubtestAttemptRow, SubtestStartAttempt } from "./repository";
 import type { TryoutScoreResult } from "./scoring";
+import type { ScoringAnswerRow } from "./scoring.repository";
 import {
 	createStartSubtestService,
 	type StartSubtestDependencies,
 	type StartSubtestRepository,
 } from "./start-subtest.service";
+import type { SubmitScoring } from "./submit.service";
 
 const base = new Date("2026-01-01T10:00:00.000Z");
 const atMinutes = (minutes: number) => new Date(base.getTime() + minutes * 60_000);
@@ -30,7 +32,7 @@ const subtestAttempt: SubtestAttemptRow = {
 	completedAt: atMinutes(20),
 	deadline: atMinutes(30),
 	status: "finished",
-	score: "75",
+	score: 75,
 	autoSubmitted: false,
 };
 const attempt: SubtestStartAttempt = {
@@ -52,12 +54,12 @@ type StartRows = {
 	finishedSubtests: Array<{ id: number; completedAt?: Date; autoSubmitted?: boolean }>;
 	finishedAttempts: number[];
 	savedScores: Array<{ attemptId: number; scores: TryoutScoreResult }>;
-	insertedScore?: string | null;
+	insertedScore?: number | null;
 };
 
 function makeService(rows: StartRows) {
 	const pending = rows.attempts ? [...rows.attempts] : [];
-	const repository: StartSubtestRepository = {
+	const repository: StartSubtestRepository & SubmitScoring = {
 		lockAttemptForUpdate: async () => {
 			rows.lockedCalls = (rows.lockedCalls ?? 0) + 1;
 			return undefined;
@@ -109,6 +111,7 @@ function makeService(rows: StartRows) {
 	const withTransaction: NonNullable<StartSubtestDependencies["withTransaction"]> = async (fn) =>
 		fn({
 			repository,
+			scoring: repository,
 			credit: { deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }) },
 		});
 	return createStartSubtestService({ repository, withTransaction });
@@ -137,7 +140,7 @@ describe("start subtest service", () => {
 	});
 
 	test("allows early skip-break during break, clears breakEndsAt, and shrinks overallDeadline", async () => {
-		const rows = baseRows({ insertedScore: "75" });
+		const rows = baseRows({ insertedScore: 75 });
 		const service = makeService(rows);
 		const now = new Date(atMinutes(20).getTime() + 20_000);
 		const created = await service.start(1, 11, "user", now);

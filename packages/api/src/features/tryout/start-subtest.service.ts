@@ -1,7 +1,6 @@
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
-import { parseNullableInt } from "@/lib/utils";
 import type { TryoutRepository, TryoutTransaction } from "./repository";
-import { submitService, type TimelineMutationRepository, toTimelineInput } from "./submit.service";
+import { type SubmitScoring, submitService, type TimelineMutationRepository, toTimelineInput } from "./submit.service";
 import { planStartSubtest } from "./timeline";
 import { runInTransaction } from "./transaction";
 
@@ -10,7 +9,7 @@ export type StartSubtestRepository = Pick<TryoutRepository, "lockAttemptForUpdat
 
 export type StartSubtestDependencies = {
 	repository?: StartSubtestRepository;
-	withTransaction?: <T>(fn: (tx: TryoutTransaction<StartSubtestRepository>) => Promise<T>) => Promise<T>;
+	withTransaction?: <T>(fn: (tx: TryoutTransaction<StartSubtestRepository, SubmitScoring>) => Promise<T>) => Promise<T>;
 };
 
 const INVALID_START_ERRORS = {
@@ -23,7 +22,8 @@ export function createStartSubtestService({ withTransaction = runInTransaction }
 	return {
 		async start(tryoutId: number, subtestId: number, userId: string, now = new Date()) {
 			return withErrorFallback("Gagal memulai subtest.", () =>
-				withTransaction(async ({ repository: repo }) => {
+				withTransaction(async (tx) => {
+					const repo = tx.repository;
 					await repo.lockAttemptForUpdate(tryoutId, userId);
 					const attempt = await repo.findAttemptForSubtestStart(tryoutId, userId);
 					if (!attempt) throw new DomainError("BAD_REQUEST", "Anda belum memulai tryout ini");
@@ -34,7 +34,7 @@ export function createStartSubtestService({ withTransaction = runInTransaction }
 					if (plan.kind === "existing") {
 						const existing = attempt.subtestAttempts.find((item) => item.subtestId === subtestId);
 						if (!existing) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memulai subtest");
-						return { ...existing, score: parseNullableInt(existing.score) };
+						return { ...existing, score: existing.score };
 					}
 					if (plan.kind === "invalid") {
 						const [code, message] = INVALID_START_ERRORS[plan.reason];
@@ -42,7 +42,7 @@ export function createStartSubtestService({ withTransaction = runInTransaction }
 					}
 
 					const { insertedSubtests, scores } = await submitService.applyTimelineMutations(
-						repo,
+						tx,
 						attempt.id,
 						plan.mutations,
 					);
@@ -50,7 +50,7 @@ export function createStartSubtestService({ withTransaction = runInTransaction }
 					if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memulai subtest");
 
 					const scored = scores?.subtests.find((s) => s.subtestId === subtestId)?.score;
-					return { ...created, score: scored ?? parseNullableInt(created.score) };
+					return { ...created, score: scored ?? created.score };
 				}),
 			);
 		},

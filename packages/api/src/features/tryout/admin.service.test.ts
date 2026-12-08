@@ -1,15 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { DomainError } from "@/lib/domain-error";
-import { type AdminServiceRepository, createTryoutAdminService, type CreateTryoutInput } from "./admin.service";
+import type { AccessCodeSummary, AccessCodeView } from "./access-code.repository";
+import type { TryoutChanges } from "./admin.repository";
+import { createTryoutAdminService, type CreateTryoutInput, type TryoutAdminDependencies } from "./admin.service";
 import type {
 	AccessCodeInsert,
 	AccessCodeRow,
-	AccessCodeSummary,
-	AccessCodeView,
 	SubtestInsert,
 	SubtestQuestionInsert,
 	SubtestRow,
-	TryoutChanges,
 	TryoutInsert,
 	TryoutRow,
 	TryoutSubtestQuestionRow,
@@ -89,7 +88,15 @@ type AdminRows = {
 	writes: RecordedWrites;
 };
 
-function makeRepository(rows: AdminRows): AdminServiceRepository {
+type AdminFake = TryoutAdminDependencies["admin"] &
+	TryoutAdminDependencies["accessCodes"] &
+	TryoutAdminDependencies["subtestQuestions"];
+
+function wire(fake: AdminFake): TryoutAdminDependencies {
+	return { admin: fake, accessCodes: fake, subtestQuestions: fake };
+}
+
+function makeRepository(rows: AdminRows): AdminFake {
 	return {
 		insertTryout: async (values: TryoutInsert) => {
 			rows.writes.insertedTryouts.push(values);
@@ -163,8 +170,8 @@ function makeRepository(rows: AdminRows): AdminServiceRepository {
 	};
 }
 
-function makeService(rows: AdminRows, overrides: Partial<AdminServiceRepository> = {}) {
-	return { service: createTryoutAdminService({ repository: { ...makeRepository(rows), ...overrides } }), rows };
+function makeService(rows: AdminRows, overrides: Partial<AdminFake> = {}) {
+	return { service: createTryoutAdminService(wire({ ...makeRepository(rows), ...overrides })), rows };
 }
 
 function baseRows(overrides: Partial<AdminRows> = {}): AdminRows {
@@ -233,9 +240,7 @@ describe("admin tryout service", () => {
 	test("reports a failed create as an internal error", async () => {
 		const rows = baseRows();
 		const repository = makeRepository(rows);
-		const service = createTryoutAdminService({
-			repository: { ...repository, insertTryout: async () => undefined },
-		});
+		const service = createTryoutAdminService(wire({ ...repository, insertTryout: async () => undefined }));
 		await expect(service.create(createInput)).rejects.toMatchObject({
 			code: "INTERNAL_SERVER_ERROR",
 			message: "Gagal membuat tryout",

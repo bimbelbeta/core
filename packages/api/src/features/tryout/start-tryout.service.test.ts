@@ -216,7 +216,7 @@ describe("start tryout service", () => {
 	});
 
 	test("returns the attempt that already exists without starting another", async () => {
-		const existing: AttemptRow = { ...attemptRow, id: 42, score: "700", isRevoked: false };
+		const existing: AttemptRow = { ...attemptRow, id: 42, score: 700, isRevoked: false };
 		const rows = emptyRows({ attempts: [existing] });
 		const { service } = makeService(rows);
 
@@ -237,7 +237,7 @@ describe("start tryout service", () => {
 	});
 
 	test("returns the existing attempt when insertAttempt hits a concurrent conflict", async () => {
-		const existing: AttemptRow = { ...attemptRow, id: 55, score: "750", isRevoked: false };
+		const existing: AttemptRow = { ...attemptRow, id: 55, score: 750, isRevoked: false };
 		const rows = emptyRows({
 			attempts: [undefined, existing],
 			insertConflict: true,

@@ -3,10 +3,10 @@ import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { buildDateIdCursorPage, decodeDateIdPage } from "@/lib/pagination/cursor";
-import { parseNullableInt } from "@/lib/utils";
 import { flattenReviewQuestions, flattenTryoutQuestions } from "./question-utils";
 import { type AttemptWithSubtestAttempts, createTryoutRepository, type TryoutRepository } from "./repository";
 import { calcTryoutMaxScore } from "./scoring";
+import { createScoringRepository, type ScoringRepository } from "./scoring.repository";
 import { submitService, toTimelineInput } from "./submit.service";
 import { reconcileTimeline, type TimelinePhase } from "./timeline";
 
@@ -18,7 +18,6 @@ export type ReadRepository = Pick<
 	| "listActiveAttempts"
 	| "findFeatured"
 	| "listHistory"
-	| "listSubtestScoringInputs"
 	| "findFinishedAttemptResult"
 	| "findAttemptForReview"
 	| "findSubtestName"
@@ -27,6 +26,7 @@ export type ReadRepository = Pick<
 
 export type ReadServiceDependencies = {
 	repository: ReadRepository;
+	scoring: Pick<ScoringRepository, "listSubtestScoringInputs">;
 	reconcileFindAttempt: (
 		tryoutId: number,
 		userId: string,
@@ -133,7 +133,7 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			}
 			const phase = reconciled ? reconciled.phase : initialReconciled.phase;
 
-			const normalizedAttempt = { ...attempt, score: parseNullableInt(attempt.score) };
+			const normalizedAttempt = { ...attempt, score: attempt.score };
 			const mappedSubtests = tryoutData.subtests.map((subtest) => ({
 				...subtest,
 				questionCount: subtest.questionCount ?? 0,
@@ -212,10 +212,10 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 
 		async history(caller: Session["user"]) {
 			const attempts = await repository.listHistory(caller.id);
-			const scoringInputs = await repository.listSubtestScoringInputs(attempts.map((attempt) => attempt.tryout.id));
+			const scoringInputs = await deps.scoring.listSubtestScoringInputs(attempts.map((attempt) => attempt.tryout.id));
 			return attempts.map((attempt) => ({
 				...attempt,
-				score: parseNullableInt(attempt.score),
+				score: attempt.score,
 				maxScore: calcTryoutMaxScore(scoringInputs.filter((input) => input.tryoutId === attempt.tryout.id)),
 				tryout: attempt.tryout,
 			}));
@@ -225,18 +225,18 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const attempt = await repository.findFinishedAttemptResult(input.attemptId, caller.id);
 			if (!attempt) throw new DomainError("NOT_FOUND", "Gagal menemukan pengerjaan tryout.");
 
-			const scoringInputs = await repository.listSubtestScoringInputs([attempt.tryout.id]);
+			const scoringInputs = await deps.scoring.listSubtestScoringInputs([attempt.tryout.id]);
 
 			return {
 				...attempt,
 				attemptNumber: attempt.attemptNumber,
 				isRetake: attempt.attemptNumber > 1,
-				score: parseNullableInt(attempt.score),
+				score: attempt.score,
 				maxScore: calcTryoutMaxScore(scoringInputs),
 				tryout: attempt.tryout,
 				subtestAttempts: attempt.subtestAttempts.map((sa) => ({
 					...sa,
-					score: parseNullableInt(sa.score),
+					score: sa.score,
 					correctCount: 0,
 					questionCount: 0,
 				})),
@@ -288,5 +288,6 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 
 export const tryoutReadService = createTryoutReadService({
 	repository: createTryoutRepository(db),
+	scoring: createScoringRepository(db),
 	reconcileFindAttempt: (tryoutId, userId, now) => submitService.reconcileFindAttempt(tryoutId, userId, now),
 });

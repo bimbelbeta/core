@@ -103,7 +103,7 @@ describe.skipIf(!enabled)("admin tryout attempt export", () => {
 					deadline,
 					completedAt: now,
 					status: "finished",
-					score: "800",
+					score: 800,
 				},
 				{
 					userId: participantIds[1]!,
@@ -111,7 +111,7 @@ describe.skipIf(!enabled)("admin tryout attempt export", () => {
 					deadline,
 					completedAt: now,
 					status: "finished",
-					score: "600",
+					score: 600,
 				},
 				{
 					userId: participantIds[0]!,
@@ -120,7 +120,7 @@ describe.skipIf(!enabled)("admin tryout attempt export", () => {
 					deadline,
 					completedAt: now,
 					status: "finished",
-					score: "999",
+					score: 999,
 				},
 			])
 			.returning();
@@ -131,7 +131,7 @@ describe.skipIf(!enabled)("admin tryout attempt export", () => {
 				deadline,
 				completedAt: now,
 				status: "finished",
-				score: "700",
+				score: 700,
 			},
 			{
 				tryoutAttemptId: firstAttempt!.id,
@@ -139,7 +139,7 @@ describe.skipIf(!enabled)("admin tryout attempt export", () => {
 				deadline,
 				completedAt: now,
 				status: "finished",
-				score: "900",
+				score: 900,
 			},
 			{
 				tryoutAttemptId: secondAttempt!.id,
@@ -147,7 +147,7 @@ describe.skipIf(!enabled)("admin tryout attempt export", () => {
 				deadline,
 				completedAt: now,
 				status: "finished",
-				score: "600",
+				score: 600,
 			},
 			{
 				tryoutAttemptId: retake!.id,
@@ -155,7 +155,7 @@ describe.skipIf(!enabled)("admin tryout attempt export", () => {
 				deadline,
 				completedAt: now,
 				status: "finished",
-				score: "999",
+				score: 999,
 			},
 		]);
 		await db.insert(tryoutUserAnswer).values([
