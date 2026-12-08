@@ -42,14 +42,16 @@ export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
 	return (
 		<>
 			<div className="flex justify-between gap-2 max-sm:flex-col lg:items-center">
-				<div className="flex flex-col">
-					<Typography variant="subtitle2" as="p">
+				<div className="flex min-w-0 flex-col">
+					<Typography tabularNums variant="subtitle2" as="p">
 						Soal Nomor {currentQuestionIndex + 1} dari {totalQuestions}
 					</Typography>
-					<Typography tone="muted">{data?.currentSubtest?.name}</Typography>
+					<Typography truncate tone="muted" title={data?.currentSubtest?.name}>
+						{data?.currentSubtest?.name}
+					</Typography>
 				</div>
 
-				<div className="flex items-center gap-2">
+				<div className="flex shrink-0 items-center gap-2">
 					{isDoubtful && (
 						<div className={cn(buttonVariants({ size: "xs", variant: "warning" }), "pointer-events-none")}>
 							Ragu-Ragu
@@ -58,7 +60,11 @@ export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
 					{data?.currentSubtest?.deadline && (
 						<div
 							className={cn(
-								buttonVariants({ size: "xs", variant: "outline", className: "text-secondary-700" }),
+								buttonVariants({
+									size: "xs",
+									variant: "outline",
+									className: "text-secondary-700 pointer-events-none tabular-nums",
+								}),
 								isExpired && "text-destructive",
 							)}
 						>

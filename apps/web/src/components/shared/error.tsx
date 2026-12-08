@@ -12,7 +12,7 @@ export default function ErrorComponent({ error }: { error: unknown }) {
 	}, [error]);
 
 	return (
-		<Container className="flex h-screen items-center justify-center">
+		<Container className="flex h-dvh items-center justify-center">
 			<div className="flex flex-col items-center text-center">
 				<div className="bg-destructive/10 rounded-full p-4">
 					<WarningOctagonIcon className="text-destructive size-12" weight="fill" />

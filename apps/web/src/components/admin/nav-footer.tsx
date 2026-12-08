@@ -13,6 +13,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarFooter, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { getInitials } from "@/lib/formatter";
 
 const ROLE_LABELS = {
 	[ROLES.SUPER_ADMIN]: "Superadmin",
@@ -24,14 +25,7 @@ export function NavFooter() {
 	const { session } = useRouteContext({ from: "/admin" });
 	const [open, setOpen] = useState(false);
 
-	const userInitials = session?.user?.name
-		? session.user.name
-				.split(" ")
-				.map((n) => n[0])
-				.join("")
-				.toUpperCase()
-				.slice(0, 2)
-		: "AD";
+	const userInitials = (session?.user?.name && getInitials(session.user.name)) || "AD";
 
 	const roleLabel = session?.user?.role
 		? (ROLE_LABELS[session.user.role as keyof typeof ROLE_LABELS] ?? "Pengguna")
@@ -61,8 +55,10 @@ export function NavFooter() {
 						</DropdownMenuTrigger>
 						<DropdownMenuContent side="top" align="start" className="w-64">
 							<DropdownMenuLabel>
-								<p className="text-meta font-medium">{session?.user?.name || "Admin User"}</p>
-								<p className="text-muted-foreground text-meta mt-0.5 font-normal break-all">
+								<p className="text-meta truncate font-medium" title={session?.user?.name || "Admin User"}>
+									{session?.user?.name || "Admin User"}
+								</p>
+								<p className="text-muted-foreground text-meta mt-0.5 font-normal wrap-anywhere">
 									{session?.user?.email || ""}
 								</p>
 								<p className="text-muted-foreground text-meta mt-1 font-normal">{roleLabel}</p>

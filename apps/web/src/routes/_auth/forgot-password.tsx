@@ -66,7 +66,7 @@ function RouteComponent() {
 	});
 
 	return (
-		<main className="relative flex min-h-screen w-full flex-col items-center px-4 pt-40 pb-12">
+		<main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-40 pb-12">
 			<div className="relative w-full max-w-md">
 				<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
 					<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />

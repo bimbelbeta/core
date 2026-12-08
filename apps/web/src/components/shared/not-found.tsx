@@ -6,7 +6,7 @@ import { Typography } from "@/components/ui/typography";
 
 export default function NotFound() {
 	return (
-		<Container className="flex h-screen items-center justify-center">
+		<Container className="flex h-dvh items-center justify-center">
 			<div className="flex flex-col items-center text-center">
 				<CompassIcon size={120} weight="duotone" className="text-primary" />
 				<Typography variant="display" className="mt-4">

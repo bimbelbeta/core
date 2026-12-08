@@ -31,7 +31,7 @@ function AccordionTrigger({ className, children, ...props }: React.ComponentProp
 			>
 				{children}
 
-				<PlusIcon className="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200 ease-in-out group-data-[state=open]:rotate-45" />
+				<PlusIcon className="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200 ease-(--ease-out) group-data-[state=open]:rotate-45" />
 			</AccordionPrimitive.Trigger>
 		</AccordionPrimitive.Header>
 	);

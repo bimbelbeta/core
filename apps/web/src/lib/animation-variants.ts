@@ -1,13 +1,13 @@
 import type { Variants } from "motion/react";
 
 const TRANSITION = {
-	duration: 0.3,
-	ease: [0.25, 0.1, 0.25, 1] as const,
+	duration: 0.25,
+	ease: [0.23, 1, 0.32, 1] as const,
 };
 
 const BOUNCE_TRANSITION = {
-	duration: 0.4,
-	ease: [0.34, 1.3, 0.64, 1] as const,
+	duration: 0.22,
+	ease: [0.23, 1, 0.32, 1] as const,
 };
 
 export const fadeInUp: Variants = {
@@ -104,7 +104,7 @@ export const wiggle: Variants = {
 export const staggerContainer: Variants = {
 	animate: {
 		transition: {
-			staggerChildren: 0.1,
+			staggerChildren: 0.05,
 		},
 	},
 };

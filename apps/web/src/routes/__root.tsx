@@ -23,11 +23,21 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			},
 			{
 				name: "viewport",
-				content: "width=device-width, initial-scale=1",
+				content: "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
 			},
 			{
 				name: "theme-color",
-				content: "#fdc10e",
+				media: "(prefers-color-scheme: light)",
+				content: "#f3f8fc",
+			},
+			{
+				name: "theme-color",
+				media: "(prefers-color-scheme: dark)",
+				content: "#0a0a0a",
+			},
+			{
+				name: "color-scheme",
+				content: "light",
 			},
 			{
 				name: "msapplication-TileColor",
@@ -70,7 +80,7 @@ function RootDocument() {
 				<HeadContent />
 				<meta name="google-site-verification" content="ZkAuVBNm-RdzlikU-7NR9WHgzplwakbRHIhwqwySNXg" />
 			</head>
-			<body className="via-primary-100 to-primary-300/80 min-h-screen bg-radial from-neutral-100 via-66% bg-fixed">
+			<body className="via-primary-100 to-primary-300/80 min-h-dvh bg-radial from-neutral-100 via-66% bg-fixed">
 				<MotionProvider>
 					<Outlet />
 					<Toaster richColors />

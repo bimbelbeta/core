@@ -8,7 +8,7 @@ const containerVariants = cva("mx-auto flex w-full max-w-4xl flex-col px-3 md:px
 			default: "gap-4 py-6 md:py-8",
 			page: "gap-6 pt-24 md:pt-30",
 			flush: "gap-6 py-0",
-			sheet: "min-h-screen gap-6 border-x border-neutral-200 bg-white pt-28",
+			sheet: "min-h-dvh gap-6 border-x border-neutral-200 bg-white pt-28",
 		},
 	},
 	defaultVariants: {

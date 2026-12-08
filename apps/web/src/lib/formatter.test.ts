@@ -14,6 +14,11 @@ describe("getInitials", () => {
 	test("handles a single word", () => {
 		expect(getInitials("Cher")).toBe("C");
 	});
+
+	test("handles empty input and emoji-first names without surrogate corruption", () => {
+		expect(getInitials("   ")).toBe("");
+		expect(getInitials("🔥 Budi")).toBe("🔥B");
+	});
 });
 
 describe("formatCount", () => {
@@ -21,6 +26,7 @@ describe("formatCount", () => {
 		expect(formatCount(1234)).toBe("1.234");
 		expect(formatCount(1234567)).toBe("1.234.567");
 		expect(formatCount(12)).toBe("12");
+		expect(formatCount(Number.NaN)).toBe("0");
 	});
 });
 
@@ -28,6 +34,7 @@ describe("formatRupiah", () => {
 	test("writes Rp with no space and Indonesian separators", () => {
 		expect(formatRupiah(50000)).toBe("Rp50.000");
 		expect(formatRupiah(1800000)).toBe("Rp1.800.000");
+		expect(formatRupiah("invalid")).toBe("Rp0");
 	});
 
 	test("drops the fractional part", () => {

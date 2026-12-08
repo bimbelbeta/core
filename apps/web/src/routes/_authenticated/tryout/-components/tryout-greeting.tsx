@@ -65,13 +65,15 @@ export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
 	return (
 		<Card variant="panel" className="w-full">
 			<div className="flex items-center justify-between gap-4">
-				<Typography variant="subtitle2" as="p" tone="muted">
+				<Typography tabularNums variant="subtitle2" as="p" tone="muted" className="min-w-0">
 					Subtest {data.currentSubtest.order}
 				</Typography>
 				{data.currentSubtest?.deadline && (
-					<div className={buttonVariants({ variant: "outline", size: "sm" })}>
+					<div
+						className={buttonVariants({ variant: "outline", size: "sm", className: "pointer-events-none shrink-0" })}
+					>
 						Sisa Waktu:
-						<span className="text-primary">
+						<span className="text-primary tabular-nums">
 							{hours}:{minutes}:{seconds}
 						</span>
 					</div>

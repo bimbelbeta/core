@@ -44,7 +44,7 @@ function AuthedLayout() {
 	const pathname = isPending ? stablePathname : location.pathname;
 
 	return (
-		<main className="min-h-screen">
+		<main className="min-h-dvh">
 			<HeaderDashboard />
 
 			{/^\/classes\/[^/]+\/[^/]+\/(video|notes|latihan-soal)/.test(pathname) ? (
