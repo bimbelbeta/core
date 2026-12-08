@@ -14,8 +14,25 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatDateLong, formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
+
+const PRESETS = [
+	{ value: "1m", label: "1 bulan", months: 1 },
+	{ value: "3m", label: "3 bulan", months: 3 },
+	{ value: "1y", label: "1 tahun", months: 12 },
+	{ value: "3y", label: "3 tahun", months: 36 },
+] as const;
+
+type Preset = (typeof PRESETS)[number]["value"];
+
+function addMonths(from: Date, months: number) {
+	const target = new Date(from.getFullYear(), from.getMonth() + months, 1);
+	const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+	target.setDate(Math.min(from.getDate(), lastDay));
+	return target;
+}
 
 interface GrantPremiumDialogProps {
 	userId: string;
@@ -35,12 +52,18 @@ export function GrantPremiumDialog({
 	onSuccess,
 }: GrantPremiumDialogProps) {
 	const [date, setDate] = useState<Date | undefined>(undefined);
+	const [preset, setPreset] = useState<Preset | null>(null);
+
+	const reset = () => {
+		setDate(undefined);
+		setPreset(null);
+	};
 
 	const updateMutation = useMutation(
 		orpc.admin.users.update.mutationOptions({
 			onSuccess: () => {
 				toast.success("Premium berhasil diberikan");
-				setDate(undefined);
+				reset();
 				onSuccess();
 				onOpenChange(false);
 			},
@@ -54,7 +77,7 @@ export function GrantPremiumDialog({
 		<Dialog
 			open={open}
 			onOpenChange={(value) => {
-				if (!value) setDate(undefined);
+				if (!value) reset();
 				onOpenChange(value);
 			}}
 		>
@@ -63,6 +86,25 @@ export function GrantPremiumDialog({
 					<DialogTitle>Grant Premium</DialogTitle>
 					<DialogDescription>Berikan status premium untuk user "{userName}"</DialogDescription>
 				</DialogHeader>
+				<AdminFieldRow label="Durasi">
+					<ToggleGroup
+						aria-label="Durasi premium"
+						value={preset}
+						onValueChange={(value) => {
+							const chosen = PRESETS.find((item) => item.value === value);
+							if (!chosen) return;
+							setPreset(chosen.value);
+							setDate(addMonths(new Date(), chosen.months));
+						}}
+						className="flex-wrap"
+					>
+						{PRESETS.map((item) => (
+							<ToggleGroupItem key={item.value} value={item.value}>
+								{item.label}
+							</ToggleGroupItem>
+						))}
+					</ToggleGroup>
+				</AdminFieldRow>
 				<AdminFieldRow
 					label="Tanggal expired"
 					htmlFor="grant-premium-date"
@@ -80,7 +122,15 @@ export function GrantPremiumDialog({
 							</Button>
 						</PopoverTrigger>
 						<PopoverContent variant="flush" align="start">
-							<Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d < new Date()} />
+							<Calendar
+								mode="single"
+								selected={date}
+								onSelect={(selected) => {
+									setDate(selected);
+									setPreset(null);
+								}}
+								disabled={(d) => d < new Date()}
+							/>
 						</PopoverContent>
 					</Popover>
 				</AdminFieldRow>
