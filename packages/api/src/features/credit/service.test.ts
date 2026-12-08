@@ -14,7 +14,6 @@ const caller = {
 	createdAt: new Date("2024-01-01"),
 	updatedAt: new Date("2024-01-01"),
 	role: "user",
-	isPremium: false,
 	premiumExpiresAt: null,
 	tryoutCredits: 3,
 	targetUniversityId: null,

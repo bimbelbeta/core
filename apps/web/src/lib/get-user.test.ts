@@ -12,7 +12,6 @@ describe("fetchSessionWithRetry", () => {
 			createdAt: new Date(),
 			updatedAt: new Date(),
 			role: "user",
-			isPremium: false,
 			tryoutCredits: 0,
 		},
 		session: {

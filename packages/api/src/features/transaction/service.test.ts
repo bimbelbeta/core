@@ -20,7 +20,6 @@ const sessionUser: Session["user"] = {
 	createdAt: now,
 	updatedAt: now,
 	role: "user",
-	isPremium: false,
 	premiumExpiresAt: null,
 	tryoutCredits: 0,
 	targetUniversityId: null,
@@ -102,7 +101,7 @@ describe("transaction service", () => {
 		subscriptionService.subscribe.mockResolvedValueOnce({ status: "already_premium" });
 
 		const error = await service
-			.subscribe("premium", { ...sessionUser, isPremium: true })
+			.subscribe("premium", { ...sessionUser, premiumExpiresAt: new Date("2100-01-01") })
 			.catch((error: unknown) => error);
 
 		expect(error).toBeInstanceOf(DomainError);

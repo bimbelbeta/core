@@ -1,3 +1,4 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouteContext, useRouter } from "@tanstack/react-router";
 import * as m from "motion/react-m";
@@ -28,7 +29,7 @@ type DialogStep = "notice" | "submit-url" | "premium";
 
 export function TryoutStartConfirmation({ children, disabled = false, tryoutId }: TryoutStartConfirmationProps) {
 	const { session } = useRouteContext({ from: "/_authenticated" });
-	const isPremium = session?.user.isPremium;
+	const isPremium = hasActivePremium(session?.user.premiumExpiresAt);
 
 	const featuredTryoutQuery = useQuery({
 		...orpc.tryout.featured.queryOptions(),

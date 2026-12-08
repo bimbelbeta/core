@@ -14,7 +14,6 @@ export const user = app.table("user", {
 		.$onUpdate(() => /* @__PURE__ */ new Date())
 		.notNull(),
 	role: text("role").default("user"),
-	isPremium: boolean("is_premium").default(false),
 	premiumExpiresAt: timestamp("premium_expires_at"),
 	tryoutCredits: integer("tryout_credits").default(0),
 	targetUniversityId: integer("target_university_id"),

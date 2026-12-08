@@ -813,7 +813,7 @@ describe("subtest review", () => {
 			subtestName: { name: "First" },
 			subtestQuestionRows: [[...questionRows, ...essayRows]],
 		});
-		const result = await free.service.review({ attemptId: 8, subtestId: 10 }, { ...caller, isPremium: false });
+		const result = await free.service.review({ attemptId: 8, subtestId: 10 }, caller);
 		expect(result.questions[0]?.discussion).toEqual({
 			type: "doc",
 			content: [{ type: "paragraph", content: [{ type: "text", text: "Pembahasan" }] }],

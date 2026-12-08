@@ -1,3 +1,4 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
@@ -32,7 +33,7 @@ function RouteComponent() {
 	const { subjectId: rawSubjectId } = Route.useParams();
 	const subjectId = parseRouteParamToNumber(rawSubjectId);
 	const session = authClient.useSession();
-	const userIsPremium = session.data?.user?.isPremium ?? false;
+	const userIsPremium = hasActivePremium(session.data?.user?.premiumExpiresAt);
 	const userRole = session.data?.user?.role;
 
 	const { q = "", after } = Route.useSearch();

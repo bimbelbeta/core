@@ -23,7 +23,7 @@ export function createDashboardService({ users, questions, transactions, tryouts
 			const lastMonthStart = monthStart(now, 1);
 
 			const [userCounts, questionCounts, monthlyRevenue, lastMonthRevenue, recentTryouts] = await Promise.all([
-				users.countDashboardStats(currentMonthStart),
+				users.countDashboardStats(currentMonthStart, now),
 				questions.countQuestions(),
 				transactions.sumSuccessfulGrossSince(currentMonthStart),
 				transactions.sumSuccessfulGrossSince(lastMonthStart, currentMonthStart),

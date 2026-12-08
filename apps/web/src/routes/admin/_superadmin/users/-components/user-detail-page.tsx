@@ -1,3 +1,4 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { CreditCardIcon } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -114,8 +115,8 @@ export function UserDetailPage() {
 							</div>
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Premium Status</span>
-								<Badge variant={user.isPremium ? "default" : "secondary"}>
-									{user.isPremium ? "Premium" : "Non-Premium"}
+								<Badge variant={hasActivePremium(user.premiumExpiresAt) ? "default" : "secondary"}>
+									{hasActivePremium(user.premiumExpiresAt) ? "Premium" : "Non-Premium"}
 								</Badge>
 							</div>
 							{user.premiumExpiresAt && (

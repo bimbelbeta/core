@@ -12,7 +12,6 @@ const user = {
 	createdAt: now,
 	updatedAt: now,
 	role: "user" as const,
-	isPremium: false,
 	premiumExpiresAt: null,
 	tryoutCredits: 0,
 	targetUniversityId: null,
@@ -83,7 +82,9 @@ describe("subscription service", () => {
 		const { deps, service } = setup();
 		deps.productRepository.findBySlug.mockResolvedValueOnce(undefined);
 		expect(await service.subscribe("missing", user)).toEqual({ status: "not_found" });
-		expect(await service.subscribe("premium", { ...user, isPremium: true })).toEqual({ status: "already_premium" });
+		expect(await service.subscribe("premium", { ...user, premiumExpiresAt: new Date("2100-01-01") })).toEqual({
+			status: "already_premium",
+		});
 		expect(deps.repository.createTransaction).not.toHaveBeenCalled();
 	});
 

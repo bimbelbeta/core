@@ -1,7 +1,7 @@
-import { authedNoPremiumImplementer } from "@/lib/router-definition";
+import { authedImplementer } from "@/lib/router-definition";
 import { creditService } from "./service";
 
-const authed = authedNoPremiumImplementer;
+const authed = authedImplementer;
 
 const balance = authed.credit.balance.handler(async ({ context }) => creditService.balance(context.session.user));
 

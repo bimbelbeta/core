@@ -1,3 +1,4 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { DotsThreeIcon, PencilSimpleIcon, PlusIcon, StarIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -64,7 +65,7 @@ export function UsersTable() {
 						{data?.items.map((user) => {
 							const roleInfo = isValidRole(user.role) ? roleConfig[user.role] : roleConfig.user;
 							const premiumDate = user.premiumExpiresAt ? new Date(user.premiumExpiresAt) : null;
-							const isPremiumExpired = premiumDate ? premiumDate.getTime() < now : false;
+							const isPremiumExpired = !hasActivePremium(premiumDate, new Date(now));
 							const updatedDate = new Date(user.updatedAt);
 
 							return (
@@ -79,7 +80,7 @@ export function UsersTable() {
 											subtitle={
 												<>
 													<span className="truncate">{user.email}</span>
-													{user.isPremium && (
+													{premiumDate && (
 														<Tooltip>
 															<TooltipTrigger asChild>
 																<AdminStatus
