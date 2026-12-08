@@ -3,7 +3,13 @@ import { db } from "@bimbelbeta/db";
 import { DomainError } from "@/lib/domain-error";
 import { buildIdCursorPage, decodeIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
-import { createUniversityRepository, type UniversityProgramData, type UniversityRepository } from "./repository";
+import { createUniversityRepository, type UniversityRepository } from "./repository";
+import { createStudyProgramRepository, type StudyProgramRepository } from "./study-program.repository";
+import {
+	createUniversityProgramRepository,
+	type UniversityProgramData,
+	type UniversityProgramRepository,
+} from "./university-program.repository";
 
 export type PageServiceInput = {
 	limit?: number;
@@ -71,15 +77,25 @@ export type UpsertYearlyDataServiceInput = {
 	passedCount?: number;
 };
 
-export function createUniversityService({ repository }: { repository: UniversityRepository }) {
+export type UniversityServiceDependencies = {
+	universities: UniversityRepository;
+	studyPrograms: StudyProgramRepository;
+	universityPrograms: UniversityProgramRepository;
+};
+
+export function createUniversityService({
+	universities,
+	studyPrograms,
+	universityPrograms,
+}: UniversityServiceDependencies) {
 	return {
 		async findUniversity(input: { id: number }) {
-			const university = await repository.findUniversityDetail(input.id);
+			const university = await universities.findUniversityDetail(input.id);
 			if (!university) {
 				throw new DomainError("NOT_FOUND", "Universitas tidak ditemukan");
 			}
 
-			const programRows = await repository.listProgramYearlyRowsByUniversity(input.id);
+			const programRows = await universityPrograms.listProgramYearlyRowsByUniversity(input.id);
 
 			const programsMap = new Map<
 				number,
@@ -153,7 +169,7 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async findAdminUniversity(input: { id: number }) {
-			const record = await repository.findUniversity(input.id);
+			const record = await universities.findUniversity(input.id);
 			if (!record) {
 				throw new DomainError("NOT_FOUND", "Universitas tidak ditemukan");
 			}
@@ -161,7 +177,7 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async createUniversity(input: CreateUniversityServiceInput) {
-			const created = await repository.createUniversity(input);
+			const created = await universities.createUniversity(input);
 			if (!created) {
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat universitas");
 			}
@@ -170,7 +186,7 @@ export function createUniversityService({ repository }: { repository: University
 
 		async updateUniversity(input: UpdateUniversityServiceInput) {
 			const { id, ...fields } = input;
-			const updated = await repository.updateUniversity(id, pickDefined(fields));
+			const updated = await universities.updateUniversity(id, pickDefined(fields));
 			if (!updated) {
 				throw new DomainError("NOT_FOUND", "Universitas tidak ditemukan");
 			}
@@ -178,7 +194,7 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async deleteUniversity(input: { id: number }) {
-			const deleted = await repository.deleteUniversity(input.id);
+			const deleted = await universities.deleteUniversity(input.id);
 			if (!deleted) {
 				throw new DomainError("NOT_FOUND", "Universitas tidak ditemukan");
 			}
@@ -186,7 +202,7 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async findStudyProgram(input: { id: number }) {
-			const record = await repository.findStudyProgram(input.id);
+			const record = await studyPrograms.findStudyProgram(input.id);
 			if (!record) {
 				throw new DomainError("NOT_FOUND", "Program studi tidak ditemukan");
 			}
@@ -194,7 +210,7 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async createStudyProgram(input: CreateStudyProgramServiceInput) {
-			const created = await repository.createStudyProgram(input);
+			const created = await studyPrograms.createStudyProgram(input);
 			if (!created) {
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat program studi");
 			}
@@ -203,7 +219,7 @@ export function createUniversityService({ repository }: { repository: University
 
 		async updateStudyProgram(input: UpdateStudyProgramServiceInput) {
 			const { id, ...fields } = input;
-			const updated = await repository.updateStudyProgram(id, pickDefined(fields));
+			const updated = await studyPrograms.updateStudyProgram(id, pickDefined(fields));
 			if (!updated) {
 				throw new DomainError("NOT_FOUND", "Program studi tidak ditemukan");
 			}
@@ -211,7 +227,7 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async deleteStudyProgram(input: { id: number }) {
-			const deleted = await repository.deleteStudyProgram(input.id);
+			const deleted = await studyPrograms.deleteStudyProgram(input.id);
 			if (!deleted) {
 				throw new DomainError("NOT_FOUND", "Program studi tidak ditemukan");
 			}
@@ -219,12 +235,12 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async findUniversityProgram(input: { id: number }) {
-			const link = await repository.findUniversityProgram(input.id);
+			const link = await universityPrograms.findUniversityProgram(input.id);
 			if (!link) {
 				throw new DomainError("NOT_FOUND", "Program universitas tidak ditemukan");
 			}
 
-			const yearlyData = await repository.listUniversityProgramYearlyData(input.id);
+			const yearlyData = await universityPrograms.listUniversityProgramYearlyData(input.id);
 
 			return {
 				id: link.id,
@@ -244,12 +260,12 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async createUniversityProgram(input: UniversityProgramData) {
-			const existing = await repository.findUniversityProgramByPair(input.universityId, input.studyProgramId);
+			const existing = await universityPrograms.findUniversityProgramByPair(input.universityId, input.studyProgramId);
 			if (existing) {
 				throw new DomainError("BAD_REQUEST", "Program universitas sudah ada");
 			}
 
-			const created = await repository.createUniversityProgram(input);
+			const created = await universityPrograms.createUniversityProgram(input);
 			if (!created) {
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat program universitas");
 			}
@@ -258,7 +274,7 @@ export function createUniversityService({ repository }: { repository: University
 
 		async updateUniversityProgram(input: UpdateUniversityProgramServiceInput) {
 			const { id, ...fields } = input;
-			const updated = await repository.updateUniversityProgram(id, pickDefined(fields));
+			const updated = await universityPrograms.updateUniversityProgram(id, pickDefined(fields));
 			if (!updated) {
 				throw new DomainError("NOT_FOUND", "Program universitas tidak ditemukan");
 			}
@@ -266,7 +282,7 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async deleteUniversityProgram(input: { id: number }) {
-			const deleted = await repository.deleteUniversityProgram(input.id);
+			const deleted = await universityPrograms.deleteUniversityProgram(input.id);
 			if (!deleted) {
 				throw new DomainError("NOT_FOUND", "Program universitas tidak ditemukan");
 			}
@@ -274,7 +290,7 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async upsertYearlyData(input: UpsertYearlyDataServiceInput) {
-			const stored = await repository.upsertYearlyData({
+			const stored = await universityPrograms.upsertYearlyData({
 				universityStudyProgramId: input.id,
 				year: input.year,
 				averageGrade: input.averageGrade,
@@ -289,7 +305,7 @@ export function createUniversityService({ repository }: { repository: University
 		},
 
 		async removeYearlyData(input: { id: number; year: number }) {
-			const deleted = await repository.removeYearlyData({
+			const deleted = await universityPrograms.removeYearlyData({
 				universityStudyProgramId: input.id,
 				year: input.year,
 			});
@@ -301,24 +317,24 @@ export function createUniversityService({ repository }: { repository: University
 
 		async listUniversities(input: PageServiceInput & { search?: string }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const rows = await repository.listUniversityCards({ limit, cursorId, isBackward, search: input.search });
+			const rows = await universities.listUniversityCards({ limit, cursorId, isBackward, search: input.search });
 			return buildIdCursorPage(rows, limit, isBackward, hasCursor);
 		},
 
 		async listPrograms(input: PageServiceInput & { search?: string }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const rows = await repository.listProgramCards({ limit, cursorId, isBackward, search: input.search });
+			const rows = await universityPrograms.listProgramCards({ limit, cursorId, isBackward, search: input.search });
 			return buildIdCursorPage(rows, limit, isBackward, hasCursor);
 		},
 
 		async listProgramsByUniversity(input: { universityId: number }) {
-			const items = await repository.listStudyProgramsByUniversity(input.universityId);
+			const items = await universityPrograms.listStudyProgramsByUniversity(input.universityId);
 			return { items };
 		},
 
 		async listAdminUniversities(input: PageServiceInput & { search?: string; isActive?: boolean }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const { rows, totalCount } = await repository.listAdminUniversities({
+			const { rows, totalCount } = await universities.listAdminUniversities({
 				limit,
 				cursorId,
 				isBackward,
@@ -331,7 +347,7 @@ export function createUniversityService({ repository }: { repository: University
 
 		async listStudyPrograms(input: PageServiceInput & { search?: string; category?: StudyProgramCategory }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const rows = await repository.listStudyPrograms({
+			const rows = await studyPrograms.listStudyPrograms({
 				limit,
 				cursorId,
 				isBackward,
@@ -343,7 +359,7 @@ export function createUniversityService({ repository }: { repository: University
 
 		async listUniversityPrograms(input: PageServiceInput & { universityId?: number; studyProgramId?: number }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const rows = await repository.listUniversityPrograms({
+			const rows = await universityPrograms.listUniversityPrograms({
 				limit,
 				cursorId,
 				isBackward,
@@ -369,4 +385,8 @@ export function createUniversityService({ repository }: { repository: University
 	};
 }
 
-export const universityService = createUniversityService({ repository: createUniversityRepository(db) });
+export const universityService = createUniversityService({
+	universities: createUniversityRepository(db),
+	studyPrograms: createStudyProgramRepository(db),
+	universityPrograms: createUniversityProgramRepository(db),
+});

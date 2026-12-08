@@ -1,7 +1,10 @@
 import type { Role } from "@bimbelbeta/contract/common/roles";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
-import { createUniversityRepository, type UniversityRepository } from "@/features/university/repository";
+import {
+	createUniversityProgramRepository,
+	type UniversityProgramRepository,
+} from "@/features/university/university-program.repository";
 import { DomainError } from "@/lib/domain-error";
 import { buildDateStringIdCursorPage, decodeDateStringIdPage } from "@/lib/pagination/cursor";
 import { createUserRepository, type UserRepository } from "./repository";
@@ -28,10 +31,10 @@ type UpdateUserInput = {
 
 export const createUserService = ({
 	repository,
-	universityRepository,
+	universityPrograms,
 }: {
 	repository: UserRepository;
-	universityRepository: Pick<UniversityRepository, "findUniversityProgramDetail" | "findUniversityProgramByPair">;
+	universityPrograms: Pick<UniversityProgramRepository, "findUniversityProgramDetail" | "findUniversityProgramByPair">;
 }) => ({
 	async getTarget(user: Session["user"]) {
 		if (!user.targetUniversityId || !user.targetStudyProgramId) {
@@ -39,7 +42,7 @@ export const createUserService = ({
 		}
 
 		return (
-			(await universityRepository.findUniversityProgramDetail(user.targetUniversityId, user.targetStudyProgramId)) ?? {
+			(await universityPrograms.findUniversityProgramDetail(user.targetUniversityId, user.targetStudyProgramId)) ?? {
 				university: null,
 				studyProgram: null,
 			}
@@ -49,7 +52,7 @@ export const createUserService = ({
 	async updateTarget(user: Session["user"], input: UpdateTargetInput) {
 		const { universityId, studyProgramId } = input;
 
-		const existing = await universityRepository.findUniversityProgramByPair(universityId, studyProgramId);
+		const existing = await universityPrograms.findUniversityProgramByPair(universityId, studyProgramId);
 		if (!existing) {
 			throw new DomainError("BAD_REQUEST", "Kombinasi universitas dan program studi tidak valid");
 		}
@@ -124,5 +127,5 @@ export const createUserService = ({
 
 export const userService = createUserService({
 	repository: createUserRepository(db),
-	universityRepository: createUniversityRepository(db),
+	universityPrograms: createUniversityProgramRepository(db),
 });
