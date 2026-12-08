@@ -7,6 +7,7 @@ import { PageBanner, PageBannerPill } from "@/components/ui/page-banner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
+import { cn } from "@/lib/utils";
 import { TargetSelectionDialog } from "@/routes/_authenticated/-components/target-selection-dialog";
 import { GuidelineActivity } from "./-components/guideline-activity";
 import { PassingGradeDialog } from "./-components/passing-grade-dialog";
@@ -42,7 +43,19 @@ function TryoutHeader({ creditBalance, level }: { creditBalance: number; level: 
 	return (
 		<PageBanner
 			title={currentLevel.title}
-			description={currentLevel.description}
+			description={
+				<span className="grid">
+					{Object.entries(TRYOUT_LEVELS).map(([levelKey, config]) => (
+						<span
+							key={levelKey}
+							aria-hidden={levelKey !== level}
+							className={cn("col-start-1 row-start-1", levelKey !== level && "invisible")}
+						>
+							{config.description}
+						</span>
+					))}
+				</span>
+			}
 			image={{ src: "/stock/tryout.webp", alt: "Tryout Header Avatar" }}
 		>
 			{creditBalance > 0 ? (
