@@ -71,33 +71,23 @@ export const createCreditRepository = (db: DbClient) => {
 				.limit(50);
 		},
 
-		async applyCreditAdjustment({
-			userId,
-			amount,
-			note,
-			fallbackBalanceAfter,
-		}: {
-			userId: string;
-			amount: number;
-			note: string;
-			fallbackBalanceAfter: number;
-		}) {
+		async applyCreditAdjustment({ userId, amount, note }: { userId: string; amount: number; note: string }) {
 			const [updated] = await db
 				.update(user)
 				.set({ tryoutCredits: sql`${user.tryoutCredits} + ${amount}` })
 				.where(eq(user.id, userId))
 				.returning({ tryoutCredits: user.tryoutCredits });
 
-			const newBalance = updated?.tryoutCredits ?? fallbackBalanceAfter;
+			if (!updated) return undefined;
 
 			await db.insert(creditTransaction).values({
 				userId,
 				amount,
-				balanceAfter: newBalance,
+				balanceAfter: updated.tryoutCredits,
 				note,
 			});
 
-			return { newBalance };
+			return { newBalance: updated.tryoutCredits };
 		},
 
 		async deductCreditForTryoutAttempt({
@@ -111,11 +101,12 @@ export const createCreditRepository = (db: DbClient) => {
 		}) {
 			const [updated] = await db
 				.update(user)
-				.set({ tryoutCredits: sql`COALESCE(${user.tryoutCredits}, 0) - 1` })
+				.set({ tryoutCredits: sql`${user.tryoutCredits} - 1` })
 				.where(eq(user.id, userId))
 				.returning({ tryoutCredits: user.tryoutCredits });
 
-			const balanceAfter = updated?.tryoutCredits ?? 0;
+			if (!updated) return undefined;
+			const balanceAfter = updated.tryoutCredits;
 
 			await db.insert(creditTransaction).values({
 				userId,
@@ -141,11 +132,12 @@ export const createCreditRepository = (db: DbClient) => {
 		}) {
 			const [updated] = await db
 				.update(user)
-				.set({ tryoutCredits: sql`COALESCE(${user.tryoutCredits}, 0) + ${amount}` })
+				.set({ tryoutCredits: sql`${user.tryoutCredits} + ${amount}` })
 				.where(eq(user.id, userId))
 				.returning({ tryoutCredits: user.tryoutCredits });
 
-			const balanceAfter = updated?.tryoutCredits ?? 0;
+			if (!updated) return undefined;
+			const balanceAfter = updated.tryoutCredits;
 
 			await db.insert(creditTransaction).values({
 				userId,

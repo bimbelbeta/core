@@ -29,7 +29,7 @@ import { formatDateLong, formatDateMedium, formatDateTime } from "@/lib/format-d
 import { cn } from "@/lib/utils";
 import { useUsersList } from "../-hooks/use-users-list";
 import { useUsersPagination } from "../-hooks/use-users-pagination";
-import { formatPremiumExpiry, isValidRole, roleConfig } from "../-utils";
+import { formatPremiumExpiry, roleConfig } from "../-utils";
 import { EditRoleDialog } from "./edit-role-dialog";
 import { GrantCreditsDialog } from "./grant-credits-dialog";
 import { GrantPremiumDialog } from "./grant-premium-dialog";
@@ -63,7 +63,7 @@ export function UsersTable() {
 				>
 					<TooltipProvider delayDuration={200}>
 						{data?.items.map((user) => {
-							const roleInfo = isValidRole(user.role) ? roleConfig[user.role] : roleConfig.user;
+							const roleInfo = roleConfig[user.role];
 							const premiumDate = user.premiumExpiresAt ? new Date(user.premiumExpiresAt) : null;
 							const isPremiumExpired = !hasActivePremium(premiumDate, new Date(now));
 							const updatedDate = new Date(user.updatedAt);

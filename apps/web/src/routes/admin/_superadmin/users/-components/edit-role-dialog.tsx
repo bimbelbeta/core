@@ -19,14 +19,14 @@ import { isValidRole } from "../-utils";
 interface EditRoleDialogProps {
 	userId: string;
 	userName: string;
-	currentRole: string | null;
+	currentRole: Role;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onSuccess: () => void;
 }
 
 export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChange, onSuccess }: EditRoleDialogProps) {
-	const [role, setRole] = useState<Role>(isValidRole(currentRole) ? currentRole : ROLES.USER);
+	const [role, setRole] = useState(currentRole);
 
 	const updateMutation = useMutation(
 		orpc.admin.users.update.mutationOptions({
@@ -45,7 +45,7 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 		<Dialog
 			open={open}
 			onOpenChange={(value) => {
-				if (!value) setRole(isValidRole(currentRole) ? currentRole : ROLES.USER);
+				if (!value) setRole(currentRole);
 				onOpenChange(value);
 			}}
 		>
@@ -54,7 +54,7 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 					<DialogTitle>Edit Role</DialogTitle>
 					<DialogDescription>Ubah role untuk user "{userName}"</DialogDescription>
 				</DialogHeader>
-				<AdminFieldRow label="Role baru" htmlFor="edit-role" hint={`Saat ini ${currentRole ?? "user"}`}>
+				<AdminFieldRow label="Role baru" htmlFor="edit-role" hint={`Saat ini ${currentRole}`}>
 					<Select
 						value={role}
 						onValueChange={(val) => {

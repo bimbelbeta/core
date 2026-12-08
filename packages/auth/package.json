@@ -24,7 +24,6 @@
 		"typescript": "^7.0.2"
 	},
 	"dependencies": {
-		"@bimbelbeta/contract": "workspace:*",
 		"@bimbelbeta/db": "workspace:*",
 		"arktype": "catalog:",
 		"better-auth": "catalog:",

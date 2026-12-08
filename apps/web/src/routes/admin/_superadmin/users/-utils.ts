@@ -1,6 +1,6 @@
 import { type Role, ROLES } from "@bimbelbeta/contract/common/roles";
 
-export const isValidRole = (value: string | null): value is Role => Object.values(ROLES).some((role) => role === value);
+export const isValidRole = (value: string): value is Role => Object.values(ROLES).some((role) => role === value);
 
 export function formatPremiumExpiry(date: Date) {
 	const now = new Date();

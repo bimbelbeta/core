@@ -1,6 +1,6 @@
-import { RoleSchema } from "@bimbelbeta/contract/common/roles";
 import { db } from "@bimbelbeta/db";
 import * as schema from "@bimbelbeta/db/schema/auth";
+import { userRole } from "@bimbelbeta/db/schema/auth";
 import { type } from "arktype";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -18,10 +18,8 @@ export const auth = betterAuth({
 	user: {
 		additionalFields: {
 			role: {
-				type: "string",
-				validator: {
-					input: RoleSchema,
-				},
+				type: [...userRole.enumValues],
+				required: true,
 				defaultValue: "user",
 				input: false,
 			},
@@ -36,6 +34,7 @@ export const auth = betterAuth({
 			},
 			tryoutCredits: {
 				type: "number",
+				required: true,
 				validator: {
 					input: type("number"),
 				},

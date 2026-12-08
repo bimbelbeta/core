@@ -1,15 +1,13 @@
-import { ROLES } from "@bimbelbeta/contract/common/roles";
+import { type Role, ROLES } from "@bimbelbeta/contract/common/roles";
 
 type GuardErrors = {
 	UNAUTHORIZED: () => Error;
 };
 
-type Role = string | null | undefined;
-
-export function assertAdmin(role: Role, errors: GuardErrors): void {
+export function assertAdmin(role: Role | undefined, errors: GuardErrors): void {
 	if (role !== ROLES.ADMIN && role !== ROLES.SUPER_ADMIN) throw errors.UNAUTHORIZED();
 }
 
-export function assertSuperAdmin(role: Role, errors: GuardErrors): void {
+export function assertSuperAdmin(role: Role | undefined, errors: GuardErrors): void {
 	if (role !== ROLES.SUPER_ADMIN) throw errors.UNAUTHORIZED();
 }

@@ -18,7 +18,7 @@ export const createCreditService = (deps: CreditServiceDependencies) => ({
 		const targetUser = await deps.repository.findUserCreditBalance(input.userId);
 		if (!targetUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
 
-		const previousBalance = targetUser.tryoutCredits ?? 0;
+		const previousBalance = targetUser.tryoutCredits;
 		const newBalance = previousBalance + input.amount;
 
 		if (newBalance < 0) throw new DomainError("BAD_REQUEST", "Kredit tidak boleh negatif");
@@ -30,9 +30,9 @@ export const createCreditService = (deps: CreditServiceDependencies) => ({
 				userId: input.userId,
 				amount: input.amount,
 				note,
-				fallbackBalanceAfter: newBalance,
 			}),
 		);
+		if (!write) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
 
 		return {
 			userId: input.userId,
