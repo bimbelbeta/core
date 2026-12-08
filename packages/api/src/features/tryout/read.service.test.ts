@@ -13,9 +13,9 @@ import type {
 	MemberTryoutListItem,
 	ResultRow,
 	ReviewAttemptRow,
-	SubtestScoringInput,
 	TryoutWithSubtests,
 } from "./repository";
+import type { SubtestScoringInput } from "./scoring.repository";
 import type { TimelinePhase } from "./timeline";
 
 const caller = makeUser();
@@ -25,7 +25,7 @@ const subtestAttemptFinished = makeSubtestAttempt({
 	subtestId: 10,
 	completedAt: new Date(),
 	status: "finished",
-	score: "800",
+	score: 800,
 });
 const subtestAttemptOngoing = makeSubtestAttempt({ id: 6, subtestId: 11 });
 const attempt: AttemptWithSubtestAttempts = {
@@ -84,7 +84,6 @@ function makeRepository(overrides: ReadRepositoryOverrides) {
 		listActiveAttempts: async (): Promise<ActiveAttemptRow[]> => overrides.activeAttempts ?? [],
 		findFeatured: async () => overrides.featured,
 		listHistory: async () => overrides.history ?? [],
-		listSubtestScoringInputs: async () => overrides.scoringInputs ?? [],
 		findFinishedAttemptResult: async () => overrides.result,
 		findAttemptForReview: async () => overrides.reviewAttempt,
 		findSubtestName: async () => overrides.subtestName,
@@ -96,6 +95,7 @@ function makeService(overrides: ReadRepositoryOverrides) {
 	const repository = makeRepository(overrides);
 	const deps: ReadServiceDependencies = {
 		repository,
+		scoring: { listSubtestScoringInputs: async () => overrides.scoringInputs ?? [] },
 		reconcileFindAttempt: async (tryoutId: number, userId: string) => {
 			overrides.reconciled = overrides.reconciled ?? [];
 			overrides.reconciled.push({ tryoutId, userId });
@@ -144,7 +144,7 @@ describe("tryout find (resume)", () => {
 		const { service } = makeService({
 			...baseOverrides(),
 			tryout,
-			attempt: { ...attempt, status: "finished" as const, completedAt: new Date(), score: "700" },
+			attempt: { ...attempt, status: "finished" as const, completedAt: new Date(), score: 700 },
 		});
 		const found = await service.find({ id: 1 }, caller);
 		expect(found).toMatchObject({
@@ -180,7 +180,7 @@ describe("tryout find (resume)", () => {
 					...attempt,
 					status: "finished",
 					completedAt: finishedSecond.completedAt,
-					score: "400",
+					score: 400,
 					subtestAttempts: [{ ...expiredFirst, status: "finished", autoSubmitted: true }, finishedSecond],
 				},
 				phase: { phase: "finished", autoSubmittedSubtestId: 11 },
@@ -302,7 +302,7 @@ describe("tryout find (resume)", () => {
 		const finishedResult = await makeService({
 			...finishedOverrides,
 			tryout,
-			attempt: { ...attempt, status: "finished", completedAt: new Date(), score: "750" },
+			attempt: { ...attempt, status: "finished", completedAt: new Date(), score: 750 },
 		}).service.find({ id: 1 }, caller);
 		expect(finishedOverrides.reconciled).toBeUndefined();
 		expect(finishedResult.autoSubmittedSubtestId).toBeNull();
@@ -377,7 +377,7 @@ describe("tryout find (resume)", () => {
 					...attempt,
 					status: "finished",
 					completedAt: expiredFinal.deadline,
-					score: "900",
+					score: 900,
 					subtestAttempts: [
 						subtestAttemptFinished,
 						{ ...expiredFinal, status: "finished", completedAt: expiredFinal.deadline, autoSubmitted: true },
@@ -501,7 +501,6 @@ describe("tryout list", () => {
 			listActiveAttempts: async () => [],
 			findFeatured: async () => undefined,
 			listHistory: async () => [],
-			listSubtestScoringInputs: async () => [],
 			findFinishedAttemptResult: async () => undefined,
 			findAttemptForReview: async () => undefined,
 			findSubtestName: async () => undefined,
@@ -510,6 +509,7 @@ describe("tryout list", () => {
 		};
 		const service = createTryoutReadService({
 			repository,
+			scoring: { listSubtestScoringInputs: async () => [] },
 			reconcileFindAttempt: async () => ({
 				attempt: undefined,
 				phase: { phase: "finished", autoSubmittedSubtestId: null },
@@ -665,7 +665,7 @@ describe("history and result", () => {
 		const historyRow: HistoryRow = {
 			id: 8,
 			attemptNumber: 1,
-			score: "700",
+			score: 700,
 			status: "finished",
 			startedAt: new Date(),
 			completedAt: new Date(),
@@ -691,7 +691,7 @@ describe("history and result", () => {
 		const historyRow: HistoryRow = {
 			id: 8,
 			attemptNumber: 1,
-			score: "700",
+			score: 700,
 			status: "finished",
 			startedAt: new Date(),
 			completedAt: new Date(),
@@ -722,7 +722,7 @@ describe("history and result", () => {
 			id: 8,
 			attemptNumber: 1,
 			startedAt: new Date(),
-			score: "700",
+			score: 700,
 			deadline: new Date("2100-01-01"),
 			completedAt: new Date(),
 			status: "finished",
@@ -735,7 +735,7 @@ describe("history and result", () => {
 				passingGrade: 600,
 				subtests: [{ id: 10, name: "First", duration: 30 }],
 			},
-			subtestAttempts: [{ id: 5, subtestId: 10, status: "finished", completedAt: new Date(), score: "800" }],
+			subtestAttempts: [{ id: 5, subtestId: 10, status: "finished", completedAt: new Date(), score: 800 }],
 		};
 		const { service } = makeService({
 			...baseOverrides(),

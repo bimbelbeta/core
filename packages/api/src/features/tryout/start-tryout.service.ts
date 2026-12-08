@@ -2,7 +2,6 @@ import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 
 import { DomainError } from "@/lib/domain-error";
-import { parseNullableInt } from "@/lib/utils";
 import { createTryoutRepository, type TryoutRepository, type TryoutTransaction } from "./repository";
 import { computeOverallDeadline } from "./timeline";
 import { runInTransaction } from "./transaction";
@@ -14,7 +13,7 @@ export type StartTryoutRepository = Pick<
 
 export type StartTryoutDependencies = {
 	repository: StartTryoutRepository;
-	withTransaction: <T>(fn: (tx: TryoutTransaction<StartTryoutRepository>) => Promise<T>) => Promise<T>;
+	withTransaction: <T>(fn: (tx: Omit<TryoutTransaction<StartTryoutRepository>, "scoring">) => Promise<T>) => Promise<T>;
 };
 
 export type StartTryoutInput = {
@@ -48,7 +47,7 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 				}
 				return {
 					...existingAttempt,
-					score: parseNullableInt(existingAttempt.score),
+					score: existingAttempt.score,
 				};
 			}
 
@@ -93,13 +92,13 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 			if (!result.created) {
 				return {
 					...result.attempt,
-					score: parseNullableInt(result.attempt.score),
+					score: result.attempt.score,
 				};
 			}
 
 			return {
 				...result.attempt,
-				score: parseNullableInt(result.attempt.score),
+				score: result.attempt.score,
 				overallDeadline,
 			};
 		},

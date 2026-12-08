@@ -118,7 +118,7 @@ export const tryoutAttempt = app.table(
 		completedAt: timestamp("completed_at"),
 		breakEndsAt: timestamp("break_ends_at"),
 		status: tryoutAttemptStatus("status").notNull().default("ongoing"),
-		score: numeric("score", { precision: 10, scale: 2 }), // Can be calculated later
+		score: numeric("score", { precision: 10, scale: 2, mode: "number" }),
 		submittedImageUrl: text("submitted_image_url"),
 		isRevoked: boolean("is_revoked").notNull().default(false),
 		usedCredit: boolean("used_credit").notNull().default(false),
@@ -145,7 +145,7 @@ export const tryoutSubtestAttempt = app.table(
 		completedAt: timestamp("completed_at"),
 		deadline: timestamp("deadline").notNull(),
 		status: tryoutAttemptStatus("status").notNull().default("ongoing"),
-		score: numeric("score", { precision: 10, scale: 2 }), // Can be calculated later
+		score: numeric("score", { precision: 10, scale: 2, mode: "number" }),
 		autoSubmitted: boolean("auto_submitted").notNull().default(false),
 	},
 	(t) => [
