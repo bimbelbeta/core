@@ -1,7 +1,7 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
-	"jsPlugins": ["@shadcn/lint"],
+	"jsPlugins": ["@shadcn/lint", "./tooling/oxlint/typography.mjs"],
 	"categories": {
 		"correctness": "error"
 	},
@@ -49,6 +49,7 @@
 		"shadcn/no-arbitrary-values": "error",
 		"shadcn/no-inline-styles": "error",
 		"shadcn/require-static-classes": "error",
+		"typography/no-raw-headings": "error",
 		"no-restricted-imports": [
 			"error",
 			{
@@ -87,7 +88,8 @@
 				"react/immutability": "off",
 				"react/use-memo": "off",
 				"jsx-a11y/no-autofocus": "off",
-				"no-restricted-imports": "off"
+				"no-restricted-imports": "off",
+				"typography/no-raw-headings": "off"
 			}
 		},
 		{
@@ -103,7 +105,8 @@
 				"shadcn/no-arbitrary-values": "off",
 				"shadcn/no-raw-colors": "off",
 				"shadcn/require-static-classes": "off",
-				"no-restricted-imports": "off"
+				"no-restricted-imports": "off",
+				"typography/no-raw-headings": "off"
 			}
 		}
 	],
