@@ -27,6 +27,8 @@ const NoteMaterialSchema = createSelectSchema(noteMaterial).pick("content").merg
 const SubjectWithContentSchema = type({
 	"...": SubjectSchema,
 	totalContent: "number",
+	totalQuestions: "number",
+	updatedAt: "Date",
 	hasViewed: "boolean",
 });
 

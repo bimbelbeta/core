@@ -27,6 +27,8 @@ export type SubjectListRow = {
 	category: SubjectRow["category"];
 	gradeLevel: number | null;
 	totalContent: number;
+	totalQuestions: number;
+	updatedAt: Date;
 	hasViewed: boolean;
 };
 
@@ -98,6 +100,12 @@ export function createSubjectRepository(client: DbClient) {
 				category: subject.category,
 				gradeLevel: subject.gradeLevel,
 				totalContent: sql<number>`COUNT(${contentItem.id})::int`,
+				totalQuestions: sql<number>`(
+					SELECT COUNT(*) FROM ${contentPracticeQuestions}
+					INNER JOIN ${contentItem} ci ON ci.id = ${contentPracticeQuestions.contentItemId}
+					WHERE ci.subject_id = ${subject.id}
+				)::int`,
+				updatedAt: subject.updatedAt,
 				hasViewed: sql<boolean>`EXISTS(
 					SELECT 1 FROM ${userSubjectView}
 					WHERE ${userSubjectView.userId} = ${query.userId}
@@ -131,6 +139,7 @@ export function createSubjectRepository(client: DbClient) {
 				subject.order,
 				subject.category,
 				subject.gradeLevel,
+				subject.updatedAt,
 			)
 			.orderBy(...(query.backward ? [desc(subject.order), desc(subject.id)] : [asc(subject.order), asc(subject.id)]))
 			.limit(query.limit + 1);

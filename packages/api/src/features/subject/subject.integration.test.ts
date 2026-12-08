@@ -97,6 +97,8 @@ describe.skipIf(!enabled)("subject feature", () => {
 				category: "smp",
 				gradeLevel: 7,
 				totalContent: 0,
+				totalQuestions: 0,
+				updatedAt: expect.any(Date),
 				hasViewed: false,
 			},
 		]);
@@ -306,6 +308,7 @@ describe.skipIf(!enabled)("subject feature", () => {
 		expect(listed.items[0]).toMatchObject({
 			id: subjectId,
 			totalContent: 1,
+			totalQuestions: 1,
 			hasViewed: true,
 		});
 
