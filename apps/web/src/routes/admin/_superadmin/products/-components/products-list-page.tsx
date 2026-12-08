@@ -27,7 +27,8 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
-import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
+import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatRupiah } from "@/lib/formatter";

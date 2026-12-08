@@ -117,79 +117,11 @@ function QuestionDetailPage() {
 							<TiptapRenderer content={question.content} className="max-w-none rounded-md border p-4" />
 						</AdminSection>
 
-						{question.type === "multiple_choice" && choices && (
-							<AdminSection title="Pilihan jawaban" description="Pilihan bertanda benar adalah kunci jawaban.">
-								<div className="flex flex-col gap-2">
-									{choices.map((choice) => (
-										<div
-											key={choice.id}
-											className={cn(
-												"flex items-center gap-3 rounded-md border p-3",
-												choice.isCorrect ? "border-green-200 bg-green-100/40" : "border-border",
-											)}
-										>
-											<span
-												className={cn(
-													"border-foreground/20 text-meta rounded-xs border px-2 py-0.5 font-medium",
-													choice.isCorrect && "border-green-800 bg-green-800 text-white",
-												)}
-											>
-												{choice.code}
-											</span>
-											<span className="text-row-title flex-1">{choice.content}</span>
-											{choice.isCorrect && <Badge variant="success">Benar</Badge>}
-										</div>
-									))}
-								</div>
-							</AdminSection>
-						)}
-
-						{question.type === "multiple_choice_complex" && choices && (
-							<AdminSection title="Pilihan jawaban" description="Setiap pernyataan dinilai benar atau salah.">
-								<AdminTableRoot>
-									<AdminTable>
-										<AdminTableHeader className="hidden sm:table-row">
-											<AdminTableHead>Pernyataan</AdminTableHead>
-											<AdminTableHead className="w-24">Kunci</AdminTableHead>
-										</AdminTableHeader>
-										<AdminTableBody columns={2}>
-											{choices.map((choice) => (
-												<AdminTableRow key={choice.id}>
-													<AdminTableCell>
-														<span className="text-row-title">{choice.content}</span>
-													</AdminTableCell>
-													<AdminTableCell>
-														{choice.isCorrect ? (
-															<Badge variant="success">
-																<CheckIcon className="size-3" weight="bold" />
-																Benar
-															</Badge>
-														) : (
-															<Badge variant="outline">
-																<XIcon className="size-3" weight="bold" />
-																Salah
-															</Badge>
-														)}
-													</AdminTableCell>
-												</AdminTableRow>
-											))}
-										</AdminTableBody>
-									</AdminTable>
-								</AdminTableRoot>
-							</AdminSection>
-						)}
-
-						{question.type === "essay" && (
-							<AdminSection title="Jawaban benar" description="Acuan penilaian jawaban esai.">
-								{question.essayCorrectAnswer ? (
-									<p className="text-row-title rounded-md border p-3">{question.essayCorrectAnswer}</p>
-								) : (
-									<Typography variant="body" tone="muted">
-										Belum diisi.
-									</Typography>
-								)}
-							</AdminSection>
-						)}
+						<QuestionAnswerSection
+							type={question.type}
+							choices={choices}
+							essayCorrectAnswer={question.essayCorrectAnswer}
+						/>
 
 						{Boolean(question.discussion) && (
 							<AdminSection title="Pembahasan">
@@ -201,42 +133,162 @@ function QuestionDetailPage() {
 						)}
 					</div>
 
-					<aside className="flex min-w-0 flex-col gap-4">
-						<AdminSection title="Detail">
-							<dl className="flex flex-col gap-2.5">
-								<div className="flex items-baseline justify-between gap-3">
-									<dt className="text-muted-foreground text-meta">Jenis</dt>
-									<dd className="text-meta text-right font-medium">
-										{QUESTION_TYPE_SHORT_LABELS[question.type] ?? question.type}
-									</dd>
-								</div>
-								{hasChoices && (
-									<div className="flex items-baseline justify-between gap-3">
-										<dt className="text-muted-foreground text-meta">Pilihan</dt>
-										<dd className="text-meta text-right font-medium tabular-nums">{choices.length}</dd>
-									</div>
-								)}
-							</dl>
-						</AdminSection>
-
-						<AdminSection title="Tags">
-							{question.tags && question.tags.length > 0 ? (
-								<div className="flex flex-wrap gap-1.5">
-									{question.tags.map((tag) => (
-										<Badge key={tag} variant="outline">
-											{tag}
-										</Badge>
-									))}
-								</div>
-							) : (
-								<Typography variant="body" tone="muted">
-									Belum ada tag.
-								</Typography>
-							)}
-						</AdminSection>
-					</aside>
+					<QuestionDetailSidebar
+						type={question.type}
+						choiceCount={hasChoices ? choices.length : undefined}
+						tags={question.tags}
+					/>
 				</div>
 			</AdminPageContent>
 		</AdminPageRoot>
+	);
+}
+
+interface QuestionChoiceItem {
+	id: number;
+	code: string;
+	content: string;
+	isCorrect: boolean;
+}
+
+function QuestionAnswerSection({
+	type: questionType,
+	choices,
+	essayCorrectAnswer,
+}: {
+	type: string;
+	choices?: QuestionChoiceItem[] | null;
+	essayCorrectAnswer?: string | null;
+}) {
+	if (questionType === "multiple_choice" && choices) {
+		return (
+			<AdminSection title="Pilihan jawaban" description="Pilihan bertanda benar adalah kunci jawaban.">
+				<div className="flex flex-col gap-2">
+					{choices.map((choice) => (
+						<div
+							key={choice.id}
+							className={cn(
+								"flex items-center gap-3 rounded-md border p-3",
+								choice.isCorrect ? "border-green-200 bg-green-100/40" : "border-border",
+							)}
+						>
+							<span
+								className={cn(
+									"border-foreground/20 text-meta rounded-xs border px-2 py-0.5 font-medium",
+									choice.isCorrect && "border-green-800 bg-green-800 text-white",
+								)}
+							>
+								{choice.code}
+							</span>
+							<span className="text-row-title flex-1">{choice.content}</span>
+							{choice.isCorrect && <Badge variant="success">Benar</Badge>}
+						</div>
+					))}
+				</div>
+			</AdminSection>
+		);
+	}
+
+	if (questionType === "multiple_choice_complex" && choices) {
+		return (
+			<AdminSection title="Pilihan jawaban" description="Setiap pernyataan dinilai benar atau salah.">
+				<AdminTableRoot>
+					<AdminTable>
+						<AdminTableHeader className="hidden sm:table-row">
+							<AdminTableHead>Pernyataan</AdminTableHead>
+							<AdminTableHead className="w-24">Kunci</AdminTableHead>
+						</AdminTableHeader>
+						<AdminTableBody columns={2}>
+							{choices.map((choice) => (
+								<AdminTableRow key={choice.id}>
+									<AdminTableCell>
+										<span className="text-row-title">{choice.content}</span>
+									</AdminTableCell>
+									<AdminTableCell>
+										{choice.isCorrect ? (
+											<Badge variant="success">
+												<CheckIcon className="size-3" weight="bold" />
+												Benar
+											</Badge>
+										) : (
+											<Badge variant="outline">
+												<XIcon className="size-3" weight="bold" />
+												Salah
+											</Badge>
+										)}
+									</AdminTableCell>
+								</AdminTableRow>
+							))}
+						</AdminTableBody>
+					</AdminTable>
+				</AdminTableRoot>
+			</AdminSection>
+		);
+	}
+
+	if (questionType === "essay") {
+		return (
+			<AdminSection title="Jawaban benar" description="Acuan penilaian jawaban esai.">
+				{essayCorrectAnswer ? (
+					<p className="text-row-title rounded-md border p-3">{essayCorrectAnswer}</p>
+				) : (
+					<Typography variant="body" tone="muted">
+						Belum diisi.
+					</Typography>
+				)}
+			</AdminSection>
+		);
+	}
+
+	return null;
+}
+
+function QuestionDetailSidebar({
+	type: questionType,
+	choiceCount,
+	tags,
+}: {
+	type: keyof typeof QUESTION_TYPE_SHORT_LABELS | (string & {});
+	choiceCount?: number;
+	tags?: string[] | null;
+}) {
+	const typeLabel =
+		questionType in QUESTION_TYPE_SHORT_LABELS
+			? QUESTION_TYPE_SHORT_LABELS[questionType as keyof typeof QUESTION_TYPE_SHORT_LABELS]
+			: questionType;
+
+	return (
+		<aside className="flex min-w-0 flex-col gap-4">
+			<AdminSection title="Detail">
+				<dl className="flex flex-col gap-2.5">
+					<div className="flex items-baseline justify-between gap-3">
+						<dt className="text-muted-foreground text-meta">Jenis</dt>
+						<dd className="text-meta text-right font-medium">{typeLabel}</dd>
+					</div>
+					{choiceCount !== undefined && (
+						<div className="flex items-baseline justify-between gap-3">
+							<dt className="text-muted-foreground text-meta">Pilihan</dt>
+							<dd className="text-meta text-right font-medium tabular-nums">{choiceCount}</dd>
+						</div>
+					)}
+				</dl>
+			</AdminSection>
+
+			<AdminSection title="Tags">
+				{tags && tags.length > 0 ? (
+					<div className="flex flex-wrap gap-1.5">
+						{tags.map((tag) => (
+							<Badge key={tag} variant="outline">
+								{tag}
+							</Badge>
+						))}
+					</div>
+				) : (
+					<Typography variant="body" tone="muted">
+						Belum ada tag.
+					</Typography>
+				)}
+			</AdminSection>
+		</aside>
 	);
 }

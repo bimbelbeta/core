@@ -7,8 +7,7 @@ const updateRef = <T>(ref: NonNullable<UserRef<T>>, value: T | null) => {
 	if (typeof ref === "function") {
 		ref(value);
 	} else if (ref && typeof ref === "object" && "current" in ref) {
-		// Safe assignment without MutableRefObject
-		(ref as { current: T | null }).current = value;
+		Object.assign(ref, { current: value });
 	}
 };
 
@@ -18,7 +17,7 @@ export const useComposedRef = <T extends HTMLElement>(libRef: React.RefObject<T 
 	return useCallback(
 		(instance: T | null) => {
 			if (libRef && "current" in libRef) {
-				(libRef as { current: T | null }).current = instance;
+				updateRef(libRef, instance);
 			}
 
 			if (prevUserRef.current) {

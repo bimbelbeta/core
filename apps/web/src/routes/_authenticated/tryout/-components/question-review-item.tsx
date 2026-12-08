@@ -43,6 +43,8 @@ export function QuestionReviewItem({ index, question, isCorrect }: QuestionRevie
 		<XCircleIcon className="text-foreground size-4" weight="bold" />
 	);
 
+	const selectedChoiceIdSet = new Set(question.userAnswer.selectedChoiceIds ?? []);
+
 	return (
 		<Collapsible open={isOpen} onOpenChange={setIsOpen}>
 			<CollapsibleTrigger asChild>
@@ -85,8 +87,7 @@ export function QuestionReviewItem({ index, question, isCorrect }: QuestionRevie
 							</Typography>
 							{question.choices.map((choice) => {
 								const isSelected =
-									question.userAnswer.selectedChoiceId === choice.id ||
-									(question.userAnswer.selectedChoiceIds ?? []).includes(choice.id);
+									question.userAnswer.selectedChoiceId === choice.id || selectedChoiceIdSet.has(choice.id);
 
 								const isChoiceCorrect = choice.isCorrect;
 								const selectionColor = isSelected

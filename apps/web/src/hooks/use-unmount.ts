@@ -9,7 +9,10 @@ import { useEffect, useRef } from "react";
 // oxlint-disable-next-line typescript/no-explicit-any -- any is used to allow any function to be called on unmount
 export const useUnmount = (callback: (...args: Array<any>) => any) => {
 	const ref = useRef(callback);
-	ref.current = callback;
+
+	useEffect(() => {
+		ref.current = callback;
+	});
 
 	useEffect(
 		() => () => {

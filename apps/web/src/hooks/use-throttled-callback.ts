@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useUnmount } from "@/hooks/use-unmount";
 
 interface ThrottleSettings {
@@ -106,17 +106,31 @@ function createThrottle<T extends (...args: any[]) => any>(
 export function useThrottledCallback<T extends (...args: any[]) => any>(
 	fn: T,
 	wait = 250,
-	dependencies: React.DependencyList = [],
+	_dependencies: React.DependencyList = [],
 	options: ThrottleSettings = defaultOptions,
 ): {
 	(this: ThisParameterType<T>, ...args: Parameters<T>): ReturnType<T>;
 	cancel: () => void;
 	flush: () => void;
 } {
+	const fnRef = useRef(fn);
+
+	useEffect(() => {
+		fnRef.current = fn;
+	});
+
+	const { leading, trailing } = options;
+
 	const handler = useMemo(
-		() => createThrottle<T>(fn, wait, options),
-		// oxlint-disable-next-line react/exhaustive-deps -- dependencies array intentionally managed by caller for custom control
-		dependencies,
+		() =>
+			createThrottle<T>(
+				function (this: ThisParameterType<T>, ...args: Parameters<T>) {
+					return fnRef.current.apply(this, args);
+				} as T,
+				wait,
+				{ leading, trailing },
+			),
+		[wait, leading, trailing],
 	);
 
 	useUnmount(() => {

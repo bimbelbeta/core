@@ -22,6 +22,7 @@ const searchSchema = type({
 });
 
 export const Route = createFileRoute("/_authenticated/classes/")({
+	validateSearch: searchSchema,
 	head: () => ({
 		meta: createMeta({
 			title: "Kelas",
@@ -30,7 +31,6 @@ export const Route = createFileRoute("/_authenticated/classes/")({
 		}),
 	}),
 	component: RouteComponent,
-	validateSearch: searchSchema,
 });
 
 function RouteComponent() {

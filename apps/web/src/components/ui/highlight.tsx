@@ -71,4 +71,4 @@ function Highlight({
 }
 
 export type { HighlightProps };
-export { Highlight, highlightVariants };
+export { Highlight };

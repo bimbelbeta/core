@@ -8,6 +8,7 @@ import {
 	AdminPageHeaderActions,
 	AdminPageHeaderContent,
 	AdminPageRoot,
+	AdminPageSkeleton,
 	AdminSection,
 } from "@/components/admin/admin-page";
 import {
@@ -21,7 +22,6 @@ import {
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatDateTime } from "@/lib/format-date";
 import { useUserDetail } from "../-hooks/use-user-detail";
@@ -39,18 +39,7 @@ export function UserDetailPage() {
 	const [isGrantPremiumDialogOpen, setIsGrantPremiumDialogOpen] = useState(false);
 
 	if (isLoading) {
-		return (
-			<AdminPageRoot>
-				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Skeleton className="h-7 w-48" />
-					</AdminPageHeaderContent>
-				</AdminPageHeader>
-				<AdminPageContent className="max-w-none">
-					<Skeleton className="h-96 w-full" />
-				</AdminPageContent>
-			</AdminPageRoot>
-		);
+		return <AdminPageSkeleton />;
 	}
 
 	if (!data) {

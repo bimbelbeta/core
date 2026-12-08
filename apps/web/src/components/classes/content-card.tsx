@@ -85,115 +85,172 @@ export function ContentCard({
 		contentId: item.id.toString(),
 	};
 
+	const showCompleted = !isAdmin && completed && !isPremiumContent;
+
 	return (
 		<Card
 			variant="panel"
 			tone={!isAdmin && completed ? "success" : "default"}
 			className={cn("relative", isPremiumContent && "overflow-hidden")}
 		>
-			{/* Premium lock overlay */}
-			{isPremiumContent && (
-				<>
-					{/* Dark overlay */}
-					<div className="pointer-events-none absolute inset-0 z-10 bg-black/10 backdrop-blur-xs" />
-					{/* Lock badge */}
-					<div className="absolute top-2 right-2 z-20 sm:top-3 sm:right-3">
-						<div className="flex items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 backdrop-blur-sm">
-							<LockIcon className="size-4 text-white" weight="fill" />
-							<span className="text-xs font-semibold text-white">Premium</span>
-						</div>
-					</div>
-				</>
-			)}
+			{isPremiumContent && <PremiumLockOverlay />}
 
-			{/* Completed indicator */}
-			{!isAdmin && completed && !isPremiumContent && (
+			{showCompleted && (
 				<div className="absolute top-2 right-2 sm:top-3 sm:right-3">
 					<CheckCircleIcon className="size-5 text-green-800 sm:size-6" weight="fill" />
 				</div>
 			)}
 
-			{/* Header */}
-			<div className="flex flex-row justify-between gap-3 sm:items-start">
-				{/* Left: drag handle + badge + title */}
-				<div className="flex items-start gap-3">
-					{/* Drag Handle - only for admin */}
-					{isAdmin && dragControls && (
-						<div
-							className="text-muted-foreground hover:bg-muted mt-0.5 flex size-8 cursor-grab touch-none items-center justify-center rounded-lg active:cursor-grabbing"
-							onPointerDown={(e) => dragControls.start(e)}
-						>
-							<DotsNineIcon className="size-6" weight="bold" />
-						</div>
-					)}
-					<div
-						className={cn(
-							"text-primary flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold shadow-sm sm:size-9",
-							completed ? "text-neutral-1000 bg-neutral-100" : "bg-primary/10",
-						)}
-					>
-						{index + 1}
-					</div>
+			<ContentCardHeader
+				title={item.title}
+				index={index}
+				completed={completed}
+				isAdmin={isAdmin}
+				dragControls={dragControls}
+				onEdit={onEdit}
+				onDelete={onDelete}
+			/>
 
-					<div className="flex h-full items-center pt-0.5">
-						<Typography variant="subtitle4" as="p" className="mr-7">
-							{item.title}
-						</Typography>
+			<ContentActionLinks item={item} basePath={basePath} params={params} isPremiumContent={isPremiumContent} />
+		</Card>
+	);
+}
+
+function ContentCardHeader({
+	title,
+	index,
+	completed,
+	isAdmin,
+	dragControls,
+	onEdit,
+	onDelete,
+}: {
+	title: string;
+	index: number;
+	completed?: boolean;
+	isAdmin: boolean;
+	dragControls?: ReturnType<typeof useDragControls>;
+	onEdit?: () => void;
+	onDelete?: () => void;
+}) {
+	return (
+		<div className="flex flex-row justify-between gap-3 sm:items-start">
+			<div className="flex items-start gap-3">
+				{isAdmin && dragControls && (
+					<div
+						className="text-muted-foreground hover:bg-muted mt-0.5 flex size-8 cursor-grab touch-none items-center justify-center rounded-lg active:cursor-grabbing"
+						onPointerDown={(e) => dragControls.start(e)}
+					>
+						<DotsNineIcon className="size-6" weight="bold" />
 					</div>
+				)}
+				<div
+					className={cn(
+						"text-primary flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold shadow-sm sm:size-9",
+						completed ? "text-neutral-1000 bg-neutral-100" : "bg-primary/10",
+					)}
+				>
+					{index + 1}
 				</div>
 
-				{/* Right: admin actions (tanpa move up/down) */}
-				<div className="flex items-start gap-2 sm:flex-col sm:items-end">
-					{isAdmin && (onEdit || onDelete) && (
-						<div className="flex items-center gap-1">
-							{onEdit && (
-								<Button type="button" variant="ghost" size="icon-xs" aria-label={`Edit ${item.title}`} onClick={onEdit}>
-									<PencilSimpleIcon className="size-4 lg:size-5" />
-								</Button>
-							)}
-
-							{onDelete && (
-								<Button
-									type="button"
-									variant="ghost-destructive"
-									size="icon-xs"
-									aria-label={`Hapus ${item.title}`}
-									onClick={onDelete}
-								>
-									<TrashIcon className="size-4 lg:size-5" />
-								</Button>
-							)}
-						</div>
-					)}
+				<div className="flex h-full items-center pt-0.5">
+					<Typography variant="subtitle4" as="p" className="mr-7">
+						{title}
+					</Typography>
 				</div>
 			</div>
 
-			{/* Actions - Links still work but will be caught by route guard */}
-			<div className="mt-2 flex gap-2 overflow-x-auto sm:gap-3">
-				{CONTENT_ACTIONS.filter(({ enabled }) => enabled(item)).map(
-					({ key, label, icon: Icon, className, width, completed: getCompleted }) => {
-						const completed = getCompleted(item);
-						return (
-							<Link
-								key={key}
-								to={`${basePath}/$subjectId/$contentId/${key}`}
-								params={params}
-								className={cn(
-									"flex items-center gap-1.5 rounded-lg px-3 py-2 sm:gap-2 sm:px-4 sm:py-2.5",
-									"w-full sm:w-auto",
-									className(completed),
-									width,
-									isPremiumContent && "pointer-events-none opacity-60",
-								)}
-							>
-								<Icon className="size-4 sm:size-4.5" weight="bold" />
-								<span className="text-xs font-medium whitespace-nowrap sm:text-sm">{label}</span>
-								<CaretRightIcon className="ml-auto size-4 sm:size-4.5" weight="bold" />
-							</Link>
-						);
-					},
+			{isAdmin && <ContentCardAdminActions title={title} onEdit={onEdit} onDelete={onDelete} />}
+		</div>
+	);
+}
+
+function ContentActionLinks({
+	item,
+	basePath,
+	params,
+	isPremiumContent,
+}: {
+	item: ContentListItem;
+	basePath: "/admin/classes" | "/classes";
+	params: { subjectId: string; contentId: string };
+	isPremiumContent: boolean;
+}) {
+	return (
+		<div className="mt-2 flex gap-2 overflow-x-auto sm:gap-3">
+			{CONTENT_ACTIONS.filter(({ enabled }) => enabled(item)).map(
+				({ key, label, icon: Icon, className, width, completed: getCompleted }) => {
+					const actionCompleted = getCompleted(item);
+					return (
+						<Link
+							key={key}
+							to={`${basePath}/$subjectId/$contentId/${key}`}
+							params={params}
+							className={cn(
+								"flex items-center gap-1.5 rounded-lg px-3 py-2 sm:gap-2 sm:px-4 sm:py-2.5",
+								"w-full sm:w-auto",
+								className(actionCompleted),
+								width,
+								isPremiumContent && "pointer-events-none opacity-60",
+							)}
+						>
+							<Icon className="size-4 sm:size-4.5" weight="bold" />
+							<span className="text-xs font-medium whitespace-nowrap sm:text-sm">{label}</span>
+							<CaretRightIcon className="ml-auto size-4 sm:size-4.5" weight="bold" />
+						</Link>
+					);
+				},
+			)}
+		</div>
+	);
+}
+
+function PremiumLockOverlay() {
+	return (
+		<>
+			<div className="pointer-events-none absolute inset-0 z-10 bg-black/10 backdrop-blur-xs" />
+			<div className="absolute top-2 right-2 z-20 sm:top-3 sm:right-3">
+				<div className="flex items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 backdrop-blur-sm">
+					<LockIcon className="size-4 text-white" weight="fill" />
+					<span className="text-xs font-semibold text-white">Premium</span>
+				</div>
+			</div>
+		</>
+	);
+}
+
+function ContentCardAdminActions({
+	title,
+	onEdit,
+	onDelete,
+}: {
+	title: string;
+	onEdit?: () => void;
+	onDelete?: () => void;
+}) {
+	if (!onEdit && !onDelete) return null;
+
+	return (
+		<div className="flex items-start gap-2 sm:flex-col sm:items-end">
+			<div className="flex items-center gap-1">
+				{onEdit && (
+					<Button type="button" variant="ghost" size="icon-xs" aria-label={`Edit ${title}`} onClick={onEdit}>
+						<PencilSimpleIcon className="size-4 lg:size-5" />
+					</Button>
+				)}
+
+				{onDelete && (
+					<Button
+						type="button"
+						variant="ghost-destructive"
+						size="icon-xs"
+						aria-label={`Hapus ${title}`}
+						onClick={onDelete}
+					>
+						<TrashIcon className="size-4 lg:size-5" />
+					</Button>
 				)}
 			</div>
-		</Card>
+		</div>
 	);
 }

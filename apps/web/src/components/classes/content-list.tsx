@@ -1,6 +1,5 @@
 import { PlusIcon } from "@phosphor-icons/react";
 import { Reorder } from "motion/react";
-import { useEffect, useRef, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
@@ -8,32 +7,33 @@ import { useIsAdmin } from "@/hooks/use-is-admin";
 import type { ContentFilter, ContentListItem } from "./classes-types";
 import { ContentCard } from "./content-card";
 import { ReorderableContentCard } from "./reorderable-content-card";
+import { useDebouncedReorder } from "./use-debounced-reorder";
 
-/**
- * Check if a content item is completed based on available components
- * A content is completed if all available components are completed
- */
 function isContentCompleted(item: ContentListItem): boolean {
 	const checks: boolean[] = [];
-
-	// If has video, check if video is completed
-	if (item.hasVideo) {
-		checks.push(item.videoCompleted === true);
-	}
-
-	// If has note, check if note is completed
-	if (item.hasNote) {
-		checks.push(item.noteCompleted === true);
-	}
-
-	// If has practice questions, check if practice questions are completed
-	if (item.hasPracticeQuestions) {
-		checks.push(item.practiceQuestionsCompleted === true);
-	}
-
-	// Content is completed if all available components are completed
-	// If no components available, return false
+	if (item.hasVideo) checks.push(item.videoCompleted === true);
+	if (item.hasNote) checks.push(item.noteCompleted === true);
+	if (item.hasPracticeQuestions) checks.push(item.practiceQuestionsCompleted === true);
 	return checks.length > 0 && checks.every(Boolean);
+}
+
+interface ContentListProps {
+	title?: string;
+	items?: ContentListItem[];
+	isLoading?: boolean;
+	error?: string;
+	onCreate?: () => void;
+	onEdit?: (item: ContentListItem) => void;
+	onDelete?: (item: ContentListItem) => void;
+	onReorder?: (newItems: ContentListItem[]) => void;
+	userIsPremium?: boolean;
+	userRole?: string;
+	subtestOrder?: number;
+	searchQuery?: string;
+	showCount?: boolean;
+	hasMore?: boolean;
+	onLoadMore?: () => void;
+	activeFilter?: ContentFilter;
 }
 
 export function ContentList({
@@ -53,118 +53,37 @@ export function ContentList({
 	hasMore,
 	onLoadMore,
 	activeFilter,
-}: {
-	title?: string;
-	items?: ContentListItem[];
-	isLoading?: boolean;
-	error?: string;
-	onCreate?: () => void;
-	onEdit?: (item: ContentListItem) => void;
-	onDelete?: (item: ContentListItem) => void;
-	onReorder?: (newItems: ContentListItem[]) => void;
-	userIsPremium?: boolean;
-	userRole?: string;
-	subtestOrder?: number;
-	searchQuery?: string;
-	showCount?: boolean;
-	hasMore?: boolean;
-	onLoadMore?: () => void;
-	activeFilter?: ContentFilter;
-}) {
+}: ContentListProps) {
 	const isAdmin = useIsAdmin();
-	const [localItems, setLocalItems] = useState(items);
-	const [syncedItems, setSyncedItems] = useState(items);
-	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-	if (items !== syncedItems) {
-		setSyncedItems(items);
-		setLocalItems(items);
-	}
-
-	useEffect(() => {
-		return () => {
-			if (debounceRef.current) {
-				clearTimeout(debounceRef.current);
-			}
-		};
-	}, []);
-
-	const handleReorder = (newItems: ContentListItem[]) => {
-		setLocalItems(newItems);
-
-		if (debounceRef.current) {
-			clearTimeout(debounceRef.current);
-		}
-
-		debounceRef.current = setTimeout(() => {
-			if (onReorder) {
-				onReorder(newItems);
-			}
-		}, 800);
-	};
+	const { localItems, handleReorder } = useDebouncedReorder(items, onReorder);
+	const canReorder = Boolean(isAdmin && onReorder && activeFilter !== "all");
+	const canCreate = Boolean(isAdmin && onCreate && activeFilter !== "all");
 
 	return (
 		<div>
-			<div className="flex items-center justify-between">
-				{title && (
-					<Typography variant="subtitle2" as="h3">
-						{title}
-					</Typography>
-				)}
-				{isAdmin && onCreate && activeFilter !== "all" && (
-					<Button type="button" variant="destructive" size="sm" onClick={onCreate} className="mb-4">
-						<PlusIcon size={16} className="mr-2" weight="bold" />
-						Tambah Konten
-					</Button>
-				)}
-				{isLoading && !title && <Typography variant="caption">Memuat...</Typography>}
-			</div>
+			<ContentListHeader
+				title={title}
+				canCreate={canCreate}
+				onCreate={onCreate}
+				isLoading={isLoading}
+				showCount={showCount}
+				searchQuery={searchQuery}
+				itemCount={items?.length}
+				error={error}
+			/>
 
-			{showCount && searchQuery && items && (
-				<Typography variant="body" tone="muted" className="mb-4">
-					{items.length} hasil untuk "{searchQuery}"
-				</Typography>
-			)}
-
-			{error && (
-				<Typography variant="body" tone="destructive">
-					{error}
-				</Typography>
-			)}
-
-			{!isLoading && !error && (!localItems || localItems.length === 0) && <EmptyState />}
-
-			{localItems &&
-				localItems.length > 0 &&
-				(isAdmin && onReorder && activeFilter !== "all" ? (
-					<Reorder.Group as="div" axis="y" values={localItems} onReorder={handleReorder} className="space-y-2">
-						{localItems.map((item, index) => (
-							<ReorderableContentCard
-								key={item.id}
-								item={item}
-								index={index}
-								onEdit={onEdit ? () => onEdit(item) : undefined}
-								onDelete={onDelete ? () => onDelete(item) : undefined}
-							/>
-						))}
-					</Reorder.Group>
-				) : (
-					<div className="space-y-2">
-						{localItems.map((item, index) => (
-							<ContentCard
-								key={item.id}
-								item={item}
-								index={index}
-								completed={isContentCompleted(item)}
-								onEdit={onEdit ? () => onEdit(item) : undefined}
-								onDelete={onDelete ? () => onDelete(item) : undefined}
-								userIsPremium={userIsPremium}
-								userRole={userRole}
-								subtestOrder={subtestOrder}
-							/>
-						))}
-					</div>
-				))}
+			<ContentListBody
+				items={localItems}
+				isLoading={isLoading}
+				error={error}
+				canReorder={canReorder}
+				onReorder={handleReorder}
+				onEdit={onEdit}
+				onDelete={onDelete}
+				userIsPremium={userIsPremium}
+				userRole={userRole}
+				subtestOrder={subtestOrder}
+			/>
 
 			{hasMore && onLoadMore && (
 				<div className="flex justify-center pt-4">
@@ -173,6 +92,152 @@ export function ContentList({
 					</Button>
 				</div>
 			)}
+		</div>
+	);
+}
+
+function ContentListHeader({
+	title,
+	canCreate,
+	onCreate,
+	isLoading,
+	showCount,
+	searchQuery,
+	itemCount,
+	error,
+}: {
+	title?: string;
+	canCreate: boolean;
+	onCreate?: () => void;
+	isLoading?: boolean;
+	showCount?: boolean;
+	searchQuery?: string;
+	itemCount?: number;
+	error?: string;
+}) {
+	return (
+		<>
+			<div className="flex items-center justify-between">
+				{title && (
+					<Typography variant="subtitle2" as="h3">
+						{title}
+					</Typography>
+				)}
+				{canCreate && (
+					<Button type="button" variant="destructive" size="sm" onClick={onCreate} className="mb-4">
+						<PlusIcon size={16} className="mr-2" weight="bold" />
+						Tambah Konten
+					</Button>
+				)}
+				{isLoading && !title && <Typography variant="caption">Memuat...</Typography>}
+			</div>
+
+			{showCount && searchQuery && itemCount !== undefined && (
+				<Typography variant="body" tone="muted" className="mb-4">
+					{itemCount} hasil untuk "{searchQuery}"
+				</Typography>
+			)}
+
+			{error && (
+				<Typography variant="body" tone="destructive">
+					{error}
+				</Typography>
+			)}
+		</>
+	);
+}
+
+function ContentListBody({
+	items,
+	isLoading,
+	error,
+	canReorder,
+	onReorder,
+	onEdit,
+	onDelete,
+	userIsPremium,
+	userRole,
+	subtestOrder,
+}: {
+	items?: ContentListItem[];
+	isLoading?: boolean;
+	error?: string;
+	canReorder: boolean;
+	onReorder: (newItems: ContentListItem[]) => void;
+	onEdit?: (item: ContentListItem) => void;
+	onDelete?: (item: ContentListItem) => void;
+	userIsPremium?: boolean;
+	userRole?: string;
+	subtestOrder?: number;
+}) {
+	if (!items || items.length === 0) {
+		return !isLoading && !error ? <EmptyState /> : null;
+	}
+
+	return (
+		<ContentListItems
+			items={items}
+			canReorder={canReorder}
+			onReorder={onReorder}
+			onEdit={onEdit}
+			onDelete={onDelete}
+			userIsPremium={userIsPremium}
+			userRole={userRole}
+			subtestOrder={subtestOrder}
+		/>
+	);
+}
+
+function ContentListItems({
+	items,
+	canReorder,
+	onReorder,
+	onEdit,
+	onDelete,
+	userIsPremium,
+	userRole,
+	subtestOrder,
+}: {
+	items: ContentListItem[];
+	canReorder: boolean;
+	onReorder: (newItems: ContentListItem[]) => void;
+	onEdit?: (item: ContentListItem) => void;
+	onDelete?: (item: ContentListItem) => void;
+	userIsPremium?: boolean;
+	userRole?: string;
+	subtestOrder?: number;
+}) {
+	if (canReorder) {
+		return (
+			<Reorder.Group as="div" axis="y" values={items} onReorder={onReorder} className="space-y-2">
+				{items.map((item, index) => (
+					<ReorderableContentCard
+						key={item.id}
+						item={item}
+						index={index}
+						onEdit={onEdit ? () => onEdit(item) : undefined}
+						onDelete={onDelete ? () => onDelete(item) : undefined}
+					/>
+				))}
+			</Reorder.Group>
+		);
+	}
+
+	return (
+		<div className="space-y-2">
+			{items.map((item, index) => (
+				<ContentCard
+					key={item.id}
+					item={item}
+					index={index}
+					completed={isContentCompleted(item)}
+					onEdit={onEdit ? () => onEdit(item) : undefined}
+					onDelete={onDelete ? () => onDelete(item) : undefined}
+					userIsPremium={userIsPremium}
+					userRole={userRole}
+					subtestOrder={subtestOrder}
+				/>
+			))}
 		</div>
 	);
 }

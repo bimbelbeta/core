@@ -27,8 +27,10 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
-import { tableRowLinkClass, TableRowStack } from "@/components/ui/table-row-stack";
+import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
+import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
+import { useNow } from "@/hooks/use-now";
 import { formatDateMedium } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { useReferralsList } from "../-hooks/use-referrals-list";
@@ -36,6 +38,7 @@ import { formatDate } from "../-utils";
 import { CreateReferralDialog } from "./create-referral-dialog";
 
 export function ReferralListPage() {
+	const now = useNow(60_000);
 	const {
 		data,
 		isLoading,
@@ -115,7 +118,7 @@ export function ReferralListPage() {
 							columns={6}
 						>
 							{data?.items.map((item) => {
-								const isExpired = item.validUntil ? new Date(item.validUntil) < new Date() : false;
+								const isExpired = item.validUntil ? new Date(item.validUntil).getTime() < now : false;
 								const isFull = item.maxUsages !== null && item.usageCount >= item.maxUsages;
 								return (
 									<AdminTableRow key={item.id}>

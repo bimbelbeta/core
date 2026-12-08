@@ -18,6 +18,7 @@ const searchSchema = type({
 });
 
 export const Route = createFileRoute("/_auth/reset-password")({
+	validateSearch: searchSchema,
 	head: () => ({
 		meta: createMeta({
 			title: "Reset Password",
@@ -25,7 +26,6 @@ export const Route = createFileRoute("/_auth/reset-password")({
 		}),
 	}),
 	component: RouteComponent,
-	validateSearch: searchSchema,
 });
 
 function RouteComponent() {

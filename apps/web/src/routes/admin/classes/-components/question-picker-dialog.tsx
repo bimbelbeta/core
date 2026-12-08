@@ -112,6 +112,9 @@ export function QuestionPickerDialog({
 		onOpenChange(newOpen);
 	};
 
+	const excludeIdSet = new Set(excludeIds);
+	const addedIdSet = new Set(addedIds);
+
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent size="lg" className="flex flex-col">
@@ -190,7 +193,7 @@ export function QuestionPickerDialog({
 						) : (
 							<div className="space-y-2">
 								{questions.map((question) => {
-									const isAttached = excludeIds.includes(question.id) || addedIds.includes(question.id);
+									const isAttached = excludeIdSet.has(question.id) || addedIdSet.has(question.id);
 									return (
 										<Item
 											key={question.id}

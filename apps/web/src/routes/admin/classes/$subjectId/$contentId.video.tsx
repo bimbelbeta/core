@@ -8,17 +8,6 @@ import { toast } from "sonner";
 import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +17,7 @@ import { useDebounceValue } from "@/hooks/use-debounce-value";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { extractYouTubeId } from "@/lib/youtube";
+import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/video")({
 	staticData: { breadcrumb: "Video" },
@@ -129,59 +119,32 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col gap-3">
-			<div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-				<Typography variant="subtitle4">Edit Video Materi</Typography>
-				<div className="flex gap-2">
-					<form.Subscribe>
-						{(state) => (
-							<Button
-								isPending={saveMutation.isPending}
-								type="submit"
-								variant="default"
-								disabled={!state.canSubmit || saveMutation.isPending}
-								size="xs"
-								onClick={() => form.handleSubmit()}
-							>
-								{"Simpan"}
-							</Button>
-						)}
-					</form.Subscribe>
-					{hasVideo && (
-						<AlertDialog>
-							<AlertDialogTrigger asChild>
-								<Button
-									isPending={deleteMutation.isPending}
-									type="button"
-									variant="destructive"
-									disabled={deleteMutation.isPending}
-									size="xs"
-								>
-									Hapus
-								</Button>
-							</AlertDialogTrigger>
-							<AlertDialogContent>
-								<AlertDialogHeader>
-									<AlertDialogTitle>Hapus Video?</AlertDialogTitle>
-									<AlertDialogDescription>
-										Apakah Anda yakin ingin menghapus video ini? Tindakan ini tidak dapat dibatalkan.
-									</AlertDialogDescription>
-								</AlertDialogHeader>
-								<AlertDialogFooter>
-									<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-									<AlertDialogAction
-										size="xs"
-										onClick={() => {
-											deleteMutation.mutate({ id: contentId });
-										}}
-									>
-										Hapus
-									</AlertDialogAction>
-								</AlertDialogFooter>
-							</AlertDialogContent>
-						</AlertDialog>
+			<AdminContentEditorHeader title="Edit Video Materi">
+				<form.Subscribe>
+					{(state) => (
+						<Button
+							isPending={saveMutation.isPending}
+							type="submit"
+							variant="default"
+							disabled={!state.canSubmit || saveMutation.isPending}
+							size="xs"
+							onClick={() => form.handleSubmit()}
+						>
+							{"Simpan"}
+						</Button>
 					)}
-				</div>
-			</div>
+				</form.Subscribe>
+				{hasVideo && (
+					<AdminContentDeleteDialog
+						triggerLabel="Hapus"
+						title="Hapus Video?"
+						description="Apakah Anda yakin ingin menghapus video ini? Tindakan ini tidak dapat dibatalkan."
+						confirmLabel="Hapus"
+						isPending={deleteMutation.isPending}
+						onConfirm={() => deleteMutation.mutate({ id: contentId })}
+					/>
+				)}
+			</AdminContentEditorHeader>
 
 			<form
 				onSubmit={(e) => {

@@ -28,32 +28,33 @@ function RouteComponent() {
 	);
 
 	const updateProgressMutation = useMutation(
-		// oxlint-disable-next-line react/refs -- refs are read inside mutation callbacks, never during render
 		orpc.subject.updateProgress.mutationOptions({
 			onSuccess: () => {
 				queryClient.invalidateQueries({
 					queryKey: orpc.subject.stats.key(),
 				});
-				// Also invalidate the content list to refresh completed status
 				queryClient.invalidateQueries({
 					queryKey: orpc.subject.listContent.key(),
 				});
 			},
-			onError: () => {
-				toast.error("Gagal memperbarui progress video");
-				hasUpdatedProgress.current = false;
-			},
 		}),
 	);
 
-	// Update progress when video is viewed
 	useEffect(() => {
 		if (content.data?.video && !hasUpdatedProgress.current) {
 			hasUpdatedProgress.current = true;
-			updateProgressMutation.mutate({
-				contentId,
-				videoCompleted: true,
-			});
+			updateProgressMutation.mutate(
+				{
+					contentId,
+					videoCompleted: true,
+				},
+				{
+					onError: () => {
+						toast.error("Gagal memperbarui progress video");
+						hasUpdatedProgress.current = false;
+					},
+				},
+			);
 		}
 	}, [content.data?.video, contentId, updateProgressMutation]);
 

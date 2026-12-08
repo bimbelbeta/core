@@ -108,7 +108,7 @@ export function TryoutStartConfirmation({ children, disabled = false, tryoutId }
 		setUploadedUrl(null);
 	};
 
-	const startErrorMessage = startTryoutMutation.error?.message;
+	const errorMessage = errors ?? startTryoutMutation.error?.message ?? null;
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
@@ -116,89 +116,138 @@ export function TryoutStartConfirmation({ children, disabled = false, tryoutId }
 				{children}
 			</DialogTrigger>
 			<DialogContent>
-				{step === "premium" ? (
-					<DialogHeader>
-						<DialogTitle>Mulai Tryout</DialogTitle>
-						<DialogDescription>Kamu siap memulai tryout ini.</DialogDescription>
-					</DialogHeader>
-				) : step === "notice" ? (
-					<m.div
-						key="notice"
-						initial={{ opacity: 0, x: 50 }}
-						animate={{ opacity: 1, x: 0 }}
-						exit={{ opacity: 0, x: -50 }}
-						transition={{ duration: 0.3, ease: "easeOut" }}
-					>
-						<DialogHeader>
-							<DialogTitle>Pilih Metode</DialogTitle>
-							<DialogDescription>Pilih cara untuk memulai tryout ini.</DialogDescription>
-						</DialogHeader>
-						<div className="space-y-4 pt-4">
-							<CreditOption onUseCredit={handleStartWithCredit} isLoading={startTryoutMutation.isPending} />
-							<DialogFooter className="flex flex-col sm:flex-col">
-								<AccessCodeInput onSubmit={handleStartWithAccessCode} isLoading={startTryoutMutation.isPending} />
-								<Button onClick={handleTryoutGratis} variant={hasCredits ? "outline" : "default"} className="w-full">
-									{hasCredits ? "Upload Bukti Pembayaran" : "Tryout Gratis"}
-								</Button>
-								<Button variant="outline" onClick={handleBeliPaket} className="w-full">
-									Beli Paket
-								</Button>
-							</DialogFooter>
-						</div>
-					</m.div>
-				) : (
-					<m.div
-						key="submit-url"
-						initial={{ opacity: 0, x: 50 }}
-						animate={{ opacity: 1, x: 0 }}
-						exit={{ opacity: 0, x: -50 }}
-						transition={{ duration: 0.3, ease: "easeOut" }}
-					>
-						<DialogHeader>
-							<DialogTitle>Upload Bukti Pembayaran</DialogTitle>
-							<DialogDescription>
-								Untuk melanjutkan, silakan upload bukti pembayaran Anda (maksimal 5MB).
-							</DialogDescription>
-						</DialogHeader>
-						<div className="space-y-4 pt-4">
-							<UploadPaymentProof
-								onUploadComplete={handleUploadComplete}
-								onError={handleUploadError}
-								onRemove={handleUploadError}
-								disabled={startTryoutMutation.isPending}
-							/>
-							{(errors || startErrorMessage) && (
-								<Typography tone="destructive">{errors ?? startErrorMessage}</Typography>
-							)}
-							<DialogFooter>
-								<Button
-									isPending={startTryoutMutation.isPending}
-									onClick={handleStart}
-									disabled={startTryoutMutation.isPending || !uploadedUrl}
-									className="w-full"
-								>
-									{"Mulai Tryout"}
-								</Button>
-							</DialogFooter>
-						</div>
-					</m.div>
+				{step === "premium" && <PremiumStepContent isPending={startTryoutMutation.isPending} onStart={handleStart} />}
+				{step === "notice" && (
+					<NoticeStepContent
+						hasCredits={hasCredits}
+						isPending={startTryoutMutation.isPending}
+						errorMessage={errorMessage}
+						onUseCredit={handleStartWithCredit}
+						onSubmitAccessCode={handleStartWithAccessCode}
+						onTryoutGratis={handleTryoutGratis}
+						onBeliPaket={handleBeliPaket}
+					/>
 				)}
-				{step === "premium" && (
-					<DialogFooter>
-						<Button
-							isPending={startTryoutMutation.isPending}
-							onClick={handleStart}
-							disabled={startTryoutMutation.isPending}
-							className="w-full"
-						>
-							{"Mulai Tryout"}
-						</Button>
-					</DialogFooter>
-				)}
-				{step === "notice" && (errors || startErrorMessage) && (
-					<Typography tone="destructive">{errors ?? startErrorMessage}</Typography>
+				{step === "submit-url" && (
+					<SubmitProofStepContent
+						uploadedUrl={uploadedUrl}
+						isPending={startTryoutMutation.isPending}
+						errorMessage={errorMessage}
+						onUploadComplete={handleUploadComplete}
+						onUploadError={handleUploadError}
+						onStart={handleStart}
+					/>
 				)}
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+function PremiumStepContent({ isPending, onStart }: { isPending: boolean; onStart: () => void }) {
+	return (
+		<>
+			<DialogHeader>
+				<DialogTitle>Mulai Tryout</DialogTitle>
+				<DialogDescription>Kamu siap memulai tryout ini.</DialogDescription>
+			</DialogHeader>
+			<DialogFooter>
+				<Button isPending={isPending} onClick={onStart} disabled={isPending} className="w-full">
+					{"Mulai Tryout"}
+				</Button>
+			</DialogFooter>
+		</>
+	);
+}
+
+function NoticeStepContent({
+	hasCredits,
+	isPending,
+	errorMessage,
+	onUseCredit,
+	onSubmitAccessCode,
+	onTryoutGratis,
+	onBeliPaket,
+}: {
+	hasCredits: boolean;
+	isPending: boolean;
+	errorMessage: string | null;
+	onUseCredit: () => void;
+	onSubmitAccessCode: (code: string) => void;
+	onTryoutGratis: () => void;
+	onBeliPaket: () => void;
+}) {
+	return (
+		<>
+			<m.div
+				key="notice"
+				initial={{ opacity: 0, x: 50 }}
+				animate={{ opacity: 1, x: 0 }}
+				exit={{ opacity: 0, x: -50 }}
+				transition={{ duration: 0.3, ease: "easeOut" }}
+			>
+				<DialogHeader>
+					<DialogTitle>Pilih Metode</DialogTitle>
+					<DialogDescription>Pilih cara untuk memulai tryout ini.</DialogDescription>
+				</DialogHeader>
+				<div className="space-y-4 pt-4">
+					<CreditOption onUseCredit={onUseCredit} isLoading={isPending} />
+					<DialogFooter className="flex flex-col sm:flex-col">
+						<AccessCodeInput onSubmit={onSubmitAccessCode} isLoading={isPending} />
+						<Button onClick={onTryoutGratis} variant={hasCredits ? "outline" : "default"} className="w-full">
+							{hasCredits ? "Upload Bukti Pembayaran" : "Tryout Gratis"}
+						</Button>
+						<Button variant="outline" onClick={onBeliPaket} className="w-full">
+							Beli Paket
+						</Button>
+					</DialogFooter>
+				</div>
+			</m.div>
+			{errorMessage && <Typography tone="destructive">{errorMessage}</Typography>}
+		</>
+	);
+}
+
+function SubmitProofStepContent({
+	uploadedUrl,
+	isPending,
+	errorMessage,
+	onUploadComplete,
+	onUploadError,
+	onStart,
+}: {
+	uploadedUrl: string | null;
+	isPending: boolean;
+	errorMessage: string | null;
+	onUploadComplete: (url: string) => void;
+	onUploadError: () => void;
+	onStart: () => void;
+}) {
+	return (
+		<m.div
+			key="submit-url"
+			initial={{ opacity: 0, x: 50 }}
+			animate={{ opacity: 1, x: 0 }}
+			exit={{ opacity: 0, x: -50 }}
+			transition={{ duration: 0.3, ease: "easeOut" }}
+		>
+			<DialogHeader>
+				<DialogTitle>Upload Bukti Pembayaran</DialogTitle>
+				<DialogDescription>Untuk melanjutkan, silakan upload bukti pembayaran Anda (maksimal 5MB).</DialogDescription>
+			</DialogHeader>
+			<div className="space-y-4 pt-4">
+				<UploadPaymentProof
+					onUploadComplete={onUploadComplete}
+					onError={onUploadError}
+					onRemove={onUploadError}
+					disabled={isPending}
+				/>
+				{errorMessage && <Typography tone="destructive">{errorMessage}</Typography>}
+				<DialogFooter>
+					<Button isPending={isPending} onClick={onStart} disabled={isPending || !uploadedUrl} className="w-full">
+						{"Mulai Tryout"}
+					</Button>
+				</DialogFooter>
+			</div>
+		</m.div>
 	);
 }

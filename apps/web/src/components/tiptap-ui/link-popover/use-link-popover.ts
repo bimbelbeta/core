@@ -72,17 +72,6 @@ export function useLinkHandler(props: LinkHandlerProps) {
 	useEffect(() => {
 		if (!editor) return;
 
-		// Get URL immediately on mount
-		const { href } = editor.getAttributes("link");
-
-		if (isLinkActive(editor) && url === null) {
-			setUrl(href || "");
-		}
-	}, [editor, url]);
-
-	useEffect(() => {
-		if (!editor) return;
-
 		const updateLinkState = () => {
 			const { href } = editor.getAttributes("link");
 			setUrl(href || "");
@@ -94,18 +83,20 @@ export function useLinkHandler(props: LinkHandlerProps) {
 		};
 	}, [editor]);
 
+	const activeUrl = url ?? (editor && isLinkActive(editor) ? editor.getAttributes("link").href || "" : "");
+
 	const setLink = useCallback(() => {
-		if (!url || !editor) return;
+		if (!activeUrl || !editor) return;
 
 		const { selection } = editor.state;
 		const isEmpty = selection.empty;
 
 		let chain = editor.chain().focus();
 
-		chain = chain.extendMarkRange("link").setLink({ href: url });
+		chain = chain.extendMarkRange("link").setLink({ href: activeUrl });
 
 		if (isEmpty) {
-			chain = chain.insertContent({ type: "text", text: url });
+			chain = chain.insertContent({ type: "text", text: activeUrl });
 		}
 
 		chain.run();
@@ -113,7 +104,7 @@ export function useLinkHandler(props: LinkHandlerProps) {
 		setUrl(null);
 
 		onSetLink?.();
-	}, [editor, onSetLink, url]);
+	}, [editor, onSetLink, activeUrl]);
 
 	const removeLink = useCallback(() => {
 		if (!editor) return;
@@ -123,18 +114,18 @@ export function useLinkHandler(props: LinkHandlerProps) {
 
 	const openLink = useCallback(
 		(target = "_blank", features = "noopener,noreferrer") => {
-			if (!url) return;
+			if (!activeUrl) return;
 
-			const safeUrl = sanitizeUrl(url, window.location.href);
+			const safeUrl = sanitizeUrl(activeUrl, window.location.href);
 			if (safeUrl !== "#") {
 				window.open(safeUrl, target, features);
 			}
 		},
-		[url],
+		[activeUrl],
 	);
 
 	return {
-		url: url || "",
+		url: activeUrl,
 		setUrl,
 		setLink,
 		removeLink,

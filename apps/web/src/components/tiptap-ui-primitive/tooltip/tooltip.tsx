@@ -16,7 +16,8 @@ import {
 	useMergeRefs,
 	useRole,
 } from "@floating-ui/react";
-import { cloneElement, createContext, forwardRef, isValidElement, useContext, useMemo, useState, version } from "react";
+import { Slot } from "radix-ui";
+import { createContext, forwardRef, isValidElement, useContext, useMemo, useState } from "react";
 import "@/components/tiptap-ui-primitive/tooltip/tooltip.scss";
 
 interface TooltipProviderProps {
@@ -139,26 +140,17 @@ export const TooltipTrigger = forwardRef<HTMLElement, TooltipTriggerProps>(funct
 	propRef,
 ) {
 	const context = useTooltipContext();
-	const childrenRef = isValidElement(children)
-		? Number.parseInt(version, 10) >= 19
-			? (children as { props: { ref?: React.Ref<HTMLElement> } }).props.ref
-			: (children as { ref?: React.Ref<HTMLElement> }).ref
-		: undefined;
-	const ref = useMergeRefs([context.refs.setReference, propRef, childrenRef]);
+	const ref = useMergeRefs([context.refs.setReference, propRef]);
 
 	if (asChild && isValidElement(children)) {
 		const dataAttributes = {
 			"data-tooltip-state": context.open ? "open" : "closed",
 		};
 
-		return cloneElement(
-			children,
-			context.getReferenceProps({
-				ref,
-				...props,
-				...(typeof children.props === "object" ? children.props : {}),
-				...dataAttributes,
-			}),
+		return (
+			<Slot.Root ref={ref} {...context.getReferenceProps({ ...props, ...dataAttributes })}>
+				{children}
+			</Slot.Root>
 		);
 	}
 

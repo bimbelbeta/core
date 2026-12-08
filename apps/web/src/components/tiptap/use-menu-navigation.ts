@@ -167,11 +167,13 @@ export function useMenuNavigation<T>({
 		return undefined;
 	}, [editor, containerRef, items, selectedIndex, onSelect, onClose, orientation]);
 
-	useEffect(() => {
+	const [prevQuery, setPrevQuery] = useState(query);
+	if (query !== prevQuery) {
+		setPrevQuery(query);
 		if (query) {
 			setSelectedIndex(autoSelectFirstItem ? 0 : -1);
 		}
-	}, [query, autoSelectFirstItem]);
+	}
 
 	return {
 		selectedIndex: items.length ? selectedIndex : undefined,

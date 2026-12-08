@@ -57,6 +57,10 @@ export function useQuestionsSearch() {
 		navigate({ search: { before: startCursor, ...baseParams } });
 	};
 
+	const handleReset = () => {
+		navigate({ search: { limit } });
+	};
+
 	return {
 		searchParams: { after, before, limit, search, questionType, category, tag },
 		handleSearch,
@@ -64,6 +68,6 @@ export function useQuestionsSearch() {
 		handleCategoryChange,
 		handleNext,
 		handlePrevious,
-		handleReset: () => navigate({ search: { limit } }),
+		handleReset,
 	};
 }

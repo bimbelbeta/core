@@ -103,7 +103,6 @@ export function useElementRect({
 
 	useEffect(() => {
 		if (!enabled || !isClientSide()) {
-			setRect(initialRect);
 			return;
 		}
 
@@ -112,14 +111,13 @@ export function useElementRect({
 
 		updateRect();
 
-		const cleanup: (() => void)[] = [];
+		let resizeObserver: ResizeObserver | null = null;
 
 		if (useResizeObserver && hasResizeObserver) {
-			const resizeObserver = new ResizeObserver(() => {
+			resizeObserver = new ResizeObserver(() => {
 				window.requestAnimationFrame(updateRect);
 			});
 			resizeObserver.observe(targetElement);
-			cleanup.push(() => resizeObserver.disconnect());
 		}
 
 		const handleUpdate = () => updateRect();
@@ -127,20 +125,14 @@ export function useElementRect({
 		window.addEventListener("scroll", handleUpdate, true);
 		window.addEventListener("resize", handleUpdate, true);
 
-		cleanup.push(() => {
-			window.removeEventListener("scroll", handleUpdate);
-			window.removeEventListener("resize", handleUpdate);
-		});
-
 		return () => {
-			cleanup.forEach((fn) => {
-				fn();
-			});
-			setRect(initialRect);
+			resizeObserver?.disconnect();
+			window.removeEventListener("scroll", handleUpdate, true);
+			window.removeEventListener("resize", handleUpdate, true);
 		};
 	}, [enabled, getTargetElement, updateRect, useResizeObserver]);
 
-	return rect;
+	return enabled && isClientSide() ? rect : initialRect;
 }
 
 /**

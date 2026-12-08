@@ -19,45 +19,14 @@ function RouteComponent() {
 	const contentId = parseRouteParamToNumber(rawContentId);
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
-	const queryClient = useQueryClient();
 	const [premiumModalDismissed, setPremiumModalDismissed] = useState(false);
 
 	const content = useQuery(orpc.subject.findContent.queryOptions({ input: { contentId } }));
 
-	const trackViewMutation = useMutation(orpc.subject.trackView.mutationOptions());
-
-	const { mutate } = trackViewMutation;
+	useTrackContentView(contentId, Boolean(content.data));
 
 	const isForbiddenError = isDefinedError(content.error) && content.error.code === "FORBIDDEN";
-
 	const showPremiumModal = isForbiddenError && !premiumModalDismissed;
-
-	// Track view when content is viewed
-	// Always track to update viewedAt timestamp, even if already tracked in this session
-	useEffect(() => {
-		if (!content.data) return;
-
-		// Use a debounce mechanism to avoid multiple rapid calls
-		const storageKey = `tracking_content_${contentId}`;
-		const lastTracked = sessionStorage.getItem(storageKey);
-		const now = Date.now();
-		const DEBOUNCE_MS = 2000; // Track at most once per 2 seconds per content
-
-		if (!lastTracked || now - Number(lastTracked) > DEBOUNCE_MS) {
-			mutate(
-				{ contentId },
-				{
-					onSuccess: () => {
-						// Update last tracked timestamp
-						sessionStorage.setItem(storageKey, now.toString());
-						queryClient.invalidateQueries({
-							queryKey: orpc.subject.listRecentViews.key(),
-						});
-					},
-				},
-			);
-		}
-	}, [content.data, contentId, queryClient.invalidateQueries, mutate]);
 
 	const handlePremiumModalClose = () => {
 		setPremiumModalDismissed(true);
@@ -98,4 +67,31 @@ function RouteComponent() {
 			</Tabs>
 		</Container>
 	);
+}
+
+function useTrackContentView(contentId: number, enabled: boolean) {
+	const queryClient = useQueryClient();
+	const { mutate } = useMutation(orpc.subject.trackView.mutationOptions());
+
+	useEffect(() => {
+		if (!enabled) return;
+		const storageKey = `tracking_content_${contentId}`;
+		const lastTracked = sessionStorage.getItem(storageKey);
+		const now = Date.now();
+		const DEBOUNCE_MS = 2000;
+
+		if (!lastTracked || now - Number(lastTracked) > DEBOUNCE_MS) {
+			mutate(
+				{ contentId },
+				{
+					onSuccess: () => {
+						sessionStorage.setItem(storageKey, now.toString());
+						queryClient.invalidateQueries({
+							queryKey: orpc.subject.listRecentViews.key(),
+						});
+					},
+				},
+			);
+		}
+	}, [enabled, contentId, queryClient, mutate]);
 }

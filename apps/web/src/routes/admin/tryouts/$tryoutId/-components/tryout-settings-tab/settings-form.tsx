@@ -11,7 +11,6 @@ import { type } from "arktype";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
-import { TryoutStatus } from "@/components/admin/tryout-status";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -21,7 +20,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import { SUBJECT_CATEGORY_LABELS, TRYOUT_STATUS_BADGE } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
 import { FormStateNotifier, type TryoutSettingsFormState } from "./form-state";
 
 interface TryoutSettingsTabProps {
@@ -49,10 +49,10 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 		[tryout.category, tryout.description, tryout.status, tryout.title],
 	);
 
-	const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
+	const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>(() => ({
 		from: tryout.startsAt ? new Date(tryout.startsAt) : undefined,
 		to: tryout.endsAt ? new Date(tryout.endsAt) : undefined,
-	});
+	}));
 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.update.mutationOptions({
@@ -212,23 +212,11 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 									}
 								>
 									<div className="space-y-1.5">
-										<Select
+										<TryoutStatusSelect
+											id={field.name}
 											value={field.state.value}
-											onValueChange={(val) => field.handleChange(TryoutStatusSchema.assert(val))}
-										>
-											<SelectTrigger id={field.name} className="w-full">
-												<SelectValue placeholder="Pilih status">
-													<TryoutStatus status={field.state.value} />
-												</SelectValue>
-											</SelectTrigger>
-											<SelectContent>
-												{Object.keys(TRYOUT_STATUS_BADGE).map((value) => (
-													<SelectItem key={value} value={value}>
-														<TryoutStatus status={TryoutStatusSchema.assert(value)} />
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
+											onChange={(val) => field.handleChange(val)}
+										/>
 										{field.state.meta.errors.map((error) => (
 											<Typography variant="caption" tone="destructive" key={error?.message}>
 												{error?.message}

@@ -8,7 +8,6 @@ import { FloppyDiskIcon, XIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
-import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
@@ -115,40 +114,19 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 	);
 
 	const isPending = createMutation.isPending || updateMutation.isPending;
-	const prevVariantRef = useRef<ProductVariant | null>(null);
 
-	function VariantEffect({ productType, variant }: { productType: ProductType; variant: ProductVariant }) {
-		const desiredVariant: ProductVariant =
-			productType === "subscription" ? (variant === "credits" ? "monthly" : variant) : "credits";
-
-		useEffect(() => {
-			if (desiredVariant !== variant) {
-				form.setFieldValue("variant", desiredVariant);
-			}
-		}, [desiredVariant, variant]);
-
-		useEffect(() => {
-			if (desiredVariant !== variant) return;
-			const prevVariant = prevVariantRef.current;
-			prevVariantRef.current = variant;
-			if (prevVariant === null || prevVariant === variant) return;
-
-			if (variant === "fixed_date") {
-				form.setFieldValue("fixedExpiryMonth", 1);
-				form.setFieldValue("fixedExpiryDay", 1);
-				return;
-			}
-
-			if (variant === "monthly") {
-				form.setFieldValue("durationDays", 30);
-				return;
-			}
-
-			form.setFieldValue("credits", 1);
-		}, [desiredVariant, variant]);
-
-		return null;
-	}
+	const resetVariantDefaults = (nextVariant: ProductVariant) => {
+		if (nextVariant === "fixed_date") {
+			form.setFieldValue("fixedExpiryMonth", 1);
+			form.setFieldValue("fixedExpiryDay", 1);
+			return;
+		}
+		if (nextVariant === "monthly") {
+			form.setFieldValue("durationDays", 30);
+			return;
+		}
+		form.setFieldValue("credits", 1);
+	};
 
 	return (
 		<form
@@ -158,10 +136,6 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 			}}
 			className="flex flex-col gap-4"
 		>
-			<form.Subscribe selector={(state) => [state.values.type, state.values.variant] as const}>
-				{([productType, variant]) => <VariantEffect productType={productType} variant={variant} />}
-			</form.Subscribe>
-
 			<div className="flex flex-col gap-4">
 				<form.Field name="name">
 					{(field) => (
@@ -249,10 +223,12 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 
 										if (v === "product") {
 											form.setFieldValue("variant", "credits");
+											resetVariantDefaults("credits");
 										} else {
 											const currentVariant = form.getFieldValue("variant");
 											if (currentVariant === "credits") {
 												form.setFieldValue("variant", "monthly");
+												resetVariantDefaults("monthly");
 											}
 										}
 									}}
@@ -282,7 +258,10 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 												disabled={isLockedToCredits}
 												value={field.state.value}
 												onValueChange={(v) => {
-													if (isProductVariant(v)) field.handleChange(v);
+													if (isProductVariant(v)) {
+														field.handleChange(v);
+														resetVariantDefaults(v);
+													}
 												}}
 											>
 												<SelectTrigger className="w-full">
@@ -307,85 +286,9 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 					</form.Subscribe>
 				</div>
 
-				<form.Subscribe selector={(state) => [state.values.type, state.values.variant]}>
+				<form.Subscribe selector={(state) => [state.values.type, state.values.variant] as const}>
 					{([productType, variant]) => (
-						<>
-							{productType !== "subscription" && (
-								<form.Field name="credits">
-									{(field) => (
-										<AdminFieldRow label="Jumlah Credits" htmlFor="product-credits">
-											<Input
-												id="product-credits"
-												type="number"
-												min={1}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.valueAsNumber)}
-											/>
-										</AdminFieldRow>
-									)}
-								</form.Field>
-							)}
-
-							{variant === "fixed_date" && (
-								<>
-									<form.Field name="fixedExpiryMonth">
-										{(field) => (
-											<AdminFieldRow label="Bulan Expired" htmlFor="product-expiry-month">
-												<Select
-													value={field.state.value.toString()}
-													onValueChange={(v) => field.handleChange(Number.parseInt(v, 10))}
-												>
-													<SelectTrigger className="w-full">
-														<SelectValue />
-													</SelectTrigger>
-													<SelectContent>
-														{months.map((m) => (
-															<SelectItem key={m.value} value={m.value.toString()}>
-																{m.label}
-															</SelectItem>
-														))}
-													</SelectContent>
-												</Select>
-											</AdminFieldRow>
-										)}
-									</form.Field>
-
-									<form.Field name="fixedExpiryDay">
-										{(field) => (
-											<AdminFieldRow label="Tanggal Expired" htmlFor="product-expiry-day">
-												<Input
-													id="product-expiry-day"
-													type="number"
-													min={1}
-													max={31}
-													value={field.state.value}
-													onBlur={field.handleBlur}
-													onChange={(e) => field.handleChange(e.target.valueAsNumber)}
-												/>
-											</AdminFieldRow>
-										)}
-									</form.Field>
-								</>
-							)}
-
-							{variant === "monthly" && (
-								<form.Field name="durationDays">
-									{(field) => (
-										<AdminFieldRow label="Durasi (hari)" htmlFor="product-duration-days">
-											<Input
-												id="product-duration-days"
-												type="number"
-												min={1}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.valueAsNumber)}
-											/>
-										</AdminFieldRow>
-									)}
-								</form.Field>
-							)}
-						</>
+						<ProductVariantDetailsFields productType={productType} variant={variant} form={form} />
 					)}
 				</form.Subscribe>
 			</div>
@@ -414,5 +317,102 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 				)}
 			</form.Subscribe>
 		</form>
+	);
+}
+
+interface ProductVariantDetailsFieldsProps {
+	productType: ProductType;
+	variant: ProductVariant;
+	form: {
+		Field: React.ComponentType<{
+			name: "credits" | "fixedExpiryMonth" | "fixedExpiryDay" | "durationDays";
+			children: (field: {
+				state: { value: number };
+				handleBlur: () => void;
+				handleChange: (value: number) => void;
+			}) => React.ReactNode;
+		}>;
+	};
+}
+
+function ProductVariantDetailsFields({ productType, variant, form }: ProductVariantDetailsFieldsProps) {
+	return (
+		<>
+			{productType !== "subscription" && (
+				<form.Field name="credits">
+					{(field) => (
+						<AdminFieldRow label="Jumlah Credits" htmlFor="product-credits">
+							<Input
+								id="product-credits"
+								type="number"
+								min={1}
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onChange={(e) => field.handleChange(e.target.valueAsNumber)}
+							/>
+						</AdminFieldRow>
+					)}
+				</form.Field>
+			)}
+
+			{variant === "fixed_date" && (
+				<>
+					<form.Field name="fixedExpiryMonth">
+						{(field) => (
+							<AdminFieldRow label="Bulan Expired" htmlFor="product-expiry-month">
+								<Select
+									value={field.state.value.toString()}
+									onValueChange={(v) => field.handleChange(Number.parseInt(v, 10))}
+								>
+									<SelectTrigger className="w-full">
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent>
+										{months.map((m) => (
+											<SelectItem key={m.value} value={m.value.toString()}>
+												{m.label}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							</AdminFieldRow>
+						)}
+					</form.Field>
+
+					<form.Field name="fixedExpiryDay">
+						{(field) => (
+							<AdminFieldRow label="Tanggal Expired" htmlFor="product-expiry-day">
+								<Input
+									id="product-expiry-day"
+									type="number"
+									min={1}
+									max={31}
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(e) => field.handleChange(e.target.valueAsNumber)}
+								/>
+							</AdminFieldRow>
+						)}
+					</form.Field>
+				</>
+			)}
+
+			{variant === "monthly" && (
+				<form.Field name="durationDays">
+					{(field) => (
+						<AdminFieldRow label="Durasi (hari)" htmlFor="product-duration-days">
+							<Input
+								id="product-duration-days"
+								type="number"
+								min={1}
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onChange={(e) => field.handleChange(e.target.valueAsNumber)}
+							/>
+						</AdminFieldRow>
+					)}
+				</form.Field>
+			)}
+		</>
 	);
 }

@@ -243,12 +243,12 @@ export function isNodeTypeSelected(
 		return selectedNode ? nodeTypeNames.includes(selectedNode.type.name) : false;
 	}
 
-	// Depth-based ancestor node check
 	if (checkAncestorNodes) {
+		const nodeTypeNameSet = new Set(nodeTypeNames);
 		const { $from } = selection;
 		for (let depth = $from.depth; depth > 0; depth--) {
 			const ancestorNode = $from.node(depth);
-			if (nodeTypeNames.includes(ancestorNode.type.name)) {
+			if (nodeTypeNameSet.has(ancestorNode.type.name)) {
 				return true;
 			}
 		}

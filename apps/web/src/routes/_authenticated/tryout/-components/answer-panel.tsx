@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { useRef } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { Item } from "@/components/ui/item";
 import { useDebouncedMutation } from "@/hooks/use-debounced-mutation";
@@ -21,6 +21,8 @@ interface QuestionMutationState {
 	confirmedComplexIds: number[] | null;
 }
 
+const mutationStateMap = new Map<string, QuestionMutationState>();
+
 export function AnswerPanel() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
@@ -37,27 +39,37 @@ export function AnswerPanel() {
 		setEssayAnswer,
 	} = useTryoutStore();
 	const questionId = currentQuestion?.id;
-	const mutationStateRef = useRef<Record<number, QuestionMutationState>>({});
+
+	useEffect(() => {
+		const prefix = `${tryoutId}:`;
+		return () => {
+			for (const key of mutationStateMap.keys()) {
+				if (key.startsWith(prefix)) {
+					mutationStateMap.delete(key);
+				}
+			}
+		};
+	}, [tryoutId]);
 
 	const saveAnswerMutation = useMutation(
-		// oxlint-disable-next-line react/refs -- refs are read inside mutation callbacks, never during render
 		orpc.tryout.saveAnswer.mutationOptions({
 			retry: 2,
 			retryDelay: 1000,
 			networkMode: "always",
 			onMutate: async (variables) => {
 				const qId = variables.questionId;
-				const current = mutationStateRef.current[qId] ?? {
+				const key = `${tryoutId}:${qId}`;
+				const current = mutationStateMap.get(key) ?? {
 					requestSeq: 0,
 					confirmedSeq: 0,
 					confirmedChoiceId: currentQuestion?.userAnswer?.selectedChoiceId ?? null,
 					confirmedComplexIds: currentQuestion?.userAnswer?.selectedChoiceIds ?? null,
 				};
 				const seq = current.requestSeq + 1;
-				mutationStateRef.current[qId] = {
+				mutationStateMap.set(key, {
 					...current,
 					requestSeq: seq,
-				};
+				});
 
 				if (variables.answerType === "choice") {
 					setAnswer(qId, variables.selectedChoiceId);
@@ -74,24 +86,26 @@ export function AnswerPanel() {
 			},
 			onSuccess: (_data, variables, context) => {
 				const qId = variables.questionId;
-				const state = mutationStateRef.current[qId];
+				const key = `${tryoutId}:${qId}`;
+				const state = mutationStateMap.get(key);
 				if (!context || !state || context.seq < state.confirmedSeq) {
 					return;
 				}
 
-				mutationStateRef.current[qId] = {
+				mutationStateMap.set(key, {
 					...state,
 					confirmedSeq: context.seq,
 					confirmedChoiceId: variables.answerType === "choice" ? variables.selectedChoiceId : state.confirmedChoiceId,
 					confirmedComplexIds:
 						variables.answerType === "complex" ? variables.selectedChoiceIds : state.confirmedComplexIds,
-				};
+				});
 
 				queryClient.setQueryData(context.queryKey, (old) => updateTryoutAnswerCache(old, variables));
 			},
 			onError: (error, variables, context) => {
 				const qId = variables.questionId;
-				const state = mutationStateRef.current[qId];
+				const key = `${tryoutId}:${qId}`;
+				const state = mutationStateMap.get(key);
 				if (!context || !state || context.seq !== state.requestSeq) {
 					return;
 				}
@@ -176,6 +190,7 @@ export function AnswerPanel() {
 
 	const isComplexQuestion = currentQuestion.type === "multiple_choice_complex";
 	const choices: Choice[] = currentQuestion.choices ?? [];
+	const selectedComplexIdSet = new Set(selectedComplexIds);
 
 	return (
 		<div className="flex h-full min-h-0 flex-col">
@@ -186,6 +201,7 @@ export function AnswerPanel() {
 						{choices.map((choice) => (
 							<AnswerOption
 								key={choice.id}
+								name={`question-${questionId}`}
 								code={choice.code}
 								content={choice.content}
 								selected={selectedAnswerId === choice.id}
@@ -196,7 +212,7 @@ export function AnswerPanel() {
 				) : currentQuestion?.type === "multiple_choice_complex" ? (
 					<div className="flex flex-col gap-3">
 						{choices.map((choice) => {
-							const isSelected = selectedComplexIds.includes(choice.id);
+							const isSelected = selectedComplexIdSet.has(choice.id);
 
 							return (
 								<Item
@@ -253,11 +269,13 @@ export function AnswerPanel() {
 }
 
 function AnswerOption({
+	name,
 	code,
 	content,
 	selected,
 	onSelect,
 }: {
+	name: string;
 	code: string;
 	content: string;
 	selected: boolean;
@@ -266,7 +284,7 @@ function AnswerOption({
 	return (
 		<Item variant="outline" selected={selected} asChild size="lg" className="flex-nowrap text-start">
 			<label className="flex w-full cursor-pointer touch-manipulation flex-nowrap items-center gap-3">
-				<input type="radio" className="sr-only" checked={selected} onChange={onSelect} />
+				<input type="radio" name={name} className="sr-only" checked={selected} onChange={onSelect} />
 				<span
 					className={cn(
 						"border-foreground/20 rounded-xs border px-2.5 py-0.5 text-sm font-medium",

@@ -70,11 +70,11 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 					</Dialog>
 				</div>
 				{(() => {
-					const allowedCategories = LEVEL_CATEGORIES[level];
+					const allowedCategorySet = new Set(LEVEL_CATEGORIES[level]);
 					const allPublishedTryouts = publishedTryouts.data?.items ?? [];
 					const visibleTryouts = allPublishedTryouts.filter((tryout) => {
 						const category = normalizeTryoutCategory(tryout.category);
-						return category !== null && allowedCategories.includes(category);
+						return category !== null && allowedCategorySet.has(category);
 					});
 
 					if (publishedTryouts.isPending) {

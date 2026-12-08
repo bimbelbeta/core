@@ -11,10 +11,15 @@ export function useLogout() {
 
 	const logout = async () => {
 		setPending(true);
-		await authClient.signOut();
-		queryClient.removeQueries();
-		navigate({ to: "/" });
-		setPending(false);
+		try {
+			await authClient.signOut();
+			queryClient.removeQueries();
+			navigate({ to: "/" });
+			setPending(false);
+		} catch (err) {
+			setPending(false);
+			throw err;
+		}
 	};
 
 	return { logout, pending };

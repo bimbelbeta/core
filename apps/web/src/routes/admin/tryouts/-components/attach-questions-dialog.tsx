@@ -76,6 +76,9 @@ export function AttachQuestionsDialog({
 		onOpenChange(nextOpen);
 	};
 
+	const attachedIdSet = new Set(attachedIds);
+	const addedIdSet = new Set(addedIds);
+
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent size="lg" className="flex flex-col">
@@ -110,7 +113,7 @@ export function AttachQuestionsDialog({
 						) : (
 							<div className="space-y-2 overflow-visible">
 								{questions.map((question) => {
-									const isAttached = attachedIds.includes(question.id) || addedIds.includes(question.id);
+									const isAttached = attachedIdSet.has(question.id) || addedIdSet.has(question.id);
 									return (
 										<Item
 											key={question.id}

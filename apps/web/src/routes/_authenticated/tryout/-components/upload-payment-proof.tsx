@@ -40,14 +40,19 @@ export function UploadPaymentProof({ onUploadComplete, onError, onRemove, disabl
 		},
 	});
 	const progressStyle: CSSProperties & Record<"--upload-progress", string> = {
-		"--upload-progress": `${progress * 100}%`,
+		"--upload-progress": `${progress}`,
 	};
 
 	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
 		if (file) {
-			const objectUrl = URL.createObjectURL(file);
-			setPreviewUrl(objectUrl);
+			const reader = new FileReader();
+			reader.onload = () => {
+				if (typeof reader.result === "string") {
+					setPreviewUrl(reader.result);
+				}
+			};
+			reader.readAsDataURL(file);
 			setError(null);
 			upload(file);
 		}
@@ -56,10 +61,7 @@ export function UploadPaymentProof({ onUploadComplete, onError, onRemove, disabl
 
 	const handleRemoveFile = () => {
 		setUploadedUrl(null);
-		if (previewUrl) {
-			URL.revokeObjectURL(previewUrl);
-			setPreviewUrl(null);
-		}
+		setPreviewUrl(null);
 		resetUpload();
 		onRemove?.();
 	};
@@ -115,7 +117,7 @@ export function UploadPaymentProof({ onUploadComplete, onError, onRemove, disabl
 					{isUploading && (
 						<div className="bg-muted mt-2 h-2 overflow-hidden rounded-full">
 							<div
-								className="bg-primary h-full w-(--upload-progress) transition-all duration-300"
+								className="bg-primary h-full w-full origin-left scale-x-(--upload-progress) transition-transform duration-300"
 								style={progressStyle}
 							/>
 						</div>
