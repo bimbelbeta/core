@@ -20,67 +20,63 @@ export type SubtestQuestionRow = {
 	userIsDoubtful: boolean | null;
 };
 
-export function flattenTryoutQuestions(rows: SubtestQuestionRow[]): TryoutQuestion[] {
-	const map = new Map<number, TryoutQuestion>();
+function buildBaseQuestion(row: SubtestQuestionRow) {
+	return {
+		id: row.questionId,
+		content: readTiptapContent(row.questionContentJson, row.questionContent),
+		type: row.questionType,
+		userAnswer: {
+			selectedChoiceId: row.userSelectedChoiceId,
+			selectedChoiceIds: row.userSelectedChoiceIds,
+			essayAnswer: row.userEssayAnswer,
+			isDoubtful: row.userIsDoubtful ?? false,
+		},
+	};
+}
+
+function groupSubtestQuestions<TQuestion extends { choices: TChoice[] }, TChoice>(
+	rows: SubtestQuestionRow[],
+	createQuestion: (row: SubtestQuestionRow) => TQuestion,
+	createChoice: (row: SubtestQuestionRow) => TChoice,
+): TQuestion[] {
+	const map = new Map<number, TQuestion>();
 	for (const row of rows) {
 		if (!map.has(row.questionId)) {
-			map.set(row.questionId, {
-				id: row.questionId,
-				content: readTiptapContent(row.questionContentJson, row.questionContent),
-				type: row.questionType,
-				choices: [],
-				userAnswer: {
-					selectedChoiceId: row.userSelectedChoiceId,
-					selectedChoiceIds: row.userSelectedChoiceIds,
-					essayAnswer: row.userEssayAnswer,
-					isDoubtful: row.userIsDoubtful ?? false,
-				},
-			});
+			map.set(row.questionId, createQuestion(row));
 		}
 		if (row.choiceId) {
-			const q = map.get(row.questionId);
-			if (q) {
-				q.choices.push({
-					id: row.choiceId,
-					content: row.choiceContent!,
-					code: row.choiceCode!,
-				});
-			}
+			map.get(row.questionId)?.choices.push(createChoice(row));
 		}
 	}
 	return Array.from(map.values());
 }
 
+export function flattenTryoutQuestions(rows: SubtestQuestionRow[]): TryoutQuestion[] {
+	return groupSubtestQuestions(
+		rows,
+		(row) => ({ ...buildBaseQuestion(row), choices: [] }),
+		(row) => ({
+			id: row.choiceId!,
+			content: row.choiceContent!,
+			code: row.choiceCode!,
+		}),
+	);
+}
+
 export function flattenReviewQuestions(rows: SubtestQuestionRow[]): ReviewQuestion[] {
-	const map = new Map<number, ReviewQuestion>();
-	for (const row of rows) {
-		if (!map.has(row.questionId)) {
-			map.set(row.questionId, {
-				id: row.questionId,
-				content: readTiptapContent(row.questionContentJson, row.questionContent),
-				type: row.questionType,
-				discussion: readTiptapContent(row.discussionJson, row.discussion),
-				essayCorrectAnswer: row.essayCorrectAnswer ?? null,
-				choices: [],
-				userAnswer: {
-					selectedChoiceId: row.userSelectedChoiceId,
-					selectedChoiceIds: row.userSelectedChoiceIds,
-					essayAnswer: row.userEssayAnswer,
-					isDoubtful: row.userIsDoubtful ?? false,
-				},
-			});
-		}
-		if (row.choiceId) {
-			const q = map.get(row.questionId);
-			if (q) {
-				q.choices.push({
-					id: row.choiceId,
-					content: row.choiceContent!,
-					code: row.choiceCode!,
-					isCorrect: row.isCorrectChoice ?? false,
-				});
-			}
-		}
-	}
-	return Array.from(map.values());
+	return groupSubtestQuestions(
+		rows,
+		(row) => ({
+			...buildBaseQuestion(row),
+			discussion: readTiptapContent(row.discussionJson, row.discussion),
+			essayCorrectAnswer: row.essayCorrectAnswer ?? null,
+			choices: [],
+		}),
+		(row) => ({
+			id: row.choiceId!,
+			content: row.choiceContent!,
+			code: row.choiceCode!,
+			isCorrect: row.isCorrectChoice ?? false,
+		}),
+	);
 }

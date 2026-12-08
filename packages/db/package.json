@@ -31,7 +31,6 @@
 		"@types/pg": "^8.23.1",
 		"better-auth": "catalog:",
 		"drizzle-kit": "1.0.0-rc.6",
-		"drizzle-seed": "^0.3.1",
 		"tsdown": "catalog:"
 	},
 	"peerDependencies": {

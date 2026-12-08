@@ -1,0 +1,21 @@
+{
+	"path": ["apps", "packages"],
+	"minLines": 10,
+	"minTokens": 70,
+	"format": ["typescript", "tsx", "javascript", "jsx"],
+	"ignore": [
+		"**/node_modules/**",
+		"**/dist/**",
+		"**/.output/**",
+		"**/.tanstack/**",
+		"**/.turbo/**",
+		"**/*.gen.ts",
+		"**/migrations/**",
+		"**/*.test.ts",
+		"**/*.test.tsx",
+		"**/*.oracle.ts",
+		"apps/web/src/components/tiptap-*/**",
+		"apps/web/src/components/ui/**"
+	],
+	"noTips": true
+}

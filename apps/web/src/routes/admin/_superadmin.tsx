@@ -1,23 +1,12 @@
 import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { $getSession } from "@/lib/get-user";
+import { loadRouteSession, requireRouteSession } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/admin/_superadmin")({
-	beforeLoad: async ({ context, preload }) => {
-		if (preload) return;
-		const { session } = await $getSession(context.queryClient);
-
-		return { session };
-	},
+	beforeLoad: loadRouteSession,
 	loader: ({ location, context }) => {
-		if (!context.session)
-			throw redirect({
-				to: "/login",
-				search: {
-					redirect: location.href,
-				},
-			});
-		if (context.session.user.role !== ROLES.SUPER_ADMIN)
+		const session = requireRouteSession(context.session, location.href);
+		if (session.user.role !== ROLES.SUPER_ADMIN)
 			throw redirect({
 				to: "/admin/dashboard",
 			});

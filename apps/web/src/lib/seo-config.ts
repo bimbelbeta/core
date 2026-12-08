@@ -23,5 +23,3 @@ export const siteConfig = {
 	locale: "id_ID",
 	type: "website",
 } as const;
-
-export type SiteConfig = typeof siteConfig;

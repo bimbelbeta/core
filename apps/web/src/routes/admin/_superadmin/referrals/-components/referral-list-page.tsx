@@ -17,8 +17,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { AdminTablePaginationWrapper, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
-import { PaginationButtons } from "@/components/admin/pagination-buttons";
+import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -190,15 +189,13 @@ export function ReferralListPage() {
 					</AdminTable>
 
 					{data && (
-						<AdminTablePaginationWrapper>
-							<PaginationButtons
-								onPrevious={handlePrevious}
-								onNext={handleNext}
-								hasPrevious={!!pageInfo?.hasPreviousPage}
-								hasNext={!!pageInfo?.hasNextPage}
-								totalCount={pageInfo?.totalCount}
-							/>
-						</AdminTablePaginationWrapper>
+						<AdminTablePagination
+							onPrevious={handlePrevious}
+							onNext={handleNext}
+							hasPrevious={!!pageInfo?.hasPreviousPage}
+							hasNext={!!pageInfo?.hasNextPage}
+							totalCount={pageInfo?.totalCount}
+						/>
 					)}
 				</AdminTableRoot>
 			</AdminPageContent>

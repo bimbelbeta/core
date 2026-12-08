@@ -1,16 +1,11 @@
 import { question } from "@bimbelbeta/db/schema/question";
-import {
-	tryout,
-	tryoutAttempt,
-	tryoutSubtest,
-	tryoutSubtestAttempt,
-	tryoutUserAnswer,
-} from "@bimbelbeta/db/schema/tryout";
+import { tryout, tryoutSubtestAttempt, tryoutUserAnswer } from "@bimbelbeta/db/schema/tryout";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
 import { ChoiceSchema, ChoiceWithAnswerSchema } from "@/common/choices";
 import { TryoutCategorySchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
+import { TryoutAttemptBaseSchema, TryoutSubtestSchema } from "@/common/tryout";
 import { oc } from "@/lib/contract-definition";
 
 const TryoutAttemptStatus = "'not_started' | 'ongoing' | 'finished'";
@@ -56,34 +51,9 @@ const ReviewQuestionSchema = type({
 	userAnswer: UserAnswerSchema,
 });
 
-const TryoutSubtestSchema = createSelectSchema(tryoutSubtest)
-	.pick("tryoutId", "name", "description", "duration", "questionOrder", "order", "scoringMap")
-	.merge({ id: "number", questionCount: "number" });
-
-const TryoutAttemptSchema = createSelectSchema(tryoutAttempt)
-	.pick(
-		"userId",
-		"tryoutId",
-		"attemptNumber",
-		"startedAt",
-		"deadline",
-		"completedAt",
-		"breakEndsAt",
-		"status",
-		"score",
-		"submittedImageUrl",
-		"isRevoked",
-		"usedCredit",
-		"usedAccessCode",
-	)
-	.merge({
-		id: "number",
-		startedAt: "Date",
-		deadline: "Date",
-		completedAt: "Date | null",
-		breakEndsAt: "Date | null",
-		score: "number | null",
-	});
+const TryoutAttemptSchema = TryoutAttemptBaseSchema.merge({
+	usedAccessCode: "boolean",
+});
 
 const TryoutSubtestAttemptSchema = createSelectSchema(tryoutSubtestAttempt)
 	.pick("tryoutAttemptId", "subtestId", "startedAt", "completedAt", "deadline", "status", "score")

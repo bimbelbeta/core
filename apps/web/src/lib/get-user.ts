@@ -1,9 +1,9 @@
-import { createIsomorphicFn, createServerFn } from "@tanstack/react-start";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import type { RouterAppContext } from "@/routes/__root";
 import { authClient, type Session } from "./auth-client";
 
-export const SESSION_RETRY_DELAYS_MS = [300, 700] as const;
+const SESSION_RETRY_DELAYS_MS = [300, 700] as const;
 
 export type SessionRequestOptions = Parameters<typeof authClient.getSession>[0];
 
@@ -85,20 +85,6 @@ export async function fetchSessionWithRetry(
 	}
 	return null;
 }
-
-export const getUser = createServerFn().handler(async () => {
-	const headers = getRequestHeaders();
-	const headersToForward = {
-		cookie: headers.get("cookie") || "",
-		"user-agent": headers.get("user-agent"),
-	};
-
-	return await fetchSessionWithRetry({
-		fetchOptions: {
-			headers: headersToForward,
-		},
-	});
-});
 
 export const $getSession = createIsomorphicFn()
 	.client(async (queryClient: RouterAppContext["queryClient"]) => {

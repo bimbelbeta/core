@@ -1,8 +1,9 @@
-import { tryout, tryoutAccessCode, tryoutAttempt, tryoutSubtest } from "@bimbelbeta/db/schema/tryout";
+import { tryout, tryoutAccessCode } from "@bimbelbeta/db/schema/tryout";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
 import { TryoutCategorySchema, TryoutStatusSchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
+import { TryoutAttemptBaseSchema, TryoutSubtestSchema } from "@/common/tryout";
 import { oc } from "@/lib/contract-definition";
 
 const TryoutSchema = createSelectSchema(tryout)
@@ -20,33 +21,7 @@ const TryoutListSchema = TryoutSchema.merge({
 	attemptCount: "number",
 });
 
-const TryoutSubtestSchema = createSelectSchema(tryoutSubtest)
-	.pick("tryoutId", "name", "description", "duration", "questionOrder", "order", "scoringMap")
-	.merge({ id: "number", questionCount: "number" });
-
-const TryoutAttemptSchema = createSelectSchema(tryoutAttempt)
-	.pick(
-		"userId",
-		"tryoutId",
-		"attemptNumber",
-		"startedAt",
-		"deadline",
-		"completedAt",
-		"breakEndsAt",
-		"status",
-		"score",
-		"submittedImageUrl",
-		"isRevoked",
-		"usedCredit",
-	)
-	.merge({
-		id: "number",
-		startedAt: "Date",
-		deadline: "Date",
-		completedAt: "Date | null",
-		breakEndsAt: "Date | null",
-		score: "number | null",
-	});
+const TryoutAttemptSchema = TryoutAttemptBaseSchema;
 
 const AccessCodeSchema = createSelectSchema(tryoutAccessCode)
 	.pick("codePreview", "label", "isActive", "expiresAt", "maxUses", "usedCount", "createdAt", "updatedAt")

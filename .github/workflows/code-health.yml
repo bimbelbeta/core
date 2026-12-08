@@ -1,0 +1,201 @@
+name: Code Health
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: code-health-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-health:
+    name: Knip & JSCPD
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - run: bun install --frozen-lockfile
+
+      - name: Run Knip
+        id: knip
+        continue-on-error: true
+        run: |
+          set +e
+          bunx knip --reporter json --no-progress > /tmp/knip-report.json
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Run JSCPD
+        id: jscpd
+        run: |
+          bunx jscpd --reporters json --output /tmp/jscpd-report --silent
+
+      - name: Comment PR with Code Health report
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+
+            const marker = "<!-- code-health-report -->";
+            const prNumber = context.payload.pull_request.number;
+            const baseSha = context.payload.pull_request.base.sha;
+
+            const changedFiles = new Set(
+              execFileSync("git", ["diff", "--name-only", `${baseSha}...HEAD`], { encoding: "utf8" })
+                .split("\n")
+                .map((f) => f.trim())
+                .filter(Boolean),
+            );
+
+            const knipRaw = fs.existsSync("/tmp/knip-report.json")
+              ? fs.readFileSync("/tmp/knip-report.json", "utf8").trim()
+              : "{}";
+            const knip = knipRaw ? JSON.parse(knipRaw) : {};
+            const unusedFiles = knip.files ?? [];
+            const knipIssues = [];
+
+            for (const file of unusedFiles) {
+              knipIssues.push({ kind: "Unused file", file, name: file });
+            }
+
+            const categories = [
+              ["dependencies", "Unused dependency"],
+              ["devDependencies", "Unused devDependency"],
+              ["unlisted", "Unlisted dependency"],
+              ["unresolved", "Unresolved import"],
+              ["exports", "Unused export"],
+              ["types", "Unused type"],
+              ["duplicates", "Duplicate export"],
+              ["binaries", "Unlisted binary"],
+            ];
+
+            for (const entry of knip.issues ?? []) {
+              for (const [key, label] of categories) {
+                for (const item of entry[key] ?? []) {
+                  const name = typeof item === "string" ? item : item.name;
+                  const line = typeof item === "object" && item.line ? `:${item.line}` : "";
+                  knipIssues.push({ kind: label, file: `${entry.file}${line}`, name });
+                }
+              }
+            }
+
+            const jscpdReport = fs.existsSync("/tmp/jscpd-report/jscpd-report.json")
+              ? JSON.parse(fs.readFileSync("/tmp/jscpd-report/jscpd-report.json", "utf8"))
+              : { duplicates: [], statistics: { total: { clones: 0, duplicatedLines: 0, percentage: 0 } } };
+
+            const normalizePath = (p) => {
+              if (changedFiles.has(p)) return p;
+              if (changedFiles.has(`apps/${p}`)) return `apps/${p}`;
+              if (changedFiles.has(`packages/${p}`)) return `packages/${p}`;
+              return p;
+            };
+
+            const allDuplicates = jscpdReport.duplicates ?? [];
+            const prDuplicates = allDuplicates.filter((d) => {
+              const f1 = normalizePath(d.firstFile.name);
+              const f2 = normalizePath(d.secondFile.name);
+              return changedFiles.has(f1) || changedFiles.has(f2);
+            });
+
+            const stats = jscpdReport.statistics?.total ?? { clones: allDuplicates.length, duplicatedLines: 0, percentage: 0 };
+            const pct = typeof stats.percentage === "number" ? stats.percentage.toFixed(2) : "0.00";
+
+            const knipStatus = knipIssues.length === 0 ? "✅ Pass" : `❌ ${knipIssues.length} issue(s)`;
+            const jscpdStatus = prDuplicates.length === 0 ? "✅ No clones in PR" : `⚠️ ${prDuplicates.length} clone(s) in PR`;
+
+            const lines = [
+              marker,
+              "## Code Health Report",
+              "",
+              "| Check | Status | Details |",
+              "| --- | --- | --- |",
+              `| **Knip** (dead code & deps) | ${knipStatus} | ${knipIssues.length} total issue(s) |`,
+              `| **JSCPD** (copy/paste) | ${jscpdStatus} | ${allDuplicates.length} repo-wide clones (${pct}% duplicated lines) |`,
+              "",
+            ];
+
+            if (knipIssues.length > 0) {
+              const shown = knipIssues.slice(0, 50);
+              lines.push(
+                `<details open>`,
+                `<summary><strong>Knip Findings (${knipIssues.length})</strong></summary>`,
+                "",
+                "| Type | Location | Symbol |",
+                "| --- | --- | --- |",
+                ...shown.map((i) => `| ${i.kind} | \`${i.file}\` | \`${i.name}\` |`),
+                ...(knipIssues.length > shown.length ? ["", `_...and ${knipIssues.length - shown.length} more._`] : []),
+                "",
+                "</details>",
+                "",
+              );
+            }
+
+            if (prDuplicates.length > 0) {
+              const shown = prDuplicates.slice(0, 30);
+              lines.push(
+                `<details open>`,
+                `<summary><strong>JSCPD Clones Touching This PR (${prDuplicates.length})</strong></summary>`,
+                "",
+                "| Lines | File A | File B |",
+                "| --- | --- | --- |",
+                ...shown.map(
+                  (d) =>
+                    `| ${d.lines} (${d.tokens} tokens) | \`${d.firstFile.name}:${d.firstFile.start}-${d.firstFile.end}\` | \`${d.secondFile.name}:${d.secondFile.start}-${d.secondFile.end}\` |`,
+                ),
+                ...(prDuplicates.length > shown.length ? ["", `_...and ${prDuplicates.length - shown.length} more._`] : []),
+                "",
+                "</details>",
+                "",
+              );
+            }
+
+            const body = lines.join("\n");
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body?.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                body,
+              });
+            }
+
+      - name: Enforce Knip
+        if: steps.knip.outputs.exit_code != '0'
+        run: |
+          echo "Knip found unused files, exports, or dependencies. Run 'bun run knip' locally to inspect."
+          exit 1

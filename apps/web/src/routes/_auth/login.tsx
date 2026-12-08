@@ -9,13 +9,13 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
+import { AuthFormField } from "./-components/auth-form-field";
 
 export const Route = createFileRoute("/_auth/login")({
 	head: () => ({
@@ -152,29 +152,22 @@ function SignInForm() {
 					<div>
 						<form.Field name="identifier">
 							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Username/Email</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										type="text"
-										autoComplete="username"
-										autoCapitalize="none"
-										autoCorrect="off"
-										spellCheck={false}
-										value={field.state.value}
-										onBlur={() => {
-											field.handleChange(normalizeIdentifier(field.state.value));
-											field.handleBlur();
-										}}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error?.message} variant="caption" tone="destructive">
-											{error?.message}
-										</Typography>
-									))}
-								</div>
+								<AuthFormField
+									name={field.name}
+									label="Username/Email"
+									type="text"
+									autoComplete="username"
+									autoCapitalize="none"
+									autoCorrect="off"
+									spellCheck={false}
+									value={field.state.value}
+									onBlur={() => {
+										field.handleChange(normalizeIdentifier(field.state.value));
+										field.handleBlur();
+									}}
+									onValueChange={field.handleChange}
+									errors={field.state.meta.errors}
+								/>
 							)}
 						</form.Field>
 					</div>

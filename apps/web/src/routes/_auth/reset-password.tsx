@@ -7,11 +7,10 @@ import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
+import { AuthFormField } from "./-components/auth-form-field";
 
 const searchSchema = type({
 	"token?": "string",
@@ -121,9 +120,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 				</div>
 
 				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
+					action={() => {
 						form.handleSubmit();
 					}}
 					className="mt-8 space-y-4"
@@ -131,22 +128,15 @@ function ResetPasswordForm({ token }: { token: string }) {
 					<div>
 						<form.Field name="newPassword">
 							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Password Baru</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										type="password"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error?.message} variant="caption" tone="destructive">
-											{error?.message}
-										</Typography>
-									))}
-								</div>
+								<AuthFormField
+									name={field.name}
+									label="Password Baru"
+									type="password"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onValueChange={field.handleChange}
+									errors={field.state.meta.errors}
+								/>
 							)}
 						</form.Field>
 					</div>
@@ -154,22 +144,15 @@ function ResetPasswordForm({ token }: { token: string }) {
 					<div>
 						<form.Field name="confirmPassword">
 							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Konfirmasi Password</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										type="password"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error?.message} variant="caption" tone="destructive">
-											{error?.message}
-										</Typography>
-									))}
-								</div>
+								<AuthFormField
+									name={field.name}
+									label="Konfirmasi Password"
+									type="password"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onValueChange={field.handleChange}
+									errors={field.state.meta.errors}
+								/>
 							)}
 						</form.Field>
 					</div>

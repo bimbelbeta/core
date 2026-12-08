@@ -7,12 +7,11 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
+import { AuthFormField } from "./-components/auth-form-field";
 
 export const Route = createFileRoute("/_auth/register")({
 	head: () => ({
@@ -117,9 +116,7 @@ function SignUpForm() {
 
 				<form
 					onChange={() => setError(null)}
-					onSubmit={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
+					action={() => {
 						form.handleSubmit();
 					}}
 					className="mt-8 space-y-4"
@@ -127,21 +124,14 @@ function SignUpForm() {
 					<div>
 						<form.Field name="name">
 							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Nama</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error?.message} variant="caption" tone="destructive">
-											{error?.message}
-										</Typography>
-									))}
-								</div>
+								<AuthFormField
+									name={field.name}
+									label="Nama"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onValueChange={field.handleChange}
+									errors={field.state.meta.errors}
+								/>
 							)}
 						</form.Field>
 					</div>
@@ -149,22 +139,15 @@ function SignUpForm() {
 					<div>
 						<form.Field name="email">
 							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Email</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										type="email"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error?.message} variant="caption" tone="destructive">
-											{error?.message}
-										</Typography>
-									))}
-								</div>
+								<AuthFormField
+									name={field.name}
+									label="Email"
+									type="email"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onValueChange={field.handleChange}
+									errors={field.state.meta.errors}
+								/>
 							)}
 						</form.Field>
 					</div>
