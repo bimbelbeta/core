@@ -2,7 +2,7 @@ import { CheckCircleIcon, TrophyIcon } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Typography } from "@/components/ui/typography";
 import { staggerChild, staggerContainer } from "@/lib/animation-variants";
 import { formatDateLong } from "@/lib/format-date";
@@ -42,7 +42,6 @@ export function ReferralRow() {
 					<InputGroupInput
 						aria-label="Kode referal"
 						aria-invalid={!!error}
-
 						placeholder="Masukkan kode"
 						value={code}
 						onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
@@ -52,15 +51,17 @@ export function ReferralRow() {
 						spellCheck={false}
 						disabled={isPending}
 					/>
-					<InputGroupButton
-						variant="default"
-						size="sm"
-						isPending={isPending}
-						type="submit"
-						disabled={isPending || !code.trim()}
-					>
-						Tukarkan
-					</InputGroupButton>
+					<InputGroupAddon align="inline-end">
+						<InputGroupButton
+							variant="default"
+							size="xs"
+							isPending={isPending}
+							type="submit"
+							disabled={isPending || !code.trim()}
+						>
+							Tukarkan
+						</InputGroupButton>
+					</InputGroupAddon>
 				</InputGroup>
 			</form>
 
