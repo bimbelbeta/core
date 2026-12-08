@@ -48,6 +48,9 @@
 	--sidebar-border: oklch(0.922 0 0);
 	--sidebar-ring: oklch(0.708 0 0);
 	--neutral-foreground: var(--primary);
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
@@ -100,13 +103,36 @@
 	* {
 		@apply border-border outline-ring/50 text-pretty;
 	}
+	html {
+		-webkit-tap-highlight-color: transparent;
+		-webkit-text-size-adjust: 100%;
+		overscroll-behavior: none;
+	}
 	body {
 		@apply bg-background text-foreground;
+		overscroll-behavior: none;
 	}
-	/* Tailwind v4 preflight no longer sets a pointer cursor on buttons */
+	button,
+	a,
+	[role="button"] {
+		touch-action: manipulation;
+	}
+	button,
+	[role="button"] {
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+	}
 	button:not(:disabled),
 	[role="button"]:not(:disabled) {
 		cursor: pointer;
+	}
+	@media (pointer: coarse) {
+		input,
+		textarea,
+		select {
+			font-size: 16px;
+		}
 	}
 }
 
@@ -327,13 +353,15 @@
 		line-height: 1.5;
 	}
 
-	& [data-slot="button"],
-	& [data-slot="label"],
-	& [data-slot="input"],
-	& [data-slot="textarea"],
-	& [data-slot="select-trigger"],
-	& [data-slot="input-group-control"] {
-		font-size: 0.8125rem;
+	@media (pointer: fine) {
+		& [data-slot="button"],
+		& [data-slot="label"],
+		& [data-slot="input"],
+		& [data-slot="textarea"],
+		& [data-slot="select-trigger"],
+		& [data-slot="input-group-control"] {
+			font-size: 0.8125rem;
+		}
 	}
 
 	& .tiptap {
@@ -402,7 +430,19 @@
 }
 
 @utility h-screen-inset {
-	height: calc(100vh - 2rem);
+	height: calc(100dvh - 2rem);
+}
+
+@utility pt-safe {
+	padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility pt-safe-6 {
+	padding-top: max(1.5rem, env(safe-area-inset-top, 0px));
+}
+
+@utility pb-safe-6 {
+	padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
 }
 
 @utility clip-hero {

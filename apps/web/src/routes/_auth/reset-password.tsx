@@ -32,7 +32,7 @@ function RouteComponent() {
 	const { token } = Route.useSearch();
 
 	return (
-		<main className="relative flex min-h-screen w-full flex-col items-center px-4 pt-40 pb-12">
+		<main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-40 pb-12">
 			{token ? <ResetPasswordForm token={token} /> : <InvalidResetLink />}
 		</main>
 	);

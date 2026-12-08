@@ -43,7 +43,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 			)}
 			<div className="flex h-full items-center justify-between gap-4">
 				<div className="min-w-0">
-					<Typography truncate variant="subtitle2" as="h3">
+					<Typography truncate variant="subtitle2" as="h3" title={subject?.name}>
 						{subject?.name}
 					</Typography>
 
@@ -59,13 +59,12 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 				</div>
 
 				{isLocked ? (
-					// Disabled button for locked subjects
 					<div className={cn(buttonVariants({ size: "icon-xs" }), "z-10 shrink-0 cursor-not-allowed opacity-50")}>
 						<LockIcon size={16} weight="bold" />
 					</div>
 				) : (
 					<div className="flex shrink-0 flex-col items-end gap-y-2">
-						<div className="space-x-2">
+						<div className="flex flex-wrap justify-end gap-1.5">
 							{subject?.category && <Badge>{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>}
 							{subject.hasViewed && <Badge>Sudah Pernah Dibuka</Badge>}
 						</div>

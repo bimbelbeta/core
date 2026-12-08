@@ -38,7 +38,7 @@ function Button({
 				<span className="grid items-center justify-items-center">
 					<span
 						className={cn(
-							"col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+							"col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 ease-(--ease-out) motion-reduce:transition-none",
 							isPending ? "-translate-y-1.5 opacity-0" : "translate-y-0 opacity-100",
 						)}
 					>
@@ -47,7 +47,7 @@ function Button({
 					<span
 						aria-hidden="true"
 						className={cn(
-							"pointer-events-none col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+							"pointer-events-none col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 ease-(--ease-out) motion-reduce:transition-none",
 							isPending ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0",
 						)}
 					>

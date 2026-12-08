@@ -62,25 +62,24 @@ export function LastContentViewedCard({
 
 	return (
 		<Card variant="panel" className="relative">
-			{/* Header */}
 			<div className="flex flex-row justify-between gap-3 sm:items-start">
-				<div className="flex items-center gap-3">
-					<div className="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold shadow-sm sm:size-9">
+				<div className="flex min-w-0 flex-1 items-start gap-3">
+					<div className="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold tabular-nums shadow-sm sm:size-9">
 						{index + 1}
 					</div>
 
-					<Typography variant="subtitle4" as="p" className="mr-7">
+					<Typography variant="subtitle4" as="p" className="mr-7 min-w-0 wrap-anywhere">
 						{item.title}
 					</Typography>
 				</div>
 
-				{/* Right: subject label */}
-				<div className="flex items-start gap-2 sm:flex-col sm:items-end">
-					{subjectLabel && <span className="text-muted-foreground text-xs uppercase">{subjectLabel}</span>}
+				<div className="flex shrink-0 items-start gap-2 sm:flex-col sm:items-end">
+					{subjectLabel && (
+						<span className="text-muted-foreground text-xs whitespace-nowrap uppercase">{subjectLabel}</span>
+					)}
 				</div>
 			</div>
 
-			{/* Actions */}
 			<div className="mt-2 flex gap-2 overflow-x-auto sm:gap-3">
 				{DASHBOARD_CONTENT_ACTIONS.filter(({ enabled }) => enabled(item)).map(
 					({ key, label, icon: Icon, className, width, completed: getCompleted }) => {
@@ -92,7 +91,7 @@ export function LastContentViewedCard({
 								to={`${basePath}/$subjectId/$contentId/${key}`}
 								params={params}
 								className={cn(
-									"flex items-center gap-1.5 rounded-lg px-3 py-2 sm:gap-2 sm:px-4 sm:py-2.5",
+									"flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 transition-transform duration-150 ease-(--ease-out) active:scale-97 sm:gap-2 sm:px-4 sm:py-2.5",
 									"w-full sm:w-auto",
 									className(completed),
 									width,

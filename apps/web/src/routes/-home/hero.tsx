@@ -16,6 +16,8 @@ import { Typography } from "@/components/ui/typography";
 
 const MotionTypography = m.create(Typography);
 
+const HERO_EASE = [0.23, 1, 0.32, 1] as const;
+
 export function Hero() {
 	return (
 		<section className="via-primary-100 to-primary-300/80 clip-hero relative mx-auto flex w-full flex-col items-center justify-start overflow-hidden bg-radial from-neutral-100 via-66% pt-20 *:max-w-5xl">
@@ -23,9 +25,9 @@ export function Hero() {
 				<div className="flex flex-col items-center gap-3 text-center md:gap-4">
 					<MotionTypography
 						variant="hero"
-						initial={{ opacity: 0, y: 20 }}
+						initial={{ opacity: 0, y: 16 }}
 						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.3, delay: 0 }}
+						transition={{ duration: 0.28, ease: HERO_EASE, delay: 0 }}
 					>
 						Rumah Baru untuk{" "}
 						<Highlight variant="darkBlue" weight={"bold"}>
@@ -44,9 +46,9 @@ export function Hero() {
 
 					<MotionTypography
 						variant="body"
-						initial={{ opacity: 0, y: 20 }}
+						initial={{ opacity: 0, y: 16 }}
 						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.3, delay: 0.1 }}
+						transition={{ duration: 0.28, ease: HERO_EASE, delay: 0.06 }}
 						className="max-w-sm md:max-w-lg"
 					>
 						Nikmati ekosistem lengkap dari materi hingga simulasi ujian di satu tempat. Kamu fokus belajar biar kami
@@ -54,9 +56,9 @@ export function Hero() {
 					</MotionTypography>
 
 					<m.div
-						initial={{ opacity: 0, y: 20 }}
+						initial={{ opacity: 0, y: 16 }}
 						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.3, delay: 0.2 }}
+						transition={{ duration: 0.28, ease: HERO_EASE, delay: 0.11 }}
 						className="flex w-full flex-wrap items-center justify-center gap-2 *:max-sm:text-xs"
 					>
 						<div>
@@ -67,7 +69,7 @@ export function Hero() {
 							</Button>
 						</div>
 						<div>
-							<Button variant="white" size="lg" className="flex-1 sm:w-auto sm:flex-initial">
+							<Button asChild variant="white" size="lg" className="flex-1 sm:w-auto sm:flex-initial">
 								<Link to="/dashboard">Pelajari Tentang Bimbel Beta</Link>
 							</Button>
 						</div>
@@ -75,11 +77,13 @@ export function Hero() {
 				</div>
 			</div>
 
-			<MotionFloat delay={0.3} className="w-full">
+			<MotionFloat delay={0.16} className="w-full">
 				<Image
 					src="/images/home/Hero Image.png"
 					alt="Hero Illustration"
 					layout="fullWidth"
+					loading="eager"
+					fetchPriority="high"
 					className="aspect-1355/610 w-full"
 				/>
 			</MotionFloat>

@@ -109,7 +109,7 @@ export function MotionFloat({
 		<m.div
 			initial={{ opacity: 0, y: 0 }}
 			animate={{ opacity: 1, y: -6 }}
-			transition={{ duration: 0.5, ease: "easeOut", delay }}
+			transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1], delay }}
 			className={className}
 		>
 			{children}
@@ -144,7 +144,7 @@ export function MotionStaggerItem({ children, className = "" }: { children: Reac
 export function MotionCard({ children, className = "", ...props }: HTMLMotionProps<"div">) {
 	return (
 		<m.div
-			whileHover={{ y: -4, transition: { duration: 0.4, ease: [0.34, 1.3, 0.64, 1] } }}
+			whileHover={{ y: -4, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } }}
 			className={className}
 			{...props}
 		>

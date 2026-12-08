@@ -95,21 +95,20 @@ function RouteComponent() {
 						<CardTitle>Skor</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<div className="flex items-baseline gap-2">
+						<div className="flex items-baseline gap-2 tabular-nums">
 							<span className="text-primary-navy-700 text-5xl font-semibold">{score}</span>
 							<span className="text-muted-foreground text-xl font-medium">/ {data.maxScore}</span>
 						</div>
 					</CardContent>
 				</Card>
 
-				{/* Passing Grade: show only for UTBK; hidden for SD/SMP/SMA (TKA) */}
 				{tryoutCategory === "utbk" ? (
 					<Card tone="success" className="relative overflow-hidden">
 						<CardHeader className="flex items-center justify-between">
-							<CardTitle>
+							<CardTitle className="mr-2 min-w-0">
 								Passing Grade
 								{target.data?.studyProgram && (
-									<Typography variant="caption">
+									<Typography truncate variant="caption">
 										{target.data.studyProgram.name} {target.data.university.name}
 									</Typography>
 								)}
@@ -117,7 +116,7 @@ function RouteComponent() {
 							<Badge variant={isPassed ? "success" : "danger"}>{isPassed ? "Lulus" : "Tidak Lulus"}</Badge>
 						</CardHeader>
 						<CardContent className="mt-auto">
-							<div className="flex items-baseline gap-2">
+							<div className="flex items-baseline gap-2 tabular-nums">
 								<span className={cn("text-5xl font-semibold", isPassed ? "text-green-800" : "text-destructive")}>
 									{scaledPassingGrade}
 								</span>
@@ -154,8 +153,12 @@ function RouteComponent() {
 								return (
 									<TableRow key={subtest.id}>
 										<TableCell>{subtest.name}</TableCell>
-										<TableCell>{score ?? 0}</TableCell>
-										<TableCell>{subtest.duration} Menit</TableCell>
+										<TableCell>
+											<span className="tabular-nums">{score ?? 0}</span>
+										</TableCell>
+										<TableCell>
+											<span className="tabular-nums">{subtest.duration} Menit</span>
+										</TableCell>
 										<TableCell className="text-right">
 											<Button
 												size="icon-xs"

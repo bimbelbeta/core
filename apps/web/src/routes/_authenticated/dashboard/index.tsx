@@ -24,8 +24,10 @@ function RouteComponent() {
 		<>
 			<section className="flex items-center gap-2">
 				<DashboardFire />
-				<div className="space-y-1">
-					<Typography variant="display">Halo, {firstName}!</Typography>
+				<div className="min-w-0 space-y-1">
+					<Typography truncate variant="display" title={firstName}>
+						Halo, {firstName}!
+					</Typography>
 					<Typography>Kembali belajar bersama bimbel-beta</Typography>
 				</div>
 			</section>

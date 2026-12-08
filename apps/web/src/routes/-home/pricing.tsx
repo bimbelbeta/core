@@ -60,7 +60,7 @@ function ProgramPricingCard({
 			<div className="mb-6">
 				<Typography variant="subtitle4">{title}</Typography>
 
-				<div className="flex flex-wrap items-center gap-x-3">
+				<div className="flex flex-wrap items-center gap-x-3 tabular-nums">
 					{originalPrice && (
 						<Typography tone="muted" variant="display" as="span" className="relative inline-block">
 							{formatRupiah(originalPrice)}
@@ -107,15 +107,15 @@ function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 				<Typography weight="medium" variant="body" as="h3">
 					{title}
 				</Typography>
-				<Typography variant="title" as="p">
+				<Typography tabularNums variant="title" as="p">
 					{formatRupiah(price)}
 				</Typography>
 			</div>
 
 			<ul className="space-y-1">
 				{features.map((f) => (
-					<li key={f} className="flex items-center gap-2 text-sm">
-						<CheckIcon size={12} weight="bold" />
+					<li key={f} className="flex items-start gap-2 text-sm">
+						<CheckIcon size={12} weight="bold" className="mt-1 shrink-0" />
 						<span>{f}</span>
 					</li>
 				))}

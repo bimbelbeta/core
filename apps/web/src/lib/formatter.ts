@@ -8,10 +8,12 @@ const countFormatter = new Intl.NumberFormat("id-ID");
 
 export function formatRupiah(value: number | string) {
 	const num = typeof value === "string" ? Number.parseFloat(value) : value;
+	if (!Number.isFinite(num)) return "Rp0";
 	return rupiahFormatter.format(num).replace(/\s/g, "");
 }
 
 export function formatCount(value: number) {
+	if (!Number.isFinite(value)) return "0";
 	return countFormatter.format(value);
 }
 
@@ -24,8 +26,9 @@ export function getInitials(name: string) {
 	return name
 		.trim()
 		.split(/\s+/)
+		.filter(Boolean)
 		.slice(0, 2)
-		.map((part) => part[0])
+		.map((part) => Array.from(part)[0] ?? "")
 		.join("")
 		.toUpperCase();
 }
