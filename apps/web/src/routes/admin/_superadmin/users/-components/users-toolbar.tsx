@@ -2,12 +2,12 @@ import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { AdminChip, AdminMeta, AdminStatus } from "@/components/admin/admin-status";
 import { AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import { FilterMenu } from "@/components/ui/filter-menu";
-import { useUsersNavigation } from "../-hooks/use-users-navigation";
+import { useUsersList } from "../-hooks/use-users-list";
 import { roleConfig } from "../-utils";
 
 export function UsersToolbar() {
 	const { searchInput, role, isPremium, handleSearch, handleRoleChange, handlePremiumChange, handleReset } =
-		useUsersNavigation();
+		useUsersList();
 	const hasFilters = Boolean(searchInput || role || isPremium !== undefined);
 	const roleOptions = [ROLES.USER, ROLES.ADMIN, ROLES.SUPER_ADMIN] as const;
 

@@ -1,6 +1,7 @@
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -10,7 +11,6 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { TryoutStatus } from "@/components/admin/tryout-status";
 import { Button } from "@/components/ui/button";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
@@ -84,7 +84,7 @@ export function RecentTryouts() {
 									/>
 								</AdminTableCell>
 								<AdminTableCell>
-									<TryoutStatus status={tryout.status} />
+									<AdminStatusLabel status={tryout.status} />
 								</AdminTableCell>
 								<AdminTableCell variant="muted" className="hidden whitespace-nowrap sm:table-cell">
 									{tryout.updatedAt ? formatDateMedium(new Date(tryout.updatedAt)) : "—"}

@@ -24,6 +24,27 @@ export function AdminStatus({ tone, children, className }: AdminStatusProps) {
 	return <span className={cn(pillClassName, statusTones[tone], className)}>{children}</span>;
 }
 
+const statusLabels = {
+	draft: { label: "Draf", tone: "warning" },
+	published: { label: "Terbit", tone: "positive" },
+	archived: { label: "Arsip", tone: "neutral" },
+	active: { label: "Aktif", tone: "positive" },
+	inactive: { label: "Nonaktif", tone: "neutral" },
+	expired: { label: "Kedaluwarsa", tone: "danger" },
+	quotaExhausted: { label: "Kuota habis", tone: "warning" },
+} as const satisfies Record<string, { label: string; tone: keyof typeof statusTones }>;
+
+export type AdminStatusKey = keyof typeof statusLabels;
+
+export function adminStatusLabel(status: AdminStatusKey) {
+	return statusLabels[status].label;
+}
+
+export function AdminStatusLabel({ status }: { status: AdminStatusKey }) {
+	const { label, tone } = statusLabels[status];
+	return <AdminStatus tone={tone}>{label}</AdminStatus>;
+}
+
 interface AdminChipProps {
 	children: React.ReactNode;
 	icon?: React.ReactNode;

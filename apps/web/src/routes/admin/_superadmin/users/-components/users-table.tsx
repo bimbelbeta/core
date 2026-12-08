@@ -1,7 +1,8 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
-import { DotsThreeIcon, PencilSimpleIcon, PlusIcon, StarIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, PlusIcon, StarIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminChip, AdminMeta, AdminStatus } from "@/components/admin/admin-status";
 import {
 	AdminTable,
@@ -14,13 +15,7 @@ import {
 } from "@/components/admin/admin-table";
 import { AdminTablePaginationWrapper } from "@/components/admin/admin-table-toolbar";
 import { PaginationButtons } from "@/components/admin/pagination-buttons";
-import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -28,7 +23,6 @@ import { useNow } from "@/hooks/use-now";
 import { formatDateLong, formatDateMedium, formatDateTime } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { useUsersList } from "../-hooks/use-users-list";
-import { useUsersPagination } from "../-hooks/use-users-pagination";
 import { formatPremiumExpiry, roleConfig } from "../-utils";
 import { EditRoleDialog } from "./edit-role-dialog";
 import { GrantCreditsDialog } from "./grant-credits-dialog";
@@ -36,9 +30,8 @@ import { GrantPremiumDialog } from "./grant-premium-dialog";
 
 export function UsersTable() {
 	const now = useNow(60_000);
-	const { data, isLoading, refetch } = useUsersList();
+	const { data, isLoading, refetch, handleNext, handlePrevious } = useUsersList();
 	const pageInfo = data?.pageInfo;
-	const { handleNext, handlePrevious } = useUsersPagination();
 	const [editRoleUserId, setEditRoleUserId] = useState<string | null>(null);
 	const [grantCreditsUserId, setGrantCreditsUserId] = useState<string | null>(null);
 	const [grantPremiumUserId, setGrantPremiumUserId] = useState<string | null>(null);
@@ -148,24 +141,17 @@ export function UsersTable() {
 											onOpenChange={(open) => setGrantPremiumUserId(open ? user.id : null)}
 											onSuccess={() => refetch()}
 										/>
-										<DropdownMenu>
-											<DropdownMenuTrigger asChild>
-												<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${user.name}`}>
-													<DotsThreeIcon className="size-4" weight="bold" />
-												</Button>
-											</DropdownMenuTrigger>
-											<DropdownMenuContent align="end">
-												<DropdownMenuItem onSelect={() => setEditRoleUserId(user.id)}>
-													<PencilSimpleIcon className="size-4" /> Ubah role
-												</DropdownMenuItem>
-												<DropdownMenuItem onSelect={() => setGrantCreditsUserId(user.id)}>
-													<PlusIcon className="size-4" /> Tambah kredit
-												</DropdownMenuItem>
-												<DropdownMenuItem onSelect={() => setGrantPremiumUserId(user.id)}>
-													<StarIcon className="size-4" /> Beri premium
-												</DropdownMenuItem>
-											</DropdownMenuContent>
-										</DropdownMenu>
+										<AdminRowActions label={`Aksi untuk ${user.name}`}>
+											<DropdownMenuItem onSelect={() => setEditRoleUserId(user.id)}>
+												<PencilSimpleIcon className="size-4" /> Ubah role
+											</DropdownMenuItem>
+											<DropdownMenuItem onSelect={() => setGrantCreditsUserId(user.id)}>
+												<PlusIcon className="size-4" /> Tambah kredit
+											</DropdownMenuItem>
+											<DropdownMenuItem onSelect={() => setGrantPremiumUserId(user.id)}>
+												<StarIcon className="size-4" /> Beri premium
+											</DropdownMenuItem>
+										</AdminRowActions>
 									</AdminTableCell>
 								</AdminTableRow>
 							);

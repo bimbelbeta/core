@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
+import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
-import { withoutSearchKey } from "@/lib/tanstack-router-utils";
 import { isProductVariant } from "../-utils";
 
 export function useProductsList() {
@@ -33,35 +32,17 @@ export function useProductsList() {
 	);
 
 	const pageInfo = data?.pageInfo;
-	const baseSearchParams = {
-		...(search && { search }),
-		...(variant && { variant }),
-		...(includeDeleted !== undefined && { includeDeleted }),
+	const { setFilter, reset, handleNext, handlePrevious } = useListSearch(
+		navigate,
+		{ search, variant, includeDeleted },
 		limit,
-	};
+		pageInfo,
+	);
 
-	const handleSearch = (value: string) => {
-		const withoutSearch = withoutSearchKey(baseSearchParams, "search");
-		navigate({ search: value ? { ...baseSearchParams, search: value } : withoutSearch });
-	};
-
-	const handleVariantChange = (value: string) => {
-		const rest = withoutSearchKey(baseSearchParams, "variant");
-		navigate({
-			search: isProductVariant(value) ? { ...rest, variant: value } : rest,
-		});
-	};
-
-	const handleIncludeDeletedChange = (value: string) => {
-		const rest = withoutSearchKey(baseSearchParams, "includeDeleted");
-		navigate({ search: value === "true" ? { ...rest, includeDeleted: true } : rest });
-	};
-
-	const handleReset = () => {
-		navigate({ search: { limit } });
-	};
-
-	const { handleNext, handlePrevious } = usePaginationNavigation(navigate, pageInfo, baseSearchParams);
+	const handleSearch = (value: string) => setFilter("search", value);
+	const handleVariantChange = (value: string) => setFilter("variant", isProductVariant(value) ? value : undefined);
+	const handleIncludeDeletedChange = (value: string) =>
+		setFilter("includeDeleted", value === "true" ? true : undefined);
 
 	return {
 		data,
@@ -78,7 +59,7 @@ export function useProductsList() {
 		handleSearch,
 		handleVariantChange,
 		handleIncludeDeletedChange,
-		handleReset,
+		handleReset: reset,
 		handleNext,
 		handlePrevious,
 	};

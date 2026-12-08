@@ -1,15 +1,6 @@
-import { TrashIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/dialog";
+import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { orpc } from "@/lib/orpc";
 
 interface DeleteProductDialogProps {
@@ -34,28 +25,13 @@ export function DeleteProductDialog({ productId, open, onOpenChange, onSuccess }
 	);
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-sm">
-				<DialogHeader>
-					<DialogTitle>Delete Product</DialogTitle>
-					<DialogDescription>Product akan dihapus secara soft delete dan dapat dipulihkan kembali.</DialogDescription>
-				</DialogHeader>
-				<DialogFooter>
-					<Button size="xs" variant="outline" onClick={() => onOpenChange(false)}>
-						Batal
-					</Button>
-					<Button
-						size="xs"
-						isPending={deleteMutation.isPending}
-						variant="destructive"
-						onClick={() => deleteMutation.mutate({ productId })}
-						disabled={deleteMutation.isPending}
-					>
-						<TrashIcon className="size-4" />
-						{"Delete"}
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+		<AdminDeleteConfirm
+			open={open}
+			onOpenChange={onOpenChange}
+			title="Hapus Produk"
+			description="Produk akan dihapus secara soft delete dan dapat dipulihkan kembali."
+			isPending={deleteMutation.isPending}
+			onConfirm={() => deleteMutation.mutate({ productId })}
+		/>
 	);
 }

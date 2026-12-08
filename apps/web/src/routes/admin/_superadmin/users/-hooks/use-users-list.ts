@@ -1,29 +1,34 @@
 import { useQuery } from "@tanstack/react-query";
-import { useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
+import { isValidRole } from "../-utils";
 
 export function useUsersList() {
-	const {
-		after,
-		before,
-		limit = 10,
-		search,
+	const navigate = useNavigate({ from: "/admin/users/" });
+	const { after, before, limit = 10, search, role, isPremium } = useSearch({ from: "/admin/_superadmin/users/" });
+
+	const query = useQuery(
+		orpc.admin.users.list.queryOptions({ input: { after, before, limit, search, role, isPremium } }),
+	);
+
+	const { setFilter, reset, handleNext, handlePrevious } = useListSearch(
+		navigate,
+		{ search, role, isPremium },
+		limit,
+		query.data?.pageInfo,
+	);
+
+	return {
+		...query,
+		searchInput: search ?? "",
 		role,
 		isPremium,
-	} = useSearch({
-		from: "/admin/_superadmin/users/",
-	});
-
-	return useQuery(
-		orpc.admin.users.list.queryOptions({
-			input: {
-				after,
-				before,
-				limit,
-				search: search ?? undefined,
-				role,
-				isPremium,
-			},
-		}),
-	);
+		handleSearch: (value: string) => setFilter("search", value),
+		handleRoleChange: (value: string) => setFilter("role", isValidRole(value) ? value : undefined),
+		handlePremiumChange: (value: string) => setFilter("isPremium", value === "all" ? undefined : value === "true"),
+		handleReset: reset,
+		handleNext,
+		handlePrevious,
+	};
 }

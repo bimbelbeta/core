@@ -1,9 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
+import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
-import { withoutSearchKey } from "@/lib/tanstack-router-utils";
+import { ReferralStatusSchema } from "../-utils";
 
 export function useReferralsList() {
 	const navigate = useNavigate({ from: "/admin/referrals/" });
@@ -16,13 +16,7 @@ export function useReferralsList() {
 	);
 
 	const pageInfo = data?.pageInfo;
-	const baseSearchParams = {
-		...(search && { search }),
-		...(status !== undefined && { status }),
-		limit,
-	};
-
-	const { handleNext, handlePrevious } = usePaginationNavigation(navigate, pageInfo, baseSearchParams);
+	const { setFilter, reset, handleNext, handlePrevious } = useListSearch(navigate, { search, status }, limit, pageInfo);
 
 	const toggleStatusMutation = useMutation(
 		orpc.admin.referral.updateStatus.mutationOptions({
@@ -34,19 +28,9 @@ export function useReferralsList() {
 		}),
 	);
 
-	const handleSearch = (value: string) => {
-		const withoutSearch = withoutSearchKey(baseSearchParams, "search");
-		navigate({ search: value ? { search: value, limit } : withoutSearch });
-	};
-
-	const handleReset = () => {
-		navigate({ search: { limit } });
-	};
-
-	const handleStatusChange = (value: string) => {
-		const rest = withoutSearchKey(baseSearchParams, "status");
-		navigate({ search: value === "all" ? rest : { ...rest, status: value as typeof status } });
-	};
+	const handleSearch = (value: string) => setFilter("search", value);
+	const handleStatusChange = (value: string) =>
+		setFilter("status", ReferralStatusSchema.allows(value) ? value : undefined);
 
 	const handleToggleStatus = (codeId: string, status: boolean) => toggleStatusMutation.mutate({ codeId, status });
 
@@ -59,7 +43,7 @@ export function useReferralsList() {
 		status,
 		handleNext,
 		handlePrevious,
-		handleReset,
+		handleReset: reset,
 		handleSearch,
 		handleStatusChange,
 		handleToggleStatus,

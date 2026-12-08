@@ -1,6 +1,6 @@
 import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
-import { DotsThreeIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import {
 	AdminPageHeaderContent,
 	AdminPageRoot,
 } from "@/components/admin/admin-page";
+import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import { AdminChip } from "@/components/admin/admin-status";
 import {
 	AdminTable,
@@ -27,12 +28,7 @@ import { CreateSubjectDialog } from "@/components/classes/create-subject-dialog"
 import { DeleteSubjectDialog } from "@/components/classes/delete-subject-dialog";
 import { EditSubjectDialog } from "@/components/classes/edit-subject-dialog";
 import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
@@ -264,30 +260,21 @@ function SubjectRow({
 			</AdminTableCell>
 			<AdminTableCell className="relative z-10 text-right">
 				<div className="flex items-center justify-end">
-					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
-							<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${subject.name}`}>
-								<DotsThreeIcon className="size-4" weight="bold" />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
-							<DropdownMenuItem asChild>
-								<Link to="/admin/classes/$subjectId" params={{ subjectId: subject.id.toString() }}>
-									Buka subject
-								</Link>
-							</DropdownMenuItem>
-							{isAdmin && (
-								<>
-									<DropdownMenuItem onSelect={onEdit}>
-										<PencilSimpleIcon className="size-4" /> Edit subject
-									</DropdownMenuItem>
-									<DropdownMenuItem variant="destructive" onSelect={onDelete}>
-										<TrashIcon className="size-4" /> Hapus subject
-									</DropdownMenuItem>
-								</>
-							)}
-						</DropdownMenuContent>
-					</DropdownMenu>
+					<AdminRowActions label={`Aksi untuk ${subject.name}`}>
+						<DropdownMenuItem asChild>
+							<Link to="/admin/classes/$subjectId" params={{ subjectId: subject.id.toString() }}>
+								Buka subject
+							</Link>
+						</DropdownMenuItem>
+						{isAdmin && (
+							<>
+								<DropdownMenuItem onSelect={onEdit}>
+									<PencilSimpleIcon className="size-4" /> Edit subject
+								</DropdownMenuItem>
+								<AdminRowDeleteItem onSelect={onDelete}>Hapus subject</AdminRowDeleteItem>
+							</>
+						)}
+					</AdminRowActions>
 				</div>
 			</AdminTableCell>
 		</AdminTableRow>

@@ -1,16 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import {
-	ProductTypeSchema,
-	ProductVariantSchema,
-	SubjectCategorySchema,
-	TryoutStatusSchema,
-} from "@bimbelbeta/contract/common/enums";
+import { ProductTypeSchema, ProductVariantSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import {
 	isSubscriptionVariant,
 	QUESTION_TYPE_BADGE,
 	QUESTION_TYPE_LABELS,
 	SUBJECT_CATEGORY_LABELS,
-	TRYOUT_STATUS_BADGE,
 	variantConfig,
 } from "./schemas";
 
@@ -66,19 +60,5 @@ describe("subject categories", () => {
 			expect(label.length).toBeGreaterThan(0);
 		}
 		expect(Object.keys(SUBJECT_CATEGORY_LABELS)).toHaveLength(4);
-	});
-});
-
-describe("tryout statuses", () => {
-	test("the map covers the schema and each entry carries a full appearance", () => {
-		for (const status of Object.keys(TRYOUT_STATUS_BADGE)) {
-			expect(TryoutStatusSchema.allows(status), status).toBe(true);
-		}
-		expect(Object.keys(TRYOUT_STATUS_BADGE)).toHaveLength(3);
-		for (const entry of Object.values(TRYOUT_STATUS_BADGE)) {
-			expect(entry.label.length).toBeGreaterThan(0);
-			expect(entry.iconClassName).toMatch(/^text-/);
-			expect(entry.icon).toBeDefined();
-		}
 	});
 });

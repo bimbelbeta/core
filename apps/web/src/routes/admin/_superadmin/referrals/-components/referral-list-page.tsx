@@ -1,4 +1,4 @@
-import { CheckCircleIcon, DotsThreeIcon, ProhibitIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import {
 	AdminPageContent,
@@ -7,7 +7,8 @@ import {
 	AdminPageHeaderContent,
 	AdminPageRoot,
 } from "@/components/admin/admin-page";
-import { AdminStatus } from "@/components/admin/admin-status";
+import { AdminRowActions } from "@/components/admin/admin-row-actions";
+import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -19,12 +20,7 @@ import {
 } from "@/components/admin/admin-table";
 import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
@@ -33,7 +29,7 @@ import { useNow } from "@/hooks/use-now";
 import { formatDateMedium } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { useReferralsList } from "../-hooks/use-referrals-list";
-import { formatDate } from "../-utils";
+import { formatDate, REFERRAL_STATUS_FILTERS, referralStatus } from "../-utils";
 import { CreateReferralDialog } from "./create-referral-dialog";
 
 export function ReferralListPage() {
@@ -80,12 +76,10 @@ export function ReferralListPage() {
 								label: "Status",
 								value: status ?? "all",
 								onValueChange: handleStatusChange,
-								options: [
-									{ value: "aktif", label: <AdminStatus tone="positive">Aktif</AdminStatus> },
-									{ value: "nonaktif", label: <AdminStatus tone="neutral">Nonaktif</AdminStatus> },
-									{ value: "kedaluwarsa", label: <AdminStatus tone="danger">Kedaluwarsa</AdminStatus> },
-									{ value: "kuota_habis", label: <AdminStatus tone="warning">Kuota habis</AdminStatus> },
-								],
+								options: REFERRAL_STATUS_FILTERS.map(({ value, status }) => ({
+									value,
+									label: <AdminStatusLabel status={status} />,
+								})),
 							},
 						]}
 					/>
@@ -117,8 +111,6 @@ export function ReferralListPage() {
 							columns={6}
 						>
 							{data?.items.map((item) => {
-								const isExpired = item.validUntil ? new Date(item.validUntil).getTime() < now : false;
-								const isFull = item.maxUsages !== null && item.usageCount >= item.maxUsages;
 								return (
 									<AdminTableRow key={item.id}>
 										<AdminTableCell>
@@ -140,13 +132,7 @@ export function ReferralListPage() {
 											/>
 										</AdminTableCell>
 										<AdminTableCell>
-											{item.status && !isExpired && !isFull ? (
-												<AdminStatus tone="positive">Aktif</AdminStatus>
-											) : (
-												<AdminStatus tone={!item.status ? "neutral" : isExpired ? "danger" : "warning"}>
-													{!item.status ? "Nonaktif" : isExpired ? "Kedaluwarsa" : "Kuota habis"}
-												</AdminStatus>
-											)}
+											<AdminStatusLabel status={referralStatus(item, now)} />
 										</AdminTableCell>
 										<AdminTableCell className="text-right">
 											<span className="tabular-nums">
@@ -161,26 +147,19 @@ export function ReferralListPage() {
 											{formatDateMedium(new Date(item.updatedAt))}
 										</AdminTableCell>
 										<AdminTableCell className="relative z-10 text-right">
-											<DropdownMenu>
-												<DropdownMenuTrigger asChild>
-													<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${item.code}`}>
-														<DotsThreeIcon className="size-4" weight="bold" />
-													</Button>
-												</DropdownMenuTrigger>
-												<DropdownMenuContent align="end">
-													<DropdownMenuItem onSelect={() => handleToggleStatus(item.id, !item.status)}>
-														{item.status ? (
-															<>
-																<ProhibitIcon className="size-4" /> Nonaktifkan
-															</>
-														) : (
-															<>
-																<CheckCircleIcon className="size-4" /> Aktifkan
-															</>
-														)}
-													</DropdownMenuItem>
-												</DropdownMenuContent>
-											</DropdownMenu>
+											<AdminRowActions label={`Aksi untuk ${item.code}`}>
+												<DropdownMenuItem onSelect={() => handleToggleStatus(item.id, !item.status)}>
+													{item.status ? (
+														<>
+															<ProhibitIcon className="size-4" /> Nonaktifkan
+														</>
+													) : (
+														<>
+															<CheckCircleIcon className="size-4" /> Aktifkan
+														</>
+													)}
+												</DropdownMenuItem>
+											</AdminRowActions>
 										</AdminTableCell>
 									</AdminTableRow>
 								);

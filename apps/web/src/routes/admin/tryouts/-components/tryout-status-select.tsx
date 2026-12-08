@@ -1,7 +1,10 @@
-import { type TryoutStatus as TryoutStatusValue, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
-import { TryoutStatus } from "@/components/admin/tryout-status";
+import {
+	TRYOUT_STATUSES,
+	type TryoutStatus as TryoutStatusValue,
+	TryoutStatusSchema,
+} from "@bimbelbeta/contract/common/enums";
+import { AdminStatusLabel } from "@/components/admin/admin-status";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TRYOUT_STATUS_BADGE } from "@/lib/schemas";
 
 interface TryoutStatusSelectProps {
 	id: string;
@@ -14,13 +17,13 @@ export function TryoutStatusSelect({ id, value, onChange }: TryoutStatusSelectPr
 		<Select value={value} onValueChange={(val) => onChange(TryoutStatusSchema.assert(val))}>
 			<SelectTrigger id={id} className="w-full">
 				<SelectValue placeholder="Pilih status">
-					<TryoutStatus status={value} />
+					<AdminStatusLabel status={value} />
 				</SelectValue>
 			</SelectTrigger>
 			<SelectContent>
-				{Object.keys(TRYOUT_STATUS_BADGE).map((statusKey) => (
-					<SelectItem key={statusKey} value={statusKey}>
-						<TryoutStatus status={TryoutStatusSchema.assert(statusKey)} />
+				{TRYOUT_STATUSES.map((status) => (
+					<SelectItem key={status} value={status}>
+						<AdminStatusLabel status={status} />
 					</SelectItem>
 				))}
 			</SelectContent>

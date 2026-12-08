@@ -8,7 +8,7 @@ import {
 	AdminPageHeaderContent,
 	AdminPageRoot,
 } from "@/components/admin/admin-page";
-import { TryoutStatus } from "@/components/admin/tryout-status";
+import { AdminStatusLabel } from "@/components/admin/admin-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
@@ -72,7 +72,7 @@ function TryoutDetailPage() {
 						<>
 							<div className="flex flex-wrap items-center gap-2">
 								<Typography variant="title">{tryout!.title}</Typography>
-								<TryoutStatus status={tryout!.status} />
+								<AdminStatusLabel status={tryout!.status} />
 							</div>
 							<Typography variant="body" tone="muted">
 								Dibuat {tryout!.createdAt ? formatDateMedium(new Date(tryout!.createdAt)) : "—"}

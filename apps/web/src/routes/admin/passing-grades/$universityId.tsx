@@ -1,4 +1,3 @@
-import { DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -11,6 +10,8 @@ import {
 	AdminPageRoot,
 	AdminSection,
 } from "@/components/admin/admin-page";
+import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
+import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -20,14 +21,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatRupiah } from "@/lib/formatter";
@@ -191,28 +185,12 @@ function RouteComponent() {
 											{prog.accreditation ?? "—"}
 										</AdminTableCell>
 										<AdminTableCell>
-											<Badge variant={prog.isActive ? "info" : "secondary"}>
-												{prog.isActive ? "Aktif" : "Tidak Aktif"}
-											</Badge>
+											<AdminStatusLabel status={prog.isActive ? "active" : "inactive"} />
 										</AdminTableCell>
 										<AdminTableCell className="relative z-10 text-right">
-											<DropdownMenu>
-												<DropdownMenuTrigger asChild>
-													<Button
-														variant="ghost"
-														size="icon-xs"
-														aria-label={`Aksi program studi ${prog.studyProgram.name}`}
-													>
-														<DotsThreeIcon className="size-4" />
-													</Button>
-												</DropdownMenuTrigger>
-												<DropdownMenuContent align="end">
-													<DropdownMenuItem variant="destructive" onClick={() => setDeleteProgramId(prog.id)}>
-														<TrashIcon className="mr-2 size-4" />
-														Hapus
-													</DropdownMenuItem>
-												</DropdownMenuContent>
-											</DropdownMenu>
+											<AdminRowActions label={`Aksi program studi ${prog.studyProgram.name}`}>
+												<AdminRowDeleteItem onSelect={() => setDeleteProgramId(prog.id)}>Hapus</AdminRowDeleteItem>
+											</AdminRowActions>
 										</AdminTableCell>
 									</AdminTableRow>
 								))}
