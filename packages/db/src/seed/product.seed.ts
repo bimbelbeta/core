@@ -16,7 +16,9 @@ export async function seedProducts(db: NodePgDatabase) {
 			slug: "premium",
 			price: "300000",
 			type: "subscription",
-			credits: null,
+			variant: "fixed_date",
+			fixedExpiryMonth: 5,
+			fixedExpiryDay: 31,
 		},
 		// Tryout credit packages
 		{

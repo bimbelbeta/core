@@ -73,19 +73,14 @@ describe("resolveNotificationOutcome", () => {
 			),
 		).toEqual({
 			action: "update_status",
-			status: "failed",
-			failure: "insufficient_balance",
+			update: { status: "failed", failure: "insufficient_balance" },
 		});
 	});
 
-	test("updates the status for failed and pending payments", () => {
-		expect(resolveNotificationOutcome({ status: "failed" }, makeTx(), PURCHASE_DATE, calcBenefits)).toEqual({
-			action: "update_status",
-			status: "failed",
-		});
+	test("updates the status for pending payments", () => {
 		expect(resolveNotificationOutcome({ status: "pending" }, makeTx(), PURCHASE_DATE, calcBenefits)).toEqual({
 			action: "update_status",
-			status: "pending",
+			update: { status: "pending" },
 		});
 	});
 
