@@ -1,0 +1,1 @@
+ALTER TABLE "app"."user" DROP COLUMN "is_premium";

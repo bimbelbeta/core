@@ -91,7 +91,6 @@ export function GrantPremiumDialog({
 						onClick={() =>
 							updateMutation.mutate({
 								userId,
-								isPremium: true,
 								premiumExpiresAt: date ?? null,
 							})
 						}

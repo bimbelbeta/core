@@ -3,7 +3,7 @@ import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
 import { creditTransaction } from "@bimbelbeta/db/schema/credit";
 
-import { and, asc, count, desc, eq, gt, inArray, like, lt, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNull, like, lt, lte, or, sql } from "drizzle-orm";
 
 export type UserRow = typeof user.$inferSelect;
 
@@ -23,6 +23,7 @@ export type ListUsersParams = {
 	role?: Role;
 	isPremium?: boolean;
 	newestFirst: boolean;
+	now: Date;
 };
 
 function userCursorFilter(cursor: { date: Date; id: string }, descending: boolean) {
@@ -52,7 +53,7 @@ export function createUserRepository(client: DbClient) {
 		},
 
 		async listUsers(params: ListUsersParams) {
-			const { limit, cursorCreatedAt, isBackward, search, role, isPremium, newestFirst } = params;
+			const { limit, cursorCreatedAt, isBackward, search, role, isPremium, newestFirst, now } = params;
 			const descending = newestFirst !== isBackward;
 
 			const rows = await client
@@ -63,7 +64,11 @@ export function createUserRepository(client: DbClient) {
 						cursorCreatedAt ? userCursorFilter(cursorCreatedAt, descending) : undefined,
 						search ? or(like(user.name, `%${search}%`), like(user.email, `%${search}%`)) : undefined,
 						role ? eq(user.role, role) : undefined,
-						isPremium !== undefined ? eq(user.isPremium, isPremium) : undefined,
+						isPremium === undefined
+							? undefined
+							: isPremium
+								? gt(user.premiumExpiresAt, now)
+								: or(isNull(user.premiumExpiresAt), lte(user.premiumExpiresAt, now)),
 					),
 				)
 				.orderBy(descending ? desc(user.createdAt) : asc(user.createdAt), descending ? desc(user.id) : asc(user.id))
@@ -99,28 +104,15 @@ export function createUserRepository(client: DbClient) {
 			await client.delete(user).where(inArray(user.id, userIds));
 		},
 
-		async revokePremium(userId: string) {
-			await client.update(user).set({ isPremium: false }).where(eq(user.id, userId));
-		},
-
-		async revokeExpiredPremium(now: Date): Promise<number> {
-			const rows = await client
-				.update(user)
-				.set({ isPremium: false })
-				.where(and(eq(user.isPremium, true), lt(user.premiumExpiresAt, now)))
-				.returning({ id: user.id });
-			return rows.length;
-		},
-
 		async grantPremium(userId: string, expiresAt: Date) {
-			await client.update(user).set({ isPremium: true, premiumExpiresAt: expiresAt }).where(eq(user.id, userId));
+			await client.update(user).set({ premiumExpiresAt: expiresAt }).where(eq(user.id, userId));
 		},
 
-		async countDashboardStats(since: Date): Promise<DashboardUserCounts | undefined> {
+		async countDashboardStats(since: Date, now: Date): Promise<DashboardUserCounts | undefined> {
 			const [row] = await client
 				.select({
 					total: count(),
-					premium: sql<number>`count(*) filter (where ${user.isPremium})`.mapWith(Number),
+					premium: sql<number>`count(*) filter (where ${user.premiumExpiresAt} > ${now})`.mapWith(Number),
 					createdSince: sql<number>`count(*) filter (where ${user.createdAt} >= ${since})`.mapWith(Number),
 				})
 				.from(user);

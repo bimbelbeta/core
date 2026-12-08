@@ -13,7 +13,6 @@ const memberUser = {
 	createdAt: new Date("2024-01-01"),
 	updatedAt: new Date("2024-01-01"),
 	role: "user",
-	isPremium: false,
 	premiumExpiresAt: null,
 	tryoutCredits: 0,
 	targetUniversityId: null,
@@ -42,7 +41,6 @@ function userRow(id: string): UserRow {
 		createdAt: new Date("2024-01-01"),
 		updatedAt: new Date("2024-01-01"),
 		role: "user",
-		isPremium: false,
 		premiumExpiresAt: null,
 		tryoutCredits: 0,
 		targetUniversityId: null,
@@ -65,8 +63,6 @@ function fakeRepository(): UserRepository {
 		findCreditHistory: async () => [],
 		updateUser: async () => undefined,
 		deleteUsers: async () => undefined,
-		revokePremium: async () => undefined,
-		revokeExpiredPremium: async () => 0,
 		grantPremium: async () => undefined,
 		countDashboardStats: async () => undefined,
 	};
@@ -233,11 +229,10 @@ describe("user service", () => {
 		const expiresAt = new Date("2030-01-01");
 		const result = await service.updateUser(memberUser.id, {
 			role: "admin",
-			isPremium: true,
 			premiumExpiresAt: expiresAt,
 		});
 		expect(result).toEqual({ message: "User berhasil diperbarui" });
-		expect(written).toMatchObject({ role: "admin", isPremium: true, premiumExpiresAt: expiresAt });
+		expect(written).toMatchObject({ role: "admin", premiumExpiresAt: expiresAt });
 		expect(written?.updatedAt).toBeInstanceOf(Date);
 	});
 
@@ -256,7 +251,7 @@ describe("user service", () => {
 		const repository = fakeRepository();
 		repository.findById = async () => userRow(memberUser.id);
 		const service = createUserService({ repository, universityRepository: fakeUniversityRepository() });
-		await expect(service.updateUser(memberUser.id, { isPremium: true })).rejects.toMatchObject({
+		await expect(service.updateUser(memberUser.id, { premiumExpiresAt: null })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "User tidak ditemukan",
 		});

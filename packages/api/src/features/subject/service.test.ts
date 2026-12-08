@@ -23,14 +23,13 @@ const caller = {
 	createdAt: now,
 	updatedAt: now,
 	role: "user",
-	isPremium: false,
 	premiumExpiresAt: null,
 	tryoutCredits: 3,
 	targetUniversityId: null,
 	targetStudyProgramId: null,
 } satisfies Session["user"];
 
-const premiumCaller = { ...caller, isPremium: true };
+const premiumCaller = { ...caller, premiumExpiresAt: new Date("2100-01-01") };
 const adminCaller = { ...caller, role: "admin" as const };
 
 const detailRow: ContentDetailRow = {

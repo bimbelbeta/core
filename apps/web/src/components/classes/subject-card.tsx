@@ -1,4 +1,5 @@
 import { isSubjectPremium } from "@bimbelbeta/contract/common/feature-flags";
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { ArrowRightIcon, LockIcon, LockKeyIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -20,7 +21,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const isAdmin = useIsAdmin();
 	const session = authClient.useSession();
-	const userIsPremium = session.data?.user?.isPremium ?? false;
+	const userIsPremium = hasActivePremium(session.data?.user?.premiumExpiresAt);
 	const role = isAdmin ? "admin" : "user";
 	const isPremiumSubject = isSubjectPremium(subject?.order ?? 1, role, userIsPremium);
 	const isLocked = !isAdmin && isPremiumSubject;

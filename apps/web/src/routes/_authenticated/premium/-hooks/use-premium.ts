@@ -1,3 +1,4 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { useQuery } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import { useNow } from "@/hooks/use-now";
@@ -10,9 +11,8 @@ export function usePremium() {
 	const { handlePurchase, isPending } = useMidtrans();
 	const creditBalanceQuery = useQuery(orpc.credit.balance.queryOptions());
 	const productsQuery = useQuery(orpc.product.list.queryOptions({ input: { limit: 100 } }));
-	const premiumExpiresAt = session?.user.premiumExpiresAt;
 	const now = useNow(60_000);
-	const isPremium = !!session?.user.isPremium && (!premiumExpiresAt || new Date(premiumExpiresAt).getTime() > now);
+	const isPremium = hasActivePremium(session?.user.premiumExpiresAt, new Date(now));
 	const creditBalance = creditBalanceQuery.data?.balance ?? 0;
 
 	const sortedProducts = productsQuery.data

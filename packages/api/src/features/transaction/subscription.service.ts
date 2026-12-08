@@ -1,3 +1,4 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import type { Session } from "@/context";
 import type { ProductRepository } from "@/features/product/repository";
 import type { TransactionRepository } from "./repository";
@@ -32,7 +33,7 @@ export const createSubscriptionService = (deps: SubscriptionServiceDependencies)
 		const plan = await deps.productRepository.findBySlug(slug);
 		if (!plan) return { status: "not_found" } as const;
 
-		if ((plan.variant === "fixed_date" || plan.variant === "monthly") && user.isPremium) {
+		if ((plan.variant === "fixed_date" || plan.variant === "monthly") && hasActivePremium(user.premiumExpiresAt)) {
 			return { status: "already_premium" } as const;
 		}
 

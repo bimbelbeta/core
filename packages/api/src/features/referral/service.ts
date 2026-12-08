@@ -1,3 +1,4 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
@@ -134,7 +135,7 @@ export const createReferralService = (deps: ReferralServiceDependencies) => ({
 
 			const now = new Date();
 			const baseDate =
-				currentUser?.isPremium && currentUser.premiumExpiresAt && currentUser.premiumExpiresAt > now
+				currentUser?.premiumExpiresAt && hasActivePremium(currentUser.premiumExpiresAt, now)
 					? currentUser.premiumExpiresAt
 					: now;
 

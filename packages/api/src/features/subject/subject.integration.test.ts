@@ -13,7 +13,7 @@ const enabled = !!process.env.TEST_DATABASE_URL && process.env.DATABASE_URL === 
 const id = `subject-integration-${crypto.randomUUID()}`;
 const now = new Date();
 
-function makeSession(role: Session["user"]["role"], isPremium: boolean): Session {
+function makeSession(role: Session["user"]["role"]): Session {
 	return {
 		user: {
 			id,
@@ -24,7 +24,6 @@ function makeSession(role: Session["user"]["role"], isPremium: boolean): Session
 			createdAt: now,
 			updatedAt: now,
 			role,
-			isPremium,
 			premiumExpiresAt: null,
 			tryoutCredits: 1,
 			targetUniversityId: null,
@@ -43,8 +42,8 @@ function makeSession(role: Session["user"]["role"], isPremium: boolean): Session
 	};
 }
 
-const adminOptions = { context: { session: makeSession("admin", false) } };
-const memberOptions = { context: { session: makeSession("user", false) } };
+const adminOptions = { context: { session: makeSession("admin") } };
+const memberOptions = { context: { session: makeSession("user") } };
 const MISSING_ID = 2147483647;
 
 let subjectId = 0;

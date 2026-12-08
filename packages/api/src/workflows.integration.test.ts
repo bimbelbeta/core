@@ -50,7 +50,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 	beforeEach(async () => {
 		await db.delete(creditTransaction).where(eq(creditTransaction.userId, id));
 		await db.delete(transaction).where(eq(transaction.userId, id));
-		await db.update(user).set({ tryoutCredits: 1, isPremium: false }).where(eq(user.id, id));
+		await db.update(user).set({ tryoutCredits: 1, premiumExpiresAt: null }).where(eq(user.id, id));
 	});
 
 	afterAll(async () => {
@@ -401,22 +401,6 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 		expect(await paymentRepository.findTransactionWithProduct(claimed)).not.toBeNull();
 	});
 
-	test("downgrades an expired premium session on an authenticated read", async () => {
-		await db
-			.update(user)
-			.set({ isPremium: true, premiumExpiresAt: new Date("2020-01-01") })
-			.where(eq(user.id, id));
-
-		const expiredSession = {
-			...session,
-			user: { ...session.user, isPremium: true, premiumExpiresAt: new Date("2020-01-01") },
-		};
-		await call(appRouter.tryout.history, undefined, { context: { session: expiredSession } });
-
-		const [after] = await db.select().from(user).where(eq(user.id, id));
-		expect(after!.isPremium).toBe(false);
-	});
-
 	test("lets a lapsed member start a new checkout", async () => {
 		const [plan] = await db
 			.insert(product)
@@ -431,7 +415,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 			.returning();
 		products.push(plan!.id);
 		const expiredAt = new Date("2020-01-01");
-		await db.update(user).set({ isPremium: true, premiumExpiresAt: expiredAt }).where(eq(user.id, id));
+		await db.update(user).set({ premiumExpiresAt: expiredAt }).where(eq(user.id, id));
 
 		const snap = spyOn(Snap.prototype, "createTransaction").mockResolvedValue({
 			token: "renewal-token",
@@ -440,7 +424,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 		try {
 			const expiredSession = {
 				...session,
-				user: { ...session.user, isPremium: true, premiumExpiresAt: expiredAt },
+				user: { ...session.user, premiumExpiresAt: expiredAt },
 			};
 			const checkout = await call(
 				appRouter.transaction.subscribe,
@@ -451,9 +435,6 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 		} finally {
 			snap.mockRestore();
 		}
-
-		const [after] = await db.select().from(user).where(eq(user.id, id));
-		expect(after!.isPremium).toBe(false);
 	});
 
 	test("rejects unauthenticated and unauthorized callers", async () => {

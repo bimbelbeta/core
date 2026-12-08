@@ -1,3 +1,4 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -164,7 +165,11 @@ function RouteComponent() {
 												size="icon-xs"
 												aria-label={`Lihat pembahasan ${subtest.name}`}
 												onClick={() => {
-													if (session.data?.user.isPremium || data.usedCredit || data.usedAccessCode) {
+													if (
+														hasActivePremium(session.data?.user.premiumExpiresAt) ||
+														data.usedCredit ||
+														data.usedAccessCode
+													) {
 														navigate({
 															to: "/tryout/review/$attemptId/$subtestId",
 															params: {

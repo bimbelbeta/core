@@ -1,3 +1,4 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { CrownIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
@@ -110,7 +111,9 @@ export function ReferralDetailPage() {
 							</div>
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Pengguna premium aktif</span>
-								<span className="font-semibold tabular-nums">{items.filter((u) => u.isPremium).length}</span>
+								<span className="font-semibold tabular-nums">
+									{items.filter((u) => hasActivePremium(u.premiumExpiresAt)).length}
+								</span>
 							</div>
 						</div>
 					</AdminSection>
@@ -145,7 +148,7 @@ export function ReferralDetailPage() {
 											</AdminTableCell>
 											<AdminTableCell variant="muted">{item.userEmail}</AdminTableCell>
 											<AdminTableCell>
-												{item.isPremium ? (
+												{hasActivePremium(item.premiumExpiresAt) ? (
 													<Badge variant="outline">
 														<CrownIcon className="size-3" weight="fill" />
 														Premium

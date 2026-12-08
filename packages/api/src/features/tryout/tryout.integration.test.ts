@@ -383,7 +383,6 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 			.insert(tryoutSubtestAttempt)
 			.values({ tryoutAttemptId: expiredAttempt!.id, subtestId: sweepSubtest!.id, deadline: expiredAt });
 
-		await db.update(user).set({ isPremium: true, premiumExpiresAt: expiredAt }).where(eq(user.id, id));
 		await db
 			.insert(transaction)
 			.values({ id: sweepTransactionId, userId: id, status: "pending", expiresAt: expiredAt });
@@ -392,7 +391,6 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 
 		expect(summary.finalizedAttempts).toBeGreaterThanOrEqual(1);
 		expect(summary.failedAttemptIds).toEqual([]);
-		expect(summary.revokedPremium).toBeGreaterThanOrEqual(1);
 		expect(summary.failedTransactions).toBeGreaterThanOrEqual(1);
 
 		const [attempt] = await db.select().from(tryoutAttempt).where(eq(tryoutAttempt.id, expiredAttempt!.id));
@@ -403,9 +401,6 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 			.from(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, expiredAttempt!.id));
 		expect(subtestAttempt).toMatchObject({ status: "finished", completedAt: expect.any(Date) });
-
-		const [lapsedUser] = await db.select().from(user).where(eq(user.id, id));
-		expect(lapsedUser?.isPremium).toBe(false);
 
 		const [payment] = await db.select().from(transaction).where(eq(transaction.id, sweepTransactionId));
 		expect(payment).toMatchObject({ status: "failed", failureCode: "payment_expired" });
