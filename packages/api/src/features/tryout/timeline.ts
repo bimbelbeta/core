@@ -188,6 +188,12 @@ export function planSubmitSubtest(input: AttemptTimelineInput, targetSubtestId: 
 		if (input.attemptStatus === "finished" || remaining.length === 0) {
 			return { kind: "completed", autoCompletedByTimer: existing.autoSubmitted, mutations: [] };
 		}
+		if (now.getTime() >= input.attemptDeadline.getTime()) {
+			const reconciled = reconcileTimeline(input, now);
+			if (reconciled.phase.phase === "finished") {
+				return { kind: "completed", autoCompletedByTimer: existing.autoSubmitted, mutations: reconciled.mutations };
+			}
+		}
 		const nextUnfinished = remaining[0]!;
 		const nextAttempt = attemptBySubtestId.get(nextUnfinished.id);
 		const inBreak =
@@ -349,9 +355,12 @@ export function planStartSubtest(input: AttemptTimelineInput, targetSubtestId: n
 	const { orderedSubtests, attemptBySubtestId } = prepareContext(input);
 	const targetIndex = orderedSubtests.findIndex((s) => s.id === targetSubtestId);
 	if (targetIndex === -1) return { kind: "invalid", reason: "subtest_not_found" };
+	if (input.attemptStatus === "finished") return { kind: "invalid", reason: "attempt_finished" };
 
 	const existing = attemptBySubtestId.get(targetSubtestId);
-	if (existing) return { kind: "existing", subtestAttempt: existing, mutations: [] };
+	if (existing && !(existing.status === "ongoing" && now.getTime() >= existing.deadline.getTime())) {
+		return { kind: "existing", subtestAttempt: existing, mutations: [] };
+	}
 
 	const reconciled = reconcileTimeline(input, now);
 	for (const mutation of reconciled.mutations) {
@@ -362,15 +371,13 @@ export function planStartSubtest(input: AttemptTimelineInput, targetSubtestId: n
 
 	if (reconciled.phase.phase === "break" && reconciled.phase.nextSubtestId === targetSubtestId) {
 		const target = orderedSubtests[targetIndex]!;
-		const breakEndsAt = reconciled.phase.breakEndsAt;
-		const startFrom = now.getTime() < breakEndsAt.getTime() ? now : breakEndsAt;
-		const subtestDeadline = new Date(startFrom.getTime() + target.durationMinutes * MS_PER_MINUTE);
-		const openMutation = openSubtestMutation(target.id, startFrom, subtestDeadline);
+		const subtestDeadline = new Date(now.getTime() + target.durationMinutes * MS_PER_MINUTE);
+		const openMutation = openSubtestMutation(target.id, now, subtestDeadline);
 		const remaining = remainingUnfinished(orderedSubtests, attemptBySubtestId, targetIndex);
 		const mutations = [
 			...reconciled.mutations.filter((m) => m.kind !== "set_break"),
 			openMutation,
-			setBreakMutation(null, computeOverallDeadline(startFrom, remaining)),
+			setBreakMutation(null, computeOverallDeadline(now, remaining)),
 		];
 		return startPlan(openMutation, mutations);
 	}

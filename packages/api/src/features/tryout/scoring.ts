@@ -30,6 +30,7 @@ export function scoreMultipleChoice(isCorrect: boolean | null | undefined): bool
 
 export function scoreComplexChoice(selectedIds: number[], choices: Array<{ id: number; isCorrect: boolean }>): boolean {
 	const correctChoiceIds = choices.filter((c) => c.isCorrect).map((c) => c.id);
+	if (correctChoiceIds.length === 0) return false;
 	const selectedIncorrectChoices = selectedIds.filter((id) => !correctChoiceIds.includes(id));
 	const allCorrectSelected = correctChoiceIds.every((id) => selectedIds.includes(id));
 	const noIncorrectSelected = selectedIncorrectChoices.length === 0;
@@ -39,7 +40,7 @@ export function scoreComplexChoice(selectedIds: number[], choices: Array<{ id: n
 export function scoreEssay(userAnswer: string | null | undefined, correctAnswer: string | null | undefined): boolean {
 	const userEssay = userAnswer?.trim().toLowerCase() ?? "";
 	const correctEssay = correctAnswer?.trim().toLowerCase() ?? "";
-	return !!(userEssay && correctEssay && userEssay === correctEssay);
+	return userEssay.length > 0 && userEssay === correctEssay;
 }
 
 export function calcTotalScore(scores: number[]): number {
