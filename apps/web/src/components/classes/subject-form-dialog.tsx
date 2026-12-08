@@ -126,43 +126,29 @@ export function SubjectFormDialog({
 				>
 					<form.Field name="name">
 						{(field) => (
-							<AdminFieldRow label="Nama Kelas *" htmlFor={field.name}>
-								<div className="space-y-1">
-									<Input
-										id={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="Contoh: Matematika Wajib"
-									/>
-									{field.state.meta.errors.map((error) => (
-										<Typography variant="caption" tone="destructive" key={error?.message ?? String(error)}>
-											{error?.message ?? String(error)}
-										</Typography>
-									))}
-								</div>
-							</AdminFieldRow>
+							<SubjectTextField
+								label="Nama Kelas *"
+								name={field.name}
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onChange={field.handleChange}
+								placeholder="Contoh: Matematika Wajib"
+								errors={field.state.meta.errors}
+							/>
 						)}
 					</form.Field>
 
 					<form.Field name="shortName">
 						{(field) => (
-							<AdminFieldRow label="Singkatan *" htmlFor={field.name}>
-								<div className="space-y-1">
-									<Input
-										id={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="Contoh: MAT W"
-									/>
-									{field.state.meta.errors.map((error) => (
-										<Typography variant="caption" tone="destructive" key={error?.message ?? String(error)}>
-											{error?.message ?? String(error)}
-										</Typography>
-									))}
-								</div>
-							</AdminFieldRow>
+							<SubjectTextField
+								label="Singkatan *"
+								name={field.name}
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onChange={field.handleChange}
+								placeholder="Contoh: MAT W"
+								errors={field.state.meta.errors}
+							/>
 						)}
 					</form.Field>
 
@@ -246,5 +232,42 @@ export function SubjectFormDialog({
 				</form>
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+function SubjectTextField({
+	label,
+	name,
+	value,
+	onBlur,
+	onChange,
+	placeholder,
+	errors,
+}: {
+	label: string;
+	name: string;
+	value: string;
+	onBlur: () => void;
+	onChange: (value: string) => void;
+	placeholder: string;
+	errors: ReadonlyArray<{ message?: string } | undefined>;
+}) {
+	return (
+		<AdminFieldRow label={label} htmlFor={name}>
+			<div className="space-y-1">
+				<Input
+					id={name}
+					value={value}
+					onBlur={onBlur}
+					onChange={(e) => onChange(e.target.value)}
+					placeholder={placeholder}
+				/>
+				{errors.map((error) => (
+					<Typography variant="caption" tone="destructive" key={error?.message ?? String(error)}>
+						{error?.message ?? String(error)}
+					</Typography>
+				))}
+			</div>
+		</AdminFieldRow>
 	);
 }

@@ -10,5 +10,10 @@
 		"apps/web/src/hooks/use-throttled-callback.ts",
 		"apps/web/src/hooks/use-unmount.ts"
 	],
-	"ignoreDependencies": ["shadcn"]
+	"ignoreDependencies": ["shadcn"],
+	"workspaces": {
+		"packages/auth": {
+			"ignoreDependencies": ["zod"]
+		}
+	}
 }

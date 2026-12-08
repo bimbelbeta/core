@@ -1,5 +1,5 @@
 import { CheckCircleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Item } from "@/components/ui/item";
 import { Spinner } from "@/components/ui/spinner";
-import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
+import { useInfiniteQuestions } from "@/hooks/use-infinite-scroll";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS } from "@/lib/schemas";
 
@@ -28,24 +28,7 @@ export function AttachQuestionsDialog({
 	const [search, setSearch] = useState("");
 	const [addedIds, setAddedIds] = useState<number[]>([]);
 
-	const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
-		orpc.admin.tryout.questions.list.infiniteOptions({
-			input: (pageParam) => ({
-				after: pageParam,
-				limit: 20,
-				search: search || undefined,
-			}),
-			getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
-			initialPageParam: undefined as string | undefined,
-		}),
-	);
-
-	const questions = data?.pages.flatMap((page) => page.items) ?? [];
-	const { scrollRef, handleScroll } = useInfiniteScroll({
-		hasNextPage: Boolean(hasNextPage),
-		isFetchingNextPage,
-		fetchNextPage,
-	});
+	const { questions, isPending, isFetchingNextPage, scrollRef, handleScroll } = useInfiniteQuestions({ search });
 
 	const attachMutation = useMutation(
 		orpc.admin.tryout.questionsBulk.bulkAddQuestionsToSubtest.mutationOptions({

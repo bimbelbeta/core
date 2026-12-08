@@ -1,17 +1,39 @@
+import type { QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/enums";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useRef } from "react";
+import { orpc } from "@/lib/orpc";
 
-export function useInfiniteScroll({
-	hasNextPage,
-	isFetchingNextPage,
-	fetchNextPage,
+export function useInfiniteQuestions({
+	search,
+	category,
+	type,
+	excludeIds,
 	threshold = 200,
 }: {
-	hasNextPage: boolean;
-	isFetchingNextPage: boolean;
-	fetchNextPage: () => void;
+	search?: string;
+	category?: SubjectCategory;
+	type?: QuestionType;
+	excludeIds?: number[];
 	threshold?: number;
 }) {
 	const scrollRef = useRef<HTMLDivElement>(null);
+
+	const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
+		orpc.admin.tryout.questions.list.infiniteOptions({
+			input: (pageParam) => ({
+				after: pageParam,
+				limit: 20,
+				search: search || undefined,
+				category,
+				type,
+				excludeIds: excludeIds && excludeIds.length > 0 ? excludeIds : undefined,
+			}),
+			getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
+			initialPageParam: undefined as string | undefined,
+		}),
+	);
+
+	const questions = data?.pages.flatMap((page) => page.items) ?? [];
 
 	const handleScroll = useCallback(() => {
 		const el = scrollRef.current;
@@ -21,5 +43,5 @@ export function useInfiniteScroll({
 		}
 	}, [isFetchingNextPage, hasNextPage, fetchNextPage, threshold]);
 
-	return { scrollRef, handleScroll };
+	return { questions, isPending, isFetchingNextPage, scrollRef, handleScroll };
 }

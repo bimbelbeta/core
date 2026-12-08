@@ -13,6 +13,7 @@
 		"**/migrations/**",
 		"**/*.test.ts",
 		"**/*.test.tsx",
+		"**/*.oracle.ts",
 		"apps/web/src/components/tiptap-*/**",
 		"apps/web/src/components/ui/**"
 	],

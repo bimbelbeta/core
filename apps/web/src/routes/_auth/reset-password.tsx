@@ -120,9 +120,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 				</div>
 
 				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
+					action={() => {
 						form.handleSubmit();
 					}}
 					className="mt-8 space-y-4"
