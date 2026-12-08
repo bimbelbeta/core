@@ -15,7 +15,6 @@
 		"@bimbelbeta/api": "workspace:*",
 		"@bimbelbeta/auth": "workspace:*",
 		"@bimbelbeta/db": "workspace:*",
-		"@orpc/arktype": "catalog:",
 		"@orpc/openapi": "catalog:",
 		"@orpc/server": "catalog:",
 		"@orpc/experimental-ratelimit": "catalog:",

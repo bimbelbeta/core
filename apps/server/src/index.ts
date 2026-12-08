@@ -1,10 +1,10 @@
 import { handleRequest, RejectUpload, route, type Router } from "@better-upload/server";
 import { custom } from "@better-upload/server/clients";
 import { createContext } from "@bimbelbeta/api/context";
+import { arkTypeToJsonSchemaConverter } from "@bimbelbeta/api/lib/openapi";
 import { appRouter } from "@bimbelbeta/api/routers/index";
 import { auth } from "@bimbelbeta/auth";
 import { db } from "@bimbelbeta/db";
-import { experimental_ArkTypeToJsonSchemaConverter as ArkTypeToJsonSchemaConverter } from "@orpc/arktype";
 import { RatelimitHandlerPlugin } from "@orpc/experimental-ratelimit";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
@@ -77,7 +77,7 @@ function logUnexpectedError(error: unknown) {
 export const apiHandler = new OpenAPIHandler(appRouter, {
 	plugins: [
 		new OpenAPIReferencePlugin({
-			schemaConverters: [new ArkTypeToJsonSchemaConverter({ fallback: { morph: (ctx) => ctx.base } })],
+			schemaConverters: [arkTypeToJsonSchemaConverter],
 		}),
 		new RatelimitHandlerPlugin(),
 	],

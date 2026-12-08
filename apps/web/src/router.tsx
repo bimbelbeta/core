@@ -1,17 +1,8 @@
+import "./lib/arktype-config";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
-import { configure } from "arktype/config";
-import Loader from "./components/shared/loader";
-
-configure({
-	keywords: {
-		"string.email": {
-			description: "alamat email yang valid",
-		},
-	},
-});
-
 import ErrorComponent from "./components/shared/error";
+import Loader from "./components/shared/loader";
 import NotFound from "./components/shared/not-found";
 import { orpc, queryClient } from "./lib/orpc";
 import { routeTree } from "./routeTree.gen";
