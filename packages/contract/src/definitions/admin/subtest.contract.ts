@@ -7,7 +7,7 @@ const SubtestSchema = createSelectSchema(tryoutSubtest)
 	.pick("tryoutId", "name", "description", "duration", "questionOrder", "order")
 	.merge({
 		id: "number",
-		scoringMap: "Record<string, number> | null | undefined",
+		scoringMap: "Record<string, number> | null",
 	});
 
 export const adminSubtestContract = {

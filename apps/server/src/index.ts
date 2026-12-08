@@ -77,7 +77,7 @@ function logUnexpectedError(error: unknown) {
 export const apiHandler = new OpenAPIHandler(appRouter, {
 	plugins: [
 		new OpenAPIReferencePlugin({
-			schemaConverters: [new ArkTypeToJsonSchemaConverter()],
+			schemaConverters: [new ArkTypeToJsonSchemaConverter({ fallback: { morph: (ctx) => ctx.base } })],
 		}),
 		new RatelimitHandlerPlugin(),
 	],
