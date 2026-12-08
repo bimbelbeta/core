@@ -133,7 +133,6 @@
     "packages/auth": {
       "name": "@bimbelbeta/auth",
       "dependencies": {
-        "@bimbelbeta/contract": "workspace:*",
         "@bimbelbeta/db": "workspace:*",
         "arktype": "catalog:",
         "better-auth": "catalog:",

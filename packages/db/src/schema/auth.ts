@@ -2,6 +2,8 @@ import { defineRelationsPart } from "drizzle-orm";
 import { boolean, index, integer, text, timestamp } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
 
+export const userRole = app.enum("user_role", ["user", "admin", "superadmin"]);
+
 export const user = app.table("user", {
 	id: text("id").primaryKey(),
 	name: text("name").notNull().unique(),
@@ -13,9 +15,9 @@ export const user = app.table("user", {
 		.defaultNow()
 		.$onUpdate(() => /* @__PURE__ */ new Date())
 		.notNull(),
-	role: text("role").default("user"),
+	role: userRole("role").default("user").notNull(),
 	premiumExpiresAt: timestamp("premium_expires_at"),
-	tryoutCredits: integer("tryout_credits").default(0),
+	tryoutCredits: integer("tryout_credits").default(0).notNull(),
 	targetUniversityId: integer("target_university_id"),
 	targetStudyProgramId: integer("target_study_program_id"),
 });
