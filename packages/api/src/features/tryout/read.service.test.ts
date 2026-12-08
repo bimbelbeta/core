@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { Session } from "@/context";
 import { createDateIdCursor } from "@/lib/pagination/cursor";
+import { makeAttemptRow, makeSubtest, makeSubtestAttempt, makeTryout, makeUser } from "@/test-fixtures";
 import type { SubtestQuestionRow } from "./question-utils";
 import type { ReadServiceDependencies } from "./read.service";
 import { createTryoutReadService } from "./read.service";
@@ -18,98 +18,18 @@ import type {
 } from "./repository";
 import type { TimelinePhase } from "./timeline";
 
-const caller: Session["user"] = {
-	id: "user-1",
-	name: "user-1",
-	email: "user-1@example.com",
-	emailVerified: false,
-	image: null,
-	createdAt: new Date(),
-	updatedAt: new Date(),
-	role: "user",
-	isPremium: false,
-	premiumExpiresAt: null,
-	tryoutCredits: 1,
-	targetUniversityId: null,
-	targetStudyProgramId: null,
-};
-const subtests = [
-	{
-		id: 10,
-		tryoutId: 1,
-		name: "First",
-		description: null,
-		duration: 30,
-		questionOrder: "sequential",
-		order: 1,
-		scoringMap: null,
-		createdAt: null,
-		updatedAt: null,
-	},
-	{
-		id: 11,
-		tryoutId: 1,
-		name: "Second",
-		description: null,
-		duration: 30,
-		questionOrder: "sequential",
-		order: 2,
-		scoringMap: null,
-		createdAt: null,
-		updatedAt: null,
-	},
-];
-const tryout: TryoutWithSubtests = {
-	id: 1,
-	title: "Tryout",
-	description: null,
-	passingGrade: 600,
-	category: "utbk" as const,
-	status: "published" as const,
-	startsAt: null,
-	endsAt: null,
-	createdAt: null,
-	updatedAt: null,
-	subtests,
-};
-const subtestAttemptFinished = {
-	id: 5,
-	tryoutAttemptId: 8,
+const caller = makeUser();
+const subtests = [makeSubtest({ id: 10, name: "First", order: 1 }), makeSubtest({ id: 11, name: "Second", order: 2 })];
+const tryout: TryoutWithSubtests = { ...makeTryout(), subtests };
+const subtestAttemptFinished = makeSubtestAttempt({
 	subtestId: 10,
-	startedAt: new Date(),
 	completedAt: new Date(),
-	deadline: new Date("2100-01-01"),
-	status: "finished" as const,
+	status: "finished",
 	score: "800",
-	autoSubmitted: false,
-};
-const subtestAttemptOngoing = {
-	id: 6,
-	tryoutAttemptId: 8,
-	subtestId: 11,
-	startedAt: new Date(),
-	completedAt: null,
-	deadline: new Date("2100-01-01"),
-	status: "ongoing" as const,
-	score: null,
-	autoSubmitted: false,
-};
+});
+const subtestAttemptOngoing = makeSubtestAttempt({ id: 6, subtestId: 11 });
 const attempt: AttemptWithSubtestAttempts = {
-	id: 8,
-	userId: "user-1",
-	tryoutId: 1,
-	attemptNumber: 1,
-	startedAt: new Date(),
-	deadline: new Date("2100-01-01"),
-	completedAt: null,
-	breakEndsAt: null,
-	status: "ongoing" as const,
-	score: null,
-	submittedImageUrl: null,
-	isRevoked: false,
-	usedCredit: true,
-	usedAccessCode: false,
-	accessCodeId: null,
+	...makeAttemptRow({ usedCredit: true }),
 	subtestAttempts: [subtestAttemptFinished],
 };
 const questionRows = [

@@ -3,39 +3,12 @@ import { db } from "@bimbelbeta/db";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import { call } from "@orpc/server";
 import { eq, inArray } from "drizzle-orm";
-import type { Session } from "@/context";
 import { appRouter } from "@/routers";
+import { makeSession } from "@/test-fixtures";
 
 const enabled = !!process.env.TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.TEST_DATABASE_URL;
 const id = `question-type-switch-${crypto.randomUUID()}`;
-const now = new Date();
-const session = {
-	user: {
-		id,
-		name: id,
-		email: `${id}@example.com`,
-		emailVerified: false,
-		image: null,
-		createdAt: now,
-		updatedAt: now,
-		role: "admin",
-		isPremium: false,
-		premiumExpiresAt: null,
-		tryoutCredits: 1,
-		targetUniversityId: null,
-		targetStudyProgramId: null,
-	},
-	session: {
-		id,
-		userId: id,
-		token: id,
-		expiresAt: new Date("2100-01-01"),
-		createdAt: now,
-		updatedAt: now,
-		ipAddress: null,
-		userAgent: null,
-	},
-} satisfies Session;
+const session = makeSession({ id, role: "admin" });
 const options = { context: { session } };
 const createdQuestionIds: number[] = [];
 

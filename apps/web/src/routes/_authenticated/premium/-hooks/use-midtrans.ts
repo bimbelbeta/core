@@ -1,17 +1,16 @@
+import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { PAYMENTS_ENABLED } from "@/lib/billing-config";
 import { orpc } from "@/lib/orpc";
 
 export function useMidtrans() {
 	const queryClient = useQueryClient();
 	const transactionMutation = useMutation(orpc.transaction.subscribe.mutationOptions());
 	const [token, setToken] = useState<string | undefined>();
-	const enabled = PAYMENTS_ENABLED;
 
 	useEffect(() => {
-		if (!enabled) return;
+		if (!FEATURE_FLAGS.payments) return;
 
 		const midtransScriptUrl = import.meta.env.PROD
 			? "https://app.midtrans.com/snap/snap.js"
@@ -27,7 +26,7 @@ export function useMidtrans() {
 	}, []);
 
 	useEffect(() => {
-		if (!enabled) return;
+		if (!FEATURE_FLAGS.payments) return;
 
 		if (token) {
 			// @ts-expect-error - Midtrans Snap is loaded globally
@@ -50,7 +49,7 @@ export function useMidtrans() {
 	}, [token, queryClient]);
 
 	const handlePurchase = async (slug: string) => {
-		if (!enabled) {
+		if (!FEATURE_FLAGS.payments) {
 			toast.info("Pembayaran belum tersedia. Segera hadir.");
 			return;
 		}
@@ -70,6 +69,6 @@ export function useMidtrans() {
 
 	return {
 		handlePurchase,
-		isPending: enabled ? transactionMutation.isPending : false,
+		isPending: FEATURE_FLAGS.payments ? transactionMutation.isPending : false,
 	};
 }

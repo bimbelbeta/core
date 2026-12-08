@@ -11,25 +11,69 @@ import {
 } from "./timeline";
 
 const BASE = new Date("2026-01-01T10:00:00.000Z");
+const atMinutes = (minutes: number) => new Date(BASE.getTime() + minutes * 60_000);
+const atSeconds = (seconds: number) => new Date(BASE.getTime() + seconds * 1_000);
+const atMs = (ms: number) => new Date(BASE.getTime() + ms);
 
-function atMinutes(minutes: number) {
-	return new Date(BASE.getTime() + minutes * 60_000);
-}
+const FOUR_SUBTESTS: SubtestSchedule[] = [1, 2, 3, 4].map((n) => ({ id: n, order: n, durationMinutes: 15 }));
 
-function atSeconds(seconds: number) {
-	return new Date(BASE.getTime() + seconds * 1_000);
-}
+const sa = (
+	subtestId: number,
+	startedAt: Date,
+	deadline: Date,
+	completedAt: Date | null = null,
+	autoSubmitted = false,
+	id = 9 + subtestId,
+) => ({
+	id,
+	subtestId,
+	startedAt,
+	deadline,
+	completedAt,
+	status: completedAt ? ("finished" as const) : ("ongoing" as const),
+	autoSubmitted,
+});
 
-function atMs(ms: number) {
-	return new Date(BASE.getTime() + ms);
-}
+const mkInput = (overrides: Partial<AttemptTimelineInput> = {}): AttemptTimelineInput => ({
+	attemptStatus: "ongoing",
+	attemptDeadline: atMinutes(63),
+	breakEndsAt: null,
+	subtests: FOUR_SUBTESTS,
+	subtestAttempts: [sa(1, BASE, atMinutes(15))],
+	...overrides,
+});
 
-const FOUR_SUBTESTS: SubtestSchedule[] = [
-	{ id: 1, order: 1, durationMinutes: 15 },
-	{ id: 2, order: 2, durationMinutes: 15 },
-	{ id: 3, order: 3, durationMinutes: 15 },
-	{ id: 4, order: 4, durationMinutes: 15 },
-];
+const fin = (subtestId: number, completedAt: Date, autoSubmitted = true, subtestAttemptId = 9 + subtestId) => ({
+	kind: "finish_subtest" as const,
+	subtestAttemptId,
+	subtestId,
+	completedAt,
+	autoSubmitted,
+});
+
+const ins = (
+	subtestId: number,
+	startedAt: Date,
+	deadline: Date,
+	completedAt: Date | null = null,
+	autoSubmitted = Boolean(completedAt),
+) => ({
+	kind: "insert_subtest" as const,
+	subtestId,
+	startedAt,
+	deadline,
+	status: completedAt ? ("finished" as const) : ("ongoing" as const),
+	completedAt,
+	autoSubmitted,
+});
+
+const brk = (breakEndsAt: Date | null, overallDeadline = atMinutes(63)) => ({
+	kind: "set_break" as const,
+	breakEndsAt,
+	overallDeadline,
+});
+
+const finAttempt = (completedAt: Date) => ({ kind: "finish_attempt" as const, completedAt });
 
 describe("computeOverallDeadline", () => {
 	test("uses 60-second inter-subtest break constant", () => {
@@ -45,24 +89,10 @@ describe("computeOverallDeadline", () => {
 
 describe("reconcileTimeline", () => {
 	test("returns finished with null autoSubmittedSubtestId when attempt is already finished", () => {
-		const input: AttemptTimelineInput = {
+		const input = mkInput({
 			attemptStatus: "finished",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 4,
-					startedAt: atMinutes(48),
-					deadline: atMinutes(63),
-					completedAt: atMinutes(63),
-					status: "finished",
-					autoSubmitted: true,
-				},
-			],
-		};
-
+			subtestAttempts: [sa(4, atMinutes(48), atMinutes(63), atMinutes(63), true, 10)],
+		});
 		expect(reconcileTimeline(input, atMinutes(70))).toEqual({
 			mutations: [],
 			phase: { phase: "finished", autoSubmittedSubtestId: null },
@@ -70,483 +100,117 @@ describe("reconcileTimeline", () => {
 	});
 
 	test("returns zero mutations 1ms before ongoing subtest deadline", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		expect(reconcileTimeline(input, atMs(15 * 60_000 - 1))).toEqual({
+		expect(reconcileTimeline(mkInput(), atMs(15 * 60_000 - 1))).toEqual({
 			mutations: [],
-			phase: {
-				phase: "ongoing_subtest",
-				subtestId: 1,
-				startedAt: BASE,
-				deadline: atMinutes(15),
-			},
+			phase: { phase: "ongoing_subtest", subtestId: 1, startedAt: BASE, deadline: atMinutes(15) },
 		});
 	});
 
 	test("expires ongoing subtest at exact 0-second boundary into 60s break and preserves autoSubmittedSubtestId during break", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const initial = reconcileTimeline(input, atMinutes(15));
-		expect(initial).toEqual({
-			mutations: [
-				{
-					kind: "finish_subtest",
-					subtestAttemptId: 10,
-					subtestId: 1,
-					completedAt: atMinutes(15),
-					autoSubmitted: true,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: atMinutes(16),
-					overallDeadline: atMinutes(63),
-				},
-			],
-			phase: {
-				phase: "break",
-				nextSubtestId: 2,
-				breakEndsAt: atMinutes(16),
-				autoSubmittedSubtestId: 1,
-			},
+		expect(reconcileTimeline(mkInput(), atMinutes(15))).toEqual({
+			mutations: [fin(1, atMinutes(15)), brk(atMinutes(16))],
+			phase: { phase: "break", nextSubtestId: 2, breakEndsAt: atMinutes(16), autoSubmittedSubtestId: 1 },
 		});
 
-		const persistedBreakInput: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
+		const persistedBreak = mkInput({
 			breakEndsAt: atMinutes(16),
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: atMinutes(15),
-					status: "finished",
-					autoSubmitted: true,
-				},
-			],
-		};
-
-		const steadyBreak = reconcileTimeline(persistedBreakInput, atSeconds(15 * 60 + 30));
-		expect(steadyBreak).toEqual({
-			mutations: [],
-			phase: {
-				phase: "break",
-				nextSubtestId: 2,
-				breakEndsAt: atMinutes(16),
-				autoSubmittedSubtestId: 1,
-			},
+			subtestAttempts: [sa(1, BASE, atMinutes(15), atMinutes(15), true)],
 		});
 
-		const breakEnded = reconcileTimeline(persistedBreakInput, atMinutes(16));
-		expect(breakEnded).toEqual({
-			mutations: [
-				{
-					kind: "insert_subtest",
-					subtestId: 2,
-					startedAt: atMinutes(16),
-					deadline: atMinutes(31),
-					status: "ongoing",
-					completedAt: null,
-					autoSubmitted: false,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: null,
-					overallDeadline: atMinutes(63),
-				},
-			],
-			phase: {
-				phase: "ongoing_subtest",
-				subtestId: 2,
-				startedAt: atMinutes(16),
-				deadline: atMinutes(31),
-			},
+		expect(reconcileTimeline(persistedBreak, atSeconds(15 * 60 + 30))).toEqual({
+			mutations: [],
+			phase: { phase: "break", nextSubtestId: 2, breakEndsAt: atMinutes(16), autoSubmittedSubtestId: 1 },
+		});
+
+		expect(reconcileTimeline(persistedBreak, atMinutes(16))).toEqual({
+			mutations: [ins(2, atMinutes(16), atMinutes(31)), brk(null)],
+			phase: { phase: "ongoing_subtest", subtestId: 2, startedAt: atMinutes(16), deadline: atMinutes(31) },
 		});
 	});
 
 	test("keeps autoSubmittedSubtestId null during break after manual submit", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
+		const input = mkInput({
 			attemptDeadline: atMinutes(58),
 			breakEndsAt: atMinutes(11),
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: atMinutes(10),
-					status: "finished",
-					autoSubmitted: false,
-				},
-			],
-		};
-
+			subtestAttempts: [sa(1, BASE, atMinutes(15), atMinutes(10), false)],
+		});
 		expect(reconcileTimeline(input, atSeconds(10 * 60 + 30))).toEqual({
 			mutations: [],
-			phase: {
-				phase: "break",
-				nextSubtestId: 2,
-				breakEndsAt: atMinutes(11),
-				autoSubmittedSubtestId: null,
-			},
+			phase: { phase: "break", nextSubtestId: 2, breakEndsAt: atMinutes(11), autoSubmittedSubtestId: null },
 		});
 	});
 
 	test("chain-advances across 45 minutes offline into ongoing subtest 4 with full duration", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
+		const input = mkInput({
 			subtests: [FOUR_SUBTESTS[3]!, FOUR_SUBTESTS[1]!, FOUR_SUBTESTS[0]!, FOUR_SUBTESTS[2]!],
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const result = reconcileTimeline(input, atMinutes(60));
-		expect(result).toEqual({
+		});
+		expect(reconcileTimeline(input, atMinutes(60))).toEqual({
 			mutations: [
-				{
-					kind: "finish_subtest",
-					subtestAttemptId: 10,
-					subtestId: 1,
-					completedAt: atMinutes(15),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 2,
-					startedAt: atMinutes(16),
-					deadline: atMinutes(31),
-					status: "finished",
-					completedAt: atMinutes(31),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 3,
-					startedAt: atMinutes(32),
-					deadline: atMinutes(47),
-					status: "finished",
-					completedAt: atMinutes(47),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 4,
-					startedAt: atMinutes(48),
-					deadline: atMinutes(63),
-					status: "ongoing",
-					completedAt: null,
-					autoSubmitted: false,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: null,
-					overallDeadline: atMinutes(63),
-				},
+				fin(1, atMinutes(15)),
+				ins(2, atMinutes(16), atMinutes(31), atMinutes(31)),
+				ins(3, atMinutes(32), atMinutes(47), atMinutes(47)),
+				ins(4, atMinutes(48), atMinutes(63)),
+				brk(null),
 			],
-			phase: {
-				phase: "ongoing_subtest",
-				subtestId: 4,
-				startedAt: atMinutes(48),
-				deadline: atMinutes(63),
-			},
+			phase: { phase: "ongoing_subtest", subtestId: 4, startedAt: atMinutes(48), deadline: atMinutes(63) },
 		});
 	});
 
 	test("chain-advances into mid-break before subtest 4 with autoSubmittedSubtestId 3", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const result = reconcileTimeline(input, atSeconds(47 * 60 + 30));
-		expect(result).toEqual({
+		expect(reconcileTimeline(mkInput(), atSeconds(47 * 60 + 30))).toEqual({
 			mutations: [
-				{
-					kind: "finish_subtest",
-					subtestAttemptId: 10,
-					subtestId: 1,
-					completedAt: atMinutes(15),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 2,
-					startedAt: atMinutes(16),
-					deadline: atMinutes(31),
-					status: "finished",
-					completedAt: atMinutes(31),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 3,
-					startedAt: atMinutes(32),
-					deadline: atMinutes(47),
-					status: "finished",
-					completedAt: atMinutes(47),
-					autoSubmitted: true,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: atMinutes(48),
-					overallDeadline: atMinutes(63),
-				},
+				fin(1, atMinutes(15)),
+				ins(2, atMinutes(16), atMinutes(31), atMinutes(31)),
+				ins(3, atMinutes(32), atMinutes(47), atMinutes(47)),
+				brk(atMinutes(48)),
 			],
-			phase: {
-				phase: "break",
-				nextSubtestId: 4,
-				breakEndsAt: atMinutes(48),
-				autoSubmittedSubtestId: 3,
-			},
+			phase: { phase: "break", nextSubtestId: 4, breakEndsAt: atMinutes(48), autoSubmittedSubtestId: 3 },
 		});
 	});
 
 	test("chain-finishes entire attempt across 3 hours offline and clears autoSubmittedSubtestId on reopen", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const result = reconcileTimeline(input, atMinutes(180));
-		expect(result).toEqual({
+		const input = mkInput();
+		expect(reconcileTimeline(input, atMinutes(180))).toEqual({
 			mutations: [
-				{
-					kind: "finish_subtest",
-					subtestAttemptId: 10,
-					subtestId: 1,
-					completedAt: atMinutes(15),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 2,
-					startedAt: atMinutes(16),
-					deadline: atMinutes(31),
-					status: "finished",
-					completedAt: atMinutes(31),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 3,
-					startedAt: atMinutes(32),
-					deadline: atMinutes(47),
-					status: "finished",
-					completedAt: atMinutes(47),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 4,
-					startedAt: atMinutes(48),
-					deadline: atMinutes(63),
-					status: "finished",
-					completedAt: atMinutes(63),
-					autoSubmitted: true,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: null,
-					overallDeadline: atMinutes(63),
-				},
-				{
-					kind: "finish_attempt",
-					completedAt: atMinutes(63),
-				},
+				fin(1, atMinutes(15)),
+				ins(2, atMinutes(16), atMinutes(31), atMinutes(31)),
+				ins(3, atMinutes(32), atMinutes(47), atMinutes(47)),
+				ins(4, atMinutes(48), atMinutes(63), atMinutes(63)),
+				brk(null),
+				finAttempt(atMinutes(63)),
 			],
-			phase: {
-				phase: "finished",
-				autoSubmittedSubtestId: 4,
-			},
+			phase: { phase: "finished", autoSubmittedSubtestId: 4 },
 		});
-
-		const reopen = reconcileTimeline({ ...input, attemptStatus: "finished" }, atMinutes(181));
-		expect(reopen).toEqual({
+		expect(reconcileTimeline({ ...input, attemptStatus: "finished" }, atMinutes(181))).toEqual({
 			mutations: [],
 			phase: { phase: "finished", autoSubmittedSubtestId: null },
 		});
 	});
 
 	test("handles legacy null breakEndsAt between subtests by starting next subtest at now", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: atMinutes(10),
-					status: "finished",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const result = reconcileTimeline(input, atMinutes(12));
-		expect(result).toEqual({
-			mutations: [
-				{
-					kind: "insert_subtest",
-					subtestId: 2,
-					startedAt: atMinutes(12),
-					deadline: atMinutes(27),
-					status: "ongoing",
-					completedAt: null,
-					autoSubmitted: false,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: null,
-					overallDeadline: atMinutes(59),
-				},
-			],
-			phase: {
-				phase: "ongoing_subtest",
-				subtestId: 2,
-				startedAt: atMinutes(12),
-				deadline: atMinutes(27),
-			},
+		const input = mkInput({ subtestAttempts: [sa(1, BASE, atMinutes(15), atMinutes(10), false)] });
+		expect(reconcileTimeline(input, atMinutes(12))).toEqual({
+			mutations: [ins(2, atMinutes(12), atMinutes(27)), brk(null, atMinutes(59))],
+			phase: { phase: "ongoing_subtest", subtestId: 2, startedAt: atMinutes(12), deadline: atMinutes(27) },
 		});
 	});
 });
 
 describe("planSubmitSubtest", () => {
 	test("manual submit opens 60s break, shrinks overallDeadline, and retries idempotently during break", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const plan = planSubmitSubtest(input, 1, atMinutes(10));
-		expect(plan).toEqual({
+		expect(planSubmitSubtest(mkInput(), 1, atMinutes(10))).toEqual({
 			kind: "next",
 			nextSubtestId: 2,
 			breakDeadline: atMinutes(11),
 			autoCompletedByTimer: false,
-			mutations: [
-				{
-					kind: "finish_subtest",
-					subtestAttemptId: 10,
-					subtestId: 1,
-					completedAt: atMinutes(10),
-					autoSubmitted: false,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: atMinutes(11),
-					overallDeadline: atMinutes(58),
-				},
-			],
+			mutations: [fin(1, atMinutes(10), false), brk(atMinutes(11), atMinutes(58))],
 		});
 
-		const retryInput: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
+		const retryInput = mkInput({
 			attemptDeadline: atMinutes(58),
 			breakEndsAt: atMinutes(11),
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: atMinutes(10),
-					status: "finished",
-					autoSubmitted: false,
-				},
-			],
-		};
-
+			subtestAttempts: [sa(1, BASE, atMinutes(15), atMinutes(10), false)],
+		});
 		expect(planSubmitSubtest(retryInput, 1, atSeconds(10 * 60 + 20))).toEqual({
 			kind: "next",
 			nextSubtestId: 2,
@@ -554,7 +218,6 @@ describe("planSubmitSubtest", () => {
 			autoCompletedByTimer: false,
 			mutations: [],
 		});
-
 		expect(planSubmitSubtest(retryInput, 1, atMinutes(11))).toEqual({
 			kind: "next",
 			nextSubtestId: 2,
@@ -565,64 +228,16 @@ describe("planSubmitSubtest", () => {
 	});
 
 	test("timeout submit within 60s enters break with autoCompletedByTimer true and retries idempotently", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const plan = planSubmitSubtest(input, 1, atSeconds(15 * 60 + 20));
-		expect(plan).toEqual({
+		expect(planSubmitSubtest(mkInput(), 1, atSeconds(15 * 60 + 20))).toEqual({
 			kind: "next",
 			nextSubtestId: 2,
 			breakDeadline: atMinutes(16),
 			autoCompletedByTimer: true,
-			mutations: [
-				{
-					kind: "finish_subtest",
-					subtestAttemptId: 10,
-					subtestId: 1,
-					completedAt: atMinutes(15),
-					autoSubmitted: true,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: atMinutes(16),
-					overallDeadline: atMinutes(63),
-				},
-			],
+			mutations: [fin(1, atMinutes(15)), brk(atMinutes(16))],
 		});
 
 		const retry = planSubmitSubtest(
-			{
-				attemptStatus: "ongoing",
-				attemptDeadline: atMinutes(63),
-				breakEndsAt: atMinutes(16),
-				subtests: FOUR_SUBTESTS,
-				subtestAttempts: [
-					{
-						id: 10,
-						subtestId: 1,
-						startedAt: BASE,
-						deadline: atMinutes(15),
-						completedAt: atMinutes(15),
-						status: "finished",
-						autoSubmitted: true,
-					},
-				],
-			},
+			mkInput({ breakEndsAt: atMinutes(16), subtestAttempts: [sa(1, BASE, atMinutes(15), atMinutes(15), true)] }),
 			1,
 			atSeconds(15 * 60 + 40),
 		);
@@ -636,118 +251,29 @@ describe("planSubmitSubtest", () => {
 	});
 
 	test("late submit after multiple expired breaks chain-advances to active subtest and retries idempotently", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const plan = planSubmitSubtest(input, 1, atMinutes(55));
-		expect(plan).toEqual({
+		expect(planSubmitSubtest(mkInput(), 1, atMinutes(55))).toEqual({
 			kind: "next",
 			nextSubtestId: 4,
 			breakDeadline: null,
 			autoCompletedByTimer: true,
 			mutations: [
-				{
-					kind: "finish_subtest",
-					subtestAttemptId: 10,
-					subtestId: 1,
-					completedAt: atMinutes(15),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 2,
-					startedAt: atMinutes(16),
-					deadline: atMinutes(31),
-					status: "finished",
-					completedAt: atMinutes(31),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 3,
-					startedAt: atMinutes(32),
-					deadline: atMinutes(47),
-					status: "finished",
-					completedAt: atMinutes(47),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 4,
-					startedAt: atMinutes(48),
-					deadline: atMinutes(63),
-					status: "ongoing",
-					completedAt: null,
-					autoSubmitted: false,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: null,
-					overallDeadline: atMinutes(63),
-				},
+				fin(1, atMinutes(15)),
+				ins(2, atMinutes(16), atMinutes(31), atMinutes(31)),
+				ins(3, atMinutes(32), atMinutes(47), atMinutes(47)),
+				ins(4, atMinutes(48), atMinutes(63)),
+				brk(null),
 			],
 		});
 
 		const retry = planSubmitSubtest(
-			{
-				attemptStatus: "ongoing",
-				attemptDeadline: atMinutes(63),
-				breakEndsAt: null,
-				subtests: FOUR_SUBTESTS,
+			mkInput({
 				subtestAttempts: [
-					{
-						id: 10,
-						subtestId: 1,
-						startedAt: BASE,
-						deadline: atMinutes(15),
-						completedAt: atMinutes(15),
-						status: "finished",
-						autoSubmitted: true,
-					},
-					{
-						id: 11,
-						subtestId: 2,
-						startedAt: atMinutes(16),
-						deadline: atMinutes(31),
-						completedAt: atMinutes(31),
-						status: "finished",
-						autoSubmitted: true,
-					},
-					{
-						id: 12,
-						subtestId: 3,
-						startedAt: atMinutes(32),
-						deadline: atMinutes(47),
-						completedAt: atMinutes(47),
-						status: "finished",
-						autoSubmitted: true,
-					},
-					{
-						id: 13,
-						subtestId: 4,
-						startedAt: atMinutes(48),
-						deadline: atMinutes(63),
-						completedAt: null,
-						status: "ongoing",
-						autoSubmitted: false,
-					},
+					sa(1, BASE, atMinutes(15), atMinutes(15), true),
+					sa(2, atMinutes(16), atMinutes(31), atMinutes(31), true),
+					sa(3, atMinutes(32), atMinutes(47), atMinutes(47), true),
+					sa(4, atMinutes(48), atMinutes(63)),
 				],
-			},
+			}),
 			1,
 			atMinutes(56),
 		);
@@ -761,127 +287,35 @@ describe("planSubmitSubtest", () => {
 	});
 
 	test("late submit after entire tryout elapsed chain-finishes and retries idempotently", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const plan = planSubmitSubtest(input, 1, atMinutes(180));
+		const plan = planSubmitSubtest(mkInput(), 1, atMinutes(180));
 		expect(plan.kind).toBe("completed");
 		if (plan.kind === "completed") {
 			expect(plan.autoCompletedByTimer).toBe(true);
-			expect(plan.mutations.at(-1)).toEqual({
-				kind: "finish_attempt",
-				completedAt: atMinutes(63),
-			});
+			expect(plan.mutations.at(-1)).toEqual(finAttempt(atMinutes(63)));
 		}
 
 		const retry = planSubmitSubtest(
-			{
-				attemptStatus: "finished",
-				attemptDeadline: atMinutes(63),
-				breakEndsAt: null,
-				subtests: FOUR_SUBTESTS,
-				subtestAttempts: [
-					{
-						id: 10,
-						subtestId: 1,
-						startedAt: BASE,
-						deadline: atMinutes(15),
-						completedAt: atMinutes(15),
-						status: "finished",
-						autoSubmitted: true,
-					},
-				],
-			},
+			mkInput({ attemptStatus: "finished", subtestAttempts: [sa(1, BASE, atMinutes(15), atMinutes(15), true)] }),
 			1,
 			atMinutes(181),
 		);
-		expect(retry).toEqual({
-			kind: "completed",
-			autoCompletedByTimer: true,
-			mutations: [],
-		});
+		expect(retry).toEqual({ kind: "completed", autoCompletedByTimer: true, mutations: [] });
 	});
 
 	test("final subtest timeout submit succeeds even when now >= attemptDeadline", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 13,
-					subtestId: 4,
-					startedAt: atMinutes(48),
-					deadline: atMinutes(63),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const plan = planSubmitSubtest(input, 4, atMinutes(70));
-		expect(plan).toEqual({
+		const input = mkInput({ subtestAttempts: [sa(4, atMinutes(48), atMinutes(63))] });
+		expect(planSubmitSubtest(input, 4, atMinutes(70))).toEqual({
 			kind: "completed",
 			autoCompletedByTimer: true,
-			mutations: [
-				{
-					kind: "finish_subtest",
-					subtestAttemptId: 13,
-					subtestId: 4,
-					completedAt: atMinutes(63),
-					autoSubmitted: true,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: null,
-					overallDeadline: atMinutes(63),
-				},
-				{
-					kind: "finish_attempt",
-					completedAt: atMinutes(63),
-				},
-			],
+			mutations: [fin(4, atMinutes(63)), brk(null), finAttempt(atMinutes(63))],
 		});
 	});
 });
 
 describe("planStartSubtest", () => {
 	test("returns existing attempt with zero mutations when already persisted", () => {
-		const existingAttempt = {
-			id: 11,
-			subtestId: 2,
-			startedAt: atMinutes(16),
-			deadline: atMinutes(31),
-			completedAt: null,
-			status: "ongoing" as const,
-			autoSubmitted: false,
-		};
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [existingAttempt],
-		};
-
-		expect(planStartSubtest(input, 2, atMinutes(20))).toEqual({
+		const existingAttempt = sa(2, atMinutes(16), atMinutes(31));
+		expect(planStartSubtest(mkInput({ subtestAttempts: [existingAttempt] }), 2, atMinutes(20))).toEqual({
 			kind: "existing",
 			subtestAttempt: existingAttempt,
 			mutations: [],
@@ -889,26 +323,12 @@ describe("planStartSubtest", () => {
 	});
 
 	test("allows early skip-break during break and shrinks overallDeadline", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
+		const input = mkInput({
 			attemptDeadline: atMinutes(58),
 			breakEndsAt: atMinutes(11),
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: atMinutes(10),
-					status: "finished",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const plan = planStartSubtest(input, 2, atSeconds(10 * 60 + 20));
-		expect(plan).toEqual({
+			subtestAttempts: [sa(1, BASE, atMinutes(15), atMinutes(10), false)],
+		});
+		expect(planStartSubtest(input, 2, atSeconds(10 * 60 + 20))).toEqual({
 			kind: "start",
 			subtestId: 2,
 			startedAt: atSeconds(10 * 60 + 20),
@@ -916,46 +336,16 @@ describe("planStartSubtest", () => {
 			status: "ongoing",
 			completedAt: null,
 			autoSubmitted: false,
-			mutations: [
-				{
-					kind: "insert_subtest",
-					subtestId: 2,
-					startedAt: atSeconds(10 * 60 + 20),
-					deadline: atSeconds(25 * 60 + 20),
-					status: "ongoing",
-					completedAt: null,
-					autoSubmitted: false,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: null,
-					overallDeadline: atSeconds(57 * 60 + 20),
-				},
-			],
+			mutations: [ins(2, atSeconds(10 * 60 + 20), atSeconds(25 * 60 + 20)), brk(null, atSeconds(57 * 60 + 20))],
 		});
 	});
 
 	test("starts target at breakEndsAt via reconciliation when now >= breakEndsAt", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
+		const input = mkInput({
 			breakEndsAt: atMinutes(16),
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: atMinutes(15),
-					status: "finished",
-					autoSubmitted: true,
-				},
-			],
-		};
-
-		const plan = planStartSubtest(input, 2, atMinutes(17));
-		expect(plan).toEqual({
+			subtestAttempts: [sa(1, BASE, atMinutes(15), atMinutes(15), true)],
+		});
+		expect(planStartSubtest(input, 2, atMinutes(17))).toEqual({
 			kind: "start",
 			subtestId: 2,
 			startedAt: atMinutes(16),
@@ -963,46 +353,12 @@ describe("planStartSubtest", () => {
 			status: "ongoing",
 			completedAt: null,
 			autoSubmitted: false,
-			mutations: [
-				{
-					kind: "insert_subtest",
-					subtestId: 2,
-					startedAt: atMinutes(16),
-					deadline: atMinutes(31),
-					status: "ongoing",
-					completedAt: null,
-					autoSubmitted: false,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: null,
-					overallDeadline: atMinutes(63),
-				},
-			],
+			mutations: [ins(2, atMinutes(16), atMinutes(31)), brk(null)],
 		});
 	});
 
 	test("replaces intermediate set_break when skipping break right as previous subtest expires", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
-		const plan = planStartSubtest(input, 2, atSeconds(15 * 60 + 20));
-		expect(plan).toEqual({
+		expect(planStartSubtest(mkInput(), 2, atSeconds(15 * 60 + 20))).toEqual({
 			kind: "start",
 			subtestId: 2,
 			startedAt: atSeconds(15 * 60 + 20),
@@ -1011,50 +367,15 @@ describe("planStartSubtest", () => {
 			completedAt: null,
 			autoSubmitted: false,
 			mutations: [
-				{
-					kind: "finish_subtest",
-					subtestAttemptId: 10,
-					subtestId: 1,
-					completedAt: atMinutes(15),
-					autoSubmitted: true,
-				},
-				{
-					kind: "insert_subtest",
-					subtestId: 2,
-					startedAt: atSeconds(15 * 60 + 20),
-					deadline: atSeconds(30 * 60 + 20),
-					status: "ongoing",
-					completedAt: null,
-					autoSubmitted: false,
-				},
-				{
-					kind: "set_break",
-					breakEndsAt: null,
-					overallDeadline: atSeconds(62 * 60 + 20),
-				},
+				fin(1, atMinutes(15)),
+				ins(2, atSeconds(15 * 60 + 20), atSeconds(30 * 60 + 20)),
+				brk(null, atSeconds(62 * 60 + 20)),
 			],
 		});
 	});
 
 	test("rejects out-of-order, unknown, and already-finished attempts", () => {
-		const duringSubtest1: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
-
+		const duringSubtest1 = mkInput();
 		expect(planStartSubtest(duringSubtest1, 2, atMinutes(5))).toEqual({
 			kind: "invalid",
 			reason: "prerequisite_not_finished",
@@ -1072,104 +393,25 @@ describe("planStartSubtest", () => {
 
 describe("planMissingSubtestsForFinalization", () => {
 	test("creates finished autoSubmitted entries only for missing subtests", () => {
-		const input: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: FOUR_SUBTESTS,
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: atMinutes(15),
-					status: "finished",
-					autoSubmitted: true,
-				},
-			],
-		};
-
-		const missing = planMissingSubtestsForFinalization(input, atMinutes(70));
-		expect(missing).toEqual([
-			{
-				kind: "insert_subtest",
-				subtestId: 2,
-				startedAt: atMinutes(16),
-				deadline: atMinutes(31),
-				status: "finished",
-				completedAt: atMinutes(31),
-				autoSubmitted: true,
-			},
-			{
-				kind: "insert_subtest",
-				subtestId: 3,
-				startedAt: atMinutes(32),
-				deadline: atMinutes(47),
-				status: "finished",
-				completedAt: atMinutes(47),
-				autoSubmitted: true,
-			},
-			{
-				kind: "insert_subtest",
-				subtestId: 4,
-				startedAt: atMinutes(48),
-				deadline: atMinutes(63),
-				status: "finished",
-				completedAt: atMinutes(63),
-				autoSubmitted: true,
-			},
+		const input = mkInput({ subtestAttempts: [sa(1, BASE, atMinutes(15), atMinutes(15), true)] });
+		expect(planMissingSubtestsForFinalization(input, atMinutes(70))).toEqual([
+			ins(2, atMinutes(16), atMinutes(31), atMinutes(31)),
+			ins(3, atMinutes(32), atMinutes(47), atMinutes(47)),
+			ins(4, atMinutes(48), atMinutes(63), atMinutes(63)),
 		]);
 	});
 
 	test("returns empty array when all subtests already have rows and handles empty subtestAttempts", () => {
-		const allPresent: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: [FOUR_SUBTESTS[0]!],
-			subtestAttempts: [
-				{
-					id: 10,
-					subtestId: 1,
-					startedAt: BASE,
-					deadline: atMinutes(15),
-					completedAt: null,
-					status: "ongoing",
-					autoSubmitted: false,
-				},
-			],
-		};
+		expect(planMissingSubtestsForFinalization(mkInput({ subtests: [FOUR_SUBTESTS[0]!] }), atMinutes(20))).toEqual([]);
 
-		expect(planMissingSubtestsForFinalization(allPresent, atMinutes(20))).toEqual([]);
-
-		const nonePresent: AttemptTimelineInput = {
-			attemptStatus: "ongoing",
-			attemptDeadline: atMinutes(63),
-			breakEndsAt: null,
-			subtests: [FOUR_SUBTESTS[0]!, FOUR_SUBTESTS[1]!],
-			subtestAttempts: [],
-		};
-
-		expect(planMissingSubtestsForFinalization(nonePresent, atMinutes(20))).toEqual([
-			{
-				kind: "insert_subtest",
-				subtestId: 1,
-				startedAt: atMinutes(20),
-				deadline: atMinutes(20),
-				status: "finished",
-				completedAt: atMinutes(20),
-				autoSubmitted: true,
-			},
-			{
-				kind: "insert_subtest",
-				subtestId: 2,
-				startedAt: atMinutes(20),
-				deadline: atMinutes(20),
-				status: "finished",
-				completedAt: atMinutes(20),
-				autoSubmitted: true,
-			},
+		expect(
+			planMissingSubtestsForFinalization(
+				mkInput({ subtests: [FOUR_SUBTESTS[0]!, FOUR_SUBTESTS[1]!], subtestAttempts: [] }),
+				atMinutes(20),
+			),
+		).toEqual([
+			ins(1, atMinutes(20), atMinutes(20), atMinutes(20)),
+			ins(2, atMinutes(20), atMinutes(20), atMinutes(20)),
 		]);
 	});
 });

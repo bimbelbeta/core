@@ -109,7 +109,7 @@ function RouteComponent() {
 			submitSubtestMutation.mutate({ tryoutId: tryoutId, subtestId: data.currentSubtest.id });
 			router.navigate({ to: "/tryout" });
 		}
-	}, [isExpired, data, tryoutId, submitSubtestMutation, router.navigate, canAutoSubmit]);
+	}, [isExpired, data, tryoutId, submitSubtestMutation, router, canAutoSubmit]);
 
 	if (isPending) {
 		return (

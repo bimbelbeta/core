@@ -3,39 +3,13 @@ import { db } from "@bimbelbeta/db";
 import { question } from "@bimbelbeta/db/schema/question";
 import { call } from "@orpc/server";
 import { inArray } from "drizzle-orm";
-import type { Session } from "@/context";
 import { appRouter } from "@/routers";
+import { makeSession } from "@/test-fixtures";
 
 const enabled = !!process.env.TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.TEST_DATABASE_URL;
 const marker = `gallery-${crypto.randomUUID()}`;
 const now = new Date();
-const session = {
-	user: {
-		id: marker,
-		name: "Gallery integration test",
-		email: `${marker}@example.com`,
-		emailVerified: true,
-		image: null,
-		createdAt: now,
-		updatedAt: now,
-		role: "admin",
-		isPremium: false,
-		premiumExpiresAt: null,
-		tryoutCredits: 0,
-		targetUniversityId: null,
-		targetStudyProgramId: null,
-	},
-	session: {
-		id: marker,
-		userId: marker,
-		token: marker,
-		expiresAt: new Date("2100-01-01"),
-		createdAt: now,
-		updatedAt: now,
-		ipAddress: null,
-		userAgent: null,
-	},
-} satisfies Session;
+const session = makeSession({ id: marker, role: "admin", tryoutCredits: 0 });
 const options = { context: { session } };
 const endpoint = appRouter.admin.tryout.questions.listImages;
 const ids: number[] = [];

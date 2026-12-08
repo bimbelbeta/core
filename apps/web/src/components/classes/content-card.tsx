@@ -1,3 +1,4 @@
+import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import {
 	CaretRightIcon,
 	CheckCircleIcon,
@@ -14,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
-import { canAccessContent } from "@/lib/premium-config";
 import { cn } from "@/lib/utils";
 import type { ContentActionItem, ContentListItem } from "./classes-types";
 

@@ -1,16 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type * as React from "react";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-
-function ItemGroup({ className, ...props }: React.ComponentProps<"ul">) {
-	return <ul data-slot="item-group" className={cn("group/item-group flex flex-col", className)} {...props} />;
-}
-
-function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Separator>) {
-	return <Separator data-slot="item-separator" orientation="horizontal" className={cn("my-0", className)} {...props} />;
-}
 
 const itemVariants = cva(
 	"group/item focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-accent/50 data-[selected=true]:border-primary data-[selected=true]:bg-primary/5 [button]:hover:bg-muted/50 [label]:hover:bg-muted/50 has-[>button:enabled]:hover:bg-muted/50 flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-[3px] aria-disabled:opacity-60 [a]:transition-colors",
@@ -110,20 +101,6 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
-	return (
-		<p
-			data-slot="item-description"
-			className={cn(
-				"text-muted-foreground line-clamp-2 text-sm leading-normal font-normal text-balance",
-				"[&>a:hover]:text-primary [&>a]:underline [&>a]:underline-offset-4",
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
-
 function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
 	return <div data-slot="item-actions" className={cn("flex items-center gap-2", className)} {...props} />;
 }
@@ -138,25 +115,4 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
-	return (
-		<div
-			data-slot="item-footer"
-			className={cn("flex basis-full items-center justify-between gap-2", className)}
-			{...props}
-		/>
-	);
-}
-
-export {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemFooter,
-	ItemGroup,
-	ItemHeader,
-	ItemMedia,
-	ItemSeparator,
-	ItemTitle,
-};
+export { Item, ItemActions, ItemContent, ItemHeader, ItemMedia, ItemTitle };

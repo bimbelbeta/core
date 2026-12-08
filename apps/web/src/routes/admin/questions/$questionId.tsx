@@ -30,7 +30,7 @@ import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
-import { EditQuestionForm } from "./-components/edit-question-form";
+import { QuestionForm } from "./-components/question-form";
 
 const searchSchema = type({
 	"tryoutId?": "number",
@@ -67,7 +67,7 @@ function QuestionDetailPage() {
 
 	if (isEditing) {
 		return (
-			<EditQuestionForm
+			<QuestionForm
 				question={{
 					id: question.id,
 					type: question.type,

@@ -98,4 +98,4 @@ function FilterMenu({ fields }: { fields: FilterField[] }) {
 	);
 }
 
-export { FilterMenu, type FilterField, type FilterOption };
+export { FilterMenu };

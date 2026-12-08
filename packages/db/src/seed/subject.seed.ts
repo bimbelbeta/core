@@ -259,1202 +259,309 @@ export async function seedSubtest(db: NodePgDatabase) {
 	});
 }
 
+const DEFAULT_VIDEO_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+const h = (level: number, text: string) => ({ type: "heading", attrs: { level }, content: [{ type: "text", text }] });
+const p = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
+const ul = (items: string[]) => ({
+	type: "bulletList",
+	content: items.map((text) => ({ type: "listItem", content: [p(text)] })),
+});
+const doc = (...content: Record<string, unknown>[]) => ({ type: "doc", content });
+
 const CONTENT_DATA = [
-	// UTBK - Kemampuan Penalaran Umum (PU)
 	{
 		subjectId: 1,
 		title: "Pengantar Penalaran Deduktif",
 		order: 1,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Penalaran Deduktif" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Penalaran deduktif adalah proses penalaran yang bergerak dari pernyataan umum ke pernyataan khusus. Metode ini sering disebut sebagai pendekatan top-down.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Ciri-ciri Penalaran Deduktif" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Dimulai dari prinsip atau hukum umum" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Menuju kesimpulan yang lebih spesifik" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Menggunakan silogisme sebagai dasar penalaran" }],
-								},
-							],
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Contoh Penalaran Deduktif" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Semua manusia akan mati (premis mayor). Socrates adalah manusia (premis minor). Therefore, Socrates akan mati (kesimpulan).",
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Penalaran Deduktif"),
+			p(
+				"Penalaran deduktif adalah proses penalaran yang bergerak dari pernyataan umum ke pernyataan khusus. Metode ini sering disebut sebagai pendekatan top-down.",
+			),
+			h(2, "Ciri-ciri Penalaran Deduktif"),
+			ul([
+				"Dimulai dari prinsip atau hukum umum",
+				"Menuju kesimpulan yang lebih spesifik",
+				"Menggunakan silogisme sebagai dasar penalaran",
+			]),
+			h(2, "Contoh Penalaran Deduktif"),
+			p(
+				"Semua manusia akan mati (premis mayor). Socrates adalah manusia (premis minor). Therefore, Socrates akan mati (kesimpulan).",
+			),
+		),
 	},
 	{
 		subjectId: 1,
 		title: "Penalaran Induktif",
 		order: 2,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Penalaran Induktif" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Penalaran induktif adalah proses penalaran yang bergerak dari pernyataan khusus ke pernyataan umum. Metode ini sering disebut sebagai pendekatan bottom-up.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Ciri-ciri Penalaran Induktif" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Dimulai dari fakta-fakta khusus" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Menuju kesimpulan yang bersifat umum" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Kesimpulan bersifat probabilistik (tidak pasti)" }],
-								},
-							],
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Contoh Penalaran Induktif" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Burung elang terbang, burung pipit terbang, burung gagak terbang. Therefore, semua burung dapat terbang (kesimpulan yang tidak selalu benar).",
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Penalaran Induktif"),
+			p(
+				"Penalaran induktif adalah proses penalaran yang bergerak dari pernyataan khusus ke pernyataan umum. Metode ini sering disebut sebagai pendekatan bottom-up.",
+			),
+			h(2, "Ciri-ciri Penalaran Induktif"),
+			ul([
+				"Dimulai dari fakta-fakta khusus",
+				"Menuju kesimpulan yang bersifat umum",
+				"Kesimpulan bersifat probabilistik (tidak pasti)",
+			]),
+			h(2, "Contoh Penalaran Induktif"),
+			p(
+				"Burung elang terbang, burung pipit terbang, burung gagak terbang. Therefore, semua burung dapat terbang (kesimpulan yang tidak selalu benar).",
+			),
+		),
 	},
 	{
 		subjectId: 1,
 		title: "Logika dan Himpunan",
 		order: 3,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Logika dan Himpunan" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Himpunan adalah kumpulan objek yang memiliki definisi yang jelas. Dalam penalaran, himpunan digunakan untuk mengklasifikasikan dan mengorganisir informasi.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Operasi Himpunan" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Irisan (∩): Elemen yang dimiliki kedua himpunan" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Gabungan (∪): Elemen yang dimiliki minimal satu himpunan" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Komplemen (A^c): Elemen yang tidak dimiliki himpunan" }],
-								},
-							],
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Penerapan dalam Penalaran" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Konsep himpunan sering digunakan dalam soal penalaran untuk menguji kemampuan logika dan kemampuan membedakan kategori.",
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Logika dan Himpunan"),
+			p(
+				"Himpunan adalah kumpulan objek yang memiliki definisi yang jelas. Dalam penalaran, himpunan digunakan untuk mengklasifikasikan dan mengorganisir informasi.",
+			),
+			h(2, "Operasi Himpunan"),
+			ul([
+				"Irisan (∩): Elemen yang dimiliki kedua himpunan",
+				"Gabungan (∪): Elemen yang dimiliki minimal satu himpunan",
+				"Komplemen (A^c): Elemen yang tidak dimiliki himpunan",
+			]),
+			h(2, "Penerapan dalam Penalaran"),
+			p(
+				"Konsep himpunan sering digunakan dalam soal penalaran untuk menguji kemampuan logika dan kemampuan membedakan kategori.",
+			),
+		),
 	},
 	{
 		subjectId: 1,
 		title: "Pola Bilangan dan Deret",
 		order: 4,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Pola Bilangan dan Deret" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Pola bilangan adalah susunan bilangan yang mengikuti aturan tertentu. Deret adalah penjumlahan dari urutan bilangan.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Jenis-jenis Pola Bilangan" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Pola bilangan ganjil: 1, 3, 5, 7, 9, ..." }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Pola bilangan genap: 2, 4, 6, 8, 10, ..." }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Pola bilangan segitiga: 1, 3, 6, 10, 15, ..." }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Pola bilangan kuadrat: 1, 4, 9, 16, 25, ..." }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Pola Bilangan dan Deret"),
+			p(
+				"Pola bilangan adalah susunan bilangan yang mengikuti aturan tertentu. Deret adalah penjumlahan dari urutan bilangan.",
+			),
+			h(2, "Jenis-jenis Pola Bilangan"),
+			ul([
+				"Pola bilangan ganjil: 1, 3, 5, 7, 9, ...",
+				"Pola bilangan genap: 2, 4, 6, 8, 10, ...",
+				"Pola bilangan segitiga: 1, 3, 6, 10, 15, ...",
+				"Pola bilangan kuadrat: 1, 4, 9, 16, 25, ...",
+			]),
+		),
 	},
 	{
 		subjectId: 1,
 		title: "Analogi Verbal",
 		order: 5,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Analogi Verbal" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Analogi verbal adalah hubungan kemiripan antara dua pasang kata yang memiliki pola atau relasi yang sama.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Jenis-jenis Relasi" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Sinonim: Kata yang memiliki makna sama" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Antonim: Kata yang memiliki makna berlawanan" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Bagian-keseluruhan: Hubungan bagian dengan keseluruhan" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Sebab-akibat: Hubungan kausal antara dua hal" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Analogi Verbal"),
+			p("Analogi verbal adalah hubungan kemiripan antara dua pasang kata yang memiliki pola atau relasi yang sama."),
+			h(2, "Jenis-jenis Relasi"),
+			ul([
+				"Sinonim: Kata yang memiliki makna sama",
+				"Antonim: Kata yang memiliki makna berlawanan",
+				"Bagian-keseluruhan: Hubungan bagian dengan keseluruhan",
+				"Sebab-akibat: Hubungan kausal antara dua hal",
+			]),
+		),
 	},
-	// UTBK - Pengetahuan Kuantitatif (PK)
 	{
 		subjectId: 4,
 		title: "Aritmatika Dasar",
 		order: 1,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Aritmatika Dasar" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Aritmatika mencakup operasi dasar matematika: penjumlahan, pengurangan, perkalian, dan pembagian.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Sifat-sifat Operasi" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Komutatif: a + b = b + a" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Asosiatif: (a + b) + c = a + (b + c)" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Distributif: a × (b + c) = (a × b) + (a × c)" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Aritmatika Dasar"),
+			p("Aritmatika mencakup operasi dasar matematika: penjumlahan, pengurangan, perkalian, dan pembagian."),
+			h(2, "Sifat-sifat Operasi"),
+			ul([
+				"Komutatif: a + b = b + a",
+				"Asosiatif: (a + b) + c = a + (b + c)",
+				"Distributif: a × (b + c) = (a × b) + (a × c)",
+			]),
+		),
 	},
 	{
 		subjectId: 4,
 		title: "Perbandingan dan Proporsi",
 		order: 2,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Perbandingan dan Proporsi" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Perbandingan adalah hubungan antara dua atau lebih kuantitas. Proporsi adalah pernyataan bahwa dua perbandingan adalah sama.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Jenis Perbandingan" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Perbandingan senilai: Jika x naik, y naik" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Perbandingan berbalik nilai: Jika x naik, y turun" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Perbandingan dan Proporsi"),
+			p(
+				"Perbandingan adalah hubungan antara dua atau lebih kuantitas. Proporsi adalah pernyataan bahwa dua perbandingan adalah sama.",
+			),
+			h(2, "Jenis Perbandingan"),
+			ul(["Perbandingan senilai: Jika x naik, y naik", "Perbandingan berbalik nilai: Jika x naik, y turun"]),
+		),
 	},
 	{
 		subjectId: 4,
 		title: "Statistika Dasar",
 		order: 3,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Statistika Dasar" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Statistika adalah ilmu yang mempelajari pengumpulan, pengolahan, analisis, dan interpretasi data.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Ukuran Pemusatan Data" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Mean (rata-rata): Jumlah data dibagi banyaknya data" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Median: Nilai tengah setelah data diurutkan" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Modus: Nilai yang paling sering muncul" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Statistika Dasar"),
+			p("Statistika adalah ilmu yang mempelajari pengumpulan, pengolahan, analisis, dan interpretasi data."),
+			h(2, "Ukuran Pemusatan Data"),
+			ul([
+				"Mean (rata-rata): Jumlah data dibagi banyaknya data",
+				"Median: Nilai tengah setelah data diurutkan",
+				"Modus: Nilai yang paling sering muncul",
+			]),
+		),
 	},
-	// SD - Matematika SD
 	{
 		subjectId: 8,
 		title: "Operasi Hitung Bilangan Bulat",
 		order: 1,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Operasi Hitung Bilangan Bulat" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Bilangan bulat terdiri dari bilangan positif, negatif, dan nol. Kita dapat melakukan berbagai operasi hitung dengan bilangan bulat.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Aturan Penjumlahan dan Pengurangan" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Positif + Positif = Positif" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Negatif + Negatif = Negatif" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Positif + Negatif = Selisih (tanda mengikuti yang lebih besar)" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Operasi Hitung Bilangan Bulat"),
+			p(
+				"Bilangan bulat terdiri dari bilangan positif, negatif, dan nol. Kita dapat melakukan berbagai operasi hitung dengan bilangan bulat.",
+			),
+			h(2, "Aturan Penjumlahan dan Pengurangan"),
+			ul([
+				"Positif + Positif = Positif",
+				"Negatif + Negatif = Negatif",
+				"Positif + Negatif = Selisih (tanda mengikuti yang lebih besar)",
+			]),
+		),
 	},
 	{
 		subjectId: 8,
 		title: "Pecahan dan Desimal",
 		order: 2,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Pecahan dan Desimal" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Pecahan adalah bilangan yang menunjukkan bagian dari keseluruhan. Desimal adalah cara lain untuk menuliskan pecahan.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Jenis-jenis Pecahan" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Pecahan biasa: pembilang < penyebut" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Pecahan campuran: bilangan bulat + pecahan" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Pecahan desimal: ditulis dengan koma" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Pecahan dan Desimal"),
+			p(
+				"Pecahan adalah bilangan yang menunjukkan bagian dari keseluruhan. Desimal adalah cara lain untuk menuliskan pecahan.",
+			),
+			h(2, "Jenis-jenis Pecahan"),
+			ul([
+				"Pecahan biasa: pembilang < penyebut",
+				"Pecahan campuran: bilangan bulat + pecahan",
+				"Pecahan desimal: ditulis dengan koma",
+			]),
+		),
 	},
 	{
 		subjectId: 8,
 		title: "Geometri Bangun Datar",
 		order: 3,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Geometri Bangun Datar" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Bangun datar adalah bangun dua dimensi yang memiliki panjang dan lebar.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Macam-macam Bangun Datar" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Persegi: 4 sisi sama panjang, 4 sudut siku-siku" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Persegi panjang: sisi berhadapan sama panjang, 4 sudut siku-siku" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Segitiga: 3 sisi, 3 sudut" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Lingkaran: kurva tertutup dengan jarak sama ke titik pusat" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Geometri Bangun Datar"),
+			p("Bangun datar adalah bangun dua dimensi yang memiliki panjang dan lebar."),
+			h(2, "Macam-macam Bangun Datar"),
+			ul([
+				"Persegi: 4 sisi sama panjang, 4 sudut siku-siku",
+				"Persegi panjang: sisi berhadapan sama panjang, 4 sudut siku-siku",
+				"Segitiga: 3 sisi, 3 sudut",
+				"Lingkaran: kurva tertutup dengan jarak sama ke titik pusat",
+			]),
+		),
 	},
-	// SMP - Matematika SMP
 	{
 		subjectId: 15,
 		title: "Aljabar dan Persamaan Linear",
 		order: 1,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Aljabar dan Persamaan Linear" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Aljabar adalah cabang matematika yang menggunakan huruf untuk mewakili bilangan. Persamaan linear adalah persamaan dengan pangkat tertinggi 1.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Bentuk Umum Persamaan Linear" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Persamaan linear satu variabel: ax + b = 0",
-						},
-					],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Persamaan linear dua variabel: ax + by = c",
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Aljabar dan Persamaan Linear"),
+			p(
+				"Aljabar adalah cabang matematika yang menggunakan huruf untuk mewakili bilangan. Persamaan linear adalah persamaan dengan pangkat tertinggi 1.",
+			),
+			h(2, "Bentuk Umum Persamaan Linear"),
+			p("Persamaan linear satu variabel: ax + b = 0"),
+			p("Persamaan linear dua variabel: ax + by = c"),
+		),
 	},
 	{
 		subjectId: 15,
 		title: "Pythagoras dan Teorema Pythagoras",
 		order: 2,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Teorema Pythagoras" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Teorema Pythagoras menyatakan bahwa pada segitiga siku-siku, kuadrat sisi miring sama dengan jumlah kuadrat kedua sisi lainnya.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Rumus Pythagoras" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "c² = a² + b²",
-						},
-					],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Di mana c adalah sisi miring (hipotenusa), a dan b adalah sisi-sisi lainnya.",
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Teorema Pythagoras"),
+			p(
+				"Teorema Pythagoras menyatakan bahwa pada segitiga siku-siku, kuadrat sisi miring sama dengan jumlah kuadrat kedua sisi lainnya.",
+			),
+			h(2, "Rumus Pythagoras"),
+			p("c² = a² + b²"),
+			p("Di mana c adalah sisi miring (hipotenusa), a dan b adalah sisi-sisi lainnya."),
+		),
 	},
-	// SMA - Matematika SMA
 	{
 		subjectId: 22,
 		title: "Fungsi dan Grafik",
 		order: 1,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Fungsi dan Grafik" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Fungsi adalah relasi yang memetakan setiap anggota domain ke tepat satu anggota kodomain.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Jenis-jenis Fungsi" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Fungsi linear: f(x) = ax + b" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Fungsi kuadrat: f(x) = ax² + bx + c" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Fungsi eksponen: f(x) = aˣ" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Fungsi logaritma: f(x) = ᵃlog x" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Fungsi dan Grafik"),
+			p("Fungsi adalah relasi yang memetakan setiap anggota domain ke tepat satu anggota kodomain."),
+			h(2, "Jenis-jenis Fungsi"),
+			ul([
+				"Fungsi linear: f(x) = ax + b",
+				"Fungsi kuadrat: f(x) = ax² + bx + c",
+				"Fungsi eksponen: f(x) = aˣ",
+				"Fungsi logaritma: f(x) = ᵃlog x",
+			]),
+		),
 	},
 	{
 		subjectId: 22,
 		title: "Trigonometri",
 		order: 2,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Trigonometri" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Trigonometri adalah cabang matematika yang mempelajari hubungan antara sudut dan sisi dalam segitiga.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Perbandingan Trigonometri" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "sin α = depan / miring" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "cos α = samping / miring" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "tan α = depan / samping" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Trigonometri"),
+			p("Trigonometri adalah cabang matematika yang mempelajari hubungan antara sudut dan sisi dalam segitiga."),
+			h(2, "Perbandingan Trigonometri"),
+			ul(["sin α = depan / miring", "cos α = samping / miring", "tan α = depan / samping"]),
+		),
 	},
 	{
 		subjectId: 22,
 		title: "Limit Fungsi",
 		order: 3,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Limit Fungsi" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Limit adalah nilai yang didekati suatu fungsi ketika variabelnya mendekati suatu nilai tertentu.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Sifat-sifat Limit" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Limit jumlah = jumlah limit" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Limit selisih = selisih limit" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Limit kali = kali limit" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Limit bagi = bagi limit (penyebut ≠ 0)" }],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Limit Fungsi"),
+			p("Limit adalah nilai yang didekati suatu fungsi ketika variabelnya mendekati suatu nilai tertentu."),
+			h(2, "Sifat-sifat Limit"),
+			ul([
+				"Limit jumlah = jumlah limit",
+				"Limit selisih = selisih limit",
+				"Limit kali = kali limit",
+				"Limit bagi = bagi limit (penyebut ≠ 0)",
+			]),
+		),
 	},
-	// SMA - Fisika SMA
 	{
 		subjectId: 25,
 		title: "Gerak Lurus",
 		order: 1,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Gerak Lurus" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Gerak lurus adalah gerak benda pada lintasan garis lurus.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Jenis Gerak Lurus" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "GLB (Gerak Lurus Beraturan): kecepatan konstan" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "GLBB (Gerak Lurus Berubah Beraturan): percepatan konstan" }],
-								},
-							],
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Rumus-rumus Penting" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "v = s/t (kecepatan = jarak/waktu)",
-						},
-					],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "a = Δv/t (percepatan = perubahan kecepatan/waktu)",
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Gerak Lurus"),
+			p("Gerak lurus adalah gerak benda pada lintasan garis lurus."),
+			h(2, "Jenis Gerak Lurus"),
+			ul([
+				"GLB (Gerak Lurus Beraturan): kecepatan konstan",
+				"GLBB (Gerak Lurus Berubah Beraturan): percepatan konstan",
+			]),
+			h(2, "Rumus-rumus Penting"),
+			p("v = s/t (kecepatan = jarak/waktu)"),
+			p("a = Δv/t (percepatan = perubahan kecepatan/waktu)"),
+		),
 	},
 	{
 		subjectId: 25,
 		title: "Hukum Newton",
 		order: 2,
-		videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-		noteContent: {
-			type: "doc",
-			content: [
-				{
-					type: "heading",
-					attrs: { level: 1 },
-					content: [{ type: "text", text: "Hukum Newton" }],
-				},
-				{
-					type: "paragraph",
-					content: [
-						{
-							type: "text",
-							text: "Hukum Newton menjelaskan hubungan antara gaya, massa, dan percepatan benda.",
-						},
-					],
-				},
-				{
-					type: "heading",
-					attrs: { level: 2 },
-					content: [{ type: "text", text: "Tiga Hukum Newton" }],
-				},
-				{
-					type: "bulletList",
-					content: [
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [
-										{
-											type: "text",
-											text: "Hukum I (Inersia): Benda diam tetap diam, benda bergerak tetap bergerak dengan kecepatan konstan jika tidak ada gaya luar",
-										},
-									],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [{ type: "text", text: "Hukum II: F = m × a (gaya = massa × percepatan)" }],
-								},
-							],
-						},
-						{
-							type: "listItem",
-							content: [
-								{
-									type: "paragraph",
-									content: [
-										{
-											type: "text",
-											text: "Hukum III (Aksi-Reaksi): Setiap aksi memiliki reaksi yang sama besar tetapi berlawanan arah",
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		noteContent: doc(
+			h(1, "Hukum Newton"),
+			p("Hukum Newton menjelaskan hubungan antara gaya, massa, dan percepatan benda."),
+			h(2, "Tiga Hukum Newton"),
+			ul([
+				"Hukum I (Inersia): Benda diam tetap diam, benda bergerak tetap bergerak dengan kecepatan konstan jika tidak ada gaya luar",
+				"Hukum II: F = m × a (gaya = massa × percepatan)",
+				"Hukum III (Aksi-Reaksi): Setiap aksi memiliki reaksi yang sama besar tetapi berlawanan arah",
+			]),
+		),
 	},
 ];
 
@@ -1492,7 +599,7 @@ export async function seedContent(db: NodePgDatabase) {
 
 			await tx.insert(videoMaterial).values({
 				contentItemId: content.id,
-				videoUrl: sourceContent.videoUrl,
+				videoUrl: DEFAULT_VIDEO_URL,
 				content: {},
 			});
 

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
-import { CreateQuestionForm } from "@/routes/admin/questions/-components/create-question-form";
+import { QuestionForm } from "@/routes/admin/questions/-components/question-form";
 
 export const Route = createFileRoute("/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new")({
 	staticData: { breadcrumb: "Buat soal" },
@@ -11,25 +11,12 @@ function CreateQuestionPage() {
 	const { tryoutId, subtestId: rawSubtestId } = Route.useParams();
 	const subtestId = parseRouteParamToNumber(rawSubtestId);
 	const navigate = useNavigate();
+	const goBack = () =>
+		navigate({
+			to: "/admin/tryouts/$tryoutId",
+			params: { tryoutId },
+			search: { tab: "subtests", subtest: subtestId },
+		});
 
-	return (
-		<CreateQuestionForm
-			questionType="multiple_choice"
-			subtestId={subtestId}
-			onSuccess={() => {
-				navigate({
-					to: "/admin/tryouts/$tryoutId",
-					params: { tryoutId },
-					search: { tab: "subtests", subtest: subtestId },
-				});
-			}}
-			onCancel={() => {
-				navigate({
-					to: "/admin/tryouts/$tryoutId",
-					params: { tryoutId },
-					search: { tab: "subtests", subtest: subtestId },
-				});
-			}}
-		/>
-	);
+	return <QuestionForm subtestId={subtestId} onSuccess={goBack} onCancel={goBack} />;
 }
