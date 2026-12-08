@@ -3,6 +3,7 @@ import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { buildDateIdCursorPage, decodeDateIdPage } from "@/lib/pagination/cursor";
+import { availabilityOf } from "./availability";
 import { flattenReviewQuestions, flattenTryoutQuestions } from "./question-utils";
 import { type AttemptWithSubtestAttempts, createTryoutRepository, type TryoutRepository } from "./repository";
 import { calcTryoutMaxScore } from "./scoring";
@@ -67,7 +68,7 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			return {
 				items: items.map((t) => ({
 					...t,
-					isOpen: (!t.startsAt || t.startsAt <= now) && (!t.endsAt || t.endsAt >= now),
+					isOpen: availabilityOf(t, now) === "open",
 				})),
 				pageInfo,
 			};
