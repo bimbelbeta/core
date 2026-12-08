@@ -93,14 +93,6 @@ export function parseOrderIdCursor(cursor: string): { order: number; id: number 
 	return { order: Number.parseInt(match[1], 10), id: Number.parseInt(match[2], 10) };
 }
 
-export function createStringIdCursor(id: string): string {
-	return encodeCursor(id);
-}
-
-export function parseStringIdCursor(cursor: string): string {
-	return decodeCursor(cursor);
-}
-
 export interface PageInput {
 	limit?: number | undefined;
 	after?: string | undefined;
@@ -124,7 +116,7 @@ export function decodeIdPage(input: PageInput | undefined, defaultLimit = 20) {
 
 export function decodeStringIdPage(input: PageInput | undefined, defaultLimit = 20) {
 	const { limit, backward, cursor, hasCursor } = decodePageInput(input, defaultLimit);
-	return { limit, backward, cursorId: cursor ? parseStringIdCursor(cursor) : undefined, hasCursor };
+	return { limit, backward, cursorId: cursor ? decodeCursor(cursor) : undefined, hasCursor };
 }
 
 export function decodeDateIdPage(input: PageInput | undefined, defaultLimit = 20) {
@@ -237,5 +229,5 @@ export function buildStringIdCursorPage(
 	key?: string,
 ): { items: Record<string, unknown>[]; pageInfo: IdCursorPageInfo } {
 	const cursorKey = key ?? "id";
-	return buildCursorPage(rows, limit, isBackward, hasCursor, (row) => createStringIdCursor(String(row[cursorKey])));
+	return buildCursorPage(rows, limit, isBackward, hasCursor, (row) => encodeCursor(String(row[cursorKey])));
 }

@@ -1,4 +1,4 @@
-import { ROLES } from "@/lib/roles";
+import { ROLES } from "@bimbelbeta/contract/common/roles";
 
 type GuardErrors = {
 	UNAUTHORIZED: () => Error;
