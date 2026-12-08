@@ -10,7 +10,8 @@
 	"scripts": {
 		"build": "tsdown",
 		"check-types": "tsc --noEmit",
-		"test": "bun test src"
+		"test": "bun test src",
+		"test:oracles": "vitest run --config vitest.oracle.config.ts"
 	},
 	"devDependencies": {
 		"@bimbelbeta/config": "workspace:*",
