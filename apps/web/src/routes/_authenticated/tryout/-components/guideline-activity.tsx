@@ -137,7 +137,7 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 						Akses Pembahasan Dengan <span className="font-semibold">Tryout Premium</span>
 					</CardTitle>
 					<CardAction className="mt-auto">
-						<Button size="icon" render={<Link to="/premium" aria-label="Lihat Tryout Premium" />}>
+						<Button size="icon" aria-label="Lihat Tryout Premium" render={<Link to="/premium" />}>
 							<ArrowUpRightIcon weight="bold" />
 						</Button>
 					</CardAction>

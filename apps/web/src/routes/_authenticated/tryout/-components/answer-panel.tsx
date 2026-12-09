@@ -286,10 +286,21 @@ function AnswerOption({
 			selected={selected}
 			size="lg"
 			className="w-full cursor-pointer touch-manipulation flex-nowrap text-start"
-			// oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the label text is the Item children
-			render={<label htmlFor={id} />}
+			render={(props) => (
+				<label {...props} id={`${id}-label`} htmlFor={id}>
+					{props.children}
+				</label>
+			)}
 		>
-			<input id={id} type="radio" name={name} className="sr-only" checked={selected} onChange={onSelect} />
+			<input
+				id={id}
+				type="radio"
+				name={name}
+				aria-labelledby={`${id}-label`}
+				className="sr-only"
+				checked={selected}
+				onChange={onSelect}
+			/>
 			<span
 				className={cn(
 					"border-foreground/20 rounded-xs border px-2.5 py-0.5 text-sm font-medium",
