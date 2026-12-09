@@ -62,7 +62,6 @@ function fakeRepository(): UserRepository {
 		findById: async () => undefined,
 		findCreditHistory: async () => [],
 		updateUser: async () => undefined,
-		deleteUsers: async () => undefined,
 		grantPremium: async () => undefined,
 		countDashboardStats: async () => undefined,
 	};
@@ -255,18 +254,5 @@ describe("user service", () => {
 			code: "NOT_FOUND",
 			message: "User tidak ditemukan",
 		});
-	});
-
-	test("deletes users and reports the count", async () => {
-		const repository = fakeRepository();
-		let deletedIds: string[] | undefined;
-		repository.deleteUsers = async (userIds) => {
-			deletedIds = userIds;
-			return undefined;
-		};
-		const service = createUserService({ repository, universityPrograms: fakeUniversityPrograms() });
-		const result = await service.deleteUsers(["a", "b"]);
-		expect(result).toEqual({ message: "2 user berhasil dihapus" });
-		expect(deletedIds).toEqual(["a", "b"]);
 	});
 });

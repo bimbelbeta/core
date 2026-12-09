@@ -108,7 +108,7 @@ export const tryoutAttempt = app.table(
 		id: integer().primaryKey().generatedAlwaysAsIdentity(),
 		userId: text("user_id")
 			.notNull()
-			.references(() => user.id, { onDelete: "set null" }),
+			.references(() => user.id, { onDelete: "restrict" }),
 		tryoutId: integer("tryout_id")
 			.notNull()
 			.references(() => tryout.id, { onDelete: "cascade" }),

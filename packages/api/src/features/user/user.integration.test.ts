@@ -12,7 +12,6 @@ import { makeSession } from "@/test-fixtures";
 const enabled = !!process.env.TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.TEST_DATABASE_URL;
 const id = `user-it-${crypto.randomUUID()}`;
 const email = `${id}@example.com`;
-const deletableId = `user-del-${crypto.randomUUID()}`;
 
 const session = makeSession({ id, email, role: "superadmin" });
 const options = { context: { session } };
@@ -23,9 +22,6 @@ describe.skipIf(!enabled)("user feature", () => {
 
 	beforeAll(async () => {
 		await db.insert(user).values({ id, name: id, email, role: "superadmin", tryoutCredits: 1 });
-		await db
-			.insert(user)
-			.values({ id: deletableId, name: deletableId, email: `${deletableId}@example.com`, role: "user" });
 
 		const [uni] = await db
 			.insert(university)
@@ -57,7 +53,6 @@ describe.skipIf(!enabled)("user feature", () => {
 
 	afterAll(async () => {
 		await db.delete(user).where(eq(user.id, id));
-		await db.delete(user).where(eq(user.id, deletableId));
 		await db.delete(universityStudyProgram).where(eq(universityStudyProgram.universityId, universityId));
 		await db.delete(studyProgram).where(eq(studyProgram.id, studyProgramId));
 		await db.delete(university).where(eq(university.id, universityId));
@@ -218,17 +213,6 @@ describe.skipIf(!enabled)("user feature", () => {
 
 		const missing = call(appRouter.admin.users.update, { userId: "no-such-user", role: "user" }, options);
 		await expect(missing).rejects.toMatchObject({ code: "NOT_FOUND" });
-	});
-
-	test("deletes a batch of users and refuses an empty batch", async () => {
-		const result = await call(appRouter.admin.users.deleteBatch, { userIds: [deletableId] }, options);
-		expect(result).toEqual({ message: "1 user berhasil dihapus" });
-
-		const [row] = await db.select().from(user).where(eq(user.id, deletableId));
-		expect(row).toBeUndefined();
-
-		const empty = call(appRouter.admin.users.deleteBatch, { userIds: [] }, options);
-		await expect(empty).rejects.toMatchObject({ code: "UNPROCESSABLE_CONTENT" });
 	});
 
 	test("premium follows the expiry with no reconciliation step", async () => {
