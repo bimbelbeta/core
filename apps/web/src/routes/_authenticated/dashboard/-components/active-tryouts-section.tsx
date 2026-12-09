@@ -33,7 +33,7 @@ export function ActiveTryoutsSection() {
 		return (
 			<section className="space-y-3">
 				<Typography variant="subtitle2" tone="accent">
-					Tryout Berjalan
+					Tryout yang Sedang Berjalan
 				</Typography>
 				<Skeleton className="h-24 w-full" />
 			</section>
@@ -45,7 +45,7 @@ export function ActiveTryoutsSection() {
 	return (
 		<section className="space-y-3">
 			<Typography variant="subtitle2" tone="accent">
-				Tryout Berjalan
+				Tryout yang Sedang Berjalan
 			</Typography>
 
 			<div className="space-y-3">
