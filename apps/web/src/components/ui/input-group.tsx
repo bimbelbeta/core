@@ -1,19 +1,16 @@
-/* oxlint-disable jsx-a11y/prefer-tag-over-role -- shadcn defaults */
-/* oxlint-disable jsx-a11y/click-events-have-key-events -- shadcn defaults */
-/* oxlint-disable jsx-a11y/no-noninteractive-element-interactions -- shadcn defaults */
-
+import { Input as InputPrimitive, InputClear, InputGroup as InputGroupPrimitive } from "@ui-sdk/react/input";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputGroup({
+	className,
+	...props
+}: Omit<React.ComponentProps<typeof InputGroupPrimitive>, "className"> & { className?: string }) {
 	return (
-		<div
-			data-slot="input-group"
-			role="group"
+		<InputGroupPrimitive
 			className={cn(
 				"group/input-group border-input dark:bg-input/30 relative flex w-full items-center rounded-md border transition-[color,box-shadow] outline-none",
 				"h-9 min-w-0 has-[>textarea]:h-auto",
@@ -25,7 +22,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
 				"has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3",
 
 				// Focus state.
-				"has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]",
+				"has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-ring/50 has-[input:focus-visible]:ring-[3px]",
 
 				// Error state.
 				"has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40",
@@ -62,16 +59,9 @@ function InputGroupAddon({
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
 	return (
 		<div
-			role="group"
 			data-slot="input-group-addon"
 			data-align={align}
 			className={cn(inputGroupAddonVariants({ align }), className)}
-			onClick={(e) => {
-				if ((e.target as HTMLElement).closest("button")) {
-					return;
-				}
-				e.currentTarget.parentElement?.querySelector("input")?.focus();
-			}}
 			{...props}
 		/>
 	);
@@ -109,12 +99,14 @@ function InputGroupButton({
 	);
 }
 
-function InputGroupInput({ className, ...props }: Omit<React.ComponentProps<"input">, "size">) {
+function InputGroupInput({
+	className,
+	...props
+}: Omit<React.ComponentProps<typeof InputPrimitive>, "className"> & { className?: string }) {
 	return (
-		<Input
-			data-slot="input-group-control"
+		<InputPrimitive
 			className={cn(
-				"flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent",
+				"placeholder:text-muted-foreground flex h-9 w-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-3 py-1 text-base outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
 				className,
 			)}
 			{...props}
@@ -122,4 +114,19 @@ function InputGroupInput({ className, ...props }: Omit<React.ComponentProps<"inp
 	);
 }
 
-export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput };
+function InputGroupClear({
+	className,
+	...props
+}: Omit<React.ComponentProps<typeof InputClear>, "className"> & { className?: string }) {
+	return (
+		<InputClear
+			className={cn(
+				"text-muted-foreground hover:bg-muted hover:text-foreground mr-1.5 flex size-6 shrink-0 items-center justify-center rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-3.5",
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupClear, InputGroupInput };
