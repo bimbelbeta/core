@@ -11,7 +11,7 @@ export function FAQ() {
 			<Typography variant="display" as="h2" className="mb-2 text-center">
 				Paling <span className="text-secondary-700 font-semibold">Sering</span> Ditanyakan
 			</Typography>
-			<Accordion type="single" collapsible>
+			<Accordion collapsible>
 				<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:gap-6">
 					<div className="space-y-4 xl:space-y-6">
 						{HOME_PAGE_CONTENT.faq.slice(0, midPoint).map((item) => (

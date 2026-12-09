@@ -1,51 +1,63 @@
 import { PlusIcon } from "@phosphor-icons/react";
-import { Accordion as AccordionPrimitive } from "radix-ui";
+import {
+	Accordion as AccordionPrimitive,
+	AccordionHeader,
+	AccordionItem as AccordionItemPrimitive,
+	AccordionPanel,
+	AccordionTrigger as AccordionTriggerPrimitive,
+} from "@ui-sdk/react/accordion";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-function Accordion({ ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
-	return <AccordionPrimitive.Root data-slot="accordion" {...props} />;
+type WithClassName<T> = Omit<T, "className"> & { className?: string };
+
+function Accordion<T extends string>(props: React.ComponentProps<typeof AccordionPrimitive<T>>) {
+	return <AccordionPrimitive<T> {...props} />;
 }
 
-function AccordionItem({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Item>) {
+function AccordionItem({ className, ...props }: WithClassName<React.ComponentProps<typeof AccordionItemPrimitive>>) {
 	return (
-		<AccordionPrimitive.Item
-			data-slot="accordion-item"
+		<AccordionItemPrimitive
 			className={cn("rounded-default border border-neutral-200 bg-neutral-100", className)}
 			{...props}
 		/>
 	);
 }
 
-function AccordionTrigger({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+function AccordionTrigger({
+	className,
+	children,
+	...props
+}: WithClassName<React.ComponentProps<typeof AccordionTriggerPrimitive>> & { children?: React.ReactNode }) {
 	return (
-		<AccordionPrimitive.Header className="flex">
-			<AccordionPrimitive.Trigger
-				data-slot="accordion-trigger"
+		<AccordionHeader className="flex">
+			<AccordionTriggerPrimitive
 				className={cn(
-					"group focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-start justify-between gap-4 rounded-md p-4 text-left text-sm font-medium outline-none hover:underline focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50",
+					"group focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-start justify-between gap-4 rounded-md p-4 text-left text-sm font-medium outline-none hover:underline focus-visible:ring-[3px] data-disabled:pointer-events-none data-disabled:opacity-50",
 					className,
 				)}
 				{...props}
 			>
 				{children}
-
-				<PlusIcon className="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200 ease-(--ease-out) group-data-[state=open]:rotate-45" />
-			</AccordionPrimitive.Trigger>
-		</AccordionPrimitive.Header>
+				<PlusIcon className="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200 ease-(--ease-out) group-data-open:rotate-45" />
+			</AccordionTriggerPrimitive>
+		</AccordionHeader>
 	);
 }
 
-function AccordionContent({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+function AccordionContent({
+	className,
+	children,
+	...props
+}: WithClassName<React.ComponentProps<typeof AccordionPanel>> & { children?: React.ReactNode }) {
 	return (
-		<AccordionPrimitive.Content
-			data-slot="accordion-content"
-			className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm"
+		<AccordionPanel
+			className="h-(--accordion-panel-height) overflow-hidden text-sm transition-[height] duration-200 ease-(--ease-out) data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"
 			{...props}
 		>
 			<div className={cn("px-4 pb-4", className)}>{children}</div>
-		</AccordionPrimitive.Content>
+		</AccordionPanel>
 	);
 }
 
