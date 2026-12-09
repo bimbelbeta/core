@@ -1,4 +1,3 @@
-import { ClockIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +32,9 @@ export function ActiveTryoutsSection() {
 	if (activeTryoutsQuery.isPending) {
 		return (
 			<section className="space-y-3">
-				<Typography variant="subtitle2">Tryout yang Sedang Berjalan</Typography>
+				<Typography variant="subtitle2" tone="accent">
+					Tryout Berjalan
+				</Typography>
 				<Skeleton className="h-24 w-full" />
 			</section>
 		);
@@ -43,7 +44,9 @@ export function ActiveTryoutsSection() {
 
 	return (
 		<section className="space-y-3">
-			<Typography variant="subtitle2">Tryout yang Sedang Berjalan</Typography>
+			<Typography variant="subtitle2" tone="accent">
+				Tryout Berjalan
+			</Typography>
 
 			<div className="space-y-3">
 				{activeItems.map((item) => {
@@ -57,19 +60,17 @@ export function ActiveTryoutsSection() {
 							<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 								<div className="space-y-1.5">
 									<div className="flex flex-wrap items-center gap-2">
-										<Typography variant="subtitle4">{item.title}</Typography>
+										<Typography variant="subtitle4" weight="bold">
+											{item.title}
+										</Typography>
 										<Badge variant="info">{SUBJECT_CATEGORY_LABELS[item.category]}</Badge>
 									</div>
 
-									<div className="text-secondary-800 flex flex-wrap items-center gap-2 text-xs font-medium tabular-nums sm:text-sm">
-										<span>
-											Subtes {currentSubtestNumber} dari {item.totalSubtests}
-										</span>
-										<span>·</span>
-										<span className="inline-flex items-center gap-1">
-											<ClockIcon className="size-3.5" weight="bold" />
-											Sisa waktu {remainingTime}
-										</span>
+									<div className="tabular-nums">
+										<Typography variant="caption" tone="muted">
+											<span className="hidden sm:inline">Sedang dikerjakan: </span>
+											Subtes {currentSubtestNumber} dari {item.totalSubtests} · Sisa waktu {remainingTime}
+										</Typography>
 									</div>
 								</div>
 

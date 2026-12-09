@@ -36,7 +36,7 @@ function RouteComponent() {
 							</Typography>
 						</div>
 						<Typography variant="caption" tone="muted">
-							Kembali belajar bersama BimbelBeta!
+							Kembali belajar bersama bimbel-beta
 						</Typography>
 					</div>
 
@@ -95,9 +95,9 @@ function RouteComponent() {
 				</div>
 			</section>
 
-			<TargetUniversityCard />
-
 			<ActiveTryoutsSection />
+
+			<TargetUniversityCard />
 
 			<LastClasses />
 		</div>
