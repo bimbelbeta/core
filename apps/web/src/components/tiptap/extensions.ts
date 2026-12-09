@@ -7,12 +7,19 @@ import { Superscript } from "@tiptap/extension-superscript";
 import TextAlign from "@tiptap/extension-text-align";
 import { Typography } from "@tiptap/extension-typography";
 import { Selection } from "@tiptap/extensions";
-import { mergeAttributes } from "@tiptap/react";
+import { mergeAttributes, ReactNodeViewRenderer } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { TiptapImageNodeView } from "./tiptap-image-node-view";
 
 const HorizontalRule = TiptapHorizontalRule.extend({
 	renderHTML() {
 		return ["div", mergeAttributes(this.options.HTMLAttributes, { "data-type": this.name }), ["hr"]];
+	},
+});
+
+const TiptapImage = Image.extend({
+	addNodeView() {
+		return ReactNodeViewRenderer(TiptapImageNodeView);
 	},
 });
 
@@ -35,9 +42,10 @@ export function createTiptapExtensions(editable: boolean) {
 		HorizontalRule,
 		Highlight.configure({ multicolor: true }),
 		TextAlign.configure({ types: ["heading", "paragraph"] }),
-		Image.configure({
+		TiptapImage.configure({
 			HTMLAttributes: {
 				class: "max-w-full h-auto rounded-lg",
+				referrerpolicy: "no-referrer",
 			},
 		}),
 		TaskList,
