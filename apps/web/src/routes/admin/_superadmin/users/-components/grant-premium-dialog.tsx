@@ -1,16 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
-import { addDays, addMonths, DatePicker, todayDate } from "@/components/ui/date-picker";
+import { addDays, addMonths, DatePicker, todayDate, toISODate } from "@/components/ui/date-picker";
 import {
 	Dialog,
+	DialogClose,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatDateMedium, localDateFromISO } from "@/lib/format-date";
@@ -44,6 +45,9 @@ export function GrantPremiumDialog({
 }: GrantPremiumDialogProps) {
 	const [date, setDate] = useState<string | null>(null);
 	const [preset, setPreset] = useState<Preset | null>(null);
+	const today = todayDate();
+	const currentEnd = toISODate(currentPremiumExpiry);
+	const extendFrom = currentEnd !== undefined && currentEnd > today ? currentEnd : today;
 
 	const reset = () => {
 		setDate(null);
@@ -72,53 +76,60 @@ export function GrantPremiumDialog({
 				onOpenChange(value);
 			}}
 		>
-			<DialogContent size="lg">
+			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Grant Premium</DialogTitle>
-					<DialogDescription>Berikan status premium untuk user "{userName}"</DialogDescription>
+					<DialogTitle>Berikan premium</DialogTitle>
+					<DialogDescription>
+						{userName} ·{" "}
+						{currentPremiumExpiry ? `Premium hingga ${formatDateMedium(currentPremiumExpiry)}` : "Belum premium"}
+					</DialogDescription>
 				</DialogHeader>
-				<AdminFieldRow label="Durasi">
+				<div className="flex flex-col gap-2">
+					<Label id="grant-premium-duration">Durasi</Label>
 					<ToggleGroup
-						aria-label="Durasi premium"
+						aria-labelledby="grant-premium-duration"
 						value={preset}
 						onValueChange={(value) => {
 							const chosen = PRESETS.find((item) => item.value === value);
 							if (!chosen) return;
 							setPreset(chosen.value);
-							setDate(addMonths(todayDate(), chosen.months));
+							setDate(addMonths(extendFrom, chosen.months));
 						}}
-						className="flex-wrap"
+						className="grid grid-cols-2 sm:grid-cols-4"
 					>
 						{PRESETS.map((item) => (
-							<ToggleGroupItem key={item.value} value={item.value}>
-								{item.label}
+							<ToggleGroupItem key={item.value} value={item.value} variant="card">
+								<span className="text-sm font-semibold">+{item.label}</span>
+								<span className="text-muted-foreground text-xs font-normal group-data-checked/toggle-card:text-white/80">
+									{formatDateMedium(localDateFromISO(addMonths(extendFrom, item.months)))}
+								</span>
 							</ToggleGroupItem>
 						))}
 					</ToggleGroup>
-				</AdminFieldRow>
-				<AdminFieldRow
-					label="Tanggal expired"
-					htmlFor="grant-premium-date"
-					hint={
-						currentPremiumExpiry
-							? `Saat ini berakhir ${formatDateMedium(currentPremiumExpiry)}`
-							: "User belum berstatus premium"
-					}
-				>
+				</div>
+				<div className="flex flex-col gap-2">
+					<Label htmlFor="grant-premium-date">Berakhir pada</Label>
 					<DatePicker
 						id="grant-premium-date"
 						placeholder="Pilih tanggal"
-						min={addDays(todayDate(), 1)}
+						min={addDays(today, 1)}
 						value={date}
 						onValueChange={(selected) => {
 							setDate(selected);
 							setPreset(null);
 						}}
 					/>
-				</AdminFieldRow>
+				</div>
 				<DialogFooter>
+					<DialogClose
+						render={
+							<Button variant="outline" size="sm">
+								Batal
+							</Button>
+						}
+					/>
 					<Button
-						size="xs"
+						size="sm"
 						isPending={updateMutation.isPending}
 						onClick={() =>
 							updateMutation.mutate({
@@ -128,7 +139,7 @@ export function GrantPremiumDialog({
 						}
 						disabled={updateMutation.isPending || !date}
 					>
-						{"Grant Premium"}
+						Berikan premium
 					</Button>
 				</DialogFooter>
 			</DialogContent>
