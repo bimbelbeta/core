@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { createMeta } from "@/lib/seo-utils";
 import { LastClasses } from "../-components/last-classes";
-import { DashboardFire } from "./-components/dashboard-fire";
+import { ActiveTryoutsSection } from "./-components/active-tryouts-section";
 import { DashboardMainCard } from "./-components/dashboard-main-card";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
@@ -21,33 +22,79 @@ function RouteComponent() {
 	const firstName = session?.user.name.split(" ")[0] || "User";
 
 	return (
-		<>
-			<section className="flex items-center gap-2">
-				<DashboardFire />
-				<div className="min-w-0 space-y-1">
-					<Typography truncate variant="display" title={firstName}>
-						Halo, {firstName}!
-					</Typography>
-					<Typography>Kembali belajar bersama bimbel-beta</Typography>
+		<div className="space-y-8 pb-15">
+			<section className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-stretch md:gap-6">
+				<Card
+					variant="panel"
+					className="relative flex min-h-44 flex-col justify-between overflow-hidden p-6 md:col-span-5 md:min-h-72"
+				>
+					<div className="relative z-10 space-y-1">
+						<Typography variant="title" className="text-neutral-1000 font-bold">
+							Halo, {firstName}!
+						</Typography>
+						<Typography variant="caption" tone="muted">
+							Kembali belajar bersama BimbelBeta!
+						</Typography>
+					</div>
+
+					<div
+						aria-hidden
+						className="bg-secondary-100/80 pointer-events-none absolute -right-15 -bottom-30 size-44 rounded-full md:size-80"
+					/>
+					<div
+						aria-hidden
+						className="border-3 border-primary-100 pointer-events-none absolute left-3 md:bottom-35 size-8 rounded-full md:size-17"
+					/>
+					<div
+						aria-hidden
+						className="border-3 border-secondary-700/40 pointer-events-none absolute left-7 md:bottom-20 size-8 rounded-full md:size-6"
+					/>
+					<div
+						aria-hidden
+						className="border-3 border-secondary-700/30 pointer-events-none absolute left-25 md:bottom-50 size-8 rounded-full md:size-4"
+					/>
+					<img
+						src="/images/dashboard-main.png"
+						width={176}
+						height={176}
+						alt=""
+						className="pointer-events-none absolute bottom-10 select-none scale-175"
+					/>
+				</Card>
+
+				<div className="flex flex-col justify-between gap-3 md:col-span-7">
+					<DashboardMainCard
+						title="Lihat semua kelas!"
+						description="Gabung kelas untuk dapat mengikuti pelajaran"
+						to="/classes"
+						src="/images/dashboard-card-1.png"
+						accent="teal"
+						imageClassName="scale-180 translate-y-1/2 origin-bottom-right"
+					/>
+					<DashboardMainCard
+						title="Tryout UTBK"
+						description="Yuk belajar bersama untuk sukses dalam UTBK!"
+						to="/tryout"
+						search={{ level: "utbk" }}
+						src="/images/dashboard-card-2.png"
+						accent="blue"
+						imageClassName="translate-y-1/8 origin-bottom"
+					/>
+					<DashboardMainCard
+						title="Tryout TKA"
+						description="Yuk belajar bersama untuk sukses dalam TKA!"
+						to="/tryout"
+						search={{ level: "tka" }}
+						src="/images/dashboard-card-3.png"
+						accent="purple"
+						imageClassName="translate-y-1/7 -scale-x-100"
+					/>
 				</div>
 			</section>
 
-			<section className="grid gap-6 md:grid-cols-2">
-				<DashboardMainCard
-					title="Lihat semua kelas!"
-					description="Gabung kelas untuk dapat mengikuti pelajaran"
-					to="/classes"
-					src="/images/main-card-kelas.webp"
-				/>
-				<DashboardMainCard
-					title="Tryout UTBK"
-					description="Yuk belajar bersama untuk sukses dalam UTBK!"
-					to="/tryout"
-					src="/images/main-card-tryout.webp"
-				/>
-			</section>
+			<ActiveTryoutsSection />
 
 			<LastClasses />
-		</>
+		</div>
 	);
 }
