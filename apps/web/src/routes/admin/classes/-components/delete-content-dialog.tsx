@@ -32,8 +32,7 @@ export function DeleteContentDialog({ item, open, onOpenChange }: DeleteContentD
 			onOpenChange={onOpenChange}
 			title="Hapus Konten?"
 			description={`Apakah Anda yakin ingin menghapus konten "${item?.title}"? Tindakan ini tidak dapat dibatalkan.`}
-			isPending={deleteMutation.isPending}
-			onConfirm={() => item && deleteMutation.mutate({ id: item.id })}
+			onConfirm={async () => item && deleteMutation.mutateAsync({ id: item.id })}
 		/>
 	);
 }

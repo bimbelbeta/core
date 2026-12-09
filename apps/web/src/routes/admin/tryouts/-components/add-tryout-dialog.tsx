@@ -100,11 +100,7 @@ export function AddTryoutDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogTrigger asChild>
-				<Button size="xs" className="ml-auto">
-					Tambah tryout
-				</Button>
-			</DialogTrigger>
+			<DialogTrigger render={<Button size="xs" className="ml-auto" />}>Tambah tryout</DialogTrigger>
 			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
 					<DialogTitle>Tambah tryout</DialogTitle>

@@ -78,11 +78,7 @@ export function AddUniversityDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogTrigger asChild>
-				<Button size="xs" className="ml-auto">
-					Tambah universitas
-				</Button>
-			</DialogTrigger>
+			<DialogTrigger render={<Button size="xs" className="ml-auto" />}>Tambah universitas</DialogTrigger>
 			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
 					<DialogTitle>Tambah universitas</DialogTitle>

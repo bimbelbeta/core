@@ -67,10 +67,6 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 		}),
 	);
 
-	const handleDelete = (id: number) => {
-		deleteMutation.mutate({ id });
-	};
-
 	const totalDuration = subtests.reduce((acc, s) => acc + s.duration, 0);
 	const selectedSubtest = subtests.find((subtest) => subtest.id === selectedSubtestId);
 
@@ -155,14 +151,16 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 												open={deleteDialogOpen === subtest.id}
 												onOpenChange={(open) => setDeleteDialogOpen(open ? subtest.id : null)}
 											>
-												<AlertDialogTrigger asChild>
-													<Button
-														variant="ghost-destructive"
-														size="icon-xs"
-														aria-label={`Hapus subtest ${subtest.name}`}
-													>
-														<TrashIcon className="size-4" />
-													</Button>
+												<AlertDialogTrigger
+													render={
+														<Button
+															variant="ghost-destructive"
+															size="icon-xs"
+															aria-label={`Hapus subtest ${subtest.name}`}
+														/>
+													}
+												>
+													<TrashIcon className="size-4" />
 												</AlertDialogTrigger>
 												<AlertDialogContent>
 													<AlertDialogHeader>
@@ -176,8 +174,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 														<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
 														<AlertDialogAction
 															size="xs"
-															isPending={deleteMutation.isPending}
-															onClick={() => handleDelete(subtest.id)}
+															action={() => deleteMutation.mutateAsync({ id: subtest.id })}
 															variant="destructive"
 														>
 															Hapus

@@ -83,20 +83,16 @@ export function ReferralRow() {
 
 							<m.div variants={staggerChild}>
 								<DialogHeader className="items-center text-center sm:text-center">
-									<DialogTitle asChild>
-										<Typography weight="semibold" variant="subtitle3">
-											Kamu sekarang Premium
-										</Typography>
+									<DialogTitle render={<Typography weight="semibold" variant="subtitle3" />}>
+										Kamu sekarang Premium
 									</DialogTitle>
-									<DialogDescription asChild>
-										<div className="flex flex-col gap-0.5 text-center">
-											<Typography weight="medium" as="span">
-												{success.premiumDays} hari ditambahkan
-											</Typography>
-											<Typography as="span" variant="caption">
-												Aktif hingga {formatDateLong(new Date(success.premiumExpiresAt))}
-											</Typography>
-										</div>
+									<DialogDescription render={<div className="flex flex-col gap-0.5 text-center" />}>
+										<Typography weight="medium" as="span">
+											{success.premiumDays} hari ditambahkan
+										</Typography>
+										<Typography as="span" variant="caption">
+											Aktif hingga {formatDateLong(new Date(success.premiumExpiresAt))}
+										</Typography>
 									</DialogDescription>
 								</DialogHeader>
 							</m.div>

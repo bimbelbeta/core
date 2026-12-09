@@ -141,9 +141,7 @@ export function QuestionFooter() {
 						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>
-						<DialogClose asChild>
-							<Button variant="outline">Batal</Button>
-						</DialogClose>
+						<DialogClose render={<Button variant="outline" />}>Batal</DialogClose>
 						<Button
 							isPending={submitSubtestMutation.isPending || isSavingAnswer}
 							pendingText={submitSubtestMutation.isPending ? "Memindahkan..." : "Menyimpan jawaban..."}

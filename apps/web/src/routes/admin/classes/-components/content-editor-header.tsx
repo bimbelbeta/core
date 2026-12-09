@@ -31,10 +31,10 @@ export function AdminContentDeleteDialog({
 }: AdminContentDeleteDialogProps) {
 	return (
 		<AlertDialog>
-			<AlertDialogTrigger asChild>
-				<Button isPending={isPending} type="button" variant="destructive" disabled={isPending} size="xs">
-					{triggerLabel}
-				</Button>
+			<AlertDialogTrigger
+				render={<Button isPending={isPending} type="button" variant="destructive" disabled={isPending} size="xs" />}
+			>
+				{triggerLabel}
 			</AlertDialogTrigger>
 			<AlertDialogContent>
 				<AlertDialogHeader>

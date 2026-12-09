@@ -48,7 +48,6 @@ export function TryoutsListPage() {
 		handleNext,
 		handlePrevious,
 		handleDelete,
-		isDeleting,
 	} = useTryoutsList();
 
 	const hasFilters = Boolean(searchInput || category || status);
@@ -174,7 +173,6 @@ export function TryoutsListPage() {
 											onOpenChange={(open) => setDeleteDialogOpen(open ? tryout.id : null)}
 											title="Hapus Tryout"
 											description={`Apakah Anda yakin ingin menghapus tryout "${tryout.title}"? Tindakan ini tidak dapat dibatalkan.`}
-											isPending={isDeleting}
 											onConfirm={() => handleDelete(tryout.id)}
 										/>
 									</AdminTableCell>

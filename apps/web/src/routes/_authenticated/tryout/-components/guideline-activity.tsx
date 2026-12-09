@@ -55,11 +55,9 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 						<Typography tone="muted">Pilih TO publik lalu masukkan kode akses seperti biasa.</Typography>
 					</div>
 					<Dialog>
-						<DialogTrigger asChild>
-							<Button variant="outline" size="sm">
-								<InfoIcon weight="bold" />
-								Petunjuk Pengerjaan
-							</Button>
+						<DialogTrigger render={<Button variant="outline" size="sm" />}>
+							<InfoIcon weight="bold" />
+							Petunjuk Pengerjaan
 						</DialogTrigger>
 						<DialogContent size="lg">
 							<DialogHeader>

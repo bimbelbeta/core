@@ -11,7 +11,7 @@ interface DeleteProgramAlertProps {
 }
 
 export function DeleteProgramAlert({ id, onSuccess, open, onOpenChange }: DeleteProgramAlertProps) {
-	const { mutate: deleteProgram, isPending: isDeleting } = useMutation(
+	const { mutateAsync: deleteProgram } = useMutation(
 		orpc.admin.university.universityPrograms.remove.mutationOptions({
 			onSuccess: () => {
 				toast.success("Program studi berhasil dihapus");
@@ -30,7 +30,6 @@ export function DeleteProgramAlert({ id, onSuccess, open, onOpenChange }: Delete
 			onOpenChange={onOpenChange}
 			title="Hapus Program Studi?"
 			description="Anda yakin ingin menghapus program studi dari universitas ini? Tindakan ini tidak dapat dibatalkan."
-			isPending={isDeleting}
 			onConfirm={() => deleteProgram({ id })}
 		/>
 	);

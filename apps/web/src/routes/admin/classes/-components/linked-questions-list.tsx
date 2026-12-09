@@ -100,17 +100,19 @@ function LinkedQuestionItem({
 			</div>
 
 			<AlertDialog>
-				<AlertDialogTrigger asChild>
-					<Button
-						isPending={removeMutation.isPending}
-						variant="ghost-destructive"
-						size="icon-xs"
-						aria-label={`Hapus soal ${question.questionId} dari paket`}
-						className="shrink-0"
-						disabled={removeMutation.isPending}
-					>
-						<Trash className="size-4" />
-					</Button>
+				<AlertDialogTrigger
+					render={
+						<Button
+							isPending={removeMutation.isPending}
+							variant="ghost-destructive"
+							size="icon-xs"
+							aria-label={`Hapus soal ${question.questionId} dari paket`}
+							className="shrink-0"
+							disabled={removeMutation.isPending}
+						/>
+					}
+				>
+					<Trash className="size-4" />
 				</AlertDialogTrigger>
 				<AlertDialogContent>
 					<AlertDialogHeader>

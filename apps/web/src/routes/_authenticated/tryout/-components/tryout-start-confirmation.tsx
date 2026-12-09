@@ -20,7 +20,7 @@ import { CreditOption } from "./credit-option";
 import { UploadPaymentProof } from "./upload-payment-proof";
 
 interface TryoutStartConfirmationProps {
-	children: React.ReactNode;
+	children: React.ReactElement;
 	disabled?: boolean;
 	tryoutId?: number;
 }
@@ -113,9 +113,7 @@ export function TryoutStartConfirmation({ children, disabled = false, tryoutId }
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
-			<DialogTrigger asChild disabled={disabled}>
-				{children}
-			</DialogTrigger>
+			<DialogTrigger render={children} disabled={disabled} />
 			<DialogContent>
 				{step === "premium" && <PremiumStepContent isPending={startTryoutMutation.isPending} onStart={handleStart} />}
 				{step === "notice" && (

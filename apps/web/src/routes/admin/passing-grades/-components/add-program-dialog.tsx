@@ -59,9 +59,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogTrigger asChild>
-				<Button size="xs">Tambah prodi</Button>
-			</DialogTrigger>
+			<DialogTrigger render={<Button size="xs" />}>Tambah prodi</DialogTrigger>
 			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
 					<DialogTitle>Tambah Program Studi</DialogTitle>
