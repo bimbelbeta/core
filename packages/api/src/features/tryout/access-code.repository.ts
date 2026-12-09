@@ -10,6 +10,18 @@ export type AccessCodeView = Pick<
 	"id" | "codePreview" | "label" | "isActive" | "expiresAt" | "maxUses" | "usedCount" | "createdAt" | "updatedAt"
 >;
 
+const accessCodeViewColumns = {
+	id: tryoutAccessCode.id,
+	codePreview: tryoutAccessCode.codePreview,
+	label: tryoutAccessCode.label,
+	isActive: tryoutAccessCode.isActive,
+	expiresAt: tryoutAccessCode.expiresAt,
+	maxUses: tryoutAccessCode.maxUses,
+	usedCount: tryoutAccessCode.usedCount,
+	createdAt: tryoutAccessCode.createdAt,
+	updatedAt: tryoutAccessCode.updatedAt,
+};
+
 export function createAccessCodeRepository(client: DbClient) {
 	async function findAccessCode(tryoutId: number, codeHash: string): Promise<AccessCodeSummary | undefined> {
 		const [row] = await client
@@ -28,34 +40,14 @@ export function createAccessCodeRepository(client: DbClient) {
 
 	async function listAccessCodes(tryoutId: number): Promise<AccessCodeView[]> {
 		return client
-			.select({
-				id: tryoutAccessCode.id,
-				codePreview: tryoutAccessCode.codePreview,
-				label: tryoutAccessCode.label,
-				isActive: tryoutAccessCode.isActive,
-				expiresAt: tryoutAccessCode.expiresAt,
-				maxUses: tryoutAccessCode.maxUses,
-				usedCount: tryoutAccessCode.usedCount,
-				createdAt: tryoutAccessCode.createdAt,
-				updatedAt: tryoutAccessCode.updatedAt,
-			})
+			.select(accessCodeViewColumns)
 			.from(tryoutAccessCode)
 			.where(eq(tryoutAccessCode.tryoutId, tryoutId))
 			.orderBy(desc(tryoutAccessCode.createdAt));
 	}
 
 	async function insertAccessCode(values: AccessCodeInsert): Promise<AccessCodeView | undefined> {
-		const [row] = await client.insert(tryoutAccessCode).values(values).returning({
-			id: tryoutAccessCode.id,
-			codePreview: tryoutAccessCode.codePreview,
-			label: tryoutAccessCode.label,
-			isActive: tryoutAccessCode.isActive,
-			expiresAt: tryoutAccessCode.expiresAt,
-			maxUses: tryoutAccessCode.maxUses,
-			usedCount: tryoutAccessCode.usedCount,
-			createdAt: tryoutAccessCode.createdAt,
-			updatedAt: tryoutAccessCode.updatedAt,
-		});
+		const [row] = await client.insert(tryoutAccessCode).values(values).returning(accessCodeViewColumns);
 		return row;
 	}
 

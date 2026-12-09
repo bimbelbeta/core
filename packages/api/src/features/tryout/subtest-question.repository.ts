@@ -62,10 +62,6 @@ export function createSubtestQuestionRepository(client: DbClient) {
 		return row?.maxOrder ?? null;
 	}
 
-	async function insertSubtestQuestion(values: SubtestQuestionInsert): Promise<void> {
-		await client.insert(tryoutSubtestQuestion).values(values);
-	}
-
 	async function insertSubtestQuestions(values: SubtestQuestionInsert[]): Promise<void> {
 		await client.insert(tryoutSubtestQuestion).values(values);
 	}
@@ -87,23 +83,14 @@ export function createSubtestQuestionRepository(client: DbClient) {
 			.returning();
 	}
 
-	async function deleteSubtestQuestion(subtestId: number, questionId: number): Promise<TryoutSubtestQuestionRow[]> {
-		return client
-			.delete(tryoutSubtestQuestion)
-			.where(and(eq(tryoutSubtestQuestion.questionId, questionId), eq(tryoutSubtestQuestion.subtestId, subtestId)))
-			.returning();
-	}
-
 	return {
 		listSubtestQuestions,
 		findSubtestQuestion,
 		listSubtestQuestionIds,
 		maxQuestionOrder,
-		insertSubtestQuestion,
 		insertSubtestQuestions,
 		updateSubtestQuestionOrder,
 		deleteSubtestQuestions,
-		deleteSubtestQuestion,
 	};
 }
 

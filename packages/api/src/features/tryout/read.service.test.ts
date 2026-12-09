@@ -79,7 +79,6 @@ function makeRepository(overrides: ReadRepositoryOverrides) {
 			pendingTryouts.length > 0 ? pendingTryouts.shift() : overrides.tryout,
 		findAttemptWithSubtestAttempts: async () =>
 			pendingAttempts.length > 0 ? pendingAttempts.shift() : overrides.attempt,
-		listSubtestsForTryout: async () => subtests,
 		listForMember: async (): Promise<MemberTryoutListItem[]> => [],
 		listActiveAttempts: async (): Promise<ActiveAttemptRow[]> => overrides.activeAttempts ?? [],
 		findFeatured: async () => overrides.featured,
@@ -505,7 +504,6 @@ describe("tryout list", () => {
 			findAttemptForReview: async () => undefined,
 			findSubtestName: async () => undefined,
 			listSubtestQuestionRows: async () => [],
-			listSubtestsForTryout: async () => subtests,
 		};
 		const service = createTryoutReadService({
 			repository,

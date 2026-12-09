@@ -65,7 +65,6 @@ type RecordedWrites = {
 	insertedSubtests: SubtestInsert[];
 	updatedSubtests: Array<{ id: number; changes: Record<string, unknown> }>;
 	deletedSubtests: number[];
-	insertedSubtestQuestions: SubtestQuestionInsert[];
 	insertedSubtestQuestionBatches: SubtestQuestionInsert[][];
 	deletedSubtestQuestions: Array<{ subtestId: number; questionIds: number[] }>;
 	updatedQuestionOrders: Array<{ questionId: number; order: number }>;
@@ -84,7 +83,6 @@ type AdminRows = {
 	accessCodes?: AccessCodeView[];
 	updatedSubtestQuestionOrders?: TryoutSubtestQuestionRow[];
 	removedSubtestQuestions?: TryoutSubtestQuestionRow[];
-	removedSubtestQuestion?: TryoutSubtestQuestionRow[];
 	writes: RecordedWrites;
 };
 
@@ -152,9 +150,6 @@ function makeRepository(rows: AdminRows): AdminFake {
 		findSubtestQuestion: async () => rows.subtestQuestion,
 		listSubtestQuestionIds: async () => rows.subtestQuestionIds ?? [],
 		maxQuestionOrder: async () => rows.maxQuestionOrder ?? null,
-		insertSubtestQuestion: async (values: SubtestQuestionInsert) => {
-			rows.writes.insertedSubtestQuestions.push(values);
-		},
 		insertSubtestQuestions: async (values: SubtestQuestionInsert[]) => {
 			rows.writes.insertedSubtestQuestionBatches.push(values);
 		},
@@ -166,7 +161,6 @@ function makeRepository(rows: AdminRows): AdminFake {
 			rows.writes.deletedSubtestQuestions.push({ subtestId, questionIds });
 			return rows.removedSubtestQuestions ?? [];
 		},
-		deleteSubtestQuestion: async () => rows.removedSubtestQuestion ?? [],
 	};
 }
 
@@ -185,7 +179,6 @@ function baseRows(overrides: Partial<AdminRows> = {}): AdminRows {
 			insertedSubtests: [],
 			updatedSubtests: [],
 			deletedSubtests: [],
-			insertedSubtestQuestions: [],
 			insertedSubtestQuestionBatches: [],
 			deletedSubtestQuestions: [],
 			updatedQuestionOrders: [],
@@ -444,7 +437,7 @@ describe("admin subtest question service", () => {
 			code: "BAD_REQUEST",
 			message: "Question sudah ada di subtest ini",
 		});
-		expect(rows.writes.insertedSubtestQuestions).toEqual([]);
+		expect(rows.writes.insertedSubtestQuestionBatches).toEqual([]);
 	});
 
 	test("appends a question after the current maximum order", async () => {
@@ -453,14 +446,14 @@ describe("admin subtest question service", () => {
 		await expect(service.addQuestionToSubtest({ subtestId: 10, questionId: 5 })).resolves.toEqual({
 			message: "Question berhasil ditambahkan ke subtest",
 		});
-		expect(rows.writes.insertedSubtestQuestions).toEqual([{ subtestId: 10, questionId: 5, order: 5 }]);
+		expect(rows.writes.insertedSubtestQuestionBatches).toEqual([[{ subtestId: 10, questionId: 5, order: 5 }]]);
 	});
 
 	test("honours an explicit order when adding a question", async () => {
 		const rows = baseRows();
 		const { service } = makeService(rows);
 		await service.addQuestionToSubtest({ subtestId: 10, questionId: 5, order: 12 });
-		expect(rows.writes.insertedSubtestQuestions).toEqual([{ subtestId: 10, questionId: 5, order: 12 }]);
+		expect(rows.writes.insertedSubtestQuestionBatches).toEqual([[{ subtestId: 10, questionId: 5, order: 12 }]]);
 	});
 
 	test("bulk add skips existing questions and orders the new ones", async () => {
@@ -522,12 +515,12 @@ describe("admin subtest question service", () => {
 	});
 
 	test("removes a question from a subtest and rejects a missing one", async () => {
-		const rows = baseRows({ removedSubtestQuestion: [subtestQuestionRow] });
+		const rows = baseRows({ removedSubtestQuestions: [subtestQuestionRow] });
 		const { service } = makeService(rows);
 		await expect(service.removeQuestionFromSubtest({ subtestId: 10, questionId: 5 })).resolves.toEqual({
 			message: "Question berhasil dihapus dari subtest",
 		});
-		const missing = makeService(baseRows({ removedSubtestQuestion: [] }));
+		const missing = makeService(baseRows({ removedSubtestQuestions: [] }));
 		await expect(missing.service.removeQuestionFromSubtest({ subtestId: 10, questionId: 5 })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Question di subtest tidak ditemukan",

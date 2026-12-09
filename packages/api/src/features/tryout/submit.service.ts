@@ -48,15 +48,7 @@ export type TimelineMutationRepository = Omit<
 	| "listExpiredOngoingAttemptIds"
 >;
 
-export type SubmitScoring = Pick<
-	ScoringRepository,
-	| "listSubtestAttemptScoreInputs"
-	| "listAnswersWithSelectedChoice"
-	| "listSubtestQuestionPairs"
-	| "listQuestionsForScoring"
-	| "listChoiceCorrectness"
-	| "saveScores"
->;
+export type SubmitScoring = Omit<ScoringRepository, "listSubtestScoringInputs">;
 
 export type TimelineWriters = { repository: TimelineMutationRepository; scoring: SubmitScoring };
 

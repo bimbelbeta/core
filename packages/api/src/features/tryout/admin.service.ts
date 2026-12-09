@@ -10,42 +10,9 @@ import { createTryoutAdminRepository, type TryoutAdminRepository } from "./admin
 import { createSubtestQuestionRepository, type SubtestQuestionRepository } from "./subtest-question.repository";
 
 export type TryoutAdminDependencies = {
-	admin: Pick<
-		TryoutAdminRepository,
-		| "findTryoutById"
-		| "findTryoutId"
-		| "listSubtestsForTryout"
-		| "insertTryout"
-		| "listForAdmin"
-		| "countForAdmin"
-		| "updateTryout"
-		| "deleteTryout"
-		| "listAttemptsWithUsers"
-		| "listSubtestAttemptScores"
-		| "listExportAttempts"
-		| "listExportSubtestScores"
-		| "findSubtestById"
-		| "maxSubtestOrder"
-		| "insertSubtest"
-		| "updateSubtest"
-		| "deleteSubtest"
-	>;
-	accessCodes: Pick<
-		AccessCodeRepository,
-		"findAccessCode" | "listAccessCodes" | "insertAccessCode" | "updateAccessCodeStatus"
-	>;
-	subtestQuestions: Pick<
-		SubtestQuestionRepository,
-		| "listSubtestQuestions"
-		| "findSubtestQuestion"
-		| "listSubtestQuestionIds"
-		| "maxQuestionOrder"
-		| "insertSubtestQuestion"
-		| "insertSubtestQuestions"
-		| "updateSubtestQuestionOrder"
-		| "deleteSubtestQuestions"
-		| "deleteSubtestQuestion"
-	>;
+	admin: Omit<TryoutAdminRepository, "listRecentWithCounts">;
+	accessCodes: AccessCodeRepository;
+	subtestQuestions: SubtestQuestionRepository;
 };
 
 export type CreateTryoutInput = {
@@ -392,11 +359,9 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 			const existing = await subtestQuestions.findSubtestQuestion(input.subtestId, input.questionId);
 			if (existing) throw new DomainError("BAD_REQUEST", "Question sudah ada di subtest ini");
 
-			await subtestQuestions.insertSubtestQuestion({
-				subtestId: input.subtestId,
-				questionId: input.questionId,
-				order: nextOrder,
-			});
+			await subtestQuestions.insertSubtestQuestions([
+				{ subtestId: input.subtestId, questionId: input.questionId, order: nextOrder },
+			]);
 
 			return { message: "Question berhasil ditambahkan ke subtest" };
 		},
@@ -451,7 +416,7 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 		},
 
 		async removeQuestionFromSubtest(input: { subtestId: number; questionId: number }) {
-			const removed = await subtestQuestions.deleteSubtestQuestion(input.subtestId, input.questionId);
+			const removed = await subtestQuestions.deleteSubtestQuestions(input.subtestId, [input.questionId]);
 			if (removed.length === 0) throw new DomainError("NOT_FOUND", "Question di subtest tidak ditemukan");
 			return { message: "Question berhasil dihapus dari subtest" };
 		},
