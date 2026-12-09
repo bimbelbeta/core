@@ -113,7 +113,7 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 								<Checkbox
 									id="autoSlug"
 									checked={field.state.value}
-									onCheckedChange={(checked: boolean) => {
+									onCheckedChange={(checked) => {
 										field.handleChange(checked === true);
 									}}
 								/>

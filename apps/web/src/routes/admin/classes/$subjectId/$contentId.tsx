@@ -36,7 +36,7 @@ function RouteComponent() {
 			? "latihan-soal"
 			: "video";
 
-	const handleTabChange = (value: string) => {
+	const handleTabChange = (value: string | null) => {
 		navigate({
 			to:
 				value === "video"

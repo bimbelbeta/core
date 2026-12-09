@@ -21,8 +21,6 @@ const searchSchema = type({
 	"subtest?": "number",
 });
 
-const isTryoutTab = (value: string): value is (typeof TRYOUT_TABS)[number] => TRYOUT_TABS.some((tab) => tab === value);
-
 export const Route = createFileRoute("/admin/tryouts/$tryoutId/")({
 	staticData: { breadcrumb: "Detail tryout", breadcrumbParent: { label: "Tryout", to: "/admin/tryouts" } },
 	validateSearch: searchSchema,
@@ -46,8 +44,8 @@ function TryoutDetailPage() {
 	const tryout = data?.tryout;
 	const subtests = data?.subtests ?? [];
 
-	const handleTabChange = (value: string) => {
-		if (!isTryoutTab(value)) return;
+	const handleTabChange = (value: (typeof TRYOUT_TABS)[number] | null) => {
+		if (!value) return;
 		navigate({
 			to: "/admin/tryouts/$tryoutId",
 			params: { tryoutId: rawTryoutId },

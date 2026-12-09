@@ -98,7 +98,7 @@ function RouteComponent() {
 		<>
 			<TargetSelectionDialog />
 			<TryoutHeader creditBalance={creditBalance} level={activeLevel} />
-			<Tabs value={activeLevel} onValueChange={(value) => setLevel(value as TryoutLevel)}>
+			<Tabs value={activeLevel} onValueChange={(value) => value && setLevel(value)}>
 				<TabsList>
 					{Object.entries(TRYOUT_LEVELS).map(([levelKey, config]) => (
 						<TabsTrigger key={levelKey} value={levelKey}>

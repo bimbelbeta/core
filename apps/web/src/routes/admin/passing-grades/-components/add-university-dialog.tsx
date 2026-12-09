@@ -138,7 +138,7 @@ export function AddUniversityDialog({
 											<Checkbox
 												id={field.name}
 												checked={field.state.value}
-												onCheckedChange={(checked: boolean) => {
+												onCheckedChange={(checked) => {
 													field.handleChange(checked === true);
 												}}
 											/>
