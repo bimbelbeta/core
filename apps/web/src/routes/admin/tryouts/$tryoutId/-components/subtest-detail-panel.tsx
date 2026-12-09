@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { AdminBackLink } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { AttachQuestionsDialog } from "../../-components/attach-questions-dialog";

@@ -1,7 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
-import { toast } from "sonner";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +11,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { ContentTitleField } from "./content-title-field";
 

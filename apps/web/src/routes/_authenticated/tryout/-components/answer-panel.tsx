@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { toast } from "sonner";
 import { Item } from "@/components/ui/item";
+import { toast } from "@/components/ui/toast";
 import { useDebouncedMutation } from "@/hooks/use-debounced-mutation";
 import type { BodyOutputs } from "@/lib/orpc";
 import { orpc } from "@/lib/orpc";

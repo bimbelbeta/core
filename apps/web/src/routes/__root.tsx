@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toast";
 import type { Session } from "@/lib/auth-client";
 import { MotionProvider } from "@/lib/motion";
 import type { orpc } from "@/lib/orpc";
@@ -83,7 +83,7 @@ function RootDocument() {
 			<body className="via-primary-100 to-primary-300/80 min-h-dvh bg-radial from-neutral-100 via-66% bg-fixed">
 				<MotionProvider>
 					<Outlet />
-					<Toaster richColors />
+					<Toaster />
 				</MotionProvider>
 				{import.meta.env.DEV && (
 					<>

@@ -3,7 +3,6 @@ import { DotsSixVertical, Trash } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { Reorder, useDragControls } from "motion/react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import {
 	AlertDialog,
@@ -18,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS } from "@/lib/schemas";

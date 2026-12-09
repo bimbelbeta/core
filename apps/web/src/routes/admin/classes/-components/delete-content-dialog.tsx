@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 
 type DeleteContentDialogProps = {

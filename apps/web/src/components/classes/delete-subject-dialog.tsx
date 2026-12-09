@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import type { SubjectListItem } from "./classes-types";
 

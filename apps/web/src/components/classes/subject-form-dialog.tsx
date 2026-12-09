@@ -2,7 +2,6 @@ import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contrac
 import { useForm } from "@tanstack/react-form";
 import { type } from "arktype";
 import { useEffect } from "react";
-import { toast } from "sonner";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { isValidCategory, validateGradeLevel } from "./classes-constants";
