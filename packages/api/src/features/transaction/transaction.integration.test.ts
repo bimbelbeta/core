@@ -6,6 +6,7 @@ import { call } from "@orpc/server";
 import { eq } from "drizzle-orm";
 import { appRouter } from "@/routers";
 import { makeSession } from "@/test-fixtures";
+import { createTransactionRepository } from "./repository";
 
 const enabled = !!process.env.TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.TEST_DATABASE_URL;
 const id = `transaction-it-${crypto.randomUUID()}`;
@@ -106,5 +107,43 @@ describe.skipIf(!enabled)("transaction feature slice", () => {
 		await expect(
 			call(appRouter.transaction.status, { orderId: settledOrderId }, { context: { session: null } }),
 		).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+	});
+
+	test("claims a previously failed order and clears its failure", async () => {
+		const [plan] = await db
+			.insert(product)
+			.values({
+				name: "Late payment",
+				slug: `${id}-late`,
+				price: "10000",
+				type: "product",
+				variant: "credits",
+				credits: 1,
+			})
+			.returning();
+		products.push(plan!.id);
+
+		const orderId = `${id}-late-paid`;
+		await db.insert(transaction).values({
+			id: orderId,
+			userId: id,
+			productId: plan!.id,
+			grossAmount: "10000",
+			status: "failed",
+			failureCode: "payment_expired",
+			failureDetail: "Kedaluwarsa",
+		});
+		orders.push(orderId);
+
+		const paidAt = new Date("2025-06-02T08:00:00Z");
+		await expect(
+			createTransactionRepository(db).claimOrder(orderId, {
+				purchaseDate: paidAt,
+				settlement: { providerTransactionId: null, amountPaid: null, paymentMethod: null },
+			}),
+		).resolves.toBe(true);
+
+		const [row] = await db.select().from(transaction).where(eq(transaction.id, orderId));
+		expect(row).toMatchObject({ status: "success", paidAt, failureCode: null, failureDetail: null });
 	});
 });

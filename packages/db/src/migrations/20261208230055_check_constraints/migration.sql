@@ -1,6 +1,7 @@
 UPDATE "app"."transaction" SET "failure_code" = NULL WHERE "status" = 'success' AND "failure_code" IS NOT NULL;--> statement-breakpoint
 UPDATE "app"."transaction" SET "paid_at" = "updated_at" WHERE "status" = 'success' AND "paid_at" IS NULL;--> statement-breakpoint
 UPDATE "app"."transaction" SET "failure_code" = 'unknown' WHERE "status" = 'failed' AND "failure_code" IS NULL;--> statement-breakpoint
+UPDATE "app"."product" SET "credits" = 0 WHERE "variant" = 'credits' AND "credits" IS NULL;--> statement-breakpoint
 UPDATE "app"."product" SET
 	"fixed_expiry_month" = CASE WHEN "variant" = 'fixed_date' THEN "fixed_expiry_month" END,
 	"fixed_expiry_day" = CASE WHEN "variant" = 'fixed_date' THEN "fixed_expiry_day" END,
