@@ -1,6 +1,5 @@
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
@@ -13,19 +12,19 @@ interface DashboardMainCardProps {
 	to: "/classes" | "/tryout";
 	search?: { level?: "tka" | "utbk" };
 	src: string;
-	accent?: MainCardAccent;
-	imageClassName?: string;
+	accent: MainCardAccent;
+	imageClassName: string;
 }
 
 const ACCENT_BUTTON_CLASSES: Record<MainCardAccent, string> = {
-	teal: "bg-secondary-800 text-primary-foreground group-hover:bg-secondary-900",
-	blue: "bg-primary-700 text-primary-foreground group-hover:bg-primary-800",
-	purple: "bg-tertiary-500 text-primary-foreground group-hover:bg-tertiary-600",
+	teal: "bg-secondary-800 group-hover:bg-secondary-900",
+	blue: "bg-primary-700 group-hover:bg-primary-800",
+	purple: "bg-tertiary-500 group-hover:bg-tertiary-600",
 };
 
 const ACCENT_TEXT_CLASSES: Record<MainCardAccent, string> = {
 	teal: "text-secondary-800",
-	blue: "text-primary-700",
+	blue: "text-primary-800",
 	purple: "text-tertiary-500",
 };
 
@@ -35,50 +34,36 @@ export function DashboardMainCard({
 	to,
 	search,
 	src,
-	accent = "teal",
+	accent,
 	imageClassName,
 }: DashboardMainCardProps) {
 	return (
-		<Link to={to} search={search} className="group block">
-			<Card variant="tile" className="flex flex-row items-center justify-between">
-				<div className="flex flex-row items-center justify-between gap-4">
-					<div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-						<div
-							className={cn(
-								"bg-secondary-100 relative flex h-16 w-20 shrink-0 items-end justify-center overflow-hidden rounded-lg sm:h-18 sm:w-30",
-							)}
-						>
-							<Image
-								src={src}
-								width={96}
-								height={72}
-								alt=""
-								className={cn("h-auto w-full object-contain select-none", imageClassName)}
-							/>
-						</div>
-
-						<div className="min-w-0 space-y-0.5">
-							<div className={ACCENT_TEXT_CLASSES[accent]}>
-								<Typography variant="subtitle4" weight="bold">
-									{title}
-								</Typography>
-							</div>
-							<Typography variant="caption" tone="muted">
-								{description}
-							</Typography>
-						</div>
-					</div>
-
-					<span
-						aria-hidden
-						className={cn(
-							"flex size-8 shrink-0 items-center justify-center rounded-full transition-transform group-hover:translate-x-0.5",
-							ACCENT_BUTTON_CLASSES[accent],
-						)}
-					>
-						<ArrowRightIcon className="size-4" weight="bold" />
-					</span>
+		<Link to={to} search={search} className="group block h-full">
+			<Card variant="tile" className="h-full items-center">
+				<div className="bg-primary-100 relative h-20 w-24 shrink-0 self-stretch overflow-hidden rounded-xl sm:h-auto sm:min-h-22 sm:w-36 sm:rounded-2xl">
+					<img src={src} alt="" className={cn("absolute max-w-none select-none", imageClassName)} />
 				</div>
+
+				<div className="min-w-0 flex-1 space-y-1.5">
+					<div className={ACCENT_TEXT_CLASSES[accent]}>
+						<Typography variant="cardTitle">{title}</Typography>
+					</div>
+					<div className="max-w-65">
+						<Typography variant="caption" tone="muted">
+							{description}
+						</Typography>
+					</div>
+				</div>
+
+				<span
+					aria-hidden
+					className={cn(
+						"text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-full shadow-xs transition-transform group-hover:translate-x-0.5 sm:size-10",
+						ACCENT_BUTTON_CLASSES[accent],
+					)}
+				>
+					<ArrowRightIcon className="size-5" weight="bold" />
+				</span>
 			</Card>
 		</Link>
 	);

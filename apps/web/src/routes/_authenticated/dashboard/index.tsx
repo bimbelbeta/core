@@ -27,7 +27,7 @@ function RouteComponent() {
 			<section className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-stretch md:gap-6">
 				<Card
 					variant="greeting"
-					className="relative flex min-h-44 flex-col justify-between overflow-hidden md:col-span-5 md:min-h-72"
+					className="relative flex min-h-44 flex-col justify-between overflow-hidden md:col-span-4 md:min-h-93"
 				>
 					<div className="relative z-10 min-w-0 space-y-1">
 						<div className="text-neutral-1000">
@@ -65,14 +65,14 @@ function RouteComponent() {
 					/>
 				</Card>
 
-				<div className="flex flex-col justify-between gap-3 md:col-span-7">
+				<div className="grid grid-rows-3 gap-3 md:col-span-8 md:gap-4">
 					<DashboardMainCard
 						title="Lihat semua kelas!"
 						description="Gabung kelas untuk dapat mengikuti pelajaran"
 						to="/classes"
 						src="/images/dashboard-card-1.png"
 						accent="teal"
-						imageClassName="scale-180 translate-y-1/2 origin-bottom-right"
+						imageClassName="top-1/2 left-1/2 w-39/20 -translate-x-3/4 -translate-y-9/20"
 					/>
 					<DashboardMainCard
 						title="Tryout UTBK"
@@ -81,7 +81,7 @@ function RouteComponent() {
 						search={{ level: "utbk" }}
 						src="/images/dashboard-card-2.png"
 						accent="blue"
-						imageClassName="translate-y-1/8 origin-bottom"
+						imageClassName="inset-0 size-full object-cover"
 					/>
 					<DashboardMainCard
 						title="Tryout TKA"
@@ -90,7 +90,7 @@ function RouteComponent() {
 						search={{ level: "tka" }}
 						src="/images/dashboard-card-3.png"
 						accent="purple"
-						imageClassName="translate-y-1/7 -scale-x-100"
+						imageClassName="inset-0 size-full -scale-x-100 object-cover"
 					/>
 				</div>
 			</section>
