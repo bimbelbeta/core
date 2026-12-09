@@ -263,17 +263,19 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 			</ToolbarButton>
 
 			<Popover>
-				<PopoverTrigger asChild>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-xs"
-						aria-label="Highlight"
-						title="Highlight"
-						className={cn(editor.isActive("highlight") && "bg-muted text-foreground")}
-					>
-						<HighlighterIcon />
-					</Button>
+				<PopoverTrigger
+					render={
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-xs"
+							aria-label="Highlight"
+							title="Highlight"
+							className={cn(editor.isActive("highlight") && "bg-muted text-foreground")}
+						/>
+					}
+				>
+					<HighlighterIcon />
 				</PopoverTrigger>
 				<PopoverContent className="flex w-auto items-center gap-1.5 p-2">
 					{HIGHLIGHT_COLORS.map((color) => (
@@ -309,17 +311,19 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 					}
 				}}
 			>
-				<PopoverTrigger asChild>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-xs"
-						aria-label="Link"
-						title="Link"
-						className={cn(editor.isActive("link") && "bg-muted text-foreground")}
-					>
-						<LinkIcon />
-					</Button>
+				<PopoverTrigger
+					render={
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-xs"
+							aria-label="Link"
+							title="Link"
+							className={cn(editor.isActive("link") && "bg-muted text-foreground")}
+						/>
+					}
+				>
+					<LinkIcon />
 				</PopoverTrigger>
 				<PopoverContent className="flex w-72 items-center gap-1.5 p-2">
 					<Input
@@ -406,10 +410,12 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 			<Separator orientation="vertical" className="mx-1 h-5" />
 
 			<Popover open={imageOpen} onOpenChange={handleImageOpenChange}>
-				<PopoverTrigger asChild>
-					<Button type="button" variant="ghost" size="icon-xs" aria-label="Sisipkan gambar" title="Sisipkan gambar">
-						<ImageIcon />
-					</Button>
+				<PopoverTrigger
+					render={
+						<Button type="button" variant="ghost" size="icon-xs" aria-label="Sisipkan gambar" title="Sisipkan gambar" />
+					}
+				>
+					<ImageIcon />
 				</PopoverTrigger>
 				<PopoverContent className="flex w-80 flex-col gap-2 p-2.5">
 					<div className="flex items-center gap-1.5">

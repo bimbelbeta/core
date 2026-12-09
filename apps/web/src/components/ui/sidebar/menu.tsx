@@ -85,9 +85,9 @@ function SidebarMenuButton({
 	const tooltipProps = typeof tooltip === "string" ? { children: tooltip } : tooltip;
 
 	return (
-		<Tooltip>
-			<TooltipTrigger asChild>{button}</TooltipTrigger>
-			<TooltipContent side="right" align="center" hidden={state !== "collapsed" || isMobile} {...tooltipProps} />
+		<Tooltip disabled={state !== "collapsed" || isMobile}>
+			<TooltipTrigger render={button} />
+			<TooltipContent side="right" align="center" {...tooltipProps} />
 		</Tooltip>
 	);
 }

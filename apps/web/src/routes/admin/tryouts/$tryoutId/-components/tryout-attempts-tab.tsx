@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime, formatRelativeDate } from "@/lib/format-date";
 import { getInitials } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -111,99 +111,94 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 							{isPending ? (
 								<TableSkeleton columns={tableColumnCount} />
 							) : (
-								<TooltipProvider delayDuration={200}>
-									{data?.items.map(({ attempt, user, subtestAttempts }) => {
-										const statusConfig = getStatusConfig(attempt.status);
-										const startedAt = attempt.startedAt ? new Date(attempt.startedAt) : null;
-										const completedAt = attempt.completedAt ? new Date(attempt.completedAt) : null;
-										const subtestScoreMap = new Map(
-											subtestAttempts.map((subtestAttempt) => [subtestAttempt.subtestId, subtestAttempt.score]),
-										);
+								data?.items.map(({ attempt, user, subtestAttempts }) => {
+									const statusConfig = getStatusConfig(attempt.status);
+									const startedAt = attempt.startedAt ? new Date(attempt.startedAt) : null;
+									const completedAt = attempt.completedAt ? new Date(attempt.completedAt) : null;
+									const subtestScoreMap = new Map(
+										subtestAttempts.map((subtestAttempt) => [subtestAttempt.subtestId, subtestAttempt.score]),
+									);
 
-										return (
-											<AdminTableRow key={attempt.id}>
-												<AdminTableCell>
-													<div className="flex items-center gap-3">
-														<Avatar className="size-8">
-															<AvatarImage src={user.image ?? undefined} alt={user.name} />
-															<AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-														</Avatar>
-														<TableRowStack
-															title={user.name}
-															subtitle={<span className="truncate">{user.email}</span>}
-														/>
-													</div>
-												</AdminTableCell>
+									return (
+										<AdminTableRow key={attempt.id}>
+											<AdminTableCell>
+												<div className="flex items-center gap-3">
+													<Avatar className="size-8">
+														<AvatarImage src={user.image ?? undefined} alt={user.name} />
+														<AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+													</Avatar>
+													<TableRowStack title={user.name} subtitle={<span className="truncate">{user.email}</span>} />
+												</div>
+											</AdminTableCell>
 
-												<AdminTableCell>
-													<Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
-												</AdminTableCell>
+											<AdminTableCell>
+												<Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
+											</AdminTableCell>
 
-												<AdminTableCell>
-													<div className="flex items-center gap-1.5">
-														<ChartBarIcon className="text-muted-foreground size-3.5" />
+											<AdminTableCell>
+												<div className="flex items-center gap-1.5">
+													<ChartBarIcon className="text-muted-foreground size-3.5" />
+													<span
+														className={cn(
+															"text-row-title tabular-nums",
+															attempt.score == null ? "text-muted-foreground" : "text-foreground",
+														)}
+													>
+														{attempt.score ?? "-"}
+													</span>
+												</div>
+											</AdminTableCell>
+
+											{subtests.map((subtest) => {
+												const subtestScore = subtestScoreMap.get(subtest.id);
+												return (
+													<AdminTableCell key={subtest.id}>
 														<span
 															className={cn(
 																"text-row-title tabular-nums",
-																attempt.score == null ? "text-muted-foreground" : "text-foreground",
+																subtestScore == null ? "text-muted-foreground" : "text-foreground",
 															)}
 														>
-															{attempt.score ?? "-"}
+															{subtestScore ?? "-"}
 														</span>
-													</div>
-												</AdminTableCell>
+													</AdminTableCell>
+												);
+											})}
 
-												{subtests.map((subtest) => {
-													const subtestScore = subtestScoreMap.get(subtest.id);
-													return (
-														<AdminTableCell key={subtest.id}>
-															<span
-																className={cn(
-																	"text-row-title tabular-nums",
-																	subtestScore == null ? "text-muted-foreground" : "text-foreground",
-																)}
-															>
-																{subtestScore ?? "-"}
-															</span>
-														</AdminTableCell>
-													);
-												})}
+											<AdminTableCell>
+												{startedAt ? (
+													<Tooltip>
+														<TooltipTrigger
+															render={<span className="text-muted-foreground text-meta flex items-center gap-1.5" />}
+														>
+															<CalendarDotsIcon className="size-3.5" />
+															{formatRelativeDate(startedAt)}
+														</TooltipTrigger>
+														<TooltipContent>{formatDateTime(startedAt)}</TooltipContent>
+													</Tooltip>
+												) : (
+													<span className="text-muted-foreground text-meta">-</span>
+												)}
+											</AdminTableCell>
 
-												<AdminTableCell>
-													{startedAt ? (
-														<Tooltip>
-															<TooltipTrigger asChild>
-																<span className="text-muted-foreground text-meta flex items-center gap-1.5">
-																	<CalendarDotsIcon className="size-3.5" />
-																	{formatRelativeDate(startedAt)}
-																</span>
-															</TooltipTrigger>
-															<TooltipContent>{formatDateTime(startedAt)}</TooltipContent>
-														</Tooltip>
-													) : (
-														<span className="text-muted-foreground text-meta">-</span>
-													)}
-												</AdminTableCell>
-
-												<AdminTableCell>
-													{completedAt ? (
-														<Tooltip>
-															<TooltipTrigger asChild>
-																<span className="text-muted-foreground text-meta flex items-center gap-1.5">
-																	<TimerIcon className="size-3.5" />
-																	{formatRelativeDate(completedAt)}
-																</span>
-															</TooltipTrigger>
-															<TooltipContent>{formatDateTime(completedAt)}</TooltipContent>
-														</Tooltip>
-													) : (
-														<span className="text-muted-foreground text-meta">-</span>
-													)}
-												</AdminTableCell>
-											</AdminTableRow>
-										);
-									})}
-								</TooltipProvider>
+											<AdminTableCell>
+												{completedAt ? (
+													<Tooltip>
+														<TooltipTrigger
+															render={<span className="text-muted-foreground text-meta flex items-center gap-1.5" />}
+														>
+															<TimerIcon className="size-3.5" />
+															{formatRelativeDate(completedAt)}
+														</TooltipTrigger>
+														<TooltipContent>{formatDateTime(completedAt)}</TooltipContent>
+													</Tooltip>
+												) : (
+													<span className="text-muted-foreground text-meta">-</span>
+												)}
+											</AdminTableCell>
+										</AdminTableRow>
+									);
+								})
 							)}
 						</AdminTableBody>
 					</AdminTable>

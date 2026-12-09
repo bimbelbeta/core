@@ -17,7 +17,7 @@ import { AdminTablePagination } from "@/components/admin/admin-table-toolbar";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNow } from "@/hooks/use-now";
 import { formatDateLong, formatDateMedium, formatDateTime } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
@@ -53,109 +53,105 @@ export function UsersTable() {
 					emptyMessage="Tidak ada user ditemukan."
 					columns={5}
 				>
-					<TooltipProvider delayDuration={200}>
-						{data?.items.map((user) => {
-							const roleInfo = roleConfig[user.role];
-							const premiumDate = user.premiumExpiresAt ? new Date(user.premiumExpiresAt) : null;
-							const isPremiumExpired = !hasActivePremium(premiumDate, new Date(now));
-							const updatedDate = new Date(user.updatedAt);
+					{data?.items.map((user) => {
+						const roleInfo = roleConfig[user.role];
+						const premiumDate = user.premiumExpiresAt ? new Date(user.premiumExpiresAt) : null;
+						const isPremiumExpired = !hasActivePremium(premiumDate, new Date(now));
+						const updatedDate = new Date(user.updatedAt);
 
-							return (
-								<AdminTableRow key={user.id}>
-									<AdminTableCell>
-										<TableRowStack
-											title={
-												<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
-													{user.name}
-												</Link>
-											}
-											subtitle={
-												<>
-													<span className="truncate">{user.email}</span>
-													{premiumDate && (
-														<Tooltip>
-															<TooltipTrigger asChild>
-																<AdminStatus
-																	tone="positive"
-																	className={cn(isPremiumExpired && "line-through decoration-1")}
-																>
-																	Premium
-																</AdminStatus>
-															</TooltipTrigger>
-															<TooltipContent>
-																{`Berakhir ${formatPremiumExpiry(premiumDate)} · ${formatDateTime(premiumDate)}`}
-															</TooltipContent>
-														</Tooltip>
-													)}
-												</>
-											}
-										/>
-									</AdminTableCell>
+						return (
+							<AdminTableRow key={user.id}>
+								<AdminTableCell>
+									<TableRowStack
+										title={
+											<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
+												{user.name}
+											</Link>
+										}
+										subtitle={
+											<>
+												<span className="truncate">{user.email}</span>
+												{premiumDate && (
+													<Tooltip>
+														<TooltipTrigger render={<span className="inline-flex" />}>
+															<AdminStatus
+																tone="positive"
+																className={cn(isPremiumExpired && "line-through decoration-1")}
+															>
+																Premium
+															</AdminStatus>
+														</TooltipTrigger>
+														<TooltipContent>
+															{`Berakhir ${formatPremiumExpiry(premiumDate)} · ${formatDateTime(premiumDate)}`}
+														</TooltipContent>
+													</Tooltip>
+												)}
+											</>
+										}
+									/>
+								</AdminTableCell>
 
-									<AdminTableCell>
-										{roleInfo.tone === "neutral" ? (
-											<AdminMeta>{roleInfo.label}</AdminMeta>
-										) : (
-											<AdminChip tone="accent">{roleInfo.label}</AdminChip>
-										)}
-									</AdminTableCell>
+								<AdminTableCell>
+									{roleInfo.tone === "neutral" ? (
+										<AdminMeta>{roleInfo.label}</AdminMeta>
+									) : (
+										<AdminChip tone="accent">{roleInfo.label}</AdminChip>
+									)}
+								</AdminTableCell>
 
-									<AdminTableCell className="hidden text-right sm:table-cell">
-										<span className={cn("tabular-nums", !user.tryoutCredits && "text-muted-foreground")}>
-											{user.tryoutCredits || "—"}
-										</span>
-									</AdminTableCell>
+								<AdminTableCell className="hidden text-right sm:table-cell">
+									<span className={cn("tabular-nums", !user.tryoutCredits && "text-muted-foreground")}>
+										{user.tryoutCredits || "—"}
+									</span>
+								</AdminTableCell>
 
-									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<span>{formatDateMedium(updatedDate)}</span>
-											</TooltipTrigger>
-											<TooltipContent>{formatDateLong(updatedDate)}</TooltipContent>
-										</Tooltip>
-									</AdminTableCell>
+								<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
+									<Tooltip>
+										<TooltipTrigger render={<span />}>{formatDateMedium(updatedDate)}</TooltipTrigger>
+										<TooltipContent>{formatDateLong(updatedDate)}</TooltipContent>
+									</Tooltip>
+								</AdminTableCell>
 
-									<AdminTableCell className="relative z-10 text-right">
-										<EditRoleDialog
-											userId={user.id}
-											userName={user.name}
-											currentRole={user.role}
-											open={editRoleUserId === user.id}
-											onOpenChange={(open) => setEditRoleUserId(open ? user.id : null)}
-											onSuccess={() => refetch()}
-										/>
-										<GrantCreditsDialog
-											userId={user.id}
-											userName={user.name}
-											currentCredits={user.tryoutCredits}
-											open={grantCreditsUserId === user.id}
-											onOpenChange={(open) => setGrantCreditsUserId(open ? user.id : null)}
-											onSuccess={() => refetch()}
-										/>
-										<GrantPremiumDialog
-											userId={user.id}
-											userName={user.name}
-											currentPremiumExpiry={user.premiumExpiresAt}
-											open={grantPremiumUserId === user.id}
-											onOpenChange={(open) => setGrantPremiumUserId(open ? user.id : null)}
-											onSuccess={() => refetch()}
-										/>
-										<AdminRowActions label={`Aksi untuk ${user.name}`}>
-											<DropdownMenuItem onSelect={() => setEditRoleUserId(user.id)}>
-												<PencilSimpleIcon className="size-4" /> Ubah role
-											</DropdownMenuItem>
-											<DropdownMenuItem onSelect={() => setGrantCreditsUserId(user.id)}>
-												<PlusIcon className="size-4" /> Tambah kredit
-											</DropdownMenuItem>
-											<DropdownMenuItem onSelect={() => setGrantPremiumUserId(user.id)}>
-												<StarIcon className="size-4" /> Beri premium
-											</DropdownMenuItem>
-										</AdminRowActions>
-									</AdminTableCell>
-								</AdminTableRow>
-							);
-						})}
-					</TooltipProvider>
+								<AdminTableCell className="relative z-10 text-right">
+									<EditRoleDialog
+										userId={user.id}
+										userName={user.name}
+										currentRole={user.role}
+										open={editRoleUserId === user.id}
+										onOpenChange={(open) => setEditRoleUserId(open ? user.id : null)}
+										onSuccess={() => refetch()}
+									/>
+									<GrantCreditsDialog
+										userId={user.id}
+										userName={user.name}
+										currentCredits={user.tryoutCredits}
+										open={grantCreditsUserId === user.id}
+										onOpenChange={(open) => setGrantCreditsUserId(open ? user.id : null)}
+										onSuccess={() => refetch()}
+									/>
+									<GrantPremiumDialog
+										userId={user.id}
+										userName={user.name}
+										currentPremiumExpiry={user.premiumExpiresAt}
+										open={grantPremiumUserId === user.id}
+										onOpenChange={(open) => setGrantPremiumUserId(open ? user.id : null)}
+										onSuccess={() => refetch()}
+									/>
+									<AdminRowActions label={`Aksi untuk ${user.name}`}>
+										<DropdownMenuItem onSelect={() => setEditRoleUserId(user.id)}>
+											<PencilSimpleIcon className="size-4" /> Ubah role
+										</DropdownMenuItem>
+										<DropdownMenuItem onSelect={() => setGrantCreditsUserId(user.id)}>
+											<PlusIcon className="size-4" /> Tambah kredit
+										</DropdownMenuItem>
+										<DropdownMenuItem onSelect={() => setGrantPremiumUserId(user.id)}>
+											<StarIcon className="size-4" /> Beri premium
+										</DropdownMenuItem>
+									</AdminRowActions>
+								</AdminTableCell>
+							</AdminTableRow>
+						);
+					})}
 				</AdminTableBody>
 			</AdminTable>
 
