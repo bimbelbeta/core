@@ -1,5 +1,4 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { useMemo } from "react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
@@ -56,46 +55,26 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>)
 
 function FieldError({
 	className,
-	children,
 	errors,
 	...props
-}: React.ComponentProps<"div"> & {
-	errors?: Array<{ message?: string } | undefined>;
-}) {
-	const content = useMemo(() => {
-		if (children) {
-			return children;
-		}
-
-		if (!errors?.length) {
-			return null;
-		}
-
-		const uniqueErrors = [...new Map(errors.map((error) => [error?.message, error])).values()];
-
-		if (uniqueErrors.length === 1) {
-			return uniqueErrors[0]?.message;
-		}
-
-		return (
-			<ul className="ml-4 flex list-disc flex-col gap-1">
-				{uniqueErrors.map((error) => error?.message && <li key={error.message}>{error.message}</li>)}
-			</ul>
-		);
-	}, [children, errors]);
-
-	if (!content) {
-		return null;
-	}
-
+}: React.ComponentProps<"div"> & { errors: Array<string | { message?: string } | undefined> }) {
+	const messages = [
+		...new Set(
+			errors.flatMap((error) => (typeof error === "string" ? [error] : error?.message ? [error.message] : [])),
+		),
+	];
+	if (messages.length === 0) return null;
 	return (
-		<div
-			role="alert"
-			data-slot="field-error"
-			className={cn("text-destructive text-sm font-normal", className)}
-			{...props}
-		>
-			{content}
+		<div role="alert" data-slot="field-error" className={cn("text-destructive text-xs", className)} {...props}>
+			{messages.length === 1 ? (
+				messages[0]
+			) : (
+				<ul className="ml-4 flex list-disc flex-col gap-1">
+					{messages.map((message) => (
+						<li key={message}>{message}</li>
+					))}
+				</ul>
+			)}
 		</div>
 	);
 }

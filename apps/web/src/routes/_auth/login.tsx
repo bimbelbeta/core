@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FieldError } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -200,11 +201,7 @@ function SignInForm() {
 											</InputGroupButton>
 										</InputGroupAddon>
 									</InputGroup>
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error?.message} variant="caption" tone="destructive">
-											{error?.message}
-										</Typography>
-									))}
+									<FieldError errors={field.state.meta.errors} />
 								</div>
 							)}
 						</form.Field>

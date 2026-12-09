@@ -17,8 +17,7 @@ interface AdminContentDeleteDialogProps {
 	title: string;
 	description: string;
 	confirmLabel: string;
-	isPending: boolean;
-	onConfirm: () => void;
+	onConfirm: () => Promise<unknown>;
 }
 
 export function AdminContentDeleteDialog({
@@ -26,16 +25,11 @@ export function AdminContentDeleteDialog({
 	title,
 	description,
 	confirmLabel,
-	isPending,
 	onConfirm,
 }: AdminContentDeleteDialogProps) {
 	return (
 		<AlertDialog>
-			<AlertDialogTrigger
-				render={<Button isPending={isPending} type="button" variant="destructive" disabled={isPending} size="xs" />}
-			>
-				{triggerLabel}
-			</AlertDialogTrigger>
+			<AlertDialogTrigger render={<Button variant="destructive" size="xs" />}>{triggerLabel}</AlertDialogTrigger>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>{title}</AlertDialogTitle>
@@ -43,7 +37,7 @@ export function AdminContentDeleteDialog({
 				</AlertDialogHeader>
 				<AlertDialogFooter>
 					<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-					<AlertDialogAction size="xs" onClick={onConfirm}>
+					<AlertDialogAction size="xs" variant="destructive" action={onConfirm}>
 						{confirmLabel}
 					</AlertDialogAction>
 				</AlertDialogFooter>

@@ -90,8 +90,7 @@ function RouteComponent() {
 						title="Hapus Semua Latihan Soal?"
 						description="Apakah Anda yakin ingin menghapus semua latihan soal dari konten ini? Soal tidak akan dihapus dari bank soal."
 						confirmLabel="Hapus Semua"
-						isPending={unlinkAllMutation.isPending}
-						onConfirm={() => unlinkAllMutation.mutate({ id: contentId })}
+						onConfirm={() => unlinkAllMutation.mutateAsync({ id: contentId })}
 					/>
 				)}
 			</AdminContentEditorHeader>

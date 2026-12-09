@@ -10,12 +10,12 @@ import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { isProductVariant, months } from "../-utils";
 
@@ -148,11 +148,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 									onChange={(e) => field.handleChange(e.target.value)}
 									placeholder="Contoh: Premium Package"
 								/>
-								{field.state.meta.errors.map((error) => (
-									<Typography key={error?.message} variant="caption" tone="destructive">
-										{error?.message}
-									</Typography>
-								))}
+								<FieldError errors={field.state.meta.errors} />
 							</div>
 						</AdminFieldRow>
 					)}
@@ -199,11 +195,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 									onChange={(e) => field.handleChange(e.target.value)}
 									placeholder="Contoh: 100000"
 								/>
-								{field.state.meta.errors.map((error) => (
-									<Typography key={error?.message} variant="caption" tone="destructive">
-										{error?.message}
-									</Typography>
-								))}
+								<FieldError errors={field.state.meta.errors} />
 							</div>
 						</AdminFieldRow>
 					)}

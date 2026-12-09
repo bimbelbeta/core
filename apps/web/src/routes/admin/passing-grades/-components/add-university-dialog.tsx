@@ -14,10 +14,10 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 
 export function AddUniversityDialog({
@@ -117,11 +117,7 @@ export function AddUniversityDialog({
 												onBlur={field.handleBlur}
 												onChange={(e) => field.handleChange(e.target.value)}
 											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
+											<FieldError errors={field.state.meta.errors} />
 										</div>
 									</AdminFieldRow>
 								)}
@@ -155,11 +151,7 @@ export function AddUniversityDialog({
 												onChange={(e) => field.handleChange(e.target.value)}
 												disabled={form.getFieldValue("autoGenerateSlug")}
 											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
+											<FieldError errors={field.state.meta.errors} />
 										</div>
 									</AdminFieldRow>
 								)}
@@ -177,11 +169,7 @@ export function AddUniversityDialog({
 												onChange={(e) => field.handleChange(e.target.value)}
 												placeholder="https://example.com/logo.png"
 											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
+											<FieldError errors={field.state.meta.errors} />
 										</div>
 									</AdminFieldRow>
 								)}
@@ -230,11 +218,7 @@ export function AddUniversityDialog({
 												onChange={(e) => field.handleChange(e.target.value)}
 												placeholder="https://www.university.ac.id"
 											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
+											<FieldError errors={field.state.meta.errors} />
 										</div>
 									</AdminFieldRow>
 								)}
@@ -253,11 +237,7 @@ export function AddUniversityDialog({
 												onChange={(e) => field.handleChange(e.target.valueAsNumber)}
 												placeholder="1"
 											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
+											<FieldError errors={field.state.meta.errors} />
 										</div>
 									</AdminFieldRow>
 								)}

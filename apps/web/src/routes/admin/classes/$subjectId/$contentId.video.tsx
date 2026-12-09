@@ -8,6 +8,7 @@ import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -120,28 +121,16 @@ function RouteComponent() {
 	return (
 		<div className="flex flex-col gap-3">
 			<AdminContentEditorHeader title="Edit Video Materi">
-				<form.Subscribe>
-					{(state) => (
-						<Button
-							isPending={saveMutation.isPending}
-							type="submit"
-							variant="default"
-							disabled={!state.canSubmit || saveMutation.isPending}
-							size="xs"
-							onClick={() => form.handleSubmit()}
-						>
-							{"Simpan"}
-						</Button>
-					)}
-				</form.Subscribe>
+				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
+					Simpan
+				</Button>
 				{hasVideo && (
 					<AdminContentDeleteDialog
 						triggerLabel="Hapus"
 						title="Hapus Video?"
 						description="Apakah Anda yakin ingin menghapus video ini? Tindakan ini tidak dapat dibatalkan."
 						confirmLabel="Hapus"
-						isPending={deleteMutation.isPending}
-						onConfirm={() => deleteMutation.mutate({ id: contentId })}
+						onConfirm={() => deleteMutation.mutateAsync({ id: contentId })}
 					/>
 				)}
 			</AdminContentEditorHeader>
@@ -172,11 +161,7 @@ function RouteComponent() {
 								onChange={(e) => field.handleChange(e.target.value)}
 								placeholder="https://www.youtube.com/watch?v=..."
 							/>
-							{field.state.meta.errors.map((error) => (
-								<Typography key={error?.message} tone="destructive">
-									{error?.message}
-								</Typography>
-							))}
+							<FieldError errors={field.state.meta.errors} />
 						</div>
 					)}
 				</form.Field>
@@ -207,11 +192,7 @@ function RouteComponent() {
 								content={field.state.value}
 								onChange={(c) => field.handleChange(c)}
 							/>
-							{field.state.meta.errors.map((error) => (
-								<Typography key={error?.message} tone="destructive">
-									{error?.message}
-								</Typography>
-							))}
+							<FieldError errors={field.state.meta.errors} />
 						</div>
 					)}
 				</form.Field>

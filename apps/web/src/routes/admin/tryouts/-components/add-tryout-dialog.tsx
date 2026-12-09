@@ -20,11 +20,11 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
@@ -126,11 +126,7 @@ export function AddTryoutDialog({
 												placeholder="Judul Tryoutmu..."
 												onChange={(e) => field.handleChange(e.target.value)}
 											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography variant="caption" tone="destructive" key={error?.message}>
-													{error?.message}
-												</Typography>
-											))}
+											<FieldError errors={field.state.meta.errors} />
 										</div>
 									</AdminFieldRow>
 								)}

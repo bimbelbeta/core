@@ -20,6 +20,7 @@ import {
 } from "@/components/admin/admin-table";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -246,19 +247,7 @@ export function QuestionForm({
 						maxLength={isEdit ? undefined : 15}
 						required={isEdit}
 					/>
-					{field.state.meta.errors.map((error) => {
-						const message =
-							typeof error === "string"
-								? error
-								: error && typeof error === "object" && "message" in error
-									? String(error.message)
-									: String(error);
-						return (
-							<Typography key={message} variant="caption" tone="destructive">
-								{message}
-							</Typography>
-						);
-					})}
+					<FieldError errors={field.state.meta.errors} />
 				</div>
 			)}
 		</form.Field>

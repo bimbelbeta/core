@@ -5,6 +5,7 @@ import { type } from "arktype";
 import Loader from "@/components/shared/loader";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
@@ -97,28 +98,16 @@ function RouteComponent() {
 	return (
 		<div className="flex flex-col gap-3">
 			<AdminContentEditorHeader title="Edit Catatan Materi">
-				<form.Subscribe>
-					{(state) => (
-						<Button
-							isPending={saveMutation.isPending}
-							type="submit"
-							variant="default"
-							disabled={!state.canSubmit || saveMutation.isPending}
-							size="xs"
-							onClick={() => form.handleSubmit()}
-						>
-							{"Simpan"}
-						</Button>
-					)}
-				</form.Subscribe>
+				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
+					Simpan
+				</Button>
 				{hasNote && (
 					<AdminContentDeleteDialog
 						triggerLabel="Hapus"
 						title="Hapus Catatan?"
 						description="Apakah Anda yakin ingin menghapus catatan ini? Tindakan ini tidak dapat dibatalkan."
 						confirmLabel="Hapus"
-						isPending={deleteMutation.isPending}
-						onConfirm={() => deleteMutation.mutate({ id: contentId })}
+						onConfirm={() => deleteMutation.mutateAsync({ id: contentId })}
 					/>
 				)}
 			</AdminContentEditorHeader>
@@ -137,11 +126,7 @@ function RouteComponent() {
 								content={field.state.value}
 								onChange={(c) => field.handleChange(c)}
 							/>
-							{field.state.meta.errors.map((error) => (
-								<Typography key={error?.message} tone="destructive">
-									{error?.message}
-								</Typography>
-							))}
+							<FieldError errors={field.state.meta.errors} />
 						</div>
 					)}
 				</form.Field>

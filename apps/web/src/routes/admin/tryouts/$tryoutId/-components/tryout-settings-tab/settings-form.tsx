@@ -12,11 +12,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker, toISODate } from "@/components/ui/date-picker";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
@@ -137,11 +137,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 											onChange={(e) => field.handleChange(e.target.value)}
 											placeholder="Masukkan judul tryout"
 										/>
-										{field.state.meta.errors.map((error) => (
-											<Typography variant="caption" tone="destructive" key={error?.message}>
-												{error?.message}
-											</Typography>
-										))}
+										<FieldError errors={field.state.meta.errors} />
 									</div>
 								</AdminFieldRow>
 							)}
@@ -166,11 +162,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 												))}
 											</SelectContent>
 										</Select>
-										{field.state.meta.errors.map((error) => (
-											<Typography variant="caption" tone="destructive" key={error?.message}>
-												{error?.message}
-											</Typography>
-										))}
+										<FieldError errors={field.state.meta.errors} />
 									</div>
 								</AdminFieldRow>
 							)}
@@ -188,11 +180,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 											placeholder="Deskripsikan tryout ini"
 											rows={3}
 										/>
-										{field.state.meta.errors.map((error) => (
-											<Typography variant="caption" tone="destructive" key={error?.message}>
-												{error?.message}
-											</Typography>
-										))}
+										<FieldError errors={field.state.meta.errors} />
 									</div>
 								</AdminFieldRow>
 							)}
@@ -217,11 +205,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 											value={field.state.value}
 											onChange={(val) => field.handleChange(val)}
 										/>
-										{field.state.meta.errors.map((error) => (
-											<Typography variant="caption" tone="destructive" key={error?.message}>
-												{error?.message}
-											</Typography>
-										))}
+										<FieldError errors={field.state.meta.errors} />
 									</div>
 								</AdminFieldRow>
 							)}

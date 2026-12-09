@@ -11,11 +11,11 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 
 export function AddSubtestDialog({
@@ -94,11 +94,7 @@ export function AddSubtestDialog({
 												onBlur={field.handleBlur}
 												onChange={(e) => field.handleChange(e.target.value)}
 											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography variant="caption" tone="destructive" key={error?.message}>
-													{error?.message}
-												</Typography>
-											))}
+											<FieldError errors={field.state.meta.errors} />
 										</div>
 									</AdminFieldRow>
 								)}
@@ -130,11 +126,7 @@ export function AddSubtestDialog({
 												onBlur={field.handleBlur}
 												onChange={(e) => field.handleChange(e.target.valueAsNumber)}
 											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography variant="caption" tone="destructive" key={error?.message}>
-													{error?.message}
-												</Typography>
-											))}
+											<FieldError errors={field.state.meta.errors} />
 										</div>
 									</AdminFieldRow>
 								)}
