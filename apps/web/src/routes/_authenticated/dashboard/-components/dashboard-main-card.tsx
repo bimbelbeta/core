@@ -46,7 +46,9 @@ export function DashboardMainCard({
 
 				<div className="min-w-0 flex-1 space-y-1.5">
 					<div className={ACCENT_TEXT_CLASSES[accent]}>
-						<Typography variant="subtitle2" weight="bold">{title}</Typography>
+						<Typography variant="subtitle2" weight="bold">
+							{title}
+						</Typography>
 					</div>
 					<div className="max-w-65">
 						<Typography variant="caption" tone="muted">
