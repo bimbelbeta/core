@@ -3,14 +3,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import ErrorComponent from "@/components/shared/error";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
+import { TimeUpDialog } from "./-components/time-up-dialog";
+import { TryoutBreak } from "./-components/tryout-break";
 import { TryoutGreeting } from "./-components/tryout-greeting";
+import { TryoutInfoBar } from "./-components/tryout-info-bar";
 import { TryoutQuestions } from "./-components/tryout-questions";
 import useCountdown from "./-hooks/use-countdown";
 import { useTryoutStore } from "./-hooks/use-tryout-store";
@@ -19,107 +21,122 @@ export const Route = createFileRoute("/_authenticated/tryout/$tryoutId")({
 	component: RouteComponent,
 });
 
+const AUTO_SUBMIT_GRACE_MS = 3000;
+
+type TimeUpNotice = { kind: "next" | "completed"; subtestId: number };
+
+function BackButton() {
+	return (
+		<Link
+			to="/tryout"
+			className={buttonVariants({
+				variant: "outline",
+				className:
+					"border-secondary-700 text-secondary-700 hover:bg-secondary-100 gap-2 self-start rounded-lg border bg-white text-xs font-normal shadow-xs",
+			})}
+		>
+			<ArrowLeftIcon className="size-5" weight="bold" />
+			Kembali
+		</Link>
+	);
+}
+
 function RouteComponent() {
 	const { tryoutId: rawTryoutId } = Route.useParams();
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 	const router = useRouter();
 	const queryClient = useQueryClient();
-	const { data, isPending, error } = useQuery(
-		orpc.tryout.find.queryOptions({
-			input: { id: tryoutId },
-		}),
-	);
+	const findQueryKey = orpc.tryout.find.key({ input: { id: tryoutId } });
+	const { data, isPending, error } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
 
-	const { reset, view, setView } = useTryoutStore();
+	const { reset, view } = useTryoutStore();
 	const prevSubtestIdRef = useRef<number | null>(null);
-	const hasAutoSubmitted = useRef(false);
-	// Track when component mounted to prevent immediate auto-submit due to clock skew
+	const autoSubmittedForSubtestIdRef = useRef<number | null>(null);
+	const acknowledgedSubtestIdRef = useRef<number | null>(null);
+	const [timeUpNotice, setTimeUpNotice] = useState<TimeUpNotice | null>(null);
 	const [canAutoSubmit, setCanAutoSubmit] = useState(false);
 
 	useEffect(() => {
-		// Add a 3-second grace period after mount before allowing auto-submit
-		// This prevents auto-submit due to server-client clock skew
-		const timer = setTimeout(() => {
-			setCanAutoSubmit(true);
-		}, 3000);
+		const timer = setTimeout(() => setCanAutoSubmit(true), AUTO_SUBMIT_GRACE_MS);
 		return () => clearTimeout(timer);
 	}, []);
 
 	const deadline = data?.currentSubtest?.deadline ?? null;
 	const [, hours, minutes, seconds] = useCountdown(deadline);
-	const isExpired =
-		typeof hours === "string" && hours === "00" && minutes === "00" && seconds === "00" && deadline !== null;
+	const isExpired = deadline !== null && hours === "00" && minutes === "00" && seconds === "00";
+	const isOnBreak = data?.currentSubtest?.status === "not_started";
+	const countdownProps = { hours: String(hours), minutes: String(minutes), seconds: String(seconds), isExpired };
 
-	const submitSubtestMutation = useMutation(
+	const { mutate: submitExpiredSubtest, isPending: isSubmittingExpired } = useMutation(
 		orpc.tryout.submitSubtest.mutationOptions({
-			onSuccess: (responseData) => {
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
-				queryClient.invalidateQueries({
-					queryKey: orpc.tryout.result.key({ input: { attemptId: data?.attempt.id } }),
-				});
-				if (responseData.tryoutCompleted) {
-					toast.success("Tryout selesai!");
-				} else {
-					toast.info("Waktu habis! Subtest otomatis dikumpulkan.");
+			onSuccess: (result, variables) => {
+				if (result.autoCompletedByTimer) {
+					setTimeUpNotice({ kind: result.tryoutCompleted ? "completed" : "next", subtestId: variables.subtestId });
 				}
-				setView("greeting");
+				queryClient.invalidateQueries({ queryKey: orpc.tryout.result.key() });
+				return queryClient.invalidateQueries({ queryKey: findQueryKey });
 			},
-			onError: (error: Error) => {
+			onError: (error) => {
 				toast.error(error.message);
+				return queryClient.invalidateQueries({ queryKey: findQueryKey });
 			},
 		}),
 	);
 
 	useEffect(() => {
-		if (!data) return;
+		if (!data || timeUpNotice) return;
 
-		if (data.attempt === null) {
-			toast.error("Kamu belum memulai tryout ini");
-			router.navigate({ to: "/tryout" });
+		const { autoSubmittedSubtestId, currentSubtest, attempt } = data;
+		if (autoSubmittedSubtestId !== null && acknowledgedSubtestIdRef.current !== autoSubmittedSubtestId) {
+			setTimeUpNotice({ kind: currentSubtest ? "next" : "completed", subtestId: autoSubmittedSubtestId });
 			return;
 		}
 
-		if (data.attempt.status === "finished") {
-			router.navigate({ to: "/tryout" });
+		if (attempt.status === "finished" || !currentSubtest) {
+			router.navigate({
+				to: "/tryout/results/$attemptId",
+				params: { attemptId: String(attempt.id) },
+				replace: true,
+			});
 			return;
 		}
 
-		if (data.currentSubtest === null) {
-			toast.success("Tryout selesai!");
-			router.navigate({ to: "/tryout" });
-			return;
-		}
-
-		if (prevSubtestIdRef.current !== data.currentSubtest.id) {
+		if (prevSubtestIdRef.current !== currentSubtest.id) {
 			reset();
-			hasAutoSubmitted.current = false;
-			prevSubtestIdRef.current = data.currentSubtest.id;
+			prevSubtestIdRef.current = currentSubtest.id;
 		}
-	}, [data, router, reset]);
+	}, [data, timeUpNotice, router, reset]);
 
 	useEffect(() => {
+		const subtestId = data?.currentSubtest?.id;
 		if (
-			isExpired &&
-			data?.currentSubtest?.deadline &&
-			!hasAutoSubmitted.current &&
-			!submitSubtestMutation.isPending &&
-			canAutoSubmit
+			!isExpired ||
+			!canAutoSubmit ||
+			isSubmittingExpired ||
+			subtestId === undefined ||
+			autoSubmittedForSubtestIdRef.current === subtestId
 		) {
-			hasAutoSubmitted.current = true;
-			submitSubtestMutation.mutate({ tryoutId: tryoutId, subtestId: data.currentSubtest.id });
-			router.navigate({ to: "/tryout" });
+			return;
 		}
-	}, [isExpired, data, tryoutId, submitSubtestMutation, router, canAutoSubmit]);
+		autoSubmittedForSubtestIdRef.current = subtestId;
+		submitExpiredSubtest({ tryoutId, subtestId });
+	}, [isExpired, canAutoSubmit, isSubmittingExpired, data?.currentSubtest?.id, submitExpiredSubtest, tryoutId]);
+
+	const handleTimeUpContinue = () => {
+		if (!timeUpNotice || !data) return;
+		acknowledgedSubtestIdRef.current = timeUpNotice.subtestId;
+		setTimeUpNotice(null);
+		if (timeUpNotice.kind === "completed") {
+			router.navigate({ to: "/tryout/results/$attemptId", params: { attemptId: String(data.attempt.id) } });
+		}
+	};
 
 	if (isPending) {
 		return (
 			<div className="flex flex-col gap-4">
-				<div className="flex flex-col gap-1">
-					<Button variant="ghost" size="sm" render={<Link to="/tryout" />}>
-						<ArrowLeftIcon />
-						Kembali
-					</Button>
-					<Skeleton className="h-8 w-56" />
+				<div className="flex items-center justify-between gap-3">
+					<BackButton />
+					<Skeleton className="h-10 w-72" />
 				</div>
 				<Skeleton className="h-96 w-full" />
 			</div>
@@ -131,25 +148,23 @@ function RouteComponent() {
 	}
 
 	return (
-		<div className={cn("flex flex-col gap-4", view === "questions" && "h-screen-inset")}>
-			<div className="flex flex-col gap-1">
-				<Button variant="ghost" size="sm" className="self-start" render={<Link to="/tryout" />}>
-					<ArrowLeftIcon />
-					Kembali
-				</Button>
-				<Typography variant="title">{data.title}</Typography>
-			</div>
-
-			{view === "greeting" ? (
-				<TryoutGreeting
-					countdownProps={{ hours: String(hours), minutes: String(minutes), seconds: String(seconds), isExpired }}
-				/>
-			) : (
-				<TryoutQuestions
-					countdownProps={{ hours: String(hours), minutes: String(minutes), seconds: String(seconds), isExpired }}
-					data={data}
-				/>
+		<div className={cn("flex flex-col gap-4", view === "questions" && !isOnBreak && "h-screen-inset")}>
+			{!isOnBreak && (
+				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+					<BackButton />
+					<TryoutInfoBar />
+				</div>
 			)}
+
+			{isOnBreak ? (
+				<TryoutBreak />
+			) : view === "greeting" ? (
+				<TryoutGreeting countdownProps={countdownProps} />
+			) : (
+				<TryoutQuestions countdownProps={countdownProps} data={data} />
+			)}
+
+			<TimeUpDialog kind={timeUpNotice?.kind ?? null} onContinue={handleTimeUpContinue} />
 		</div>
 	);
 }
