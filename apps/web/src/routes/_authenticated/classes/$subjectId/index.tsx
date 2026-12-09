@@ -10,6 +10,7 @@ import {
 	BreadcrumbItem,
 	BreadcrumbLink,
 	BreadcrumbList,
+	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -103,17 +104,15 @@ function RouteComponent() {
 					<BreadcrumbItem>
 						<BreadcrumbLink render={<Link to="/classes" />}>Kelas</BreadcrumbLink>
 					</BreadcrumbItem>
-					<BreadcrumbSeparator />
+					<BreadcrumbSeparator className="[&>svg]:size-5" />
 					<BreadcrumbItem>
 						<BreadcrumbLink render={<Link to="/classes" search={{ category: contents.data.subject.category }} />}>
 							{SUBJECT_CATEGORY_LABELS[contents.data.subject.category]}
 						</BreadcrumbLink>
 					</BreadcrumbItem>
-					<BreadcrumbSeparator />
+					<BreadcrumbSeparator className="[&>svg]:size-5" />
 					<BreadcrumbItem>
-						<BreadcrumbLink render={<Link to="/classes/$subjectId" params={{ subjectId: rawSubjectId }} />}>
-							{contents.data.subject.name}
-						</BreadcrumbLink>
+						<BreadcrumbPage>{contents.data.subject.name}</BreadcrumbPage>
 					</BreadcrumbItem>
 				</BreadcrumbList>
 			</Breadcrumb>
