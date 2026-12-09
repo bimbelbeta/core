@@ -1,10 +1,9 @@
-import { CalendarDotsIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { addDays, addMonths, DatePicker, todayDate } from "@/components/ui/date-picker";
 import {
 	Dialog,
 	DialogContent,
@@ -13,9 +12,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { formatDateLong, formatDateMedium } from "@/lib/format-date";
+import { formatDateMedium, localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 
 const PRESETS = [
@@ -26,13 +24,6 @@ const PRESETS = [
 ] as const;
 
 type Preset = (typeof PRESETS)[number]["value"];
-
-function addMonths(from: Date, months: number) {
-	const target = new Date(from.getFullYear(), from.getMonth() + months, 1);
-	const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
-	target.setDate(Math.min(from.getDate(), lastDay));
-	return target;
-}
 
 interface GrantPremiumDialogProps {
 	userId: string;
@@ -51,11 +42,11 @@ export function GrantPremiumDialog({
 	onOpenChange,
 	onSuccess,
 }: GrantPremiumDialogProps) {
-	const [date, setDate] = useState<Date | undefined>(undefined);
+	const [date, setDate] = useState<string | null>(null);
 	const [preset, setPreset] = useState<Preset | null>(null);
 
 	const reset = () => {
-		setDate(undefined);
+		setDate(null);
 		setPreset(null);
 	};
 
@@ -94,7 +85,7 @@ export function GrantPremiumDialog({
 							const chosen = PRESETS.find((item) => item.value === value);
 							if (!chosen) return;
 							setPreset(chosen.value);
-							setDate(addMonths(new Date(), chosen.months));
+							setDate(addMonths(todayDate(), chosen.months));
 						}}
 						className="flex-wrap"
 					>
@@ -114,25 +105,16 @@ export function GrantPremiumDialog({
 							: "User belum berstatus premium"
 					}
 				>
-					<Popover>
-						<PopoverTrigger asChild>
-							<Button id="grant-premium-date" variant="input" data-empty={!date} className="w-full">
-								<CalendarDotsIcon className="mr-2 size-4" />
-								{date ? formatDateLong(date) : "Pilih tanggal"}
-							</Button>
-						</PopoverTrigger>
-						<PopoverContent variant="flush" align="start">
-							<Calendar
-								mode="single"
-								selected={date}
-								onSelect={(selected) => {
-									setDate(selected);
-									setPreset(null);
-								}}
-								disabled={(d) => d < new Date()}
-							/>
-						</PopoverContent>
-					</Popover>
+					<DatePicker
+						id="grant-premium-date"
+						placeholder="Pilih tanggal"
+						min={addDays(todayDate(), 1)}
+						value={date}
+						onValueChange={(selected) => {
+							setDate(selected);
+							setPreset(null);
+						}}
+					/>
 				</AdminFieldRow>
 				<DialogFooter>
 					<Button
@@ -141,7 +123,7 @@ export function GrantPremiumDialog({
 						onClick={() =>
 							updateMutation.mutate({
 								userId,
-								premiumExpiresAt: date ?? null,
+								premiumExpiresAt: date ? localDateFromISO(date) : null,
 							})
 						}
 						disabled={updateMutation.isPending || !date}

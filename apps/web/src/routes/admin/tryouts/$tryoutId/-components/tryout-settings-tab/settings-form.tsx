@@ -4,7 +4,7 @@ import {
 	type TryoutStatus as TryoutStatusValue,
 	TryoutStatusSchema,
 } from "@bimbelbeta/contract/common/enums";
-import { ArrowCounterClockwiseIcon, CalendarIcon, FloppyDiskIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
@@ -12,13 +12,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { DateRangePicker, toISODate } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
-import { formatDateMedium } from "@/lib/format-date";
+import { localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
@@ -49,10 +48,11 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 		[tryout.category, tryout.description, tryout.status, tryout.title],
 	);
 
-	const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>(() => ({
-		from: tryout.startsAt ? new Date(tryout.startsAt) : undefined,
-		to: tryout.endsAt ? new Date(tryout.endsAt) : undefined,
-	}));
+	const [dateRange, setDateRange] = useState<[string, string] | null>(() => {
+		const startsAt = toISODate(tryout.startsAt ? new Date(tryout.startsAt) : null);
+		const endsAt = toISODate(tryout.endsAt ? new Date(tryout.endsAt) : null);
+		return startsAt && endsAt ? [startsAt, endsAt] : null;
+	});
 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.update.mutationOptions({
@@ -75,8 +75,8 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 				description: value.description || undefined,
 				category: value.category,
 				status: value.status,
-				startsAt: dateRange.from ? dateRange.from.toISOString() : undefined,
-				endsAt: dateRange.to ? dateRange.to.toISOString() : undefined,
+				startsAt: dateRange ? localDateFromISO(dateRange[0]).toISOString() : undefined,
+				endsAt: dateRange ? localDateFromISO(dateRange[1]).toISOString() : undefined,
 			});
 		},
 		validators: {
@@ -232,40 +232,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 							optional
 							hint="Kosongkan untuk membuat tryout tersedia segera atau tanpa batas waktu"
 						>
-							<Popover>
-								<PopoverTrigger asChild>
-									<Button variant="input" data-empty={!dateRange.from} className="w-full">
-										<CalendarIcon className="mr-2 size-4" />
-										{dateRange.from ? (
-											dateRange.to ? (
-												<>
-													{formatDateMedium(dateRange.from)} - {formatDateMedium(dateRange.to)}
-												</>
-											) : (
-												formatDateMedium(dateRange.from)
-											)
-										) : (
-											<span>Pilih rentang tanggal</span>
-										)}
-									</Button>
-								</PopoverTrigger>
-								<PopoverContent variant="flush" align="start">
-									<Calendar
-										mode="range"
-										selected={{
-											from: dateRange.from,
-											to: dateRange.to,
-										}}
-										onSelect={(range) => {
-											setDateRange({
-												from: range?.from,
-												to: range?.to,
-											});
-										}}
-										numberOfMonths={2}
-									/>
-								</PopoverContent>
-							</Popover>
+							<DateRangePicker value={dateRange} onValueChange={setDateRange} />
 						</AdminFieldRow>
 						<div className="flex items-center justify-end gap-1">
 							<Button
