@@ -9,6 +9,23 @@ export const createCreditRepository = (db: DbClient) => {
 		return await db.transaction((tx) => fn(createCreditRepository(tx)));
 	}
 
+	async function recordCreditChange(entry: {
+		userId: string;
+		amount: number;
+		note: string;
+		tryoutAttemptId?: number;
+		transactionId?: string;
+	}) {
+		const [updated] = await db
+			.update(user)
+			.set({ tryoutCredits: sql`${user.tryoutCredits} + ${entry.amount}` })
+			.where(eq(user.id, entry.userId))
+			.returning({ tryoutCredits: user.tryoutCredits });
+		if (!updated) return undefined;
+		await db.insert(creditTransaction).values({ ...entry, balanceAfter: updated.tryoutCredits });
+		return updated.tryoutCredits;
+	}
+
 	return {
 		async findUserCreditBalance(userId: string) {
 			const [row] = await db
@@ -71,83 +88,19 @@ export const createCreditRepository = (db: DbClient) => {
 				.limit(50);
 		},
 
-		async applyCreditAdjustment({ userId, amount, note }: { userId: string; amount: number; note: string }) {
-			const [updated] = await db
-				.update(user)
-				.set({ tryoutCredits: sql`${user.tryoutCredits} + ${amount}` })
-				.where(eq(user.id, userId))
-				.returning({ tryoutCredits: user.tryoutCredits });
-
-			if (!updated) return undefined;
-
-			await db.insert(creditTransaction).values({
-				userId,
-				amount,
-				balanceAfter: updated.tryoutCredits,
-				note,
-			});
-
-			return { newBalance: updated.tryoutCredits };
+		async applyCreditAdjustment(input: { userId: string; amount: number; note: string }) {
+			const newBalance = await recordCreditChange(input);
+			return newBalance === undefined ? undefined : { newBalance };
 		},
 
-		async deductCreditForTryoutAttempt({
-			userId,
-			tryoutAttemptId,
-			note,
-		}: {
-			userId: string;
-			tryoutAttemptId: number;
-			note: string;
-		}) {
-			const [updated] = await db
-				.update(user)
-				.set({ tryoutCredits: sql`${user.tryoutCredits} - 1` })
-				.where(eq(user.id, userId))
-				.returning({ tryoutCredits: user.tryoutCredits });
-
-			if (!updated) return undefined;
-			const balanceAfter = updated.tryoutCredits;
-
-			await db.insert(creditTransaction).values({
-				userId,
-				tryoutAttemptId,
-				amount: -1,
-				balanceAfter,
-				note,
-			});
-
-			return { balanceAfter };
+		async deductCreditForTryoutAttempt(input: { userId: string; tryoutAttemptId: number; note: string }) {
+			const balanceAfter = await recordCreditChange({ ...input, amount: -1 });
+			return balanceAfter === undefined ? undefined : { balanceAfter };
 		},
 
-		async grantPurchasedCredits({
-			userId,
-			transactionId,
-			amount,
-			note,
-		}: {
-			userId: string;
-			transactionId: string;
-			amount: number;
-			note: string;
-		}) {
-			const [updated] = await db
-				.update(user)
-				.set({ tryoutCredits: sql`${user.tryoutCredits} + ${amount}` })
-				.where(eq(user.id, userId))
-				.returning({ tryoutCredits: user.tryoutCredits });
-
-			if (!updated) return undefined;
-			const balanceAfter = updated.tryoutCredits;
-
-			await db.insert(creditTransaction).values({
-				userId,
-				transactionId,
-				amount,
-				balanceAfter,
-				note,
-			});
-
-			return { balanceAfter };
+		async grantPurchasedCredits(input: { userId: string; transactionId: string; amount: number; note: string }) {
+			const balanceAfter = await recordCreditChange(input);
+			return balanceAfter === undefined ? undefined : { balanceAfter };
 		},
 
 		transaction,
