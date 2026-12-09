@@ -1,5 +1,5 @@
 import { type } from "arktype";
-import type { AdminStatusKey } from "@/components/admin/admin-status";
+import type { AdminStatusKey } from "@/components/admin/admin-status-labels";
 import { formatDateMedium, formatDateTime } from "@/lib/format-date";
 
 export function formatDate(date: Date | string | null | undefined) {

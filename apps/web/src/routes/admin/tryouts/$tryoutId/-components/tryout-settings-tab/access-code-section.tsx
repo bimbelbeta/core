@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
-import { adminStatusLabel } from "@/components/admin/admin-status";
+import { adminStatusLabel } from "@/components/admin/admin-status-labels";
 import {
 	AdminTable,
 	AdminTableBody,
