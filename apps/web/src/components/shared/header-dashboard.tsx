@@ -1,10 +1,8 @@
 import { ListIcon, SignOutIcon, XIcon } from "@phosphor-icons/react";
 import { Link, useLocation, useRouteContext, useRouterState } from "@tanstack/react-router";
-import { AnimatePresence, useMotionValueEvent, useScroll } from "motion/react";
-import * as m from "motion/react-m";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { LogoutDialog } from "@/components/shared/logout-dialog";
-import { buttonVariants } from "@/components/ui/button-variants";
+import { NavLinks } from "@/components/ui/nav-links";
 import { getInitials } from "@/lib/formatter";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
@@ -15,6 +13,7 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 
 const links = [
 	{
@@ -45,33 +44,19 @@ export function HeaderDashboard() {
 	const [open, setOpen] = useState(false);
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
-	const { scrollY } = useScroll();
 	const isNavigating = useRouterState({ select: (state) => state.isLoading });
 
-	const navRef = useRef<HTMLDivElement>(null);
-	const [activeInset, setActiveInset] = useState<{ left: number; right: number } | null>(null);
-	const activeIndex = links.findIndex((link) => location.pathname.startsWith(link.to));
-
-	useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 0));
-
-	useLayoutEffect(() => {
-		const nav = navRef.current;
-		if (!nav) return;
-		const measure = () => {
-			const item = nav.children[activeIndex];
-			if (!(item instanceof HTMLElement)) return setActiveInset(null);
-			setActiveInset({ left: item.offsetLeft, right: nav.offsetWidth - item.offsetLeft - item.offsetWidth });
-		};
-		const observer = new ResizeObserver(measure);
-		observer.observe(nav);
-		return () => observer.disconnect();
-	}, [activeIndex]);
+	useEffect(() => {
+		const update = () => setScrolled(window.scrollY > 0);
+		update();
+		window.addEventListener("scroll", update, { passive: true });
+		return () => window.removeEventListener("scroll", update);
+	}, []);
 
 	const userInitials = (session?.user.name && getInitials(session.user.name)) || "U";
 
 	return (
-		<m.header
-			layoutScroll
+		<header
 			className={cn(
 				"pt-safe fixed inset-x-0 top-0 z-50 transition duration-200 ease-(--ease-out)",
 				scrolled ? "bg-white/70 shadow-xs backdrop-blur-md" : "bg-transparent",
@@ -84,32 +69,16 @@ export function HeaderDashboard() {
 				</Link>
 
 				<div className="flex items-center gap-6">
-					<div ref={navRef} className="relative hidden h-full items-center gap-2 md:flex">
-						{links.map((link) => (
-							<Button key={link.to} size="xl" variant="ghost" render={<Link to={link.to} />}>
-								{link.name}
-							</Button>
-						))}
-						{activeInset && (
-							<m.div
-								aria-hidden
-								className="bg-primary pointer-events-none absolute inset-0 flex items-center gap-2"
-								initial={false}
-								animate={{
-									clipPath: `inset(0 ${activeInset.right}px 0 ${activeInset.left}px round var(--radius-md))`,
-								}}
-								transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-							>
-								{links.map((link) => (
-									<span
-										key={link.to}
-										className={buttonVariants({ size: "xl", variant: "ghost", className: "text-white" })}
-									>
-										{link.name}
-									</span>
-								))}
-							</m.div>
-						)}
+					<div className="hidden h-full items-center md:flex">
+						<NavLinks
+							label="Navigasi utama"
+							links={links.map((link) => ({
+								key: link.to,
+								label: link.name,
+								current: location.pathname.startsWith(link.to),
+								render: <Link to={link.to} />,
+							}))}
+						/>
 					</div>
 
 					<div className="hidden md:flex md:items-center md:gap-4">
@@ -145,98 +114,77 @@ export function HeaderDashboard() {
 				</div>
 			</div>
 
-			<AnimatePresence>
-				{mobileMenuOpen && (
-					<div className="fixed inset-0 z-50 md:hidden">
-						<m.div
-							className="absolute inset-0 bg-black/50"
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							exit={{ opacity: 0 }}
-							transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-							onClick={() => setMobileMenuOpen(false)}
-						/>
-						<m.div
-							className="pt-safe-6 pb-safe-6 absolute inset-x-0 top-0 flex min-h-dvh w-full flex-col overflow-y-auto overscroll-contain bg-white px-6 shadow-2xl"
-							initial={{ y: "-100%" }}
-							animate={{ y: 0 }}
-							exit={{ y: "-100%" }}
-							transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-						>
-							<div className="flex items-center justify-between">
-								<Link to="/" className="text-2xl leading-none font-bold" onClick={() => setMobileMenuOpen(false)}>
-									<span className="text-secondary-900">Bimbel</span>
-									<span className="text-tertiary-1000">Beta</span>
-								</Link>
-								<Button variant="ghost" size="icon" aria-label="Tutup menu" onClick={() => setMobileMenuOpen(false)}>
-									<XIcon className="size-6" />
-								</Button>
-							</div>
-
-							<m.div
-								className="mt-8 flex flex-col gap-4"
-								initial={{ opacity: 0, y: 8 }}
-								animate={{ opacity: 1, y: 0 }}
-								transition={{ delay: 0.06, duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-							>
-								{links.map((link) => {
-									const isActive = !link.external && location.pathname.startsWith(link.to);
-
-									if (link.external) {
-										return (
-											<a
-												key={link.to}
-												href={link.to}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="text-secondary-900 hover:bg-accent rounded-md px-4 py-3 text-lg font-medium"
-												onClick={() => setMobileMenuOpen(false)}
-											>
-												{link.name}
-											</a>
-										);
-									}
-
-									return (
-										<Link
-											key={link.to}
-											to={link.to}
-											className={`hover:bg-accent rounded-md px-4 py-3 text-lg ${
-												isActive ? "bg-secondary-100/50 text-secondary-800 font-bold" : "text-secondary-900 font-medium"
-											}`}
-											onClick={() => setMobileMenuOpen(false)}
-										>
-											{link.name}
-										</Link>
-									);
-								})}
-							</m.div>
-
-							<div className="mt-auto border-t border-neutral-200 pt-6">
-								<div className="mb-4 flex items-center gap-3">
-									<div className="rounded-default bg-secondary-800 flex size-10 shrink-0 items-center justify-center text-sm font-normal text-white">
-										{userInitials}
-									</div>
-									<span className="min-w-0 truncate font-medium" title={session?.user.name}>
-										{session?.user.name}
-									</span>
-								</div>
-								<Button
-									variant="destructive"
-									className="w-full justify-start"
-									onClick={() => {
-										setMobileMenuOpen(false);
-										setOpen(true);
-									}}
-								>
-									<SignOutIcon className="mr-2 size-4" />
-									Log Out
-								</Button>
-							</div>
-						</m.div>
+			<Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen} side="top">
+				<SheetContent variant="screen" showCloseButton={false}>
+					<div className="flex items-center justify-between">
+						<SheetTitle render={<Link to="/" onClick={() => setMobileMenuOpen(false)} />}>
+							<span className="text-2xl leading-none font-bold">
+								<span className="text-secondary-900">Bimbel</span>
+								<span className="text-tertiary-1000">Beta</span>
+							</span>
+						</SheetTitle>
+						<Button variant="ghost" size="icon" aria-label="Tutup menu" onClick={() => setMobileMenuOpen(false)}>
+							<XIcon className="size-6" />
+						</Button>
 					</div>
-				)}
-			</AnimatePresence>
+
+					<nav className="mt-8 flex flex-col gap-4">
+						{links.map((link) => {
+							const isActive = !link.external && location.pathname.startsWith(link.to);
+
+							if (link.external) {
+								return (
+									<a
+										key={link.to}
+										href={link.to}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="text-secondary-900 hover:bg-accent rounded-md px-4 py-3 text-lg font-medium"
+										onClick={() => setMobileMenuOpen(false)}
+									>
+										{link.name}
+									</a>
+								);
+							}
+
+							return (
+								<Link
+									key={link.to}
+									to={link.to}
+									className={`hover:bg-accent rounded-md px-4 py-3 text-lg ${
+										isActive ? "bg-secondary-100/50 text-secondary-800 font-bold" : "text-secondary-900 font-medium"
+									}`}
+									onClick={() => setMobileMenuOpen(false)}
+								>
+									{link.name}
+								</Link>
+							);
+						})}
+					</nav>
+
+					<div className="mt-auto border-t border-neutral-200 pt-6">
+						<div className="mb-4 flex items-center gap-3">
+							<div className="rounded-default bg-secondary-800 flex size-10 shrink-0 items-center justify-center text-sm font-normal text-white">
+								{userInitials}
+							</div>
+							<span className="min-w-0 truncate font-medium" title={session?.user.name}>
+								{session?.user.name}
+							</span>
+						</div>
+						<Button
+							variant="destructive"
+							className="w-full justify-start"
+							onClick={() => {
+								setMobileMenuOpen(false);
+								setOpen(true);
+							}}
+						>
+							<SignOutIcon className="mr-2 size-4" />
+							Log Out
+						</Button>
+					</div>
+				</SheetContent>
+			</Sheet>
 
 			{isNavigating && (
 				<output aria-label="Memuat halaman" className="absolute inset-x-0 bottom-0 block h-0.5 overflow-hidden">
@@ -245,6 +193,6 @@ export function HeaderDashboard() {
 			)}
 
 			<LogoutDialog open={open} onOpenChange={setOpen} />
-		</m.header>
+		</header>
 	);
 }

@@ -1,7 +1,6 @@
 import type { QuestionType } from "@bimbelbeta/contract/common/enums";
-import { DotsSixVertical, Trash } from "@phosphor-icons/react";
+import { Trash } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
-import { Reorder, useDragControls } from "motion/react";
 import { useState } from "react";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import {
@@ -17,6 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
@@ -52,8 +52,6 @@ function LinkedQuestionItem({
 	contentId: number;
 	onRemoveSuccess: () => void;
 }) {
-	const dragControls = useDragControls();
-
 	const removeMutation = useMutation(
 		orpc.admin.content.removePracticeQuestion.mutationOptions({
 			onSuccess: (result) => {
@@ -67,18 +65,8 @@ function LinkedQuestionItem({
 	);
 
 	return (
-		<Reorder.Item
-			value={question}
-			dragListener={false}
-			dragControls={dragControls}
-			className="bg-background flex items-start gap-3 rounded-lg border p-3"
-		>
-			<div
-				className="text-muted-foreground hover:text-foreground mt-1 cursor-grab touch-none"
-				onPointerDown={(e) => dragControls.start(e)}
-			>
-				<DotsSixVertical className="size-5" />
-			</div>
+		<div className="bg-background flex items-start gap-3 rounded-lg border p-3">
+			<SortableHandle variant="inline" className="mt-1" />
 
 			<div className="min-w-0 flex-1 space-y-2">
 				<div className="flex items-start gap-2">
@@ -137,26 +125,23 @@ function LinkedQuestionItem({
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
-		</Reorder.Item>
+		</div>
 	);
 }
 
 export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsListProps) {
 	const [items, setItems] = useState(questions);
+	const [syncedQuestions, setSyncedQuestions] = useState(questions);
 
-	// Keep items in sync with questions prop
-	if (JSON.stringify(items.map((i) => i.questionId)) !== JSON.stringify(questions.map((q) => q.questionId))) {
+	if (questions !== syncedQuestions) {
+		setSyncedQuestions(questions);
 		setItems(questions);
 	}
 
 	const reorderMutation = useMutation(
 		orpc.admin.content.setPracticeQuestions.mutationOptions({
-			onSuccess: () => {
-				// Silent success - no toast needed for reorder
-			},
 			onError: (err) => {
 				toast.error(`Gagal menyimpan urutan: ${err.message}`);
-				// Reset to original order on error
 				setItems(questions);
 			},
 		}),
@@ -164,19 +149,7 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 
 	const handleReorder = (newItems: LinkedQuestion[]) => {
 		setItems(newItems);
-	};
-
-	const handleReorderEnd = () => {
-		const newOrder = items.map((item) => item.questionId);
-		const originalOrder = questions.map((q) => q.questionId);
-
-		// Only call API if order actually changed
-		if (JSON.stringify(newOrder) !== JSON.stringify(originalOrder)) {
-			reorderMutation.mutate({
-				id: contentId,
-				questionIds: newOrder,
-			});
-		}
+		reorderMutation.mutate({ id: contentId, questionIds: newItems.map((item) => item.questionId) });
 	};
 
 	const handleRemoveSuccess = () => {
@@ -189,23 +162,17 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 
 	return (
 		<div className="space-y-2">
-			<Typography variant="caption">Seret untuk mengubah urutan soal</Typography>
-			<Reorder.Group
-				axis="y"
-				values={items}
+			<Typography variant="caption">Seret pegangan, atau tekan Spasi lalu panah, untuk mengubah urutan soal</Typography>
+			<SortableList
+				items={items}
+				getKey={(question) => question.questionId.toString()}
+				getLabel={(question) => `soal ${question.questionId}`}
 				onReorder={handleReorder}
-				className="space-y-2"
-				onPointerUp={handleReorderEnd}
 			>
-				{items.map((question) => (
-					<LinkedQuestionItem
-						key={question.questionId}
-						question={question}
-						contentId={contentId}
-						onRemoveSuccess={handleRemoveSuccess}
-					/>
-				))}
-			</Reorder.Group>
+				{(question) => (
+					<LinkedQuestionItem question={question} contentId={contentId} onRemoveSuccess={handleRemoveSuccess} />
+				)}
+			</SortableList>
 		</div>
 	);
 }

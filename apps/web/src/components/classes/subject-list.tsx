@@ -1,12 +1,12 @@
 import { PlusIcon } from "@phosphor-icons/react";
-import { Reorder } from "motion/react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
+import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import type { SubjectListItem } from "./classes-types";
 import { SubjectCard } from "./subject-card";
-import { useDebouncedReorder } from "./use-debounced-reorder";
+import { useLocalOrder } from "./use-local-order";
 
 export function SubjectList({
 	items,
@@ -24,7 +24,7 @@ export function SubjectList({
 	searchQuery?: string;
 }) {
 	const isAdmin = useIsAdmin();
-	const { localItems, handleReorder } = useDebouncedReorder(items, onReorder);
+	const { localItems, handleReorder } = useLocalOrder(items, onReorder);
 	const canReorder = Boolean(isAdmin && onReorder);
 
 	return (
@@ -106,11 +106,21 @@ function SubjectListItems({
 }) {
 	if (canReorder) {
 		return (
-			<Reorder.Group as="div" axis="y" values={items} onReorder={onReorder} className="space-y-2">
-				{items.map((item) => (
-					<SubjectCard key={item.id} subject={item} />
-				))}
-			</Reorder.Group>
+			<SortableList
+				items={items}
+				getKey={(item) => item.id.toString()}
+				getLabel={(item) => item.name}
+				onReorder={onReorder}
+			>
+				{(item) => (
+					<div className="flex items-center gap-2">
+						<SortableHandle />
+						<div className="min-w-0 flex-1">
+							<SubjectCard subject={item} />
+						</div>
+					</div>
+				)}
+			</SortableList>
 		);
 	}
 

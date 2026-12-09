@@ -2,7 +2,6 @@ import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import {
 	CaretRightIcon,
 	CheckCircleIcon,
-	DotsNineIcon,
 	LockIcon,
 	NoteIcon,
 	PencilSimpleIcon,
@@ -10,9 +9,9 @@ import {
 	TrashIcon,
 } from "@phosphor-icons/react";
 import { Link, useParams } from "@tanstack/react-router";
-import type { useDragControls } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { SortableHandle } from "@/components/ui/sortable-list";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { cn } from "@/lib/utils";
@@ -57,7 +56,7 @@ export function ContentCard({
 	onEdit,
 	onDelete,
 	completed,
-	dragControls,
+	sortable,
 	userIsPremium,
 	userRole,
 	subtestOrder,
@@ -67,7 +66,7 @@ export function ContentCard({
 	onEdit?: () => void;
 	onDelete?: () => void;
 	completed?: boolean;
-	dragControls?: ReturnType<typeof useDragControls>;
+	sortable?: boolean;
 	userIsPremium?: boolean;
 	userRole?: string;
 	subtestOrder?: number;
@@ -106,7 +105,7 @@ export function ContentCard({
 				index={index}
 				completed={completed}
 				isAdmin={isAdmin}
-				dragControls={dragControls}
+				sortable={sortable}
 				onEdit={onEdit}
 				onDelete={onDelete}
 			/>
@@ -121,7 +120,7 @@ function ContentCardHeader({
 	index,
 	completed,
 	isAdmin,
-	dragControls,
+	sortable,
 	onEdit,
 	onDelete,
 }: {
@@ -129,21 +128,14 @@ function ContentCardHeader({
 	index: number;
 	completed?: boolean;
 	isAdmin: boolean;
-	dragControls?: ReturnType<typeof useDragControls>;
+	sortable?: boolean;
 	onEdit?: () => void;
 	onDelete?: () => void;
 }) {
 	return (
 		<div className="flex flex-row justify-between gap-3 sm:items-start">
 			<div className="flex min-w-0 flex-1 items-start gap-3">
-				{isAdmin && dragControls && (
-					<div
-						className="text-muted-foreground hover:bg-muted mt-0.5 flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg active:cursor-grabbing"
-						onPointerDown={(e) => dragControls.start(e)}
-					>
-						<DotsNineIcon className="size-6" weight="bold" />
-					</div>
-				)}
+				{isAdmin && sortable && <SortableHandle className="mt-0.5" />}
 				<div
 					className={cn(
 						"text-primary flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold tabular-nums shadow-sm sm:size-9",

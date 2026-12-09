@@ -4,7 +4,6 @@ import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanst
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { Toaster } from "@/components/ui/toast";
 import type { Session } from "@/lib/auth-client";
-import { MotionProvider } from "@/lib/motion";
 import type { orpc } from "@/lib/orpc";
 import { createMeta } from "@/lib/seo-utils";
 import appCss from "../index.css?url";
@@ -81,10 +80,8 @@ function RootDocument() {
 				<meta name="google-site-verification" content="ZkAuVBNm-RdzlikU-7NR9WHgzplwakbRHIhwqwySNXg" />
 			</head>
 			<body className="via-primary-100 to-primary-300/80 min-h-dvh bg-radial from-neutral-100 via-66% bg-fixed">
-				<MotionProvider>
-					<Outlet />
-					<Toaster />
-				</MotionProvider>
+				<Outlet />
+				<Toaster />
 				{import.meta.env.DEV && (
 					<>
 						<TanStackRouterDevtools position="bottom-right" />

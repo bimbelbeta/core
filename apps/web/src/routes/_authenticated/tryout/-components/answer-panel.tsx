@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { Item } from "@/components/ui/item";
 import { toast } from "@/components/ui/toast";
 import { useDebouncedMutation } from "@/hooks/use-debounced-mutation";
@@ -221,14 +221,15 @@ export function AnswerPanel() {
 									selected={isSelected}
 									size="lg"
 									className="w-full flex-nowrap items-start justify-between text-left"
-									render={
+									render={(props) => (
 										<button
+											{...props}
 											type="button"
 											aria-pressed={isSelected}
 											className="touch-manipulation"
 											onClick={() => handleToggleComplexCorrect(choice.id)}
 										/>
-									}
+									)}
 								>
 									<span className="min-w-0 flex-1 break-words whitespace-normal">{choice.content}</span>
 									<span
@@ -279,15 +280,17 @@ function AnswerOption({
 	selected: boolean;
 	onSelect: () => void;
 }) {
+	const id = useId();
 	return (
 		<Item
 			variant="outline"
 			selected={selected}
 			size="lg"
-			className="flex-nowrap text-start"
-			render={<label className="flex w-full cursor-pointer touch-manipulation flex-nowrap items-center gap-3" />}
+			className="w-full cursor-pointer touch-manipulation flex-nowrap text-start"
+			// oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the label text is the Item children
+			render={<label htmlFor={id} />}
 		>
-			<input type="radio" name={name} className="sr-only" checked={selected} onChange={onSelect} />
+			<input id={id} type="radio" name={name} className="sr-only" checked={selected} onChange={onSelect} />
 			<span
 				className={cn(
 					"border-foreground/20 rounded-xs border px-2.5 py-0.5 text-sm font-medium",

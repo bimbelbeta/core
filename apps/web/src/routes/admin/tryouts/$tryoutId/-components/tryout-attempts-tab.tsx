@@ -168,11 +168,11 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 											<AdminTableCell>
 												{startedAt ? (
 													<Tooltip>
-														<TooltipTrigger
-															render={<span className="text-muted-foreground text-meta flex items-center gap-1.5" />}
-														>
-															<CalendarDotsIcon className="size-3.5" />
-															{formatRelativeDate(startedAt)}
+														<TooltipTrigger render={<span />}>
+															<span className="text-muted-foreground text-meta flex items-center gap-1.5">
+																<CalendarDotsIcon className="size-3.5" />
+																{formatRelativeDate(startedAt)}
+															</span>
 														</TooltipTrigger>
 														<TooltipContent>{formatDateTime(startedAt)}</TooltipContent>
 													</Tooltip>
@@ -184,11 +184,11 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 											<AdminTableCell>
 												{completedAt ? (
 													<Tooltip>
-														<TooltipTrigger
-															render={<span className="text-muted-foreground text-meta flex items-center gap-1.5" />}
-														>
-															<TimerIcon className="size-3.5" />
-															{formatRelativeDate(completedAt)}
+														<TooltipTrigger render={<span />}>
+															<span className="text-muted-foreground text-meta flex items-center gap-1.5">
+																<TimerIcon className="size-3.5" />
+																{formatRelativeDate(completedAt)}
+															</span>
 														</TooltipTrigger>
 														<TooltipContent>{formatDateTime(completedAt)}</TooltipContent>
 													</Tooltip>

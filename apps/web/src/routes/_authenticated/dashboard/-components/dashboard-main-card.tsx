@@ -28,7 +28,15 @@ export function DashboardMainCard({ title, description, to, href, src }: Dashboa
 				<Button
 					size="icon"
 					aria-label={`Selengkapnya: ${title}`}
-					render={to ? <Link to={to} /> : <a href={href} target="_blank" rel="noopener noreferrer" />}
+					render={(props) =>
+						to ? (
+							<Link {...props} to={to} />
+						) : (
+							<a {...props} href={href} target="_blank" rel="noopener noreferrer">
+								{props.children}
+							</a>
+						)
+					}
 				>
 					<ArrowRightIcon weight="bold" />
 				</Button>

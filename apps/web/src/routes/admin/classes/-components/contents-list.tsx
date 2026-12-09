@@ -1,15 +1,15 @@
-import { DotsNineIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import { Reorder, useDragControls } from "motion/react";
-import { useEffect, useRef, useState } from "react";
 import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
+import { useLocalOrder } from "@/components/classes/use-local-order";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { Item, ItemActions, ItemContent, ItemHeader, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { Item, ItemActions, ItemContent, ItemHeader, ItemTitle } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { Typography } from "@/components/ui/typography";
 
 const CONTENT_LINKS = [
@@ -46,50 +46,41 @@ function ContentRow({
 	onEdit?: (item: ContentListItem) => void;
 	onDelete?: (item: ContentListItem) => void;
 }) {
-	const dragControls = useDragControls();
 	const params = { subjectId: subjectId.toString(), contentId: item.id.toString() };
 
 	return (
-		<Reorder.Item as="div" value={item} dragListener={false} dragControls={dragControls}>
-			<Item variant="outline" size="sm">
-				<ItemMedia
-					variant="icon"
-					className="cursor-grab touch-none active:cursor-grabbing"
-					onPointerDown={(e) => dragControls.start(e)}
-				>
-					<DotsNineIcon className="text-muted-foreground size-4" weight="bold" />
-				</ItemMedia>
-				<span className="text-muted-foreground w-6 shrink-0 text-center text-sm font-medium tabular-nums">
-					{index + 1}
-				</span>
-				<ItemContent className="min-w-0">
-					<ItemHeader className="justify-start">
-						<ItemTitle className="flex-1">
-							<span className="truncate">{item.title}</span>
-						</ItemTitle>
-					</ItemHeader>
-					<div className="flex flex-wrap items-center gap-1.5">
-						{CONTENT_LINKS.filter(({ enabled }) => enabled(item)).map(({ key, label, completed }) => (
-							<Badge
-								key={key}
-								variant={completed(item) ? "success" : "outline"}
-								render={<Link to={`/admin/classes/$subjectId/$contentId/${key}`} params={params} />}
-							>
-								{label}
-							</Badge>
-						))}
-					</div>
-				</ItemContent>
-				<ItemActions>
-					<AdminRowActions label={`Aksi untuk ${item.title}`}>
-						<DropdownMenuItem onSelect={() => onEdit?.(item)}>
-							<PencilSimpleIcon className="size-4" /> Edit judul
-						</DropdownMenuItem>
-						<AdminRowDeleteItem onSelect={() => onDelete?.(item)}>Hapus konten</AdminRowDeleteItem>
-					</AdminRowActions>
-				</ItemActions>
-			</Item>
-		</Reorder.Item>
+		<Item variant="outline" size="sm">
+			<SortableHandle variant="boxed" />
+			<span className="text-muted-foreground w-6 shrink-0 text-center text-sm font-medium tabular-nums">
+				{index + 1}
+			</span>
+			<ItemContent className="min-w-0">
+				<ItemHeader className="justify-start">
+					<ItemTitle className="flex-1">
+						<span className="truncate">{item.title}</span>
+					</ItemTitle>
+				</ItemHeader>
+				<div className="flex flex-wrap items-center gap-1.5">
+					{CONTENT_LINKS.filter(({ enabled }) => enabled(item)).map(({ key, label, completed }) => (
+						<Badge
+							key={key}
+							variant={completed(item) ? "success" : "outline"}
+							render={<Link to={`/admin/classes/$subjectId/$contentId/${key}`} params={params} />}
+						>
+							{label}
+						</Badge>
+					))}
+				</div>
+			</ItemContent>
+			<ItemActions>
+				<AdminRowActions label={`Aksi untuk ${item.title}`}>
+					<DropdownMenuItem onSelect={() => onEdit?.(item)}>
+						<PencilSimpleIcon className="size-4" /> Edit judul
+					</DropdownMenuItem>
+					<AdminRowDeleteItem onSelect={() => onDelete?.(item)}>Hapus konten</AdminRowDeleteItem>
+				</AdminRowActions>
+			</ItemActions>
+		</Item>
 	);
 }
 
@@ -116,36 +107,7 @@ export function ContentsList({
 	hasMore?: boolean;
 	onLoadMore?: () => void;
 }) {
-	const [localItems, setLocalItems] = useState(items);
-	const [syncedItems, setSyncedItems] = useState(items);
-	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-	if (items !== syncedItems) {
-		setSyncedItems(items);
-		setLocalItems(items);
-	}
-
-	useEffect(() => {
-		return () => {
-			if (debounceRef.current) {
-				clearTimeout(debounceRef.current);
-			}
-		};
-	}, []);
-
-	const handleReorder = (newItems: ContentListItem[]) => {
-		setLocalItems(newItems);
-
-		if (debounceRef.current) {
-			clearTimeout(debounceRef.current);
-		}
-
-		debounceRef.current = setTimeout(() => {
-			if (onReorder) {
-				onReorder(newItems);
-			}
-		}, 800);
-	};
+	const { localItems, handleReorder } = useLocalOrder(items, onReorder);
 
 	if (isPending) {
 		return (
@@ -176,18 +138,16 @@ export function ContentsList({
 			)}
 
 			{localItems.length > 0 && (
-				<Reorder.Group as="div" axis="y" values={localItems} onReorder={handleReorder} className="flex flex-col gap-2">
-					{localItems.map((item, index) => (
-						<ContentRow
-							key={item.id}
-							item={item}
-							index={index}
-							subjectId={subjectId}
-							onEdit={onEdit}
-							onDelete={onDelete}
-						/>
-					))}
-				</Reorder.Group>
+				<SortableList
+					items={localItems}
+					getKey={(item) => item.id.toString()}
+					getLabel={(item) => item.title}
+					onReorder={handleReorder}
+				>
+					{(item, index) => (
+						<ContentRow item={item} index={index} subjectId={subjectId} onEdit={onEdit} onDelete={onDelete} />
+					)}
+				</SortableList>
 			)}
 
 			{hasMore && onLoadMore && (

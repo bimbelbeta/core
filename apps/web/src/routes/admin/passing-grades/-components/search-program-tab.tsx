@@ -60,7 +60,9 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 							variant="outline"
 							size="sm"
 							className="group w-full flex-nowrap text-left"
-							render={<button type="button" onClick={() => onProgramSelect({ id: prog.id, name: prog.name })} />}
+							render={(props) => (
+								<button {...props} type="button" onClick={() => onProgramSelect({ id: prog.id, name: prog.name })} />
+							)}
 						>
 							<div className="min-w-0 flex-1">
 								<Typography truncate weight="medium" variant="body" as="span" className="block">

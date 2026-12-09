@@ -55,8 +55,8 @@
 			{
 				"patterns": [
 					{
-						"group": ["radix-ui", "@radix-ui/**", "@ui-sdk/**"],
-						"message": "Import the primitive from @/components/ui instead. Only components/ui wraps radix-ui and @ui-sdk (docs/adr/0002)."
+						"group": ["@ui-sdk/**"],
+						"message": "Import the primitive from @/components/ui instead. Only components/ui wraps @ui-sdk (docs/adr/0002)."
 					}
 				]
 			}

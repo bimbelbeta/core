@@ -17,26 +17,36 @@ function Sheet(props: React.ComponentProps<typeof DrawerPrimitive>) {
 	return <DrawerPrimitive {...props} />;
 }
 
+const sheetVariants = {
+	panel: "bg-background h-full w-3/4 p-6 shadow-lg data-[side=left]:border-r data-[side=right]:border-l sm:max-w-sm",
+	screen: "pt-safe-6 pb-safe-6 flex h-dvh w-full flex-col bg-white px-6",
+} as const;
+
 function SheetContent({
 	className,
 	children,
+	variant = "panel",
+	showCloseButton = true,
 	...props
-}: WithClassName<React.ComponentProps<typeof DrawerContent>> & { children?: React.ReactNode }) {
+}: WithClassName<React.ComponentProps<typeof DrawerContent>> & {
+	children?: React.ReactNode;
+	variant?: keyof typeof sheetVariants;
+	showCloseButton?: boolean;
+}) {
 	return (
 		<>
 			<DrawerBackdrop className="bg-black/80" />
 			<DrawerContent
-				className={cn(
-					"bg-background h-full w-3/4 gap-4 overflow-y-auto overscroll-contain p-6 shadow-lg data-[side=left]:border-r data-[side=right]:border-l sm:max-w-sm",
-					className,
-				)}
+				className={cn("gap-4 overflow-y-auto overscroll-contain", sheetVariants[variant], className)}
 				{...props}
 			>
 				{children}
-				<DrawerClose className="ring-offset-background focus:ring-ring absolute top-4 right-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none">
-					<XIcon className="size-4" />
-					<span className="sr-only">Tutup</span>
-				</DrawerClose>
+				{showCloseButton && (
+					<DrawerClose className="ring-offset-background focus:ring-ring absolute top-4 right-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none">
+						<XIcon className="size-4" />
+						<span className="sr-only">Tutup</span>
+					</DrawerClose>
+				)}
 			</DrawerContent>
 		</>
 	);

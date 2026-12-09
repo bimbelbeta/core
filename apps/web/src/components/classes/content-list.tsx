@@ -1,13 +1,12 @@
 import { PlusIcon } from "@phosphor-icons/react";
-import { Reorder } from "motion/react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
+import { SortableList } from "@/components/ui/sortable-list";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import type { ContentFilter, ContentListItem } from "./classes-types";
 import { ContentCard } from "./content-card";
-import { ReorderableContentCard } from "./reorderable-content-card";
-import { useDebouncedReorder } from "./use-debounced-reorder";
+import { useLocalOrder } from "./use-local-order";
 
 function isContentCompleted(item: ContentListItem): boolean {
 	const checks: boolean[] = [];
@@ -55,7 +54,7 @@ export function ContentList({
 	activeFilter,
 }: ContentListProps) {
 	const isAdmin = useIsAdmin();
-	const { localItems, handleReorder } = useDebouncedReorder(items, onReorder);
+	const { localItems, handleReorder } = useLocalOrder(items, onReorder);
 	const canReorder = Boolean(isAdmin && onReorder && activeFilter !== "all");
 	const canCreate = Boolean(isAdmin && onCreate && activeFilter !== "all");
 
@@ -209,17 +208,22 @@ function ContentListItems({
 }) {
 	if (canReorder) {
 		return (
-			<Reorder.Group as="div" axis="y" values={items} onReorder={onReorder} className="space-y-2">
-				{items.map((item, index) => (
-					<ReorderableContentCard
-						key={item.id}
+			<SortableList
+				items={items}
+				getKey={(item) => item.id.toString()}
+				getLabel={(item) => item.title}
+				onReorder={onReorder}
+			>
+				{(item, index) => (
+					<ContentCard
 						item={item}
 						index={index}
+						sortable
 						onEdit={onEdit ? () => onEdit(item) : undefined}
 						onDelete={onDelete ? () => onDelete(item) : undefined}
 					/>
-				))}
-			</Reorder.Group>
+				)}
+			</SortableList>
 		);
 	}
 
