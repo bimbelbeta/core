@@ -1,5 +1,5 @@
+import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const containerVariants = cva("mx-auto flex w-full max-w-4xl flex-col px-3 md:px-8", {
@@ -19,14 +19,10 @@ const containerVariants = cva("mx-auto flex w-full max-w-4xl flex-col px-3 md:px
 export const Container = ({
 	className,
 	variant,
-	asChild = false,
+	render,
 	children,
-}: {
+}: Pick<PartProps<"main">, "render"> & {
 	className?: string;
-	asChild?: boolean;
 	children?: React.ReactNode;
-} & VariantProps<typeof containerVariants>) => {
-	const Comp = asChild ? Slot.Slot : "main";
-
-	return <Comp className={cn(containerVariants({ variant }), className)}>{children}</Comp>;
-};
+} & VariantProps<typeof containerVariants>) =>
+	renderElement("main", { className: cn(containerVariants({ variant }), className), children }, render);

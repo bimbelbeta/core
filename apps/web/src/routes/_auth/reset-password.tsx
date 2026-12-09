@@ -58,8 +58,8 @@ function InvalidResetLink() {
 						<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
 					</Alert>
 
-					<Button asChild className="w-full">
-						<Link to="/forgot-password">Minta Link Baru</Link>
+					<Button className="w-full" render={<Link to="/forgot-password" />}>
+						Minta Link Baru
 					</Button>
 				</div>
 			</Card>

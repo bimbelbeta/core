@@ -66,11 +66,9 @@ function TryoutHeader({ creditBalance, level }: { creditBalance: number; level: 
 					</span>
 				</PageBannerPill>
 			) : (
-				<PageBannerPill asChild>
-					<Link to="/premium">
-						<CoinsIcon />
-						Beli Kredit Tryout
-					</Link>
+				<PageBannerPill render={<Link to="/premium" />}>
+					<CoinsIcon />
+					Beli Kredit Tryout
 				</PageBannerPill>
 			)}
 		</PageBanner>

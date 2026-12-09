@@ -20,19 +20,19 @@ describe("PaginationButtons", () => {
 		expect(html).toContain("Navigasi halaman");
 		expect(html).toContain("Sebelumnya");
 		expect(html).toContain("Berikutnya");
-		expect(html.match(/disabled=""/g)).toHaveLength(2);
+		expect(html.match(/ disabled=""/g)).toHaveLength(2);
 	});
 
 	test("keeps forward navigation available on the first page", () => {
 		const html = render(false, true);
 		expect(html).toContain("Sebelumnya");
 		expect(html).toContain("Berikutnya");
-		expect(html.match(/disabled=""/g)).toHaveLength(1);
+		expect(html.match(/ disabled=""/g)).toHaveLength(1);
 	});
 
 	test("keeps backward navigation available on an empty last page", () => {
 		const html = render(true, false);
 		expect(html).toContain("Navigasi halaman");
-		expect(html.match(/disabled=""/g)).toHaveLength(1);
+		expect(html.match(/ disabled=""/g)).toHaveLength(1);
 	});
 });

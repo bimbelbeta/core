@@ -26,11 +26,9 @@ export const Route = createFileRoute("/_auth/register")({
 function RouteComponent() {
 	return (
 		<main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-40 pb-12">
-			<Button asChild variant="outline" className="absolute top-4 left-4">
-				<Link to="/">
-					<ArrowLeftIcon />
-					Kembali
-				</Link>
+			<Button variant="outline" className="absolute top-4 left-4" render={<Link to="/" />}>
+				<ArrowLeftIcon />
+				Kembali
 			</Button>
 			<SignUpForm />
 		</main>

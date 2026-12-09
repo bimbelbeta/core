@@ -43,9 +43,7 @@ export function AdminBreadcrumb() {
 								{isLast ? (
 									<BreadcrumbPage>{item.label}</BreadcrumbPage>
 								) : (
-									<BreadcrumbLink asChild>
-										<Link to={item.to}>{item.label}</Link>
-									</BreadcrumbLink>
+									<BreadcrumbLink render={<Link to={item.to} />}>{item.label}</BreadcrumbLink>
 								)}
 							</BreadcrumbItem>
 							{!isLast && <BreadcrumbSeparator />}

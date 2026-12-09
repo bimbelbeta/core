@@ -1,6 +1,4 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import * as m from "motion/react-m";
-import { Slot as SlotPrimitive } from "radix-ui";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -27,47 +25,13 @@ const highlightVariants = cva("inline-block", {
 	},
 });
 
-type HighlightProps = React.ComponentProps<"span"> &
-	VariantProps<typeof highlightVariants> & {
-		asChild?: boolean;
-		animated?: boolean;
-		animationDelay?: number;
-	};
-
 function Highlight({
 	className,
 	variant,
 	weight,
-	asChild = false,
-	animated = false,
-	animationDelay = 0,
-	children,
 	...props
-}: HighlightProps) {
-	const baseClassName = cn(highlightVariants({ variant, weight }), className);
-
-	if (animated && !asChild) {
-		return (
-			// @ts-expect-error - Framer motion type mismatch with React 19
-			<m.span
-				className={baseClassName}
-				initial={{ opacity: 0 }}
-				animate={{ opacity: 1 }}
-				transition={{ duration: 0.6, delay: animationDelay }}
-				{...props}
-			>
-				{children}
-			</m.span>
-		);
-	}
-
-	const Comp = asChild ? SlotPrimitive.Slot : "span";
-
-	return (
-		<Comp className={baseClassName} {...props}>
-			{children}
-		</Comp>
-	);
+}: React.ComponentProps<"span"> & VariantProps<typeof highlightVariants>) {
+	return <span className={cn(highlightVariants({ variant, weight }), className)} {...props} />;
 }
 
 export { Highlight };

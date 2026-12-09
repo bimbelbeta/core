@@ -25,16 +25,12 @@ export function DashboardMainCard({ title, description, to, href, src }: Dashboa
 					className="absolute bottom-0 left-0 h-3/2 w-auto select-none"
 				/>
 
-				<Button asChild size="icon">
-					{to ? (
-						<Link to={to} aria-label={`Selengkapnya: ${title}`}>
-							<ArrowRightIcon weight="bold" />
-						</Link>
-					) : (
-						<a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Selengkapnya: ${title}`}>
-							<ArrowRightIcon weight="bold" />
-						</a>
-					)}
+				<Button
+					size="icon"
+					aria-label={`Selengkapnya: ${title}`}
+					render={to ? <Link to={to} /> : <a href={href} target="_blank" rel="noopener noreferrer" />}
+				>
+					<ArrowRightIcon weight="bold" />
 				</Button>
 			</div>
 

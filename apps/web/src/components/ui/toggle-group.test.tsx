@@ -1,13 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { JSDOM } from "jsdom";
-
-const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/" });
-for (const key of Object.getOwnPropertyNames(dom.window)) {
-	if (!(key in globalThis) || /^(Event|EventTarget|Node|.*(Event|Element))$/.test(key))
-		Reflect.set(globalThis, key, Reflect.get(dom.window, key));
-}
-Object.assign(globalThis, { window: dom.window, document: dom.window.document, navigator: dom.window.navigator });
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+import "@/test/dom";
 
 const { act, cleanup, render } = await import("@testing-library/react");
 const { createElement } = await import("react");
@@ -47,9 +39,7 @@ const checked = () =>
 
 async function press(key: string) {
 	await act(async () => {
-		document.activeElement?.dispatchEvent(
-			new dom.window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
-		);
+		document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 		await new Promise((resolve) => setTimeout(resolve, 10));
 	});
 }
@@ -104,7 +94,7 @@ describe("ToggleGroup single", () => {
 		radios()[0].focus();
 		await act(async () => {
 			document.activeElement?.dispatchEvent(
-				new dom.window.KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true, cancelable: true }),
+				new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true, cancelable: true }),
 			);
 			await new Promise((resolve) => setTimeout(resolve, 10));
 		});
@@ -112,7 +102,7 @@ describe("ToggleGroup single", () => {
 
 		await act(async () => {
 			document.activeElement?.dispatchEvent(
-				new dom.window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
+				new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
 			);
 			await new Promise((resolve) => setTimeout(resolve, 10));
 		});

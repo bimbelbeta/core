@@ -53,13 +53,15 @@ function RouteComponent() {
 		<div className="flex flex-col gap-6 sm:gap-8">
 			{/* Header */}
 			<Card variant="panel">
-				<Button variant="default" size="sm" asChild>
-					<Link to="/tryout/results/$attemptId" params={{ attemptId: attemptId.toString() }}>
-						<div className="flex items-center">
-							<ArrowLeftIcon className="mr-2 size-4" />
-							Kembali
-						</div>
-					</Link>
+				<Button
+					variant="default"
+					size="sm"
+					render={<Link to="/tryout/results/$attemptId" params={{ attemptId: attemptId.toString() }} />}
+				>
+					<div className="flex items-center">
+						<ArrowLeftIcon className="mr-2 size-4" />
+						Kembali
+					</div>
 				</Button>
 
 				<div className="space-y-1">

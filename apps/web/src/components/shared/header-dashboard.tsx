@@ -86,8 +86,8 @@ export function HeaderDashboard() {
 				<div className="flex items-center gap-6">
 					<div ref={navRef} className="relative hidden h-full items-center gap-2 md:flex">
 						{links.map((link) => (
-							<Button key={link.to} size="xl" variant="ghost" asChild>
-								<Link to={link.to}>{link.name}</Link>
+							<Button key={link.to} size="xl" variant="ghost" render={<Link to={link.to} />}>
+								{link.name}
 							</Button>
 						))}
 						{activeInset && (

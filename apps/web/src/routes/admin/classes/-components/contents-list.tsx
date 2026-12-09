@@ -70,10 +70,12 @@ function ContentRow({
 					</ItemHeader>
 					<div className="flex flex-wrap items-center gap-1.5">
 						{CONTENT_LINKS.filter(({ enabled }) => enabled(item)).map(({ key, label, completed }) => (
-							<Badge key={key} asChild variant={completed(item) ? "success" : "outline"}>
-								<Link to={`/admin/classes/$subjectId/$contentId/${key}`} params={params}>
-									{label}
-								</Link>
+							<Badge
+								key={key}
+								variant={completed(item) ? "success" : "outline"}
+								render={<Link to={`/admin/classes/$subjectId/$contentId/${key}`} params={params} />}
+							>
+								{label}
 							</Badge>
 						))}
 					</div>

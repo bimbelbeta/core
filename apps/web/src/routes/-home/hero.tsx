@@ -62,15 +62,18 @@ export function Hero() {
 						className="flex w-full flex-wrap items-center justify-center gap-2 *:max-sm:text-xs"
 					>
 						<div>
-							<Button asChild size="lg" className="flex-1 sm:w-auto sm:flex-initial">
-								<Link to="/login">
-									Mulai Perjalananmu <ArrowRightIcon size={20} weight="bold" />
-								</Link>
+							<Button size="lg" className="flex-1 sm:w-auto sm:flex-initial" render={<Link to="/login" />}>
+								Mulai Perjalananmu <ArrowRightIcon size={20} weight="bold" />
 							</Button>
 						</div>
 						<div>
-							<Button asChild variant="white" size="lg" className="flex-1 sm:w-auto sm:flex-initial">
-								<Link to="/dashboard">Pelajari Tentang Bimbel Beta</Link>
+							<Button
+								variant="white"
+								size="lg"
+								className="flex-1 sm:w-auto sm:flex-initial"
+								render={<Link to="/dashboard" />}
+							>
+								Pelajari Tentang Bimbel Beta
 							</Button>
 						</div>
 					</m.div>

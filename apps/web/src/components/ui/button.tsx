@@ -1,5 +1,5 @@
+import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import type { VariantProps } from "class-variance-authority";
-import { Slot as SlotPrimitive } from "radix-ui";
 import type * as React from "react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -10,29 +10,28 @@ function Button({
 	className,
 	variant,
 	size,
-	asChild = false,
 	isPending,
 	pendingText,
 	disabled,
+	render,
 	children,
 	...props
-}: React.ComponentProps<"button"> &
+}: Omit<React.ComponentProps<typeof ButtonPrimitive>, "className" | "children"> &
 	VariantProps<typeof buttonVariants> & {
-		asChild?: boolean;
+		className?: string;
+		children?: React.ReactNode;
 		isPending?: boolean;
 		pendingText?: React.ReactNode;
 	}) {
-	const Comp = asChild ? SlotPrimitive.Slot : "button";
-
 	return (
-		<Comp
-			data-slot="button"
+		<ButtonPrimitive
 			className={cn(buttonVariants({ variant, size, className }))}
 			{...props}
+			render={render}
 			disabled={disabled || isPending}
 			aria-busy={isPending || undefined}
 		>
-			{isPending === undefined || asChild ? (
+			{isPending === undefined || render ? (
 				children
 			) : (
 				<span className="grid items-center justify-items-center">
@@ -56,7 +55,7 @@ function Button({
 					</span>
 				</span>
 			)}
-		</Comp>
+		</ButtonPrimitive>
 	);
 }
 

@@ -24,20 +24,20 @@ export function NavMain({ groups }: { groups: { label: string; items: NavItem[] 
 			{groups.map((group) => (
 				<SidebarGroup key={group.label}>
 					{group.label && (
-						<SidebarGroupLabel asChild>
-							<Typography variant="caption" weight="medium">
-								{group.label}
-							</Typography>
+						<SidebarGroupLabel render={<Typography variant="caption" weight="medium" />}>
+							{group.label}
 						</SidebarGroupLabel>
 					)}
 					<SidebarMenu>
 						{group.items.map((item) => (
 							<SidebarMenuItem key={item.title}>
-								<SidebarMenuButton asChild isActive={item.isActive} tooltip={item.title}>
-									<Link to={item.url} onClick={() => setOpenMobile(false)}>
-										<item.icon weight={item.isActive ? "fill" : "regular"} className="size-4" />
-										<span>{item.title}</span>
-									</Link>
+								<SidebarMenuButton
+									isActive={item.isActive}
+									tooltip={item.title}
+									render={<Link to={item.url} onClick={() => setOpenMobile(false)} />}
+								>
+									<item.icon weight={item.isActive ? "fill" : "regular"} className="size-4" />
+									<span>{item.title}</span>
 								</SidebarMenuButton>
 							</SidebarMenuItem>
 						))}

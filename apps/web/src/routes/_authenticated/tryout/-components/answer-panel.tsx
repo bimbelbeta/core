@@ -219,37 +219,35 @@ export function AnswerPanel() {
 									key={choice.id}
 									variant="outline"
 									selected={isSelected}
-									asChild
 									size="lg"
 									className="w-full flex-nowrap items-start justify-between text-left"
+									render={
+										<button
+											type="button"
+											aria-pressed={isSelected}
+											className="touch-manipulation"
+											onClick={() => handleToggleComplexCorrect(choice.id)}
+										/>
+									}
 								>
-									<button
-										type="button"
-										aria-pressed={isSelected}
-										className="touch-manipulation"
-										onClick={() => handleToggleComplexCorrect(choice.id)}
+									<span className="min-w-0 flex-1 break-words whitespace-normal">{choice.content}</span>
+									<span
+										className={cn(
+											"flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+											isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background",
+										)}
 									>
-										<span className="min-w-0 flex-1 break-words whitespace-normal">{choice.content}</span>
-										<span
-											className={cn(
-												"flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
-												isSelected
-													? "border-primary bg-primary text-primary-foreground"
-													: "border-border bg-background",
-											)}
-										>
-											{isSelected && (
-												<svg className="size-4" fill="currentColor" viewBox="0 0 20 20">
-													<title>Selected</title>
-													<path
-														fillRule="evenodd"
-														d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-														clipRule="evenodd"
-													/>
-												</svg>
-											)}
-										</span>
-									</button>
+										{isSelected && (
+											<svg className="size-4" fill="currentColor" viewBox="0 0 20 20">
+												<title>Selected</title>
+												<path
+													fillRule="evenodd"
+													d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+													clipRule="evenodd"
+												/>
+											</svg>
+										)}
+									</span>
 								</Item>
 							);
 						})}
@@ -282,19 +280,23 @@ function AnswerOption({
 	onSelect: () => void;
 }) {
 	return (
-		<Item variant="outline" selected={selected} asChild size="lg" className="flex-nowrap text-start">
-			<label className="flex w-full cursor-pointer touch-manipulation flex-nowrap items-center gap-3">
-				<input type="radio" name={name} className="sr-only" checked={selected} onChange={onSelect} />
-				<span
-					className={cn(
-						"border-foreground/20 rounded-xs border px-2.5 py-0.5 text-sm font-medium",
-						selected && "bg-primary text-primary-foreground",
-					)}
-				>
-					{code}
-				</span>
-				{content}
-			</label>
+		<Item
+			variant="outline"
+			selected={selected}
+			size="lg"
+			className="flex-nowrap text-start"
+			render={<label className="flex w-full cursor-pointer touch-manipulation flex-nowrap items-center gap-3" />}
+		>
+			<input type="radio" name={name} className="sr-only" checked={selected} onChange={onSelect} />
+			<span
+				className={cn(
+					"border-foreground/20 rounded-xs border px-2.5 py-0.5 text-sm font-medium",
+					selected && "bg-primary text-primary-foreground",
+				)}
+			>
+				{code}
+			</span>
+			{content}
 		</Item>
 	);
 }

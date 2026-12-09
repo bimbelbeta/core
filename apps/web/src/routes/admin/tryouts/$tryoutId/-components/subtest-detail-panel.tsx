@@ -82,13 +82,16 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 					<Button variant="outline" size="xs" onClick={() => setIsAttachOpen(true)}>
 						Tambah soal
 					</Button>
-					<Button size="xs" asChild>
-						<Link
-							to="/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new"
-							params={{ tryoutId: tryoutId.toString(), subtestId: subtestId.toString() }}
-						>
-							Buat soal
-						</Link>
+					<Button
+						size="xs"
+						render={
+							<Link
+								to="/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new"
+								params={{ tryoutId: tryoutId.toString(), subtestId: subtestId.toString() }}
+							/>
+						}
+					>
+						Buat soal
 					</Button>
 				</div>
 			</div>

@@ -1,17 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { JSDOM } from "jsdom";
-
-const dom = new JSDOM("<!doctype html><html><body></body></html>");
-Object.assign(globalThis, {
-	window: dom.window,
-	document: dom.window.document,
-	navigator: dom.window.navigator,
-	HTMLElement: dom.window.HTMLElement,
-	Element: dom.window.Element,
-	Node: dom.window.Node,
-	getComputedStyle: dom.window.getComputedStyle,
-});
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+import "@/test/dom";
 
 const { act, cleanup, render } = await import("@testing-library/react");
 const { createElement } = await import("react");
@@ -42,7 +30,7 @@ async function type(input: HTMLInputElement, value: string) {
 	const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
 	await act(async () => {
 		setter?.call(input, value);
-		input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+		input.dispatchEvent(new Event("input", { bubbles: true }));
 	});
 }
 
@@ -81,9 +69,9 @@ describe("SearchInput", () => {
 		await type(input, "abc");
 
 		const clear = document.querySelector('button[aria-label="Hapus pencarian"]');
-		expect(clear).toBeInstanceOf(dom.window.HTMLButtonElement);
+		expect(clear).toBeInstanceOf(HTMLButtonElement);
 		await act(async () => {
-			if (clear instanceof dom.window.HTMLButtonElement) clear.click();
+			if (clear instanceof HTMLButtonElement) clear.click();
 		});
 
 		await act(async () => {

@@ -115,11 +115,9 @@ function RouteComponent() {
 		return (
 			<div className="flex flex-col gap-4">
 				<div className="flex flex-col gap-1">
-					<Button variant="ghost" size="sm" asChild>
-						<Link to="/tryout">
-							<ArrowLeftIcon />
-							Kembali
-						</Link>
+					<Button variant="ghost" size="sm" render={<Link to="/tryout" />}>
+						<ArrowLeftIcon />
+						Kembali
 					</Button>
 					<Skeleton className="h-8 w-56" />
 				</div>
@@ -135,11 +133,9 @@ function RouteComponent() {
 	return (
 		<div className={cn("flex flex-col gap-4", view === "questions" && "h-screen-inset")}>
 			<div className="flex flex-col gap-1">
-				<Button variant="ghost" size="sm" asChild className="self-start">
-					<Link to="/tryout">
-						<ArrowLeftIcon />
-						Kembali
-					</Link>
+				<Button variant="ghost" size="sm" className="self-start" render={<Link to="/tryout" />}>
+					<ArrowLeftIcon />
+					Kembali
 				</Button>
 				<Typography variant="title">{data.title}</Typography>
 			</div>

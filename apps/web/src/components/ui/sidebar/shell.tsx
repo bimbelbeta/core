@@ -112,8 +112,8 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
 			variant="ghost"
 			size="icon"
 			className={cn("text-muted-foreground hover:bg-muted hover:text-foreground size-8 rounded-md", className)}
-			onClick={(event) => {
-				onClick?.(event);
+			onClick={(event, details) => {
+				onClick?.(event, details);
 				toggleSidebar();
 			}}
 			{...props}

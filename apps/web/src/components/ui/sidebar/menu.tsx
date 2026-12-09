@@ -1,5 +1,5 @@
+import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot as SlotPrimitive } from "radix-ui";
 import type * as React from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -51,30 +51,31 @@ const sidebarMenuButtonVariants = cva(
 );
 
 function SidebarMenuButton({
-	asChild = false,
+	render,
 	isActive = false,
 	variant = "default",
 	size = "default",
 	tooltip,
 	className,
 	...props
-}: React.ComponentProps<"button"> & {
-	asChild?: boolean;
+}: Omit<PartProps<"button">, "className"> & {
+	className?: string;
 	isActive?: boolean;
 	tooltip?: string | React.ComponentProps<typeof TooltipContent>;
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
-	const Comp = asChild ? SlotPrimitive.Slot : "button";
 	const { isMobile, state } = useSidebar();
 
-	const button = (
-		<Comp
-			data-slot="sidebar-menu-button"
-			data-sidebar="menu-button"
-			data-size={size}
-			data-active={isActive}
-			className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
-			{...props}
-		/>
+	const button = renderElement(
+		"button",
+		{
+			"data-slot": "sidebar-menu-button",
+			"data-sidebar": "menu-button",
+			"data-size": size,
+			"data-active": isActive,
+			className: cn(sidebarMenuButtonVariants({ variant, size }), className),
+			...props,
+		},
+		render,
 	);
 
 	if (!tooltip) {

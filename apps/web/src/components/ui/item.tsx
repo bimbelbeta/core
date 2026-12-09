@@ -1,5 +1,5 @@
+import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -32,19 +32,21 @@ function Item({
 	variant = "default",
 	size = "default",
 	selected,
-	asChild = false,
+	render,
 	...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemVariants> & { asChild?: boolean; selected?: boolean }) {
-	const Comp = asChild ? Slot.Root : "div";
-	return (
-		<Comp
-			data-slot="item"
-			data-variant={variant}
-			data-size={size}
-			data-selected={selected || undefined}
-			className={cn(itemVariants({ variant, size, className }))}
-			{...props}
-		/>
+}: Omit<PartProps<"div">, "className"> &
+	VariantProps<typeof itemVariants> & { className?: string; selected?: boolean }) {
+	return renderElement(
+		"div",
+		{
+			"data-slot": "item",
+			"data-variant": variant,
+			"data-size": size,
+			"data-selected": selected || undefined,
+			className: cn(itemVariants({ variant, size, className })),
+			...props,
+		},
+		render,
 	);
 }
 

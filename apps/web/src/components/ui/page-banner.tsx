@@ -1,5 +1,5 @@
+import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
 import { Image } from "@unpic/react";
-import { Slot } from "radix-ui";
 import type * as React from "react";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
@@ -46,15 +46,16 @@ function PageBanner({ title, description, image, children }: PageBannerProps) {
 	);
 }
 
-function PageBannerPill({ asChild = false, ...props }: React.ComponentProps<"span"> & { asChild?: boolean }) {
-	const Comp = asChild ? Slot.Slot : "span";
-
-	return (
-		<Comp
-			data-slot="page-banner-pill"
-			className="inline-flex w-fit items-center gap-2 rounded-full bg-black/25 px-4 py-2 text-sm font-medium text-white transition-colors [&_svg]:size-5 [&_svg]:shrink-0 [a]:hover:bg-black/35"
-			{...props}
-		/>
+function PageBannerPill({ render, ...props }: PartProps<"span">) {
+	return renderElement(
+		"span",
+		{
+			"data-slot": "page-banner-pill",
+			className:
+				"inline-flex w-fit items-center gap-2 rounded-full bg-black/25 px-4 py-2 text-sm font-medium text-white transition-colors [&_svg]:size-5 [&_svg]:shrink-0 [a]:hover:bg-black/35",
+			...props,
+		},
+		render,
 	);
 }
 

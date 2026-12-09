@@ -1,5 +1,5 @@
 import { CaretRightIcon } from "@phosphor-icons/react";
-import { Slot as SlotPrimitive } from "radix-ui";
+import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -24,17 +24,11 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
 	return <li data-slot="breadcrumb-item" className={cn("inline-flex items-center gap-1.5", className)} {...props} />;
 }
 
-function BreadcrumbLink({
-	asChild,
-	className,
-	...props
-}: React.ComponentProps<"a"> & {
-	asChild?: boolean;
-}) {
-	const Comp = asChild ? SlotPrimitive.Slot : "a";
-
-	return (
-		<Comp data-slot="breadcrumb-link" className={cn("hover:text-foreground transition-colors", className)} {...props} />
+function BreadcrumbLink({ className, render, ...props }: Omit<PartProps<"a">, "className"> & { className?: string }) {
+	return renderElement(
+		"a",
+		{ "data-slot": "breadcrumb-link", className: cn("hover:text-foreground transition-colors", className), ...props },
+		render,
 	);
 }
 

@@ -16,17 +16,17 @@ export default function Header() {
 				{session.data?.user ? (
 					<>
 						{(session.data?.user.role === ROLES.ADMIN || session.data?.user.role === ROLES.SUPER_ADMIN) && (
-							<Button variant={"default"} asChild>
-								<Link to="/admin">Sini, min!</Link>
+							<Button variant={"default"} render={<Link to="/admin" />}>
+								Sini, min!
 							</Button>
 						)}
-						<Button variant={"outline"} asChild>
-							<Link to="/dashboard">Lanjut Belajar</Link>
+						<Button variant={"outline"} render={<Link to="/dashboard" />}>
+							Lanjut Belajar
 						</Button>
 					</>
 				) : (
-					<Button variant={"default"} asChild>
-						<Link to="/login">Coba Gratis</Link>
+					<Button variant={"default"} render={<Link to="/login" />}>
+						Coba Gratis
 					</Button>
 				)}
 			</div>

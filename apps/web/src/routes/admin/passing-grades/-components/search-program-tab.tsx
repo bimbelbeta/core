@@ -55,22 +55,26 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 					</div>
 				) : searchResults?.items ? (
 					searchResults.items.map((prog) => (
-						<Item asChild key={prog.id} variant="outline" size="sm" className="group w-full flex-nowrap text-left">
-							<button type="button" onClick={() => onProgramSelect({ id: prog.id, name: prog.name })}>
-								<div className="min-w-0 flex-1">
-									<Typography truncate weight="medium" variant="body" as="span" className="block">
-										{prog.name}
+						<Item
+							key={prog.id}
+							variant="outline"
+							size="sm"
+							className="group w-full flex-nowrap text-left"
+							render={<button type="button" onClick={() => onProgramSelect({ id: prog.id, name: prog.name })} />}
+						>
+							<div className="min-w-0 flex-1">
+								<Typography truncate weight="medium" variant="body" as="span" className="block">
+									{prog.name}
+								</Typography>
+								{prog.description && (
+									<Typography truncate variant="caption" as="span" className="block">
+										{prog.description}
 									</Typography>
-									{prog.description && (
-										<Typography truncate variant="caption" as="span" className="block">
-											{prog.description}
-										</Typography>
-									)}
-								</div>
-								<Badge variant="outline" className="shrink-0">
-									{prog.category}
-								</Badge>
-							</button>
+								)}
+							</div>
+							<Badge variant="outline" className="shrink-0">
+								{prog.category}
+							</Badge>
 						</Item>
 					))
 				) : !searchProgram ? (

@@ -53,8 +53,8 @@ export function ProductsListPage() {
 		<AdminPageRoot>
 			<AdminPageHeader
 				actions={
-					<Button size="xs" asChild>
-						<Link to="/admin/products/create">Tambah produk</Link>
+					<Button size="xs" render={<Link to="/admin/products/create" />}>
+						Tambah produk
 					</Button>
 				}
 			>
@@ -123,8 +123,8 @@ export function ProductsListPage() {
 										Hapus filter
 									</Button>
 								) : (
-									<Button asChild size="xs">
-										<Link to="/admin/products/create">Tambah produk</Link>
+									<Button size="xs" render={<Link to="/admin/products/create" />}>
+										Tambah produk
 									</Button>
 								)
 							}
