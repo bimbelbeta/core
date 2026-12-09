@@ -1,6 +1,7 @@
 import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { CalendarBlankIcon, InfoIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,12 @@ const LEVEL_CATEGORIES: Record<"tka" | "utbk", readonly SubjectCategory[]> = {
 };
 
 type TryoutLevel = keyof typeof LEVEL_CATEGORIES;
+
+const ATTEMPT_STATUS_BADGES = {
+	not_started: { label: "Belum Dikerjakan", variant: "secondary" },
+	ongoing: { label: "Sedang Dikerjakan", variant: "warning" },
+	finished: { label: "Selesai", variant: "success" },
+} as const;
 
 function normalizeTryoutCategory(category: string | null | undefined): SubjectCategory | null {
 	if (!category) return null;
@@ -98,9 +105,14 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 													<Typography variant="subtitle4">{tryout.title}</Typography>
 													<Typography tone="muted">{SUBJECT_CATEGORY_LABELS[category]}</Typography>
 												</div>
-												<Badge variant={tryout.isOpen ? "default" : "secondary"} className="shrink-0">
-													{tryout.isOpen ? "Dibuka" : "Belum dibuka"}
-												</Badge>
+												<div className="flex shrink-0 flex-col items-end gap-1.5">
+													<Badge variant={tryout.isOpen ? "default" : "secondary"}>
+														{tryout.isOpen ? "Dibuka" : "Belum dibuka"}
+													</Badge>
+													<Badge variant={ATTEMPT_STATUS_BADGES[tryout.attemptStatus ?? "not_started"].variant}>
+														{ATTEMPT_STATUS_BADGES[tryout.attemptStatus ?? "not_started"].label}
+													</Badge>
+												</div>
 											</div>
 											<Separator />
 											<Typography tone="muted">
@@ -109,11 +121,19 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 													: "Tryout ini sudah dipublikasikan, tetapi jadwalnya belum dibuka."}
 											</Typography>
 										</div>
-										<TryoutStartConfirmation tryoutId={tryout.id} disabled={!tryout.isOpen}>
-											<Button className="w-full" disabled={!tryout.isOpen}>
-												Pilih Tryout
+										{tryout.attemptStatus === "ongoing" ? (
+											<Button asChild className="w-full">
+												<Link to="/tryout/$tryoutId" params={{ tryoutId: tryout.id.toString() }}>
+													Lanjutkan
+												</Link>
 											</Button>
-										</TryoutStartConfirmation>
+										) : (
+											<TryoutStartConfirmation tryoutId={tryout.id} disabled={!tryout.isOpen}>
+												<Button className="w-full" disabled={!tryout.isOpen}>
+													Pilih Tryout
+												</Button>
+											</TryoutStartConfirmation>
+										)}
 									</Card>
 								);
 							})}

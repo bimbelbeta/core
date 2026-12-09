@@ -5,6 +5,7 @@ import { createMeta } from "@/lib/seo-utils";
 import { LastClasses } from "../-components/last-classes";
 import { ActiveTryoutsSection } from "./-components/active-tryouts-section";
 import { DashboardMainCard } from "./-components/dashboard-main-card";
+import { TargetUniversityCard } from "./-components/target-university-card";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
 	head: () => ({
@@ -25,13 +26,15 @@ function RouteComponent() {
 		<div className="space-y-8 pb-15">
 			<section className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-stretch md:gap-6">
 				<Card
-					variant="panel"
-					className="relative flex min-h-44 flex-col justify-between overflow-hidden p-6 md:col-span-5 md:min-h-72"
+					variant="greeting"
+					className="relative flex min-h-44 flex-col justify-between overflow-hidden md:col-span-5 md:min-h-72"
 				>
-					<div className="relative z-10 space-y-1">
-						<Typography variant="title" className="text-neutral-1000 font-bold">
-							Halo, {firstName}!
-						</Typography>
+					<div className="relative z-10 min-w-0 space-y-1">
+						<div className="text-neutral-1000">
+							<Typography truncate variant="title" weight="bold" title={firstName}>
+								Halo, {firstName}!
+							</Typography>
+						</div>
 						<Typography variant="caption" tone="muted">
 							Kembali belajar bersama BimbelBeta!
 						</Typography>
@@ -43,22 +46,22 @@ function RouteComponent() {
 					/>
 					<div
 						aria-hidden
-						className="border-3 border-primary-100 pointer-events-none absolute left-3 md:bottom-35 size-8 rounded-full md:size-17"
+						className="border-primary-100 pointer-events-none absolute left-3 size-8 rounded-full border-3 md:bottom-35 md:size-17"
 					/>
 					<div
 						aria-hidden
-						className="border-3 border-secondary-700/40 pointer-events-none absolute left-7 md:bottom-20 size-8 rounded-full md:size-6"
+						className="border-secondary-700/40 pointer-events-none absolute left-7 size-8 rounded-full border-3 md:bottom-20 md:size-6"
 					/>
 					<div
 						aria-hidden
-						className="border-3 border-secondary-700/30 pointer-events-none absolute left-25 md:bottom-50 size-8 rounded-full md:size-4"
+						className="border-secondary-700/30 pointer-events-none absolute left-25 size-8 rounded-full border-3 md:bottom-50 md:size-4"
 					/>
 					<img
 						src="/images/dashboard-main.png"
 						width={176}
 						height={176}
 						alt=""
-						className="pointer-events-none absolute bottom-10 select-none scale-175"
+						className="pointer-events-none absolute bottom-10 scale-175 select-none"
 					/>
 				</Card>
 
@@ -91,6 +94,8 @@ function RouteComponent() {
 					/>
 				</div>
 			</section>
+
+			<TargetUniversityCard />
 
 			<ActiveTryoutsSection />
 

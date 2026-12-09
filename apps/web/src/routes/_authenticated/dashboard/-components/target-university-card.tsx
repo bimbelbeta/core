@@ -8,6 +8,8 @@ import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { TargetSelectionDialog } from "../../-components/target-selection-dialog";
 
+const UTBK_SCORE_SCALE = 1000;
+
 export function TargetUniversityCard() {
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -50,8 +52,11 @@ export function TargetUniversityCard() {
 	if (isTkaOnly) return null;
 
 	const finishedUtbkScores = historyItems
-		.filter((item) => item.tryout.category === "utbk" && item.status === "finished" && item.score !== null)
-		.map((item) => item.score ?? 0);
+		.filter(
+			(item) =>
+				item.tryout.category === "utbk" && item.status === "finished" && item.score !== null && item.maxScore > 0,
+		)
+		.map((item) => Math.round(((item.score ?? 0) / item.maxScore) * UTBK_SCORE_SCALE));
 	const averageUtbkScore =
 		finishedUtbkScores.length > 0
 			? Math.round(finishedUtbkScores.reduce((sum, score) => sum + score, 0) / finishedUtbkScores.length)

@@ -11,6 +11,8 @@ const cardVariants = cva("bg-card border", {
 			unpadded: "text-foreground rounded-lg",
 			panel: "text-card-foreground flex flex-col gap-4 rounded-xl p-4 sm:p-5",
 			special: "text-card-foreground flex flex-col gap-4 rounded-xl p-1 sm:p-5",
+			greeting: "text-card-foreground flex flex-col gap-4 rounded-xl p-6 sm:p-5",
+			tile: "text-card-foreground flex flex-col gap-3 rounded-xl p-2 transition-shadow hover:shadow-md sm:p-3",
 			elevated: "text-card-foreground border-primary/50 rounded-sm p-8 shadow-lg",
 			auth: "text-foreground flex min-h-[75dvh] flex-col gap-0 overflow-clip rounded-t-3xl rounded-b-none border-x-0 border-b-0 py-0 md:min-h-0 md:rounded-xl md:border",
 		},

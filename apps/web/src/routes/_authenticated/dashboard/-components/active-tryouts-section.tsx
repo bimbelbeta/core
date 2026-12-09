@@ -1,12 +1,14 @@
 import { ClockIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 
 function formatRemainingCountdown(deadlineIso: string | Date | null | undefined, nowMs: number) {
 	if (!deadlineIso) return "00:00";
@@ -56,6 +58,7 @@ export function ActiveTryoutsSection() {
 								<div className="space-y-1.5">
 									<div className="flex flex-wrap items-center gap-2">
 										<Typography variant="subtitle4">{item.title}</Typography>
+										<Badge variant="info">{SUBJECT_CATEGORY_LABELS[item.category]}</Badge>
 									</div>
 
 									<div className="text-secondary-800 flex flex-wrap items-center gap-2 text-xs font-medium tabular-nums sm:text-sm">

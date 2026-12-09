@@ -24,30 +24,45 @@ const ACCENT_BUTTON_CLASSES: Record<MainCardAccent, string> = {
 };
 
 const ACCENT_TEXT_CLASSES: Record<MainCardAccent, string> = {
-	teal: "text-secondary-800 font-bold",
-	blue: "text-primary-700 font-bold",
-	purple: "text-tertiary-500 font-bold",
+	teal: "text-secondary-800",
+	blue: "text-primary-700",
+	purple: "text-tertiary-500",
 };
 
-export function DashboardMainCard({ title, description, to, search, src, accent = "teal", imageClassName }: DashboardMainCardProps) {
+export function DashboardMainCard({
+	title,
+	description,
+	to,
+	search,
+	src,
+	accent = "teal",
+	imageClassName,
+}: DashboardMainCardProps) {
 	return (
 		<Link to={to} search={search} className="group block">
-			<Card variant="panel" className="flex flex-row items-center justify-between gap-3 p-2 transition-shadow hover:shadow-md sm:p-3">
+			<Card variant="tile" className="flex flex-row items-center justify-between">
 				<div className="flex flex-row items-center justify-between gap-4">
 					<div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
 						<div
 							className={cn(
-								"relative flex h-16 w-20 shrink-0 items-end justify-center overflow-hidden rounded-lg sm:h-18 sm:w-30 bg-secondary-100",
-								
+								"bg-secondary-100 relative flex h-16 w-20 shrink-0 items-end justify-center overflow-hidden rounded-lg sm:h-18 sm:w-30",
 							)}
 						>
-							<Image src={src} width={96} height={72} alt="" className={cn("h-auto w-full object-contain select-none", imageClassName)} />
+							<Image
+								src={src}
+								width={96}
+								height={72}
+								alt=""
+								className={cn("h-auto w-full object-contain select-none", imageClassName)}
+							/>
 						</div>
 
 						<div className="min-w-0 space-y-0.5">
-							<Typography variant="subtitle4" className={ACCENT_TEXT_CLASSES[accent]}>
-								{title}
-							</Typography>
+							<div className={ACCENT_TEXT_CLASSES[accent]}>
+								<Typography variant="subtitle4" weight="bold">
+									{title}
+								</Typography>
+							</div>
 							<Typography variant="caption" tone="muted">
 								{description}
 							</Typography>
