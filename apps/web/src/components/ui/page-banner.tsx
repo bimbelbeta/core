@@ -8,15 +8,23 @@ type PageBannerProps = {
 	title: React.ReactNode;
 	description?: React.ReactNode;
 	image?: { src: string; alt: string };
+	backdrop?: string;
 	children?: React.ReactNode;
 };
 
-function PageBanner({ title, description, image, children }: PageBannerProps) {
+function PageBanner({ title, description, image, backdrop, children }: PageBannerProps) {
 	return (
 		<section
 			data-slot="page-banner"
-			className="rounded-default from-primary-700 to-secondary-800 relative overflow-hidden bg-linear-to-r"
+			className="rounded-default from-primary-500 to-secondary-400 relative overflow-hidden bg-linear-to-r"
 		>
+			{backdrop && (
+				<img
+					src={backdrop}
+					alt=""
+					className="absolute inset-y-0 right-0 hidden h-full w-1/2 mask-l-from-67% object-cover select-none sm:block"
+				/>
+			)}
 			<div
 				className={cn(
 					"grid grid-cols-1 gap-6 px-6 pt-8 sm:grid-cols-3 sm:items-center sm:px-10 sm:py-10",
@@ -24,7 +32,7 @@ function PageBanner({ title, description, image, children }: PageBannerProps) {
 				)}
 			>
 				<div className="relative z-10 flex flex-col gap-2 sm:col-span-2">
-					<Typography tone="inverse" variant="subtitle1" as="h1">
+					<Typography tone="inverse" variant="subtitle1" weight="bold" as="h1">
 						{title}
 					</Typography>
 					{description && <Typography tone="inverse">{description}</Typography>}
