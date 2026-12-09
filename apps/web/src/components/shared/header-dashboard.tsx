@@ -19,22 +19,18 @@ const links = [
 	{
 		name: "Dashboard",
 		to: "/dashboard",
-		external: false,
 	},
 	{
 		name: "Kelas",
 		to: "/classes",
-		external: false,
 	},
 	{
 		name: "Tryout",
 		to: "/tryout",
-		external: false,
 	},
 	{
 		name: "Premium",
 		to: "/premium",
-		external: false,
 	},
 ] as const;
 
@@ -130,22 +126,7 @@ export function HeaderDashboard() {
 
 					<nav className="mt-8 flex flex-col gap-4">
 						{links.map((link) => {
-							const isActive = !link.external && location.pathname.startsWith(link.to);
-
-							if (link.external) {
-								return (
-									<a
-										key={link.to}
-										href={link.to}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="text-secondary-900 hover:bg-accent rounded-md px-4 py-3 text-lg font-medium"
-										onClick={() => setMobileMenuOpen(false)}
-									>
-										{link.name}
-									</a>
-								);
-							}
+							const isActive = location.pathname.startsWith(link.to);
 
 							return (
 								<Link

@@ -6,7 +6,6 @@ import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import type { ContentFilter, ContentListItem } from "./classes-types";
 import { ContentCard } from "./content-card";
-import { useLocalOrder } from "./use-local-order";
 
 function isContentCompleted(item: ContentListItem): boolean {
 	const checks: boolean[] = [];
@@ -54,7 +53,6 @@ export function ContentList({
 	activeFilter,
 }: ContentListProps) {
 	const isAdmin = useIsAdmin();
-	const { localItems, handleReorder } = useLocalOrder(items, onReorder);
 	const canReorder = Boolean(isAdmin && onReorder && activeFilter !== "all");
 	const canCreate = Boolean(isAdmin && onCreate && activeFilter !== "all");
 
@@ -72,11 +70,11 @@ export function ContentList({
 			/>
 
 			<ContentListBody
-				items={localItems}
+				items={items}
 				isLoading={isLoading}
 				error={error}
 				canReorder={canReorder}
-				onReorder={handleReorder}
+				onReorder={onReorder}
 				onEdit={onEdit}
 				onDelete={onDelete}
 				userIsPremium={userIsPremium}
@@ -162,7 +160,7 @@ function ContentListBody({
 	isLoading?: boolean;
 	error?: string;
 	canReorder: boolean;
-	onReorder: (newItems: ContentListItem[]) => void;
+	onReorder?: (newItems: ContentListItem[]) => void;
 	onEdit?: (item: ContentListItem) => void;
 	onDelete?: (item: ContentListItem) => void;
 	userIsPremium?: boolean;
@@ -199,7 +197,7 @@ function ContentListItems({
 }: {
 	items: ContentListItem[];
 	canReorder: boolean;
-	onReorder: (newItems: ContentListItem[]) => void;
+	onReorder?: (newItems: ContentListItem[]) => void;
 	onEdit?: (item: ContentListItem) => void;
 	onDelete?: (item: ContentListItem) => void;
 	userIsPremium?: boolean;

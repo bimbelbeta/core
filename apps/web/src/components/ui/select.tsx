@@ -9,8 +9,7 @@ import {
 } from "@ui-sdk/react/select";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
-
-type WithClassName<T> = Omit<T, "className"> & { className?: string };
+import { popupSurface, type WithClassName } from "./surfaces";
 
 function Select({
 	value,
@@ -74,7 +73,8 @@ function SelectContent({
 			keepMounted={keepMounted}
 			sideOffset={4}
 			className={cn(
-				"bg-popover text-popover-foreground max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-md border p-1 shadow-md transition-[opacity,scale] duration-150 ease-(--ease-out) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+				popupSurface,
+				"max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto overscroll-contain p-1",
 				className,
 			)}
 			{...props}

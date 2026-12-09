@@ -113,12 +113,8 @@ function LinkedQuestionItem({
 						<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
 						<AlertDialogAction
 							size="xs"
-							onClick={() => {
-								removeMutation.mutate({
-									id: contentId,
-									questionId: question.questionId,
-								});
-							}}
+							variant="destructive"
+							action={() => removeMutation.mutateAsync({ id: contentId, questionId: question.questionId })}
 						>
 							Hapus
 						</AlertDialogAction>

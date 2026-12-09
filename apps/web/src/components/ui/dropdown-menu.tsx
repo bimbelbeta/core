@@ -1,17 +1,8 @@
-import { Menu as MenuPrimitive, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@ui-sdk/react/menu";
+import { MenuContent, MenuItem, MenuSeparator } from "@ui-sdk/react/menu";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type WithClassName<T> = Omit<T, "className"> & { className?: string };
-
-function DropdownMenu(props: React.ComponentProps<typeof MenuPrimitive>) {
-	return <MenuPrimitive {...props} />;
-}
-
-function DropdownMenuTrigger(props: React.ComponentProps<typeof MenuTrigger>) {
-	return <MenuTrigger {...props} />;
-}
+import { popupSurface, type WithClassName } from "./surfaces";
 
 function DropdownMenuContent({
 	className,
@@ -22,7 +13,8 @@ function DropdownMenuContent({
 		<MenuContent
 			sideOffset={sideOffset}
 			className={cn(
-				"bg-popover text-popover-foreground max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-md border p-1 shadow-md outline-hidden transition-[opacity,scale] duration-150 ease-(--ease-out) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+				popupSurface,
+				"max-h-(--available-height) min-w-32 overflow-x-hidden overflow-y-auto overscroll-contain p-1",
 				className,
 			)}
 			{...props}
@@ -67,11 +59,5 @@ function DropdownMenuSeparator({ className, ...props }: WithClassName<React.Comp
 	return <MenuSeparator className={cn("bg-border -mx-1 my-1 h-px", className)} {...props} />;
 }
 
-export {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-};
+export { DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator };
+export { Menu as DropdownMenu, MenuTrigger as DropdownMenuTrigger } from "@ui-sdk/react/menu";

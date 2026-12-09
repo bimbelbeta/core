@@ -1,6 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
+import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { Button } from "@/components/ui/button";
 import {
@@ -134,6 +135,21 @@ export function EditContentDialog({ item, open, onOpenChange }: DialogProps & { 
 			defaultTitle={item.title}
 			isPending={mutation.isPending}
 			onSubmit={(title) => mutation.mutate({ id: item.id, title })}
+		/>
+	);
+}
+
+export function DeleteContentDialog({ item, open, onOpenChange }: DialogProps & { item: ContentListItem | null }) {
+	const mutation = useMutation(
+		orpc.admin.content.remove.mutationOptions(useContentMutationHandlers(() => onOpenChange(false))),
+	);
+	return (
+		<AdminDeleteConfirm
+			open={open}
+			onOpenChange={onOpenChange}
+			title="Hapus Konten?"
+			description={`Apakah Anda yakin ingin menghapus konten "${item?.title}"? Tindakan ini tidak dapat dibatalkan.`}
+			onConfirm={async () => item && mutation.mutateAsync({ id: item.id })}
 		/>
 	);
 }

@@ -2,6 +2,7 @@ import { DotsSixVerticalIcon } from "@phosphor-icons/react";
 import { type ChangeDetails, createChange, createReorder, definePrimitive, type ReorderDraft } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type * as React from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 type SortableOptions = {
@@ -14,9 +15,9 @@ const sortable = definePrimitive({
 	name: "sortable-list",
 	options: { value: "list", onValueChange: "callback", label: "value" },
 	controlled: ["value"],
-	state: (options: SortableOptions) => ({
+	state: (options: SortableOptions): { value: string[]; moving: ReorderDraft | null } => ({
 		value: options.value ?? [],
-		moving: null as ReorderDraft | null,
+		moving: null,
 	}),
 	sync: (options) => (options.value === undefined ? {} : { value: options.value }),
 	api: (context) => {
@@ -80,25 +81,28 @@ function SortableList<T>({
 	items: T[];
 	getKey: (item: T) => string;
 	getLabel: (item: T) => string;
-	onReorder: (items: T[]) => void;
+	onReorder?: (items: T[]) => void;
 	children: (item: T, index: number) => React.ReactNode;
 }) {
-	const byKey = new Map(items.map((item) => [getKey(item), item]));
+	const [localItems, setLocalItems] = useState(items);
+	const [syncedItems, setSyncedItems] = useState(items);
+	if (items !== syncedItems) {
+		setSyncedItems(items);
+		setLocalItems(items);
+	}
+	const byKey = new Map(localItems.map((item) => [getKey(item), item]));
 
 	return (
 		<parts.Root
-			value={items.map(getKey)}
-			onValueChange={(order) =>
-				onReorder(
-					order.flatMap((key) => {
-						const item = byKey.get(key);
-						return item === undefined ? [] : [item];
-					}),
-				)
-			}
+			value={localItems.map(getKey)}
+			onValueChange={(order) => {
+				const next = order.map((key) => byKey.get(key)).filter((item) => item !== undefined);
+				setLocalItems(next);
+				onReorder?.(next);
+			}}
 			label={(key) => {
 				const item = byKey.get(key);
-				return item === undefined ? undefined : getLabel(item);
+				return item && getLabel(item);
 			}}
 			className="flex flex-col gap-2"
 		>

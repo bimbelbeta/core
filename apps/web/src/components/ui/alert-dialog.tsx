@@ -1,25 +1,14 @@
 import {
-	AlertDialog as AlertDialogPrimitive,
 	AlertDialogBackdrop,
 	AlertDialogClose,
 	AlertDialogContent as AlertDialogContentPrimitive,
 	AlertDialogDescription as AlertDialogDescriptionPrimitive,
 	AlertDialogTitle as AlertDialogTitlePrimitive,
-	AlertDialogTrigger as AlertDialogTriggerPrimitive,
 } from "@ui-sdk/react/alert-dialog";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-type WithClassName<T> = Omit<T, "className"> & { className?: string };
-
-function AlertDialog(props: React.ComponentProps<typeof AlertDialogPrimitive>) {
-	return <AlertDialogPrimitive {...props} />;
-}
-
-function AlertDialogTrigger(props: React.ComponentProps<typeof AlertDialogTriggerPrimitive>) {
-	return <AlertDialogTriggerPrimitive {...props} />;
-}
+import { modalBackdrop, modalSurface, type WithClassName } from "./surfaces";
 
 const alertDialogSizes = {
 	default: "gap-3 p-4 sm:p-5",
@@ -35,13 +24,9 @@ function AlertDialogContent({
 }) {
 	return (
 		<>
-			<AlertDialogBackdrop className="fixed inset-0 bg-black/50 transition-opacity duration-200 ease-(--ease-out) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+			<AlertDialogBackdrop className={modalBackdrop} />
 			<AlertDialogContentPrimitive
-				className={cn(
-					"bg-background fixed inset-0 m-auto grid h-fit max-h-[85dvh] w-full max-w-[calc(100%-2rem)] overflow-y-auto overscroll-contain rounded-lg border shadow-lg transition-[opacity,scale] duration-200 ease-(--ease-out) outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none sm:max-w-lg",
-					alertDialogSizes[size],
-					className,
-				)}
+				className={cn(modalSurface, "sm:max-w-lg", alertDialogSizes[size], className)}
 				{...props}
 			/>
 		</>
@@ -94,7 +79,6 @@ function AlertDialogCancel({ size = "default", ...props }: React.ComponentProps<
 }
 
 export {
-	AlertDialog,
 	AlertDialogAction,
 	AlertDialogCancel,
 	AlertDialogContent,
@@ -102,5 +86,5 @@ export {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-	AlertDialogTrigger,
 };
+export { AlertDialog, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";

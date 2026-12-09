@@ -16,6 +16,7 @@ import {
 import type * as React from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
+import { popupSurface } from "./surfaces";
 
 export { addDays, addMonths, todayDate, toISODate } from "@ui-sdk/react/date";
 
@@ -49,11 +50,7 @@ function MonthGrid({ offset }: { offset?: number }) {
 
 function PickerContent({ months }: { months: number }) {
 	return (
-		<DatePickerContent
-			align="end"
-			sideOffset={8}
-			className="bg-popover text-popover-foreground origin-(--transform-origin) rounded-md border p-3 shadow-md transition-[opacity,scale] duration-150 ease-(--ease-out) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none"
-		>
+		<DatePickerContent align="end" sideOffset={8} className={cn(popupSurface, "p-3")}>
 			<div className="mb-2 flex items-center justify-between gap-2">
 				<CalendarPrevious aria-label="Bulan sebelumnya" className={navClassName}>
 					<CaretLeftIcon />

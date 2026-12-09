@@ -1,21 +1,9 @@
 import { XIcon } from "@phosphor-icons/react";
-import {
-	Drawer as DrawerPrimitive,
-	DrawerBackdrop,
-	DrawerClose,
-	DrawerContent,
-	DrawerDescription,
-	DrawerTitle,
-} from "@ui-sdk/react/drawer";
+import { DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "@ui-sdk/react/drawer";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type WithClassName<T> = Omit<T, "className"> & { className?: string };
-
-function Sheet(props: React.ComponentProps<typeof DrawerPrimitive>) {
-	return <DrawerPrimitive {...props} />;
-}
+import type { WithClassName } from "./surfaces";
 
 const sheetVariants = {
 	panel: "bg-background h-full w-3/4 p-6 shadow-lg data-[side=left]:border-r data-[side=right]:border-l sm:max-w-sm",
@@ -64,4 +52,5 @@ function SheetDescription({ className, ...props }: WithClassName<React.Component
 	return <DrawerDescription className={cn("text-muted-foreground text-sm", className)} {...props} />;
 }
 
-export { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle };
+export { SheetContent, SheetDescription, SheetHeader, SheetTitle };
+export { Drawer as Sheet } from "@ui-sdk/react/drawer";

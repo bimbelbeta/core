@@ -1,20 +1,7 @@
-import {
-	Collapsible as CollapsiblePrimitive,
-	CollapsiblePanel,
-	CollapsibleTrigger as CollapsibleTriggerPrimitive,
-} from "@ui-sdk/react/collapsible";
+import { CollapsiblePanel } from "@ui-sdk/react/collapsible";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
-
-type WithClassName<T> = Omit<T, "className"> & { className?: string };
-
-function Collapsible(props: React.ComponentProps<typeof CollapsiblePrimitive>) {
-	return <CollapsiblePrimitive {...props} />;
-}
-
-function CollapsibleTrigger(props: React.ComponentProps<typeof CollapsibleTriggerPrimitive>) {
-	return <CollapsibleTriggerPrimitive {...props} />;
-}
+import type { WithClassName } from "./surfaces";
 
 function CollapsibleContent({ className, ...props }: WithClassName<React.ComponentProps<typeof CollapsiblePanel>>) {
 	return (
@@ -28,4 +15,5 @@ function CollapsibleContent({ className, ...props }: WithClassName<React.Compone
 	);
 }
 
-export { Collapsible, CollapsibleContent, CollapsibleTrigger };
+export { CollapsibleContent };
+export { Collapsible, CollapsibleTrigger } from "@ui-sdk/react/collapsible";

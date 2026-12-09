@@ -11,6 +11,8 @@ import {
 } from "@ui-sdk/react/menu";
 import type * as React from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { cn } from "@/lib/utils";
+import { popupSurface } from "./surfaces";
 
 type FilterOption = {
 	value: string;
@@ -27,8 +29,7 @@ type FilterField = {
 	onValueChange: (value: string) => void;
 };
 
-const popupClassName =
-	"bg-popover text-popover-foreground z-50 min-w-48 origin-(--transform-origin) rounded-md border p-1 shadow-md outline-hidden transition-[opacity,scale] duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none";
+const popupClassName = cn(popupSurface, "z-50 min-w-48 p-1");
 const itemClassName =
 	"data-highlighted:bg-accent data-highlighted:text-accent-foreground flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 

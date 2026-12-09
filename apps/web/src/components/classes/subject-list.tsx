@@ -6,7 +6,6 @@ import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import type { SubjectListItem } from "./classes-types";
 import { SubjectCard } from "./subject-card";
-import { useLocalOrder } from "./use-local-order";
 
 export function SubjectList({
 	items,
@@ -24,7 +23,6 @@ export function SubjectList({
 	searchQuery?: string;
 }) {
 	const isAdmin = useIsAdmin();
-	const { localItems, handleReorder } = useLocalOrder(items, onReorder);
 	const canReorder = Boolean(isAdmin && onReorder);
 
 	return (
@@ -38,8 +36,8 @@ export function SubjectList({
 				itemCount={items?.length ?? 0}
 			/>
 
-			{localItems && localItems.length > 0 ? (
-				<SubjectListItems items={localItems} canReorder={canReorder} onReorder={handleReorder} />
+			{items && items.length > 0 ? (
+				<SubjectListItems items={items} canReorder={canReorder} onReorder={onReorder} />
 			) : (
 				!isLoading &&
 				!error && (
@@ -102,7 +100,7 @@ function SubjectListItems({
 }: {
 	items: SubjectListItem[];
 	canReorder: boolean;
-	onReorder: (newItems: SubjectListItem[]) => void;
+	onReorder?: (newItems: SubjectListItem[]) => void;
 }) {
 	if (canReorder) {
 		return (

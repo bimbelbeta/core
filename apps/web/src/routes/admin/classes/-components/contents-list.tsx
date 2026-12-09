@@ -2,7 +2,6 @@ import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
-import { useLocalOrder } from "@/components/classes/use-local-order";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -107,8 +106,6 @@ export function ContentsList({
 	hasMore?: boolean;
 	onLoadMore?: () => void;
 }) {
-	const { localItems, handleReorder } = useLocalOrder(items, onReorder);
-
 	if (isPending) {
 		return (
 			<div className="flex flex-col gap-2">
@@ -124,11 +121,11 @@ export function ContentsList({
 		<div className="flex flex-col gap-4">
 			{showCount && searchQuery && (
 				<Typography variant="body" tone="muted">
-					{localItems.length} hasil untuk "{searchQuery}"
+					{items.length} hasil untuk "{searchQuery}"
 				</Typography>
 			)}
 
-			{(!localItems || localItems.length === 0) && (
+			{(!items || items.length === 0) && (
 				<EmptyState
 					title={searchQuery ? "Tidak ada hasil" : "Belum ada konten"}
 					desc={
@@ -137,12 +134,12 @@ export function ContentsList({
 				/>
 			)}
 
-			{localItems.length > 0 && (
+			{items.length > 0 && (
 				<SortableList
-					items={localItems}
+					items={items}
 					getKey={(item) => item.id.toString()}
 					getLabel={(item) => item.title}
-					onReorder={handleReorder}
+					onReorder={onReorder}
 				>
 					{(item, index) => (
 						<ContentRow item={item} index={index} subjectId={subjectId} onEdit={onEdit} onDelete={onDelete} />

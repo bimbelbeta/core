@@ -2,8 +2,7 @@ import { Tabs as TabsPrimitive, TabsList as TabsListPrimitive, TabsPanel, TabsTa
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type WithClassName<T> = Omit<T, "className"> & { className?: string };
+import type { WithClassName } from "./surfaces";
 
 function Tabs<T extends string>({ className, ...props }: WithClassName<React.ComponentProps<typeof TabsPrimitive<T>>>) {
 	return <TabsPrimitive<T> className={cn("flex flex-col gap-2", className)} {...props} />;

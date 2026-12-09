@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -8,7 +8,7 @@ import {
 	AdminPageRoot,
 	AdminSection,
 } from "@/components/admin/admin-page";
-import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
+import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
@@ -21,12 +21,12 @@ import {
 } from "@/components/admin/admin-table";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { formatRupiah } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AddProgramDialog } from "./-components/add-program-dialog";
-import { DeleteProgramAlert } from "./-components/delete-program-alert";
 import { EditProgramDialog } from "./-components/edit-program-dialog";
 
 export const Route = createFileRoute("/admin/passing-grades/$universityId")({
@@ -58,6 +58,18 @@ function RouteComponent() {
 	const [editProgram, setEditProgram] = useState<ProgramData | null>(null);
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [deleteProgramId, setDeleteProgramId] = useState<number | null>(null);
+	const deleteProgram = useMutation(
+		orpc.admin.university.universityPrograms.remove.mutationOptions({
+			onSuccess: () => {
+				toast.success("Program studi berhasil dihapus");
+				queryClient.invalidateQueries({
+					queryKey: orpc.admin.university.universityPrograms.list.queryKey({ input: { universityId } }),
+				});
+				setDeleteProgramId(null);
+			},
+			onError: (err) => toast.error(err.message),
+		}),
+	);
 
 	const { data: university, isLoading: isUniversityLoading } = useQuery(
 		orpc.admin.university.universities.find.queryOptions({
@@ -213,21 +225,14 @@ function RouteComponent() {
 				onOpenChange={setIsEditDialogOpen}
 			/>
 
-			<DeleteProgramAlert
-				id={deleteProgramId!}
-				onSuccess={() => {
-					queryClient.invalidateQueries({
-						queryKey: orpc.admin.university.universityPrograms.list.queryKey({
-							input: {
-								universityId: universityId,
-							},
-						}),
-					});
-				}}
-				open={!!deleteProgramId}
+			<AdminDeleteConfirm
+				open={deleteProgramId !== null}
 				onOpenChange={(open) => {
 					if (!open) setDeleteProgramId(null);
 				}}
+				title="Hapus Program Studi?"
+				description="Anda yakin ingin menghapus program studi dari universitas ini? Tindakan ini tidak dapat dibatalkan."
+				onConfirm={async () => deleteProgramId !== null && deleteProgram.mutateAsync({ id: deleteProgramId })}
 			/>
 		</AdminPageRoot>
 	);

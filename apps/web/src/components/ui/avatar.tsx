@@ -6,8 +6,7 @@ import {
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-type WithClassName<T> = Omit<T, "className"> & { className?: string };
+import type { WithClassName } from "./surfaces";
 
 function Avatar({ className, ...props }: WithClassName<React.ComponentProps<typeof AvatarPrimitive>>) {
 	return (

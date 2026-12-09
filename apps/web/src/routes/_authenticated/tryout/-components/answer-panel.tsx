@@ -220,13 +220,12 @@ export function AnswerPanel() {
 									variant="outline"
 									selected={isSelected}
 									size="lg"
-									className="w-full flex-nowrap items-start justify-between text-left"
+									className="w-full touch-manipulation flex-nowrap items-start justify-between text-left"
 									render={(props) => (
 										<button
 											{...props}
 											type="button"
 											aria-pressed={isSelected}
-											className="touch-manipulation"
 											onClick={() => handleToggleComplexCorrect(choice.id)}
 										/>
 									)}
