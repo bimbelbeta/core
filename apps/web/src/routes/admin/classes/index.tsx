@@ -4,13 +4,7 @@ import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import {
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import { AdminChip } from "@/components/admin/admin-status";
 import {
@@ -81,22 +75,21 @@ function RouteComponent() {
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Typography variant="title">Kelas</Typography>
-					{subjectsQuery.data && (
-						<Typography variant="body" tone="muted">
-							{items.length} subject
-						</Typography>
-					)}
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
-					{isAdmin && (
+			<AdminPageHeader
+				actions={
+					isAdmin && (
 						<Button size="xs" onClick={() => setCreateOpen(true)}>
 							Tambah subject
 						</Button>
-					)}
-				</AdminPageHeaderActions>
+					)
+				}
+			>
+				<Typography variant="title">Kelas</Typography>
+				{subjectsQuery.data && (
+					<Typography variant="body" tone="muted">
+						{items.length} subject
+					</Typography>
+				)}
 			</AdminPageHeader>
 
 			<ClassesTableContent

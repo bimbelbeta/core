@@ -2,13 +2,7 @@ import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
-import {
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -16,8 +10,7 @@ import {
 	AdminTableHeader,
 	AdminTableRoot,
 } from "@/components/admin/admin-table";
-import { AdminTablePaginationWrapper, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
-import { PaginationButtons } from "@/components/admin/pagination-buttons";
+import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import { Button } from "@/components/ui/button";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { Typography } from "@/components/ui/typography";
@@ -59,15 +52,14 @@ function QuestionsListPage() {
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Typography variant="title">Bank soal</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
 					<Button asChild size="xs">
 						<Link to="/admin/questions/create">Tambah soal</Link>
 					</Button>
-				</AdminPageHeaderActions>
+				}
+			>
+				<Typography variant="title">Bank soal</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>
@@ -137,17 +129,7 @@ function QuestionsListPage() {
 						</AdminTableBody>
 					</AdminTable>
 
-					{data && pageInfo?.totalCount !== undefined && (
-						<AdminTablePaginationWrapper>
-							<PaginationButtons
-								onPrevious={handlePrevious}
-								onNext={handleNext}
-								hasPrevious={!!pageInfo?.hasPreviousPage}
-								hasNext={!!pageInfo?.hasNextPage}
-								totalCount={pageInfo?.totalCount}
-							/>
-						</AdminTablePaginationWrapper>
-					)}
+					<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 				</AdminTableRoot>
 			</AdminPageContent>
 		</AdminPageRoot>

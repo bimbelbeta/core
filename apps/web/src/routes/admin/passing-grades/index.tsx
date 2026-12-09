@@ -4,13 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import {
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
@@ -77,11 +71,8 @@ function RouteComponent() {
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Typography variant="title">Passing grade</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
 					<AddUniversityDialog
 						open={isAddDialogOpen}
 						onOpenChange={setIsAddDialogOpen}
@@ -89,7 +80,9 @@ function RouteComponent() {
 							refetch();
 						}}
 					/>
-				</AdminPageHeaderActions>
+				}
+			>
+				<Typography variant="title">Passing grade</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>
@@ -190,15 +183,7 @@ function RouteComponent() {
 						</AdminTableBody>
 					</AdminTable>
 
-					{data && (
-						<AdminTablePagination
-							onPrevious={handlePrevious}
-							onNext={handleNext}
-							hasPrevious={!!pageInfo?.hasPreviousPage}
-							hasNext={!!pageInfo?.hasNextPage}
-							totalCount={pageInfo?.totalCount}
-						/>
-					)}
+					<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 				</AdminTableRoot>
 			</AdminPageContent>
 		</AdminPageRoot>

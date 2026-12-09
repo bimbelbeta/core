@@ -6,7 +6,6 @@ import {
 	AdminBackButton,
 	AdminPageContent,
 	AdminPageHeader,
-	AdminPageHeaderContent,
 	AdminPageRoot,
 	AdminPageSkeleton,
 	AdminSection,
@@ -46,9 +45,7 @@ export function ReferralDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Typography variant="title">Kode tidak ditemukan</Typography>
-					</AdminPageHeaderContent>
+					<Typography variant="title">Kode tidak ditemukan</Typography>
 				</AdminPageHeader>
 			</AdminPageRoot>
 		);
@@ -59,16 +56,14 @@ export function ReferralDetailPage() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
-					<div className="flex flex-wrap items-center gap-2">
-						<Typography variant="title">{referralCode.code}</Typography>
-						<AdminStatusLabel status={referralStatus(referralCode, now)} />
-					</div>
-					<Typography variant="body" tone="muted">
-						Dibuat {formatDate(referralCode.createdAt)}
-					</Typography>
-				</AdminPageHeaderContent>
+				<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+				<div className="flex flex-wrap items-center gap-2">
+					<Typography variant="title">{referralCode.code}</Typography>
+					<AdminStatusLabel status={referralStatus(referralCode, now)} />
+				</div>
+				<Typography variant="body" tone="muted">
+					Dibuat {formatDate(referralCode.createdAt)}
+				</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

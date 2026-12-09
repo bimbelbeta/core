@@ -9,8 +9,6 @@ import {
 	AdminBackButton,
 	AdminPageContent,
 	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
 	AdminPageRoot,
 	AdminSection,
 } from "@/components/admin/admin-page";
@@ -268,35 +266,36 @@ export function QuestionForm({
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackButton onClick={onCancel}>Kembali</AdminBackButton>
-					<Typography variant="title">{question ? `Edit soal #${question.id}` : "Buat soal"}</Typography>
-					{!question && (
-						<Typography variant="body" tone="muted">
-							{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}
-						</Typography>
-					)}
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
-					<Button type="button" variant="outline" size="xs" onClick={onCancel}>
-						Batal
-					</Button>
-					<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-						{([canSubmit, isSubmitting]) => (
-							<Button
-								type="submit"
-								form="question-form"
-								size="xs"
-								isPending={isSubmitting}
-								disabled={!canSubmit || isSubmitting}
-							>
-								<FloppyDiskIcon className="size-3.5" />
-								{question ? "Simpan perubahan" : "Simpan soal"}
-							</Button>
-						)}
-					</form.Subscribe>
-				</AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
+					<>
+						<Button type="button" variant="outline" size="xs" onClick={onCancel}>
+							Batal
+						</Button>
+						<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
+							{([canSubmit, isSubmitting]) => (
+								<Button
+									type="submit"
+									form="question-form"
+									size="xs"
+									isPending={isSubmitting}
+									disabled={!canSubmit || isSubmitting}
+								>
+									<FloppyDiskIcon className="size-3.5" />
+									{question ? "Simpan perubahan" : "Simpan soal"}
+								</Button>
+							)}
+						</form.Subscribe>
+					</>
+				}
+			>
+				<AdminBackButton onClick={onCancel}>Kembali</AdminBackButton>
+				<Typography variant="title">{question ? `Edit soal #${question.id}` : "Buat soal"}</Typography>
+				{!question && (
+					<Typography variant="body" tone="muted">
+						{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}
+					</Typography>
+				)}
 			</AdminPageHeader>
 
 			<AdminPageContent>

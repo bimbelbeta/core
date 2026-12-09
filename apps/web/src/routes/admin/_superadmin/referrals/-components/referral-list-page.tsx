@@ -1,12 +1,6 @@
 import { CheckCircleIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import {
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
@@ -53,13 +47,8 @@ export function ReferralListPage() {
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Typography variant="title">Kode referral</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
-					<CreateReferralDialog onSuccess={() => refetch()} />
-				</AdminPageHeaderActions>
+			<AdminPageHeader actions={<CreateReferralDialog onSuccess={() => refetch()} />}>
+				<Typography variant="title">Kode referral</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>
@@ -167,15 +156,7 @@ export function ReferralListPage() {
 						</AdminTableBody>
 					</AdminTable>
 
-					{data && (
-						<AdminTablePagination
-							onPrevious={handlePrevious}
-							onNext={handleNext}
-							hasPrevious={!!pageInfo?.hasPreviousPage}
-							hasNext={!!pageInfo?.hasNextPage}
-							totalCount={pageInfo?.totalCount}
-						/>
-					)}
+					<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 				</AdminTableRoot>
 			</AdminPageContent>
 		</AdminPageRoot>

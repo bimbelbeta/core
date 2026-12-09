@@ -1,12 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import {
-	AdminBackLink,
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminBackLink, AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
@@ -61,20 +55,18 @@ function RouteComponent() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackLink to="/admin/classes/$subjectId" params={{ subjectId: subjectId.toString() }}>
-						Kembali ke subject
-					</AdminBackLink>
-					{content.isPending ? (
-						<Skeleton className="h-7 w-48" />
-					) : content.isError ? (
-						<Typography variant="title" tone="destructive">
-							Error: {content.error.message}
-						</Typography>
-					) : (
-						<Typography variant="title">{displayTitle}</Typography>
-					)}
-				</AdminPageHeaderContent>
+				<AdminBackLink to="/admin/classes/$subjectId" params={{ subjectId: subjectId.toString() }}>
+					Kembali ke subject
+				</AdminBackLink>
+				{content.isPending ? (
+					<Skeleton className="h-7 w-48" />
+				) : content.isError ? (
+					<Typography variant="title" tone="destructive">
+						Error: {content.error.message}
+					</Typography>
+				) : (
+					<Typography variant="title">{displayTitle}</Typography>
+				)}
 			</AdminPageHeader>
 
 			<AdminPageContent>

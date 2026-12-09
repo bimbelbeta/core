@@ -5,8 +5,6 @@ import {
 	AdminBackLink,
 	AdminPageContent,
 	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
 	AdminPageRoot,
 	AdminSection,
 } from "@/components/admin/admin-page";
@@ -106,15 +104,8 @@ function RouteComponent() {
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackLink to="/admin/passing-grades">Kembali ke passing grade</AdminBackLink>
-					<Typography variant="title">{university.name}</Typography>
-					<Typography variant="body" tone="muted">
-						{university.location}
-					</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
 					<AddProgramDialog
 						universityId={universityId}
 						onSuccess={() => {
@@ -130,7 +121,13 @@ function RouteComponent() {
 						open={isAddDialogOpen}
 						onOpenChange={setIsAddDialogOpen}
 					/>
-				</AdminPageHeaderActions>
+				}
+			>
+				<AdminBackLink to="/admin/passing-grades">Kembali ke passing grade</AdminBackLink>
+				<Typography variant="title">{university.name}</Typography>
+				<Typography variant="body" tone="muted">
+					{university.location}
+				</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

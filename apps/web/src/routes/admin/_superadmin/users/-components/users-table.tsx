@@ -13,8 +13,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { AdminTablePaginationWrapper } from "@/components/admin/admin-table-toolbar";
-import { PaginationButtons } from "@/components/admin/pagination-buttons";
+import { AdminTablePagination } from "@/components/admin/admin-table-toolbar";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
@@ -160,17 +159,7 @@ export function UsersTable() {
 				</AdminTableBody>
 			</AdminTable>
 
-			{data && (
-				<AdminTablePaginationWrapper>
-					<PaginationButtons
-						onPrevious={handlePrevious}
-						onNext={handleNext}
-						hasPrevious={!!pageInfo?.hasPreviousPage}
-						hasNext={!!pageInfo?.hasNextPage}
-						totalCount={pageInfo?.totalCount}
-					/>
-				</AdminTablePaginationWrapper>
-			)}
+			<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 		</AdminTableRoot>
 	);
 }

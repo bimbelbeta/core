@@ -6,8 +6,6 @@ import {
 	AdminBackButton,
 	AdminPageContent,
 	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
 	AdminPageRoot,
 	AdminPageSkeleton,
 	AdminSection,
@@ -47,9 +45,7 @@ export function UserDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Typography variant="title">User tidak ditemukan</Typography>
-					</AdminPageHeaderContent>
+					<Typography variant="title">User tidak ditemukan</Typography>
 				</AdminPageHeader>
 			</AdminPageRoot>
 		);
@@ -59,40 +55,41 @@ export function UserDetailPage() {
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackButton onClick={handleBack}>Kembali ke pengguna</AdminBackButton>
-					<Typography variant="title">{user.name}</Typography>
-					<Typography variant="body" tone="muted">
-						{user.email}
-					</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
-					<EditRoleDialog
-						userId={user.id}
-						userName={user.name}
-						currentRole={user.role}
-						open={isEditRoleDialogOpen}
-						onOpenChange={setIsEditRoleDialogOpen}
-						onSuccess={() => refetch()}
-					/>
-					<GrantCreditsDialog
-						userId={user.id}
-						userName={user.name}
-						currentCredits={user.tryoutCredits ?? 0}
-						open={isGrantCreditsDialogOpen}
-						onOpenChange={setIsGrantCreditsDialogOpen}
-						onSuccess={() => refetch()}
-					/>
-					<GrantPremiumDialog
-						userId={user.id}
-						userName={user.name}
-						currentPremiumExpiry={user.premiumExpiresAt}
-						open={isGrantPremiumDialogOpen}
-						onOpenChange={setIsGrantPremiumDialogOpen}
-						onSuccess={() => refetch()}
-					/>
-				</AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
+					<>
+						<EditRoleDialog
+							userId={user.id}
+							userName={user.name}
+							currentRole={user.role}
+							open={isEditRoleDialogOpen}
+							onOpenChange={setIsEditRoleDialogOpen}
+							onSuccess={() => refetch()}
+						/>
+						<GrantCreditsDialog
+							userId={user.id}
+							userName={user.name}
+							currentCredits={user.tryoutCredits ?? 0}
+							open={isGrantCreditsDialogOpen}
+							onOpenChange={setIsGrantCreditsDialogOpen}
+							onSuccess={() => refetch()}
+						/>
+						<GrantPremiumDialog
+							userId={user.id}
+							userName={user.name}
+							currentPremiumExpiry={user.premiumExpiresAt}
+							open={isGrantPremiumDialogOpen}
+							onOpenChange={setIsGrantPremiumDialogOpen}
+							onSuccess={() => refetch()}
+						/>
+					</>
+				}
+			>
+				<AdminBackButton onClick={handleBack}>Kembali ke pengguna</AdminBackButton>
+				<Typography variant="title">{user.name}</Typography>
+				<Typography variant="body" tone="muted">
+					{user.email}
+				</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>
