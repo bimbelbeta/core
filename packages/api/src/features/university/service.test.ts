@@ -21,6 +21,9 @@ type Stub<F> = F extends (...args: infer Args) => infer Return ? Mock<(...args: 
 type Repositories = UniversityRepository & StudyProgramRepository & UniversityProgramRepository;
 type FakeRepository = { [M in keyof Repositories]: Stub<Repositories[M]> };
 
+const makeService = (repository: FakeRepository) =>
+	createUniversityService({ universities: repository, studyPrograms: repository, universityPrograms: repository });
+
 function createFakeRepository(): FakeRepository {
 	return {
 		findUniversityDetail: mock(async () => undefined),
@@ -188,11 +191,7 @@ describe("university service", () => {
 		const repository = createFakeRepository();
 		repository.findUniversityDetail.mockResolvedValue(universityRow);
 		repository.listProgramYearlyRowsByUniversity.mockResolvedValue(programRows);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		expect(await service.findUniversity({ id: 11 })).toEqual({
 			university: {
@@ -236,11 +235,7 @@ describe("university service", () => {
 	test("findUniversity throws a domain NOT_FOUND error when the university is missing", async () => {
 		const repository = createFakeRepository();
 		repository.findUniversityDetail.mockResolvedValue(undefined);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.findUniversity({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -255,22 +250,14 @@ describe("admin university management service", () => {
 	test("findAdminUniversity returns the university record", async () => {
 		const repository = createFakeRepository();
 		repository.findUniversity.mockResolvedValue(universityRecordRow);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		expect(await service.findAdminUniversity({ id: 3 })).toEqual(universityRecordRow);
 	});
 
 	test("findAdminUniversity throws a domain NOT_FOUND error when the university is missing", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.findAdminUniversity({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -282,11 +269,7 @@ describe("admin university management service", () => {
 	test("createUniversity returns the created id with the success message", async () => {
 		const repository = createFakeRepository();
 		repository.createUniversity.mockResolvedValue(universityRecord);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 		const input = { name: "Universitas Gadjah Mada", slug: "ugm" };
 
 		expect(await service.createUniversity(input)).toEqual({
@@ -298,11 +281,7 @@ describe("admin university management service", () => {
 
 	test("createUniversity throws a domain INTERNAL_SERVER_ERROR error when no row comes back", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.createUniversity({ name: "X", slug: "x" })).rejects.toMatchObject({
 			name: "DomainError",
@@ -314,11 +293,7 @@ describe("admin university management service", () => {
 	test("updateUniversity sends only the defined fields and confirms", async () => {
 		const repository = createFakeRepository();
 		repository.updateUniversity.mockResolvedValue(universityRecord);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		expect(await service.updateUniversity({ id: 3, name: "UGM", location: undefined, isActive: false })).toEqual({
 			message: "Universitas berhasil diperbarui",
@@ -328,11 +303,7 @@ describe("admin university management service", () => {
 
 	test("updateUniversity throws a domain NOT_FOUND error when nothing matched", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.updateUniversity({ id: 999, name: "X" })).rejects.toMatchObject({
 			name: "DomainError",
@@ -343,11 +314,7 @@ describe("admin university management service", () => {
 
 	test("deleteUniversity throws a domain NOT_FOUND error when nothing matched", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.deleteUniversity({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -359,11 +326,7 @@ describe("admin university management service", () => {
 	test("deleteUniversity confirms the removal", async () => {
 		const repository = createFakeRepository();
 		repository.deleteUniversity.mockResolvedValue(universityRecord);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		expect(await service.deleteUniversity({ id: 3 })).toEqual({ message: "Universitas berhasil dihapus" });
 		expect(repository.deleteUniversity).toHaveBeenCalledWith(3);
@@ -373,11 +336,7 @@ describe("admin university management service", () => {
 describe("admin study program management service", () => {
 	test("findStudyProgram throws a domain NOT_FOUND error when the program is missing", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.findStudyProgram({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -389,11 +348,7 @@ describe("admin study program management service", () => {
 	test("createStudyProgram returns the created id with the success message", async () => {
 		const repository = createFakeRepository();
 		repository.createStudyProgram.mockResolvedValue(studyProgramRecord);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 		const input = { name: "Kedokteran", slug: "kedokteran", category: "SAINTEK" } as const;
 
 		expect(await service.createStudyProgram(input)).toEqual({ message: "Program studi berhasil dibuat", id: 7 });
@@ -403,11 +358,7 @@ describe("admin study program management service", () => {
 	test("updateStudyProgram sends only the defined fields and confirms", async () => {
 		const repository = createFakeRepository();
 		repository.updateStudyProgram.mockResolvedValue(studyProgramRecord);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		expect(await service.updateStudyProgram({ id: 7, name: "Kedokteran Gigi", description: undefined })).toEqual({
 			message: "Program studi berhasil diperbarui",
@@ -417,11 +368,7 @@ describe("admin study program management service", () => {
 
 	test("updateStudyProgram throws a domain NOT_FOUND error when nothing matched", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.updateStudyProgram({ id: 999, name: "X" })).rejects.toMatchObject({
 			name: "DomainError",
@@ -432,11 +379,7 @@ describe("admin study program management service", () => {
 
 	test("deleteStudyProgram throws a domain NOT_FOUND error when nothing matched", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.deleteStudyProgram({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -451,11 +394,7 @@ describe("admin university program service", () => {
 		const repository = createFakeRepository();
 		repository.findUniversityProgram.mockResolvedValue(universityProgramRow);
 		repository.listUniversityProgramYearlyData.mockResolvedValue([yearlyData]);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		expect(await service.findUniversityProgram({ id: 9 })).toEqual({
 			id: 9,
@@ -473,11 +412,7 @@ describe("admin university program service", () => {
 
 	test("findUniversityProgram throws a domain NOT_FOUND error when the program link is missing", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.findUniversityProgram({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -490,11 +425,7 @@ describe("admin university program service", () => {
 	test("createUniversityProgram rejects a duplicate pair with BAD_REQUEST", async () => {
 		const repository = createFakeRepository();
 		repository.findUniversityProgramByPair.mockResolvedValue({ id: 9 });
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 		const input = { universityId: 3, studyProgramId: 7 };
 
 		await expect(service.createUniversityProgram(input)).rejects.toMatchObject({
@@ -508,11 +439,7 @@ describe("admin university program service", () => {
 	test("createUniversityProgram returns the created id once no duplicate exists", async () => {
 		const repository = createFakeRepository();
 		repository.createUniversityProgram.mockResolvedValue(universityProgram);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 		const input = { universityId: 3, studyProgramId: 7 };
 
 		expect(await service.createUniversityProgram(input)).toEqual({
@@ -525,11 +452,7 @@ describe("admin university program service", () => {
 
 	test("createUniversityProgram throws a domain INTERNAL_SERVER_ERROR error when no row comes back", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.createUniversityProgram({ universityId: 3, studyProgramId: 7 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -541,11 +464,7 @@ describe("admin university program service", () => {
 	test("updateUniversityProgram sends only the defined fields and confirms", async () => {
 		const repository = createFakeRepository();
 		repository.updateUniversityProgram.mockResolvedValue(universityProgram);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		expect(
 			await service.updateUniversityProgram({
@@ -562,11 +481,7 @@ describe("admin university program service", () => {
 
 	test("updateUniversityProgram throws a domain NOT_FOUND error when nothing matched", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.updateUniversityProgram({ id: 999, isActive: false })).rejects.toMatchObject({
 			name: "DomainError",
@@ -577,11 +492,7 @@ describe("admin university program service", () => {
 
 	test("deleteUniversityProgram throws a domain NOT_FOUND error when nothing matched", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.deleteUniversityProgram({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -595,11 +506,7 @@ describe("yearly data service", () => {
 	test("upsertYearlyData maps the program id and returns the stored id", async () => {
 		const repository = createFakeRepository();
 		repository.upsertYearlyData.mockResolvedValue({ id: 13 });
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		expect(await service.upsertYearlyData({ id: 9, year: 2024, averageGrade: 640 })).toEqual({
 			message: "Data tahunan berhasil disimpan",
@@ -617,11 +524,7 @@ describe("yearly data service", () => {
 
 	test("upsertYearlyData throws a domain INTERNAL_SERVER_ERROR error when no row comes back", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.upsertYearlyData({ id: 9, year: 2024 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -632,11 +535,7 @@ describe("yearly data service", () => {
 
 	test("removeYearlyData throws a domain NOT_FOUND error when nothing matched", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await expect(service.removeYearlyData({ id: 9, year: 2024 })).rejects.toMatchObject({
 			name: "DomainError",
@@ -649,11 +548,7 @@ describe("yearly data service", () => {
 	test("removeYearlyData confirms the removal", async () => {
 		const repository = createFakeRepository();
 		repository.removeYearlyData.mockResolvedValue({ id: 13 });
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		expect(await service.removeYearlyData({ id: 9, year: 2024 })).toEqual({
 			message: "Data tahunan berhasil dihapus",
@@ -669,11 +564,7 @@ describe("university browsing pagination", () => {
 			{ id: 21, name: "Universitas B", slug: "b", logo: null, location: "Bandung", rank: 21 },
 			{ id: 22, name: "Universitas C", slug: "c", logo: null, location: "Surabaya", rank: 22 },
 		]);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		const page = await service.listUniversities({ limit: 2, search: "univers" });
 		expect(page.items).toEqual([
@@ -696,11 +587,7 @@ describe("university browsing pagination", () => {
 
 	test("listUniversities applies the default and maximum limit and parses an after cursor", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		await service.listUniversities({});
 		await service.listUniversities({ limit: 500, after: createIdCursor(41) });
@@ -720,11 +607,7 @@ describe("university browsing pagination", () => {
 
 	test("listPrograms pages backwards from a before cursor", async () => {
 		const repository = createFakeRepository();
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		const page = await service.listPrograms({ before: createIdCursor(5) });
 		expect(page.items).toEqual([]);
@@ -741,11 +624,7 @@ describe("admin university program list", () => {
 	test("listUniversityPrograms maps rows into the nested response shape", async () => {
 		const repository = createFakeRepository();
 		repository.listUniversityPrograms.mockResolvedValue([universityProgramRow]);
-		const service = createUniversityService({
-			universities: repository,
-			studyPrograms: repository,
-			universityPrograms: repository,
-		});
+		const service = makeService(repository);
 
 		const page = await service.listUniversityPrograms({ universityId: 3 });
 		expect(page.items).toEqual([
