@@ -24,7 +24,7 @@ import {
 	TrashIcon,
 } from "@phosphor-icons/react";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -37,6 +37,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { createTiptapExtensions } from "./extensions";
+import { normalizeImageUrl, probeImageUrl } from "./image-url";
 import "./tiptap-styles.css";
 
 interface TiptapSimpleEditorProps {
@@ -84,11 +85,24 @@ function ToolbarButton({
 	);
 }
 
+type ImageSubmitState = { status: "idle" } | { status: "checking" } | { status: "error"; message: string };
+
 function EditorToolbar({ editor }: { editor: Editor }) {
 	const [linkOpen, setLinkOpen] = useState(false);
 	const [linkUrl, setLinkUrl] = useState("");
 	const [imageOpen, setImageOpen] = useState(false);
 	const [imageUrl, setImageUrl] = useState("");
+	const [imageSubmitState, setImageSubmitState] = useState<ImageSubmitState>({ status: "idle" });
+	const imageProbeIdRef = useRef(0);
+
+	const handleImageOpenChange = (open: boolean) => {
+		setImageOpen(open);
+		if (!open) {
+			imageProbeIdRef.current += 1;
+			setImageUrl("");
+			setImageSubmitState({ status: "idle" });
+		}
+	};
 
 	const applyLink = () => {
 		const trimmed = linkUrl.trim();
@@ -100,14 +114,34 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 		setLinkOpen(false);
 	};
 
-	const applyImage = () => {
-		const trimmed = imageUrl.trim();
-		if (trimmed) {
-			editor.chain().focus().setImage({ src: trimmed }).run();
+	const applyImage = async () => {
+		const normalized = normalizeImageUrl(imageUrl);
+		if (!normalized.ok) {
+			setImageSubmitState({ status: "error", message: normalized.error });
+			return;
 		}
+
+		const requestId = imageProbeIdRef.current + 1;
+		imageProbeIdRef.current = requestId;
+		setImageSubmitState({ status: "checking" });
+
+		const probed = await probeImageUrl(normalized.url);
+		if (imageProbeIdRef.current !== requestId) {
+			return;
+		}
+
+		if (!probed.ok) {
+			setImageSubmitState({ status: "error", message: probed.error });
+			return;
+		}
+
+		editor.chain().focus().setImage({ src: probed.url }).run();
 		setImageUrl("");
+		setImageSubmitState({ status: "idle" });
 		setImageOpen(false);
 	};
+
+	const isCheckingImage = imageSubmitState.status === "checking";
 
 	return (
 		<div className="border-border bg-muted/30 flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1">
@@ -371,29 +405,43 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 
 			<Separator orientation="vertical" className="mx-1 h-5" />
 
-			<Popover open={imageOpen} onOpenChange={setImageOpen}>
+			<Popover open={imageOpen} onOpenChange={handleImageOpenChange}>
 				<PopoverTrigger asChild>
 					<Button type="button" variant="ghost" size="icon-xs" aria-label="Sisipkan gambar" title="Sisipkan gambar">
 						<ImageIcon />
 					</Button>
 				</PopoverTrigger>
-				<PopoverContent className="flex w-72 items-center gap-1.5 p-2">
-					<Input
-						type="url"
-						placeholder="URL gambar..."
-						value={imageUrl}
-						onChange={(e) => setImageUrl(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								e.preventDefault();
-								applyImage();
-							}
-						}}
-						className="h-8 text-xs"
-					/>
-					<Button type="button" size="xs" onClick={applyImage}>
-						Tambah
-					</Button>
+				<PopoverContent className="flex w-80 flex-col gap-2 p-2.5">
+					<div className="flex items-center gap-1.5">
+						<Input
+							type="url"
+							placeholder="https://..."
+							value={imageUrl}
+							autoFocus
+							disabled={isCheckingImage}
+							onChange={(e) => {
+								setImageUrl(e.target.value);
+								if (imageSubmitState.status === "error") {
+									setImageSubmitState({ status: "idle" });
+								}
+							}}
+							onKeyDown={(e) => {
+								if (e.key === "Enter") {
+									e.preventDefault();
+									void applyImage();
+								}
+							}}
+							className="h-8 text-xs"
+						/>
+						<Button type="button" size="xs" disabled={isCheckingImage} onClick={() => void applyImage()}>
+							{isCheckingImage ? "Memeriksa..." : "Tambah"}
+						</Button>
+					</div>
+					{imageSubmitState.status === "error" && (
+						<p role="alert" className="text-destructive text-xs leading-snug">
+							{imageSubmitState.message}
+						</p>
+					)}
 				</PopoverContent>
 			</Popover>
 		</div>
@@ -401,6 +449,7 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 }
 
 export default function TiptapSimpleEditor({ content, onChange, label }: TiptapSimpleEditorProps) {
+	const extensions = useMemo(() => createTiptapExtensions(true), []);
 	const editor = useEditor({
 		immediatelyRender: false,
 		editorProps: {
@@ -412,7 +461,7 @@ export default function TiptapSimpleEditor({ content, onChange, label }: TiptapS
 				class: "tiptap min-h-[120px] px-3 py-2 text-sm focus:outline-none",
 			},
 		},
-		extensions: createTiptapExtensions(true),
+		extensions,
 		content,
 		onUpdate: ({ editor: current }) => {
 			onChange?.(current.getJSON());
