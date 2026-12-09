@@ -9,7 +9,7 @@ const checkedClassName =
 const toggleGroupItemVariants = {
 	default: cn(
 		buttonVariants({ variant: "outline", size: "default" }),
-		"border-primary-600 text-primary-600 hover:bg-primary-100 rounded-lg bg-transparent text-xs font-normal shadow-xs",
+		"border-primary-600 text-primary-600 hover:bg-primary-100 rounded-lg border bg-transparent text-xs font-normal shadow-xs",
 		checkedClassName,
 	),
 	card: cn(
