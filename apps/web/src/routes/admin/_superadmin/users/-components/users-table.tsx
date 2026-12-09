@@ -91,9 +91,7 @@ export function UsersTable() {
 																</AdminStatus>
 															</TooltipTrigger>
 															<TooltipContent>
-																{premiumDate
-																	? `Berakhir ${formatPremiumExpiry(premiumDate)} · ${formatDateTime(premiumDate)}`
-																	: "Premium aktif"}
+																{`Berakhir ${formatPremiumExpiry(premiumDate)} · ${formatDateTime(premiumDate)}`}
 															</TooltipContent>
 														</Tooltip>
 													)}
