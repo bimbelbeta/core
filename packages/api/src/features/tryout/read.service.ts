@@ -133,7 +133,6 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			}
 			const phase = reconciled ? reconciled.phase : initialReconciled.phase;
 
-			const normalizedAttempt = { ...attempt, score: attempt.score };
 			const mappedSubtests = tryoutData.subtests.map((subtest) => ({
 				...subtest,
 				questionCount: subtest.questionCount ?? 0,
@@ -143,9 +142,9 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			if (phase.phase === "finished") {
 				return {
 					...baseTryoutData,
-					attempt: normalizedAttempt,
+					attempt: attempt,
 					currentSubtest: null,
-					overallDeadline: normalizedAttempt.deadline,
+					overallDeadline: attempt.deadline,
 					breakDeadline: null,
 					autoSubmittedSubtestId: phase.autoSubmittedSubtestId,
 					totalSubtests: mappedSubtests.length,
@@ -154,7 +153,7 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			}
 
 			const completedSubtestIds = new Set(
-				normalizedAttempt.subtestAttempts.filter((sa) => sa.status === "finished").map((sa) => sa.subtestId),
+				attempt.subtestAttempts.filter((sa) => sa.status === "finished").map((sa) => sa.subtestId),
 			);
 			const targetSubtestId = phase.phase === "break" ? phase.nextSubtestId : phase.subtestId;
 			const currentSubtest = mappedSubtests.find((s) => s.id === targetSubtestId);
@@ -162,9 +161,9 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			if (!currentSubtest) {
 				return {
 					...baseTryoutData,
-					attempt: normalizedAttempt,
+					attempt: attempt,
 					currentSubtest: null,
-					overallDeadline: normalizedAttempt.deadline,
+					overallDeadline: attempt.deadline,
 					breakDeadline: phase.phase === "break" ? phase.breakEndsAt : null,
 					autoSubmittedSubtestId: phase.phase === "break" ? phase.autoSubmittedSubtestId : null,
 					totalSubtests: mappedSubtests.length,
@@ -175,14 +174,14 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			if (phase.phase === "break") {
 				return {
 					...baseTryoutData,
-					attempt: normalizedAttempt,
+					attempt: attempt,
 					currentSubtest: {
 						...currentSubtest,
 						questions: [],
 						deadline: null,
 						status: "not_started" as const,
 					},
-					overallDeadline: normalizedAttempt.deadline,
+					overallDeadline: attempt.deadline,
 					breakDeadline: phase.breakEndsAt,
 					autoSubmittedSubtestId: phase.autoSubmittedSubtestId,
 					totalSubtests: mappedSubtests.length,
@@ -195,14 +194,14 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 
 			return {
 				...baseTryoutData,
-				attempt: normalizedAttempt,
+				attempt: attempt,
 				currentSubtest: {
 					...currentSubtest,
 					questions,
 					deadline: phase.deadline,
 					status: "ongoing" as const,
 				},
-				overallDeadline: normalizedAttempt.deadline,
+				overallDeadline: attempt.deadline,
 				breakDeadline: null,
 				autoSubmittedSubtestId: null,
 				totalSubtests: mappedSubtests.length,
@@ -215,9 +214,7 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const scoringInputs = await deps.scoring.listSubtestScoringInputs(attempts.map((attempt) => attempt.tryout.id));
 			return attempts.map((attempt) => ({
 				...attempt,
-				score: attempt.score,
 				maxScore: calcTryoutMaxScore(scoringInputs.filter((input) => input.tryoutId === attempt.tryout.id)),
-				tryout: attempt.tryout,
 			}));
 		},
 
@@ -229,14 +226,10 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 
 			return {
 				...attempt,
-				attemptNumber: attempt.attemptNumber,
 				isRetake: attempt.attemptNumber > 1,
-				score: attempt.score,
 				maxScore: calcTryoutMaxScore(scoringInputs),
-				tryout: attempt.tryout,
 				subtestAttempts: attempt.subtestAttempts.map((sa) => ({
 					...sa,
-					score: sa.score,
 					correctCount: 0,
 					questionCount: 0,
 				})),
