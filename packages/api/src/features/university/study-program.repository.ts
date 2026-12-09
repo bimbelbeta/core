@@ -15,17 +15,19 @@ export type StudyProgramRecordRow = {
 
 export type StudyProgramPageQuery = UniversityPageQuery & { category?: StudyProgramCategory };
 
+const studyProgramColumns = {
+	id: studyProgram.id,
+	name: studyProgram.name,
+	slug: studyProgram.slug,
+	description: studyProgram.description,
+	category: studyProgram.category,
+};
+
 export function createStudyProgramRepository(db: DbClient) {
 	return {
 		async listStudyPrograms(query: StudyProgramPageQuery): Promise<StudyProgramRecordRow[]> {
 			return db
-				.select({
-					id: studyProgram.id,
-					name: studyProgram.name,
-					slug: studyProgram.slug,
-					description: studyProgram.description,
-					category: studyProgram.category,
-				})
+				.select(studyProgramColumns)
 				.from(studyProgram)
 				.where(
 					and(
@@ -43,17 +45,7 @@ export function createStudyProgramRepository(db: DbClient) {
 		},
 
 		async findStudyProgram(id: number): Promise<StudyProgramRecordRow | undefined> {
-			const [row] = await db
-				.select({
-					id: studyProgram.id,
-					name: studyProgram.name,
-					slug: studyProgram.slug,
-					description: studyProgram.description,
-					category: studyProgram.category,
-				})
-				.from(studyProgram)
-				.where(eq(studyProgram.id, id))
-				.limit(1);
+			const [row] = await db.select(studyProgramColumns).from(studyProgram).where(eq(studyProgram.id, id)).limit(1);
 			return row;
 		},
 
