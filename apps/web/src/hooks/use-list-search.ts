@@ -1,5 +1,4 @@
 import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
-import { withoutSearchKey } from "@/lib/tanstack-router-utils";
 
 type PageInfo = Parameters<typeof usePaginationNavigation>[1];
 type NavigateFn = Parameters<typeof usePaginationNavigation>[0];
@@ -19,10 +18,8 @@ export function useListSearch<F extends Record<string, unknown>>(
 ) {
 	const baseParams = listSearchParams(filters, limit);
 
-	const setFilter = <K extends keyof F & string>(key: K, value: F[K] | undefined) => {
-		const rest = withoutSearchKey(baseParams, key);
-		navigate({ search: value === undefined || value === "" ? rest : { ...rest, [key]: value } });
-	};
+	const setFilter = <K extends keyof F & string>(key: K, value: F[K] | undefined) =>
+		navigate({ search: listSearchParams({ ...filters, [key]: value }, limit) });
 
 	const reset = () => navigate({ search: { limit } });
 
