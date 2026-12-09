@@ -10,6 +10,7 @@ import {
 	videoMaterial,
 } from "@bimbelbeta/db/schema/subject";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { pickDefined } from "@/lib/utils";
 
 export type RecentViewRow = {
 	viewedAt: Date;
@@ -98,21 +99,16 @@ export function createSubjectTrackingRepository(client: DbClient) {
 	}
 
 	async function upsertProgress(input: UpsertProgressInput): Promise<void> {
-		const updateData: {
-			videoCompleted?: boolean;
-			noteCompleted?: boolean;
-			practiceQuestionsCompleted?: boolean;
-			lastViewedAt: Date;
-			updatedAt: Date;
-		} = {
-			lastViewedAt: new Date(),
-			updatedAt: new Date(),
+		const now = new Date();
+		const updateData = {
+			...pickDefined({
+				videoCompleted: input.videoCompleted,
+				noteCompleted: input.noteCompleted,
+				practiceQuestionsCompleted: input.practiceQuestionsCompleted,
+			}),
+			lastViewedAt: now,
+			updatedAt: now,
 		};
-
-		if (input.videoCompleted !== undefined) updateData.videoCompleted = input.videoCompleted;
-		if (input.noteCompleted !== undefined) updateData.noteCompleted = input.noteCompleted;
-		if (input.practiceQuestionsCompleted !== undefined)
-			updateData.practiceQuestionsCompleted = input.practiceQuestionsCompleted;
 
 		await client
 			.insert(userProgress)
