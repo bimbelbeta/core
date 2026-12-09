@@ -263,10 +263,10 @@ function SubjectRow({
 			<AdminTableCell className="relative z-10 text-right">
 				<div className="flex items-center justify-end">
 					<AdminRowActions label={`Aksi untuk ${subject.name}`}>
-						<DropdownMenuItem asChild>
-							<Link to="/admin/classes/$subjectId" params={{ subjectId: subject.id.toString() }}>
-								Buka subject
-							</Link>
+						<DropdownMenuItem
+							render={<Link to="/admin/classes/$subjectId" params={{ subjectId: subject.id.toString() }} />}
+						>
+							Buka subject
 						</DropdownMenuItem>
 						{isAdmin && (
 							<>

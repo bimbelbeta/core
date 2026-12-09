@@ -20,10 +20,8 @@ import {
 export function AdminRowActions({ label, children }: { label: string; children: React.ReactNode }) {
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger asChild>
-				<Button variant="ghost" size="icon-xs" aria-label={label}>
-					<DotsThreeIcon className="size-4" weight="bold" />
-				</Button>
+			<DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" aria-label={label} />}>
+				<DotsThreeIcon className="size-4" weight="bold" />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">{children}</DropdownMenuContent>
 		</DropdownMenu>

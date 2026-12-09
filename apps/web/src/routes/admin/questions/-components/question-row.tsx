@@ -66,10 +66,10 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 			</AdminTableCell>
 			<AdminTableCell className="relative z-10 text-right align-top">
 				<AdminRowActions label={`Aksi untuk soal ${question.id}`}>
-					<DropdownMenuItem asChild>
-						<Link to="/admin/questions/$questionId" params={{ questionId: question.id.toString() }}>
-							Buka soal
-						</Link>
+					<DropdownMenuItem
+						render={<Link to="/admin/questions/$questionId" params={{ questionId: question.id.toString() }} />}
+					>
+						Buka soal
 					</DropdownMenuItem>
 					<AdminRowDeleteItem onSelect={() => setDeleteOpen(true)}>Hapus soal</AdminRowDeleteItem>
 				</AdminRowActions>

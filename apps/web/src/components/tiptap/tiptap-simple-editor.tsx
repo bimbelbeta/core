@@ -155,17 +155,19 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 			<Separator orientation="vertical" className="mx-1 h-5" />
 
 			<DropdownMenu>
-				<DropdownMenuTrigger asChild>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-xs"
-						aria-label="Heading"
-						title="Heading"
-						className={cn(editor.isActive("heading") && "bg-muted text-foreground")}
-					>
-						<TextHIcon />
-					</Button>
+				<DropdownMenuTrigger
+					render={
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-xs"
+							aria-label="Heading"
+							title="Heading"
+							className={cn(editor.isActive("heading") && "bg-muted text-foreground")}
+						/>
+					}
+				>
+					<TextHIcon />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start">
 					{HEADING_LEVELS.map((level) => (
@@ -181,20 +183,22 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 			</DropdownMenu>
 
 			<DropdownMenu>
-				<DropdownMenuTrigger asChild>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-xs"
-						aria-label="List"
-						title="List"
-						className={cn(
-							(editor.isActive("bulletList") || editor.isActive("orderedList") || editor.isActive("taskList")) &&
-								"bg-muted text-foreground",
-						)}
-					>
-						<ListBulletsIcon />
-					</Button>
+				<DropdownMenuTrigger
+					render={
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-xs"
+							aria-label="List"
+							title="List"
+							className={cn(
+								(editor.isActive("bulletList") || editor.isActive("orderedList") || editor.isActive("taskList")) &&
+									"bg-muted text-foreground",
+							)}
+						/>
+					}
+				>
+					<ListBulletsIcon />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start">
 					<DropdownMenuItem onClick={() => editor.chain().focus().toggleBulletList().run()}>

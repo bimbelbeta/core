@@ -160,10 +160,10 @@ export function TryoutsListPage() {
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">
 										<AdminRowActions label={`Aksi untuk ${tryout.title}`}>
-											<DropdownMenuItem asChild>
-												<Link to="/admin/tryouts/$tryoutId" params={{ tryoutId: tryout.id.toString() }}>
-													Buka tryout
-												</Link>
+											<DropdownMenuItem
+												render={<Link to="/admin/tryouts/$tryoutId" params={{ tryoutId: tryout.id.toString() }} />}
+											>
+												Buka tryout
 											</DropdownMenuItem>
 											<AdminRowDeleteItem onSelect={() => setDeleteDialogOpen(tryout.id)}>
 												Hapus tryout

@@ -36,22 +36,20 @@ export function NavFooter() {
 			<SidebarMenu>
 				<SidebarMenuItem>
 					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
-							<SidebarMenuButton size="lg">
-								<Avatar className="size-7 shrink-0">
-									{session?.user?.image && <AvatarImage src={session.user.image} alt={session.user.name || "Admin"} />}
-									<AvatarFallback>{userInitials}</AvatarFallback>
-								</Avatar>
-								<div className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
-									<span className="text-meta text-foreground truncate font-medium">
-										{session?.user?.name || "Admin User"}
-									</span>
-									<span className="text-muted-foreground text-meta">{roleLabel}</span>
-								</div>
-								<span className="flex size-7 shrink-0 items-center justify-center group-data-[collapsible=icon]:hidden">
-									<DotsThreeIcon className="text-muted-foreground size-4.5" />
+						<DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
+							<Avatar className="size-7 shrink-0">
+								{session?.user?.image && <AvatarImage src={session.user.image} alt={session.user.name || "Admin"} />}
+								<AvatarFallback>{userInitials}</AvatarFallback>
+							</Avatar>
+							<div className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
+								<span className="text-meta text-foreground truncate font-medium">
+									{session?.user?.name || "Admin User"}
 								</span>
-							</SidebarMenuButton>
+								<span className="text-muted-foreground text-meta">{roleLabel}</span>
+							</div>
+							<span className="flex size-7 shrink-0 items-center justify-center group-data-[collapsible=icon]:hidden">
+								<DotsThreeIcon className="text-muted-foreground size-4.5" />
+							</span>
 						</DropdownMenuTrigger>
 						<DropdownMenuContent side="top" align="start" className="w-64">
 							<DropdownMenuLabel>

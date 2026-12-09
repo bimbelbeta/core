@@ -171,10 +171,12 @@ function RouteComponent() {
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">
 										<AdminRowActions label={`Aksi untuk ${uni.name}`}>
-											<DropdownMenuItem asChild>
-												<Link to="/admin/passing-grades/$universityId" params={{ universityId: uni.id.toString() }}>
-													<ArrowSquareOutIcon className="size-4" /> Buka detail
-												</Link>
+											<DropdownMenuItem
+												render={
+													<Link to="/admin/passing-grades/$universityId" params={{ universityId: uni.id.toString() }} />
+												}
+											>
+												<ArrowSquareOutIcon className="size-4" /> Buka detail
 											</DropdownMenuItem>
 										</AdminRowActions>
 									</AdminTableCell>

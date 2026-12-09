@@ -176,10 +176,10 @@ export function ProductsListPage() {
 
 										<AdminTableCell className="relative z-10 text-right">
 											<AdminRowActions label={`Aksi untuk ${product.name}`}>
-												<DropdownMenuItem asChild>
-													<Link to="/admin/products/$productId" params={{ productId: product.id }}>
-														Buka produk
-													</Link>
+												<DropdownMenuItem
+													render={<Link to="/admin/products/$productId" params={{ productId: product.id }} />}
+												>
+													Buka produk
 												</DropdownMenuItem>
 												{isDeleted ? (
 													<DropdownMenuItem onSelect={() => setRestoreProductId(product.id)}>
