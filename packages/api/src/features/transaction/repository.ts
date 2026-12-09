@@ -86,7 +86,7 @@ export function createTransactionRepository(client: DbClient) {
 	): Promise<boolean> {
 		const claimed = await client
 			.update(transaction)
-			.set({ status: "success", paidAt: purchaseDate, ...settlement })
+			.set({ status: "success", paidAt: purchaseDate, failureCode: null, failureDetail: null, ...settlement })
 			.where(and(eq(transaction.id, orderId), isNull(transaction.paidAt)))
 			.returning({ id: transaction.id });
 
