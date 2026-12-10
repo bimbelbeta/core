@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
-export const TRYOUT_TABS = [
+const TRYOUT_TABS = [
 	{ value: "guideline", label: "Guideline", utbkOnly: false },
 	{ value: "passing-grade", label: "Passing Grade", utbkOnly: true },
 	{ value: "ranking", label: "Ranking", utbkOnly: false },
 	{ value: "hasil", label: "Hasil TryOut", utbkOnly: false },
 ] as const;
 
-export type TryoutTab = (typeof TRYOUT_TABS)[number]["value"];
+type TryoutTab = (typeof TRYOUT_TABS)[number]["value"];
 
 export function TryoutTabs({ level, activeTab }: { level: "tka" | "utbk"; activeTab: TryoutTab }) {
 	return (
