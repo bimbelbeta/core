@@ -1,0 +1,99 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useParams } from "@tanstack/react-router";
+import { type CSSProperties, useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+import { Typography } from "@/components/ui/typography";
+import { useNow } from "@/hooks/use-now";
+import { orpc } from "@/lib/orpc";
+import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import { useExamUnit } from "../-hooks/use-exam-unit";
+import { useTryoutStore } from "../-hooks/use-tryout-store";
+
+const BREAK_DURATION_MS = 60_000;
+
+function formatBreakCountdown(remainingMs: number) {
+	const totalSeconds = Math.floor(remainingMs / 1000);
+	const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+	const seconds = String(totalSeconds % 60).padStart(2, "0");
+	return `${minutes}:${seconds}`;
+}
+
+export function TryoutBreak() {
+	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
+	const tryoutId = parseRouteParamToNumber(rawTryoutId);
+	const findQueryKey = orpc.tryout.find.key({ input: { id: tryoutId } });
+	const { data } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
+	const queryClient = useQueryClient();
+	const setView = useTryoutStore((state) => state.setView);
+	const { unit, unitLower } = useExamUnit();
+	const now = useNow(250);
+	const autoStartedSubtestIdRef = useRef<number | null>(null);
+
+	const { mutate: startSubtest, isPending } = useMutation(
+		orpc.tryout.startSubtest.mutationOptions({
+			onSuccess: () => {
+				setView("questions");
+				return queryClient.invalidateQueries({ queryKey: findQueryKey });
+			},
+			onError: (error) => {
+				toast.error(error.message);
+				return queryClient.invalidateQueries({ queryKey: findQueryKey });
+			},
+		}),
+	);
+
+	const nextSubtest = data?.currentSubtest;
+	const breakDeadlineMs = data?.breakDeadline ? new Date(data.breakDeadline).getTime() : null;
+	const remainingMs = breakDeadlineMs === null ? 0 : Math.max(breakDeadlineMs - now, 0);
+	const isBreakOver = breakDeadlineMs !== null && remainingMs === 0;
+	const progressStyle: CSSProperties & Record<"--break-remaining", string> = {
+		"--break-remaining": `${Math.min(remainingMs / BREAK_DURATION_MS, 1)}`,
+	};
+
+	useEffect(() => {
+		if (!isBreakOver || !nextSubtest || autoStartedSubtestIdRef.current === nextSubtest.id) return;
+		autoStartedSubtestIdRef.current = nextSubtest.id;
+		startSubtest({ tryoutId, subtestId: nextSubtest.id });
+	}, [isBreakOver, nextSubtest, startSubtest, tryoutId]);
+
+	if (!data || !nextSubtest) return null;
+
+	return (
+		<div className="flex justify-center py-6 sm:py-16">
+			<section className="bg-card flex w-full max-w-140 flex-col items-center gap-4.5 rounded-2xl px-6 py-8 text-center shadow-lg sm:px-12 sm:py-10">
+				<span className="bg-primary-100 text-secondary-800 rounded-full px-3.5 py-1.5 text-xs">
+					Jeda antar {unitLower}
+				</span>
+				<Typography as="h2" variant="subtitle1">
+					{unit} {data.completedSubtests} selesai, istirahat sebentar
+				</Typography>
+				<Typography tone="muted">
+					{unit} berikutnya: {nextSubtest.name} ({nextSubtest.questionCount} soal · {nextSubtest.duration} menit)
+				</Typography>
+				<p role="timer" className="text-secondary-700 text-6xl font-bold tabular-nums sm:text-7xl">
+					{formatBreakCountdown(remainingMs)}
+				</p>
+				<div aria-hidden className="bg-primary-100 h-2 w-full overflow-hidden rounded-sm">
+					<div
+						className="bg-secondary-700 h-full w-full origin-left scale-x-(--break-remaining) transition-transform duration-300 ease-linear"
+						style={progressStyle}
+					/>
+				</div>
+				<Typography variant="caption">
+					{isBreakOver
+						? `Waktu jeda habis. Memulai ${unitLower} berikutnya secara otomatis...`
+						: `${unit} berikutnya dimulai otomatis saat jeda 1 menit habis. Kamu bisa langsung mulai sebelum waktunya.`}
+				</Typography>
+				<Button
+					className="w-full"
+					isPending={isPending}
+					pendingText="Memulai..."
+					onClick={() => startSubtest({ tryoutId, subtestId: nextSubtest.id })}
+				>
+					Mulai Sekarang
+				</Button>
+			</section>
+		</div>
+	);
+}
