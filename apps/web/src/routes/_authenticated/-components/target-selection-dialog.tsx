@@ -96,12 +96,18 @@ export function TargetSelectionDialog({ open: controlledOpen, onOpenChange }: Ta
 }
 
 interface TargetSelectionFormProps {
-	onDismiss: () => void;
+	onDismiss?: () => void;
 	onSaved: () => void;
-	cancelLabel: string;
+	cancelLabel?: string;
+	submitLabel?: string;
 }
 
-function TargetSelectionForm({ onDismiss, onSaved, cancelLabel }: TargetSelectionFormProps) {
+export function TargetSelectionForm({
+	onDismiss,
+	onSaved,
+	cancelLabel,
+	submitLabel = "Simpan",
+}: TargetSelectionFormProps) {
 	const queryClient = useQueryClient();
 	const { data } = useQuery(orpc.userSettings.findTarget.queryOptions());
 
@@ -210,11 +216,13 @@ function TargetSelectionForm({ onDismiss, onSaved, cancelLabel }: TargetSelectio
 				</form.Subscribe>
 
 				<div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-					<Button type="button" variant="outline" onClick={onDismiss} className="sm:w-auto">
-						{cancelLabel}
-					</Button>
+					{cancelLabel && (
+						<Button type="button" variant="outline" onClick={onDismiss} className="sm:w-auto">
+							{cancelLabel}
+						</Button>
+					)}
 					<form.SubmitButton size="default" className="sm:w-auto">
-						Simpan
+						{submitLabel}
 					</form.SubmitButton>
 				</div>
 			</form.Form>

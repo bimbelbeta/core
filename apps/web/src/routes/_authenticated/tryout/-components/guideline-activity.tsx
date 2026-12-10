@@ -1,17 +1,17 @@
 import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import { CalendarBlankIcon, InfoIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon, CalendarBlankIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
 import { TryoutStartConfirmation } from "./tryout-start-confirmation";
 
 const LEVEL_CATEGORIES: Record<"tka" | "utbk", readonly SubjectCategory[]> = {
@@ -46,24 +46,14 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 
 	return (
 		<section className="flex flex-col gap-6">
-			<section className="space-y-4">
+			<StartTryoutCta level={level} />
+			<TryoutGuidelines level={level} />
+			<section id={TRYOUT_LIST_ID} className="scroll-mt-24 space-y-4">
 				<div className="flex items-end justify-between gap-4">
 					<div className="space-y-1">
 						<Typography variant="subtitle2">Tryout yang tersedia</Typography>
 						<Typography tone="muted">Pilih tryout publik yang tersedia untuk mulai mengerjakan.</Typography>
 					</div>
-					<Dialog>
-						<DialogTrigger render={<Button variant="outline" size="sm" />}>
-							<InfoIcon weight="bold" />
-							Petunjuk Pengerjaan
-						</DialogTrigger>
-						<DialogContent size="lg">
-							<DialogHeader>
-								<DialogTitle>Petunjuk Pengerjaan Try Out</DialogTitle>
-							</DialogHeader>
-							<TryoutGuidelinesContent />
-						</DialogContent>
-					</Dialog>
 				</div>
 				{(() => {
 					const allowedCategorySet = new Set(LEVEL_CATEGORIES[level]);
@@ -146,43 +136,130 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 	);
 }
 
-function TryoutGuidelinesContent() {
+const TRYOUT_LIST_ID = "tryout-tersedia";
+
+function TryoutGuidelines({ level }: GuidelineActivityProps) {
+	const unit = level === "tka" ? "mapel TKA" : "subtes";
+
 	return (
-		<div className="space-y-4 text-sm">
-			<div className="space-y-2">
-				<Typography variant="subtitle4">
-					<span className="mr-2">🔒</span>Aturan Pengerjaan
-				</Typography>
-				<ul className="list-disc space-y-1 pl-5">
-					<li>Setiap subtes hanya bisa dikerjakan sekali selama masa aktif tryout berlangsung.</li>
-					<li>Setelah kamu menekan “Selesai / Kumpulkan” atau timer habis, subtes tersebut nggak bisa diulang.</li>
-					<li>Pembahasan soal baru terbuka setelah seluruh subtes dalam tryout ini rampung kamu kerjakan.</li>
-					<li>
-						Kalau tiba-tiba keluar dari halaman atau koneksi terputus, kamu masih bisa lanjut. Cukup kembali ke halaman
-						tryout dan pilih “Lanjutkan” — tapi ingat ya, timer tetap berjalan!
-					</li>
-				</ul>
+		<section className="flex flex-col gap-4">
+			<Typography variant="subtitle2">Petunjuk Pengerjaan Try Out</Typography>
+			<div className="grid gap-4 md:grid-cols-2">
+				<GuidelineCard
+					title="Aturan Pengerjaan"
+					tone="primary"
+					items={[
+						`Setiap ${unit} hanya bisa dikerjakan sekali selama masa aktif tryout berlangsung.`,
+						`Setelah kamu menekan “Selesai / Kumpulkan” atau timer habis, ${unit} tersebut nggak bisa diulang.`,
+						`Pembahasan soal baru terbuka setelah seluruh ${unit} dalam tryout ini rampung kamu kerjakan.`,
+						"Kalau tiba-tiba keluar dari halaman atau koneksi terputus, kamu masih bisa lanjut. Cukup kembali ke halaman tryout dan pilih “Lanjutkan” — tapi ingat ya, timer tetap berjalan!",
+					]}
+				/>
+				<GuidelineCard
+					title="Tips"
+					tone="secondary"
+					items={[
+						"Pastikan baterai perangkat dan koneksi internet dalam kondisi aman dan stabil.",
+						"Cek dulu jumlah soal & durasi, biar kamu bisa ngatur ritme ngerjainnya.",
+						"Perhatikan masa aktif tryout, jangan ditunda sampai kedaluwarsa.",
+						"Siapkan alat tulis atau kertas buat coret-coret hitungan.",
+						"Kalau ada soal yang bikin ragu, tandai dulu aja—nanti bisa balik lagi kalau masih ada waktu.",
+						"Setelah tryout selesai, sempetin lihat pembahasan dan perbaiki topik yang masih lemah.",
+						"Coba kerjain dalam posisi & suasana kayak ujian asli biar makin kebiasa.",
+					]}
+				/>
 			</div>
-
-			<div className="space-y-2">
-				<Typography variant="subtitle4">
-					<span className="mr-2">💡</span>Tips
+			<div className="bg-primary-600 rounded-2xl px-6 py-4.5 text-center">
+				<Typography variant="subtitle3" tone="inverse">
+					Siap? Yuk mulai tryoutnya! Semangat!
 				</Typography>
-				<ul className="list-disc space-y-1 pl-5">
-					<li>Pastikan baterai perangkat dan koneksi internet dalam kondisi aman dan stabil.</li>
-					<li>Cek dulu jumlah soal & durasi, biar kamu bisa ngatur ritme ngerjainnya.</li>
-					<li>Perhatikan masa aktif tryout, jangan ditunda sampai kedaluwarsa.</li>
-					<li>Siapkan alat tulis atau kertas buat coret-coret hitungan.</li>
-					<li>Kalau ada soal yang bikin ragu, tandai dulu aja—nanti bisa balik lagi kalau masih ada waktu.</li>
-					<li>Setelah tryout selesai, sempetin lihat pembahasan dan perbaiki topik yang masih lemah.</li>
-					<li>Coba kerjain dalam posisi & suasana kayak ujian asli biar makin kebiasa.</li>
-				</ul>
 			</div>
+		</section>
+	);
+}
 
-			<Typography weight="medium" variant="body">
-				Siap? Yuk mulai tryoutnya! Semangat 💪🔥
+const CTA_CLASS =
+	"rounded-default border-secondary-500 bg-secondary-100 hover:border-secondary-700 flex min-h-21.5 w-full items-center justify-between gap-4 border-2 px-5 py-4 text-left transition-colors sm:px-7";
+
+function StartTryoutCta({ level }: GuidelineActivityProps) {
+	const { data } = useQuery({
+		...orpc.tryout.list.queryOptions({ input: { limit: 100 } }),
+		retry: false,
+		meta: { skipErrorToast: true },
+	});
+	const allowedCategorySet = new Set(LEVEL_CATEGORIES[level]);
+	const openTryouts = (data?.items ?? []).filter((tryout) => {
+		const category = normalizeTryoutCategory(tryout.category);
+		return (
+			category !== null && allowedCategorySet.has(category) && tryout.isOpen && tryout.attemptStatus !== "finished"
+		);
+	});
+	const onlyTryout = openTryouts.length === 1 ? openTryouts[0] : undefined;
+
+	const content = (
+		<>
+			<Typography variant="subtitle1" tone="accent" as="span">
+				Mulai Tryout Sekarang
 			</Typography>
-		</div>
+			<span className="bg-secondary-700 flex size-10 shrink-0 items-center justify-center rounded-lg text-white shadow-xs">
+				<ArrowUpRightIcon className="size-5" weight="bold" />
+			</span>
+		</>
+	);
+
+	if (onlyTryout?.attemptStatus === "ongoing") {
+		return (
+			<Link to="/tryout/$tryoutId" params={{ tryoutId: onlyTryout.id.toString() }} className={CTA_CLASS}>
+				{content}
+			</Link>
+		);
+	}
+
+	if (onlyTryout) {
+		return (
+			<TryoutStartConfirmation tryoutId={onlyTryout.id}>
+				<button type="button" className={CTA_CLASS}>
+					{content}
+				</button>
+			</TryoutStartConfirmation>
+		);
+	}
+
+	return (
+		<button
+			type="button"
+			className={CTA_CLASS}
+			onClick={() => document.getElementById(TRYOUT_LIST_ID)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+		>
+			{content}
+		</button>
+	);
+}
+
+function GuidelineCard({ title, tone, items }: { title: string; tone: "primary" | "secondary"; items: string[] }) {
+	return (
+		<section className="border-primary-200 overflow-hidden rounded-2xl border bg-white">
+			<div className={cn("px-5 py-3.5", tone === "primary" ? "bg-primary-600" : "bg-secondary-700")}>
+				<Typography variant="subtitle3" tone="inverse">
+					{title}
+				</Typography>
+			</div>
+			<ul className="flex flex-col gap-3 p-5">
+				{items.map((item) => (
+					<li key={item} className="flex gap-3">
+						<span
+							className={cn(
+								"mt-1.5 size-2 shrink-0 rounded-full",
+								tone === "primary" ? "bg-primary-600" : "bg-secondary-700",
+							)}
+						/>
+						<Typography variant="body" as="span">
+							{item}
+						</Typography>
+					</li>
+				))}
+			</ul>
+		</section>
 	);
 }
 
