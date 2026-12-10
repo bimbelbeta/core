@@ -115,14 +115,6 @@ export const createUserService = ({
 
 		return { message: "User berhasil diperbarui" };
 	},
-
-	async deleteUsers(userIds: string[]) {
-		if (userIds.length === 0) throw new DomainError("UNPROCESSABLE_CONTENT", "Tidak ada user yang dipilih");
-
-		await repository.deleteUsers(userIds);
-
-		return { message: `${userIds.length} user berhasil dihapus` };
-	},
 });
 
 export const userService = createUserService({

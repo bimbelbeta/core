@@ -1,0 +1,44 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a1f52e6a-62ec-4b3e-9ca8-c83793152aaf",
+  "prevIds": [
+    "60c21799-af19-4475-b4c0-5d65a3823563"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "tryout_attempt"
+      ],
+      "writes": [
+        "s|fk|app.tryout_attempt.tryout_attempt_user_id_user_id_fkey",
+        "n|fk|app.tryout_attempt.tryout_attempt_user_id_user_id_fkey",
+        "e|fk|app.tryout_attempt.tryout_attempt_user_id_user_id_fkey",
+        "n|con|app.tryout_attempt.tryout_attempt_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.tryout_attempt",
+        "n|sch|app",
+        "n|tbl|app.user",
+        "n|sch|app",
+        "n|col|app.tryout_attempt.user_id",
+        "n|col|app.user.id",
+        "e|uniqueness|app.user.id"
+      ],
+      "sqlHash": "aa60b1dc27bb1dba"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"app\",\"tryout_attempt\",\"tryout_attempt_user_id_user_id_fkey\"]",
+      "set": {
+        "onDelete": "RESTRICT"
+      }
+    }
+  ]
+}

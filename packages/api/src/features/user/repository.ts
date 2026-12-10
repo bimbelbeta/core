@@ -3,7 +3,7 @@ import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
 import { creditTransaction } from "@bimbelbeta/db/schema/credit";
 
-import { and, asc, count, desc, eq, gt, inArray, isNull, like, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, isNull, like, lt, lte, or, sql } from "drizzle-orm";
 
 export type UserRow = typeof user.$inferSelect;
 
@@ -98,10 +98,6 @@ export function createUserRepository(client: DbClient) {
 			const [updated] = await client.update(user).set(values).where(eq(user.id, userId)).returning();
 
 			return updated;
-		},
-
-		async deleteUsers(userIds: string[]) {
-			await client.delete(user).where(inArray(user.id, userIds));
 		},
 
 		async grantPremium(userId: string, expiresAt: Date) {

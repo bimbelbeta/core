@@ -15,13 +15,8 @@ const update = superadmin.admin.users.update.handler(async ({ input }) => {
 	return userService.updateUser(input.userId, input);
 });
 
-const deleteBatch = superadmin.admin.users.deleteBatch.handler(async ({ input }) => {
-	return userService.deleteUsers(input.userIds);
-});
-
 export const usersRouter = {
 	list,
 	find,
 	update,
-	deleteBatch,
 };
