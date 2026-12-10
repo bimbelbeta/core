@@ -1,4 +1,4 @@
-import { CheckIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { ChatTextIcon, CheckIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
@@ -23,7 +23,9 @@ import { DetailPageSkeleton } from "@/components/admin/detail-page-skeleton";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Typography } from "@/components/ui/typography";
+import { extractTextFromTiptap } from "@/lib/content-text";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -120,14 +122,30 @@ function QuestionDetailPage() {
 							essayCorrectAnswer={question.essayCorrectAnswer}
 						/>
 
-						{Boolean(question.discussion) && (
-							<AdminSection title="Pembahasan">
+						<AdminSection title="Pembahasan">
+							{extractTextFromTiptap(question.discussion) ? (
 								<TiptapRenderer
 									content={question.discussion}
 									className="bg-muted/30 max-w-none rounded-md border p-4"
 								/>
-							</AdminSection>
-						)}
+							) : (
+								<div className="rounded-md border">
+									<Empty className="min-h-40">
+										<EmptyHeader>
+											<EmptyMedia variant="icon">
+												<ChatTextIcon />
+											</EmptyMedia>
+											<EmptyTitle>Belum ada pembahasan</EmptyTitle>
+											<EmptyDescription>Pembahasan tampil untuk peserta setelah soal selesai.</EmptyDescription>
+										</EmptyHeader>
+										<Button variant="outline" size="xs" onClick={() => setIsEditing(true)}>
+											<PencilSimpleIcon className="size-3.5" />
+											Tulis pembahasan
+										</Button>
+									</Empty>
+								</div>
+							)}
+						</AdminSection>
 					</div>
 
 					<QuestionDetailSidebar

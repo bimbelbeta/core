@@ -8,6 +8,7 @@
 
 :root {
 	--radius: 0.625rem;
+	--cursor-interactive: pointer;
 	--background: oklch(0.973 0.013 234);
 	--foreground: oklch(0.32 0 0);
 	--card: oklch(1 0 0);
@@ -121,7 +122,7 @@
 	}
 	button:not(:disabled),
 	[role="button"]:not(:disabled) {
-		cursor: pointer;
+		cursor: var(--cursor-interactive);
 	}
 	@media (pointer: coarse) {
 		input,

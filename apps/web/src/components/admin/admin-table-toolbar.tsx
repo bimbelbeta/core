@@ -25,12 +25,7 @@ export function AdminTableToolbar({
 	className,
 }: AdminTableToolbarProps) {
 	return (
-		<div
-			className={cn(
-				"flex flex-wrap items-center gap-2.5 [&_[data-slot=select-trigger]]:h-8 [&_[data-slot=select-trigger]]:min-w-0 [&_[data-slot=select-trigger]]:shadow-none sm:[&_[data-slot=select-trigger]]:min-w-44 [&_[data-slot=select-value]]:whitespace-nowrap",
-				className,
-			)}
-		>
+		<div className={cn("flex flex-wrap items-center gap-2.5", className)}>
 			<SearchInput
 				value={searchValue}
 				onChange={onSearchChange}

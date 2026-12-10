@@ -45,7 +45,7 @@ function FilterMenu({ fields }: { fields: FilterField[] }) {
 			{activeFields.map((field) => (
 				<span
 					key={field.key}
-					className="bg-card inline-flex h-8 items-center gap-1.5 rounded-md border pr-1 pl-2.5 text-sm"
+					className="border-input inline-flex h-8 items-center gap-1.5 rounded-md border bg-white pr-1 pl-2.5 text-sm"
 				>
 					<span className="text-muted-foreground">{field.label}</span>
 					{field.options.find((option) => option.value === field.value)?.label ?? field.value}
@@ -60,7 +60,9 @@ function FilterMenu({ fields }: { fields: FilterField[] }) {
 				</span>
 			))}
 			<Menu>
-				<MenuTrigger className={buttonVariants({ variant: "outline", size: "xs" })}>
+				<MenuTrigger
+					className={cn(buttonVariants({ variant: "outline", size: "xs" }), "border-input bg-white font-normal")}
+				>
 					<FunnelSimpleIcon />
 					Filter
 					{activeFields.length > 0 && <span className="text-muted-foreground">{activeFields.length}</span>}

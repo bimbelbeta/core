@@ -238,7 +238,7 @@ function SignInForm() {
 						});
 					}}
 					variant="outline"
-					className="mt-0 w-full hover:cursor-pointer"
+					className="mt-0 w-full"
 				>
 					<GoogleLogoIcon weight="bold" />
 					Masuk dengan Google

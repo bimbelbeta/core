@@ -70,7 +70,7 @@ export function TryoutsListPage() {
 					onReset={hasFilters ? handleReset : undefined}
 					trailing={
 						<Select value={sort ?? "terbaru"} onValueChange={handleSortChange}>
-							<SelectTrigger className="w-full sm:w-44" aria-label="Urutkan tryout">
+							<SelectTrigger size="sm" className="w-full sm:w-44" aria-label="Urutkan tryout">
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>

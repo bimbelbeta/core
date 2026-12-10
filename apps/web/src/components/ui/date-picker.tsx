@@ -30,7 +30,7 @@ const fieldClassName =
 const inputClassName = "placeholder:text-muted-foreground w-full min-w-0 flex-1 bg-transparent outline-none";
 const navClassName = cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), "data-disabled:opacity-50");
 const dayClassName = cn(
-	"hover:bg-muted focus-visible:ring-ring/50 size-8 cursor-pointer rounded-md text-center align-middle text-sm outline-none focus-visible:ring-[3px]",
+	"hover:bg-muted focus-visible:ring-ring/50 size-8 cursor-(--cursor-interactive) rounded-md text-center align-middle text-sm outline-none focus-visible:ring-[3px]",
 	"data-outside:text-muted-foreground data-today:text-primary data-today:font-semibold",
 	"data-selected:bg-primary data-selected:hover:bg-primary/90 data-selected:text-white",
 	"data-range-middle:bg-primary/10 data-range-middle:text-foreground data-range-middle:rounded-none",

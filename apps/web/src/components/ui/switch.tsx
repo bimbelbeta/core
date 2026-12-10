@@ -10,7 +10,7 @@ function Switch({
 	return (
 		<SwitchPrimitive
 			className={cn(
-				"peer bg-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 data-checked:bg-primary inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:ring-[3px] focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
+				"peer bg-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 data-checked:bg-primary inline-flex h-6 w-11 shrink-0 cursor-(--cursor-interactive) items-center rounded-full border-2 border-transparent transition-colors focus-visible:ring-[3px] focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
 				className,
 			)}
 			{...props}

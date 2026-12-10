@@ -285,7 +285,7 @@ function AnswerOption({
 			variant="outline"
 			selected={selected}
 			size="lg"
-			className="w-full cursor-pointer touch-manipulation flex-nowrap text-start"
+			className="w-full cursor-(--cursor-interactive) touch-manipulation flex-nowrap text-start"
 			render={(props) => (
 				<label {...props} id={`${id}-label`} htmlFor={id}>
 					{props.children}

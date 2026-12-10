@@ -73,7 +73,7 @@ export function UploadPaymentProof({ onUploadComplete, onError, onRemove, disabl
 			{!previewUrl ? (
 				<label
 					className={cn(
-						"flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 transition-colors",
+						"flex cursor-(--cursor-interactive) flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 transition-colors",
 						"hover:border-primary hover:bg-muted/50",
 						(isUploading || disabled) && "pointer-events-none opacity-50",
 					)}

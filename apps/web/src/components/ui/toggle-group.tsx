@@ -9,7 +9,7 @@ const checkedClassName =
 const toggleGroupItemVariants = {
 	default: cn(buttonVariants({ variant: "outline", size: "xs" }), checkedClassName),
 	card: cn(
-		"group/toggle-card hover:bg-muted focus-visible:ring-ring/50 flex cursor-pointer flex-col items-start gap-0.5 rounded-lg border bg-white px-3 py-2 text-left outline-none focus-visible:ring-[3px] data-disabled:pointer-events-none data-disabled:opacity-50",
+		"group/toggle-card hover:bg-muted focus-visible:ring-ring/50 flex cursor-(--cursor-interactive) flex-col items-start gap-0.5 rounded-lg border bg-white px-3 py-2 text-left outline-none focus-visible:ring-[3px] data-disabled:pointer-events-none data-disabled:opacity-50",
 		checkedClassName,
 	),
 } as const;

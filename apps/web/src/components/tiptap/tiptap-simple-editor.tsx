@@ -289,7 +289,7 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 							aria-label={color.label}
 							title={color.label}
 							onClick={() => editor.chain().focus().toggleHighlight({ color: color.value }).run()}
-							className="border-border size-5 cursor-pointer rounded-full border"
+							className="border-border size-5 cursor-(--cursor-interactive) rounded-full border"
 							style={{ backgroundColor: color.value }}
 						/>
 					))}
