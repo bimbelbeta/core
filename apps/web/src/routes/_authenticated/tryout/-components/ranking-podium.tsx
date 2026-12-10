@@ -45,9 +45,9 @@ export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 	if (isPending) {
 		return (
 			<div className="flex items-end justify-center gap-3">
-				<Skeleton className="h-40 w-24 sm:h-62 sm:w-28" />
-				<Skeleton className="h-52 w-24 sm:h-104 sm:w-28" />
-				<Skeleton className="h-36 w-24 sm:h-52 sm:w-28" />
+				<Skeleton className="h-40 w-22 sm:h-62 sm:w-28" />
+				<Skeleton className="h-52 w-22 sm:h-104 sm:w-28" />
+				<Skeleton className="h-36 w-22 sm:h-52 sm:w-28" />
 			</div>
 		);
 	}
@@ -68,7 +68,7 @@ export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 							<MedalBadge medal={medal} rank={entry.rank} />
 							<div
 								className={cn(
-									"flex w-24 flex-col items-center gap-2.5 rounded-t-md bg-linear-to-b px-2.5 pt-4 sm:w-28",
+									"flex w-22 flex-col items-center gap-2.5 rounded-t-md bg-linear-to-b px-2.5 pt-4 sm:w-28",
 									style.pillar,
 								)}
 							>
@@ -82,7 +82,7 @@ export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 									{formatCount(entry.score)}
 								</span>
 							</div>
-							<div className={cn("h-3.5 w-28 rounded-md sm:w-34", style.base)} />
+							<div className={cn("h-3.5 w-24 rounded-md sm:w-34", style.base)} />
 						</li>
 					);
 				})}

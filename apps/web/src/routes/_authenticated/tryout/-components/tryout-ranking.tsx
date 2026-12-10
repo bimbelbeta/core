@@ -152,16 +152,17 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 	const items = ranking.data?.items ?? [];
 	const pageInfo = ranking.data?.pageInfo;
 	const myRank = overview.data?.myRank;
-	const isFirstUnfilteredPage = !isFiltered && cursor.after === undefined && cursor.before === undefined;
 	const showOwnRow = !isFiltered && myRank && !items.some((item) => item.userId === userId);
 
 	return (
 		<div className="border-primary-200 flex flex-col gap-6 rounded-lg border bg-white px-4 py-6 sm:px-7.5 sm:pt-7 sm:pb-7.5">
-			<div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-				<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
-					Papan Peringkat {title}
-				</Typography>
-				<div className="flex flex-col gap-2 sm:flex-row">
+			<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+				<div className="min-w-0 flex-1">
+					<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
+						Papan Peringkat {title}
+					</Typography>
+				</div>
+				<div className="flex flex-col gap-2 lg:w-72 lg:shrink-0">
 					<SearchInput
 						value={search}
 						onChange={(value) => {
@@ -170,7 +171,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 						}}
 						placeholder="Cari nama peserta"
 						aria-label="Cari nama peserta"
-						className="sm:w-60"
+						className="w-full"
 					/>
 					{level === "utbk" && (
 						<Select
@@ -180,7 +181,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								setCursor({});
 							}}
 						>
-							<SelectTrigger aria-label="Filter target PTN" className="w-full sm:w-56">
+							<SelectTrigger aria-label="Filter target PTN" className="w-full">
 								<SelectValue placeholder="Semua PTN" />
 							</SelectTrigger>
 							<SelectContent position="popper">
@@ -196,20 +197,13 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 				</div>
 			</div>
 
-			<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:gap-10">
-				{isFirstUnfilteredPage && (
-					<div className="lg:shrink-0">
-						<RankingPodium tryoutId={tryoutId} />
-					</div>
-				)}
+			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
+				<div className="lg:shrink-0">
+					<RankingPodium tryoutId={tryoutId} />
+				</div>
 
 				<div className="bg-primary-100 border-primary-200 flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl border p-3 sm:p-4">
-					{isFirstUnfilteredPage && (
-						<div className="px-3 py-2 sm:hidden">
-							<Typography variant="subtitle3">Peringkat 4 dan seterusnya</Typography>
-						</div>
-					)}
-					<div className="text-primary-800 flex h-11 items-center gap-3 pr-4 pl-3 text-xs max-sm:hidden">
+					<div className="text-primary-800 flex h-11 items-center gap-3 pr-4 pl-3 text-xs">
 						<span className="flex w-11 justify-center">Rank</span>
 						<span className="flex-1">Nama</span>
 						<span>Skor</span>
@@ -240,7 +234,6 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 											: null
 									}
 									isSelf={item.userId === userId}
-									hideOnMobile={isFirstUnfilteredPage && item.rank <= 3}
 								/>
 							))}
 							{showOwnRow && (
@@ -256,7 +249,6 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 										score={myRank.score}
 										target={null}
 										isSelf
-										hideOnMobile={false}
 									/>
 								</>
 							)}
@@ -297,21 +289,16 @@ type RankingRowProps = {
 	score: number;
 	target: string | null;
 	isSelf: boolean;
-	hideOnMobile: boolean;
 };
 
-function RankingRow({ rank, name, score, target, isSelf, hideOnMobile }: RankingRowProps) {
+function RankingRow({ rank, name, score, target, isSelf }: RankingRowProps) {
 	const medal = MEDAL_BY_RANK[rank];
 	const style = ROW_STYLES[isSelf ? "self" : (medal ?? "default")];
 
 	return (
 		<li
 			aria-current={isSelf ? "true" : undefined}
-			className={cn(
-				"flex min-h-11 items-center gap-3 rounded-xl border py-2 pr-4 pl-3 text-sm",
-				style.row,
-				hideOnMobile && "max-sm:hidden",
-			)}
+			className={cn("flex min-h-11 items-center gap-3 rounded-xl border py-2 pr-4 pl-3 text-sm", style.row)}
 		>
 			<span className="flex w-11 shrink-0 justify-center">
 				<span
