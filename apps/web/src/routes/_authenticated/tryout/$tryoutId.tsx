@@ -9,7 +9,7 @@ import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
-import { QuestionGridToggle } from "./-components/question-header";
+import { QuestionGridToggle } from "./-components/question-grid";
 import { TimeUpDialog } from "./-components/time-up-dialog";
 import { TryoutBreak } from "./-components/tryout-break";
 import { TryoutGreeting } from "./-components/tryout-greeting";
@@ -153,7 +153,7 @@ function RouteComponent() {
 							<QuestionGridToggle />
 						</div>
 					)}
-					<div className="min-w-0 max-sm:basis-full">
+					<div className="min-w-0 max-sm:hidden sm:ml-auto">
 						<TryoutInfoBar />
 					</div>
 				</div>
