@@ -1,14 +1,14 @@
 import { db } from "@bimbelbeta/db";
 import { createQuestionRepository, type QuestionRepository } from "@/features/question/repository";
 import { createTransactionRepository, type TransactionRepository } from "@/features/transaction/repository";
-import { createTryoutRepository, type TryoutRepository } from "@/features/tryout/repository";
+import { createTryoutAdminRepository, type TryoutAdminRepository } from "@/features/tryout/admin.repository";
 import { createUserRepository, type UserRepository } from "@/features/user/repository";
 
 export type DashboardDependencies = {
 	users: Pick<UserRepository, "countDashboardStats">;
 	questions: Pick<QuestionRepository, "countQuestions">;
 	transactions: Pick<TransactionRepository, "sumSuccessfulGrossSince">;
-	tryouts: Pick<TryoutRepository, "listRecentWithCounts">;
+	tryouts: Pick<TryoutAdminRepository, "listRecentWithCounts">;
 };
 
 function monthStart(now: Date, monthOffset: number) {
@@ -57,5 +57,5 @@ export const dashboardService = createDashboardService({
 	users: createUserRepository(db),
 	questions: createQuestionRepository(db),
 	transactions: createTransactionRepository(db),
-	tryouts: createTryoutRepository(db),
+	tryouts: createTryoutAdminRepository(db),
 });

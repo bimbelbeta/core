@@ -1,15 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { DomainError } from "@/lib/domain-error";
-import { type AdminServiceRepository, createTryoutAdminService, type CreateTryoutInput } from "./admin.service";
+import type { AccessCodeSummary, AccessCodeView } from "./access-code.repository";
+import type { TryoutChanges } from "./admin.repository";
+import { createTryoutAdminService, type CreateTryoutInput, type TryoutAdminDependencies } from "./admin.service";
 import type {
 	AccessCodeInsert,
 	AccessCodeRow,
-	AccessCodeSummary,
-	AccessCodeView,
 	SubtestInsert,
 	SubtestQuestionInsert,
 	SubtestRow,
-	TryoutChanges,
 	TryoutInsert,
 	TryoutRow,
 	TryoutSubtestQuestionRow,
@@ -66,7 +65,6 @@ type RecordedWrites = {
 	insertedSubtests: SubtestInsert[];
 	updatedSubtests: Array<{ id: number; changes: Record<string, unknown> }>;
 	deletedSubtests: number[];
-	insertedSubtestQuestions: SubtestQuestionInsert[];
 	insertedSubtestQuestionBatches: SubtestQuestionInsert[][];
 	deletedSubtestQuestions: Array<{ subtestId: number; questionIds: number[] }>;
 	updatedQuestionOrders: Array<{ questionId: number; order: number }>;
@@ -85,11 +83,18 @@ type AdminRows = {
 	accessCodes?: AccessCodeView[];
 	updatedSubtestQuestionOrders?: TryoutSubtestQuestionRow[];
 	removedSubtestQuestions?: TryoutSubtestQuestionRow[];
-	removedSubtestQuestion?: TryoutSubtestQuestionRow[];
 	writes: RecordedWrites;
 };
 
-function makeRepository(rows: AdminRows): AdminServiceRepository {
+type AdminFake = TryoutAdminDependencies["admin"] &
+	TryoutAdminDependencies["accessCodes"] &
+	TryoutAdminDependencies["subtestQuestions"];
+
+function wire(fake: AdminFake): TryoutAdminDependencies {
+	return { admin: fake, accessCodes: fake, subtestQuestions: fake };
+}
+
+function makeRepository(rows: AdminRows): AdminFake {
 	return {
 		insertTryout: async (values: TryoutInsert) => {
 			rows.writes.insertedTryouts.push(values);
@@ -145,9 +150,6 @@ function makeRepository(rows: AdminRows): AdminServiceRepository {
 		findSubtestQuestion: async () => rows.subtestQuestion,
 		listSubtestQuestionIds: async () => rows.subtestQuestionIds ?? [],
 		maxQuestionOrder: async () => rows.maxQuestionOrder ?? null,
-		insertSubtestQuestion: async (values: SubtestQuestionInsert) => {
-			rows.writes.insertedSubtestQuestions.push(values);
-		},
 		insertSubtestQuestions: async (values: SubtestQuestionInsert[]) => {
 			rows.writes.insertedSubtestQuestionBatches.push(values);
 		},
@@ -159,12 +161,11 @@ function makeRepository(rows: AdminRows): AdminServiceRepository {
 			rows.writes.deletedSubtestQuestions.push({ subtestId, questionIds });
 			return rows.removedSubtestQuestions ?? [];
 		},
-		deleteSubtestQuestion: async () => rows.removedSubtestQuestion ?? [],
 	};
 }
 
-function makeService(rows: AdminRows, overrides: Partial<AdminServiceRepository> = {}) {
-	return { service: createTryoutAdminService({ repository: { ...makeRepository(rows), ...overrides } }), rows };
+function makeService(rows: AdminRows, overrides: Partial<AdminFake> = {}) {
+	return { service: createTryoutAdminService(wire({ ...makeRepository(rows), ...overrides })), rows };
 }
 
 function baseRows(overrides: Partial<AdminRows> = {}): AdminRows {
@@ -178,7 +179,6 @@ function baseRows(overrides: Partial<AdminRows> = {}): AdminRows {
 			insertedSubtests: [],
 			updatedSubtests: [],
 			deletedSubtests: [],
-			insertedSubtestQuestions: [],
 			insertedSubtestQuestionBatches: [],
 			deletedSubtestQuestions: [],
 			updatedQuestionOrders: [],
@@ -233,9 +233,7 @@ describe("admin tryout service", () => {
 	test("reports a failed create as an internal error", async () => {
 		const rows = baseRows();
 		const repository = makeRepository(rows);
-		const service = createTryoutAdminService({
-			repository: { ...repository, insertTryout: async () => undefined },
-		});
+		const service = createTryoutAdminService(wire({ ...repository, insertTryout: async () => undefined }));
 		await expect(service.create(createInput)).rejects.toMatchObject({
 			code: "INTERNAL_SERVER_ERROR",
 			message: "Gagal membuat tryout",
@@ -439,7 +437,7 @@ describe("admin subtest question service", () => {
 			code: "BAD_REQUEST",
 			message: "Question sudah ada di subtest ini",
 		});
-		expect(rows.writes.insertedSubtestQuestions).toEqual([]);
+		expect(rows.writes.insertedSubtestQuestionBatches).toEqual([]);
 	});
 
 	test("appends a question after the current maximum order", async () => {
@@ -448,14 +446,14 @@ describe("admin subtest question service", () => {
 		await expect(service.addQuestionToSubtest({ subtestId: 10, questionId: 5 })).resolves.toEqual({
 			message: "Question berhasil ditambahkan ke subtest",
 		});
-		expect(rows.writes.insertedSubtestQuestions).toEqual([{ subtestId: 10, questionId: 5, order: 5 }]);
+		expect(rows.writes.insertedSubtestQuestionBatches).toEqual([[{ subtestId: 10, questionId: 5, order: 5 }]]);
 	});
 
 	test("honours an explicit order when adding a question", async () => {
 		const rows = baseRows();
 		const { service } = makeService(rows);
 		await service.addQuestionToSubtest({ subtestId: 10, questionId: 5, order: 12 });
-		expect(rows.writes.insertedSubtestQuestions).toEqual([{ subtestId: 10, questionId: 5, order: 12 }]);
+		expect(rows.writes.insertedSubtestQuestionBatches).toEqual([[{ subtestId: 10, questionId: 5, order: 12 }]]);
 	});
 
 	test("bulk add skips existing questions and orders the new ones", async () => {
@@ -517,12 +515,12 @@ describe("admin subtest question service", () => {
 	});
 
 	test("removes a question from a subtest and rejects a missing one", async () => {
-		const rows = baseRows({ removedSubtestQuestion: [subtestQuestionRow] });
+		const rows = baseRows({ removedSubtestQuestions: [subtestQuestionRow] });
 		const { service } = makeService(rows);
 		await expect(service.removeQuestionFromSubtest({ subtestId: 10, questionId: 5 })).resolves.toEqual({
 			message: "Question berhasil dihapus dari subtest",
 		});
-		const missing = makeService(baseRows({ removedSubtestQuestion: [] }));
+		const missing = makeService(baseRows({ removedSubtestQuestions: [] }));
 		await expect(missing.service.removeQuestionFromSubtest({ subtestId: 10, questionId: 5 })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Question di subtest tidak ditemukan",

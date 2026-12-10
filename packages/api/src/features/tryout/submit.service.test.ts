@@ -1,9 +1,15 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { DomainError } from "@/lib/domain-error";
 import { makeAttemptRow, makeSubtest, makeSubtestAttempt, makeTryout } from "@/test-fixtures";
-import type { ScoringAnswerRow, SubmissionAttempt } from "./repository";
+import type { SubmissionAttempt } from "./repository";
 import type { TryoutScoreResult } from "./scoring";
-import { createSubmitService, type SubmitRepository, type SubmitServiceDependencies } from "./submit.service";
+import type { ScoringAnswerRow } from "./scoring.repository";
+import {
+	createSubmitService,
+	type SubmitRepository,
+	type SubmitScoring,
+	type SubmitServiceDependencies,
+} from "./submit.service";
 
 const deadline = new Date("2100-01-01");
 const subtests = [makeSubtest({ id: 1, name: "First", order: 1 }), makeSubtest({ id: 2, name: "Second", order: 2 })];
@@ -47,7 +53,7 @@ type ServiceRows = {
 	questionPairs?: Array<{ subtestId: number; questionId: number }>;
 };
 
-function makeRepository(rows: ServiceRows): SubmitRepository {
+function makeRepository(rows: ServiceRows): SubmitRepository & SubmitScoring {
 	const pending = rows.attempts ? [...rows.attempts] : [];
 	return {
 		lockAttemptForUpdate: async () => {
@@ -102,13 +108,14 @@ function makeRepository(rows: ServiceRows): SubmitRepository {
 }
 
 function makeService(rows: ServiceRows) {
-	const repository: SubmitRepository = makeRepository(rows);
+	const repository = makeRepository(rows);
 	const withTransaction: SubmitServiceDependencies["withTransaction"] = async (fn) =>
 		fn({
 			repository,
+			scoring: repository,
 			credit: { deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }) },
 		});
-	return { service: createSubmitService({ repository, withTransaction }), repository };
+	return { service: createSubmitService({ repository, scoring: repository, withTransaction }), repository };
 }
 
 describe("tryout submission", () => {
@@ -369,7 +376,7 @@ describe("tryout submission", () => {
 			attempt: {
 				...attempt,
 				status: "finished",
-				score: "850",
+				score: 850,
 				subtestAttempts: [
 					{ ...ongoingSubtestAttempt, status: "finished", autoSubmitted: false },
 					{ ...ongoingSubtestAttempt, id: 6, subtestId: 2, status: "finished", autoSubmitted: false },

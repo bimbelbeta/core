@@ -91,7 +91,7 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 				deadline: new Date("2100-01-01"),
 				completedAt: new Date(),
 				status: "finished",
-				score: "450",
+				score: 450,
 			})
 			.returning();
 		scoredAttemptId = scoredAttempt!.id;
@@ -103,7 +103,7 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 				deadline: new Date("2100-01-01"),
 				completedAt: new Date(),
 				status: "finished",
-				score: "400",
+				score: 400,
 			},
 			{
 				tryoutAttemptId: scoredAttemptId,
@@ -111,7 +111,7 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 				deadline: new Date("2100-01-01"),
 				completedAt: new Date(),
 				status: "finished",
-				score: "500",
+				score: 500,
 			},
 		]);
 	});
