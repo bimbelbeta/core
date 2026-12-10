@@ -28,6 +28,7 @@ import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subject-list";
+import { formatDateMedium } from "@/lib/format-date";
 import { gradeLabel } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { createMeta } from "@/lib/seo-utils";
@@ -181,8 +182,9 @@ function ClassesTableContent({
 				<AdminTable>
 					<AdminTableHeader>
 						<AdminTableHead>Subject</AdminTableHead>
-						<AdminTableHead className="hidden w-32 sm:table-cell">Kategori</AdminTableHead>
-						<AdminTableHead className="hidden w-36 sm:table-cell">Dibuka</AdminTableHead>
+						<AdminTableHead className="w-24 text-right">Konten</AdminTableHead>
+						<AdminTableHead className="w-24 text-right">Soal</AdminTableHead>
+						<AdminTableHead className="hidden w-36 text-right sm:table-cell">Diperbarui</AdminTableHead>
 						<AdminTableHead className="text-right">
 							<span className="sr-only">Aksi</span>
 						</AdminTableHead>
@@ -200,7 +202,7 @@ function ClassesTableContent({
 								</Button>
 							) : undefined
 						}
-						columns={4}
+						columns={5}
 					>
 						{items.map((subject) => (
 							<SubjectRow
@@ -242,14 +244,21 @@ function SubjectRow({
 							{subject.name}
 						</Link>
 					}
-					subtitle={gradeLabel(subject.category, subject.gradeLevel)}
+					subtitle={
+						subject.category === "utbk"
+							? SUBJECT_CATEGORY_LABELS.utbk
+							: gradeLabel(subject.category, subject.gradeLevel)
+					}
 				/>
 			</AdminTableCell>
-			<AdminTableCell className="hidden sm:table-cell">
-				<AdminChip>{subject.category}</AdminChip>
+			<AdminTableCell className="text-right">
+				<span className="tabular-nums">{subject.totalContent}</span>
 			</AdminTableCell>
-			<AdminTableCell variant="muted" className="hidden sm:table-cell">
-				{subject.hasViewed ? "Sudah dibuka" : "—"}
+			<AdminTableCell className="text-right">
+				<span className="tabular-nums">{subject.totalQuestions}</span>
+			</AdminTableCell>
+			<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
+				{formatDateMedium(new Date(subject.updatedAt))}
 			</AdminTableCell>
 			<AdminTableCell className="relative z-10 text-right">
 				<div className="flex items-center justify-end">
