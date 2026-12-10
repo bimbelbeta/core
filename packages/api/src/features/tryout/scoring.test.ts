@@ -129,8 +129,8 @@ describe("scoreComplexChoice", () => {
 		expect(scoreComplexChoice([1], noCorrect)).toBe(false);
 	});
 
-	test("ignores stale deleted choice IDs in selectedIds", () => {
-		expect(scoreComplexChoice([1, 2, 999], choices)).toBe(true);
+	test("rejects unknown choice IDs in selectedIds", () => {
+		expect(scoreComplexChoice([1, 2, 999], choices)).toBe(false);
 		expect(scoreComplexChoice([1, 2, 3, 999], choices)).toBe(false);
 	});
 });

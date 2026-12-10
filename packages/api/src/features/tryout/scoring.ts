@@ -42,10 +42,8 @@ export function scoreMultipleChoice(isCorrect: boolean | null | undefined): bool
 export function scoreComplexChoice(selectedIds: number[], choices: Array<{ id: number; isCorrect: boolean }>): boolean {
 	const correctChoiceIds = choices.filter((c) => c.isCorrect).map((c) => c.id);
 	if (correctChoiceIds.length === 0) return false;
-	const validChoiceIds = new Set(choices.map((c) => c.id));
-	const filteredSelectedIds = selectedIds.filter((id) => validChoiceIds.has(id));
-	const selectedIncorrectChoices = filteredSelectedIds.filter((id) => !correctChoiceIds.includes(id));
-	const allCorrectSelected = correctChoiceIds.every((id) => filteredSelectedIds.includes(id));
+	const selectedIncorrectChoices = selectedIds.filter((id) => !correctChoiceIds.includes(id));
+	const allCorrectSelected = correctChoiceIds.every((id) => selectedIds.includes(id));
 	const noIncorrectSelected = selectedIncorrectChoices.length === 0;
 	return allCorrectSelected && noIncorrectSelected;
 }

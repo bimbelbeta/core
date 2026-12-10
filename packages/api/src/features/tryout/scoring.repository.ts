@@ -14,10 +14,10 @@ import type { SubtestAttemptRow, SubtestRow } from "./repository";
 import {
 	calcTotalScore,
 	getScoreFromMap,
-	type SubtestMaxScoreInput,
 	scoreComplexChoice,
 	scoreEssay,
 	scoreMultipleChoice,
+	type SubtestMaxScoreInput,
 	type TryoutScoreResult,
 } from "./scoring";
 
@@ -151,6 +151,16 @@ export function createScoringRepository(client: DbClient) {
 						and (
 							(${questionChoice.isCorrect} and not (${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds})))
 							or (not ${questionChoice.isCorrect} and ${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds}))
+						)
+					)
+					and not exists (
+						select 1
+						from unnest(${tryoutUserAnswer.selectedChoiceIds}) as selected_id
+						where not exists (
+							select 1
+							from ${questionChoice}
+							where ${questionChoice.questionId} = ${question.id}
+							and ${questionChoice.id} = selected_id
 						)
 					)
 				when ${question.type} = 'essay' then

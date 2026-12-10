@@ -30,7 +30,6 @@ function makeSession(userId: string, role: "admin" | "user"): Session {
 			createdAt: now,
 			updatedAt: now,
 			role,
-			isPremium: false,
 			premiumExpiresAt: null,
 			tryoutCredits: 0,
 			targetUniversityId: null,
@@ -160,7 +159,7 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 				deadline: new Date(Date.now() + 60_000),
 				completedAt: new Date(),
 				status: "finished",
-				score: "80.00",
+				score: 80,
 			})
 			.returning();
 		await db.insert(tryoutAttempt).values({
@@ -171,7 +170,7 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 			completedAt: new Date(),
 			status: "finished",
 			isRevoked: true,
-			score: "95.00",
+			score: 95,
 		});
 
 		const result = await call(appRouter.tryout.result, { attemptId: started.id }, studentOptions);
@@ -287,7 +286,7 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 					deadline,
 					completedAt: now,
 					status: "finished",
-					score: "950",
+					score: 950,
 				},
 				{
 					userId: studentUserId,
@@ -296,7 +295,7 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 					deadline,
 					completedAt: now,
 					status: "finished",
-					score: "950",
+					score: 950,
 				},
 				{
 					userId: otherUserId,
@@ -306,7 +305,7 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 					completedAt: now,
 					status: "finished",
 					isRevoked: true,
-					score: "950",
+					score: 950,
 				},
 				{
 					userId: otherUserId,
@@ -321,8 +320,8 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 
 		for (const att of [attempt1!, attempt2Retake!, attempt3Revoked!]) {
 			await db.insert(tryoutSubtestAttempt).values([
-				{ tryoutAttemptId: att.id, subtestId: s1!.id, deadline, completedAt: now, status: "finished", score: "900" },
-				{ tryoutAttemptId: att.id, subtestId: s2!.id, deadline, completedAt: now, status: "finished", score: "1000" },
+				{ tryoutAttemptId: att.id, subtestId: s1!.id, deadline, completedAt: now, status: "finished", score: 900 },
+				{ tryoutAttemptId: att.id, subtestId: s2!.id, deadline, completedAt: now, status: "finished", score: 1000 },
 			]);
 			await db.insert(tryoutUserAnswer).values([
 				{ attemptId: att.id, questionId: qMc!.id, selectedChoiceId: mcA!.id },
@@ -379,12 +378,32 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 		);
 		expect(await readAttemptScore(attempt1!.id)).toEqual({ status: "finished", score: 50 });
 
-		await call(appRouter.admin.tryout.questions.removeChoice, { id: cxC!.id }, adminOptions);
+		await call(appRouter.admin.tryout.questions.updateChoice, { id: cxC!.id, isCorrect: true }, adminOptions);
 		expect(await readAttemptScore(attempt1!.id)).toEqual({ status: "finished", score: 550 });
-		const resultAfterChoiceDelete = await call(appRouter.tryout.result, { attemptId: attempt1!.id }, studentOptions);
-		expect(resultAfterChoiceDelete.subtestAttempts.find((sa) => sa.subtestId === s2!.id)).toMatchObject({
+		const resultAfterChoiceUpdate = await call(appRouter.tryout.result, { attemptId: attempt1!.id }, studentOptions);
+		expect(resultAfterChoiceUpdate.subtestAttempts.find((sa) => sa.subtestId === s2!.id)).toMatchObject({
 			score: 1000,
 			correctCount: 1,
+			questionCount: 1,
+		});
+		const exportAfterChoiceUpdate = await call(
+			appRouter.admin.tryout.attempts.export,
+			{ id: utbkTryout!.id, includeRetakes: false },
+			adminOptions,
+		);
+		const exportedStudent = exportAfterChoiceUpdate.rows.find((r) => r.attemptId === attempt1!.id);
+		expect(exportedStudent?.subtestScores.find((s) => s.subtestId === s2!.id)).toMatchObject({
+			score: 1000,
+			correctCount: 1,
+			questionCount: 1,
+		});
+
+		await call(appRouter.admin.tryout.questions.removeChoice, { id: cxC!.id }, adminOptions);
+		expect(await readAttemptScore(attempt1!.id)).toEqual({ status: "finished", score: 50 });
+		const resultAfterChoiceDelete = await call(appRouter.tryout.result, { attemptId: attempt1!.id }, studentOptions);
+		expect(resultAfterChoiceDelete.subtestAttempts.find((sa) => sa.subtestId === s2!.id)).toMatchObject({
+			score: 0,
+			correctCount: 0,
 			questionCount: 1,
 		});
 		const exportAfterChoiceDelete = await call(
@@ -392,15 +411,12 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 			{ id: utbkTryout!.id, includeRetakes: false },
 			adminOptions,
 		);
-		const exportedStudent = exportAfterChoiceDelete.rows.find((r) => r.attemptId === attempt1!.id);
-		expect(exportedStudent?.subtestScores.find((s) => s.subtestId === s2!.id)).toMatchObject({
-			score: 1000,
-			correctCount: 1,
+		const exportedStudentAfterDelete = exportAfterChoiceDelete.rows.find((r) => r.attemptId === attempt1!.id);
+		expect(exportedStudentAfterDelete?.subtestScores.find((s) => s.subtestId === s2!.id)).toMatchObject({
+			score: 0,
+			correctCount: 0,
 			questionCount: 1,
 		});
-
-		await call(appRouter.admin.tryout.questions.updateChoice, { id: cxA!.id, isCorrect: false }, adminOptions);
-		expect(await readAttemptScore(attempt1!.id)).toEqual({ status: "finished", score: 50 });
 
 		await call(
 			appRouter.admin.tryout.subtest.update,

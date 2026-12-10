@@ -478,14 +478,16 @@ export function createTryoutAdminService({
 				throw new DomainError("BAD_REQUEST", "Question IDs tidak boleh kosong");
 			}
 
-			const removedCount = await withTransaction(async ({ subtestQuestions: txSubtestQuestions, scoring: txScoring }) => {
-				const tryoutId = await txScoring.findTryoutIdBySubtestId(input.subtestId);
-				const removed = await txSubtestQuestions.deleteSubtestQuestions(input.subtestId, input.questionIds);
-				if (removed.length > 0 && tryoutId !== undefined) {
-					await txScoring.recalculateForTryouts([tryoutId]);
-				}
-				return removed.length;
-			});
+			const removedCount = await withTransaction(
+				async ({ subtestQuestions: txSubtestQuestions, scoring: txScoring }) => {
+					const tryoutId = await txScoring.findTryoutIdBySubtestId(input.subtestId);
+					const removed = await txSubtestQuestions.deleteSubtestQuestions(input.subtestId, input.questionIds);
+					if (removed.length > 0 && tryoutId !== undefined) {
+						await txScoring.recalculateForTryouts([tryoutId]);
+					}
+					return removed.length;
+				},
+			);
 
 			return {
 				message: "Questions berhasil dihapus dari subtest",
