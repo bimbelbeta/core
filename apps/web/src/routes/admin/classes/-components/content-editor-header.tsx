@@ -1,3 +1,4 @@
+import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -10,7 +11,9 @@ import {
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Typography } from "@/components/ui/typography";
+import { useFieldContext } from "@/lib/form-context";
 
 interface AdminContentDeleteDialogProps {
 	triggerLabel: string;
@@ -56,6 +59,16 @@ export function AdminContentEditorHeader({ title, children }: AdminContentEditor
 		<div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
 			<Typography variant="subtitle4">{title}</Typography>
 			<div className="flex items-center gap-2">{children}</div>
+		</div>
+	);
+}
+
+export function ContentEditorField({ label }: { label: string }) {
+	const field = useFieldContext<Record<string, unknown>>();
+	return (
+		<div className="space-y-2">
+			<TiptapSimpleEditor label={label} content={field.state.value} onChange={field.handleChange} />
+			<FieldError errors={field.state.meta.errors} />
 		</div>
 	);
 }

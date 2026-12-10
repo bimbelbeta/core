@@ -5,7 +5,6 @@ import { type } from "arktype";
 import { useState } from "react";
 import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
-import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -18,7 +17,11 @@ import { useDebounceValue } from "@/hooks/use-debounce-value";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { extractYouTubeId } from "@/lib/youtube";
-import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
+import {
+	AdminContentDeleteDialog,
+	AdminContentEditorHeader,
+	ContentEditorField,
+} from "../-components/content-editor-header";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/video")({
 	staticData: { breadcrumb: "Video" },
@@ -178,19 +181,12 @@ function RouteComponent() {
 						</div>
 					)}
 
-					<form.Field name="content">
-						{(field) => (
-							<div className="space-y-2">
-								<Label>Konten Video (Deskripsi)</Label>
-								<TiptapSimpleEditor
-									label="Konten Video (Deskripsi)"
-									content={field.state.value}
-									onChange={(c) => field.handleChange(c)}
-								/>
-								<FieldError errors={field.state.meta.errors} />
-							</div>
-						)}
-					</form.Field>
+					<div className="space-y-2">
+						<Label>Konten Video (Deskripsi)</Label>
+						<form.AppField name="content">
+							{() => <ContentEditorField label="Konten Video (Deskripsi)" />}
+						</form.AppField>
+					</div>
 				</form.Form>
 			</form.AppForm>
 		</div>

@@ -2,15 +2,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import Loader from "@/components/shared/loader";
-import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
-import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
+import {
+	AdminContentDeleteDialog,
+	AdminContentEditorHeader,
+	ContentEditorField,
+} from "../-components/content-editor-header";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/notes")({
 	staticData: { breadcrumb: "Catatan" },
@@ -114,18 +116,7 @@ function RouteComponent() {
 
 			<form.AppForm>
 				<form.Form className="space-y-3">
-					<form.Field name="content">
-						{(field) => (
-							<div className="space-y-2">
-								<TiptapSimpleEditor
-									label="Catatan Materi"
-									content={field.state.value}
-									onChange={(c) => field.handleChange(c)}
-								/>
-								<FieldError errors={field.state.meta.errors} />
-							</div>
-						)}
-					</form.Field>
+					<form.AppField name="content">{() => <ContentEditorField label="Catatan Materi" />}</form.AppField>
 				</form.Form>
 			</form.AppForm>
 		</div>
