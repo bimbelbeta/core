@@ -3,12 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import ErrorComponent from "@/components/shared/error";
-import { buttonVariants } from "@/components/ui/button-variants";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
+import { QuestionGridToggle } from "./-components/question-grid";
 import { TimeUpDialog } from "./-components/time-up-dialog";
 import { TryoutBreak } from "./-components/tryout-break";
 import { TryoutGreeting } from "./-components/tryout-greeting";
@@ -27,17 +28,10 @@ type TimeUpNotice = { kind: "next" | "completed"; subtestId: number };
 
 function BackButton() {
 	return (
-		<Link
-			to="/tryout"
-			className={buttonVariants({
-				variant: "outline",
-				className:
-					"border-secondary-700 text-secondary-700 hover:bg-secondary-100 gap-2 self-start rounded-lg border bg-white text-xs font-normal shadow-xs",
-			})}
-		>
+		<Button variant="outline-secondary" className="self-start" render={<Link to="/tryout" />}>
 			<ArrowLeftIcon className="size-5" weight="bold" />
 			Kembali
-		</Link>
+		</Button>
 	);
 }
 
@@ -150,9 +144,16 @@ function RouteComponent() {
 	return (
 		<div className={cn("flex flex-col gap-4", view === "questions" && !isOnBreak && "h-screen-inset")}>
 			{!isOnBreak && (
-				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+				<div className="flex flex-wrap items-center justify-between gap-3">
 					<BackButton />
-					<TryoutInfoBar />
+					{view === "questions" && (
+						<div className="sm:hidden">
+							<QuestionGridToggle />
+						</div>
+					)}
+					<div className="min-w-0 max-sm:hidden sm:ml-auto">
+						<TryoutInfoBar />
+					</div>
 				</div>
 			)}
 

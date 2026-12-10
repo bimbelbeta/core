@@ -12,7 +12,6 @@ interface TryoutStore {
 	complexAnswers: Record<number, number[]>;
 	essayAnswers: Record<number, string>;
 	raguRaguIds: Set<number>;
-	showQuestionGrid: boolean;
 
 	setView: (view: "greeting" | "questions") => void;
 	setQuestions: (questions: TryoutQuestion[]) => void;
@@ -24,8 +23,6 @@ interface TryoutStore {
 	removeAnswer: (questionId: number) => void;
 	removeComplexAnswer: (questionId: number) => void;
 	toggleRaguRagu: (questionId: number) => void;
-	setShowQuestionGrid: (show: boolean) => void;
-	toggleQuestionGrid: () => void;
 	nextQuestion: () => void;
 	prevQuestion: () => void;
 	reset: () => void;
@@ -40,7 +37,6 @@ export const useTryoutStore = create<TryoutStore>((set, _get) => ({
 	complexAnswers: {},
 	essayAnswers: {},
 	raguRaguIds: new Set(),
-	showQuestionGrid: false,
 
 	setView: (view) => set({ view }),
 
@@ -92,10 +88,6 @@ export const useTryoutStore = create<TryoutStore>((set, _get) => ({
 			return { raguRaguIds: newRaguRaguIds };
 		}),
 
-	setShowQuestionGrid: (show) => set({ showQuestionGrid: show }),
-
-	toggleQuestionGrid: () => set((state) => ({ showQuestionGrid: !state.showQuestionGrid })),
-
 	nextQuestion: () =>
 		set((state) => ({
 			currentQuestionIndex: Math.min(state.questions.length - 1, state.currentQuestionIndex + 1),
@@ -116,7 +108,6 @@ export const useTryoutStore = create<TryoutStore>((set, _get) => ({
 			complexAnswers: {},
 			essayAnswers: {},
 			raguRaguIds: new Set(),
-			showQuestionGrid: false,
 		}),
 }));
 

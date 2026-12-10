@@ -1,7 +1,5 @@
-import { ClockIcon, ListIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
@@ -9,6 +7,7 @@ import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
+import { QuestionGridToggle } from "./question-grid";
 
 type CountdownProps = {
 	hours: string;
@@ -25,7 +24,7 @@ export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
-	const { currentQuestionIndex, currentQuestion, raguRaguIds, toggleQuestionGrid } = useTryoutStore();
+	const { currentQuestionIndex, currentQuestion, raguRaguIds } = useTryoutStore();
 
 	const { data } = useQuery(
 		orpc.tryout.find.queryOptions({
@@ -41,7 +40,7 @@ export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
 
 	return (
 		<>
-			<div className="flex justify-between gap-2 max-sm:flex-col lg:items-center">
+			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-col">
 					<Typography tabularNums variant="subtitle2" as="p">
 						Soal Nomor {currentQuestionIndex + 1}
@@ -52,7 +51,7 @@ export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
 					</Typography>
 				</div>
 
-				<div className="flex shrink-0 items-center gap-2">
+				<div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
 					{isDoubtful && (
 						<div className={cn(buttonVariants({ size: "xs", variant: "warning" }), "pointer-events-none")}>
 							Ragu-Ragu
@@ -69,17 +68,15 @@ export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
 								isExpired && "text-destructive",
 							)}
 						>
-							<ClockIcon className="size-4 sm:hidden" />
-							<span className="max-sm:sr-only">Sisa waktu:</span>
+							Sisa waktu:
 							<span className="font-semibold tabular-nums">
 								{hours}:{minutes}:{seconds}
 							</span>
 						</div>
 					)}
-					<Button size="xs" variant="default" onClick={toggleQuestionGrid}>
-						<ListIcon className="size-5" />
-						Daftar Soal
-					</Button>
+					<div className="max-sm:hidden">
+						<QuestionGridToggle />
+					</div>
 				</div>
 			</div>
 			<Separator className="w-full" />
