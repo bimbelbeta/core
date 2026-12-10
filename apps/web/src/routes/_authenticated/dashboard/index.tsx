@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { createMeta } from "@/lib/seo-utils";
 import { LastClasses } from "../-components/last-classes";
-import { DashboardFire } from "./-components/dashboard-fire";
+import { ActiveTryoutsSection } from "./-components/active-tryouts-section";
 import { DashboardMainCard } from "./-components/dashboard-main-card";
+import { TargetUniversityCard } from "./-components/target-university-card";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
 	head: () => ({
@@ -21,33 +23,83 @@ function RouteComponent() {
 	const firstName = session?.user.name.split(" ")[0] || "User";
 
 	return (
-		<>
-			<section className="flex items-center gap-2">
-				<DashboardFire />
-				<div className="min-w-0 space-y-1">
-					<Typography truncate variant="display" title={firstName}>
-						Halo, {firstName}!
-					</Typography>
-					<Typography>Kembali belajar bersama bimbel-beta</Typography>
+		<div className="space-y-8 pb-15">
+			<section className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-stretch md:gap-6">
+				<Card
+					variant="greeting"
+					className="relative flex min-h-44 flex-col justify-between overflow-hidden md:col-span-4 md:min-h-93"
+				>
+					<div className="relative z-10 min-w-0 space-y-1">
+						<div className="text-neutral-1000">
+							<Typography truncate variant="title" weight="bold" title={firstName}>
+								Halo, {firstName}!
+							</Typography>
+						</div>
+						<Typography variant="caption" tone="muted">
+							Kembali belajar bersama bimbel-beta
+						</Typography>
+					</div>
+
+					<div
+						aria-hidden
+						className="bg-secondary-100/80 pointer-events-none absolute -right-15 -bottom-30 size-44 rounded-full md:size-80"
+					/>
+					<div
+						aria-hidden
+						className="border-primary-100 pointer-events-none absolute left-3 size-8 rounded-full border-3 md:bottom-35 md:size-17"
+					/>
+					<div
+						aria-hidden
+						className="border-secondary-700/40 pointer-events-none absolute left-7 size-8 rounded-full border-3 md:bottom-20 md:size-6"
+					/>
+					<div
+						aria-hidden
+						className="border-secondary-700/30 pointer-events-none absolute left-25 size-8 rounded-full border-3 md:bottom-50 md:size-4"
+					/>
+					<img
+						src="/images/dashboard-main.png"
+						width={176}
+						height={176}
+						alt=""
+						className="pointer-events-none absolute bottom-10 scale-175 select-none"
+					/>
+				</Card>
+
+				<div className="grid grid-rows-3 gap-3 md:col-span-8 md:gap-4">
+					<DashboardMainCard
+						title="Lihat semua kelas!"
+						description="Gabung kelas untuk dapat mengikuti pelajaran"
+						to="/classes"
+						src="/images/dashboard-card-1.png"
+						accent="teal"
+						imageClassName="top-1/2 left-1/2 w-39/20 -translate-x-3/4 -translate-y-9/20"
+					/>
+					<DashboardMainCard
+						title="Tryout UTBK"
+						description="Yuk belajar bersama untuk sukses dalam UTBK!"
+						to="/tryout"
+						search={{ level: "utbk" }}
+						src="/images/dashboard-card-2.png"
+						accent="blue"
+						imageClassName="inset-0 size-full object-cover"
+					/>
+					<DashboardMainCard
+						title="Tryout TKA"
+						description="Yuk belajar bersama untuk sukses dalam TKA!"
+						to="/tryout"
+						search={{ level: "tka" }}
+						src="/images/dashboard-card-3.png"
+						accent="purple"
+						imageClassName="inset-0 size-full -scale-x-100 object-cover"
+					/>
 				</div>
 			</section>
 
-			<section className="grid gap-6 md:grid-cols-2">
-				<DashboardMainCard
-					title="Lihat semua kelas!"
-					description="Gabung kelas untuk dapat mengikuti pelajaran"
-					to="/classes"
-					src="/images/main-card-kelas.webp"
-				/>
-				<DashboardMainCard
-					title="Tryout UTBK"
-					description="Yuk belajar bersama untuk sukses dalam UTBK!"
-					to="/tryout"
-					src="/images/main-card-tryout.webp"
-				/>
-			</section>
+			<ActiveTryoutsSection />
+
+			<TargetUniversityCard />
 
 			<LastClasses />
-		</>
+		</div>
 	);
 }

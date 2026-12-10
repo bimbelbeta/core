@@ -22,13 +22,17 @@ const saveToStorage = createClientOnlyFn((key: string, data: string) => {
 
 const subscribeToStorage = () => () => {};
 
-const emptyTarget: { universityId: number | null; studyProgramId: number | null } = {
-	universityId: null,
-	studyProgramId: null,
-};
+interface TargetSelectionDialogProps {
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
+}
 
-export function TargetSelectionDialog() {
-	const queryClient = useQueryClient();
+interface TargetFormValues {
+	universityId: number | null;
+	studyProgramId: number | null;
+}
+
+export function TargetSelectionDialog({ open: controlledOpen, onOpenChange }: TargetSelectionDialogProps = {}) {
 	const { session } = useRouteContext({ from: "/_authenticated" });
 	const userKey = session?.user?.email || session?.user?.id || "guest";
 	const { data } = useQuery(orpc.userSettings.findTarget.queryOptions());
@@ -42,13 +46,71 @@ export function TargetSelectionDialog() {
 	const recentlyDismissed =
 		dismissedAt !== null && now - new Date(dismissedAt).getTime() < TIME_ELAPSED_BEFORE_SHOWING_AGAIN;
 	const [closed, setClosed] = useState(false);
-	const open = !!data && !data.studyProgram && !recentlyDismissed && !closed;
+
+	const isControlled = controlledOpen !== undefined;
+	const open = isControlled ? controlledOpen : !!data && !data.studyProgram && !recentlyDismissed && !closed;
+
+	const dismiss = () => {
+		if (isControlled) {
+			onOpenChange?.(false);
+			return;
+		}
+		setClosed(true);
+		saveToStorage(`target-dialog-dismissed-${userKey}`, new Date().toISOString());
+	};
+
+	const handleSaved = () => {
+		if (isControlled) {
+			onOpenChange?.(false);
+			return;
+		}
+		setClosed(true);
+	};
+
+	const hasExistingTarget = Boolean(data?.university && data?.studyProgram);
+
+	return (
+		<Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && dismiss()}>
+			<DialogContent showCloseButton={true}>
+				<DialogHeader>
+					<DialogTitle>
+						{hasExistingTarget ? "Ubah Target Universitas Kamu" : "Set Target Universitas Kamu"}
+					</DialogTitle>
+					<DialogDescription>
+						Pilih universitas dan program studi yang kamu incar. Data ini akan membantumu memantau perkembangan
+						belajarmu.
+					</DialogDescription>
+				</DialogHeader>
+
+				{open && (
+					<TargetSelectionForm
+						key={`${data?.university?.id ?? "none"}-${data?.studyProgram?.id ?? "none"}`}
+						onDismiss={dismiss}
+						onSaved={handleSaved}
+						cancelLabel={isControlled ? "Batal" : "Nanti aja"}
+					/>
+				)}
+			</DialogContent>
+		</Dialog>
+	);
+}
+
+interface TargetSelectionFormProps {
+	onDismiss: () => void;
+	onSaved: () => void;
+	cancelLabel: string;
+}
+
+function TargetSelectionForm({ onDismiss, onSaved, cancelLabel }: TargetSelectionFormProps) {
+	const queryClient = useQueryClient();
+	const { data } = useQuery(orpc.userSettings.findTarget.queryOptions());
 
 	const updateMutation = useMutation(
 		orpc.userSettings.update.mutationOptions({
 			onSuccess: () => {
-				setClosed(true);
+				toast.success("Target universitas berhasil disimpan");
 				queryClient.invalidateQueries({ queryKey: orpc.userSettings.findTarget.queryKey() });
+				onSaved();
 			},
 			onError: (error: Error) => {
 				toast.error(error.message || "Gagal menyimpan target");
@@ -56,8 +118,13 @@ export function TargetSelectionDialog() {
 		}),
 	);
 
+	const defaultValues: TargetFormValues = {
+		universityId: data?.university?.id ?? null,
+		studyProgramId: data?.studyProgram?.id ?? null,
+	};
+
 	const form = useAppForm({
-		defaultValues: emptyTarget,
+		defaultValues,
 		onSubmit: async ({ value }) => {
 			if (!value.universityId || !value.studyProgramId) {
 				toast.error("Mohon pilih universitas dan program studi");
@@ -71,104 +138,87 @@ export function TargetSelectionDialog() {
 	});
 	const { data: universities, isPending } = useQuery(orpc.university.list.queryOptions({ input: {} }));
 
-	const dismiss = () => {
-		setClosed(true);
-		saveToStorage(`target-dialog-dismissed-${userKey}`, new Date().toISOString());
-	};
-
 	return (
-		<Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && dismiss()}>
-			<DialogContent showCloseButton={true}>
-				<DialogHeader>
-					<DialogTitle>Set Target Universitas Kamu</DialogTitle>
-					<DialogDescription>
-						Pilih universitas dan program studi yang kamu incar. Data ini akan membantumu memantau perkembangan
-						belajarmu.
-					</DialogDescription>
-				</DialogHeader>
+		<form.AppForm>
+			<form.Form className="space-y-6">
+				<form.Field
+					name="universityId"
+					validators={{
+						onChange: type("number"),
+					}}
+				>
+					{(field) => (
+						<div className="space-y-2">
+							<Label htmlFor={field.name}>
+								Universitas
+								{isPending && <Spinner className="inline size-3" />}
+							</Label>
+							<Select
+								value={field.state.value?.toString() ?? ""}
+								onValueChange={(value) => {
+									const prevUniversityId = field.state.value;
+									field.handleChange(Number.parseInt(value, 10));
+									form.setFieldValue("studyProgramId", null);
+									if (prevUniversityId) {
+										queryClient.removeQueries({
+											queryKey: orpc.university.listProgramsByUniversity.queryKey({
+												input: { universityId: prevUniversityId },
+											}),
+										});
+									}
+								}}
+								disabled={isPending || (universities?.items && universities.items.length < 1)}
+							>
+								<SelectTrigger id={field.name}>
+									<SelectValue placeholder="Pilih universitas" />
+								</SelectTrigger>
+								<SelectContent>
+									{universities?.items?.map((uni) => (
+										<SelectItem key={uni.id} value={uni.id.toString()}>
+											{uni.name}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+							{universities?.items && universities.items.length < 1 && (
+								<Typography variant="caption" tone="destructive">
+									Belum ada data Universitas. Silahkan coba lagi nanti
+								</Typography>
+							)}
+						</div>
+					)}
+				</form.Field>
 
-				<form.AppForm>
-					<form.Form className="space-y-6">
+				<form.Subscribe selector={(state) => state.values.universityId}>
+					{(universityId) => (
 						<form.Field
-							name="universityId"
+							name="studyProgramId"
 							validators={{
 								onChange: type("number"),
 							}}
 						>
 							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>
-										Universitas
-										{isPending && <Spinner className="inline size-3" />}
-									</Label>
-									<Select
-										value={field.state.value?.toString() ?? ""}
-										onValueChange={(value) => {
-											const prevUniversityId = field.state.value;
-											field.handleChange(Number.parseInt(value, 10));
-											form.setFieldValue("studyProgramId", null);
-											if (prevUniversityId) {
-												queryClient.removeQueries({
-													queryKey: orpc.university.listProgramsByUniversity.queryKey({
-														input: { universityId: prevUniversityId },
-													}),
-												});
-											}
-										}}
-										disabled={isPending || (universities?.items && universities.items.length < 1)}
-									>
-										<SelectTrigger id={field.name}>
-											<SelectValue placeholder="Pilih universitas" />
-										</SelectTrigger>
-										<SelectContent>
-											{universities?.items?.map((uni) => (
-												<SelectItem key={uni.id} value={uni.id.toString()}>
-													{uni.name}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-									{universities?.items && universities.items.length < 1 && (
-										<Typography variant="caption" tone="destructive">
-											Belum ada data Universitas. Silahkan coba lagi nanti
-										</Typography>
-									)}
-								</div>
+								<StudyProgramField
+									universityId={universityId}
+									name={field.name}
+									value={field.state.value}
+									onChange={(val) => field.handleChange(val)}
+								/>
 							)}
 						</form.Field>
+					)}
+				</form.Subscribe>
 
-						<form.Subscribe selector={(state) => state.values.universityId}>
-							{(universityId) => (
-								<form.Field
-									name="studyProgramId"
-									validators={{
-										onChange: type("number"),
-									}}
-								>
-									{(field) => (
-										<StudyProgramField
-											universityId={universityId}
-											name={field.name}
-											value={field.state.value}
-											onChange={(val) => field.handleChange(val)}
-										/>
-									)}
-								</form.Field>
-							)}
-						</form.Subscribe>
-
-						<div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-							<Button type="button" variant="outline" onClick={dismiss} className="sm:w-auto">
-								Nanti aja
-							</Button>
-							<form.SubmitButton size="default" className="sm:w-auto">
-								Simpan
-							</form.SubmitButton>
-						</div>
-					</form.Form>
-				</form.AppForm>
-			</DialogContent>
-		</Dialog>
+				<div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+					<Button type="button" variant="outline" onClick={onDismiss} className="sm:w-auto">
+						{cancelLabel}
+					</Button>
+					<form.SubmitButton size="default" className="sm:w-auto">
+						Simpan
+					</form.SubmitButton>
+				</div>
+			</form.Form>
+		</form.AppForm>
 	);
 }
 
