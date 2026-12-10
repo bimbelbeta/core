@@ -116,10 +116,8 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 						title={`Belum ada TryOut ${level.toUpperCase()} yang tersedia`}
 						desc={`Paket TryOut ${level.toUpperCase()} baru sedang disiapkan. Cek kembali jadwal berikutnya atau lihat riwayat hasil tryoutmu.`}
 						action={
-							<Button asChild>
-								<Link to="/tryout" search={{ level, tab: "hasil" }} resetScroll={false}>
-									Lihat Hasil TryOut
-								</Link>
+							<Button render={<Link to="/tryout" search={{ level, tab: "hasil" }} resetScroll={false} />}>
+								Lihat Hasil TryOut
 							</Button>
 						}
 					/>
@@ -227,18 +225,18 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 				</TryoutStartConfirmation>
 			)}
 			{tryout.status === "berlangsung" && (
-				<Button asChild className="w-full">
-					<Link to="/tryout/$tryoutId" params={{ tryoutId: tryout.id.toString() }}>
-						Lanjutkan Tryout
-						<ArrowRightIcon weight="bold" />
-					</Link>
+				<Button className="w-full" render={<Link to="/tryout/$tryoutId" params={{ tryoutId: tryout.id.toString() }} />}>
+					Lanjutkan Tryout
+					<ArrowRightIcon weight="bold" />
 				</Button>
 			)}
 			{tryout.status === "selesai" && tryout.attemptId !== null && (
-				<Button variant="outline" asChild className="w-full">
-					<Link to="/tryout/results/$attemptId" params={{ attemptId: tryout.attemptId.toString() }}>
-						Lihat Hasil & Pembahasan
-					</Link>
+				<Button
+					variant="outline"
+					className="w-full"
+					render={<Link to="/tryout/results/$attemptId" params={{ attemptId: tryout.attemptId.toString() }} />}
+				>
+					Lihat Hasil & Pembahasan
 				</Button>
 			)}
 			{isMuted && (
