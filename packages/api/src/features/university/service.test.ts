@@ -30,6 +30,8 @@ function createFakeRepository(): FakeRepository {
 		findUniversityProgramDetail: mock(async () => undefined),
 		listProgramYearlyRowsByUniversity: mock(async () => []),
 		findUniversity: mock(async () => undefined),
+		findUniversityIdBySlug: mock(async () => undefined),
+		findStudyProgramIdBySlug: mock(async () => undefined),
 		createUniversity: mock(async () => undefined),
 		updateUniversity: mock(async () => undefined),
 		deleteUniversity: mock(async () => undefined),
