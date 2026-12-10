@@ -2,6 +2,7 @@ import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 
 import { DomainError } from "@/lib/domain-error";
+import { availabilityOf } from "./availability";
 import { createTryoutRepository, type TryoutRepository, type TryoutTransaction } from "./repository";
 import { computeOverallDeadline } from "./timeline";
 import { runInTransaction } from "./transaction";
@@ -33,12 +34,9 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 			const now = new Date();
-			if (tryoutData.startsAt && tryoutData.startsAt > now) {
-				throw new DomainError("BAD_REQUEST", "Tryout belum dimulai");
-			}
-			if (tryoutData.endsAt && tryoutData.endsAt < now) {
-				throw new DomainError("BAD_REQUEST", "Tryout sudah selesai");
-			}
+			const availability = availabilityOf(tryoutData, now);
+			if (availability === "upcoming") throw new DomainError("BAD_REQUEST", "Tryout belum dimulai");
+			if (availability === "expired") throw new DomainError("BAD_REQUEST", "Tryout sudah selesai");
 
 			const existingAttempt = await repository.findAttempt(input.id, caller.id);
 			if (existingAttempt) {
