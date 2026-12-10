@@ -1,24 +1,13 @@
-import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import ErrorComponent from "@/components/shared/error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Typography } from "@/components/ui/typography";
-import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
@@ -31,8 +20,6 @@ function RouteComponent() {
 	const { attemptId: rawAttemptId } = Route.useParams();
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
 	const navigate = useNavigate();
-	const session = authClient.useSession();
-	const [showPremiumDialog, setShowPremiumDialog] = useState(false);
 
 	const { data, isPending, error } = useQuery(
 		orpc.tryout.result.queryOptions({
@@ -76,7 +63,6 @@ function RouteComponent() {
 
 	return (
 		<>
-			{/* Header Section */}
 			<div className="space-y-6">
 				<Button variant="default" render={<Link to="/tryout" />}>
 					<ArrowLeftIcon className="mr-2 size-4" />
@@ -86,9 +72,7 @@ function RouteComponent() {
 				<Typography variant="display">Berikut Hasil Tryoutmu!</Typography>
 			</div>
 
-			{/* Score Cards */}
 			<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-				{/* Score */}
 				<Card tone="info">
 					<CardHeader>
 						<CardTitle>Skor</CardTitle>
@@ -126,7 +110,6 @@ function RouteComponent() {
 				) : null}
 			</div>
 
-			{/* Details Section */}
 			<div className="space-y-6">
 				<div className="space-y-1">
 					<Typography variant="title" as="h2">
@@ -147,13 +130,13 @@ function RouteComponent() {
 						</TableHeader>
 						<TableBody>
 							{data.tryout.subtests.map((subtest) => {
-								const score = subtestScores.get(subtest.id);
+								const subtestScore = subtestScores.get(subtest.id);
 
 								return (
 									<TableRow key={subtest.id}>
 										<TableCell>{subtest.name}</TableCell>
 										<TableCell>
-											<span className="tabular-nums">{score ?? 0}</span>
+											<span className="tabular-nums">{subtestScore ?? 0}</span>
 										</TableCell>
 										<TableCell>
 											<span className="tabular-nums">{subtest.duration} Menit</span>
@@ -163,21 +146,13 @@ function RouteComponent() {
 												size="icon-xs"
 												aria-label={`Lihat pembahasan ${subtest.name}`}
 												onClick={() => {
-													if (
-														hasActivePremium(session.data?.user.premiumExpiresAt) ||
-														data.usedCredit ||
-														data.usedAccessCode
-													) {
-														navigate({
-															to: "/tryout/review/$attemptId/$subtestId",
-															params: {
-																attemptId: attemptId.toString(),
-																subtestId: subtest.id.toString(),
-															},
-														});
-													} else {
-														setShowPremiumDialog(true);
-													}
+													navigate({
+														to: "/tryout/review/$attemptId/$subtestId",
+														params: {
+															attemptId: attemptId.toString(),
+															subtestId: subtest.id.toString(),
+														},
+													});
 												}}
 											>
 												<ArrowRightIcon className="size-4 text-white" weight="bold" />
@@ -190,24 +165,6 @@ function RouteComponent() {
 					</Table>
 				</Card>
 			</div>
-
-			<Dialog open={showPremiumDialog} onOpenChange={setShowPremiumDialog}>
-				<DialogContent>
-					<DialogHeader>
-						<DialogTitle>Ups, belum premium!</DialogTitle>
-						<DialogDescription>
-							Maaf, fitur review hanya tersedia untuk pengguna premium. Silakan upgrade akun kamu untuk melihat
-							pembahasan lengkap!
-						</DialogDescription>
-					</DialogHeader>
-					<DialogFooter>
-						<Button variant="outline" onClick={() => setShowPremiumDialog(false)}>
-							Tutup
-						</Button>
-						<Button render={<Link to="/premium" />}>Upgrade Sekarang</Button>
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
 		</>
 	);
 }
