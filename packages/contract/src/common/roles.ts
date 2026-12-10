@@ -1,11 +1,12 @@
+import { userRole } from "@bimbelbeta/db/schema/auth";
 import { type } from "arktype";
+
+export type Role = (typeof userRole.enumValues)[number];
 
 export const ROLES = {
 	USER: "user",
 	ADMIN: "admin",
 	SUPER_ADMIN: "superadmin",
-} as const;
+} as const satisfies Record<string, Role>;
 
-export type Role = (typeof ROLES)[keyof typeof ROLES];
-
-export const RoleSchema = type("'user' | 'admin' | 'superadmin'");
+export const RoleSchema = type.enumerated(...userRole.enumValues);

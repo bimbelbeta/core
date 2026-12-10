@@ -61,10 +61,7 @@ describe("credit service balance", () => {
 		expect(await service.balance(caller)).toEqual({ balance: 5 });
 	});
 
-	test("treats a missing or null balance as zero", async () => {
-		const nullBalance = makeService(makeRepository({ findUserCreditBalance: async () => ({ tryoutCredits: null }) }));
-		expect(await nullBalance.balance(caller)).toEqual({ balance: 0 });
-
+	test("treats a missing row as zero", async () => {
 		const noRow = makeService(makeRepository());
 		expect(await noRow.balance(caller)).toEqual({ balance: 0 });
 	});
@@ -117,14 +114,14 @@ describe("credit service adjust", () => {
 			newBalance: 8,
 			adjustment: 3,
 		});
-		expect(writes).toEqual([{ userId: "user-2", amount: 3, note: "Admin grant", fallbackBalanceAfter: 8 }]);
+		expect(writes).toEqual([{ userId: "user-2", amount: 3, note: "Admin grant" }]);
 	});
 
 	test("keeps an explicit note and reports the balance the write produced", async () => {
 		const writes: Parameters<CreditRepository["applyCreditAdjustment"]>[0][] = [];
 		const service = makeService(
 			makeRepository({
-				findUserCreditBalance: async () => ({ tryoutCredits: null }),
+				findUserCreditBalance: async () => ({ tryoutCredits: 0 }),
 				applyCreditAdjustment: async (params) => {
 					writes.push(params);
 					return { newBalance: 4 };
@@ -138,7 +135,7 @@ describe("credit service adjust", () => {
 			newBalance: 4,
 			adjustment: 2,
 		});
-		expect(writes).toEqual([{ userId: "user-2", amount: 2, note: "Koreksi manual", fallbackBalanceAfter: 2 }]);
+		expect(writes).toEqual([{ userId: "user-2", amount: 2, note: "Koreksi manual" }]);
 	});
 
 	test("labels an unnoted reduction as an adjustment", async () => {
@@ -159,7 +156,7 @@ describe("credit service adjust", () => {
 			newBalance: 3,
 			adjustment: -2,
 		});
-		expect(writes).toEqual([{ userId: "user-2", amount: -2, note: "Admin adjustment", fallbackBalanceAfter: 3 }]);
+		expect(writes).toEqual([{ userId: "user-2", amount: -2, note: "Admin adjustment" }]);
 	});
 });
 

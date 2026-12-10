@@ -1,0 +1,98 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c20cc9c4-d8d2-4202-915f-9199977892c1",
+  "prevIds": [
+    "9bc118d3-ce7b-4d32-ae28-e2067030a807"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "app",
+        "user_role"
+      ],
+      "writes": [
+        "s|enum|app.user_role",
+        "n|enum|app.user_role",
+        "e|enum|app.user_role",
+        "n|type|app.user_role"
+      ],
+      "reads": [
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "user",
+        "role"
+      ],
+      "writes": [
+        "s|colprop|app.user.role.notNull",
+        "s|colprop|app.user.role.type",
+        "s|colprop|app.user.role.default"
+      ],
+      "reads": [
+        "n|tbl|app.user",
+        "n|sch|app",
+        "n|col|app.user.role",
+        "n|enum|app.user_role"
+      ],
+      "sqlHash": "cad856950c540d5b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "user",
+        "tryout_credits"
+      ],
+      "writes": [
+        "s|colprop|app.user.tryout_credits.notNull"
+      ],
+      "reads": [
+        "n|tbl|app.user",
+        "n|sch|app",
+        "n|col|app.user.tryout_credits"
+      ],
+      "sqlHash": "39470692ffa7914f"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "name": "user_role",
+        "values": [
+          "user",
+          "admin",
+          "superadmin"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"app\",\"user\",\"role\"]",
+      "set": {
+        "type": "user_role",
+        "typeSchema": "app",
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"app\",\"user\",\"tryout_credits\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}
