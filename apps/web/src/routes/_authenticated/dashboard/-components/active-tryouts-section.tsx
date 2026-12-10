@@ -74,10 +74,11 @@ export function ActiveTryoutsSection() {
 									</div>
 								</div>
 
-								<Button asChild className="w-full sm:w-auto">
-									<Link to="/tryout/$tryoutId" params={{ tryoutId: item.id.toString() }}>
-										Lanjutkan
-									</Link>
+								<Button
+									className="w-full sm:w-auto"
+									render={<Link to="/tryout/$tryoutId" params={{ tryoutId: item.id.toString() }} />}
+								>
+									Lanjutkan
 								</Button>
 							</div>
 						</Card>

@@ -122,10 +122,11 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 											</Typography>
 										</div>
 										{tryout.attemptStatus === "ongoing" ? (
-											<Button asChild className="w-full">
-												<Link to="/tryout/$tryoutId" params={{ tryoutId: tryout.id.toString() }}>
-													Lanjutkan
-												</Link>
+											<Button
+												className="w-full"
+												render={<Link to="/tryout/$tryoutId" params={{ tryoutId: tryout.id.toString() }} />}
+											>
+												Lanjutkan
 											</Button>
 										) : (
 											<TryoutStartConfirmation tryoutId={tryout.id} disabled={!tryout.isOpen}>
