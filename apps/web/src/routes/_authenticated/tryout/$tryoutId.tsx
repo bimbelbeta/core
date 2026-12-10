@@ -28,7 +28,7 @@ type TimeUpNotice = { kind: "next" | "completed"; subtestId: number };
 
 function BackButton() {
 	return (
-		<Button variant="outline-primary" asChild className="self-start">
+		<Button variant="outline-secondary" asChild className="self-start">
 			<Link to="/tryout">
 				<ArrowLeftIcon className="size-5" weight="bold" />
 				Kembali

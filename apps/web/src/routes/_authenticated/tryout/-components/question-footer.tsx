@@ -96,7 +96,7 @@ export function QuestionFooter() {
 		<>
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<Button
-					variant="outline-primary"
+					variant="outline-secondary"
 					onClick={handlePrev}
 					isPending={submitSubtestMutation.isPending}
 					disabled={currentQuestionIndex === 0}
