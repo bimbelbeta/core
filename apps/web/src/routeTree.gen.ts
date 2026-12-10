@@ -34,6 +34,7 @@ import { Route as AdminQuestionsCreateRouteImport } from './routes/admin/questio
 import { Route as AdminTryoutsIndexRouteImport } from './routes/admin/tryouts/index'
 import { Route as AuthenticatedClassesSubjectIdIndexRouteImport } from './routes/_authenticated/classes/$subjectId/index'
 import { Route as AuthenticatedClassesSubjectIdContentIdRouteImport } from './routes/_authenticated/classes/$subjectId/$contentId'
+import { Route as AuthenticatedTryoutDaftarSubtesTryoutIdRouteImport } from './routes/_authenticated/tryout/daftar-subtes.$tryoutId'
 import { Route as AuthenticatedTryoutResultsAttemptIdRouteImport } from './routes/_authenticated/tryout/results.$attemptId'
 import { Route as AdminSuperadminProductsIndexRouteImport } from './routes/admin/_superadmin/products/index'
 import { Route as AdminSuperadminProductsProductIdRouteImport } from './routes/admin/_superadmin/products/$productId'
@@ -184,6 +185,12 @@ const AuthenticatedClassesSubjectIdContentIdRoute =
     path: '/classes/$subjectId/$contentId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedTryoutDaftarSubtesTryoutIdRoute =
+  AuthenticatedTryoutDaftarSubtesTryoutIdRouteImport.update({
+    id: '/tryout/daftar-subtes/$tryoutId',
+    path: '/tryout/daftar-subtes/$tryoutId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedTryoutResultsAttemptIdRoute =
   AuthenticatedTryoutResultsAttemptIdRouteImport.update({
     id: '/tryout/results/$attemptId',
@@ -321,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/admin/questions/': typeof AdminQuestionsIndexRoute
   '/admin/tryouts/': typeof AdminTryoutsIndexRoute
   '/classes/$subjectId/$contentId': typeof AuthenticatedClassesSubjectIdContentIdRouteWithChildren
+  '/tryout/daftar-subtes/$tryoutId': typeof AuthenticatedTryoutDaftarSubtesTryoutIdRoute
   '/tryout/results/$attemptId': typeof AuthenticatedTryoutResultsAttemptIdRoute
   '/admin/products/$productId': typeof AdminSuperadminProductsProductIdRoute
   '/admin/products/create': typeof AdminSuperadminProductsCreateRoute
@@ -363,6 +371,7 @@ export interface FileRoutesByTo {
   '/admin/questions': typeof AdminQuestionsIndexRoute
   '/admin/tryouts': typeof AdminTryoutsIndexRoute
   '/classes/$subjectId/$contentId': typeof AuthenticatedClassesSubjectIdContentIdRouteWithChildren
+  '/tryout/daftar-subtes/$tryoutId': typeof AuthenticatedTryoutDaftarSubtesTryoutIdRoute
   '/tryout/results/$attemptId': typeof AuthenticatedTryoutResultsAttemptIdRoute
   '/admin/products/$productId': typeof AdminSuperadminProductsProductIdRoute
   '/admin/products/create': typeof AdminSuperadminProductsCreateRoute
@@ -410,6 +419,7 @@ export interface FileRoutesById {
   '/admin/questions/': typeof AdminQuestionsIndexRoute
   '/admin/tryouts/': typeof AdminTryoutsIndexRoute
   '/_authenticated/classes/$subjectId/$contentId': typeof AuthenticatedClassesSubjectIdContentIdRouteWithChildren
+  '/_authenticated/tryout/daftar-subtes/$tryoutId': typeof AuthenticatedTryoutDaftarSubtesTryoutIdRoute
   '/_authenticated/tryout/results/$attemptId': typeof AuthenticatedTryoutResultsAttemptIdRoute
   '/admin/_superadmin/products/$productId': typeof AdminSuperadminProductsProductIdRoute
   '/admin/_superadmin/products/create': typeof AdminSuperadminProductsCreateRoute
@@ -455,6 +465,7 @@ export interface FileRouteTypes {
     | '/admin/questions/'
     | '/admin/tryouts/'
     | '/classes/$subjectId/$contentId'
+    | '/tryout/daftar-subtes/$tryoutId'
     | '/tryout/results/$attemptId'
     | '/admin/products/$productId'
     | '/admin/products/create'
@@ -497,6 +508,7 @@ export interface FileRouteTypes {
     | '/admin/questions'
     | '/admin/tryouts'
     | '/classes/$subjectId/$contentId'
+    | '/tryout/daftar-subtes/$tryoutId'
     | '/tryout/results/$attemptId'
     | '/admin/products/$productId'
     | '/admin/products/create'
@@ -543,6 +555,7 @@ export interface FileRouteTypes {
     | '/admin/questions/'
     | '/admin/tryouts/'
     | '/_authenticated/classes/$subjectId/$contentId'
+    | '/_authenticated/tryout/daftar-subtes/$tryoutId'
     | '/_authenticated/tryout/results/$attemptId'
     | '/admin/_superadmin/products/$productId'
     | '/admin/_superadmin/products/create'
@@ -749,6 +762,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClassesSubjectIdContentIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/tryout/daftar-subtes/$tryoutId': {
+      id: '/_authenticated/tryout/daftar-subtes/$tryoutId'
+      path: '/tryout/daftar-subtes/$tryoutId'
+      fullPath: '/tryout/daftar-subtes/$tryoutId'
+      preLoaderRoute: typeof AuthenticatedTryoutDaftarSubtesTryoutIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/tryout/results/$attemptId': {
       id: '/_authenticated/tryout/results/$attemptId'
       path: '/tryout/results/$attemptId'
@@ -929,6 +949,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedTryoutIndexRoute: typeof AuthenticatedTryoutIndexRoute
   AuthenticatedClassesSubjectIdContentIdRoute: typeof AuthenticatedClassesSubjectIdContentIdRouteWithChildren
+  AuthenticatedTryoutDaftarSubtesTryoutIdRoute: typeof AuthenticatedTryoutDaftarSubtesTryoutIdRoute
   AuthenticatedTryoutResultsAttemptIdRoute: typeof AuthenticatedTryoutResultsAttemptIdRoute
   AuthenticatedClassesSubjectIdIndexRoute: typeof AuthenticatedClassesSubjectIdIndexRoute
   AuthenticatedTryoutReviewAttemptIdSubtestIdRoute: typeof AuthenticatedTryoutReviewAttemptIdSubtestIdRoute
@@ -942,6 +963,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedTryoutIndexRoute: AuthenticatedTryoutIndexRoute,
   AuthenticatedClassesSubjectIdContentIdRoute:
     AuthenticatedClassesSubjectIdContentIdRouteWithChildren,
+  AuthenticatedTryoutDaftarSubtesTryoutIdRoute:
+    AuthenticatedTryoutDaftarSubtesTryoutIdRoute,
   AuthenticatedTryoutResultsAttemptIdRoute:
     AuthenticatedTryoutResultsAttemptIdRoute,
   AuthenticatedClassesSubjectIdIndexRoute:

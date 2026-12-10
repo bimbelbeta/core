@@ -217,7 +217,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 			</div>
 
 			{tryout.status === "dibuka" && (
-				<TryoutStartConfirmation tryoutId={tryout.id}>
+				<TryoutStartConfirmation tryoutId={tryout.id} isUtbk={level === "utbk"}>
 					<Button className="w-full">
 						Kerjakan Tryout
 						<ArrowRightIcon weight="bold" />
@@ -232,7 +232,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 			)}
 			{tryout.status === "selesai" && tryout.attemptId !== null && (
 				<Button
-					variant="outline"
+					variant="outline-secondary"
 					className="w-full"
 					render={<Link to="/tryout/results/$attemptId" params={{ attemptId: tryout.attemptId.toString() }} />}
 				>
