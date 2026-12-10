@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 export const buttonVariants = cva(
-	"focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-97 disabled:pointer-events-none disabled:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&>Link]:hover:cursor-pointer [&>a]:hover:cursor-pointer",
+	"focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 cursor-(--cursor-interactive) items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-97 disabled:pointer-events-none disabled:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 	{
 		variants: {
 			variant: {
@@ -14,7 +14,7 @@ export const buttonVariants = cva(
 					"text-foreground border-2 border-yellow-300 bg-white hover:bg-yellow-100/60 disabled:opacity-50",
 				destructive:
 					"bg-destructive hover:bg-destructive/80 disabled:bg-destructive/15 disabled:text-destructive/75 text-white",
-				outline: "border-border bg-card text-foreground hover:bg-muted disabled:opacity-50",
+				outline: "border-border bg-card text-foreground hover:bg-muted border disabled:opacity-50",
 
 				input:
 					"border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 data-[empty=true]:text-muted-foreground h-9 w-full min-w-0 justify-start rounded-md border bg-white px-3 py-1 text-left font-normal hover:bg-white focus-visible:ring-[3px] active:scale-100 disabled:opacity-50",

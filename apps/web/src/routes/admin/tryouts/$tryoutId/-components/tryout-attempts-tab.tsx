@@ -1,6 +1,6 @@
 import { CalendarDotsIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminSection } from "@/components/admin/admin-page";
 import {
@@ -13,14 +13,13 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { PaginationButtons } from "@/components/admin/pagination-buttons";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime, formatRelativeDate } from "@/lib/format-date";
-import { getInitials } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 
@@ -122,13 +121,14 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 									return (
 										<AdminTableRow key={attempt.id}>
 											<AdminTableCell>
-												<div className="flex items-center gap-3">
-													<Avatar className="size-8">
-														<AvatarImage src={user.image ?? undefined} alt={user.name} />
-														<AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-													</Avatar>
-													<TableRowStack title={user.name} subtitle={<span className="truncate">{user.email}</span>} />
-												</div>
+												<TableRowStack
+													title={
+														<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
+															{user.name}
+														</Link>
+													}
+													subtitle={<span className="truncate">{user.email}</span>}
+												/>
 											</AdminTableCell>
 
 											<AdminTableCell>

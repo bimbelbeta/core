@@ -30,7 +30,7 @@ export function ChoiceEditItem({ choice, onUpdate, onDelete }: ChoiceEditItemPro
 			/>
 			<label
 				htmlFor={`correct-${choice.id}`}
-				className="text-muted-foreground flex shrink-0 cursor-pointer items-center gap-2"
+				className="text-muted-foreground flex shrink-0 cursor-(--cursor-interactive) items-center gap-2"
 			>
 				<Checkbox
 					id={`correct-${choice.id}`}

@@ -1,4 +1,4 @@
-import { CopyIcon, KeyIcon } from "@phosphor-icons/react";
+import { KeyIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
@@ -13,6 +13,7 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { Button } from "@/components/ui/button";
+import { Copyable } from "@/components/ui/copyable";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -142,8 +143,8 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 					<AdminTableRoot>
 						<AdminTable>
 							<AdminTableHeader>
+								<AdminTableHead className="w-56">Kode</AdminTableHead>
 								<AdminTableHead>Label</AdminTableHead>
-								<AdminTableHead className="w-44">Kode</AdminTableHead>
 								<AdminTableHead className="w-32">Penggunaan</AdminTableHead>
 								<AdminTableHead className="w-44">Kadaluarsa</AdminTableHead>
 								<AdminTableHead className="w-28 text-right">Status</AdminTableHead>
@@ -151,24 +152,12 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							<AdminTableBody columns={5}>
 								{accessCodesQuery.data.map((accessCodeItem) => (
 									<AdminTableRow key={accessCodeItem.id}>
-										<AdminTableCell>{accessCodeItem.label || "Tanpa label"}</AdminTableCell>
 										<AdminTableCell>
-											<div className="flex items-center gap-1">
+											<Copyable value={accessCodeItem.codePreview}>
 												<span className="text-meta font-mono tabular-nums">{accessCodeItem.codePreview}</span>
-												<Button
-													type="button"
-													size="icon-xs"
-													variant="ghost"
-													aria-label={`Salin pratinjau kode akses ${accessCodeItem.label ?? accessCodeItem.codePreview}`}
-													onClick={() => {
-														navigator.clipboard.writeText(accessCodeItem.codePreview);
-														toast.success("Kode disalin!");
-													}}
-												>
-													<CopyIcon size={12} />
-												</Button>
-											</div>
+											</Copyable>
 										</AdminTableCell>
+										<AdminTableCell>{accessCodeItem.label || "Tanpa label"}</AdminTableCell>
 										<AdminTableCell variant="muted">
 											{accessCodeItem.usedCount}
 											{accessCodeItem.maxUses ? ` / ${accessCodeItem.maxUses}` : ""}

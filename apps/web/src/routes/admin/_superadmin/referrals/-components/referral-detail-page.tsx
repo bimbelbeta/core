@@ -21,9 +21,12 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
+import { Copyable } from "@/components/ui/copyable";
+import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
+import { cn } from "@/lib/utils";
 import { formatDate, formatTimestamp, referralStatus } from "../-utils";
 
 export function ReferralDetailPage() {
@@ -58,7 +61,9 @@ export function ReferralDetailPage() {
 			<AdminPageHeader>
 				<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
 				<div className="flex flex-wrap items-center gap-2">
-					<Typography variant="title">{referralCode.code}</Typography>
+					<Copyable value={referralCode.code}>
+						<Typography variant="title">{referralCode.code}</Typography>
+					</Copyable>
 					<AdminStatusLabel status={referralStatus(referralCode, now)} />
 				</div>
 				<Typography variant="body" tone="muted">
@@ -125,7 +130,7 @@ export function ReferralDetailPage() {
 												<Link
 													to="/admin/users/$userId"
 													params={{ userId: item.userId }}
-													className="hover:text-primary font-medium hover:underline"
+													className={cn(tableRowLinkClass, "font-medium")}
 												>
 													{item.userName}
 												</Link>
