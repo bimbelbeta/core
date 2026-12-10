@@ -217,7 +217,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 			</div>
 
 			{tryout.status === "dibuka" && (
-				<TryoutStartConfirmation tryoutId={tryout.id}>
+				<TryoutStartConfirmation tryoutId={tryout.id} isUtbk={level === "utbk"}>
 					<Button className="w-full">
 						Kerjakan Tryout
 						<ArrowRightIcon weight="bold" />
