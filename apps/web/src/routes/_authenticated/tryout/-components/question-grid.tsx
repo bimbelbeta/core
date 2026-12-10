@@ -12,11 +12,9 @@ export function QuestionGridToggle() {
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger asChild>
-				<Button size="xs">
-					<ListIcon className="size-5" />
-					Daftar Soal
-				</Button>
+			<PopoverTrigger render={<Button size="xs" />}>
+				<ListIcon className="size-5" />
+				Daftar Soal
 			</PopoverTrigger>
 			<PopoverContent align="end" className="w-auto">
 				<div className="flex items-center justify-between gap-4">
