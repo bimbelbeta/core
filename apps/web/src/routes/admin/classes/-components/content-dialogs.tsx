@@ -38,18 +38,7 @@ function ContentTitleDialog({
 	description,
 	defaultTitle,
 	onSubmit,
-}: DialogProps & {
-	heading: string;
-	description: string;
-	defaultTitle: string;
-	onSubmit: (title: string) => Promise<unknown>;
-}) {
-	const form = useAppForm({
-		defaultValues: { title: defaultTitle },
-		onSubmit: ({ value }) => onSubmit(value.title),
-		validators: { onSubmit: type({ title: "string >= 1" }) },
-	});
-
+}: DialogProps & ContentTitleFormProps & { heading: string; description: string }) {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent>
@@ -57,31 +46,45 @@ function ContentTitleDialog({
 					<DialogTitle>{heading}</DialogTitle>
 					<DialogDescription>{description}</DialogDescription>
 				</DialogHeader>
-				<form.AppForm>
-					<form.Form className="space-y-3">
-						<form.Field name="title">
-							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Judul</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="Masukkan judul konten"
-									/>
-									<FieldError errors={field.state.meta.errors} />
-								</div>
-							)}
-						</form.Field>
-						<DialogFooter>
-							<form.SubmitButton>Simpan</form.SubmitButton>
-						</DialogFooter>
-					</form.Form>
-				</form.AppForm>
+				<ContentTitleForm defaultTitle={defaultTitle} onSubmit={onSubmit} />
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+type ContentTitleFormProps = { defaultTitle: string; onSubmit: (title: string) => Promise<unknown> };
+
+function ContentTitleForm({ defaultTitle, onSubmit }: ContentTitleFormProps) {
+	const form = useAppForm({
+		defaultValues: { title: defaultTitle },
+		onSubmit: ({ value }) => onSubmit(value.title),
+		validators: { onSubmit: type({ title: "string >= 1" }) },
+	});
+
+	return (
+		<form.AppForm>
+			<form.Form className="space-y-3">
+				<form.Field name="title">
+					{(field) => (
+						<div className="space-y-2">
+							<Label htmlFor={field.name}>Judul</Label>
+							<Input
+								id={field.name}
+								name={field.name}
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onChange={(e) => field.handleChange(e.target.value)}
+								placeholder="Masukkan judul konten"
+							/>
+							<FieldError errors={field.state.meta.errors} />
+						</div>
+					)}
+				</form.Field>
+				<DialogFooter>
+					<form.SubmitButton>Simpan</form.SubmitButton>
+				</DialogFooter>
+			</form.Form>
+		</form.AppForm>
 	);
 }
 
@@ -113,7 +116,6 @@ export function EditContentDialog({ item, open, onOpenChange }: DialogProps & { 
 	if (!item) return null;
 	return (
 		<ContentTitleDialog
-			key={item.id}
 			open={open}
 			onOpenChange={onOpenChange}
 			heading="Edit konten"
