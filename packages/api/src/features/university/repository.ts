@@ -167,6 +167,11 @@ export function createUniversityRepository(db: DbClient) {
 			return row;
 		},
 
+		async findUniversityIdBySlug(slug: string): Promise<{ id: number } | undefined> {
+			const [row] = await db.select({ id: university.id }).from(university).where(eq(university.slug, slug)).limit(1);
+			return row;
+		},
+
 		async createUniversity(data: {
 			name: string;
 			slug: string;

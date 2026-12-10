@@ -83,6 +83,10 @@ export type UniversityServiceDependencies = {
 	universityPrograms: UniversityProgramRepository;
 };
 
+function assertSlugFree(owner: { id: number } | undefined, slug: string, id?: number) {
+	if (owner && owner.id !== id) throw new DomainError("BAD_REQUEST", `Slug "${slug}" sudah digunakan`);
+}
+
 export function createUniversityService({
 	universities,
 	studyPrograms,
@@ -177,6 +181,7 @@ export function createUniversityService({
 		},
 
 		async createUniversity(input: CreateUniversityServiceInput) {
+			assertSlugFree(await universities.findUniversityIdBySlug(input.slug), input.slug);
 			const created = await universities.createUniversity(input);
 			if (!created) {
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat universitas");
@@ -186,6 +191,7 @@ export function createUniversityService({
 
 		async updateUniversity(input: UpdateUniversityServiceInput) {
 			const { id, ...fields } = input;
+			if (fields.slug) assertSlugFree(await universities.findUniversityIdBySlug(fields.slug), fields.slug, id);
 			const updated = await universities.updateUniversity(id, pickDefined(fields));
 			if (!updated) {
 				throw new DomainError("NOT_FOUND", "Universitas tidak ditemukan");
@@ -210,6 +216,7 @@ export function createUniversityService({
 		},
 
 		async createStudyProgram(input: CreateStudyProgramServiceInput) {
+			assertSlugFree(await studyPrograms.findStudyProgramIdBySlug(input.slug), input.slug);
 			const created = await studyPrograms.createStudyProgram(input);
 			if (!created) {
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat program studi");
@@ -219,6 +226,7 @@ export function createUniversityService({
 
 		async updateStudyProgram(input: UpdateStudyProgramServiceInput) {
 			const { id, ...fields } = input;
+			if (fields.slug) assertSlugFree(await studyPrograms.findStudyProgramIdBySlug(fields.slug), fields.slug, id);
 			const updated = await studyPrograms.updateStudyProgram(id, pickDefined(fields));
 			if (!updated) {
 				throw new DomainError("NOT_FOUND", "Program studi tidak ditemukan");

@@ -49,6 +49,15 @@ export function createStudyProgramRepository(db: DbClient) {
 			return row;
 		},
 
+		async findStudyProgramIdBySlug(slug: string): Promise<{ id: number } | undefined> {
+			const [row] = await db
+				.select({ id: studyProgram.id })
+				.from(studyProgram)
+				.where(eq(studyProgram.slug, slug))
+				.limit(1);
+			return row;
+		},
+
 		async createStudyProgram(data: {
 			name: string;
 			slug: string;
