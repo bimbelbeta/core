@@ -1,0 +1,48 @@
+import { Image } from "@unpic/react";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
+
+interface GoogleAuthOptionProps {
+	label: string;
+	dividerLabel: string;
+	placement: "desktop" | "mobile";
+	onError: (message: string) => void;
+}
+
+export function GoogleAuthOption({ label, dividerLabel, placement, onError }: GoogleAuthOptionProps) {
+	const divider = (
+		<div className={cn("flex items-center gap-4", placement === "desktop" ? "pt-5" : "py-4")}>
+			<Separator className="flex-1" />
+			<span className="shrink-0 text-xs text-neutral-700">{dividerLabel}</span>
+			<Separator className="flex-1" />
+		</div>
+	);
+
+	return (
+		<div className={placement === "desktop" ? "mt-6 hidden md:block" : "md:hidden"}>
+			{placement === "mobile" && divider}
+			<Button
+				type="button"
+				onClick={() => {
+					authClient.signIn.social(
+						{
+							provider: "google",
+							callbackURL: `${window.location.origin}/dashboard`,
+						},
+						{
+							onError: (ctx) => onError(ctx.error.message || "Gagal terhubung ke Google."),
+						},
+					);
+				}}
+				variant={placement === "desktop" ? "outline" : "outline-subtle"}
+				className="w-full"
+			>
+				<Image src="/google-icon.svg" alt="Google Logo" layout="fixed" width={20} height={20} className="h-5 w-5" />
+				{label}
+			</Button>
+			{placement === "desktop" && divider}
+		</div>
+	);
+}

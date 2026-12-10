@@ -1,17 +1,16 @@
-import { ArrowLeftIcon, GoogleLogoIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
-import { AuthFormField } from "./-components/auth-form-field";
+import { AuthEmailField, AuthFormField } from "./-components/auth-form-field";
+import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
+import { GoogleAuthOption } from "./-components/google-auth-option";
+import { PasswordField } from "./-components/password-field";
 
 export const Route = createFileRoute("/_auth/register")({
 	head: () => ({
@@ -23,28 +22,55 @@ export const Route = createFileRoute("/_auth/register")({
 	component: RouteComponent,
 });
 
-function RouteComponent() {
-	return (
-		<main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-40 pb-12">
-			<Button variant="outline" className="absolute top-4 left-4" render={<Link to="/" />}>
-				<ArrowLeftIcon />
-				Kembali
-			</Button>
-			<SignUpForm />
-		</main>
-	);
-}
-
 const REGISTER_ERROR_MAP: Record<string, string> = {
 	"User already exists": "Pengguna sudah terdaftar. Gunakan email/nama yang lain.",
 	"Failed to create user": "Pengguna sudah terdaftar. Gunakan email/nama yang lain.",
 };
+
+const HIGHLIGHTS = ["Tryout UTBK & TKA lengkap", "Pembahasan untuk tiap soal", "Ranking & passing grade kampus"];
+
+const PASSWORD_MISMATCH_MESSAGE = "Password harus sama. Silakan cek ulang.";
 
 function translateRegisterError(msg: string): string {
 	for (const [key, value] of Object.entries(REGISTER_ERROR_MAP)) {
 		if (msg.includes(key)) return value;
 	}
 	return msg;
+}
+
+const signUpSchema = type({
+	name: type("string.trim").to(
+		type("string >= 2").configure({
+			message: "Nama harus memiliki minimal 2 karakter",
+		}),
+	),
+	email: type("string.trim").to(
+		type("string.email").configure({
+			message: "Email tidak valid",
+		}),
+	),
+	password: type("string >= 8").configure({
+		message: "Password harus memiliki minimal 8 karakter",
+	}),
+	confirm_password: type("string >= 8").configure({
+		message: "Konfirmasi password harus memiliki minimal 8 karakter",
+	}),
+}).narrow((data, ctx) => {
+	if (data.password === data.confirm_password) return true;
+	return ctx.reject({
+		expected: "password yang sama",
+		actual: "berbeda",
+		path: ["confirm_password"],
+		message: PASSWORD_MISMATCH_MESSAGE,
+	});
+});
+
+function RouteComponent() {
+	return (
+		<AuthShell backTo="/">
+			<SignUpForm />
+		</AuthShell>
+	);
 }
 
 function SignUpForm() {
@@ -66,9 +92,9 @@ function SignUpForm() {
 			setSubmitted(true);
 			await authClient.signUp.email(
 				{
-					email: value.email,
-					password: "BimbelBeta",
-					name: value.name,
+					email: value.email.trim(),
+					password: value.password,
+					name: value.name.trim(),
 				},
 				{
 					onSuccess: () => {
@@ -84,175 +110,126 @@ function SignUpForm() {
 			);
 		},
 		validators: {
-			onSubmit: type({
-				name: type("string >= 2").configure({
-					message: "Nama harus memiliki minimal 2 karakter",
-				}),
-				email: type("string.email").configure({
-					message: "Email tidak valid",
-				}),
-				// [3.7] password field hidden — fixed password "BimbelBeta" used on submit
-				// password: type("string >= 8").configure({
-				// 	message: "Password harus memiliki minimal 8 karakter",
-				// }),
-			}),
+			onSubmit: signUpSchema,
 		},
 	});
 
 	return (
-		<div className="relative w-full max-w-md">
-			<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
-				<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
-			</div>
-			<Card variant="elevated" className="relative z-10 w-full">
-				<div className="flex flex-col items-center gap-2 text-center">
-					<Typography tone="primary" variant="display">
-						Mari <span className="font-bold">Mulai Bersama!</span>
-					</Typography>
-					<Typography>Bergabung bersama untuk memulai sukses</Typography>
-				</div>
+		<AuthCard
+			panel={{
+				title: "Mari Mulai Bersama!",
+				description: "Bergabung bersama untuk memulai sukses",
+				highlights: HIGHLIGHTS,
+			}}
+			mobileTitle={{ lead: "Mari", rest: "Mulai Bersama!" }}
+			mobileDescription="Bergabung bersama untuk memulai sukses"
+			title="Buat Akun Baru"
+			description="Isi data berikut untuk mulai belajar"
+		>
+			<GoogleAuthOption
+				placement="desktop"
+				label="Daftar dengan Google"
+				dividerLabel="atau daftar dengan email"
+				onError={setError}
+			/>
 
-				<form
-					onChange={() => setError(null)}
-					action={() => {
-						form.handleSubmit();
+			<form
+				onChange={() => setError(null)}
+				action={() => {
+					form.handleSubmit();
+				}}
+				className="mt-6 space-y-4"
+			>
+				<form.Field name="name">
+					{(field) => (
+						<AuthFormField
+							name={field.name}
+							label="Nama"
+							size="lg"
+							placeholder="Nama lengkap"
+							autoComplete="name"
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onValueChange={field.handleChange}
+							errors={field.state.meta.errors}
+						/>
+					)}
+				</form.Field>
+
+				<form.Field name="email">
+					{(field) => (
+						<AuthEmailField
+							name={field.name}
+							value={field.state.value}
+							onValueChange={field.handleChange}
+							onBlur={field.handleBlur}
+							errors={field.state.meta.errors}
+						/>
+					)}
+				</form.Field>
+
+				<form.Field name="password">
+					{(field) => (
+						<PasswordField
+							name={field.name}
+							label="Password"
+							placeholder="Minimal 8 karakter"
+							autoComplete="new-password"
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onValueChange={field.handleChange}
+							errors={field.state.meta.errors}
+						/>
+					)}
+				</form.Field>
+
+				<form.Field
+					name="confirm_password"
+					validators={{
+						onChangeListenTo: ["password"],
+						onChange: ({ value, fieldApi }) =>
+							value && value !== fieldApi.form.getFieldValue("password") ? PASSWORD_MISMATCH_MESSAGE : undefined,
 					}}
-					className="mt-8 space-y-4"
 				>
-					<div>
-						<form.Field name="name">
-							{(field) => (
-								<AuthFormField
-									name={field.name}
-									label="Nama"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onValueChange={field.handleChange}
-									errors={field.state.meta.errors}
-								/>
-							)}
-						</form.Field>
-					</div>
+					{(field) => (
+						<PasswordField
+							name={field.name}
+							label="Konfirmasi Password"
+							placeholder="Ulangi password"
+							autoComplete="new-password"
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onValueChange={field.handleChange}
+							errors={field.state.meta.errors}
+						/>
+					)}
+				</form.Field>
 
-					<div>
-						<form.Field name="email">
-							{(field) => (
-								<AuthFormField
-									name={field.name}
-									label="Email"
-									type="email"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onValueChange={field.handleChange}
-									errors={field.state.meta.errors}
-								/>
-							)}
-						</form.Field>
-					</div>
-
-					{/* [3.7] password fields hidden — fixed password "BimbelBeta" used on submit */}
-					{/* <div>
-						<form.Field name="password">
-							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Password</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										type="password"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)} />
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error?.message} variant="caption" tone="destructive">
-											{error?.message}
-										</Typography>
-									))}
-								</div>
-							)}
-						</form.Field>
-					</div>
-
-					<div>
-						<form.Field
-							name="confirm_password"
-							validators={{
-								onChangeListenTo: ["password"],
-								onChange: ({ value, fieldApi }) => {
-									if (value !== fieldApi.form.getFieldValue("password"))
-										return "Password harus sama. Silakan cek ulang.";
-									return undefined;
-								},
-							}}
+				<form.Subscribe>
+					{(state) => (
+						<Button
+							isPending={state.isSubmitting || submitted}
+							type="submit"
+							variant="auth"
+							className="w-full"
+							disabled={!state.canSubmit || state.isSubmitting}
 						>
-							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Re-enter password</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										type="password"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)} />
-									{field.state.meta.errors.map((error) => (
-										<Typography key={error} variant="caption" tone="destructive">
-											{error}
-										</Typography>
-									))}
-								</div>
-							)}
-						</form.Field>
-					</div> */}
+							Daftar
+						</Button>
+					)}
+				</form.Subscribe>
+			</form>
 
-					<form.Subscribe>
-						{(state) => (
-							<Button
-								isPending={state.isSubmitting || submitted}
-								type="submit"
-								className="w-full"
-								disabled={!state.canSubmit || state.isSubmitting}
-							>
-								{"Daftar"}
-							</Button>
-						)}
-					</form.Subscribe>
-				</form>
-
-				<div className="flex items-center gap-4 py-4">
-					<Separator className="flex-1" />
-					<span className="text-muted-foreground shrink-0 text-xs uppercase">atau</span>
-					<Separator className="flex-1" />
-				</div>
-
-				<Button
-					onClick={() =>
-						authClient.signIn.social({
-							provider: "google",
-							callbackURL: `${window.location.origin}/dashboard`,
-						})
-					}
-					variant="outline"
-					className="mt-0 w-full"
-				>
-					<GoogleLogoIcon weight="bold" />
-					Daftar dengan Google
-				</Button>
-			</Card>
+			<GoogleAuthOption placement="mobile" label="Daftar dengan Google" dividerLabel="ATAU" onError={setError} />
 
 			{error && (
-				<Alert variant="destructive" className="mt-3">
+				<Alert variant="destructive" className="mt-4">
 					<WarningCircleIcon />
 					<AlertDescription>{error}</AlertDescription>
 				</Alert>
 			)}
 
-			<Typography className="mt-4 text-center">
-				Sudah punya akun?{" "}
-				<Link to="/login" className="text-primary font-bold">
-					Masuk Sekarang
-				</Link>
-			</Typography>
-		</div>
+			<AuthAlternateLink prompt="Sudah punya akun?" to="/login" label="Masuk Sekarang" />
+		</AuthCard>
 	);
 }
