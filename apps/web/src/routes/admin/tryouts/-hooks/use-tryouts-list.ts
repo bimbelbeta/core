@@ -3,9 +3,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
+import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
-import { withoutSearchKey } from "@/lib/tanstack-router-utils";
 
 export function useTryoutsList() {
 	const navigate = useNavigate({ from: "/admin/tryouts/" });
@@ -43,45 +42,19 @@ export function useTryoutsList() {
 		}),
 	);
 
-	const baseSearchParams = {
-		...(search && { search }),
-		...(category && { category }),
-		...(status && { status }),
-		...(sort && { sort }),
+	const { setFilter, reset, handleNext, handlePrevious } = useListSearch(
+		navigate,
+		{ search, category, status, sort },
 		limit,
-	};
+		pageInfo,
+	);
 
-	const handleSearch = (value: string) => {
-		const withoutSearch = withoutSearchKey(baseSearchParams, "search");
-		navigate({ search: value ? { ...baseSearchParams, search: value } : withoutSearch });
-	};
-
-	const handleCategoryChange = (value: string) => {
-		const rest = withoutSearchKey(baseSearchParams, "category");
-		navigate({
-			search: value !== "all" ? { ...rest, category: SubjectCategorySchema.assert(value) } : rest,
-		});
-	};
-
-	const handleStatusChange = (value: string) => {
-		const rest = withoutSearchKey(baseSearchParams, "status");
-		navigate({
-			search: value !== "all" ? { ...rest, status: TryoutStatusSchema.assert(value) } : rest,
-		});
-	};
-
-	const handleSortChange = (value: string) => {
-		const rest = withoutSearchKey(baseSearchParams, "sort");
-		navigate({
-			search: value === "terlama" ? { ...rest, sort: "terlama" as const } : rest,
-		});
-	};
-
-	const handleReset = () => {
-		navigate({ search: { limit } });
-	};
-
-	const { handleNext, handlePrevious } = usePaginationNavigation(navigate, pageInfo, baseSearchParams);
+	const handleSearch = (value: string) => setFilter("search", value);
+	const handleCategoryChange = (value: string) =>
+		setFilter("category", SubjectCategorySchema.allows(value) ? value : undefined);
+	const handleStatusChange = (value: string) =>
+		setFilter("status", TryoutStatusSchema.allows(value) ? value : undefined);
+	const handleSortChange = (value: string) => setFilter("sort", value === "terlama" ? value : undefined);
 
 	const handleDelete = (id: number) => {
 		deleteMutation.mutate({ id });
@@ -105,9 +78,10 @@ export function useTryoutsList() {
 		handleCategoryChange,
 		handleStatusChange,
 		handleSortChange,
-		handleReset,
+		handleReset: reset,
 		handleNext,
 		handlePrevious,
 		handleDelete,
+		isDeleting: deleteMutation.isPending,
 	};
 }

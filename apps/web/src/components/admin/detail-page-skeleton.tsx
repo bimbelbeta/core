@@ -1,14 +1,12 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { AdminPageContent, AdminPageHeader, AdminPageHeaderContent, AdminPageRoot } from "./admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "./admin-page";
 
 export function DetailPageSkeleton() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Skeleton className="h-4 w-32" />
-					<Skeleton className="h-5 w-48" />
-				</AdminPageHeaderContent>
+				<Skeleton className="h-4 w-32" />
+				<Skeleton className="h-5 w-48" />
 			</AdminPageHeader>
 			<AdminPageContent>
 				<div className="xl:grid-cols-detail grid gap-4">

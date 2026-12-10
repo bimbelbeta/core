@@ -1,17 +1,12 @@
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
-import { ArrowSquareOutIcon, DotsThreeIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import {
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
-import { AdminStatus } from "@/components/admin/admin-status";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
+import { AdminRowActions } from "@/components/admin/admin-row-actions";
+import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -23,20 +18,14 @@ import {
 } from "@/components/admin/admin-table";
 import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
-import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
+import { useListSearch } from "@/hooks/use-list-search";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import { withoutSearchKey } from "@/lib/tanstack-router-utils";
 import { AddUniversityDialog } from "./-components/add-university-dialog";
 
 const searchSchema = type({
@@ -71,39 +60,19 @@ function RouteComponent() {
 
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
-	const baseSearchParams = {
-		...(search && { search }),
-		...(isActive !== undefined && { isActive }),
-		limit,
-	};
-
-	const handleSearch = (value: string) => {
-		navigate({
-			search: {
-				...(value && { search: value }),
-				limit,
-			},
-		});
-	};
-
-	const handleReset = () => {
-		navigate({ search: { limit } });
-	};
-
-	const handleStatusChange = (value: string) => {
-		const rest = withoutSearchKey(baseSearchParams, "isActive");
-		navigate({ search: value === "all" ? rest : { ...rest, isActive: value === "true" } });
-	};
-
-	const { handleNext, handlePrevious } = usePaginationNavigation(navigate, pageInfo, baseSearchParams);
+	const {
+		setFilter,
+		reset: handleReset,
+		handleNext,
+		handlePrevious,
+	} = useListSearch(navigate, { search, isActive }, limit, pageInfo);
+	const handleSearch = (value: string) => setFilter("search", value);
+	const handleStatusChange = (value: string) => setFilter("isActive", value === "all" ? undefined : value === "true");
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Typography variant="title">Passing grade</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
 					<AddUniversityDialog
 						open={isAddDialogOpen}
 						onOpenChange={setIsAddDialogOpen}
@@ -111,7 +80,9 @@ function RouteComponent() {
 							refetch();
 						}}
 					/>
-				</AdminPageHeaderActions>
+				}
+			>
+				<Typography variant="title">Passing grade</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>
@@ -129,8 +100,8 @@ function RouteComponent() {
 								value: isActive === undefined ? "all" : isActive ? "true" : "false",
 								onValueChange: handleStatusChange,
 								options: [
-									{ value: "true", label: <AdminStatus tone="positive">Aktif</AdminStatus> },
-									{ value: "false", label: <AdminStatus tone="neutral">Nonaktif</AdminStatus> },
+									{ value: "true", label: <AdminStatusLabel status="active" /> },
+									{ value: "false", label: <AdminStatusLabel status="inactive" /> },
 								],
 							},
 						]}
@@ -193,43 +164,26 @@ function RouteComponent() {
 										</span>
 									</AdminTableCell>
 									<AdminTableCell>
-										<AdminStatus tone={uni.isActive ? "positive" : "neutral"}>
-											{uni.isActive ? "Aktif" : "Nonaktif"}
-										</AdminStatus>
+										<AdminStatusLabel status={uni.isActive ? "active" : "inactive"} />
 									</AdminTableCell>
 									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 										{uni.updatedAt ? formatDateMedium(new Date(uni.updatedAt)) : "—"}
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">
-										<DropdownMenu>
-											<DropdownMenuTrigger asChild>
-												<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${uni.name}`}>
-													<DotsThreeIcon className="size-4" weight="bold" />
-												</Button>
-											</DropdownMenuTrigger>
-											<DropdownMenuContent align="end">
-												<DropdownMenuItem asChild>
-													<Link to="/admin/passing-grades/$universityId" params={{ universityId: uni.id.toString() }}>
-														<ArrowSquareOutIcon className="size-4" /> Buka detail
-													</Link>
-												</DropdownMenuItem>
-											</DropdownMenuContent>
-										</DropdownMenu>
+										<AdminRowActions label={`Aksi untuk ${uni.name}`}>
+											<DropdownMenuItem asChild>
+												<Link to="/admin/passing-grades/$universityId" params={{ universityId: uni.id.toString() }}>
+													<ArrowSquareOutIcon className="size-4" /> Buka detail
+												</Link>
+											</DropdownMenuItem>
+										</AdminRowActions>
 									</AdminTableCell>
 								</AdminTableRow>
 							))}
 						</AdminTableBody>
 					</AdminTable>
 
-					{data && (
-						<AdminTablePagination
-							onPrevious={handlePrevious}
-							onNext={handleNext}
-							hasPrevious={!!pageInfo?.hasPreviousPage}
-							hasNext={!!pageInfo?.hasNextPage}
-							totalCount={pageInfo?.totalCount}
-						/>
-					)}
+					<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 				</AdminTableRoot>
 			</AdminPageContent>
 		</AdminPageRoot>

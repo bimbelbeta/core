@@ -1,14 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import {
-	AdminBackLink,
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminBackLink, AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import { AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { Button } from "@/components/ui/button";
@@ -46,9 +39,7 @@ function RouteComponent() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Skeleton className="h-7 w-48" />
-					</AdminPageHeaderContent>
+					<Skeleton className="h-7 w-48" />
 				</AdminPageHeader>
 				<AdminPageContent>
 					<div className="flex flex-col gap-2">
@@ -66,9 +57,7 @@ function RouteComponent() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Typography variant="title">Subject tidak ditemukan</Typography>
-					</AdminPageHeaderContent>
+					<Typography variant="title">Subject tidak ditemukan</Typography>
 				</AdminPageHeader>
 				<AdminPageContent>
 					<Typography tone="destructive">Error: {contents.error.message}</Typography>
@@ -86,19 +75,18 @@ function RouteComponent() {
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackLink to="/admin/classes">Kembali ke kelas</AdminBackLink>
-					<Typography variant="title">{subject.name}</Typography>
-					<Typography variant="body" tone="muted">
-						{gradeLabel(subject.category, subject.gradeLevel)}
-					</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
 					<Button size="xs" onClick={() => setCreateOpen(true)}>
 						Tambah konten
 					</Button>
-				</AdminPageHeaderActions>
+				}
+			>
+				<AdminBackLink to="/admin/classes">Kembali ke kelas</AdminBackLink>
+				<Typography variant="title">{subject.name}</Typography>
+				<Typography variant="body" tone="muted">
+					{gradeLabel(subject.category, subject.gradeLevel)}
+				</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

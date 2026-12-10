@@ -1,15 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-	AlertDialog,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { orpc } from "@/lib/orpc";
 
 interface DeleteProgramAlertProps {
@@ -34,29 +25,13 @@ export function DeleteProgramAlert({ id, onSuccess, open, onOpenChange }: Delete
 	);
 
 	return (
-		<AlertDialog open={open} onOpenChange={onOpenChange}>
-			<AlertDialogContent>
-				<AlertDialogHeader>
-					<AlertDialogTitle>Hapus Program Studi?</AlertDialogTitle>
-					<AlertDialogDescription>
-						Anda yakin ingin menghapus program studi dari universitas ini? Tindakan ini tidak dapat dibatalkan.
-					</AlertDialogDescription>
-				</AlertDialogHeader>
-				<AlertDialogFooter>
-					<AlertDialogCancel size="xs" disabled={isDeleting}>
-						Batal
-					</AlertDialogCancel>
-					<Button
-						size="xs"
-						isPending={isDeleting}
-						variant="destructive"
-						onClick={() => deleteProgram({ id: id })}
-						disabled={isDeleting}
-					>
-						{"Hapus"}
-					</Button>
-				</AlertDialogFooter>
-			</AlertDialogContent>
-		</AlertDialog>
+		<AdminDeleteConfirm
+			open={open}
+			onOpenChange={onOpenChange}
+			title="Hapus Program Studi?"
+			description="Anda yakin ingin menghapus program studi dari universitas ini? Tindakan ini tidak dapat dibatalkan."
+			isPending={isDeleting}
+			onConfirm={() => deleteProgram({ id })}
+		/>
 	);
 }

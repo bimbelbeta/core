@@ -5,7 +5,6 @@ import {
 	AdminFormShell,
 	AdminPageContent,
 	AdminPageHeader,
-	AdminPageHeaderContent,
 	AdminPageRoot,
 	AdminPageSkeleton,
 } from "@/components/admin/admin-page";
@@ -32,9 +31,7 @@ export function ProductDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Typography variant="title">Produk tidak ditemukan</Typography>
-					</AdminPageHeaderContent>
+					<Typography variant="title">Produk tidak ditemukan</Typography>
 				</AdminPageHeader>
 			</AdminPageRoot>
 		);
@@ -45,10 +42,8 @@ export function ProductDetailPage() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
-					<Typography variant="title">Edit Produk</Typography>
-				</AdminPageHeaderContent>
+				<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
+				<Typography variant="title">Edit Produk</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent className="max-w-none">

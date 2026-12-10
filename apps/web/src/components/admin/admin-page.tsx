@@ -1,52 +1,35 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
-import * as React from "react";
+import type * as React from "react";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-const AdminPageRoot = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-	({ className, ...props }, ref) => (
+function AdminPageRoot({ className, ...props }: React.ComponentProps<"div">) {
+	return (
 		<div
-			ref={ref}
 			className={cn(
 				"admin-tables mx-auto flex min-h-full w-full max-w-[1400px] shrink-0 flex-col gap-3 p-4 pb-8 sm:gap-4 sm:p-5",
 				className,
 			)}
 			{...props}
 		/>
-	),
-);
-AdminPageRoot.displayName = "AdminPageRoot";
+	);
+}
 
-const AdminPageContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-	({ className, ...props }, ref) => (
-		<div ref={ref} className={cn("flex min-h-0 flex-1 flex-col gap-3", className)} {...props} />
-	),
-);
-AdminPageContent.displayName = "AdminPageContent";
+function AdminPageContent({ className, ...props }: React.ComponentProps<"div">) {
+	return <div className={cn("flex min-h-0 flex-1 flex-col gap-3", className)} {...props} />;
+}
 
-const AdminPageHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-	({ className, ...props }, ref) => (
-		<div ref={ref} className={cn("flex min-h-8 flex-wrap items-center justify-between gap-3", className)} {...props} />
-	),
-);
-AdminPageHeader.displayName = "AdminPageHeader";
-
-const AdminPageHeaderContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-	({ className, ...props }, ref) => (
-		<div ref={ref} className={cn("flex min-w-0 flex-col gap-1", className)} {...props} />
-	),
-);
-AdminPageHeaderContent.displayName = "AdminPageHeaderContent";
-
-const AdminPageHeaderActions = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-	({ className, ...props }, ref) => (
-		<div ref={ref} className={cn("ml-auto flex flex-wrap items-center justify-end gap-2", className)} {...props} />
-	),
-);
-AdminPageHeaderActions.displayName = "AdminPageHeaderActions";
+function AdminPageHeader({ actions, children }: { actions?: React.ReactNode; children: React.ReactNode }) {
+	return (
+		<div className="flex min-h-8 flex-wrap items-center justify-between gap-3">
+			<div className="flex min-w-0 flex-col gap-1">{children}</div>
+			{actions && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>}
+		</div>
+	);
+}
 
 const adminBackLinkClassName =
 	"text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 text-meta mb-1.5 inline-flex items-center gap-1 self-start rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2";
@@ -78,9 +61,9 @@ interface AdminSectionProps extends Omit<React.HTMLAttributes<HTMLElement>, "tit
 	description?: React.ReactNode;
 }
 
-const AdminSection = React.forwardRef<HTMLElement, AdminSectionProps>(
-	({ className, title, description, children, ...props }, ref) => (
-		<section ref={ref} className={cn("flex flex-col gap-3", className)} {...props}>
+function AdminSection({ className, title, description, children, ...props }: AdminSectionProps) {
+	return (
+		<section className={cn("flex flex-col gap-3", className)} {...props}>
 			<div className="flex min-w-0 flex-col gap-1">
 				<Typography variant="subtitle4">{title}</Typography>
 				{description && (
@@ -91,9 +74,8 @@ const AdminSection = React.forwardRef<HTMLElement, AdminSectionProps>(
 			</div>
 			{children}
 		</section>
-	),
-);
-AdminSection.displayName = "AdminSection";
+	);
+}
 
 interface AdminFieldRowProps {
 	label: string;
@@ -128,20 +110,15 @@ function AdminFieldRow({ label, hint, htmlFor, optional, children, className }: 
 	);
 }
 
-const AdminFormShell = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-	({ className, ...props }, ref) => (
-		<div ref={ref} className={cn("flex w-full max-w-220 flex-col gap-4", className)} {...props} />
-	),
-);
-AdminFormShell.displayName = "AdminFormShell";
+function AdminFormShell({ className, ...props }: React.ComponentProps<"div">) {
+	return <div className={cn("flex w-full max-w-220 flex-col gap-4", className)} {...props} />;
+}
 
 function AdminPageSkeleton() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Skeleton className="h-7 w-48" />
-				</AdminPageHeaderContent>
+				<Skeleton className="h-7 w-48" />
 			</AdminPageHeader>
 			<AdminPageContent className="max-w-none">
 				<Skeleton className="h-96 w-full" />
@@ -157,8 +134,6 @@ export {
 	AdminFormShell,
 	AdminPageContent,
 	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
 	AdminPageRoot,
 	AdminPageSkeleton,
 	AdminSection,

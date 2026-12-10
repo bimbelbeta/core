@@ -6,7 +6,11 @@ const noop = () => {};
 
 function render(hasPrevious: boolean, hasNext: boolean) {
 	return renderToStaticMarkup(
-		<PaginationButtons onPrevious={noop} onNext={noop} hasPrevious={hasPrevious} hasNext={hasNext} />,
+		<PaginationButtons
+			pageInfo={{ hasPreviousPage: hasPrevious, hasNextPage: hasNext }}
+			onPrevious={noop}
+			onNext={noop}
+		/>,
 	);
 }
 

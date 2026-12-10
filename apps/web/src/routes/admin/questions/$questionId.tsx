@@ -7,8 +7,6 @@ import {
 	AdminBackLink,
 	AdminPageContent,
 	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
 	AdminPageRoot,
 	AdminSection,
 } from "@/components/admin/admin-page";
@@ -87,27 +85,26 @@ function QuestionDetailPage() {
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					{tryoutId && subtestId ? (
-						<AdminBackLink
-							to="/admin/tryouts/$tryoutId"
-							params={{ tryoutId: tryoutId.toString() }}
-							search={{ tab: "subtests", subtest: subtestId }}
-						>
-							Kembali ke subtest
-						</AdminBackLink>
-					) : (
-						<AdminBackLink to="/admin/questions">Kembali ke bank soal</AdminBackLink>
-					)}
-					<Typography variant="title">Soal #{question.id}</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
 					<Button variant="outline" size="xs" onClick={() => setIsEditing(true)}>
 						<PencilSimpleIcon className="size-3.5" />
 						Edit
 					</Button>
-				</AdminPageHeaderActions>
+				}
+			>
+				{tryoutId && subtestId ? (
+					<AdminBackLink
+						to="/admin/tryouts/$tryoutId"
+						params={{ tryoutId: tryoutId.toString() }}
+						search={{ tab: "subtests", subtest: subtestId }}
+					>
+						Kembali ke subtest
+					</AdminBackLink>
+				) : (
+					<AdminBackLink to="/admin/questions">Kembali ke bank soal</AdminBackLink>
+				)}
+				<Typography variant="title">Soal #{question.id}</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

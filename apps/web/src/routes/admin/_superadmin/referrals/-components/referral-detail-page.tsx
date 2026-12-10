@@ -6,12 +6,11 @@ import {
 	AdminBackButton,
 	AdminPageContent,
 	AdminPageHeader,
-	AdminPageHeaderContent,
 	AdminPageRoot,
 	AdminPageSkeleton,
 	AdminSection,
 } from "@/components/admin/admin-page";
-import { AdminStatus } from "@/components/admin/admin-status";
+import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -25,7 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
-import { formatDate, formatTimestamp } from "../-utils";
+import { formatDate, formatTimestamp, referralStatus } from "../-utils";
 
 export function ReferralDetailPage() {
 	const now = useNow(60_000);
@@ -46,40 +45,25 @@ export function ReferralDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Typography variant="title">Kode tidak ditemukan</Typography>
-					</AdminPageHeaderContent>
+					<Typography variant="title">Kode tidak ditemukan</Typography>
 				</AdminPageHeader>
 			</AdminPageRoot>
 		);
 	}
 
 	const { referralCode, items } = data;
-	const isExpired = referralCode.validUntil ? new Date(referralCode.validUntil).getTime() < now : false;
-	const isFull = referralCode.maxUsages !== null && referralCode.usageCount >= referralCode.maxUsages;
-	const isActive = referralCode.status && !isExpired && !isFull;
 
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
-					<div className="flex flex-wrap items-center gap-2">
-						<Typography variant="title">{referralCode.code}</Typography>
-						{isActive ? (
-							<AdminStatus tone="positive">Aktif</AdminStatus>
-						) : !referralCode.status ? (
-							<AdminStatus tone="neutral">Nonaktif</AdminStatus>
-						) : isExpired ? (
-							<AdminStatus tone="danger">Kedaluwarsa</AdminStatus>
-						) : (
-							<AdminStatus tone="warning">Kuota habis</AdminStatus>
-						)}
-					</div>
-					<Typography variant="body" tone="muted">
-						Dibuat {formatDate(referralCode.createdAt)}
-					</Typography>
-				</AdminPageHeaderContent>
+				<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+				<div className="flex flex-wrap items-center gap-2">
+					<Typography variant="title">{referralCode.code}</Typography>
+					<AdminStatusLabel status={referralStatus(referralCode, now)} />
+				</div>
+				<Typography variant="body" tone="muted">
+					Dibuat {formatDate(referralCode.createdAt)}
+				</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

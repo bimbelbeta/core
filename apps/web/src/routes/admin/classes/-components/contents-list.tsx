@@ -1,17 +1,13 @@
-import { DotsNineIcon, DotsThreeIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import { DotsNineIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { Reorder, useDragControls } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Item, ItemActions, ItemContent, ItemHeader, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
@@ -83,21 +79,12 @@ function ContentRow({
 					</div>
 				</ItemContent>
 				<ItemActions>
-					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
-							<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${item.title}`}>
-								<DotsThreeIcon className="size-4" weight="bold" />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
-							<DropdownMenuItem onSelect={() => onEdit?.(item)}>
-								<PencilSimpleIcon className="size-4" /> Edit judul
-							</DropdownMenuItem>
-							<DropdownMenuItem variant="destructive" onSelect={() => onDelete?.(item)}>
-								<TrashIcon className="size-4" /> Hapus konten
-							</DropdownMenuItem>
-						</DropdownMenuContent>
-					</DropdownMenu>
+					<AdminRowActions label={`Aksi untuk ${item.title}`}>
+						<DropdownMenuItem onSelect={() => onEdit?.(item)}>
+							<PencilSimpleIcon className="size-4" /> Edit judul
+						</DropdownMenuItem>
+						<AdminRowDeleteItem onSelect={() => onDelete?.(item)}>Hapus konten</AdminRowDeleteItem>
+					</AdminRowActions>
 				</ItemActions>
 			</Item>
 		</Reorder.Item>

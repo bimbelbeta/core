@@ -1,14 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { type } from "arktype";
-import {
-	AdminBackLink,
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
-import { TryoutStatus } from "@/components/admin/tryout-status";
+import { AdminBackLink, AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
+import { AdminStatusLabel } from "@/components/admin/admin-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
@@ -64,22 +58,20 @@ function TryoutDetailPage() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackLink to="/admin/tryouts">Kembali ke tryout</AdminBackLink>
-					{isPending ? (
-						<Skeleton className="h-7 w-48" />
-					) : (
-						<>
-							<div className="flex flex-wrap items-center gap-2">
-								<Typography variant="title">{tryout!.title}</Typography>
-								<TryoutStatus status={tryout!.status} />
-							</div>
-							<Typography variant="body" tone="muted">
-								Dibuat {tryout!.createdAt ? formatDateMedium(new Date(tryout!.createdAt)) : "—"}
-							</Typography>
-						</>
-					)}
-				</AdminPageHeaderContent>
+				<AdminBackLink to="/admin/tryouts">Kembali ke tryout</AdminBackLink>
+				{isPending ? (
+					<Skeleton className="h-7 w-48" />
+				) : (
+					<>
+						<div className="flex flex-wrap items-center gap-2">
+							<Typography variant="title">{tryout!.title}</Typography>
+							<AdminStatusLabel status={tryout!.status} />
+						</div>
+						<Typography variant="body" tone="muted">
+							Dibuat {tryout!.createdAt ? formatDateMedium(new Date(tryout!.createdAt)) : "—"}
+						</Typography>
+					</>
+				)}
 			</AdminPageHeader>
 
 			<AdminPageContent>

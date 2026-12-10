@@ -22,22 +22,3 @@ export const roleConfig = {
 	admin: { label: "Admin", tone: "accent" },
 	user: { label: "User", tone: "neutral" },
 } as const;
-
-export function buildUsersSearch({
-	search,
-	role,
-	isPremium,
-	limit,
-}: {
-	search?: string;
-	role?: Role;
-	isPremium?: boolean;
-	limit: number;
-}) {
-	return {
-		...(search && { search }),
-		...(role && { role }),
-		...(isPremium !== undefined && { isPremium }),
-		limit,
-	};
-}

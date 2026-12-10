@@ -25,3 +25,4 @@ export type ProductType = typeof ProductTypeSchema.infer;
 
 export const StudyProgramCategorySchema = type.enumerated(...studyProgramCategory.enumValues);
 export type StudyProgramCategory = typeof StudyProgramCategorySchema.infer;
+export const TRYOUT_STATUSES = tryoutStatus.enumValues;

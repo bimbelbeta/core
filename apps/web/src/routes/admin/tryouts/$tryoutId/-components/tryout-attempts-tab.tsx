@@ -210,14 +210,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 				</AdminTableRoot>
 			)}
 
-			{data && (
-				<PaginationButtons
-					onPrevious={handlePrevious}
-					onNext={handleNext}
-					hasPrevious={!!pageInfo?.hasPreviousPage}
-					hasNext={!!pageInfo?.hasNextPage}
-				/>
-			)}
+			<PaginationButtons pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 		</AdminSection>
 	);
 };

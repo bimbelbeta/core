@@ -1,12 +1,7 @@
-import { ArrowCounterClockwiseIcon, DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import {
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
+import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import { AdminChip, AdminMeta } from "@/components/admin/admin-status";
 import {
 	AdminTable,
@@ -19,12 +14,7 @@ import {
 } from "@/components/admin/admin-table";
 import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
@@ -61,15 +51,14 @@ export function ProductsListPage() {
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Typography variant="title">Produk</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
 					<Button size="xs" asChild>
 						<Link to="/admin/products/create">Tambah produk</Link>
 					</Button>
-				</AdminPageHeaderActions>
+				}
+			>
+				<Typography variant="title">Produk</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>
@@ -186,29 +175,22 @@ export function ProductsListPage() {
 										</AdminTableCell>
 
 										<AdminTableCell className="relative z-10 text-right">
-											<DropdownMenu>
-												<DropdownMenuTrigger asChild>
-													<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${product.name}`}>
-														<DotsThreeIcon className="size-4" weight="bold" />
-													</Button>
-												</DropdownMenuTrigger>
-												<DropdownMenuContent align="end">
-													<DropdownMenuItem asChild>
-														<Link to="/admin/products/$productId" params={{ productId: product.id }}>
-															Buka produk
-														</Link>
+											<AdminRowActions label={`Aksi untuk ${product.name}`}>
+												<DropdownMenuItem asChild>
+													<Link to="/admin/products/$productId" params={{ productId: product.id }}>
+														Buka produk
+													</Link>
+												</DropdownMenuItem>
+												{isDeleted ? (
+													<DropdownMenuItem onSelect={() => setRestoreProductId(product.id)}>
+														<ArrowCounterClockwiseIcon className="size-4" /> Pulihkan produk
 													</DropdownMenuItem>
-													{isDeleted ? (
-														<DropdownMenuItem onSelect={() => setRestoreProductId(product.id)}>
-															<ArrowCounterClockwiseIcon className="size-4" /> Pulihkan produk
-														</DropdownMenuItem>
-													) : (
-														<DropdownMenuItem variant="destructive" onSelect={() => setDeleteProductId(product.id)}>
-															<TrashIcon className="size-4" /> Hapus produk
-														</DropdownMenuItem>
-													)}
-												</DropdownMenuContent>
-											</DropdownMenu>
+												) : (
+													<AdminRowDeleteItem onSelect={() => setDeleteProductId(product.id)}>
+														Hapus produk
+													</AdminRowDeleteItem>
+												)}
+											</AdminRowActions>
 										</AdminTableCell>
 									</AdminTableRow>
 								);
@@ -216,15 +198,7 @@ export function ProductsListPage() {
 						</AdminTableBody>
 					</AdminTable>
 
-					{data && (
-						<AdminTablePagination
-							onPrevious={handlePrevious}
-							onNext={handleNext}
-							hasPrevious={!!pageInfo?.hasPreviousPage}
-							hasNext={!!pageInfo?.hasNextPage}
-							totalCount={pageInfo?.totalCount}
-						/>
-					)}
+					<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 				</AdminTableRoot>
 			</AdminPageContent>
 

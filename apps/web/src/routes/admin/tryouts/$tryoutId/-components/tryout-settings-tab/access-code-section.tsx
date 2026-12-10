@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
+import { adminStatusLabel } from "@/components/admin/admin-status-labels";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -178,7 +179,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 										<AdminTableCell className="text-right">
 											<div className="flex items-center justify-end gap-2">
 												<span className="text-muted-foreground text-xs">
-													{accessCodeItem.isActive ? "Aktif" : "Nonaktif"}
+													{adminStatusLabel(accessCodeItem.isActive ? "active" : "inactive")}
 												</span>
 												<Switch
 													aria-label={`Aktifkan kode akses ${accessCodeItem.label ?? accessCodeItem.codePreview}`}

@@ -1,5 +1,5 @@
-import type { ProductVariant, QuestionType, SubjectCategory, TryoutStatus } from "@bimbelbeta/contract/common/enums";
-import { ArchiveIcon, CalendarIcon, ClockIcon, CreditCardIcon, EyeIcon, FileIcon } from "@phosphor-icons/react";
+import type { ProductVariant, QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/enums";
+import { CalendarIcon, ClockIcon, CreditCardIcon } from "@phosphor-icons/react";
 
 export const SUBJECT_CATEGORY_LABELS: Record<SubjectCategory, string> = {
 	sd: "SD",
@@ -7,35 +7,6 @@ export const SUBJECT_CATEGORY_LABELS: Record<SubjectCategory, string> = {
 	sma: "SMA",
 	utbk: "UTBK",
 };
-
-export const TRYOUT_STATUS_BADGE = {
-	draft: {
-		label: "Draf",
-		variant: "outline",
-		icon: FileIcon,
-		iconClassName: "text-muted-foreground",
-	},
-	published: {
-		label: "Terbit",
-		variant: "success",
-		icon: EyeIcon,
-		iconClassName: "text-green-600",
-	},
-	archived: {
-		label: "Arsip",
-		variant: "danger",
-		icon: ArchiveIcon,
-		iconClassName: "text-red-600",
-	},
-} as const satisfies Record<
-	TryoutStatus,
-	{
-		label: string;
-		variant: "outline" | "success" | "danger";
-		icon: React.ComponentType<{ className?: string }>;
-		iconClassName: string;
-	}
->;
 
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
 	multiple_choice: "Pilihan Ganda",

@@ -1,11 +1,12 @@
 import { cn } from "@/lib/utils";
+import { type AdminStatusKey, type AdminStatusTone, statusLabels } from "./admin-status-labels";
 
 const statusTones = {
 	positive: "bg-green-100/60 text-green-900",
 	warning: "bg-amber-100/70 text-amber-900",
 	danger: "bg-red-100/60 text-red-900",
 	neutral: "bg-neutral-200/70 text-neutral-800",
-} as const;
+} as const satisfies Record<AdminStatusTone, string>;
 
 const chipTones = {
 	neutral: "bg-neutral-200/70 text-neutral-700",
@@ -15,13 +16,18 @@ const chipTones = {
 const pillClassName = "inline-flex w-fit items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap";
 
 interface AdminStatusProps {
-	tone: keyof typeof statusTones;
+	tone: AdminStatusTone;
 	children: React.ReactNode;
 	className?: string;
 }
 
 export function AdminStatus({ tone, children, className }: AdminStatusProps) {
 	return <span className={cn(pillClassName, statusTones[tone], className)}>{children}</span>;
+}
+
+export function AdminStatusLabel({ status }: { status: AdminStatusKey }) {
+	const { label, tone } = statusLabels[status];
+	return <AdminStatus tone={tone}>{label}</AdminStatus>;
 }
 
 interface AdminChipProps {

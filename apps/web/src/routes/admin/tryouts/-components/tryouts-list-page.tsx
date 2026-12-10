@@ -1,13 +1,8 @@
-import { TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
-import { DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
+import { TRYOUT_STATUSES } from "@bimbelbeta/contract/common/enums";
 import { Link } from "@tanstack/react-router";
-import {
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
+import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
+import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -18,31 +13,15 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
-import { TryoutStatus } from "@/components/admin/tryout-status";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
-import { SUBJECT_CATEGORY_LABELS, TRYOUT_STATUS_BADGE } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { useTryoutsList } from "../-hooks/use-tryouts-list";
 import { AddTryoutDialog } from "./add-tryout-dialog";
 
@@ -69,19 +48,19 @@ export function TryoutsListPage() {
 		handleNext,
 		handlePrevious,
 		handleDelete,
+		isDeleting,
 	} = useTryoutsList();
 
 	const hasFilters = Boolean(searchInput || category || status);
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Typography variant="title">Tryout</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
 					<AddTryoutDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} onSuccess={() => refetch()} />
-				</AdminPageHeaderActions>
+				}
+			>
+				<Typography variant="title">Tryout</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>
@@ -116,10 +95,7 @@ export function TryoutsListPage() {
 								label: "Status",
 								value: status ?? "all",
 								onValueChange: handleStatusChange,
-								options: Object.keys(TRYOUT_STATUS_BADGE).map((value) => ({
-									value,
-									label: <TryoutStatus status={TryoutStatusSchema.assert(value)} />,
-								})),
+								options: TRYOUT_STATUSES.map((value) => ({ value, label: <AdminStatusLabel status={value} /> })),
 							},
 						]}
 					/>
@@ -177,66 +153,37 @@ export function TryoutsListPage() {
 										/>
 									</AdminTableCell>
 									<AdminTableCell>
-										<TryoutStatus status={tryout.status} />
+										<AdminStatusLabel status={tryout.status} />
 									</AdminTableCell>
 									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 										{tryout.updatedAt ? formatDateMedium(new Date(tryout.updatedAt)) : "—"}
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">
-										<div className="flex items-center justify-end gap-2">
-											<AlertDialog
-												open={deleteDialogOpen === tryout.id}
-												onOpenChange={(open) => setDeleteDialogOpen(open ? tryout.id : null)}
-											>
-												<DropdownMenu>
-													<DropdownMenuTrigger asChild>
-														<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk ${tryout.title}`}>
-															<DotsThreeIcon className="size-4" weight="bold" />
-														</Button>
-													</DropdownMenuTrigger>
-													<DropdownMenuContent align="end">
-														<DropdownMenuItem asChild>
-															<Link to="/admin/tryouts/$tryoutId" params={{ tryoutId: tryout.id.toString() }}>
-																Buka tryout
-															</Link>
-														</DropdownMenuItem>
-														<DropdownMenuItem variant="destructive" onSelect={() => setDeleteDialogOpen(tryout.id)}>
-															<TrashIcon className="size-4" /> Hapus tryout
-														</DropdownMenuItem>
-													</DropdownMenuContent>
-												</DropdownMenu>
-												<AlertDialogContent onClick={(e) => e.stopPropagation()}>
-													<AlertDialogHeader>
-														<AlertDialogTitle>Hapus Tryout</AlertDialogTitle>
-														<AlertDialogDescription>
-															Apakah Anda yakin ingin menghapus tryout &quot;{tryout.title}&quot;? Tindakan ini tidak
-															dapat dibatalkan.
-														</AlertDialogDescription>
-													</AlertDialogHeader>
-													<AlertDialogFooter>
-														<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-														<AlertDialogAction size="xs" onClick={() => handleDelete(tryout.id)} variant="destructive">
-															Hapus
-														</AlertDialogAction>
-													</AlertDialogFooter>
-												</AlertDialogContent>
-											</AlertDialog>
-										</div>
+										<AdminRowActions label={`Aksi untuk ${tryout.title}`}>
+											<DropdownMenuItem asChild>
+												<Link to="/admin/tryouts/$tryoutId" params={{ tryoutId: tryout.id.toString() }}>
+													Buka tryout
+												</Link>
+											</DropdownMenuItem>
+											<AdminRowDeleteItem onSelect={() => setDeleteDialogOpen(tryout.id)}>
+												Hapus tryout
+											</AdminRowDeleteItem>
+										</AdminRowActions>
+										<AdminDeleteConfirm
+											open={deleteDialogOpen === tryout.id}
+											onOpenChange={(open) => setDeleteDialogOpen(open ? tryout.id : null)}
+											title="Hapus Tryout"
+											description={`Apakah Anda yakin ingin menghapus tryout "${tryout.title}"? Tindakan ini tidak dapat dibatalkan.`}
+											isPending={isDeleting}
+											onConfirm={() => handleDelete(tryout.id)}
+										/>
 									</AdminTableCell>
 								</AdminTableRow>
 							))}
 						</AdminTableBody>
 					</AdminTable>
 
-					{data && pageInfo?.totalCount !== undefined && (
-						<AdminTablePagination
-							onPrevious={handlePrevious}
-							onNext={handleNext}
-							hasPrevious={!!pageInfo?.hasPreviousPage}
-							hasNext={!!pageInfo?.hasNextPage}
-							totalCount={pageInfo?.totalCount}
-						/>
-					)}
+					<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 				</AdminTableRoot>
 			</AdminPageContent>
 		</AdminPageRoot>

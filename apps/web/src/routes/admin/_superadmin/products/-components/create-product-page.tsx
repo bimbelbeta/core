@@ -4,7 +4,6 @@ import {
 	AdminFormShell,
 	AdminPageContent,
 	AdminPageHeader,
-	AdminPageHeaderContent,
 	AdminPageRoot,
 } from "@/components/admin/admin-page";
 import { Typography } from "@/components/ui/typography";
@@ -17,10 +16,8 @@ export function CreateProductPage() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
-					<Typography variant="title">Buat Produk</Typography>
-				</AdminPageHeaderContent>
+				<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
+				<Typography variant="title">Buat Produk</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent className="max-w-none">

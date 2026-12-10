@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { cn } from "@/lib/utils";
-import { PaginationButtons } from "./pagination-buttons";
+import { PaginationButtons, type PaginationButtonsProps } from "./pagination-buttons";
 
 interface AdminTableToolbarProps {
 	searchValue: string;
@@ -50,39 +50,11 @@ export function AdminTableToolbar({
 	);
 }
 
-interface AdminTablePaginationWrapperProps {
-	children: React.ReactNode;
-	className?: string;
-}
-
-export function AdminTablePaginationWrapper({ children, className }: AdminTablePaginationWrapperProps) {
-	return <div className={cn("border-t px-3 py-2", className)}>{children}</div>;
-}
-
-export function AdminTablePagination({
-	onPrevious,
-	onNext,
-	hasPrevious,
-	hasNext,
-	totalCount,
-	className,
-}: {
-	onPrevious: () => void;
-	onNext: () => void;
-	hasPrevious: boolean;
-	hasNext: boolean;
-	totalCount?: number;
-	className?: string;
-}) {
+export function AdminTablePagination(props: PaginationButtonsProps) {
+	if (!props.pageInfo) return null;
 	return (
-		<AdminTablePaginationWrapper className={className}>
-			<PaginationButtons
-				onPrevious={onPrevious}
-				onNext={onNext}
-				hasPrevious={hasPrevious}
-				hasNext={hasNext}
-				totalCount={totalCount}
-			/>
-		</AdminTablePaginationWrapper>
+		<div className="border-t px-3 py-2">
+			<PaginationButtons {...props} />
+		</div>
 	);
 }

@@ -1,15 +1,8 @@
 import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
-import {
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderActions,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -17,12 +10,10 @@ import {
 	AdminTableHeader,
 	AdminTableRoot,
 } from "@/components/admin/admin-table";
-import { AdminTablePaginationWrapper, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
-import { PaginationButtons } from "@/components/admin/pagination-buttons";
+import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import { Button } from "@/components/ui/button";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { Typography } from "@/components/ui/typography";
-import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { QuestionRow } from "./-components/question-row";
 import { useQuestionsSearch } from "./-hooks/use-questions-search";
@@ -43,6 +34,11 @@ export const Route = createFileRoute("/admin/questions/")({
 
 function QuestionsListPage() {
 	const {
+		data,
+		isLoading,
+		isError,
+		refetch,
+		pageInfo,
 		searchParams,
 		handleSearch,
 		handleTypeChange,
@@ -51,36 +47,19 @@ function QuestionsListPage() {
 		handlePrevious,
 		handleReset,
 	} = useQuestionsSearch();
-	const { after, before, limit, search, questionType, category, tag } = searchParams;
+	const { search, questionType, category, tag } = searchParams;
 	const hasFilters = Boolean(search || questionType || category || tag);
-
-	const { data, isLoading, isError, refetch } = useQuery(
-		orpc.admin.tryout.questions.list.queryOptions({
-			input: {
-				after,
-				before,
-				limit,
-				search: search ?? undefined,
-				type: questionType,
-				category,
-				tag,
-			},
-		}),
-	);
-
-	const pageInfo = data?.pageInfo;
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminPageHeaderContent>
-					<Typography variant="title">Bank soal</Typography>
-				</AdminPageHeaderContent>
-				<AdminPageHeaderActions>
+			<AdminPageHeader
+				actions={
 					<Button asChild size="xs">
 						<Link to="/admin/questions/create">Tambah soal</Link>
 					</Button>
-				</AdminPageHeaderActions>
+				}
+			>
+				<Typography variant="title">Bank soal</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>
@@ -150,17 +129,7 @@ function QuestionsListPage() {
 						</AdminTableBody>
 					</AdminTable>
 
-					{data && pageInfo?.totalCount !== undefined && (
-						<AdminTablePaginationWrapper>
-							<PaginationButtons
-								onPrevious={() => pageInfo?.startCursor && handlePrevious(pageInfo.startCursor)}
-								onNext={() => pageInfo?.endCursor && handleNext(pageInfo.endCursor)}
-								hasPrevious={!!pageInfo?.hasPreviousPage}
-								hasNext={!!pageInfo?.hasNextPage}
-								totalCount={pageInfo?.totalCount}
-							/>
-						</AdminTablePaginationWrapper>
-					)}
+					<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 				</AdminTableRoot>
 			</AdminPageContent>
 		</AdminPageRoot>

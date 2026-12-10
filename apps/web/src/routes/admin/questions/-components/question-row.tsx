@@ -1,27 +1,11 @@
-import { DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import { AdminTableCell, AdminTableRow } from "@/components/admin/admin-table";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { extractTextFromTiptap } from "@/lib/content-text";
@@ -81,45 +65,22 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 				{question.createdAt ? formatDateMedium(new Date(question.createdAt)) : "—"}
 			</AdminTableCell>
 			<AdminTableCell className="relative z-10 text-right align-top">
-				<div className="flex items-center justify-end gap-2">
-					<AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button variant="ghost" size="icon-xs" aria-label={`Aksi untuk soal ${question.id}`}>
-									<DotsThreeIcon className="size-4" weight="bold" />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuItem asChild>
-									<Link to="/admin/questions/$questionId" params={{ questionId: question.id.toString() }}>
-										Buka soal
-									</Link>
-								</DropdownMenuItem>
-								<DropdownMenuItem variant="destructive" onSelect={() => setDeleteOpen(true)}>
-									<TrashIcon className="size-4" /> Hapus soal
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
-						<AlertDialogContent onClick={(e) => e.stopPropagation()}>
-							<AlertDialogHeader>
-								<AlertDialogTitle>Hapus Soal</AlertDialogTitle>
-								<AlertDialogDescription>
-									Apakah Anda yakin ingin menghapus soal #{question.id}? Tindakan ini tidak dapat dibatalkan.
-								</AlertDialogDescription>
-							</AlertDialogHeader>
-							<AlertDialogFooter>
-								<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-								<AlertDialogAction
-									size="xs"
-									variant="destructive"
-									onClick={() => deleteMutation.mutate({ id: question.id })}
-								>
-									Hapus
-								</AlertDialogAction>
-							</AlertDialogFooter>
-						</AlertDialogContent>
-					</AlertDialog>
-				</div>
+				<AdminRowActions label={`Aksi untuk soal ${question.id}`}>
+					<DropdownMenuItem asChild>
+						<Link to="/admin/questions/$questionId" params={{ questionId: question.id.toString() }}>
+							Buka soal
+						</Link>
+					</DropdownMenuItem>
+					<AdminRowDeleteItem onSelect={() => setDeleteOpen(true)}>Hapus soal</AdminRowDeleteItem>
+				</AdminRowActions>
+				<AdminDeleteConfirm
+					open={deleteOpen}
+					onOpenChange={setDeleteOpen}
+					title="Hapus Soal"
+					description={`Apakah Anda yakin ingin menghapus soal #${question.id}? Tindakan ini tidak dapat dibatalkan.`}
+					isPending={deleteMutation.isPending}
+					onConfirm={() => deleteMutation.mutate({ id: question.id })}
+				/>
 			</AdminTableCell>
 		</AdminTableRow>
 	);

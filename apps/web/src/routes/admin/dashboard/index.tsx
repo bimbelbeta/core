@@ -1,10 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageHeaderContent,
-	AdminPageRoot,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import { RecentQuestions } from "@/components/admin/recent-questions";
 import { RecentTryouts } from "@/components/admin/recent-tryouts";
 import { SectionCards } from "@/components/admin/section-cards";
@@ -16,9 +11,7 @@ export const Route = createFileRoute("/admin/dashboard/")({
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminPageHeaderContent>
-						<Typography variant="title">Dashboard</Typography>
-					</AdminPageHeaderContent>
+					<Typography variant="title">Dashboard</Typography>
 				</AdminPageHeader>
 
 				<AdminPageContent>
