@@ -23,7 +23,6 @@ type ListUsersInput = {
 
 type UpdateUserInput = {
 	role?: Role | undefined;
-	isPremium?: boolean | undefined;
 	premiumExpiresAt?: Date | null | undefined;
 };
 
@@ -73,6 +72,7 @@ export const createUserService = ({
 			role: input.role,
 			isPremium: input.isPremium,
 			newestFirst,
+			now: new Date(),
 		});
 
 		return buildDateStringIdCursorPage(rows, limit, backward, hasCursor);
@@ -96,7 +96,6 @@ export const createUserService = ({
 
 		const updateData: {
 			role?: Role;
-			isPremium?: boolean;
 			premiumExpiresAt?: Date | null;
 			updatedAt: Date;
 		} = {
@@ -104,7 +103,6 @@ export const createUserService = ({
 		};
 
 		if (input.role !== undefined) updateData.role = input.role;
-		if (input.isPremium !== undefined) updateData.isPremium = input.isPremium;
 		if (input.premiumExpiresAt !== undefined) {
 			updateData.premiumExpiresAt = input.premiumExpiresAt ? new Date(input.premiumExpiresAt) : null;
 		}

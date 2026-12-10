@@ -44,7 +44,6 @@ const ReferralUsageUserSchema = type({
 	userId: "string",
 	userName: "string",
 	userEmail: "string",
-	isPremium: "boolean | null",
 	premiumExpiresAt: "Date | null",
 });
 

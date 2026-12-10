@@ -13,7 +13,6 @@ export function makeUser(overrides: Partial<Session["user"]> = {}): Session["use
 		createdAt: now,
 		updatedAt: now,
 		role: "user",
-		isPremium: false,
 		premiumExpiresAt: null,
 		tryoutCredits: 1,
 		targetUniversityId: null,

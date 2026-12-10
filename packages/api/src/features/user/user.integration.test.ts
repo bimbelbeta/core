@@ -48,7 +48,6 @@ describe.skipIf(!enabled)("user feature", () => {
 		await db
 			.update(user)
 			.set({
-				isPremium: false,
 				premiumExpiresAt: null,
 				targetUniversityId: null,
 				targetStudyProgramId: null,
@@ -208,14 +207,13 @@ describe.skipIf(!enabled)("user feature", () => {
 	test("updates a user and reports NOT_FOUND for a missing one", async () => {
 		const result = await call(
 			appRouter.admin.users.update,
-			{ userId: id, role: "admin", isPremium: true, premiumExpiresAt: new Date("2030-01-01") },
+			{ userId: id, role: "admin", premiumExpiresAt: new Date("2030-01-01") },
 			options,
 		);
 		expect(result).toEqual({ message: "User berhasil diperbarui" });
 
 		const [row] = await db.select().from(user).where(eq(user.id, id));
 		expect(row!.role).toBe("admin");
-		expect(row!.isPremium).toBe(true);
 		expect(row!.premiumExpiresAt).toEqual(new Date("2030-01-01"));
 
 		const missing = call(appRouter.admin.users.update, { userId: "no-such-user", role: "user" }, options);
@@ -233,21 +231,22 @@ describe.skipIf(!enabled)("user feature", () => {
 		await expect(empty).rejects.toMatchObject({ code: "UNPROCESSABLE_CONTENT" });
 	});
 
-	test("downgrades an expired premium session on an authenticated read", async () => {
-		const expiredAt = new Date("2020-01-01");
-		await db.update(user).set({ isPremium: true, premiumExpiresAt: expiredAt }).where(eq(user.id, id));
+	test("premium follows the expiry with no reconciliation step", async () => {
+		const listed = async (isPremium: boolean) =>
+			(await call(appRouter.admin.users.list, { search: id, isPremium }, options)).items.some((row) => row.id === id);
 
-		const expiredSession = {
-			context: {
-				session: {
-					...session,
-					user: { ...session.user, isPremium: true, premiumExpiresAt: expiredAt },
-				},
-			},
-		};
-		await call(appRouter.tryout.history, undefined, expiredSession);
+		await db
+			.update(user)
+			.set({ premiumExpiresAt: new Date(Date.now() + 60_000) })
+			.where(eq(user.id, id));
+		expect(await listed(true)).toBe(true);
+		expect(await listed(false)).toBe(false);
 
-		const [after] = await db.select().from(user).where(eq(user.id, id));
-		expect(after!.isPremium).toBe(false);
+		await db
+			.update(user)
+			.set({ premiumExpiresAt: new Date("2020-01-01") })
+			.where(eq(user.id, id));
+		expect(await listed(true)).toBe(false);
+		expect(await listed(false)).toBe(true);
 	});
 });

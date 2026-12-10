@@ -1,7 +1,7 @@
-import { authedNoPremiumImplementer } from "@/lib/router-definition";
+import { authedImplementer } from "@/lib/router-definition";
 import { universityService } from "./service";
 
-const authed = authedNoPremiumImplementer;
+const authed = authedImplementer;
 
 const listPrograms = authed.university.listPrograms.handler(async ({ input }) => {
 	return universityService.listPrograms(input);

@@ -1,16 +1,15 @@
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
-import { db } from "@bimbelbeta/db";
 import { createRatelimitMiddleware } from "@orpc/experimental-ratelimit";
-import { createUserRepository } from "@/features/user/repository";
 import { bareImplementer } from "@/lib/router-definition/base";
-import { assertAdmin, assertSuperAdmin, isPremiumExpired } from "@/lib/router-definition/guards";
+import { assertAdmin, assertSuperAdmin } from "@/lib/router-definition/guards";
 import { getFreeRatelimiter, getNoOpRatelimiter, getPremiumRatelimiter } from "@/lib/router-definition/rate-limiter";
 
 export const rateLimit = createRatelimitMiddleware({
 	limiter: ({ context }) => {
 		const role = context.session.user.role;
 		if (role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN) return getNoOpRatelimiter();
-		return context.session.user.isPremium ? getPremiumRatelimiter() : getFreeRatelimiter();
+		return hasActivePremium(context.session.user.premiumExpiresAt) ? getPremiumRatelimiter() : getFreeRatelimiter();
 	},
 	key: ({ context }) => context.session.user.id,
 });
@@ -36,22 +35,4 @@ export const requireAuth = bareImplementer.middleware(async ({ context, next, er
 			session,
 		},
 	});
-});
-
-export const revokeExpiredPremium = bareImplementer.middleware(async ({ context, next }) => {
-	const sess = context.session;
-	if (sess && isPremiumExpired(sess.user, Date.now())) {
-		await createUserRepository(db).revokePremium(sess.user.id);
-
-		return next({
-			context: {
-				session: {
-					...sess,
-					user: { ...sess.user, isPremium: false },
-				},
-			},
-		});
-	}
-
-	return next();
 });

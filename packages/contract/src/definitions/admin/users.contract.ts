@@ -55,7 +55,6 @@ export const adminUsersContract = {
 			type({
 				userId: "string",
 				role: RoleSchema.optional(),
-				isPremium: "boolean?",
 				premiumExpiresAt: "Date | null?",
 			}),
 		)

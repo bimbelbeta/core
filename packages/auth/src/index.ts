@@ -25,14 +25,6 @@ export const auth = betterAuth({
 				defaultValue: "user",
 				input: false,
 			},
-			isPremium: {
-				type: "boolean",
-				validator: {
-					input: type("boolean"),
-				},
-				defaultValue: false,
-				input: false,
-			},
 			premiumExpiresAt: {
 				type: "date",
 				validator: {

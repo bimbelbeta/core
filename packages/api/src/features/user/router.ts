@@ -1,7 +1,7 @@
-import { authedNoPremiumImplementer } from "@/lib/router-definition";
+import { authedImplementer } from "@/lib/router-definition";
 import { userService } from "./service";
 
-const authed = authedNoPremiumImplementer;
+const authed = authedImplementer;
 
 const findTarget = authed.userSettings.findTarget.handler(async ({ context }) => {
 	return userService.getTarget(context.session.user);

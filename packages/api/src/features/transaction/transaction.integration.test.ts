@@ -9,7 +9,7 @@ import { makeSession } from "@/test-fixtures";
 
 const enabled = !!process.env.TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.TEST_DATABASE_URL;
 const id = `transaction-it-${crypto.randomUUID()}`;
-const session = makeSession({ id, isPremium: true, tryoutCredits: 0 });
+const session = makeSession({ id, premiumExpiresAt: new Date("2100-01-01"), tryoutCredits: 0 });
 const options = { context: { session } };
 const orders: string[] = [];
 const products: string[] = [];

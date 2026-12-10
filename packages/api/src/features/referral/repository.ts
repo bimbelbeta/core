@@ -55,7 +55,6 @@ export function createReferralRepository(client: DbClient) {
 					userId: user.id,
 					userName: user.name,
 					userEmail: user.email,
-					isPremium: user.isPremium,
 					premiumExpiresAt: user.premiumExpiresAt,
 				})
 				.from(referralUsage)
@@ -126,7 +125,7 @@ export function createReferralRepository(client: DbClient) {
 		},
 		async findUserPremiumFields(userId: string) {
 			const [row] = await client
-				.select({ isPremium: user.isPremium, premiumExpiresAt: user.premiumExpiresAt })
+				.select({ premiumExpiresAt: user.premiumExpiresAt })
 				.from(user)
 				.where(eq(user.id, userId))
 				.limit(1);

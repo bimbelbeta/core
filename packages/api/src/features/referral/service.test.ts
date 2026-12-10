@@ -8,7 +8,7 @@ import { createReferralService, type ReferralServiceDependencies } from "./servi
 
 type ReferralCodeRow = typeof referralCode.$inferSelect;
 type ReferralUsageRow = typeof referralUsage.$inferSelect;
-type PremiumFields = { isPremium: boolean | null; premiumExpiresAt: Date | null };
+type PremiumFields = { premiumExpiresAt: Date | null };
 
 const sessionUser: Session["user"] = {
 	id: "user-1",
@@ -19,7 +19,6 @@ const sessionUser: Session["user"] = {
 	createdAt: new Date("2026-01-01"),
 	updatedAt: new Date("2026-01-01"),
 	role: "user",
-	isPremium: false,
 	premiumExpiresAt: null,
 	tryoutCredits: 0,
 	targetUniversityId: null,
@@ -42,10 +41,7 @@ function makeReferralCodeRow(overrides: Partial<ReferralCodeRow> = {}): Referral
 	};
 }
 
-function makeState(
-	codeOverrides: Partial<ReferralCodeRow> = {},
-	premium: PremiumFields = { isPremium: false, premiumExpiresAt: null },
-) {
+function makeState(codeOverrides: Partial<ReferralCodeRow> = {}, premium: PremiumFields = { premiumExpiresAt: null }) {
 	const usages: ReferralUsageRow[] = [];
 	return {
 		codes: [makeReferralCodeRow(codeOverrides)],
@@ -101,7 +97,6 @@ function makeRepository(state: ReturnType<typeof makeState>) {
 					userId: row.userId,
 					userName: sessionUser.name,
 					userEmail: sessionUser.email,
-					isPremium: state.premium.isPremium,
 					premiumExpiresAt: state.premium.premiumExpiresAt,
 				}))
 				.sort((a, b) => (a.usageId < b.usageId ? -1 : 1));
@@ -151,7 +146,7 @@ function makeRepository(state: ReturnType<typeof makeState>) {
 		},
 		async grantPremium(userId: string, premiumExpiresAt: Date) {
 			if (userId !== sessionUser.id) return;
-			state.premium = { isPremium: true, premiumExpiresAt };
+			state.premium = { premiumExpiresAt };
 		},
 		async transaction<T>(fn: (repository: ReferralRepository) => Promise<T>) {
 			return fn(repository);
@@ -480,7 +475,7 @@ describe("redeem", () => {
 		expect(state.usages[0]?.userId).toBe(sessionUser.id);
 		expect(state.usages[0]?.referralCodeId).toBe("code-1");
 		expect(state.codes[0]?.usageCount).toBe(1);
-		expect(state.premium.isPremium).toBe(true);
+		expect(state.premium.premiumExpiresAt).toEqual(result.premiumExpiresAt);
 
 		const expiry = result.premiumExpiresAt.getTime();
 		expect(expiry).toBeGreaterThan(startedAt + 7 * DAY_MS - 60_000);
@@ -496,7 +491,7 @@ describe("redeem", () => {
 
 	test("extends an active premium from its current expiry", async () => {
 		const currentExpiry = new Date(Date.now() + 30 * DAY_MS);
-		const state = makeState({ premiumDays: 7 }, { isPremium: true, premiumExpiresAt: currentExpiry });
+		const state = makeState({ premiumDays: 7 }, { premiumExpiresAt: currentExpiry });
 		const service = makeService(state);
 
 		const result = await service.redeem({ code: "PREMAAA" }, sessionUser);

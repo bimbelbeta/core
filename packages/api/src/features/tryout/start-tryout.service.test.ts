@@ -14,7 +14,6 @@ const caller: Session["user"] = {
 	createdAt: new Date(),
 	updatedAt: new Date(),
 	role: "user",
-	isPremium: false,
 	premiumExpiresAt: null,
 	tryoutCredits: 2,
 	targetUniversityId: null,
@@ -162,7 +161,7 @@ describe("start tryout service", () => {
 		const rows = emptyRows();
 		const { service } = makeService(rows);
 
-		const result = await service.start({ id: 1 }, { ...caller, tryoutCredits: 0, isPremium: false });
+		const result = await service.start({ id: 1 }, { ...caller, tryoutCredits: 0 });
 
 		expect(result).toMatchObject({
 			id: 99,

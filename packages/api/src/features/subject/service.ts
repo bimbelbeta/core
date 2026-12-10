@@ -1,4 +1,5 @@
 import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import type { QuestionRepository } from "@/features/question/repository";
@@ -110,7 +111,7 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 			const row = await deps.repository.findContentDetail(input.contentId);
 			if (!row) throw contentNotFound();
 
-			if (!canAccessContent(caller.isPremium, caller.role, row.subtestOrder, row.order)) {
+			if (!canAccessContent(hasActivePremium(caller.premiumExpiresAt), caller.role, row.subtestOrder, row.order)) {
 				throw new DomainError("FORBIDDEN", "Konten ini memerlukan akun premium");
 			}
 
