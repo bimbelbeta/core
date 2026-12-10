@@ -107,99 +107,93 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 	});
 
 	return (
-		<form
-			onSubmit={(e) => {
-				e.preventDefault();
-				form.handleSubmit();
-			}}
-			className="flex flex-col gap-4"
-		>
-			<form.AppField name="name">
-				{(field) => <field.TextField label="Nama Produk" placeholder="Contoh: Premium Package" />}
-			</form.AppField>
-			<form.AppField name="slug">
-				{(field) => (
-					<field.TextField
-						label="Slug"
-						hint="Kosongkan untuk dibuat otomatis dari nama."
-						optional
-						placeholder="Contoh: premium-package"
-					/>
-				)}
-			</form.AppField>
-			<form.AppField name="description">
-				{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi produk..." rows={4} />}
-			</form.AppField>
-			<form.AppField name="price">
-				{(field) => <field.TextField label="Harga (IDR)" type="number" placeholder="Contoh: 100000" />}
-			</form.AppField>
+		<form.AppForm>
+			<form.Form className="flex flex-col gap-4">
+				<form.AppField name="name">
+					{(field) => <field.TextField label="Nama Produk" placeholder="Contoh: Premium Package" />}
+				</form.AppField>
+				<form.AppField name="slug">
+					{(field) => (
+						<field.TextField
+							label="Slug"
+							hint="Kosongkan untuk dibuat otomatis dari nama."
+							optional
+							placeholder="Contoh: premium-package"
+						/>
+					)}
+				</form.AppField>
+				<form.AppField name="description">
+					{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi produk..." rows={4} />}
+				</form.AppField>
+				<form.AppField name="price">
+					{(field) => <field.TextField label="Harga (IDR)" type="number" placeholder="Contoh: 100000" />}
+				</form.AppField>
 
-			<Separator />
+				<Separator />
 
-			<form.AppField
-				name="type"
-				listeners={{
-					onChange: ({ value }) => form.setFieldValue("variant", value === "subscription" ? "monthly" : "credits"),
-				}}
-			>
-				{(field) => <field.SelectField label="Tipe" options={typeOptions} />}
-			</form.AppField>
-			<form.Subscribe selector={(state) => state.values.type}>
-				{(productType) => (
-					<form.AppField name="variant">
-						{(field) => (
-							<field.SelectField
-								label="Varian"
-								disabled={productType !== "subscription"}
-								options={productType === "subscription" ? subscriptionVariantOptions : productVariantOptions}
-							/>
-						)}
-					</form.AppField>
-				)}
-			</form.Subscribe>
-			<form.Subscribe selector={(state) => state.values.variant}>
-				{(variant) => (
-					<>
-						{variant === "credits" && (
-							<form.AppField name="credits">
-								{(field) => <field.NumberField label="Jumlah Credits" min={1} />}
-							</form.AppField>
-						)}
-						{variant === "fixed_date" && (
-							<>
-								<form.AppField name="fixedExpiryMonth">
-									{(field) => <field.SelectField label="Bulan Expired" options={monthOptions} />}
+				<form.AppField
+					name="type"
+					listeners={{
+						onChange: ({ value }) => form.setFieldValue("variant", value === "subscription" ? "monthly" : "credits"),
+					}}
+				>
+					{(field) => <field.SelectField label="Tipe" options={typeOptions} />}
+				</form.AppField>
+				<form.Subscribe selector={(state) => state.values.type}>
+					{(productType) => (
+						<form.AppField name="variant">
+							{(field) => (
+								<field.SelectField
+									label="Varian"
+									disabled={productType !== "subscription"}
+									options={productType === "subscription" ? subscriptionVariantOptions : productVariantOptions}
+								/>
+							)}
+						</form.AppField>
+					)}
+				</form.Subscribe>
+				<form.Subscribe selector={(state) => state.values.variant}>
+					{(variant) => (
+						<>
+							{variant === "credits" && (
+								<form.AppField name="credits">
+									{(field) => <field.NumberField label="Jumlah Credits" min={1} />}
 								</form.AppField>
-								<form.AppField name="fixedExpiryDay">
-									{(field) => <field.NumberField label="Tanggal Expired" min={1} max={31} />}
+							)}
+							{variant === "fixed_date" && (
+								<>
+									<form.AppField name="fixedExpiryMonth">
+										{(field) => <field.SelectField label="Bulan Expired" options={monthOptions} />}
+									</form.AppField>
+									<form.AppField name="fixedExpiryDay">
+										{(field) => <field.NumberField label="Tanggal Expired" min={1} max={31} />}
+									</form.AppField>
+								</>
+							)}
+							{variant === "monthly" && (
+								<form.AppField name="durationDays">
+									{(field) => <field.NumberField label="Durasi (hari)" min={1} />}
 								</form.AppField>
-							</>
-						)}
-						{variant === "monthly" && (
-							<form.AppField name="durationDays">
-								{(field) => <field.NumberField label="Durasi (hari)" min={1} />}
-							</form.AppField>
-						)}
-					</>
-				)}
-			</form.Subscribe>
+							)}
+						</>
+					)}
+				</form.Subscribe>
 
-			<Separator />
+				<Separator />
 
-			<div className="flex items-center justify-end gap-1">
-				{onCancel && (
-					<Button type="button" variant="outline" size="xs" onClick={onCancel}>
-						<XIcon className="size-3.5" />
-						Batal
-					</Button>
-				)}
-				<form.AppForm>
+				<div className="flex items-center justify-end gap-1">
+					{onCancel && (
+						<Button type="button" variant="outline" size="xs" onClick={onCancel}>
+							<XIcon className="size-3.5" />
+							Batal
+						</Button>
+					)}
 					<form.SubmitButton>
 						{initialData && <FloppyDiskIcon className="size-3.5" />}
 						{initialData ? "Simpan Perubahan" : "Buat Produk"}
 					</form.SubmitButton>
-				</form.AppForm>
-			</div>
-		</form>
+				</div>
+			</form.Form>
+		</form.AppForm>
 	);
 }

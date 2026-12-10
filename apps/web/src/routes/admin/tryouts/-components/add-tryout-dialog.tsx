@@ -86,45 +86,43 @@ export function AddTryoutDialog({
 					<DialogTitle>Tambah tryout</DialogTitle>
 					<DialogDescription>Tambahkan tryout baru ke dalam sistem. Isi form di bawah ini.</DialogDescription>
 				</DialogHeader>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						form.handleSubmit();
-					}}
-					className="flex flex-1 flex-col gap-3"
-				>
-					<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
-						<div className="grid gap-3">
-							<form.AppField name="title">
-								{(field) => <field.TextField label="Judul" placeholder="Judul Tryoutmu..." />}
-							</form.AppField>
-							<form.AppField name="description">
-								{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi tryout..." rows={3} />}
-							</form.AppField>
-							<form.AppField name="category">
-								{(field) => (
-									<field.SelectField label="Kategori" placeholder="Pilih kategori" options={SUBJECT_CATEGORY_OPTIONS} />
-								)}
-							</form.AppField>
-							<form.AppField name="status">
-								{(field) => (
-									<AdminFieldRow label="Status" htmlFor={field.name}>
-										<TryoutStatusSelect id={field.name} value={field.state.value} onChange={field.handleChange} />
-									</AdminFieldRow>
-								)}
-							</form.AppField>
-							<AdminFieldRow label="Periode Tryout">
-								<DateRangePicker value={dateRange} onValueChange={setDateRange} />
-							</AdminFieldRow>
+				<form.AppForm>
+					<form.Form className="flex flex-1 flex-col gap-3">
+						<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
+							<div className="grid gap-3">
+								<form.AppField name="title">
+									{(field) => <field.TextField label="Judul" placeholder="Judul Tryoutmu..." />}
+								</form.AppField>
+								<form.AppField name="description">
+									{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi tryout..." rows={3} />}
+								</form.AppField>
+								<form.AppField name="category">
+									{(field) => (
+										<field.SelectField
+											label="Kategori"
+											placeholder="Pilih kategori"
+											options={SUBJECT_CATEGORY_OPTIONS}
+										/>
+									)}
+								</form.AppField>
+								<form.AppField name="status">
+									{(field) => (
+										<AdminFieldRow label="Status" htmlFor={field.name}>
+											<TryoutStatusSelect id={field.name} value={field.state.value} onChange={field.handleChange} />
+										</AdminFieldRow>
+									)}
+								</form.AppField>
+								<AdminFieldRow label="Periode Tryout">
+									<DateRangePicker value={dateRange} onValueChange={setDateRange} />
+								</AdminFieldRow>
+							</div>
 						</div>
-					</div>
 
-					<DialogFooter className="shrink-0">
-						<form.AppForm>
+						<DialogFooter className="shrink-0">
 							<form.SubmitButton>Tambah tryout</form.SubmitButton>
-						</form.AppForm>
-					</DialogFooter>
-				</form>
+						</DialogFooter>
+					</form.Form>
+				</form.AppForm>
 			</DialogContent>
 		</Dialog>
 	);

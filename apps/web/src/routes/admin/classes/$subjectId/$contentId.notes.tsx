@@ -112,25 +112,22 @@ function RouteComponent() {
 				)}
 			</AdminContentEditorHeader>
 
-			<form
-				action={() => {
-					form.handleSubmit();
-				}}
-				className="space-y-3"
-			>
-				<form.Field name="content">
-					{(field) => (
-						<div className="space-y-2">
-							<TiptapSimpleEditor
-								label="Catatan Materi"
-								content={field.state.value}
-								onChange={(c) => field.handleChange(c)}
-							/>
-							<FieldError errors={field.state.meta.errors} />
-						</div>
-					)}
-				</form.Field>
-			</form>
+			<form.AppForm>
+				<form.Form className="space-y-3">
+					<form.Field name="content">
+						{(field) => (
+							<div className="space-y-2">
+								<TiptapSimpleEditor
+									label="Catatan Materi"
+									content={field.state.value}
+									onChange={(c) => field.handleChange(c)}
+								/>
+								<FieldError errors={field.state.meta.errors} />
+							</div>
+						)}
+					</form.Field>
+				</form.Form>
+			</form.AppForm>
 		</div>
 	);
 }

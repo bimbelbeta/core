@@ -280,123 +280,118 @@ export function QuestionForm({
 			</AdminPageHeader>
 
 			<AdminPageContent>
-				<form
-					id="question-form"
-					onSubmit={(e) => {
-						e.preventDefault();
-						form.handleSubmit();
-					}}
-					className="flex flex-col gap-4"
-				>
-					<div className="xl:grid-cols-detail grid gap-4">
-						<div className="flex min-w-0 flex-col gap-4">
-							<AdminSection title="Konten soal" description="Pertanyaan yang dibaca peserta.">
-								<form.Field name="content">
-									{(field) => (
-										<TiptapSimpleEditor
-											label="Konten soal"
-											content={field.state.value}
-											onChange={(content) => field.handleChange(content)}
-										/>
-									)}
-								</form.Field>
-							</AdminSection>
-
-							<AdminSection
-								title="Jawaban"
-								description={
-									question
-										? questionType === "essay"
-											? "Kunci jawaban acuan penilaian esai."
-											: "Pilihan bertanda benar adalah kunci jawaban."
-										: "Tipe soal menentukan bentuk kunci jawaban."
-								}
-							>
-								{question ? (
-									questionType === "essay" ? (
-										essayField
-									) : (
-										<ChoicesEditor
-											complex={questionType === "multiple_choice_complex"}
-											choices={choices}
-											onChange={setChoices}
-										/>
-									)
-								) : (
-									<Tabs
-										value={questionType}
-										onValueChange={(val) => {
-											if (QuestionTypeSchema.allows(val)) setQuestionType(val);
-										}}
-									>
-										<TabsList>
-											<TabsTrigger value="multiple_choice">{QUESTION_TYPE_SHORT_LABELS.multiple_choice}</TabsTrigger>
-											<TabsTrigger value="multiple_choice_complex">
-												{QUESTION_TYPE_SHORT_LABELS.multiple_choice_complex}
-											</TabsTrigger>
-											<TabsTrigger value="essay">{QUESTION_TYPE_SHORT_LABELS.essay}</TabsTrigger>
-										</TabsList>
-										<TabsContent value="multiple_choice" className="mt-4">
-											<ChoicesEditor complex={false} choices={choices} onChange={setChoices} />
-										</TabsContent>
-										<TabsContent value="multiple_choice_complex" className="mt-4">
-											<ChoicesEditor complex choices={choices} onChange={setChoices} />
-										</TabsContent>
-										<TabsContent value="essay" className="mt-4">
-											{essayField}
-										</TabsContent>
-									</Tabs>
-								)}
-							</AdminSection>
-
-							<AdminSection title="Pembahasan" description="Tampil untuk peserta setelah soal selesai.">
-								<form.Field name="discussion">
-									{(field) => (
-										<TiptapSimpleEditor
-											label="Pembahasan"
-											content={field.state.value}
-											onChange={(content) => field.handleChange(content)}
-										/>
-									)}
-								</form.Field>
-							</AdminSection>
-						</div>
-
-						<aside className="flex min-w-0 flex-col gap-4">
-							{question && (
-								<AdminSection title="Detail">
-									<dl className="flex flex-col gap-2.5">
-										<div className="flex items-baseline justify-between gap-3">
-											<dt className="text-muted-foreground text-meta">Jenis</dt>
-											<dd className="text-meta text-right font-medium">
-												{QUESTION_TYPE_SHORT_LABELS[question.type] ?? question.type}
-											</dd>
-										</div>
-										{question.type !== "essay" && (
-											<div className="flex items-baseline justify-between gap-3">
-												<dt className="text-muted-foreground text-meta">Pilihan</dt>
-												<dd className="text-meta text-right font-medium tabular-nums">{choices.length}</dd>
-											</div>
+				<form.AppForm>
+					<form.Form id="question-form" className="flex flex-col gap-4">
+						<div className="xl:grid-cols-detail grid gap-4">
+							<div className="flex min-w-0 flex-col gap-4">
+								<AdminSection title="Konten soal" description="Pertanyaan yang dibaca peserta.">
+									<form.Field name="content">
+										{(field) => (
+											<TiptapSimpleEditor
+												label="Konten soal"
+												content={field.state.value}
+												onChange={(content) => field.handleChange(content)}
+											/>
 										)}
-									</dl>
+									</form.Field>
 								</AdminSection>
-							)}
 
-							<AdminSection title="Tags" description="Memudahkan penyaringan di bank soal.">
-								<form.Field name="tags">
-									{(field) => (
-										<TagInput
-											value={field.state.value}
-											onChange={(tags) => field.handleChange(tags)}
-											placeholder="Tambah tag..."
-											maxLength={10}
-										/>
+								<AdminSection
+									title="Jawaban"
+									description={
+										question
+											? questionType === "essay"
+												? "Kunci jawaban acuan penilaian esai."
+												: "Pilihan bertanda benar adalah kunci jawaban."
+											: "Tipe soal menentukan bentuk kunci jawaban."
+									}
+								>
+									{question ? (
+										questionType === "essay" ? (
+											essayField
+										) : (
+											<ChoicesEditor
+												complex={questionType === "multiple_choice_complex"}
+												choices={choices}
+												onChange={setChoices}
+											/>
+										)
+									) : (
+										<Tabs
+											value={questionType}
+											onValueChange={(val) => {
+												if (QuestionTypeSchema.allows(val)) setQuestionType(val);
+											}}
+										>
+											<TabsList>
+												<TabsTrigger value="multiple_choice">{QUESTION_TYPE_SHORT_LABELS.multiple_choice}</TabsTrigger>
+												<TabsTrigger value="multiple_choice_complex">
+													{QUESTION_TYPE_SHORT_LABELS.multiple_choice_complex}
+												</TabsTrigger>
+												<TabsTrigger value="essay">{QUESTION_TYPE_SHORT_LABELS.essay}</TabsTrigger>
+											</TabsList>
+											<TabsContent value="multiple_choice" className="mt-4">
+												<ChoicesEditor complex={false} choices={choices} onChange={setChoices} />
+											</TabsContent>
+											<TabsContent value="multiple_choice_complex" className="mt-4">
+												<ChoicesEditor complex choices={choices} onChange={setChoices} />
+											</TabsContent>
+											<TabsContent value="essay" className="mt-4">
+												{essayField}
+											</TabsContent>
+										</Tabs>
 									)}
-								</form.Field>
-							</AdminSection>
-						</aside>
-					</div>
-				</form>
+								</AdminSection>
+
+								<AdminSection title="Pembahasan" description="Tampil untuk peserta setelah soal selesai.">
+									<form.Field name="discussion">
+										{(field) => (
+											<TiptapSimpleEditor
+												label="Pembahasan"
+												content={field.state.value}
+												onChange={(content) => field.handleChange(content)}
+											/>
+										)}
+									</form.Field>
+								</AdminSection>
+							</div>
+
+							<aside className="flex min-w-0 flex-col gap-4">
+								{question && (
+									<AdminSection title="Detail">
+										<dl className="flex flex-col gap-2.5">
+											<div className="flex items-baseline justify-between gap-3">
+												<dt className="text-muted-foreground text-meta">Jenis</dt>
+												<dd className="text-meta text-right font-medium">
+													{QUESTION_TYPE_SHORT_LABELS[question.type] ?? question.type}
+												</dd>
+											</div>
+											{question.type !== "essay" && (
+												<div className="flex items-baseline justify-between gap-3">
+													<dt className="text-muted-foreground text-meta">Pilihan</dt>
+													<dd className="text-meta text-right font-medium tabular-nums">{choices.length}</dd>
+												</div>
+											)}
+										</dl>
+									</AdminSection>
+								)}
+
+								<AdminSection title="Tags" description="Memudahkan penyaringan di bank soal.">
+									<form.Field name="tags">
+										{(field) => (
+											<TagInput
+												value={field.state.value}
+												onChange={(tags) => field.handleChange(tags)}
+												placeholder="Tambah tag..."
+												maxLength={10}
+											/>
+										)}
+									</form.Field>
+								</AdminSection>
+							</aside>
+						</div>
+					</form.Form>
+				</form.AppForm>
 			</AdminPageContent>
 		</AdminPageRoot>
 	);

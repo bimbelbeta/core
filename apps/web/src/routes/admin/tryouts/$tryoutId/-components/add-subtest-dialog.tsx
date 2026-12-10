@@ -79,34 +79,28 @@ export function AddSubtestDialog({
 					<DialogTitle>Tambah Subtest</DialogTitle>
 					<DialogDescription>Tambahkan subtest baru ke dalam tryout. Isi form di bawah ini.</DialogDescription>
 				</DialogHeader>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						form.handleSubmit();
-					}}
-					className="flex flex-1 flex-col gap-3"
-				>
-					<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
-						<div className="grid gap-3">
-							<form.AppField name="name">{(field) => <field.TextField label="Nama" />}</form.AppField>
-							<form.AppField name="description">
-								{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi subtest..." rows={3} />}
-							</form.AppField>
-							<form.AppField name="duration">{(field) => <field.NumberField label="Durasi (menit)" />}</form.AppField>
-							<form.AppField name="questionOrder">
-								{(field) => (
-									<field.SelectField label="Urutan Soal" placeholder="Pilih urutan" options={questionOrderOptions} />
-								)}
-							</form.AppField>
+				<form.AppForm>
+					<form.Form className="flex flex-1 flex-col gap-3">
+						<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
+							<div className="grid gap-3">
+								<form.AppField name="name">{(field) => <field.TextField label="Nama" />}</form.AppField>
+								<form.AppField name="description">
+									{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi subtest..." rows={3} />}
+								</form.AppField>
+								<form.AppField name="duration">{(field) => <field.NumberField label="Durasi (menit)" />}</form.AppField>
+								<form.AppField name="questionOrder">
+									{(field) => (
+										<field.SelectField label="Urutan Soal" placeholder="Pilih urutan" options={questionOrderOptions} />
+									)}
+								</form.AppField>
+							</div>
 						</div>
-					</div>
 
-					<DialogFooter className="shrink-0">
-						<form.AppForm>
+						<DialogFooter className="shrink-0">
 							<form.SubmitButton>Tambah Subtest</form.SubmitButton>
-						</form.AppForm>
-					</DialogFooter>
-				</form>
+						</DialogFooter>
+					</form.Form>
+				</form.AppForm>
 			</DialogContent>
 		</Dialog>
 	);

@@ -61,54 +61,48 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 	);
 
 	return (
-		<form
-			onSubmit={(e) => {
-				e.preventDefault();
-				form.handleSubmit();
-			}}
-			className="space-y-3"
-		>
-			<form.AppField
-				name="name"
-				listeners={{
-					onChange: ({ value }) => {
-						if (form.getFieldValue("autoGenerateSlug")) form.setFieldValue("slug", generateSlug(value));
-					},
-				}}
-			>
-				{(field) => <field.TextField label="Nama Program Studi *" placeholder="Contoh: Teknik Informatika" />}
-			</form.AppField>
-			<form.AppField
-				name="autoGenerateSlug"
-				listeners={{
-					onChange: ({ value }) => {
-						if (value) form.setFieldValue("slug", generateSlug(form.getFieldValue("name")));
-					},
-				}}
-			>
-				{(field) => <field.CheckboxField label="Autogenerate Slug" />}
-			</form.AppField>
-			<form.Subscribe selector={(state) => state.values.autoGenerateSlug}>
-				{(autoGenerateSlug) => (
-					<form.AppField name="slug">
-						{(field) => <field.TextField label="Slug" disabled={autoGenerateSlug} placeholder="teknik-informatika" />}
-					</form.AppField>
-				)}
-			</form.Subscribe>
-			<form.AppField name="category">
-				{(field) => <field.SelectField label="Kategori *" placeholder="Pilih kategori" options={categoryOptions} />}
-			</form.AppField>
-			<form.AppField name="description">
-				{(field) => (
-					<field.TextareaField label="Deskripsi" optional placeholder="Deskripsi singkat program studi..." rows={2} />
-				)}
-			</form.AppField>
+		<form.AppForm>
+			<form.Form className="space-y-3">
+				<form.AppField
+					name="name"
+					listeners={{
+						onChange: ({ value }) => {
+							if (form.getFieldValue("autoGenerateSlug")) form.setFieldValue("slug", generateSlug(value));
+						},
+					}}
+				>
+					{(field) => <field.TextField label="Nama Program Studi *" placeholder="Contoh: Teknik Informatika" />}
+				</form.AppField>
+				<form.AppField
+					name="autoGenerateSlug"
+					listeners={{
+						onChange: ({ value }) => {
+							if (value) form.setFieldValue("slug", generateSlug(form.getFieldValue("name")));
+						},
+					}}
+				>
+					{(field) => <field.CheckboxField label="Autogenerate Slug" />}
+				</form.AppField>
+				<form.Subscribe selector={(state) => state.values.autoGenerateSlug}>
+					{(autoGenerateSlug) => (
+						<form.AppField name="slug">
+							{(field) => <field.TextField label="Slug" disabled={autoGenerateSlug} placeholder="teknik-informatika" />}
+						</form.AppField>
+					)}
+				</form.Subscribe>
+				<form.AppField name="category">
+					{(field) => <field.SelectField label="Kategori *" placeholder="Pilih kategori" options={categoryOptions} />}
+				</form.AppField>
+				<form.AppField name="description">
+					{(field) => (
+						<field.TextareaField label="Deskripsi" optional placeholder="Deskripsi singkat program studi..." rows={2} />
+					)}
+				</form.AppField>
 
-			<DialogFooter>
-				<form.AppForm>
+				<DialogFooter>
 					<form.SubmitButton>Buat Program Studi</form.SubmitButton>
-				</form.AppForm>
-			</DialogFooter>
-		</form>
+				</DialogFooter>
+			</form.Form>
+		</form.AppForm>
 	);
 }

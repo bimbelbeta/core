@@ -106,56 +106,50 @@ export function SubjectFormDialog({
 					<DialogDescription>{description}</DialogDescription>
 				</DialogHeader>
 
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						form.handleSubmit();
-					}}
-					className="space-y-3"
-				>
-					<form.AppField name="name">
-						{(field) => <field.TextField label="Nama Kelas *" placeholder="Contoh: Matematika Wajib" />}
-					</form.AppField>
-					<form.AppField name="shortName">
-						{(field) => <field.TextField label="Singkatan *" placeholder="Contoh: MAT W" />}
-					</form.AppField>
-					<form.AppField name="description">
-						{(field) => <field.TextField label="Deskripsi" optional placeholder="Deskripsi singkat kelas" />}
-					</form.AppField>
-					<form.AppField
-						name="category"
-						listeners={{
-							onChange: ({ value }) => {
-								if (value === "utbk") form.setFieldValue("gradeLevel", "");
-							},
-						}}
-					>
-						{(field) => (
-							<field.SelectField label="Kategori" placeholder="Pilih kategori" options={SUBJECT_CATEGORY_OPTIONS} />
-						)}
-					</form.AppField>
-					<form.Subscribe selector={(state) => state.values.category === "utbk"}>
-						{(isUtbk) => (
-							<form.AppField name="gradeLevel">
-								{(field) => (
-									<field.TextField
-										label="Grade Level"
-										hint={isUtbk ? "Tidak berlaku untuk UTBK" : undefined}
-										type="number"
-										placeholder={isUtbk ? "Tidak perlu diisi untuk UTBK" : "Contoh: 10, 11, 12"}
-										disabled={isUtbk}
-									/>
-								)}
-							</form.AppField>
-						)}
-					</form.Subscribe>
+				<form.AppForm>
+					<form.Form className="space-y-3">
+						<form.AppField name="name">
+							{(field) => <field.TextField label="Nama Kelas *" placeholder="Contoh: Matematika Wajib" />}
+						</form.AppField>
+						<form.AppField name="shortName">
+							{(field) => <field.TextField label="Singkatan *" placeholder="Contoh: MAT W" />}
+						</form.AppField>
+						<form.AppField name="description">
+							{(field) => <field.TextField label="Deskripsi" optional placeholder="Deskripsi singkat kelas" />}
+						</form.AppField>
+						<form.AppField
+							name="category"
+							listeners={{
+								onChange: ({ value }) => {
+									if (value === "utbk") form.setFieldValue("gradeLevel", "");
+								},
+							}}
+						>
+							{(field) => (
+								<field.SelectField label="Kategori" placeholder="Pilih kategori" options={SUBJECT_CATEGORY_OPTIONS} />
+							)}
+						</form.AppField>
+						<form.Subscribe selector={(state) => state.values.category === "utbk"}>
+							{(isUtbk) => (
+								<form.AppField name="gradeLevel">
+									{(field) => (
+										<field.TextField
+											label="Grade Level"
+											hint={isUtbk ? "Tidak berlaku untuk UTBK" : undefined}
+											type="number"
+											placeholder={isUtbk ? "Tidak perlu diisi untuk UTBK" : "Contoh: 10, 11, 12"}
+											disabled={isUtbk}
+										/>
+									)}
+								</form.AppField>
+							)}
+						</form.Subscribe>
 
-					<DialogFooter>
-						<form.AppForm>
+						<DialogFooter>
 							<form.SubmitButton>Simpan</form.SubmitButton>
-						</form.AppForm>
-					</DialogFooter>
-				</form>
+						</DialogFooter>
+					</form.Form>
+				</form.AppForm>
 			</DialogContent>
 		</Dialog>
 	);

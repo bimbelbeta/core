@@ -140,6 +140,19 @@ export function SelectField({
 	);
 }
 
+export function Form(props: Omit<ComponentProps<"form">, "onSubmit" | "action">) {
+	const form = useFormContext();
+	return (
+		<form
+			{...props}
+			onSubmit={(e) => {
+				e.preventDefault();
+				form.handleSubmit();
+			}}
+		/>
+	);
+}
+
 export function SubmitButton({
 	children,
 	...props

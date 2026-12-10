@@ -135,68 +135,64 @@ function RouteComponent() {
 				)}
 			</AdminContentEditorHeader>
 
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					form.handleSubmit();
-				}}
-				className="space-y-3"
-			>
-				<form.Field name="videoUrl">
-					{(field) => (
-						<div className="space-y-2">
-							<div className="flex items-center justify-between">
-								<Label htmlFor={field.name}>URL Video (YouTube)</Label>
-								<div className="flex items-center gap-2">
-									{showPreview ? <VideoCamera className="size-4" /> : <VideoCameraSlash className="size-4" />}
-									<Switch checked={showPreview} onCheckedChange={setShowPreview} aria-label="Pratinjau video" />
+			<form.AppForm>
+				<form.Form className="space-y-3">
+					<form.Field name="videoUrl">
+						{(field) => (
+							<div className="space-y-2">
+								<div className="flex items-center justify-between">
+									<Label htmlFor={field.name}>URL Video (YouTube)</Label>
+									<div className="flex items-center gap-2">
+										{showPreview ? <VideoCamera className="size-4" /> : <VideoCameraSlash className="size-4" />}
+										<Switch checked={showPreview} onCheckedChange={setShowPreview} aria-label="Pratinjau video" />
+									</div>
 								</div>
-							</div>
-							<Input
-								id={field.name}
-								name={field.name}
-								type="url"
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								placeholder="https://www.youtube.com/watch?v=..."
-							/>
-							<FieldError errors={field.state.meta.errors} />
-						</div>
-					)}
-				</form.Field>
-
-				{showPreview && (
-					<div className="space-y-2">
-						<Label>Preview</Label>
-						{isValidUrl ? (
-							<div className="aspect-video w-full overflow-hidden rounded-lg border">
-								<YouTubePlayer videoId={videoId} />
-							</div>
-						) : (
-							<div className="border-muted-foreground/30 bg-muted/50 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed">
-								<Typography tone="muted">
-									{debouncedVideoUrl ? "URL tidak valid" : "Masukkan URL YouTube untuk preview"}
-								</Typography>
+								<Input
+									id={field.name}
+									name={field.name}
+									type="url"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(e) => field.handleChange(e.target.value)}
+									placeholder="https://www.youtube.com/watch?v=..."
+								/>
+								<FieldError errors={field.state.meta.errors} />
 							</div>
 						)}
-					</div>
-				)}
+					</form.Field>
 
-				<form.Field name="content">
-					{(field) => (
+					{showPreview && (
 						<div className="space-y-2">
-							<Label>Konten Video (Deskripsi)</Label>
-							<TiptapSimpleEditor
-								label="Konten Video (Deskripsi)"
-								content={field.state.value}
-								onChange={(c) => field.handleChange(c)}
-							/>
-							<FieldError errors={field.state.meta.errors} />
+							<Label>Preview</Label>
+							{isValidUrl ? (
+								<div className="aspect-video w-full overflow-hidden rounded-lg border">
+									<YouTubePlayer videoId={videoId} />
+								</div>
+							) : (
+								<div className="border-muted-foreground/30 bg-muted/50 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed">
+									<Typography tone="muted">
+										{debouncedVideoUrl ? "URL tidak valid" : "Masukkan URL YouTube untuk preview"}
+									</Typography>
+								</div>
+							)}
 						</div>
 					)}
-				</form.Field>
-			</form>
+
+					<form.Field name="content">
+						{(field) => (
+							<div className="space-y-2">
+								<Label>Konten Video (Deskripsi)</Label>
+								<TiptapSimpleEditor
+									label="Konten Video (Deskripsi)"
+									content={field.state.value}
+									onChange={(c) => field.handleChange(c)}
+								/>
+								<FieldError errors={field.state.meta.errors} />
+							</div>
+						)}
+					</form.Field>
+				</form.Form>
+			</form.AppForm>
 		</div>
 	);
 }

@@ -97,35 +97,34 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 				</DialogHeader>
 
 				{universityProgram && (
-					<form
-						onSubmit={(e) => {
-							e.preventDefault();
-							form.handleSubmit();
-						}}
-						className="space-y-3"
-					>
-						<form.AppField name="tuition">
-							{(field) => <field.TextField label="Biaya (Rp)" optional type="number" placeholder="5.000.000" />}
-						</form.AppField>
-						<form.AppField name="capacity">
-							{(field) => <field.TextField label="Kapasitas" optional type="number" placeholder="100" />}
-						</form.AppField>
-						<form.AppField name="accreditation">
-							{(field) => (
-								<field.SelectField label="Akreditasi" optional placeholder="Pilih..." options={accreditationOptions} />
-							)}
-						</form.AppField>
-						<form.AppField name="averageScore">
-							{(field) => <field.TextField label="Skor Rata-rata" optional type="number" placeholder="500" />}
-						</form.AppField>
-						<form.AppField name="isActive">{(field) => <field.SwitchField label="Status aktif" />}</form.AppField>
+					<form.AppForm>
+						<form.Form className="space-y-3">
+							<form.AppField name="tuition">
+								{(field) => <field.TextField label="Biaya (Rp)" optional type="number" placeholder="5.000.000" />}
+							</form.AppField>
+							<form.AppField name="capacity">
+								{(field) => <field.TextField label="Kapasitas" optional type="number" placeholder="100" />}
+							</form.AppField>
+							<form.AppField name="accreditation">
+								{(field) => (
+									<field.SelectField
+										label="Akreditasi"
+										optional
+										placeholder="Pilih..."
+										options={accreditationOptions}
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="averageScore">
+								{(field) => <field.TextField label="Skor Rata-rata" optional type="number" placeholder="500" />}
+							</form.AppField>
+							<form.AppField name="isActive">{(field) => <field.SwitchField label="Status aktif" />}</form.AppField>
 
-						<DialogFooter>
-							<form.AppForm>
+							<DialogFooter>
 								<form.SubmitButton>Simpan Perubahan</form.SubmitButton>
-							</form.AppForm>
-						</DialogFooter>
-					</form>
+							</DialogFooter>
+						</form.Form>
+					</form.AppForm>
 				)}
 			</DialogContent>
 		</Dialog>

@@ -108,78 +108,73 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 	}, [form, formValues]);
 
 	return (
-		<form
-			id="tryout-settings-form"
-			onSubmit={(e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				form.handleSubmit();
-			}}
-		>
-			<form.Subscribe
-				selector={(state) => ({
-					isDirty: state.isDirty,
-					canSubmit: state.canSubmit,
-					isSubmitting: state.isSubmitting,
-				})}
-			>
-				{(state) => <FormStateNotifier state={state} onFormStateChange={onFormStateChange} />}
-			</form.Subscribe>
-			<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
-				<AdminFormShell>
-					<div className="flex flex-col gap-4">
-						<form.AppField name="title">
-							{(field) => <field.TextField label="Judul" placeholder="Masukkan judul tryout" />}
-						</form.AppField>
-						<form.AppField name="category">
-							{(field) => (
-								<field.SelectField
-									label="Kategori"
-									hint="Menentukan target jenjang pendidikan"
-									placeholder="Pilih kategori"
-									options={SUBJECT_CATEGORY_OPTIONS}
-								/>
-							)}
-						</form.AppField>
-						<form.AppField name="description">
-							{(field) => (
-								<field.TextareaField label="Deskripsi" optional placeholder="Deskripsikan tryout ini" rows={3} />
-							)}
-						</form.AppField>
-						<form.AppField name="status">
-							{(field) => (
-								<AdminFieldRow label="Status" htmlFor={field.name} hint={statusHints[field.state.value]}>
-									<TryoutStatusSelect id={field.name} value={field.state.value} onChange={field.handleChange} />
-								</AdminFieldRow>
-							)}
-						</form.AppField>
+		<form.AppForm>
+			<form.Form id="tryout-settings-form">
+				<form.Subscribe
+					selector={(state) => ({
+						isDirty: state.isDirty,
+						canSubmit: state.canSubmit,
+						isSubmitting: state.isSubmitting,
+					})}
+				>
+					{(state) => <FormStateNotifier state={state} onFormStateChange={onFormStateChange} />}
+				</form.Subscribe>
+				<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
+					<AdminFormShell>
+						<div className="flex flex-col gap-4">
+							<form.AppField name="title">
+								{(field) => <field.TextField label="Judul" placeholder="Masukkan judul tryout" />}
+							</form.AppField>
+							<form.AppField name="category">
+								{(field) => (
+									<field.SelectField
+										label="Kategori"
+										hint="Menentukan target jenjang pendidikan"
+										placeholder="Pilih kategori"
+										options={SUBJECT_CATEGORY_OPTIONS}
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="description">
+								{(field) => (
+									<field.TextareaField label="Deskripsi" optional placeholder="Deskripsikan tryout ini" rows={3} />
+								)}
+							</form.AppField>
+							<form.AppField name="status">
+								{(field) => (
+									<AdminFieldRow label="Status" htmlFor={field.name} hint={statusHints[field.state.value]}>
+										<TryoutStatusSelect id={field.name} value={field.state.value} onChange={field.handleChange} />
+									</AdminFieldRow>
+								)}
+							</form.AppField>
 
-						<AdminFieldRow
-							label="Periode tryout"
-							optional
-							hint="Kosongkan untuk membuat tryout tersedia segera atau tanpa batas waktu"
-						>
-							<DateRangePicker value={dateRange} onValueChange={setDateRange} />
-						</AdminFieldRow>
-						<div className="flex items-center justify-end gap-1">
-							<Button
-								type="button"
-								variant="outline"
-								size="xs"
-								disabled={!form.state.isDirty}
-								onClick={() => form.reset()}
+							<AdminFieldRow
+								label="Periode tryout"
+								optional
+								hint="Kosongkan untuk membuat tryout tersedia segera atau tanpa batas waktu"
 							>
-								<ArrowCounterClockwiseIcon className="size-3.5" />
-								Batalkan
-							</Button>
-							<Button type="submit" size="xs" isPending={form.state.isSubmitting} disabled={!form.state.isDirty}>
-								<FloppyDiskIcon className="size-3.5" />
-								Simpan
-							</Button>
+								<DateRangePicker value={dateRange} onValueChange={setDateRange} />
+							</AdminFieldRow>
+							<div className="flex items-center justify-end gap-1">
+								<Button
+									type="button"
+									variant="outline"
+									size="xs"
+									disabled={!form.state.isDirty}
+									onClick={() => form.reset()}
+								>
+									<ArrowCounterClockwiseIcon className="size-3.5" />
+									Batalkan
+								</Button>
+								<Button type="submit" size="xs" isPending={form.state.isSubmitting} disabled={!form.state.isDirty}>
+									<FloppyDiskIcon className="size-3.5" />
+									Simpan
+								</Button>
+							</div>
 						</div>
-					</div>
-				</AdminFormShell>
-			</AdminSection>
-		</form>
+					</AdminFormShell>
+				</AdminSection>
+			</form.Form>
+		</form.AppForm>
 	);
 }

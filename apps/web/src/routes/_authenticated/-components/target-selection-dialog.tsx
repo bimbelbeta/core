@@ -87,91 +87,86 @@ export function TargetSelectionDialog() {
 					</DialogDescription>
 				</DialogHeader>
 
-				<form
-					action={() => {
-						form.handleSubmit();
-					}}
-					className="space-y-6"
-				>
-					<form.Field
-						name="universityId"
-						validators={{
-							onChange: type("number"),
-						}}
-					>
-						{(field) => (
-							<div className="space-y-2">
-								<Label htmlFor={field.name}>
-									Universitas
-									{isPending && <Spinner className="inline size-3" />}
-								</Label>
-								<Select
-									value={field.state.value?.toString() ?? ""}
-									onValueChange={(value) => {
-										const prevUniversityId = field.state.value;
-										field.handleChange(Number.parseInt(value, 10));
-										form.setFieldValue("studyProgramId", null);
-										if (prevUniversityId) {
-											queryClient.removeQueries({
-												queryKey: orpc.university.listProgramsByUniversity.queryKey({
-													input: { universityId: prevUniversityId },
-												}),
-											});
-										}
+				<form.AppForm>
+					<form.Form className="space-y-6">
+						<form.Field
+							name="universityId"
+							validators={{
+								onChange: type("number"),
+							}}
+						>
+							{(field) => (
+								<div className="space-y-2">
+									<Label htmlFor={field.name}>
+										Universitas
+										{isPending && <Spinner className="inline size-3" />}
+									</Label>
+									<Select
+										value={field.state.value?.toString() ?? ""}
+										onValueChange={(value) => {
+											const prevUniversityId = field.state.value;
+											field.handleChange(Number.parseInt(value, 10));
+											form.setFieldValue("studyProgramId", null);
+											if (prevUniversityId) {
+												queryClient.removeQueries({
+													queryKey: orpc.university.listProgramsByUniversity.queryKey({
+														input: { universityId: prevUniversityId },
+													}),
+												});
+											}
+										}}
+										disabled={isPending || (universities?.items && universities.items.length < 1)}
+									>
+										<SelectTrigger id={field.name}>
+											<SelectValue placeholder="Pilih universitas" />
+										</SelectTrigger>
+										<SelectContent>
+											{universities?.items?.map((uni) => (
+												<SelectItem key={uni.id} value={uni.id.toString()}>
+													{uni.name}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+									{universities?.items && universities.items.length < 1 && (
+										<Typography variant="caption" tone="destructive">
+											Belum ada data Universitas. Silahkan coba lagi nanti
+										</Typography>
+									)}
+								</div>
+							)}
+						</form.Field>
+
+						<form.Subscribe selector={(state) => state.values.universityId}>
+							{(universityId) => (
+								<form.Field
+									name="studyProgramId"
+									validators={{
+										onChange: type("number"),
 									}}
-									disabled={isPending || (universities?.items && universities.items.length < 1)}
 								>
-									<SelectTrigger id={field.name}>
-										<SelectValue placeholder="Pilih universitas" />
-									</SelectTrigger>
-									<SelectContent>
-										{universities?.items?.map((uni) => (
-											<SelectItem key={uni.id} value={uni.id.toString()}>
-												{uni.name}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-								{universities?.items && universities.items.length < 1 && (
-									<Typography variant="caption" tone="destructive">
-										Belum ada data Universitas. Silahkan coba lagi nanti
-									</Typography>
-								)}
-							</div>
-						)}
-					</form.Field>
+									{(field) => (
+										<StudyProgramField
+											universityId={universityId}
+											name={field.name}
+											value={field.state.value}
+											onChange={(val) => field.handleChange(val)}
+										/>
+									)}
+								</form.Field>
+							)}
+						</form.Subscribe>
 
-					<form.Subscribe selector={(state) => state.values.universityId}>
-						{(universityId) => (
-							<form.Field
-								name="studyProgramId"
-								validators={{
-									onChange: type("number"),
-								}}
-							>
-								{(field) => (
-									<StudyProgramField
-										universityId={universityId}
-										name={field.name}
-										value={field.state.value}
-										onChange={(val) => field.handleChange(val)}
-									/>
-								)}
-							</form.Field>
-						)}
-					</form.Subscribe>
-
-					<div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-						<Button type="button" variant="outline" onClick={dismiss} className="sm:w-auto">
-							Nanti aja
-						</Button>
-						<form.AppForm>
+						<div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+							<Button type="button" variant="outline" onClick={dismiss} className="sm:w-auto">
+								Nanti aja
+							</Button>
 							<form.SubmitButton size="default" className="sm:w-auto">
 								Simpan
 							</form.SubmitButton>
-						</form.AppForm>
-					</div>
-				</form>
+						</div>
+					</form.Form>
+				</form.AppForm>
 			</DialogContent>
 		</Dialog>
 	);

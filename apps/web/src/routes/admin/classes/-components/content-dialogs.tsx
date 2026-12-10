@@ -57,35 +57,29 @@ function ContentTitleDialog({
 					<DialogTitle>{heading}</DialogTitle>
 					<DialogDescription>{description}</DialogDescription>
 				</DialogHeader>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						form.handleSubmit();
-					}}
-					className="space-y-3"
-				>
-					<form.Field name="title">
-						{(field) => (
-							<div className="space-y-2">
-								<Label htmlFor={field.name}>Judul</Label>
-								<Input
-									id={field.name}
-									name={field.name}
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value)}
-									placeholder="Masukkan judul konten"
-								/>
-								<FieldError errors={field.state.meta.errors} />
-							</div>
-						)}
-					</form.Field>
-					<DialogFooter>
-						<form.AppForm>
+				<form.AppForm>
+					<form.Form className="space-y-3">
+						<form.Field name="title">
+							{(field) => (
+								<div className="space-y-2">
+									<Label htmlFor={field.name}>Judul</Label>
+									<Input
+										id={field.name}
+										name={field.name}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="Masukkan judul konten"
+									/>
+									<FieldError errors={field.state.meta.errors} />
+								</div>
+							)}
+						</form.Field>
+						<DialogFooter>
 							<form.SubmitButton>Simpan</form.SubmitButton>
-						</form.AppForm>
-					</DialogFooter>
-				</form>
+						</DialogFooter>
+					</form.Form>
+				</form.AppForm>
 			</DialogContent>
 		</Dialog>
 	);
