@@ -30,7 +30,7 @@ export function TryoutBanner({ level }: { level: keyof typeof BANNERS }) {
 				<Typography variant="subtitle1" tone="inverse" as="h1">
 					{banner.title}
 				</Typography>
-				<Typography variant="subtitle2" as="p">
+				<Typography variant="subtitle3" weight="semibold">
 					{banner.description}
 				</Typography>
 			</div>

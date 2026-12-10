@@ -6,11 +6,12 @@ import { GuidelineActivity } from "./-components/guideline-activity";
 import { PassingGradeTable } from "./-components/passing-grade-dialog";
 import { ResultsActivity } from "./-components/results-activity";
 import { TryoutBanner } from "./-components/tryout-banner";
+import { TryoutList } from "./-components/tryout-list";
 import { TryoutTabs } from "./-components/tryout-tabs";
 
 const searchSchema = type({
 	"level?": '"tka" | "utbk"',
-	"tab?": '"guideline" | "passing-grade" | "ranking" | "hasil"',
+	"tab?": '"guideline" | "daftar" | "passing-grade" | "ranking" | "hasil"',
 });
 
 export const Route = createFileRoute("/_authenticated/tryout/")({
@@ -28,6 +29,7 @@ function RouteComponent() {
 			<TryoutBanner level={level} />
 			<TryoutTabs level={level} activeTab={tab} />
 			{tab === "guideline" && <GuidelineActivity level={level} />}
+			{tab === "daftar" && <TryoutList level={level} />}
 			{tab === "passing-grade" && <PassingGradeTable />}
 			{tab === "ranking" && (
 				<EmptyState
