@@ -1,4 +1,3 @@
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
@@ -8,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
+import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
@@ -60,7 +60,7 @@ function RouteComponent() {
 		}),
 	);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			content: {} as Record<string, unknown>,
 		},

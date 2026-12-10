@@ -46,8 +46,7 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 			title="Edit Subject"
 			description="Perbarui informasi kelas."
 			defaultValues={defaultValues}
-			isPending={updateMutation.isPending}
-			onSubmit={(payload) => updateMutation.mutate({ id: subject.id, ...payload })}
+			onSubmit={(payload) => updateMutation.mutateAsync({ id: subject.id, ...payload })}
 		/>
 	);
 }

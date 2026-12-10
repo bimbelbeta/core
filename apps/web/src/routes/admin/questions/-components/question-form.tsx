@@ -1,6 +1,5 @@
 import { type QuestionType, QuestionTypeSchema } from "@bimbelbeta/contract/common/enums";
 import { FloppyDiskIcon } from "@phosphor-icons/react";
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useState } from "react";
@@ -27,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TagInput } from "@/components/ui/tag-input";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
+import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { ChoiceEditItem } from "./choice-edit-item";
@@ -187,7 +187,7 @@ export function QuestionForm({
 	const initialDiscussion: Record<string, unknown> | undefined = question?.discussion;
 	const initialTags: string[] = question?.tags ?? [];
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			content: initialContent,
 			discussion: initialDiscussion,
@@ -197,7 +197,7 @@ export function QuestionForm({
 		onSubmit: async ({ value }) => {
 			const hasChoices = questionType === "multiple_choice" || questionType === "multiple_choice_complex";
 			if (question) {
-				updateMutation.mutate({
+				await updateMutation.mutateAsync({
 					id: question.id,
 					content: value.content ?? "",
 					discussion: value.discussion ?? "",
@@ -209,7 +209,7 @@ export function QuestionForm({
 				});
 				return;
 			}
-			createMutation.mutate({
+			await createMutation.mutateAsync({
 				type: questionType,
 				content: value.content ?? "",
 				discussion: value.discussion ?? "",
@@ -261,20 +261,12 @@ export function QuestionForm({
 						<Button type="button" variant="outline" size="xs" onClick={onCancel}>
 							Batal
 						</Button>
-						<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-							{([canSubmit, isSubmitting]) => (
-								<Button
-									type="submit"
-									form="question-form"
-									size="xs"
-									isPending={isSubmitting}
-									disabled={!canSubmit || isSubmitting}
-								>
-									<FloppyDiskIcon className="size-3.5" />
-									{question ? "Simpan perubahan" : "Simpan soal"}
-								</Button>
-							)}
-						</form.Subscribe>
+						<form.AppForm>
+							<form.SubmitButton form="question-form">
+								<FloppyDiskIcon className="size-3.5" />
+								{question ? "Simpan perubahan" : "Simpan soal"}
+							</form.SubmitButton>
+						</form.AppForm>
 					</>
 				}
 			>

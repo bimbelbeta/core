@@ -1,5 +1,4 @@
 import { VideoCamera, VideoCameraSlash } from "@phosphor-icons/react";
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
@@ -14,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
+import { useAppForm } from "@/hooks/use-app-form";
 import { useDebounceValue } from "@/hooks/use-debounce-value";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -73,7 +73,7 @@ function RouteComponent() {
 		}),
 	);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			videoUrl: "",
 			content: {} as Record<string, unknown>,

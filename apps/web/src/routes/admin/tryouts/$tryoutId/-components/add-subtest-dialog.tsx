@@ -1,8 +1,5 @@
-import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
-import { AdminFieldRow } from "@/components/admin/admin-page";
-import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -11,12 +8,28 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { FieldError } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
+
+const subtestSchema = type({
+	name: "string >= 1",
+	description: "string",
+	duration: "number >= 0",
+	questionOrder: "'random' | 'sequential'",
+});
+
+const defaultValues: typeof subtestSchema.infer = {
+	name: "",
+	description: "",
+	duration: 30,
+	questionOrder: "sequential",
+};
+
+const questionOrderOptions = [
+	{ value: "sequential", label: "Berurutan" },
+	{ value: "random", label: "Acak" },
+];
 
 export function AddSubtestDialog({
 	open,
@@ -29,15 +42,10 @@ export function AddSubtestDialog({
 	onSuccess: () => void;
 	tryoutId: number;
 }) {
-	const form = useForm({
-		defaultValues: {
-			name: "",
-			description: "",
-			duration: 30,
-			questionOrder: "sequential" as "random" | "sequential",
-		},
+	const form = useAppForm({
+		defaultValues,
 		onSubmit: async ({ value }) => {
-			createMutation.mutate({
+			await createMutation.mutateAsync({
 				tryoutId,
 				name: value.name,
 				description: value.description || undefined,
@@ -46,11 +54,7 @@ export function AddSubtestDialog({
 			});
 		},
 		validators: {
-			onChange: type({
-				name: "string >= 1",
-				duration: "number >= 0",
-				questionOrder: "'random' | 'sequential'",
-			}),
+			onChange: subtestSchema,
 		},
 	});
 
@@ -84,83 +88,23 @@ export function AddSubtestDialog({
 				>
 					<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
 						<div className="grid gap-3">
-							<form.Field name="name">
+							<form.AppField name="name">{(field) => <field.TextField label="Nama" />}</form.AppField>
+							<form.AppField name="description">
+								{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi subtest..." rows={3} />}
+							</form.AppField>
+							<form.AppField name="duration">{(field) => <field.NumberField label="Durasi (menit)" />}</form.AppField>
+							<form.AppField name="questionOrder">
 								{(field) => (
-									<AdminFieldRow label="Nama" htmlFor={field.name}>
-										<div className="space-y-1">
-											<Input
-												id={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-											/>
-											<FieldError errors={field.state.meta.errors} />
-										</div>
-									</AdminFieldRow>
+									<field.SelectField label="Urutan Soal" placeholder="Pilih urutan" options={questionOrderOptions} />
 								)}
-							</form.Field>
-
-							<form.Field name="description">
-								{(field) => (
-									<AdminFieldRow label="Deskripsi" htmlFor={field.name}>
-										<Textarea
-											id={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											placeholder="Deskripsi subtest..."
-											rows={3}
-										/>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="duration">
-								{(field) => (
-									<AdminFieldRow label="Durasi (menit)" htmlFor={field.name}>
-										<div className="space-y-1">
-											<Input
-												id={field.name}
-												type="number"
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.valueAsNumber)}
-											/>
-											<FieldError errors={field.state.meta.errors} />
-										</div>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="questionOrder">
-								{(field) => (
-									<AdminFieldRow label="Urutan Soal" htmlFor={field.name}>
-										<Select
-											value={field.state.value}
-											onValueChange={(val) => field.handleChange(val as typeof field.state.value)}
-										>
-											<SelectTrigger id={field.name} className="w-full">
-												<SelectValue placeholder="Pilih urutan" />
-											</SelectTrigger>
-											<SelectContent>
-												<SelectItem value="sequential">Berurutan</SelectItem>
-												<SelectItem value="random">Acak</SelectItem>
-											</SelectContent>
-										</Select>
-									</AdminFieldRow>
-								)}
-							</form.Field>
+							</form.AppField>
 						</div>
 					</div>
 
 					<DialogFooter className="shrink-0">
-						<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-							{([canSubmit, isSubmitting]) => (
-								<Button size="xs" isPending={isSubmitting} type="submit" disabled={!canSubmit || isSubmitting}>
-									{"Tambah Subtest"}
-								</Button>
-							)}
-						</form.Subscribe>
+						<form.AppForm>
+							<form.SubmitButton>Tambah Subtest</form.SubmitButton>
+						</form.AppForm>
 					</DialogFooter>
 				</form>
 			</DialogContent>

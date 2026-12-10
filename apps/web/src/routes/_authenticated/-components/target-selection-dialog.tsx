@@ -1,4 +1,3 @@
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -11,9 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
+import { useAppForm } from "@/hooks/use-app-form";
 import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
-import { cn } from "@/lib/utils";
 
 const TIME_ELAPSED_BEFORE_SHOWING_AGAIN = 1000 * 60 * 5;
 
@@ -22,6 +21,11 @@ const saveToStorage = createClientOnlyFn((key: string, data: string) => {
 });
 
 const subscribeToStorage = () => () => {};
+
+const emptyTarget: { universityId: number | null; studyProgramId: number | null } = {
+	universityId: null,
+	studyProgramId: null,
+};
 
 export function TargetSelectionDialog() {
 	const queryClient = useQueryClient();
@@ -52,17 +56,14 @@ export function TargetSelectionDialog() {
 		}),
 	);
 
-	const form = useForm({
-		defaultValues: {
-			universityId: null as number | null,
-			studyProgramId: null as number | null,
-		},
+	const form = useAppForm({
+		defaultValues: emptyTarget,
 		onSubmit: async ({ value }) => {
 			if (!value.universityId || !value.studyProgramId) {
 				toast.error("Mohon pilih universitas dan program studi");
 				return;
 			}
-			updateMutation.mutate({
+			await updateMutation.mutateAsync({
 				universityId: value.universityId,
 				studyProgramId: value.studyProgramId,
 			});
@@ -164,18 +165,11 @@ export function TargetSelectionDialog() {
 						<Button type="button" variant="outline" onClick={dismiss} className="sm:w-auto">
 							Nanti aja
 						</Button>
-						<form.Subscribe>
-							{(state) => (
-								<Button
-									isPending={updateMutation.isPending}
-									type="submit"
-									className={cn("sm:w-auto", updateMutation.isPending && "cursor-not-allowed")}
-									disabled={!state.canSubmit}
-								>
-									{"Simpan"}
-								</Button>
-							)}
-						</form.Subscribe>
+						<form.AppForm>
+							<form.SubmitButton size="default" className="sm:w-auto">
+								Simpan
+							</form.SubmitButton>
+						</form.AppForm>
 					</div>
 				</form>
 			</DialogContent>

@@ -1,9 +1,7 @@
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
-import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -16,6 +14,7 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
+import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
 
 type DialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
@@ -38,16 +37,14 @@ function ContentTitleDialog({
 	heading,
 	description,
 	defaultTitle,
-	isPending,
 	onSubmit,
 }: DialogProps & {
 	heading: string;
 	description: string;
 	defaultTitle: string;
-	isPending: boolean;
-	onSubmit: (title: string) => void;
+	onSubmit: (title: string) => Promise<unknown>;
 }) {
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: { title: defaultTitle },
 		onSubmit: ({ value }) => onSubmit(value.title),
 		validators: { onSubmit: type({ title: "string >= 1" }) },
@@ -84,13 +81,9 @@ function ContentTitleDialog({
 						)}
 					</form.Field>
 					<DialogFooter>
-						<form.Subscribe selector={(state) => state.canSubmit}>
-							{(canSubmit) => (
-								<Button isPending={isPending} type="submit" size="xs" disabled={!canSubmit || isPending}>
-									Simpan
-								</Button>
-							)}
-						</form.Subscribe>
+						<form.AppForm>
+							<form.SubmitButton>Simpan</form.SubmitButton>
+						</form.AppForm>
 					</DialogFooter>
 				</form>
 			</DialogContent>
@@ -114,8 +107,7 @@ export function CreateContentDialog({
 			heading="Tambah konten"
 			description="Konten baru dibuat dengan catatan materi kosong."
 			defaultTitle=""
-			isPending={mutation.isPending}
-			onSubmit={(title) => mutation.mutate({ subjectId, title, order: nextOrder, note: { content: {} } })}
+			onSubmit={(title) => mutation.mutateAsync({ subjectId, title, order: nextOrder, note: { content: {} } })}
 		/>
 	);
 }
@@ -133,8 +125,7 @@ export function EditContentDialog({ item, open, onOpenChange }: DialogProps & { 
 			heading="Edit konten"
 			description="Ubah judul konten"
 			defaultTitle={item.title}
-			isPending={mutation.isPending}
-			onSubmit={(title) => mutation.mutate({ id: item.id, title })}
+			onSubmit={(title) => mutation.mutateAsync({ id: item.id, title })}
 		/>
 	);
 }

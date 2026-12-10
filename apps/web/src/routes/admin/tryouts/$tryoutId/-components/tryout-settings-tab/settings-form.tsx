@@ -5,21 +5,17 @@ import {
 	TryoutStatusSchema,
 } from "@bimbelbeta/contract/common/enums";
 import { ArrowCounterClockwiseIcon, FloppyDiskIcon } from "@phosphor-icons/react";
-import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker, toISODate } from "@/components/ui/date-picker";
-import { FieldError } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { useAppForm } from "@/hooks/use-app-form";
 import { localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
 import { FormStateNotifier, type TryoutSettingsFormState } from "./form-state";
 
@@ -36,6 +32,12 @@ interface TryoutSettingsTabProps {
 	onUpdate: () => void;
 	onFormStateChange?: (state: TryoutSettingsFormState) => void;
 }
+
+const statusHints: Record<TryoutStatusValue, string> = {
+	published: "Tryout terlihat oleh pengguna",
+	archived: "Tryout disembunyikan sementara",
+	draft: "Tryout masih dalam pengembangan",
+};
 
 export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: TryoutSettingsTabProps) {
 	const formValues = useMemo(
@@ -66,7 +68,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 		}),
 	);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: formValues,
 		onSubmit: async ({ value }) => {
 			await updateMutation.mutateAsync({
@@ -126,90 +128,31 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 			<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
 				<AdminFormShell>
 					<div className="flex flex-col gap-4">
-						<form.Field name="title">
+						<form.AppField name="title">
+							{(field) => <field.TextField label="Judul" placeholder="Masukkan judul tryout" />}
+						</form.AppField>
+						<form.AppField name="category">
 							{(field) => (
-								<AdminFieldRow label="Judul" htmlFor={field.name}>
-									<div className="space-y-1.5">
-										<Input
-											id={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											placeholder="Masukkan judul tryout"
-										/>
-										<FieldError errors={field.state.meta.errors} />
-									</div>
+								<field.SelectField
+									label="Kategori"
+									hint="Menentukan target jenjang pendidikan"
+									placeholder="Pilih kategori"
+									options={SUBJECT_CATEGORY_OPTIONS}
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="description">
+							{(field) => (
+								<field.TextareaField label="Deskripsi" optional placeholder="Deskripsikan tryout ini" rows={3} />
+							)}
+						</form.AppField>
+						<form.AppField name="status">
+							{(field) => (
+								<AdminFieldRow label="Status" htmlFor={field.name} hint={statusHints[field.state.value]}>
+									<TryoutStatusSelect id={field.name} value={field.state.value} onChange={field.handleChange} />
 								</AdminFieldRow>
 							)}
-						</form.Field>
-
-						<form.Field name="category">
-							{(field) => (
-								<AdminFieldRow label="Kategori" htmlFor={field.name} hint="Menentukan target jenjang pendidikan">
-									<div className="space-y-1.5">
-										<Select
-											value={field.state.value}
-											onValueChange={(val) => field.handleChange(SubjectCategorySchema.assert(val))}
-										>
-											<SelectTrigger id={field.name} className="w-full">
-												<SelectValue placeholder="Pilih kategori" />
-											</SelectTrigger>
-											<SelectContent>
-												{Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => (
-													<SelectItem key={value} value={value}>
-														{label}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
-										<FieldError errors={field.state.meta.errors} />
-									</div>
-								</AdminFieldRow>
-							)}
-						</form.Field>
-
-						<form.Field name="description">
-							{(field) => (
-								<AdminFieldRow label="Deskripsi" htmlFor={field.name} optional>
-									<div className="space-y-1.5">
-										<Textarea
-											id={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											placeholder="Deskripsikan tryout ini"
-											rows={3}
-										/>
-										<FieldError errors={field.state.meta.errors} />
-									</div>
-								</AdminFieldRow>
-							)}
-						</form.Field>
-
-						<form.Field name="status">
-							{(field) => (
-								<AdminFieldRow
-									label="Status"
-									htmlFor={field.name}
-									hint={
-										field.state.value === "published"
-											? "Tryout terlihat oleh pengguna"
-											: field.state.value === "archived"
-												? "Tryout disembunyikan sementara"
-												: "Tryout masih dalam pengembangan"
-									}
-								>
-									<div className="space-y-1.5">
-										<TryoutStatusSelect
-											id={field.name}
-											value={field.state.value}
-											onChange={(val) => field.handleChange(val)}
-										/>
-										<FieldError errors={field.state.meta.errors} />
-									</div>
-								</AdminFieldRow>
-							)}
-						</form.Field>
+						</form.AppField>
 
 						<AdminFieldRow
 							label="Periode tryout"

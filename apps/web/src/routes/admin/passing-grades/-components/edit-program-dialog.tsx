@@ -1,14 +1,9 @@
-import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useEffect } from "react";
-import { AdminFieldRow } from "@/components/admin/admin-page";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
+import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
 
 interface EditProgramDialogProps {
@@ -30,8 +25,13 @@ interface EditProgramDialogProps {
 	onOpenChange: (open: boolean) => void;
 }
 
+const accreditationOptions = [
+	{ value: "none", label: "-" },
+	...["Unggul", "A", "B", "C", "Baik Sekali", "Baik"].map((value) => ({ value, label: value })),
+];
+
 export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenChange }: EditProgramDialogProps) {
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			tuition: "",
 			capacity: "",
@@ -41,7 +41,7 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 		},
 		onSubmit: async ({ value }) => {
 			if (!universityProgram) return;
-			updateMutation.mutate({
+			await updateMutation.mutateAsync({
 				id: universityProgram.id,
 				tuition: value.tuition ? Number(value.tuition) : undefined,
 				capacity: value.capacity ? Number(value.capacity) : undefined,
@@ -104,88 +104,26 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 						}}
 						className="space-y-3"
 					>
-						<form.Field name="tuition">
+						<form.AppField name="tuition">
+							{(field) => <field.TextField label="Biaya (Rp)" optional type="number" placeholder="5.000.000" />}
+						</form.AppField>
+						<form.AppField name="capacity">
+							{(field) => <field.TextField label="Kapasitas" optional type="number" placeholder="100" />}
+						</form.AppField>
+						<form.AppField name="accreditation">
 							{(field) => (
-								<AdminFieldRow label="Biaya (Rp)" htmlFor={field.name} optional>
-									<Input
-										id={field.name}
-										type="number"
-										placeholder="5.000.000"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-								</AdminFieldRow>
+								<field.SelectField label="Akreditasi" optional placeholder="Pilih..." options={accreditationOptions} />
 							)}
-						</form.Field>
-
-						<form.Field name="capacity">
-							{(field) => (
-								<AdminFieldRow label="Kapasitas" htmlFor={field.name} optional>
-									<Input
-										id={field.name}
-										type="number"
-										placeholder="100"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-								</AdminFieldRow>
-							)}
-						</form.Field>
-
-						<form.Field name="accreditation">
-							{(field) => (
-								<AdminFieldRow label="Akreditasi" htmlFor={field.name} optional>
-									<Select value={field.state.value} onValueChange={(val) => field.handleChange(val)}>
-										<SelectTrigger id={field.name} className="w-full">
-											<SelectValue placeholder="Pilih..." />
-										</SelectTrigger>
-										<SelectContent>
-											<SelectItem value="none">-</SelectItem>
-											<SelectItem value="Unggul">Unggul</SelectItem>
-											<SelectItem value="A">A</SelectItem>
-											<SelectItem value="B">B</SelectItem>
-											<SelectItem value="C">C</SelectItem>
-											<SelectItem value="Baik Sekali">Baik Sekali</SelectItem>
-											<SelectItem value="Baik">Baik</SelectItem>
-										</SelectContent>
-									</Select>
-								</AdminFieldRow>
-							)}
-						</form.Field>
-
-						<form.Field name="averageScore">
-							{(field) => (
-								<AdminFieldRow label="Skor Rata-rata" htmlFor={field.name} optional>
-									<Input
-										id={field.name}
-										type="number"
-										placeholder="500"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-								</AdminFieldRow>
-							)}
-						</form.Field>
-
-						<form.Field name="isActive">
-							{(field) => (
-								<AdminFieldRow label="Status aktif" htmlFor={field.name}>
-									<Switch id={field.name} checked={field.state.value} onCheckedChange={field.handleChange} />
-								</AdminFieldRow>
-							)}
-						</form.Field>
+						</form.AppField>
+						<form.AppField name="averageScore">
+							{(field) => <field.TextField label="Skor Rata-rata" optional type="number" placeholder="500" />}
+						</form.AppField>
+						<form.AppField name="isActive">{(field) => <field.SwitchField label="Status aktif" />}</form.AppField>
 
 						<DialogFooter>
-							<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-								{([canSubmit, isSubmitting]) => (
-									<Button size="xs" isPending={isSubmitting} type="submit" disabled={!canSubmit || isSubmitting}>
-										{"Simpan Perubahan"}
-									</Button>
-								)}
-							</form.Subscribe>
+							<form.AppForm>
+								<form.SubmitButton>Simpan Perubahan</form.SubmitButton>
+							</form.AppForm>
 						</DialogFooter>
 					</form>
 				)}

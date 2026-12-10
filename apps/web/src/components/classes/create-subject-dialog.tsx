@@ -49,9 +49,7 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 			title="Tambah Subject"
 			description="Buat kelas baru untuk ditampilkan di daftar subject."
 			defaultValues={defaultValues}
-			defaultCategory={defaultCategory}
-			isPending={createMutation.isPending}
-			onSubmit={(payload) => createMutation.mutate(payload)}
+			onSubmit={(payload) => createMutation.mutateAsync(payload)}
 		/>
 	);
 }
