@@ -1,29 +1,12 @@
-import { GraduationCapIcon, MedalIcon, SmileySadIcon } from "@phosphor-icons/react";
+import { SmileySadIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/search-input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { orpc } from "@/lib/orpc";
-import { cn } from "@/lib/utils";
 
-const RANK_MEDALS: Partial<Record<number, string>> = {
-	1: "text-amber-500",
-	2: "text-neutral-400",
-	3: "text-amber-700",
-};
-
-export function PassingGradeDialog({ className }: { className?: string }) {
+export function PassingGradeTable() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -50,75 +33,55 @@ export function PassingGradeDialog({ className }: { className?: string }) {
 	}, [isFetchingNextPage, hasNextPage, fetchNextPage]);
 
 	return (
-		<Dialog>
-			<DialogTrigger render={<Button variant="outline" size="sm" className={className} />}>
-				<GraduationCapIcon weight="bold" />
-				Cek Passing Grade
-			</DialogTrigger>
+		<section className="flex flex-col gap-4">
+			<SearchInput
+				value={searchQuery}
+				onChange={setSearchQuery}
+				placeholder="Filter ..."
+				aria-label="Cari universitas atau prodi"
+				debounceMs={300}
+				className="sm:max-w-md"
+			/>
 
-			<DialogContent size="lg" className="flex h-svh flex-col sm:max-w-3xl">
-				<DialogHeader>
-					<DialogTitle>Passing Grade</DialogTitle>
-					<DialogDescription>Referensi skor terakhir untuk universitas dan prodi tujuanmu.</DialogDescription>
-				</DialogHeader>
-
-				<SearchInput
-					value={searchQuery}
-					onChange={setSearchQuery}
-					placeholder="Cari universitas atau prodi..."
-					aria-label="Cari universitas atau prodi"
-					debounceMs={300}
-				/>
-
-				<div
-					ref={scrollRef}
-					onScroll={handleScroll}
-					className="border-input min-h-0 flex-1 overflow-auto rounded-xl border bg-white"
-				>
-					<Table>
-						<TableHeader>
+			<div
+				ref={scrollRef}
+				onScroll={handleScroll}
+				className="border-input max-h-160 overflow-auto rounded-lg border bg-white"
+			>
+				<Table>
+					<TableHeader>
+						<TableRow>
+							<TableHead>Universitas</TableHead>
+							<TableHead>Rank</TableHead>
+							<TableHead>Passing Grade</TableHead>
+							<TableHead className="text-right">Prodi</TableHead>
+						</TableRow>
+					</TableHeader>
+					<TableBody>
+						{isPending ? (
+							<TableSkeleton columns={4} />
+						) : programs.length === 0 ? (
 							<TableRow>
-								<TableHead>Universitas</TableHead>
-								<TableHead>Rank</TableHead>
-								<TableHead>Skor</TableHead>
+								<TableCell colSpan={4} className="text-center">
+									Gagal menemukan Prodi/Universitas. Silakan coba kata kunci lain. <SmileySadIcon className="inline" />
+								</TableCell>
 							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{isPending ? (
-								<TableSkeleton columns={3} />
-							) : programs.length === 0 ? (
-								<TableRow>
-									<TableCell colSpan={3} className="text-center">
-										Gagal menemukan Prodi/Universitas. Silakan coba kata kunci lain.{" "}
-										<SmileySadIcon className="inline" />
-									</TableCell>
-								</TableRow>
-							) : (
-								<>
-									{programs.map((program) => (
-										<TableRow key={`${program.id}-${program.studyProgram}`}>
-											<TableCell>
-												<TableRowStack title={program.name} subtitle={program.studyProgram} />
-											</TableCell>
-											<TableCell>
-												<div className="flex items-center gap-1.5 tabular-nums">
-													<MedalIcon
-														weight="fill"
-														className={cn("size-4", RANK_MEDALS[program.rank ?? 0] ?? "invisible")}
-													/>
-													{program.rank}
-												</div>
-											</TableCell>
-											<TableCell>{program.score}</TableCell>
-										</TableRow>
-									))}
-									{isFetchingNextPage && <TableSkeleton columns={3} rows={2} />}
-								</>
-							)}
-						</TableBody>
-					</Table>
-				</div>
-			</DialogContent>
-		</Dialog>
+						) : (
+							<>
+								{programs.map((program) => (
+									<TableRow key={`${program.id}-${program.studyProgram}`}>
+										<TableCell>{program.name}</TableCell>
+										<TableCell>{program.rank}</TableCell>
+										<TableCell>{program.score}</TableCell>
+										<TableCell className="text-right">{program.studyProgram}</TableCell>
+									</TableRow>
+								))}
+								{isFetchingNextPage && <TableSkeleton columns={4} rows={2} />}
+							</>
+						)}
+					</TableBody>
+				</Table>
+			</div>
+		</section>
 	);
 }

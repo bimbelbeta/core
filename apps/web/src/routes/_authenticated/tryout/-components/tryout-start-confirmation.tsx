@@ -16,6 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
+import { TargetSelectionForm } from "@/routes/_authenticated/-components/target-selection-dialog";
 
 interface TryoutStartConfirmationProps {
 	children: React.ReactElement;
@@ -208,43 +209,55 @@ export function TryoutStartConfirmation({ children, disabled = false, tryoutId }
 		startTryoutMutation.mutate({ id: targetTryoutId });
 	};
 
+	const needsTarget = isUtbk && targetUniversityQuery.isSuccess && !targetUniversityQuery.data.studyProgram;
+
 	return (
 		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogTrigger render={children} disabled={disabled} />
-			<DialogContent size="lg">
-				<DialogHeader>
-					<DialogTitle>{tryoutTitle}</DialogTitle>
-					<DialogDescription>Periksa informasi tryout sebelum mulai mengerjakan.</DialogDescription>
-				</DialogHeader>
+			{needsTarget ? (
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>Masukkan Target Universitas</DialogTitle>
+						<DialogDescription>Nantinya, akan kita bandingkan passing grade</DialogDescription>
+					</DialogHeader>
+					<TargetSelectionForm onSaved={handleStart} submitLabel="Mulai Sekarang" />
+				</DialogContent>
+			) : (
+				<DialogContent size="lg">
+					<DialogHeader>
+						<DialogTitle>{tryoutTitle}</DialogTitle>
+						<DialogDescription>Periksa informasi tryout sebelum mulai mengerjakan.</DialogDescription>
+					</DialogHeader>
 
-				<div className="space-y-4 pt-2">
-					{isUtbk && (
-						<TargetUniversitySummary
-							isPending={targetUniversityQuery.isPending}
-							universityName={targetUniversityQuery.data?.university?.name}
-							studyProgramName={targetUniversityQuery.data?.studyProgram?.name}
-							averageScore={targetUniversityQuery.data?.studyProgram?.averageScore}
-						/>
-					)}
+					<div className="space-y-4 pt-2">
+						{isUtbk && (
+							<TargetUniversitySummary
+								isPending={targetUniversityQuery.isPending}
+								universityName={targetUniversityQuery.data?.university?.name}
+								studyProgramName={targetUniversityQuery.data?.studyProgram?.name}
+								averageScore={targetUniversityQuery.data?.studyProgram?.averageScore}
+							/>
+						)}
 
-					<SubtestsSummaryList isPending={tryoutDetailQuery.isPending} subtests={sortedSubtests} />
+						<SubtestsSummaryList isPending={tryoutDetailQuery.isPending} subtests={sortedSubtests} />
 
-					{startErrorMessage && <Typography tone="destructive">{startErrorMessage}</Typography>}
-				</div>
+						{startErrorMessage && <Typography tone="destructive">{startErrorMessage}</Typography>}
+					</div>
 
-				<DialogFooter>
-					<Button variant="outline" onClick={() => setIsOpen(false)} disabled={startTryoutMutation.isPending}>
-						Batal
-					</Button>
-					<Button
-						isPending={startTryoutMutation.isPending}
-						onClick={handleStart}
-						disabled={startTryoutMutation.isPending}
-					>
-						Mulai Kerjakan
-					</Button>
-				</DialogFooter>
-			</DialogContent>
+					<DialogFooter>
+						<Button variant="outline" onClick={() => setIsOpen(false)} disabled={startTryoutMutation.isPending}>
+							Batal
+						</Button>
+						<Button
+							isPending={startTryoutMutation.isPending}
+							onClick={handleStart}
+							disabled={startTryoutMutation.isPending}
+						>
+							Mulai Kerjakan
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			)}
 		</Dialog>
 	);
 }
