@@ -9,6 +9,7 @@ import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import { buildIdCursorPage, buildOrderIdCursorPage, decodeIdPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
 import { createSubjectRepository, type SubjectChanges, type SubjectRepository, type SubjectRow } from "./repository";
+import { createSubjectTrackingRepository, type SubjectTrackingRepository } from "./tracking.repository";
 import { validateGradeLevel } from "./utils";
 
 export type MemberListInput = {
@@ -55,6 +56,7 @@ export type UpdateSubjectInput = {
 
 export type SubjectServiceDependencies = {
 	repository: SubjectRepository;
+	tracking: SubjectTrackingRepository;
 	questionRepository: QuestionRepository;
 };
 
@@ -175,7 +177,7 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 			const item = await deps.repository.findContentRef(input.contentId);
 			if (!item) throw contentNotFound();
 
-			await deps.repository.transaction(async (repository) => {
+			await deps.tracking.transaction(async (repository) => {
 				await repository.deleteRecentView({ userId: caller.id, contentId: input.contentId });
 				await repository.insertRecentView({ userId: caller.id, contentId: input.contentId });
 
@@ -189,14 +191,14 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 		},
 
 		async listRecentViews(caller: Session["user"]) {
-			return await deps.repository.listRecentViews(caller.id);
+			return await deps.tracking.listRecentViews(caller.id);
 		},
 
 		async trackSubjectView(input: { subjectId: number }, caller: Session["user"]) {
 			const targetSubject = await deps.repository.findSubjectRef(input.subjectId);
 			if (!targetSubject) throw subjectNotFound();
 
-			await deps.repository.upsertSubjectView({ userId: caller.id, subjectId: input.subjectId });
+			await deps.tracking.upsertSubjectView({ userId: caller.id, subjectId: input.subjectId });
 
 			return { message: "Berhasil mencatat aktivitas" };
 		},
@@ -206,7 +208,7 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 			if (!item) throw contentNotFound();
 
 			await withErrorFallback("Gagal menyimpan progres.", () =>
-				deps.repository.upsertProgress({
+				deps.tracking.upsertProgress({
 					userId: caller.id,
 					contentItemId: input.contentId,
 					videoCompleted: input.videoCompleted,
@@ -219,7 +221,7 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 		},
 
 		async stats(caller: Session["user"]) {
-			const stats = await deps.repository.countCompletedMaterials(caller.id);
+			const stats = await deps.tracking.countCompletedMaterials(caller.id);
 			return {
 				materialsCompleted: Number(stats?.materialsCompleted ?? 0),
 			};
@@ -298,5 +300,6 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 
 export const subjectService = createSubjectService({
 	repository: createSubjectRepository(db),
+	tracking: createSubjectTrackingRepository(db),
 	questionRepository: createQuestionRepository(db),
 });

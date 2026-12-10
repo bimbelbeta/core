@@ -2,15 +2,9 @@ import { describe, expect, test } from "bun:test";
 import type { Session } from "@/context";
 import type { ChoiceRow, QuestionRepository, QuestionRow } from "@/features/question/repository";
 import { DomainError } from "@/lib/domain-error";
-import type {
-	ContentDetailRow,
-	SubjectChanges,
-	SubjectInsert,
-	SubjectRepository,
-	SubjectRow,
-	UpsertProgressInput,
-} from "./repository";
+import type { ContentDetailRow, SubjectChanges, SubjectInsert, SubjectRepository, SubjectRow } from "./repository";
 import { createSubjectService } from "./service";
+import type { SubjectTrackingRepository, UpsertProgressInput } from "./tracking.repository";
 
 const now = new Date("2025-01-01T00:00:00.000Z");
 
@@ -57,11 +51,13 @@ const subjectRow: SubjectRow = {
 	updatedAt: now,
 };
 
-function makeRepository(overrides: Partial<SubjectRepository> = {}): SubjectRepository {
+type SubjectFake = SubjectRepository & SubjectTrackingRepository;
+
+function makeRepository(overrides: Partial<SubjectFake> = {}): SubjectFake {
 	const unused = async () => {
 		throw new Error("Metode repositori tidak terpakai dalam pengujian ini");
 	};
-	const repository: SubjectRepository = {
+	const repository: SubjectFake = {
 		listSubjects: unused,
 		findSubjectSummary: unused,
 		listContentItems: unused,
@@ -82,7 +78,6 @@ function makeRepository(overrides: Partial<SubjectRepository> = {}): SubjectRepo
 		deleteSubject: unused,
 		reorderSubjects: unused,
 		findSubjectCategory: unused,
-		countAll: unused,
 		transaction: async (fn) => fn(repository),
 		...overrides,
 	};
@@ -150,8 +145,8 @@ function makeQuestionRepository(overrides: Partial<QuestionRepository> = {}): Qu
 	return repository;
 }
 
-function makeService(repository: SubjectRepository, questionRepository: QuestionRepository = makeQuestionRepository()) {
-	return createSubjectService({ repository, questionRepository });
+function makeService(repository: SubjectFake, questionRepository: QuestionRepository = makeQuestionRepository()) {
+	return createSubjectService({ repository, tracking: repository, questionRepository });
 }
 
 async function expectDomainError(promise: Promise<unknown>, code: string, message: string) {
