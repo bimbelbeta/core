@@ -1,22 +1,20 @@
-import { CheckCircle } from "@phosphor-icons/react";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
+import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
+import { AuthEmailField } from "./-components/auth-form-field";
+import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
 
 const resetPasswordSearchSchema = type({
 	email: "string.email?",
 });
+
+const HIGHLIGHTS = ["Masukkan email terdaftar", "Cek link reset di emailmu", "Buat password baru"];
 
 export const Route = createFileRoute("/_auth/forgot-password")({
 	validateSearch: resetPasswordSearchSchema,
@@ -30,126 +28,97 @@ export const Route = createFileRoute("/_auth/forgot-password")({
 });
 
 function RouteComponent() {
-	const navigate = useNavigate();
 	const search = useSearch({ from: "/_auth/forgot-password" });
-	const [hasSubmitted, setHasSubmitted] = useState(false);
-	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [status, setStatus] = useState<{ kind: "sent" } | { kind: "error"; message: string } | null>(null);
 
 	const form = useForm({
 		defaultValues: {
 			email: search.email || "",
 		},
 		onSubmit: async ({ value }) => {
-			setIsSubmitting(true);
-			try {
-				const { error } = await authClient.requestPasswordReset({
-					email: value.email,
-					redirectTo: `${window.location.origin}/reset-password`,
-				});
+			const { error } = await authClient.requestPasswordReset({
+				email: value.email.trim(),
+				redirectTo: `${window.location.origin}/reset-password`,
+			});
 
-				if (error) {
-					toast.error(error.message || "Terjadi kesalahan. Silakan coba lagi.");
-				} else {
-					setHasSubmitted(true);
-				}
-				setIsSubmitting(false);
-			} catch (err) {
-				setIsSubmitting(false);
-				throw err;
+			if (error) {
+				setStatus({
+					kind: "error",
+					message: error.message || "Terjadi kesalahan. Silakan coba lagi.",
+				});
+				return;
 			}
+			setStatus({ kind: "sent" });
 		},
 		validators: {
 			onSubmit: type({
-				email: "string.email",
+				email: type("string.trim").to(
+					type("string.email").configure({
+						message: "Email tidak valid",
+					}),
+				),
 			}),
 		},
 	});
 
 	return (
-		<main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-40 pb-12">
-			<div className="relative w-full max-w-md">
-				<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
-					<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
-				</div>
-				<Card variant="elevated" className="relative z-10 w-full">
-					<div className="flex flex-col items-center gap-2 text-center">
-						{" "}
-						<Typography tone="primary" variant="display">
-							Lupa Password
-						</Typography>
-					</div>
-
-					{hasSubmitted ? (
-						<div className="mt-8 space-y-6">
-							<Alert>
-								<CheckCircle className="text-primary h-5 w-5" weight="fill" />
-								<AlertTitle>Email Terkirim!</AlertTitle>
-								<AlertDescription>
-									Kami telah mengirimkan instruksi pengaturan ulang kata sandi ke email Anda. Silakan periksa inbox (dan
-									folder spam) Anda.
-								</AlertDescription>
-							</Alert>
-
-							<Button onClick={() => navigate({ to: "/login" })} className="w-full">
-								Kembali ke Halaman Masuk
-							</Button>
-						</div>
-					) : (
-						<form
-							onSubmit={(e) => {
-								e.preventDefault();
-								e.stopPropagation();
-								form.handleSubmit();
-							}}
-							className="mt-8 space-y-4"
-						>
-							<form.Field name="email">
-								{(field) => {
-									const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-									return (
-										<Field data-invalid={isInvalid}>
-											<FieldLabel htmlFor={field.name}>Email</FieldLabel>
-											<Input
-												id={field.name}
-												name={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												aria-invalid={isInvalid}
-												placeholder="email@contoh.com"
-												autoComplete="email"
-											/>
-											{isInvalid && <FieldError errors={field.state.meta.errors} />}
-										</Field>
-									);
-								}}
-							</form.Field>
-
-							<form.Subscribe>
-								{(state) => (
-									<Button
-										isPending={state.isSubmitting || isSubmitting}
-										type="submit"
-										className="w-full"
-										disabled={!state.canSubmit || state.isSubmitting || isSubmitting}
-									>
-										{"Kirim Instruksi"}
-									</Button>
-								)}
-							</form.Subscribe>
-						</form>
+		<AuthShell backTo="/login">
+			<AuthCard
+				panel={{
+					title: "Tenang, Kami Bantu!",
+					description: "Pulihkan akunmu dalam beberapa langkah",
+					highlights: HIGHLIGHTS,
+				}}
+				mobileTitle={{ lead: "Lupa", rest: "Password?" }}
+				mobileDescription="Masukkan email terdaftar untuk menerima link reset."
+				title="Lupa Password?"
+				description="Masukkan email terdaftar, kami kirim link untuk reset password."
+			>
+				<form
+					onChange={() => setStatus(null)}
+					action={() => {
+						form.handleSubmit();
+					}}
+					className="mt-6 space-y-4"
+				>
+					{status && (
+						<Alert variant={status.kind === "sent" ? "info" : "danger"}>
+							<EnvelopeSimpleIcon />
+							<AlertDescription>
+								{status.kind === "sent" ? "Email terkirim. Cek emailmu untuk reset password" : status.message}
+							</AlertDescription>
+						</Alert>
 					)}
-				</Card>
 
-				{!hasSubmitted && (
-					<Typography className="mt-4 text-center">
-						Ingat password?{" "}
-						<Link type="button" to="/login" className="text-primary font-bold hover:underline">
-							Masuk
-						</Link>
-					</Typography>
-				)}
-			</div>
-		</main>
+					<form.Field name="email">
+						{(field) => (
+							<AuthEmailField
+								name={field.name}
+								value={field.state.value}
+								onValueChange={field.handleChange}
+								onBlur={field.handleBlur}
+								errors={field.state.meta.errors}
+							/>
+						)}
+					</form.Field>
+
+					<form.Subscribe>
+						{(state) => (
+							<Button
+								isPending={state.isSubmitting}
+								type="submit"
+								variant="auth"
+								className="w-full"
+								disabled={!state.canSubmit || state.isSubmitting}
+							>
+								{status?.kind === "sent" ? "Kirim Ulang" : "Kirim"}
+							</Button>
+						)}
+					</form.Subscribe>
+				</form>
+
+				<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk Sekarang" />
+			</AuthCard>
+		</AuthShell>
 	);
 }

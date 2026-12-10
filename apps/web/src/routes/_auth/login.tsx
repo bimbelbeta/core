@@ -1,22 +1,18 @@
 import { ROLES } from "@bimbelbeta/contract/common/roles";
-import { ArrowLeftIcon, EyeIcon, EyeSlashIcon, GoogleLogoIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
 import { type } from "arktype";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { FieldError } from "@/components/ui/field";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
 import { AuthFormField } from "./-components/auth-form-field";
+import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
+import { GoogleAuthOption } from "./-components/google-auth-option";
+import { PasswordField } from "./-components/password-field";
 
 export const Route = createFileRoute("/_auth/login")({
 	head: () => ({
@@ -30,7 +26,13 @@ export const Route = createFileRoute("/_auth/login")({
 
 type AuthError = { status?: number; message?: string; statusText?: string };
 
-const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/g;
+const ZERO_WIDTH = /[​-‍⁠﻿]/g;
+
+const HIGHLIGHTS = [
+	"Lanjutkan tryout yang tertunda",
+	"Pantau ranking & hasil tryout",
+	"Cek passing grade kampus impian",
+];
 
 const normalizeIdentifier = (raw: string) => {
 	const cleaned = raw.normalize("NFKC").replace(ZERO_WIDTH, "").trim();
@@ -46,13 +48,9 @@ const getAuthErrorMessage = (err: AuthError) => {
 
 function RouteComponent() {
 	return (
-		<main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-40 pb-12">
-			<Button variant="outline" className="absolute top-4 left-4" render={<Link to="/" />}>
-				<ArrowLeftIcon />
-				Kembali
-			</Button>
+		<AuthShell backTo="/">
 			<SignInForm />
-		</main>
+		</AuthShell>
 	);
 }
 
@@ -63,7 +61,6 @@ function SignInForm() {
 	const queryClient = useQueryClient();
 	const [error, setError] = useState<string | null>(null);
 	const [submitted, setSubmitted] = useState(false);
-	const [showPassword, setShowPassword] = useState(false);
 
 	const navigateAfterSignIn = (role: string | undefined) => {
 		if (role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN) {
@@ -119,145 +116,112 @@ function SignInForm() {
 		},
 		validators: {
 			onSubmit: type({
-				identifier: "string > 0",
-				password: "string > 0",
+				identifier: type("string > 0").configure({
+					message: "Username atau email wajib diisi",
+				}),
+				password: type("string > 0").configure({
+					message: "Password wajib diisi",
+				}),
 			}),
 		},
 	});
 
 	return (
-		<div className="relative w-full max-w-md">
-			<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
-				<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
-			</div>
-			<Card variant="elevated" className="relative z-10 w-full">
-				<div className="flex flex-col items-center gap-2 text-center">
-					<Typography tone="primary" variant="display">
-						<span className="font-bold">Selamat Datang </span>
-						Kembali
-					</Typography>
-					<Typography>Masuk kembali untuk memulai belajar lagi!</Typography>
-				</div>
+		<AuthCard
+			panel={{
+				title: "Senang Bertemu Lagi!",
+				description: "Lanjutkan belajarmu dan kejar target UTBK",
+				highlights: HIGHLIGHTS,
+			}}
+			mobileTitle={{ lead: "Selamat Datang", rest: "Kembali!" }}
+			mobileDescription="Masuk kembali untuk memulai belajar lagi!"
+			title="Masuk"
+			description="Masukkan email dan password untuk melanjutkan"
+		>
+			<GoogleAuthOption
+				placement="desktop"
+				label="Masuk dengan Google"
+				dividerLabel="atau masuk dengan email"
+				onError={setError}
+			/>
 
-				<form
-					onChange={() => setError(null)}
-					onSubmit={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						form.handleSubmit();
-					}}
-					className="mt-8 space-y-4"
-				>
-					<div>
-						<form.Field name="identifier">
-							{(field) => (
-								<AuthFormField
-									name={field.name}
-									label="Username/Email"
-									type="text"
-									autoComplete="username"
-									autoCapitalize="none"
-									autoCorrect="off"
-									spellCheck={false}
-									value={field.state.value}
-									onBlur={() => {
-										field.handleChange(normalizeIdentifier(field.state.value));
-										field.handleBlur();
-									}}
-									onValueChange={field.handleChange}
-									errors={field.state.meta.errors}
-								/>
-							)}
-						</form.Field>
-					</div>
+			<form
+				onChange={() => setError(null)}
+				action={() => {
+					form.handleSubmit();
+				}}
+				className="mt-6 space-y-4"
+			>
+				<form.Field name="identifier">
+					{(field) => (
+						<AuthFormField
+							name={field.name}
+							label="Email"
+							type="text"
+							size="lg"
+							placeholder="nama@email.com"
+							autoComplete="username"
+							autoCapitalize="none"
+							autoCorrect="off"
+							spellCheck={false}
+							value={field.state.value}
+							onBlur={() => {
+								field.handleChange(normalizeIdentifier(field.state.value));
+								field.handleBlur();
+							}}
+							onValueChange={field.handleChange}
+							errors={field.state.meta.errors}
+						/>
+					)}
+				</form.Field>
 
-					<div>
-						<form.Field name="password">
-							{(field) => (
-								<div className="space-y-2">
-									<Label htmlFor={field.name}>Password</Label>
-									<InputGroup>
-										<InputGroupInput
-											id={field.name}
-											name={field.name}
-											type={showPassword ? "text" : "password"}
-											autoComplete="current-password"
-											autoCapitalize="none"
-											autoCorrect="off"
-											spellCheck={false}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-										/>
-										<InputGroupAddon align="inline-end">
-											<InputGroupButton
-												size="icon-xs"
-												onMouseDown={(e) => e.preventDefault()}
-												onClick={() => setShowPassword((prev) => !prev)}
-												aria-pressed={showPassword}
-												aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-											>
-												{showPassword ? <EyeSlashIcon /> : <EyeIcon />}
-											</InputGroupButton>
-										</InputGroupAddon>
-									</InputGroup>
-									<FieldError errors={field.state.meta.errors} />
-								</div>
-							)}
-						</form.Field>
-						<Link to="/forgot-password" className="text-primary ml-auto w-fit text-xs underline">
-							Lupa Password?
+				<div>
+					<form.Field name="password">
+						{(field) => (
+							<PasswordField
+								name={field.name}
+								label="Password"
+								placeholder="Minimal 8 karakter"
+								autoComplete="current-password"
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onValueChange={field.handleChange}
+								errors={field.state.meta.errors}
+							/>
+						)}
+					</form.Field>
+					<div className="mt-2 flex justify-end">
+						<Link to="/forgot-password" className="text-primary text-xs font-medium hover:underline">
+							Lupa password?
 						</Link>
 					</div>
-
-					<form.Subscribe>
-						{(state) => (
-							<Button
-								isPending={state.isSubmitting || submitted}
-								type="submit"
-								className="w-full"
-								disabled={!state.canSubmit || state.isSubmitting}
-							>
-								{"Masuk"}
-							</Button>
-						)}
-					</form.Subscribe>
-				</form>
-
-				<div className="flex items-center gap-4 py-4">
-					<Separator className="flex-1" />
-					<span className="text-muted-foreground shrink-0 text-xs uppercase">atau</span>
-					<Separator className="flex-1" />
 				</div>
 
-				<Button
-					onClick={() => {
-						authClient.signIn.social({
-							provider: "google",
-							callbackURL: `${window.location.origin}/dashboard`,
-						});
-					}}
-					variant="outline"
-					className="mt-0 w-full"
-				>
-					<GoogleLogoIcon weight="bold" />
-					Masuk dengan Google
-				</Button>
-			</Card>
+				<form.Subscribe>
+					{(state) => (
+						<Button
+							isPending={state.isSubmitting || submitted}
+							type="submit"
+							variant="auth"
+							className="w-full"
+							disabled={!state.canSubmit || state.isSubmitting}
+						>
+							Masuk
+						</Button>
+					)}
+				</form.Subscribe>
+			</form>
+
+			<GoogleAuthOption placement="mobile" label="Masuk dengan Google" dividerLabel="ATAU" onError={setError} />
 
 			{error && (
-				<Alert variant="destructive" className="mt-3">
+				<Alert variant="destructive" className="mt-4">
 					<WarningCircleIcon />
 					<AlertDescription>{error}</AlertDescription>
 				</Alert>
 			)}
 
-			<Typography className="mt-4 text-center">
-				Belum punya akun?{" "}
-				<Link to="/register" className="text-primary font-bold">
-					Daftar Sekarang
-				</Link>
-			</Typography>
-		</div>
+			<AuthAlternateLink prompt="Belum punya akun?" to="/register" label="Daftar Sekarang" />
+		</AuthCard>
 	);
 }

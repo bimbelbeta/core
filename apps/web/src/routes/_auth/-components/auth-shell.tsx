@@ -1,0 +1,136 @@
+import { ArrowLeftIcon, CaretLeftIcon, CheckIcon } from "@phosphor-icons/react";
+import { Link } from "@tanstack/react-router";
+import { Image } from "@unpic/react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Typography } from "@/components/ui/typography";
+
+interface AuthShellProps {
+	backTo: "/" | "/login";
+	children: ReactNode;
+}
+
+export function AuthShell({ backTo, children }: AuthShellProps) {
+	return (
+		<main className="from-primary-300 to-primary-600 relative isolate flex min-h-dvh w-full flex-col items-center justify-end bg-gradient-to-r pt-5 md:justify-center md:bg-none md:px-8 md:py-12">
+			<div className="mb-auto w-full px-4 md:mb-6 md:max-w-5xl md:px-0">
+				<Link
+					to={backTo}
+					aria-label="Kembali"
+					className="inline-flex size-10 items-center justify-center rounded-full bg-white/25 text-white transition-colors hover:bg-white/35 md:hidden"
+				>
+					<CaretLeftIcon weight="bold" className="size-5" />
+				</Link>
+				<Button variant="outline-primary" className="hidden md:inline-flex" render={<Link to={backTo} />}>
+					<ArrowLeftIcon className="h-5 w-5" />
+					Kembali
+				</Button>
+			</div>
+			{children}
+		</main>
+	);
+}
+
+interface AuthCardProps {
+	panel: {
+		title: string;
+		description: string;
+		highlights: ReadonlyArray<string>;
+	};
+	mobileTitle: {
+		lead: string;
+		rest: string;
+	};
+	mobileDescription?: string;
+	title: string;
+	description: string;
+	children: ReactNode;
+}
+
+export function AuthCard({ panel, mobileTitle, mobileDescription, title, description, children }: AuthCardProps) {
+	return (
+		<div className="relative mt-28 w-full md:mt-0 md:max-w-5xl">
+			<div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-full scale-160 md:hidden">
+				<Image src="/images/tos.png" alt="Study Avatar" width={180} height={180} />
+			</div>
+
+			<Card variant="auth" className="relative z-10 w-full overflow-hidden">
+				<div className="grid flex-1 md:grid-cols-12">
+					<AuthHighlightPanel {...panel} />
+
+					<div className="flex flex-col justify-start px-6 pt-12 pb-8 sm:px-8 md:col-span-7 md:justify-center md:p-10">
+						<div className="flex flex-col items-center gap-1.5 pb-3 text-center md:items-start md:text-left">
+							<Typography tone="primary" variant="display" weight="bold" className="md:hidden">
+								<span className="text-neutral-1000">{mobileTitle.lead}</span> {mobileTitle.rest}
+							</Typography>
+							{mobileDescription && <Typography className="md:hidden">{mobileDescription}</Typography>}
+							<div className="text-secondary-1000 hidden md:block">
+								<Typography variant="subtitle1" weight="bold">
+									{title}
+								</Typography>
+							</div>
+							<Typography tone="muted" className="hidden md:block">
+								{description}
+							</Typography>
+						</div>
+						{children}
+					</div>
+				</div>
+			</Card>
+		</div>
+	);
+}
+
+function AuthHighlightPanel({ title, description, highlights }: AuthCardProps["panel"]) {
+	return (
+		<div className="from-primary-300 to-primary-600 hidden flex-col justify-between bg-gradient-to-b p-10 pb-0 text-white md:col-span-5 md:flex">
+			<div>
+				<p className="text-lg font-bold tracking-tight">BimbelBeta</p>
+				<Typography as="h2" variant="display" weight="bold" className="mt-8">
+					{title}
+				</Typography>
+				<Typography tone="inverse" className="mt-3">
+					{description}
+				</Typography>
+				<ul className="mt-8 space-y-4 text-sm">
+					{highlights.map((item) => (
+						<li key={item} className="flex items-center gap-3">
+							<span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-white">
+								<CheckIcon weight="bold" className="size-3" />
+							</span>
+							<span>{item}</span>
+						</li>
+					))}
+				</ul>
+			</div>
+			<div className="mt-8 flex w-full justify-center">
+				<Image
+					src="/images/tos.png"
+					alt="Study Avatar"
+					layout="fullWidth"
+					className="block h-auto w-full translate-y-6 scale-125 object-cover object-bottom"
+				/>
+			</div>
+		</div>
+	);
+}
+
+export function AuthAlternateLink({
+	prompt,
+	to,
+	label,
+}: {
+	prompt: string;
+	to: "/login" | "/register";
+	label: string;
+}) {
+	return (
+		<Typography className="mt-6 text-center">
+			{prompt}{" "}
+			<Link to={to} className="text-primary font-bold hover:underline">
+				{label}
+			</Link>
+		</Typography>
+	);
+}

@@ -1,19 +1,42 @@
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
 import { type } from "arktype";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
-import { AuthFormField } from "./-components/auth-form-field";
+import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
+import { PasswordField } from "./-components/password-field";
 
 const searchSchema = type({
 	"token?": "string",
+});
+
+const RESET_PANEL = {
+	title: "Pulihkan Akunmu!",
+	description: "Buat password baru untuk akunmu.",
+	highlights: ["Masukkan email terdaftar", "Cek link reset di emailmu", "Buat password baru"],
+};
+
+const PASSWORD_MISMATCH_MESSAGE = "Password tidak sama. Silakan cek ulang.";
+
+const resetPasswordSchema = type({
+	newPassword: type("string >= 8").configure({
+		message: "Password baru harus memiliki minimal 8 karakter",
+	}),
+	confirmPassword: type("string >= 8").configure({
+		message: "Konfirmasi password harus memiliki minimal 8 karakter",
+	}),
+}).narrow((data, ctx) => {
+	if (data.newPassword === data.confirmPassword) return true;
+	return ctx.reject({
+		expected: "password yang sama",
+		actual: "berbeda",
+		path: ["confirmPassword"],
+		message: PASSWORD_MISMATCH_MESSAGE,
+	});
 });
 
 export const Route = createFileRoute("/_auth/reset-password")({
@@ -30,40 +53,32 @@ export const Route = createFileRoute("/_auth/reset-password")({
 function RouteComponent() {
 	const { token } = Route.useSearch();
 
-	return (
-		<main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-40 pb-12">
-			{token ? <ResetPasswordForm token={token} /> : <InvalidResetLink />}
-		</main>
-	);
+	return <AuthShell backTo="/login">{token ? <ResetPasswordForm token={token} /> : <InvalidResetLink />}</AuthShell>;
 }
 
 function InvalidResetLink() {
 	return (
-		<div className="relative w-full max-w-md">
-			<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
-				<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
+		<AuthCard
+			panel={RESET_PANEL}
+			mobileTitle={{ lead: "Reset", rest: "Password" }}
+			mobileDescription="Link reset password tidak dapat digunakan."
+			title="Reset Password"
+			description="Link reset password tidak dapat digunakan."
+		>
+			<div className="mt-6 space-y-6">
+				<Alert variant="destructive">
+					<WarningCircleIcon className="h-5 w-5" weight="fill" />
+					<AlertTitle>Link Tidak Valid</AlertTitle>
+					<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
+				</Alert>
+
+				<Button variant="auth" className="w-full" render={<Link to="/forgot-password" />}>
+					Minta Link Baru
+				</Button>
 			</div>
-			<Card variant="elevated" className="relative z-10 w-full">
-				<div className="flex flex-col items-center gap-2 text-center">
-					<Typography tone="primary" variant="display">
-						<span className="font-bold">Reset </span>
-						Password
-					</Typography>
-				</div>
 
-				<div className="mt-8 space-y-6">
-					<Alert variant="destructive">
-						<WarningCircleIcon className="h-5 w-5" weight="fill" />
-						<AlertTitle>Link Tidak Valid</AlertTitle>
-						<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
-					</Alert>
-
-					<Button className="w-full" render={<Link to="/forgot-password" />}>
-						Minta Link Baru
-					</Button>
-				</div>
-			</Card>
-		</div>
+			<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk Sekarang" />
+		</AuthCard>
 	);
 }
 
@@ -76,10 +91,6 @@ function ResetPasswordForm({ token }: { token: string }) {
 			confirmPassword: "",
 		},
 		onSubmit: async ({ value }) => {
-			if (value.newPassword !== value.confirmPassword) {
-				toast.error("Password tidak sama");
-				return;
-			}
 			await authClient.resetPassword(
 				{
 					newPassword: value.newPassword,
@@ -97,87 +108,77 @@ function ResetPasswordForm({ token }: { token: string }) {
 			);
 		},
 		validators: {
-			onSubmit: type({
-				newPassword: "string >= 8",
-				confirmPassword: "string >= 8",
-			}),
+			onSubmit: resetPasswordSchema,
 		},
 	});
 
 	return (
-		<div className="relative w-full max-w-md">
-			<div className="absolute left-1/2 z-50 -translate-x-1/2 -translate-y-full">
-				<Image src="/images/main-card-kelas.webp" alt="Study Avatar" width={200} height={200} />
-			</div>
-			<Card variant="elevated" className="relative z-10 w-full">
-				<div className="flex flex-col items-center gap-2 text-center">
-					{" "}
-					<Typography tone="primary" variant="display">
-						<span className="font-bold">Reset </span>
-						Password
-					</Typography>
-					<Typography>Masukkan password baru anda</Typography>
-				</div>
+		<AuthCard
+			panel={RESET_PANEL}
+			mobileTitle={{ lead: "Reset", rest: "Password" }}
+			mobileDescription="Masukkan password baru kamu"
+			title="Reset Password"
+			description="Buat password baru untuk akunmu."
+		>
+			<form
+				action={() => {
+					form.handleSubmit();
+				}}
+				className="mt-6 space-y-4"
+			>
+				<form.Field name="newPassword">
+					{(field) => (
+						<PasswordField
+							name={field.name}
+							label="Password Baru"
+							placeholder="Minimal 8 karakter"
+							autoComplete="new-password"
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onValueChange={field.handleChange}
+							errors={field.state.meta.errors}
+						/>
+					)}
+				</form.Field>
 
-				<form
-					action={() => {
-						form.handleSubmit();
+				<form.Field
+					name="confirmPassword"
+					validators={{
+						onChangeListenTo: ["newPassword"],
+						onChange: ({ value, fieldApi }) =>
+							value && value !== fieldApi.form.getFieldValue("newPassword") ? PASSWORD_MISMATCH_MESSAGE : undefined,
 					}}
-					className="mt-8 space-y-4"
 				>
-					<div>
-						<form.Field name="newPassword">
-							{(field) => (
-								<AuthFormField
-									name={field.name}
-									label="Password Baru"
-									type="password"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onValueChange={field.handleChange}
-									errors={field.state.meta.errors}
-								/>
-							)}
-						</form.Field>
-					</div>
+					{(field) => (
+						<PasswordField
+							name={field.name}
+							label="Ulangi Password Baru"
+							placeholder="Ulangi password baru"
+							autoComplete="new-password"
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onValueChange={field.handleChange}
+							errors={field.state.meta.errors}
+						/>
+					)}
+				</form.Field>
 
-					<div>
-						<form.Field name="confirmPassword">
-							{(field) => (
-								<AuthFormField
-									name={field.name}
-									label="Konfirmasi Password"
-									type="password"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onValueChange={field.handleChange}
-									errors={field.state.meta.errors}
-								/>
-							)}
-						</form.Field>
-					</div>
+				<form.Subscribe>
+					{(state) => (
+						<Button
+							isPending={state.isSubmitting}
+							type="submit"
+							variant="auth"
+							className="w-full"
+							disabled={!state.canSubmit || state.isSubmitting}
+						>
+							Simpan
+						</Button>
+					)}
+				</form.Subscribe>
+			</form>
 
-					<form.Subscribe>
-						{(state) => (
-							<Button
-								isPending={state.isSubmitting}
-								type="submit"
-								className="w-full"
-								disabled={!state.canSubmit || state.isSubmitting}
-							>
-								{"Ubah Password"}
-							</Button>
-						)}
-					</form.Subscribe>
-				</form>
-			</Card>
-
-			<Typography className="mt-4 text-center">
-				Sudah punya akun?{" "}
-				<Link to="/login" className="text-primary font-bold">
-					Masuk
-				</Link>
-			</Typography>
-		</div>
+			<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk Sekarang" />
+		</AuthCard>
 	);
 }
