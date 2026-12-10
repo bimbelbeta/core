@@ -194,30 +194,13 @@ export function createProductService({ repository }: { repository: ProductReposi
 			if (input.description !== undefined) updateData.description = input.description ?? null;
 			if (input.price !== undefined) updateData.price = input.price;
 			if (input.type !== undefined) updateData.type = input.type;
-			if (input.variant !== undefined) {
-				updateData.variant = input.variant;
-				if (input.variant === "fixed_date") {
-					updateData.fixedExpiryMonth = input.fixedExpiryMonth ?? existing.fixedExpiryMonth;
-					updateData.fixedExpiryDay = input.fixedExpiryDay ?? existing.fixedExpiryDay;
-					updateData.durationDays = null;
-					updateData.credits = null;
-				} else if (input.variant === "monthly") {
-					updateData.durationDays = input.durationDays ?? existing.durationDays;
-					updateData.fixedExpiryMonth = null;
-					updateData.fixedExpiryDay = null;
-					updateData.credits = null;
-				} else if (input.variant === "credits") {
-					updateData.credits = input.credits ?? existing.credits;
-					updateData.fixedExpiryMonth = null;
-					updateData.fixedExpiryDay = null;
-					updateData.durationDays = null;
-				}
-			} else {
-				if (input.fixedExpiryMonth !== undefined) updateData.fixedExpiryMonth = input.fixedExpiryMonth;
-				if (input.fixedExpiryDay !== undefined) updateData.fixedExpiryDay = input.fixedExpiryDay;
-				if (input.durationDays !== undefined) updateData.durationDays = input.durationDays;
-				if (input.credits !== undefined) updateData.credits = input.credits;
-			}
+			updateData.variant = effectiveVariant;
+			updateData.fixedExpiryMonth =
+				effectiveVariant === "fixed_date" ? (input.fixedExpiryMonth ?? existing.fixedExpiryMonth) : null;
+			updateData.fixedExpiryDay =
+				effectiveVariant === "fixed_date" ? (input.fixedExpiryDay ?? existing.fixedExpiryDay) : null;
+			updateData.durationDays = effectiveVariant === "monthly" ? (input.durationDays ?? existing.durationDays) : null;
+			updateData.credits = effectiveVariant === "credits" ? (input.credits ?? existing.credits) : null;
 
 			const updated = await repository.update(input.productId, updateData);
 

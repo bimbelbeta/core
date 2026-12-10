@@ -1,7 +1,7 @@
 import type { DbClient } from "@bimbelbeta/db";
 import { product, transaction } from "@bimbelbeta/db/schema/transaction";
 import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";
-import type { PaymentFailureCode } from "./failures";
+import type { PaymentStatusUpdate } from "./failures";
 import type { Settlement, TransactionWithProduct } from "./types";
 
 export type TransactionRow = typeof transaction.$inferSelect;
@@ -41,16 +41,13 @@ export function createTransactionRepository(client: DbClient) {
 		return row;
 	}
 
-	async function updateStatus(
-		orderId: string,
-		update: { status: "failed" | "pending"; failure?: PaymentFailureCode; detail?: string } & Settlement,
-	) {
+	async function updateStatus(orderId: string, update: PaymentStatusUpdate & Settlement) {
 		await client
 			.update(transaction)
 			.set({
 				status: update.status,
-				failureCode: update.failure ?? null,
-				failureDetail: update.detail ?? null,
+				failureCode: update.status === "failed" ? update.failure : null,
+				failureDetail: update.status === "failed" ? (update.detail ?? null) : null,
 				...(update.providerTransactionId ? { providerTransactionId: update.providerTransactionId } : {}),
 				...(update.amountPaid ? { amountPaid: update.amountPaid } : {}),
 				...(update.paymentMethod ? { paymentMethod: update.paymentMethod } : {}),
@@ -89,7 +86,7 @@ export function createTransactionRepository(client: DbClient) {
 	): Promise<boolean> {
 		const claimed = await client
 			.update(transaction)
-			.set({ status: "success", paidAt: purchaseDate, ...settlement })
+			.set({ status: "success", paidAt: purchaseDate, failureCode: null, failureDetail: null, ...settlement })
 			.where(and(eq(transaction.id, orderId), isNull(transaction.paidAt)))
 			.returning({ id: transaction.id });
 

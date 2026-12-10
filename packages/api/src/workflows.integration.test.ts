@@ -388,6 +388,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 
 		const update = {
 			status: "failed" as const,
+			failure: "card_declined" as const,
 			providerTransactionId: null,
 			amountPaid: null,
 			paymentMethod: null,

@@ -1,5 +1,5 @@
-import { defineRelationsPart } from "drizzle-orm";
-import { index, integer, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { defineRelationsPart, sql } from "drizzle-orm";
+import { check, index, integer, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
 import { user } from "@/schema/auth";
 import { transaction } from "@/schema/transaction";
@@ -26,7 +26,12 @@ export const creditTransaction = app.table(
 		note: text(), // Optional note (e.g., "Admin grant", "Manual adjustment")
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 	},
-	(t) => [index("idx_credit_transaction_user_id").on(t.userId)],
+	(t) => [
+		index("idx_credit_transaction_user_id").on(t.userId),
+		check("credit_transaction_grant_or_consumption", sql`${t.transactionId} IS NULL OR ${t.tryoutAttemptId} IS NULL`),
+		check("credit_transaction_grant_adds", sql`${t.transactionId} IS NULL OR ${t.amount} > 0`),
+		check("credit_transaction_consumption_deducts", sql`${t.tryoutAttemptId} IS NULL OR ${t.amount} < 0`),
+	],
 );
 
 export const creditTransactionRelations = defineRelationsPart(

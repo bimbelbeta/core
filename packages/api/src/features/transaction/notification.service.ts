@@ -80,10 +80,7 @@ export const createNotificationService = (deps: NotificationServiceDependencies)
 			if (applied === null) return { status: "processing_failed" } as const;
 			if (!applied) return { status: "already_processed" } as const;
 		} else if (outcome.action === "update_status") {
-			const failure = outcome.status === "failed" ? outcome.failure : undefined;
-			const detail = outcome.status === "failed" ? outcome.detail : undefined;
-			const update = { status: outcome.status, failure, detail, ...settlementColumns(event) };
-			const updated = await deps.updateStatus(orderId, update).then(
+			const updated = await deps.updateStatus(orderId, { ...outcome.update, ...settlementColumns(event) }).then(
 				() => true,
 				(error) => {
 					console.error("payment status update failed", error);
