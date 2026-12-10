@@ -1,0 +1,319 @@
+import { CaretLeftIcon, CaretRightIcon, TrophyIcon } from "@phosphor-icons/react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/ui/search-input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Typography } from "@/components/ui/typography";
+import { authClient } from "@/lib/auth-client";
+import { formatCount } from "@/lib/formatter";
+import { orpc } from "@/lib/orpc";
+import { cn } from "@/lib/utils";
+import { RANKING_PAGE_SIZE, useRankingOverview } from "../-hooks/use-ranking-overview";
+import { type Medal, MEDAL_BY_RANK, RankingPodium } from "./ranking-podium";
+
+type TryoutLevel = "tka" | "utbk";
+type Cursor = { after?: string; before?: string };
+
+const ALL_UNIVERSITIES = "semua";
+const ROW_SKELETON_KEYS = ["first", "second", "third", "fourth", "fifth"];
+
+const ROW_STYLES: Record<Medal | "self" | "default", { row: string; badge: string }> = {
+	gold: { row: "border-gold-200 bg-gold-50 text-gold-900", badge: "bg-gold-400 text-gold-800" },
+	silver: { row: "border-silver-200 bg-silver-50 text-silver-900", badge: "bg-silver-400 text-silver-800" },
+	bronze: { row: "border-bronze-200 bg-bronze-50 text-bronze-900", badge: "bg-bronze-400 text-bronze-900" },
+	self: { row: "border-secondary-500 bg-secondary-100 text-neutral-1000", badge: "" },
+	default: { row: "border-primary-200 bg-white text-neutral-1000", badge: "" },
+};
+
+function useFinishedTryouts(level: TryoutLevel) {
+	const query = useQuery({
+		...orpc.tryout.list.queryOptions({ input: { limit: 100, level } }),
+		retry: false,
+		meta: { skipErrorToast: true },
+	});
+	return { ...query, finished: (query.data?.items ?? []).filter((tryout) => tryout.attemptStatus === "finished") };
+}
+
+export function TryoutRanking({ level }: { level: TryoutLevel }) {
+	const { finished, isPending } = useFinishedTryouts(level);
+	const [selectedTryoutId, setSelectedTryoutId] = useState<number | null>(null);
+	const tryout = finished.find((item) => item.id === selectedTryoutId) ?? finished[0];
+
+	if (isPending) {
+		return (
+			<div className="flex flex-col gap-4">
+				<Skeleton className="h-24 w-full" />
+				<Skeleton className="h-125 w-full" />
+			</div>
+		);
+	}
+
+	if (!tryout) {
+		return (
+			<div className="rounded-2xl border border-neutral-200 bg-white px-6 py-8">
+				<EmptyState
+					icon={
+						<span className="bg-secondary-100/50 text-secondary-700 flex size-16 items-center justify-center rounded-full">
+							<TrophyIcon className="size-8" />
+						</span>
+					}
+					title="Belum ada peringkat"
+					desc={`Selesaikan TryOut ${level.toUpperCase()} untuk melihat posisimu dibanding peserta lain.`}
+					action={
+						<Button render={<Link to="/tryout" search={{ level, tab: "daftar" }} resetScroll={false} />}>
+							Lihat Daftar Tryout
+						</Button>
+					}
+				/>
+			</div>
+		);
+	}
+
+	return (
+		<section className="flex flex-col gap-4">
+			{finished.length > 1 && (
+				<Select value={tryout.id.toString()} onValueChange={(value) => setSelectedTryoutId(Number(value))}>
+					<SelectTrigger aria-label="Pilih tryout" className="w-full sm:w-80">
+						<SelectValue />
+					</SelectTrigger>
+					<SelectContent>
+						{finished.map((item) => (
+							<SelectItem key={item.id} value={item.id.toString()}>
+								{item.title}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+			)}
+			<RankingPosition tryoutId={tryout.id} />
+			<RankingBoard key={tryout.id} tryoutId={tryout.id} level={level} />
+		</section>
+	);
+}
+
+function RankingPosition({ tryoutId }: { tryoutId: number }) {
+	const { data, isPending } = useRankingOverview(tryoutId);
+	const myRank = data?.myRank;
+
+	return (
+		<div className="border-secondary-500 bg-secondary-100 flex items-center gap-4 rounded-lg border px-5 py-5 sm:px-7 sm:py-6.5">
+			<div className="flex min-w-0 flex-1 flex-col gap-1">
+				<Typography>Posisimu saat ini</Typography>
+				{isPending ? (
+					<Skeleton className="h-9 w-64" />
+				) : (
+					<p className="text-primary-800 text-xl font-bold sm:text-3xl">
+						{myRank ? `#${myRank.rank} dari ${formatCount(myRank.totalParticipants)} peserta` : "Belum masuk peringkat"}
+					</p>
+				)}
+				{myRank && (
+					<Typography variant="caption" tone="accent">
+						Top {myRank.percentile}% peserta
+					</Typography>
+				)}
+			</div>
+			{myRank && (
+				<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
+					<Typography>Skor tertinggimu</Typography>
+					<p className="text-primary-800 text-3xl font-bold tabular-nums">{formatCount(myRank.score)}</p>
+				</div>
+			)}
+		</div>
+	);
+}
+
+function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLevel }) {
+	const { finished } = useFinishedTryouts(level);
+	const title = finished.find((item) => item.id === tryoutId)?.title;
+	const [search, setSearch] = useState("");
+	const [universityId, setUniversityId] = useState<number | undefined>(undefined);
+	const [cursor, setCursor] = useState<Cursor>({});
+	const isFiltered = search !== "" || universityId !== undefined;
+
+	const universities = useQuery({ ...orpc.university.list.queryOptions({ input: {} }), enabled: level === "utbk" });
+	const overview = useRankingOverview(tryoutId);
+	const ranking = useQuery({
+		...orpc.tryout.ranking.queryOptions({
+			input: { id: tryoutId, limit: RANKING_PAGE_SIZE, search: search || undefined, universityId, ...cursor },
+		}),
+		placeholderData: keepPreviousData,
+		retry: false,
+		meta: { skipErrorToast: true },
+	});
+
+	const session = authClient.useSession();
+	const userId = session.data?.user.id;
+	const items = ranking.data?.items ?? [];
+	const pageInfo = ranking.data?.pageInfo;
+	const myRank = overview.data?.myRank;
+	const showOwnRow = !isFiltered && myRank && !items.some((item) => item.userId === userId);
+
+	return (
+		<div className="border-primary-200 flex flex-col gap-6 rounded-lg border bg-white px-4 py-6 sm:px-7.5 sm:pt-7 sm:pb-7.5">
+			<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+				<div className="min-w-0 flex-1">
+					<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
+						Papan Peringkat {title}
+					</Typography>
+				</div>
+				<div className="flex flex-col gap-2 lg:w-72 lg:shrink-0">
+					<SearchInput
+						value={search}
+						onChange={(value) => {
+							setSearch(value);
+							setCursor({});
+						}}
+						placeholder="Cari nama peserta"
+						aria-label="Cari nama peserta"
+						className="w-full"
+					/>
+					{level === "utbk" && (
+						<Select
+							value={universityId?.toString() ?? ALL_UNIVERSITIES}
+							onValueChange={(value) => {
+								setUniversityId(value === ALL_UNIVERSITIES ? undefined : Number(value));
+								setCursor({});
+							}}
+						>
+							<SelectTrigger aria-label="Filter target PTN" className="w-full">
+								<SelectValue placeholder="Semua PTN" />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value={ALL_UNIVERSITIES}>Semua PTN</SelectItem>
+								{universities.data?.items.map((university) => (
+									<SelectItem key={university.id} value={university.id.toString()}>
+										{university.name}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					)}
+				</div>
+			</div>
+
+			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
+				<div className="lg:shrink-0">
+					<RankingPodium tryoutId={tryoutId} />
+				</div>
+
+				<div className="bg-primary-100 border-primary-200 flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl border p-3 sm:p-4">
+					<div className="text-primary-800 flex h-11 items-center gap-3 pr-4 pl-3 text-xs">
+						<span className="flex w-11 justify-center">Rank</span>
+						<span className="flex-1">Nama</span>
+						<span>Skor</span>
+					</div>
+
+					{ranking.isPending ? (
+						ROW_SKELETON_KEYS.map((key) => <Skeleton key={key} className="h-11 w-full" />)
+					) : items.length === 0 ? (
+						<div className="px-3 py-8">
+							<Typography tone="muted" className="text-center">
+								{isFiltered ? "Peserta tidak ditemukan." : "Belum ada peserta yang menyelesaikan tryout ini."}
+							</Typography>
+						</div>
+					) : (
+						<ol
+							aria-label="Papan peringkat"
+							className={cn("flex flex-col gap-1.5", ranking.isPlaceholderData && "opacity-60")}
+						>
+							{items.map((item) => (
+								<RankingRow
+									key={item.userId}
+									rank={item.rank}
+									name={item.userId === userId ? `${item.name} (Kamu)` : item.name}
+									score={item.score}
+									target={
+										level === "utbk" && item.targetUniversityName
+											? [item.targetStudyProgramName, item.targetUniversityName].filter(Boolean).join(" · ")
+											: null
+									}
+									isSelf={item.userId === userId}
+								/>
+							))}
+							{showOwnRow && (
+								<>
+									<li aria-hidden className="flex h-11 items-center gap-3 pr-4 pl-3 text-sm">
+										<span className="flex w-11 justify-center">…</span>
+										<span className="flex-1">…</span>
+										<span>…</span>
+									</li>
+									<RankingRow
+										rank={myRank.rank}
+										name={`${session.data?.user.name ?? "Kamu"} (Kamu)`}
+										score={myRank.score}
+										target={null}
+										isSelf
+									/>
+								</>
+							)}
+						</ol>
+					)}
+
+					{pageInfo && (pageInfo.hasPreviousPage || pageInfo.hasNextPage) && (
+						<div className="flex items-center justify-between gap-2 pt-2">
+							<Button
+								variant="outline-secondary"
+								size="sm"
+								disabled={!pageInfo.hasPreviousPage || !pageInfo.startCursor}
+								onClick={() => setCursor({ before: pageInfo.startCursor ?? undefined })}
+							>
+								<CaretLeftIcon weight="bold" />
+								Sebelumnya
+							</Button>
+							<Button
+								variant="outline-secondary"
+								size="sm"
+								disabled={!pageInfo.hasNextPage || !pageInfo.endCursor}
+								onClick={() => setCursor({ after: pageInfo.endCursor ?? undefined })}
+							>
+								Selanjutnya
+								<CaretRightIcon weight="bold" />
+							</Button>
+						</div>
+					)}
+				</div>
+			</div>
+		</div>
+	);
+}
+
+type RankingRowProps = {
+	rank: number;
+	name: string;
+	score: number;
+	target: string | null;
+	isSelf: boolean;
+};
+
+function RankingRow({ rank, name, score, target, isSelf }: RankingRowProps) {
+	const medal = MEDAL_BY_RANK[rank];
+	const style = ROW_STYLES[isSelf ? "self" : (medal ?? "default")];
+
+	return (
+		<li
+			aria-current={isSelf ? "true" : undefined}
+			className={cn("flex min-h-11 items-center gap-3 rounded-xl border py-2 pr-4 pl-3 text-sm", style.row)}
+		>
+			<span className="flex w-11 shrink-0 justify-center">
+				<span
+					className={cn(
+						"flex size-7 items-center justify-center rounded-full tabular-nums",
+						medal && !isSelf && style.badge,
+						medal && isSelf && ROW_STYLES[medal].badge,
+					)}
+				>
+					{rank}
+				</span>
+			</span>
+			<span className="flex min-w-0 flex-1 flex-col">
+				<span className="truncate">{name}</span>
+				{target && <span className="text-muted-foreground truncate text-xs">{target}</span>}
+			</span>
+			<span className="shrink-0 tabular-nums">{formatCount(score)}</span>
+		</li>
+	);
+}
