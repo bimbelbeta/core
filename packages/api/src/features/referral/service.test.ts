@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { referralCode, referralUsage } from "@bimbelbeta/db/schema/referral";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
-import { createStringIdCursor } from "@/lib/pagination/cursor";
+import { encodeCursor } from "@/lib/pagination/cursor";
 import type { ReferralCodeFilter, ReferralRepository } from "./repository";
 import { createReferralService, type ReferralServiceDependencies } from "./service";
 
@@ -314,8 +314,8 @@ describe("getUsages", () => {
 		expect(result.items.map((item) => item.usageId)).toEqual(["usage-1", "usage-2"]);
 		expect(result.pageInfo.hasNextPage).toBe(false);
 		expect(result.pageInfo.hasPreviousPage).toBe(false);
-		expect(result.pageInfo.startCursor).toBe(createStringIdCursor("usage-1"));
-		expect(result.pageInfo.endCursor).toBe(createStringIdCursor("usage-2"));
+		expect(result.pageInfo.startCursor).toBe(encodeCursor("usage-1"));
+		expect(result.pageInfo.endCursor).toBe(encodeCursor("usage-2"));
 		expect(result.items[0]).toMatchObject({
 			claimedAt: new Date("2026-01-02"),
 			userId: sessionUser.id,
@@ -339,13 +339,13 @@ describe("getUsages", () => {
 		const state = addUsage(addUsage(addUsage(makeState(), "usage-3"), "usage-2"), "usage-1");
 		const service = makeService(state);
 
-		const result = await service.getUsages({ codeId: "code-1", before: createStringIdCursor("usage-3"), limit: 1 });
+		const result = await service.getUsages({ codeId: "code-1", before: encodeCursor("usage-3"), limit: 1 });
 
 		expect(result.items.map((item) => item.usageId)).toEqual(["usage-2"]);
 		expect(result.pageInfo.hasNextPage).toBe(true);
 		expect(result.pageInfo.hasPreviousPage).toBe(true);
-		expect(result.pageInfo.startCursor).toBe(createStringIdCursor("usage-2"));
-		expect(result.pageInfo.endCursor).toBe(createStringIdCursor("usage-2"));
+		expect(result.pageInfo.startCursor).toBe(encodeCursor("usage-2"));
+		expect(result.pageInfo.endCursor).toBe(encodeCursor("usage-2"));
 	});
 });
 
@@ -367,8 +367,8 @@ describe("list", () => {
 		expect(result.pageInfo).toEqual({
 			hasNextPage: false,
 			hasPreviousPage: false,
-			startCursor: createStringIdCursor("code-a"),
-			endCursor: createStringIdCursor("code-c"),
+			startCursor: encodeCursor("code-a"),
+			endCursor: encodeCursor("code-c"),
 			totalCount: 3,
 		});
 	});
@@ -403,14 +403,14 @@ describe("list", () => {
 		state.codes = makeCodes(4);
 		const service = makeService(state);
 
-		const result = await service.list({ before: createStringIdCursor("code-d"), limit: 2 });
+		const result = await service.list({ before: encodeCursor("code-d"), limit: 2 });
 
 		expect(result.items.map((item) => item.id)).toEqual(["code-b", "code-c"]);
 		expect(result.pageInfo).toEqual({
 			hasNextPage: true,
 			hasPreviousPage: true,
-			startCursor: createStringIdCursor("code-b"),
-			endCursor: createStringIdCursor("code-c"),
+			startCursor: encodeCursor("code-b"),
+			endCursor: encodeCursor("code-c"),
 			totalCount: 4,
 		});
 	});

@@ -1,7 +1,7 @@
+import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { db } from "@bimbelbeta/db";
 import { createRatelimitMiddleware } from "@orpc/experimental-ratelimit";
 import { createUserRepository } from "@/features/user/repository";
-import { ROLES } from "@/lib/roles";
 import { bareImplementer } from "@/lib/router-definition/base";
 import { assertAdmin, assertSuperAdmin, isPremiumExpired } from "@/lib/router-definition/guards";
 import { getFreeRatelimiter, getNoOpRatelimiter, getPremiumRatelimiter } from "@/lib/router-definition/rate-limiter";

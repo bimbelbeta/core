@@ -1,11 +1,21 @@
 import { db } from "@bimbelbeta/db";
-import { createDashboardRepository, type DashboardRepository } from "./repository";
+import { createQuestionRepository, type QuestionRepository } from "@/features/question/repository";
+import { createTransactionRepository, type TransactionRepository } from "@/features/transaction/repository";
+import { createTryoutRepository, type TryoutRepository } from "@/features/tryout/repository";
+import { createUserRepository, type UserRepository } from "@/features/user/repository";
+
+export type DashboardDependencies = {
+	users: Pick<UserRepository, "countDashboardStats">;
+	questions: Pick<QuestionRepository, "countQuestions">;
+	transactions: Pick<TransactionRepository, "sumSuccessfulGrossSince">;
+	tryouts: Pick<TryoutRepository, "listRecentWithCounts">;
+};
 
 function monthStart(now: Date, monthOffset: number) {
 	return new Date(now.getFullYear(), now.getMonth() - monthOffset, 1);
 }
 
-export function createDashboardService({ repository }: { repository: DashboardRepository }) {
+export function createDashboardService({ users, questions, transactions, tryouts }: DashboardDependencies) {
 	return {
 		async stats() {
 			const now = new Date();
@@ -13,11 +23,11 @@ export function createDashboardService({ repository }: { repository: DashboardRe
 			const lastMonthStart = monthStart(now, 1);
 
 			const [userCounts, questionCounts, monthlyRevenue, lastMonthRevenue, recentTryouts] = await Promise.all([
-				repository.userCounts(currentMonthStart),
-				repository.questionCounts(),
-				repository.successfulRevenueSince(currentMonthStart),
-				repository.successfulRevenueSince(lastMonthStart, currentMonthStart),
-				repository.recentTryouts(6),
+				users.countDashboardStats(currentMonthStart),
+				questions.countQuestions(),
+				transactions.sumSuccessfulGrossSince(currentMonthStart),
+				transactions.sumSuccessfulGrossSince(lastMonthStart, currentMonthStart),
+				tryouts.listRecentWithCounts(6),
 			]);
 
 			const totalUsers = userCounts?.total ?? 0;
@@ -44,5 +54,8 @@ export function createDashboardService({ repository }: { repository: DashboardRe
 }
 
 export const dashboardService = createDashboardService({
-	repository: createDashboardRepository(db),
+	users: createUserRepository(db),
+	questions: createQuestionRepository(db),
+	transactions: createTransactionRepository(db),
+	tryouts: createTryoutRepository(db),
 });

@@ -6,14 +6,12 @@ import {
 	createDateCursor,
 	createDateStringIdCursor,
 	createIdCursor,
-	createStringIdCursor,
 	decodeCursor,
 	decodePageInput,
 	encodeCursor,
 	parseDateCursor,
 	parseDateStringIdCursor,
 	parseIdCursor,
-	parseStringIdCursor,
 } from "./cursor";
 
 describe("encodeCursor / decodeCursor", () => {
@@ -146,17 +144,6 @@ describe("buildIdCursorPage", () => {
 	});
 });
 
-describe("createStringIdCursor / parseStringIdCursor", () => {
-	test("round-trips a string id", () => {
-		expect(parseStringIdCursor(createStringIdCursor("abc123"))).toBe("abc123");
-	});
-
-	test("round-trips a UUID", () => {
-		const uuid = "550e8400-e29b-41d4-a716-446655440000";
-		expect(parseStringIdCursor(createStringIdCursor(uuid))).toBe(uuid);
-	});
-});
-
 describe("buildStringIdCursorPage", () => {
 	const makeItems = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `id-${i + 1}` }));
 
@@ -183,8 +170,8 @@ describe("buildStringIdCursorPage", () => {
 	test("startCursor and endCursor use string id encoding", () => {
 		const rows = makeItems(3);
 		const { pageInfo } = buildStringIdCursorPage(rows, 5, false, false);
-		expect(pageInfo.startCursor).toBe(createStringIdCursor("id-1"));
-		expect(pageInfo.endCursor).toBe(createStringIdCursor("id-3"));
+		expect(pageInfo.startCursor).toBe(encodeCursor("id-1"));
+		expect(pageInfo.endCursor).toBe(encodeCursor("id-3"));
 	});
 
 	test("empty page: cursors are null", () => {
@@ -197,8 +184,8 @@ describe("buildStringIdCursorPage", () => {
 		const rows = Array.from({ length: 3 }, (_, i) => ({ usageId: `usage-${i + 1}`, userId: `user-${i + 1}` }));
 		const { items, pageInfo } = buildStringIdCursorPage(rows, 5, false, false, "usageId");
 		expect(items.map((i) => i.usageId)).toEqual(["usage-1", "usage-2", "usage-3"]);
-		expect(pageInfo.startCursor).toBe(createStringIdCursor("usage-1"));
-		expect(pageInfo.endCursor).toBe(createStringIdCursor("usage-3"));
+		expect(pageInfo.startCursor).toBe(encodeCursor("usage-1"));
+		expect(pageInfo.endCursor).toBe(encodeCursor("usage-3"));
 	});
 
 	test("custom key: backward pages reverse and keep the extra sentinel flags", () => {

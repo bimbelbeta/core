@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
-import { createStringIdCursor } from "@/lib/pagination/cursor";
+import { encodeCursor } from "@/lib/pagination/cursor";
 import type { CreditRepository } from "./repository";
 import { createCreditService } from "./service";
 
@@ -242,8 +242,8 @@ describe("credit service packages", () => {
 		expect(page.pageInfo).toEqual({
 			hasNextPage: true,
 			hasPreviousPage: false,
-			startCursor: createStringIdCursor("p001"),
-			endCursor: createStringIdCursor("p020"),
+			startCursor: encodeCursor("p001"),
+			endCursor: encodeCursor("p020"),
 		});
 	});
 
@@ -270,14 +270,14 @@ describe("credit service packages", () => {
 			}),
 		);
 
-		const page = await service.packages({ before: createStringIdCursor("p100") });
+		const page = await service.packages({ before: encodeCursor("p100") });
 
 		expect(page.items).toEqual(universe.slice(130, 150));
 		expect(page.pageInfo).toEqual({
 			hasNextPage: true,
 			hasPreviousPage: true,
-			startCursor: createStringIdCursor("p131"),
-			endCursor: createStringIdCursor("p150"),
+			startCursor: encodeCursor("p131"),
+			endCursor: encodeCursor("p150"),
 		});
 	});
 });

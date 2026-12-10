@@ -4,9 +4,9 @@ import { DomainError } from "@/lib/domain-error";
 import {
 	buildIdCursorPage,
 	buildStringIdCursorPage,
-	createStringIdCursor,
 	decodeIdPage,
 	decodeStringIdPage,
+	encodeCursor,
 } from "@/lib/pagination/cursor";
 import { type ChoiceRow, createQuestionRepository, type QuestionRepository, type QuestionRow } from "./repository";
 
@@ -253,7 +253,7 @@ export function createQuestionService({ repository }: { repository: QuestionRepo
 			}
 			const { limit, backward, cursorId, hasCursor } = decodeStringIdPage(input, 10);
 			const cursor = input.after ?? input.before;
-			if (cursor !== undefined && (!cursorId || cursorId.includes("\0") || createStringIdCursor(cursorId) !== cursor)) {
+			if (cursor !== undefined && (!cursorId || cursorId.includes("\0") || encodeCursor(cursorId) !== cursor)) {
 				throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
 			}
 			const rows = await repository.listImages({ limit, backward, cursorId, search: input.search?.trim() });
