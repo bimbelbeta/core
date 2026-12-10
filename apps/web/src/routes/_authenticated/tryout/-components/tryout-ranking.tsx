@@ -64,10 +64,8 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 					title="Belum ada peringkat"
 					desc={`Selesaikan TryOut ${level.toUpperCase()} untuk melihat posisimu dibanding peserta lain.`}
 					action={
-						<Button asChild>
-							<Link to="/tryout" search={{ level, tab: "daftar" }} resetScroll={false}>
-								Lihat Daftar Tryout
-							</Link>
+						<Button render={<Link to="/tryout" search={{ level, tab: "daftar" }} resetScroll={false} />}>
+							Lihat Daftar Tryout
 						</Button>
 					}
 				/>
@@ -82,7 +80,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 					<SelectTrigger aria-label="Pilih tryout" className="w-full sm:w-80">
 						<SelectValue />
 					</SelectTrigger>
-					<SelectContent position="popper">
+					<SelectContent>
 						{finished.map((item) => (
 							<SelectItem key={item.id} value={item.id.toString()}>
 								{item.title}
@@ -184,7 +182,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 							<SelectTrigger aria-label="Filter target PTN" className="w-full">
 								<SelectValue placeholder="Semua PTN" />
 							</SelectTrigger>
-							<SelectContent position="popper">
+							<SelectContent>
 								<SelectItem value={ALL_UNIVERSITIES}>Semua PTN</SelectItem>
 								{universities.data?.items.map((university) => (
 									<SelectItem key={university.id} value={university.id.toString()}>
