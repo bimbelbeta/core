@@ -529,7 +529,6 @@ describe("tryout list", () => {
 			listSubtestQuestionRows: async () => [],
 			listRanking: async () => [],
 			findUserRanking: async () => undefined,
-			findTryoutById: async () => undefined,
 		};
 		const service = createTryoutReadService({
 			repository,

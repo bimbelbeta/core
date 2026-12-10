@@ -12,7 +12,6 @@ import { createScoringRepository, type ScoringRepository } from "./scoring.repos
 import { createSubtestQuestionRepository, type SubtestQuestionRepository } from "./subtest-question.repository";
 import { runAdminTransaction, type TryoutAdminTransaction } from "./transaction";
 
-<<<<<<< HEAD
 export type AdminScoringRepository = Pick<ScoringRepository, "findTryoutIdBySubtestId" | "recalculateForTryouts">;
 
 export type TryoutAdminDependencies = {
@@ -26,42 +25,6 @@ export type TryoutAdminDependencies = {
 		) => Promise<T>,
 	) => Promise<T>;
 };
-=======
-export type AdminServiceRepository = Pick<
-	TryoutRepository,
-	| "insertTryout"
-	| "listForAdmin"
-	| "countForAdmin"
-	| "findTryoutById"
-	| "findTryoutId"
-	| "listSubtestsForTryout"
-	| "updateTryout"
-	| "deleteTryout"
-	| "findAccessCode"
-	| "listAccessCodes"
-	| "insertAccessCode"
-	| "updateAccessCodeStatus"
-	| "listAttemptsWithUsers"
-	| "listSubtestAttemptScores"
-	| "listAttemptRanks"
-	| "listExportAttempts"
-	| "listExportSubtestScores"
-	| "findSubtestById"
-	| "maxSubtestOrder"
-	| "insertSubtest"
-	| "updateSubtest"
-	| "deleteSubtest"
-	| "listSubtestQuestions"
-	| "findSubtestQuestion"
-	| "listSubtestQuestionIds"
-	| "maxQuestionOrder"
-	| "insertSubtestQuestion"
-	| "insertSubtestQuestions"
-	| "updateSubtestQuestionOrder"
-	| "deleteSubtestQuestions"
-	| "deleteSubtestQuestion"
->;
->>>>>>> e94a952 (feat(tryout): populate global attempt ranks in admin list and align export eligibility)
 
 export type CreateTryoutInput = {
 	title: string;

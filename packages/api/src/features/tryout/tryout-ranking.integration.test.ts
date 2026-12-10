@@ -26,7 +26,6 @@ function makeOptions(userId: string, role: "user" | "admin" = "user") {
 			createdAt: now,
 			updatedAt: now,
 			role,
-			isPremium: false,
 			premiumExpiresAt: null,
 			tryoutCredits: 0,
 			targetUniversityId: null,
@@ -183,7 +182,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 					deadline,
 					completedAt: t1,
 					status: "finished",
-					score: "900.50",
+					score: 900.5,
 					isRevoked: false,
 				},
 				{
@@ -193,7 +192,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 					deadline,
 					completedAt: t2,
 					status: "finished",
-					score: "900.50",
+					score: 900.5,
 					isRevoked: false,
 				},
 				{
@@ -203,7 +202,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 					deadline,
 					completedAt: t1,
 					status: "finished",
-					score: "750.25",
+					score: 750.25,
 					isRevoked: false,
 				},
 				{
@@ -213,7 +212,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 					deadline,
 					completedAt: t1,
 					status: "finished",
-					score: "750.25",
+					score: 750.25,
 					isRevoked: false,
 				},
 				{
@@ -223,7 +222,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 					deadline,
 					completedAt: null,
 					status: "finished",
-					score: "750.25",
+					score: 750.25,
 					isRevoked: false,
 				},
 				{
@@ -233,7 +232,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 					deadline,
 					completedAt: t1,
 					status: "finished",
-					score: "600.00",
+					score: 600,
 					isRevoked: false,
 				},
 				{
@@ -243,7 +242,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 					deadline,
 					completedAt: t2,
 					status: "finished",
-					score: "999.99",
+					score: 999.99,
 					isRevoked: false,
 				},
 				{
@@ -253,7 +252,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 					deadline,
 					completedAt: t1,
 					status: "finished",
-					score: "999.00",
+					score: 999,
 					isRevoked: true,
 				},
 				{
@@ -291,7 +290,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 			deadline,
 			completedAt: t1,
 			status: "finished",
-			score: "820.00",
+			score: 820,
 			isRevoked: false,
 		});
 	});
