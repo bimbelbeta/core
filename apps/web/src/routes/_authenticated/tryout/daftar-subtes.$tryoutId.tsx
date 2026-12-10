@@ -4,7 +4,6 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -27,6 +26,7 @@ function RouteComponent() {
 	const tryout = data?.items.find((item) => item.id === tryoutId);
 	const isTka = tryout !== undefined && tryout.category !== "utbk";
 	const unit = isTka ? "Mapel TKA" : "Subtes";
+	const placeholder = `Rincian ${isTka ? "mapel TKA" : "subtes"} akan segera tersedia di sini.`;
 
 	const startMutation = useMutation(
 		orpc.tryout.start.mutationOptions({
@@ -39,7 +39,7 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col gap-5">
-			<Button variant="outline" asChild className="self-start">
+			<Button variant="outline-secondary" asChild className="self-start">
 				<Link to="/tryout" search={{ level: isTka ? "tka" : "utbk", tab: "daftar" }}>
 					<ArrowLeftIcon className="size-5" weight="bold" />
 					Kembali
@@ -56,14 +56,14 @@ function RouteComponent() {
 				/>
 			) : (
 				<>
-					<section className="border-primary-200 flex flex-col gap-4 rounded-2xl border bg-white px-7 py-6 sm:flex-row sm:items-center sm:gap-6">
+					<section className="border-primary-200 flex flex-col gap-4 rounded-2xl border bg-white px-5 py-5 sm:flex-row sm:items-center sm:gap-6 sm:px-7 sm:py-6.5">
 						<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 							<Typography tone="muted">Daftar {unit}</Typography>
 							<Typography variant="display">{tryout.title}</Typography>
 							{startMutation.error && <Typography tone="destructive">{startMutation.error.message}</Typography>}
 						</div>
 						<Button
-							className="sm:self-center"
+							className="self-start sm:self-center"
 							isPending={startMutation.isPending}
 							disabled={!tryout.isOpen || tryout.attemptStatus === "finished" || startMutation.isPending}
 							onClick={() => startMutation.mutate({ id: tryoutId })}
@@ -73,24 +73,31 @@ function RouteComponent() {
 						</Button>
 					</section>
 
-					<section className="border-primary-200 overflow-hidden rounded-2xl border bg-white">
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead>No</TableHead>
-									<TableHead>Nama {unit}</TableHead>
-									<TableHead>Jumlah Soal</TableHead>
-									<TableHead>Durasi</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								<TableRow>
-									<TableCell colSpan={4} className="text-center">
-										Rincian {isTka ? "mapel TKA" : "subtes"} akan segera tersedia di sini.
-									</TableCell>
-								</TableRow>
-							</TableBody>
-						</Table>
+					<section className="border-primary-200 overflow-hidden rounded-2xl border bg-white max-sm:hidden">
+						<table className="w-full text-left text-sm">
+							<thead className="bg-primary-100 text-primary-800 text-xs">
+								<tr>
+									<th className="w-14 px-5 py-3 font-medium">No</th>
+									<th className="px-5 py-3 font-medium">Nama {unit}</th>
+									<th className="w-38 px-5 py-3 font-medium">Jumlah Soal</th>
+									<th className="w-38 px-5 py-3 font-medium">Durasi</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td colSpan={4} className="text-muted-foreground px-5 py-8 text-center">
+										{placeholder}
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</section>
+
+					<section className="flex flex-col gap-3 sm:hidden">
+						<Typography variant="subtitle2">{unit} yang dikerjakan</Typography>
+						<div className="border-primary-200 rounded-2xl border bg-white px-4 py-6 text-center">
+							<Typography tone="muted">{placeholder}</Typography>
+						</div>
 					</section>
 				</>
 			)}
