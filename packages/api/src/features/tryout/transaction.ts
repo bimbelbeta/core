@@ -1,7 +1,9 @@
 import { db } from "@bimbelbeta/db";
 import { createCreditRepository } from "@/features/credit/repository";
+import { createTryoutAdminRepository, type TryoutAdminRepository } from "./admin.repository";
 import { createTryoutRepository, type TryoutTransaction } from "./repository";
-import { createScoringRepository } from "./scoring.repository";
+import { createScoringRepository, type ScoringRepository } from "./scoring.repository";
+import { createSubtestQuestionRepository, type SubtestQuestionRepository } from "./subtest-question.repository";
 
 export const runInTransaction = <T>(fn: (transaction: TryoutTransaction) => Promise<T>): Promise<T> =>
 	db.transaction((trx) =>
@@ -9,5 +11,23 @@ export const runInTransaction = <T>(fn: (transaction: TryoutTransaction) => Prom
 			repository: createTryoutRepository(trx),
 			scoring: createScoringRepository(trx),
 			credit: createCreditRepository(trx),
+		}),
+	);
+
+export type TryoutAdminTransaction<
+	A = Omit<TryoutAdminRepository, "listRecentWithCounts">,
+	SQ = SubtestQuestionRepository,
+> = {
+	admin: A;
+	subtestQuestions: SQ;
+	scoring: Pick<ScoringRepository, "findTryoutIdBySubtestId" | "recalculateForTryouts">;
+};
+
+export const runAdminTransaction = <T>(fn: (transaction: TryoutAdminTransaction) => Promise<T>): Promise<T> =>
+	db.transaction((trx) =>
+		fn({
+			admin: createTryoutAdminRepository(trx),
+			subtestQuestions: createSubtestQuestionRepository(trx),
+			scoring: createScoringRepository(trx),
 		}),
 	);

@@ -14,8 +14,9 @@ import type {
 	ResultRow,
 	ReviewAttemptRow,
 	TryoutWithSubtests,
+	UserFinishedAttemptSummary,
 } from "./repository";
-import type { SubtestScoringInput } from "./scoring.repository";
+import type { ExportSubtestScoreRow, SubtestScoringInput } from "./scoring.repository";
 import type { TimelinePhase } from "./timeline";
 
 const caller = makeUser();
@@ -61,6 +62,8 @@ type ReadRepositoryOverrides = {
 	featured?: FeaturedTryoutRow | undefined;
 	history?: HistoryRow[];
 	scoringInputs?: SubtestScoringInput[];
+	exportSubtestScores?: ExportSubtestScoreRow[];
+	userFinishedAttempts?: UserFinishedAttemptSummary[];
 	result?: ResultRow | undefined;
 	reviewAttempt?: ReviewAttemptRow | undefined;
 	subtestName?: { name: string } | undefined;
@@ -83,6 +86,7 @@ function makeRepository(overrides: ReadRepositoryOverrides) {
 		listActiveAttempts: async (): Promise<ActiveAttemptRow[]> => overrides.activeAttempts ?? [],
 		findFeatured: async () => overrides.featured,
 		listHistory: async () => overrides.history ?? [],
+		listUserFinishedAttemptsForTryout: async () => overrides.userFinishedAttempts ?? [],
 		findFinishedAttemptResult: async () => overrides.result,
 		findAttemptForReview: async () => overrides.reviewAttempt,
 		findSubtestName: async () => overrides.subtestName,
@@ -94,7 +98,10 @@ function makeService(overrides: ReadRepositoryOverrides) {
 	const repository = makeRepository(overrides);
 	const deps: ReadServiceDependencies = {
 		repository,
-		scoring: { listSubtestScoringInputs: async () => overrides.scoringInputs ?? [] },
+		scoring: {
+			listSubtestScoringInputs: async () => overrides.scoringInputs ?? [],
+			listExportSubtestScores: async () => overrides.exportSubtestScores ?? [],
+		},
 		reconcileFindAttempt: async (tryoutId: number, userId: string) => {
 			overrides.reconciled = overrides.reconciled ?? [];
 			overrides.reconciled.push({ tryoutId, userId });
@@ -500,6 +507,7 @@ describe("tryout list", () => {
 			listActiveAttempts: async () => [],
 			findFeatured: async () => undefined,
 			listHistory: async () => [],
+			listUserFinishedAttemptsForTryout: async () => [],
 			findFinishedAttemptResult: async () => undefined,
 			findAttemptForReview: async () => undefined,
 			findSubtestName: async () => undefined,
@@ -507,7 +515,10 @@ describe("tryout list", () => {
 		};
 		const service = createTryoutReadService({
 			repository,
-			scoring: { listSubtestScoringInputs: async () => [] },
+			scoring: {
+				listSubtestScoringInputs: async () => [],
+				listExportSubtestScores: async () => [],
+			},
 			reconcileFindAttempt: async () => ({
 				attempt: undefined,
 				phase: { phase: "finished", autoSubmittedSubtestId: null },
@@ -716,13 +727,14 @@ describe("history and result", () => {
 	});
 
 	test("normalizes the result scores of the attempt and its subtests", async () => {
+		const completedAt = new Date();
 		const result: ResultRow = {
 			id: 8,
 			attemptNumber: 1,
 			startedAt: new Date(),
 			score: 700,
 			deadline: new Date("2100-01-01"),
-			completedAt: new Date(),
+			completedAt,
 			status: "finished",
 			usedCredit: true,
 			usedAccessCode: false,
@@ -733,12 +745,17 @@ describe("history and result", () => {
 				passingGrade: 600,
 				subtests: [{ id: 10, name: "First", duration: 30 }],
 			},
-			subtestAttempts: [{ id: 5, subtestId: 10, status: "finished", completedAt: new Date(), score: 800 }],
+			subtestAttempts: [{ id: 5, subtestId: 10, status: "finished", completedAt, score: 800 }],
 		};
 		const { service } = makeService({
 			...baseOverrides(),
 			result,
 			scoringInputs: [{ tryoutId: 1, scoringMap: { "10": 800 }, questionCount: 10 }],
+			exportSubtestScores: [{ tryoutAttemptId: 8, subtestId: 10, score: 800, correctCount: 8, questionCount: 10 }],
+			userFinishedAttempts: [
+				{ id: 8, attemptNumber: 1, score: 700, status: "finished", completedAt },
+				{ id: 9, attemptNumber: 2, score: 850, status: "finished", completedAt },
+			],
 		});
 		const found = await service.result({ attemptId: 8 }, caller);
 		expect(found.score).toBe(700);
@@ -748,12 +765,63 @@ describe("history and result", () => {
 				id: 5,
 				subtestId: 10,
 				status: "finished",
-				completedAt: result.completedAt,
+				completedAt,
 				score: 800,
-				correctCount: 0,
-				questionCount: 0,
+				correctCount: 8,
+				questionCount: 10,
 			},
 		]);
+		expect(found.allAttempts).toEqual([
+			{ id: 8, attemptNumber: 1, score: 700, status: "finished", completedAt },
+			{ id: 9, attemptNumber: 2, score: 850, status: "finished", completedAt },
+		]);
+	});
+
+	test("uses TKA maxScore 100 for history and result regardless of scoringMap", async () => {
+		const completedAt = new Date();
+		const historyRow: HistoryRow = {
+			id: 8,
+			attemptNumber: 1,
+			score: 66.67,
+			status: "finished",
+			startedAt: new Date(),
+			completedAt,
+			tryout: { id: 1, title: "TKA SMA", category: "sma" },
+		};
+		const result: ResultRow = {
+			id: 8,
+			attemptNumber: 1,
+			startedAt: new Date(),
+			score: 66.67,
+			deadline: new Date("2100-01-01"),
+			completedAt,
+			status: "finished",
+			usedCredit: false,
+			usedAccessCode: false,
+			tryout: {
+				id: 1,
+				title: "TKA SMA",
+				category: "sma",
+				passingGrade: 60,
+				subtests: [{ id: 10, name: "Matematika", duration: 30 }],
+			},
+			subtestAttempts: [{ id: 5, subtestId: 10, status: "finished", completedAt, score: 66.67 }],
+		};
+		const { service } = makeService({
+			...baseOverrides(),
+			history: [historyRow],
+			result,
+			scoringInputs: [{ tryoutId: 1, scoringMap: { "3": 900 }, questionCount: 3 }],
+			exportSubtestScores: [{ tryoutAttemptId: 8, subtestId: 10, score: 66.67, correctCount: 2, questionCount: 3 }],
+		});
+		const history = await service.history(caller);
+		expect(history[0]?.maxScore).toBe(100);
+		expect(history[0]?.score).toBe(66.67);
+
+		const found = await service.result({ attemptId: 8 }, caller);
+		expect(found.maxScore).toBe(100);
+		expect(found.score).toBe(66.67);
+		expect(found.subtestAttempts[0]).toMatchObject({ score: 66.67, correctCount: 2, questionCount: 3 });
 	});
 });
 
