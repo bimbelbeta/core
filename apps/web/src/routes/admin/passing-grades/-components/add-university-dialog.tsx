@@ -1,11 +1,7 @@
 import { generateSlug } from "@bimbelbeta/contract/utils";
-import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
-import { toast } from "sonner";
-import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -15,10 +11,31 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Typography } from "@/components/ui/typography";
+import { toast } from "@/components/ui/toast";
+import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
+
+const universitySchema = type({
+	name: "string >= 1",
+	autoGenerateSlug: "boolean",
+	slug: "string >= 1",
+	logo: "string.url | ''",
+	description: "string",
+	location: "string",
+	website: "string.url | ''",
+	rank: "number | null",
+});
+
+const defaultValues: typeof universitySchema.infer = {
+	name: "",
+	autoGenerateSlug: true,
+	slug: "",
+	logo: "",
+	description: "",
+	location: "",
+	website: "",
+	rank: null,
+};
 
 export function AddUniversityDialog({
 	open,
@@ -29,19 +46,10 @@ export function AddUniversityDialog({
 	onOpenChange: (open: boolean) => void;
 	onSuccess: () => void;
 }) {
-	const form = useForm({
-		defaultValues: {
-			name: "",
-			autoGenerateSlug: true,
-			slug: "",
-			logo: "",
-			description: "",
-			location: "",
-			website: "",
-			rank: null as number | null,
-		},
+	const form = useAppForm({
+		defaultValues,
 		onSubmit: async ({ value }) => {
-			createMutation.mutate({
+			await createMutation.mutateAsync({
 				name: value.name,
 				slug: value.slug,
 				logo: value.logo || undefined,
@@ -52,13 +60,7 @@ export function AddUniversityDialog({
 			});
 		},
 		validators: {
-			onChange: type({
-				name: "string >= 1",
-				slug: "string >= 1",
-				logo: "string.url?",
-				website: "string.url?",
-				rank: "number?",
-			}),
+			onChange: universitySchema,
 		},
 	});
 
@@ -78,207 +80,66 @@ export function AddUniversityDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogTrigger asChild>
-				<Button size="xs" className="ml-auto">
-					Tambah universitas
-				</Button>
-			</DialogTrigger>
+			<DialogTrigger render={<Button size="xs" className="ml-auto" />}>Tambah universitas</DialogTrigger>
 			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
 					<DialogTitle>Tambah universitas</DialogTitle>
 					<DialogDescription>Tambahkan universitas baru ke dalam sistem. Isi form di bawah ini.</DialogDescription>
 				</DialogHeader>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						form.handleSubmit();
-					}}
-					className="flex flex-1 flex-col gap-3"
-				>
-					<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
-						<div className="grid gap-3">
-							<form.Field
-								name="name"
-								validators={{
-									onChangeListenTo: ["autoGenerateSlug"],
-									onChange: ({ value, fieldApi }) => {
-										const autoGenerate = fieldApi.form.getFieldValue("autoGenerateSlug");
-										if (autoGenerate && value) {
-											const generatedSlug = generateSlug(value);
-											fieldApi.form.setFieldValue("slug", generatedSlug);
-										}
-										return undefined;
-									},
-								}}
-							>
-								{(field) => (
-									<AdminFieldRow label="Nama" htmlFor={field.name}>
-										<div className="space-y-1">
-											<Input
-												size="sm"
-												id={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
-										</div>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="autoGenerateSlug">
-								{(field) => (
-									<AdminFieldRow label="Autogenerate Slug" htmlFor={field.name}>
-										<div className="flex h-8 items-center">
-											<Checkbox
-												id={field.name}
-												checked={field.state.value}
-												onCheckedChange={(checked: boolean) => {
-													field.handleChange(checked === true);
-												}}
-											/>
-										</div>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="slug">
-								{(field) => (
-									<AdminFieldRow label="Slug" htmlFor={field.name}>
-										<div className="space-y-1">
-											<Input
-												size="sm"
-												id={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												disabled={form.getFieldValue("autoGenerateSlug")}
-											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
-										</div>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="logo">
-								{(field) => (
-									<AdminFieldRow label="Logo URL" htmlFor={field.name}>
-										<div className="space-y-1">
-											<Input
-												size="sm"
-												id={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="https://example.com/logo.png"
-											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
-										</div>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="description">
-								{(field) => (
-									<AdminFieldRow label="Deskripsi" htmlFor={field.name}>
-										<Textarea
-											size="sm"
-											id={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											placeholder="Deskripsi universitas..."
-											rows={3}
-										/>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="location">
-								{(field) => (
-									<AdminFieldRow label="Lokasi" htmlFor={field.name}>
-										<Input
-											size="sm"
-											id={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											placeholder="Jakarta, Indonesia"
-										/>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="website">
-								{(field) => (
-									<AdminFieldRow label="Website" htmlFor={field.name}>
-										<div className="space-y-1">
-											<Input
-												size="sm"
-												id={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="https://www.university.ac.id"
-											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
-										</div>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="rank">
-								{(field) => (
-									<AdminFieldRow label="Peringkat" htmlFor={field.name}>
-										<div className="space-y-1">
-											<Input
-												size="sm"
-												id={field.name}
-												type="number"
-												value={field.state.value ?? ""}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.valueAsNumber)}
-												placeholder="1"
-											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography key={error?.message} variant="caption" tone="destructive">
-													{error?.message}
-												</Typography>
-											))}
-										</div>
-									</AdminFieldRow>
-								)}
-							</form.Field>
+				<form.AppForm>
+					<form.Form className="flex flex-1 flex-col gap-3">
+						<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
+							<div className="grid gap-3">
+								<form.AppField
+									name="name"
+									listeners={{
+										onChange: ({ value }) => {
+											if (form.getFieldValue("autoGenerateSlug")) form.setFieldValue("slug", generateSlug(value));
+										},
+									}}
+								>
+									{(field) => <field.TextField label="Nama" />}
+								</form.AppField>
+								<form.AppField
+									name="autoGenerateSlug"
+									listeners={{
+										onChange: ({ value }) => {
+											if (value) form.setFieldValue("slug", generateSlug(form.getFieldValue("name")));
+										},
+									}}
+								>
+									{(field) => <field.CheckboxField label="Autogenerate Slug" />}
+								</form.AppField>
+								<form.Subscribe selector={(state) => state.values.autoGenerateSlug}>
+									{(autoGenerateSlug) => (
+										<form.AppField name="slug">
+											{(field) => <field.TextField label="Slug" disabled={autoGenerateSlug} />}
+										</form.AppField>
+									)}
+								</form.Subscribe>
+								<form.AppField name="logo">
+									{(field) => <field.TextField label="Logo URL" placeholder="https://example.com/logo.png" />}
+								</form.AppField>
+								<form.AppField name="description">
+									{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi universitas..." rows={3} />}
+								</form.AppField>
+								<form.AppField name="location">
+									{(field) => <field.TextField label="Lokasi" placeholder="Jakarta, Indonesia" />}
+								</form.AppField>
+								<form.AppField name="website">
+									{(field) => <field.TextField label="Website" placeholder="https://www.university.ac.id" />}
+								</form.AppField>
+								<form.AppField name="rank">
+									{(field) => <field.NumberField label="Peringkat" placeholder="1" />}
+								</form.AppField>
+							</div>
 						</div>
-					</div>
 
-					<DialogFooter className="shrink-0">
-						<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-							{([canSubmit, isSubmitting]) => (
-								<Button size="xs" isPending={isSubmitting} type="submit" disabled={!canSubmit || isSubmitting}>
-									{"Tambah universitas"}
-								</Button>
-							)}
-						</form.Subscribe>
-					</DialogFooter>
-				</form>
+						<DialogFooter className="shrink-0">
+							<form.SubmitButton>Tambah universitas</form.SubmitButton>
+						</DialogFooter>
+					</form.Form>
+				</form.AppForm>
 			</DialogContent>
 		</Dialog>
 	);

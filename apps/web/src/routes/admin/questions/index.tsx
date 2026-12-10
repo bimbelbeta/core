@@ -54,8 +54,8 @@ function QuestionsListPage() {
 		<AdminPageRoot>
 			<AdminPageHeader
 				actions={
-					<Button asChild size="xs">
-						<Link to="/admin/questions/create">Tambah soal</Link>
+					<Button size="xs" render={<Link to="/admin/questions/create" />}>
+						Tambah soal
 					</Button>
 				}
 			>
@@ -116,8 +116,8 @@ function QuestionsListPage() {
 										Hapus filter
 									</Button>
 								) : (
-									<Button asChild size="xs">
-										<Link to="/admin/questions/create">Tambah soal</Link>
+									<Button size="xs" render={<Link to="/admin/questions/create" />}>
+										Tambah soal
 									</Button>
 								)
 							}

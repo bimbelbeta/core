@@ -41,11 +41,9 @@ export default function Footer() {
 				</div>
 
 				{/* CTA Button */}
-				<Button asChild>
-					<Link to="/login">
-						Mulai Bersama Bimbel Beta
-						<ArrowRightIcon size={20} weight="bold" />
-					</Link>
+				<Button render={<Link to="/login" />}>
+					Mulai Bersama Bimbel Beta
+					<ArrowRightIcon size={20} weight="bold" />
 				</Button>
 
 				{/* Gradient Decoration */}

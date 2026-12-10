@@ -29,11 +29,9 @@ export function RecentTryouts() {
 				<Typography variant="subtitle4" as="h2">
 					Tryout terbaru
 				</Typography>
-				<Button variant="ghost-muted" size="xs" asChild>
-					<Link to="/admin/tryouts">
-						Lihat semua tryout
-						<CaretRightIcon className="size-3" />
-					</Link>
+				<Button variant="ghost-muted" size="xs" render={<Link to="/admin/tryouts" />}>
+					Lihat semua tryout
+					<CaretRightIcon className="size-3" />
 				</Button>
 			</header>
 
@@ -53,8 +51,8 @@ export function RecentTryouts() {
 						isEmpty={!isLoading && !isError && tryouts.length === 0}
 						emptyMessage="Belum ada tryout."
 						emptyAction={
-							<Button size="xs" asChild>
-								<Link to="/admin/tryouts">Buka daftar tryout</Link>
+							<Button size="xs" render={<Link to="/admin/tryouts" />}>
+								Buka daftar tryout
 							</Button>
 						}
 						columns={4}

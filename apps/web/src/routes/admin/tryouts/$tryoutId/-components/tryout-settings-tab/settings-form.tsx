@@ -4,23 +4,18 @@ import {
 	type TryoutStatus as TryoutStatusValue,
 	TryoutStatusSchema,
 } from "@bimbelbeta/contract/common/enums";
-import { ArrowCounterClockwiseIcon, CalendarIcon, FloppyDiskIcon } from "@phosphor-icons/react";
-import { useForm } from "@tanstack/react-form";
+import { ArrowCounterClockwiseIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { Typography } from "@/components/ui/typography";
-import { formatDateMedium } from "@/lib/format-date";
+import { DateRangePicker, toISODate } from "@/components/ui/date-picker";
+import { toast } from "@/components/ui/toast";
+import { useAppForm } from "@/hooks/use-app-form";
+import { localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
 import { FormStateNotifier, type TryoutSettingsFormState } from "./form-state";
 
@@ -38,6 +33,12 @@ interface TryoutSettingsTabProps {
 	onFormStateChange?: (state: TryoutSettingsFormState) => void;
 }
 
+const statusHints: Record<TryoutStatusValue, string> = {
+	published: "Tryout terlihat oleh pengguna",
+	archived: "Tryout disembunyikan sementara",
+	draft: "Tryout masih dalam pengembangan",
+};
+
 export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: TryoutSettingsTabProps) {
 	const formValues = useMemo(
 		() => ({
@@ -49,10 +50,11 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 		[tryout.category, tryout.description, tryout.status, tryout.title],
 	);
 
-	const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>(() => ({
-		from: tryout.startsAt ? new Date(tryout.startsAt) : undefined,
-		to: tryout.endsAt ? new Date(tryout.endsAt) : undefined,
-	}));
+	const [dateRange, setDateRange] = useState<[string, string] | null>(() => {
+		const startsAt = toISODate(tryout.startsAt ? new Date(tryout.startsAt) : null);
+		const endsAt = toISODate(tryout.endsAt ? new Date(tryout.endsAt) : null);
+		return startsAt && endsAt ? [startsAt, endsAt] : null;
+	});
 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.update.mutationOptions({
@@ -66,7 +68,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 		}),
 	);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: formValues,
 		onSubmit: async ({ value }) => {
 			await updateMutation.mutateAsync({
@@ -75,8 +77,8 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 				description: value.description || undefined,
 				category: value.category,
 				status: value.status,
-				startsAt: dateRange.from ? dateRange.from.toISOString() : undefined,
-				endsAt: dateRange.to ? dateRange.to.toISOString() : undefined,
+				startsAt: dateRange ? localDateFromISO(dateRange[0]).toISOString() : undefined,
+				endsAt: dateRange ? localDateFromISO(dateRange[1]).toISOString() : undefined,
 			});
 		},
 		validators: {
@@ -106,186 +108,73 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 	}, [form, formValues]);
 
 	return (
-		<form
-			id="tryout-settings-form"
-			onSubmit={(e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				form.handleSubmit();
-			}}
-		>
-			<form.Subscribe
-				selector={(state) => ({
-					isDirty: state.isDirty,
-					canSubmit: state.canSubmit,
-					isSubmitting: state.isSubmitting,
-				})}
-			>
-				{(state) => <FormStateNotifier state={state} onFormStateChange={onFormStateChange} />}
-			</form.Subscribe>
-			<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
-				<AdminFormShell>
-					<div className="flex flex-col gap-4">
-						<form.Field name="title">
-							{(field) => (
-								<AdminFieldRow label="Judul" htmlFor={field.name}>
-									<div className="space-y-1.5">
-										<Input
-											id={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											placeholder="Masukkan judul tryout"
-										/>
-										{field.state.meta.errors.map((error) => (
-											<Typography variant="caption" tone="destructive" key={error?.message}>
-												{error?.message}
-											</Typography>
-										))}
-									</div>
-								</AdminFieldRow>
-							)}
-						</form.Field>
-
-						<form.Field name="category">
-							{(field) => (
-								<AdminFieldRow label="Kategori" htmlFor={field.name} hint="Menentukan target jenjang pendidikan">
-									<div className="space-y-1.5">
-										<Select
-											value={field.state.value}
-											onValueChange={(val) => field.handleChange(SubjectCategorySchema.assert(val))}
-										>
-											<SelectTrigger id={field.name} className="w-full">
-												<SelectValue placeholder="Pilih kategori" />
-											</SelectTrigger>
-											<SelectContent>
-												{Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => (
-													<SelectItem key={value} value={value}>
-														{label}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
-										{field.state.meta.errors.map((error) => (
-											<Typography variant="caption" tone="destructive" key={error?.message}>
-												{error?.message}
-											</Typography>
-										))}
-									</div>
-								</AdminFieldRow>
-							)}
-						</form.Field>
-
-						<form.Field name="description">
-							{(field) => (
-								<AdminFieldRow label="Deskripsi" htmlFor={field.name} optional>
-									<div className="space-y-1.5">
-										<Textarea
-											id={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											placeholder="Deskripsikan tryout ini"
-											rows={3}
-										/>
-										{field.state.meta.errors.map((error) => (
-											<Typography variant="caption" tone="destructive" key={error?.message}>
-												{error?.message}
-											</Typography>
-										))}
-									</div>
-								</AdminFieldRow>
-							)}
-						</form.Field>
-
-						<form.Field name="status">
-							{(field) => (
-								<AdminFieldRow
-									label="Status"
-									htmlFor={field.name}
-									hint={
-										field.state.value === "published"
-											? "Tryout terlihat oleh pengguna"
-											: field.state.value === "archived"
-												? "Tryout disembunyikan sementara"
-												: "Tryout masih dalam pengembangan"
-									}
-								>
-									<div className="space-y-1.5">
-										<TryoutStatusSelect
-											id={field.name}
-											value={field.state.value}
-											onChange={(val) => field.handleChange(val)}
-										/>
-										{field.state.meta.errors.map((error) => (
-											<Typography variant="caption" tone="destructive" key={error?.message}>
-												{error?.message}
-											</Typography>
-										))}
-									</div>
-								</AdminFieldRow>
-							)}
-						</form.Field>
-
-						<AdminFieldRow
-							label="Periode tryout"
-							optional
-							hint="Kosongkan untuk membuat tryout tersedia segera atau tanpa batas waktu"
-						>
-							<Popover>
-								<PopoverTrigger asChild>
-									<Button variant="input" data-empty={!dateRange.from} className="w-full">
-										<CalendarIcon className="mr-2 size-4" />
-										{dateRange.from ? (
-											dateRange.to ? (
-												<>
-													{formatDateMedium(dateRange.from)} - {formatDateMedium(dateRange.to)}
-												</>
-											) : (
-												formatDateMedium(dateRange.from)
-											)
-										) : (
-											<span>Pilih rentang tanggal</span>
-										)}
-									</Button>
-								</PopoverTrigger>
-								<PopoverContent variant="flush" align="start">
-									<Calendar
-										mode="range"
-										selected={{
-											from: dateRange.from,
-											to: dateRange.to,
-										}}
-										onSelect={(range) => {
-											setDateRange({
-												from: range?.from,
-												to: range?.to,
-											});
-										}}
-										numberOfMonths={2}
+		<form.AppForm>
+			<form.Form id="tryout-settings-form">
+				<form.Subscribe
+					selector={(state) => ({
+						isDirty: state.isDirty,
+						canSubmit: state.canSubmit,
+						isSubmitting: state.isSubmitting,
+					})}
+				>
+					{(state) => <FormStateNotifier state={state} onFormStateChange={onFormStateChange} />}
+				</form.Subscribe>
+				<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
+					<AdminFormShell>
+						<div className="flex flex-col gap-4">
+							<form.AppField name="title">
+								{(field) => <field.TextField label="Judul" placeholder="Masukkan judul tryout" />}
+							</form.AppField>
+							<form.AppField name="category">
+								{(field) => (
+									<field.SelectField
+										label="Kategori"
+										hint="Menentukan target jenjang pendidikan"
+										placeholder="Pilih kategori"
+										options={SUBJECT_CATEGORY_OPTIONS}
 									/>
-								</PopoverContent>
-							</Popover>
-						</AdminFieldRow>
-						<div className="flex items-center justify-end gap-1">
-							<Button
-								type="button"
-								variant="outline"
-								size="xs"
-								disabled={!form.state.isDirty}
-								onClick={() => form.reset()}
+								)}
+							</form.AppField>
+							<form.AppField name="description">
+								{(field) => (
+									<field.TextareaField label="Deskripsi" optional placeholder="Deskripsikan tryout ini" rows={3} />
+								)}
+							</form.AppField>
+							<form.AppField name="status">
+								{(field) => (
+									<AdminFieldRow label="Status" htmlFor={field.name} hint={statusHints[field.state.value]}>
+										<TryoutStatusSelect id={field.name} value={field.state.value} onChange={field.handleChange} />
+									</AdminFieldRow>
+								)}
+							</form.AppField>
+
+							<AdminFieldRow
+								label="Periode tryout"
+								optional
+								hint="Kosongkan untuk membuat tryout tersedia segera atau tanpa batas waktu"
 							>
-								<ArrowCounterClockwiseIcon className="size-3.5" />
-								Batalkan
-							</Button>
-							<Button type="submit" size="xs" isPending={form.state.isSubmitting} disabled={!form.state.isDirty}>
-								<FloppyDiskIcon className="size-3.5" />
-								Simpan
-							</Button>
+								<DateRangePicker value={dateRange} onValueChange={setDateRange} />
+							</AdminFieldRow>
+							<div className="flex items-center justify-end gap-1">
+								<Button
+									type="button"
+									variant="outline"
+									size="xs"
+									disabled={!form.state.isDirty}
+									onClick={() => form.reset()}
+								>
+									<ArrowCounterClockwiseIcon className="size-3.5" />
+									Batalkan
+								</Button>
+								<Button type="submit" size="xs" isPending={form.state.isSubmitting} disabled={!form.state.isDirty}>
+									<FloppyDiskIcon className="size-3.5" />
+									Simpan
+								</Button>
+							</div>
 						</div>
-					</div>
-				</AdminFormShell>
-			</AdminSection>
-		</form>
+					</AdminFormShell>
+				</AdminSection>
+			</form.Form>
+		</form.AppForm>
 	);
 }

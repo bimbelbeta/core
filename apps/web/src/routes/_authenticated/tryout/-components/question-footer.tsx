@@ -2,7 +2,6 @@ import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CheckSquareIcon, SquareIcon }
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -13,6 +12,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
@@ -141,9 +141,7 @@ export function QuestionFooter() {
 						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>
-						<DialogClose asChild>
-							<Button variant="outline">Batal</Button>
-						</DialogClose>
+						<DialogClose render={<Button variant="outline" />}>Batal</DialogClose>
 						<Button
 							isPending={submitSubtestMutation.isPending || isSavingAnswer}
 							pendingText={submitSubtestMutation.isPending ? "Memindahkan..." : "Menyimpan jawaban..."}

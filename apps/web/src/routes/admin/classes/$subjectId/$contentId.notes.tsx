@@ -1,15 +1,18 @@
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
-import { toast } from "sonner";
 import Loader from "@/components/shared/loader";
-import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
+import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
-import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
+import {
+	AdminContentDeleteDialog,
+	AdminContentEditorHeader,
+	ContentEditorField,
+} from "../-components/content-editor-header";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/notes")({
 	staticData: { breadcrumb: "Catatan" },
@@ -59,7 +62,7 @@ function RouteComponent() {
 		}),
 	);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			content: {} as Record<string, unknown>,
 		},
@@ -97,55 +100,25 @@ function RouteComponent() {
 	return (
 		<div className="flex flex-col gap-3">
 			<AdminContentEditorHeader title="Edit Catatan Materi">
-				<form.Subscribe>
-					{(state) => (
-						<Button
-							isPending={saveMutation.isPending}
-							type="submit"
-							variant="default"
-							disabled={!state.canSubmit || saveMutation.isPending}
-							size="xs"
-							onClick={() => form.handleSubmit()}
-						>
-							{"Simpan"}
-						</Button>
-					)}
-				</form.Subscribe>
+				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
+					Simpan
+				</Button>
 				{hasNote && (
 					<AdminContentDeleteDialog
 						triggerLabel="Hapus"
 						title="Hapus Catatan?"
 						description="Apakah Anda yakin ingin menghapus catatan ini? Tindakan ini tidak dapat dibatalkan."
 						confirmLabel="Hapus"
-						isPending={deleteMutation.isPending}
-						onConfirm={() => deleteMutation.mutate({ id: contentId })}
+						onConfirm={() => deleteMutation.mutateAsync({ id: contentId })}
 					/>
 				)}
 			</AdminContentEditorHeader>
 
-			<form
-				action={() => {
-					form.handleSubmit();
-				}}
-				className="space-y-3"
-			>
-				<form.Field name="content">
-					{(field) => (
-						<div className="space-y-2">
-							<TiptapSimpleEditor
-								label="Catatan Materi"
-								content={field.state.value}
-								onChange={(c) => field.handleChange(c)}
-							/>
-							{field.state.meta.errors.map((error) => (
-								<Typography key={error?.message} tone="destructive">
-									{error?.message}
-								</Typography>
-							))}
-						</div>
-					)}
-				</form.Field>
-			</form>
+			<form.AppForm>
+				<form.Form className="space-y-3">
+					<form.AppField name="content">{() => <ContentEditorField label="Catatan Materi" />}</form.AppField>
+				</form.Form>
+			</form.AppForm>
 		</div>
 	);
 }

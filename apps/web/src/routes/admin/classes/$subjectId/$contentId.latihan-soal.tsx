@@ -2,10 +2,10 @@ import { Plus } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { EmptyState } from "@/components/shared/empty-state";
 import Loader from "@/components/shared/loader";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -90,8 +90,7 @@ function RouteComponent() {
 						title="Hapus Semua Latihan Soal?"
 						description="Apakah Anda yakin ingin menghapus semua latihan soal dari konten ini? Soal tidak akan dihapus dari bank soal."
 						confirmLabel="Hapus Semua"
-						isPending={unlinkAllMutation.isPending}
-						onConfirm={() => unlinkAllMutation.mutate({ id: contentId })}
+						onConfirm={() => unlinkAllMutation.mutateAsync({ id: contentId })}
 					/>
 				)}
 			</AdminContentEditorHeader>

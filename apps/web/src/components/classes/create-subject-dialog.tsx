@@ -1,7 +1,7 @@
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { isValidCategory } from "./classes-constants";
 import { SubjectFormDialog } from "./subject-form-dialog";
@@ -49,9 +49,7 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 			title="Tambah Subject"
 			description="Buat kelas baru untuk ditampilkan di daftar subject."
 			defaultValues={defaultValues}
-			defaultCategory={defaultCategory}
-			isPending={createMutation.isPending}
-			onSubmit={(payload) => createMutation.mutate(payload)}
+			onSubmit={(payload) => createMutation.mutateAsync(payload)}
 		/>
 	);
 }

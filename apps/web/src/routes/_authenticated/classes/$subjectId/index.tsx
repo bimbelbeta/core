@@ -101,24 +101,18 @@ function RouteComponent() {
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>
-						<BreadcrumbLink asChild>
-							<Link to="/classes">Kelas</Link>
+						<BreadcrumbLink render={<Link to="/classes" />}>Kelas</BreadcrumbLink>
+					</BreadcrumbItem>
+					<BreadcrumbSeparator />
+					<BreadcrumbItem>
+						<BreadcrumbLink render={<Link to="/classes" search={{ category: contents.data.subject.category }} />}>
+							{SUBJECT_CATEGORY_LABELS[contents.data.subject.category]}
 						</BreadcrumbLink>
 					</BreadcrumbItem>
 					<BreadcrumbSeparator />
 					<BreadcrumbItem>
-						<BreadcrumbLink asChild>
-							<Link to="/classes" search={{ category: contents.data.subject.category }}>
-								{SUBJECT_CATEGORY_LABELS[contents.data.subject.category]}
-							</Link>
-						</BreadcrumbLink>
-					</BreadcrumbItem>
-					<BreadcrumbSeparator />
-					<BreadcrumbItem>
-						<BreadcrumbLink asChild>
-							<Link to="/classes/$subjectId" params={{ subjectId: rawSubjectId }}>
-								{contents.data.subject.name}
-							</Link>
+						<BreadcrumbLink render={<Link to="/classes/$subjectId" params={{ subjectId: rawSubjectId }} />}>
+							{contents.data.subject.name}
 						</BreadcrumbLink>
 					</BreadcrumbItem>
 				</BreadcrumbList>

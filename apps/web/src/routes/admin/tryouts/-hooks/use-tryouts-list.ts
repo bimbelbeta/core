@@ -2,7 +2,7 @@ import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
 
@@ -56,9 +56,7 @@ export function useTryoutsList() {
 		setFilter("status", TryoutStatusSchema.allows(value) ? value : undefined);
 	const handleSortChange = (value: string) => setFilter("sort", value === "terlama" ? value : undefined);
 
-	const handleDelete = (id: number) => {
-		deleteMutation.mutate({ id });
-	};
+	const handleDelete = (id: number) => deleteMutation.mutateAsync({ id });
 
 	return {
 		category,
@@ -82,6 +80,5 @@ export function useTryoutsList() {
 		handleNext,
 		handlePrevious,
 		handleDelete,
-		isDeleting: deleteMutation.isPending,
 	};
 }

@@ -47,33 +47,29 @@ export function QuestionReviewItem({ index, question, isCorrect }: QuestionRevie
 
 	return (
 		<Collapsible open={isOpen} onOpenChange={setIsOpen}>
-			<CollapsibleTrigger asChild>
-				<button type="button" aria-label={`Soal ${index + 1}`} className="flex w-full flex-col items-center">
-					<div
-						className={cn(
-							"flex w-full items-center gap-4 rounded-lg p-4 transition-colors",
-							bgColor,
-							"text-foreground",
-						)}
-					>
-						<div className="flex items-center gap-4 overflow-hidden">
-							<div className="text-foreground flex size-8 shrink-0 items-center justify-center rounded-lg bg-white font-semibold shadow-sm">
-								{index + 1}
-							</div>
-							<div className="line-clamp-2 max-h-14 overflow-hidden text-sm font-medium">
-								<TiptapRenderer content={question.content} className="m-0 p-0 [&>p]:m-0" />
-							</div>
+			<CollapsibleTrigger
+				render={<button type="button" aria-label={`Soal ${index + 1}`} className="flex w-full flex-col items-center" />}
+			>
+				<div
+					className={cn("flex w-full items-center gap-4 rounded-lg p-4 transition-colors", bgColor, "text-foreground")}
+				>
+					<div className="flex items-center gap-4 overflow-hidden">
+						<div className="text-foreground flex size-8 shrink-0 items-center justify-center rounded-lg bg-white font-semibold shadow-sm">
+							{index + 1}
 						</div>
-						<div className="shrink-0">{icon}</div>
+						<div className="line-clamp-2 max-h-14 overflow-hidden text-sm font-medium">
+							<TiptapRenderer content={question.content} className="m-0 p-0 [&>p]:m-0" />
+						</div>
 					</div>
+					<div className="shrink-0">{icon}</div>
+				</div>
 
-					<div className={cn("mx-auto w-19/20 select-none", isOpen && "border-r border-l bg-white")}>
-						<div className="flex w-full justify-between rounded-b-sm border border-t-0 bg-white px-4 py-2 text-xs hover:bg-white/80">
-							<span className="text-muted-foreground font-medium">{isOpen ? "Tutup" : "Penjelasan"}</span>
-							<CaretUpIcon className={`text-muted-foreground size-4 transition-transform ${!isOpen && "rotate-180"}`} />
-						</div>
+				<div className={cn("mx-auto w-19/20 select-none", isOpen && "border-r border-l bg-white")}>
+					<div className="flex w-full justify-between rounded-b-sm border border-t-0 bg-white px-4 py-2 text-xs hover:bg-white/80">
+						<span className="text-muted-foreground font-medium">{isOpen ? "Tutup" : "Penjelasan"}</span>
+						<CaretUpIcon className={`text-muted-foreground size-4 transition-transform ${!isOpen && "rotate-180"}`} />
 					</div>
-				</button>
+				</div>
 			</CollapsibleTrigger>
 
 			<CollapsibleContent className="mx-auto w-19/20">

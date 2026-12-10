@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import type { SubjectListItem } from "./classes-types";
 
@@ -32,8 +32,7 @@ export function DeleteSubjectDialog({ open, onOpenChange, subject }: DeleteSubje
 			onOpenChange={onOpenChange}
 			title={`Hapus Subject "${subject.name}"?`}
 			description="Tindakan ini tidak dapat dibatalkan. Semua konten yang terkait dengan subject ini juga akan dihapus."
-			isPending={deleteMutation.isPending}
-			onConfirm={() => deleteMutation.mutate({ id: subject.id })}
+			onConfirm={() => deleteMutation.mutateAsync({ id: subject.id })}
 		/>
 	);
 }

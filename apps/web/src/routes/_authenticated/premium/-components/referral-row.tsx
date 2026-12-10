@@ -1,17 +1,10 @@
 import { CheckCircleIcon, TrophyIcon } from "@phosphor-icons/react";
-import * as m from "motion/react-m";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Typography } from "@/components/ui/typography";
-import { staggerChild, staggerContainer } from "@/lib/animation-variants";
 import { formatDateLong } from "@/lib/format-date";
 import { useReferral } from "../-hooks/use-referral";
-
-const celebrationIcon = {
-	initial: { opacity: 0, scale: 0.5 },
-	animate: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 400, damping: 16 } },
-} as const;
 
 export function ReferralRow() {
 	const { code, setCode, error, success, celebrate, dismissCelebration, isPending, handleSubmit } = useReferral();
@@ -68,27 +61,17 @@ export function ReferralRow() {
 			<Dialog open={celebrate} onOpenChange={(open) => !open && dismissCelebration()}>
 				<DialogContent size="sm" showCloseButton={false} className="text-center sm:max-w-xs">
 					{success && (
-						<m.div
-							className="flex flex-col items-center gap-3 py-1"
-							variants={staggerContainer}
-							initial="initial"
-							animate="animate"
-						>
-							<m.div
-								variants={celebrationIcon}
-								className="bg-primary-100 text-primary-800 flex size-12 items-center justify-center rounded-full"
-							>
+						<div className="flex flex-col items-center gap-3 py-1">
+							<div className="animate-pop bg-primary-100 text-primary-800 flex size-12 items-center justify-center rounded-full">
 								<TrophyIcon className="size-6" weight="fill" />
-							</m.div>
+							</div>
 
-							<m.div variants={staggerChild}>
+							<div>
 								<DialogHeader className="items-center text-center sm:text-center">
-									<DialogTitle asChild>
-										<Typography weight="semibold" variant="subtitle3">
-											Kamu sekarang Premium
-										</Typography>
+									<DialogTitle render={<Typography weight="semibold" variant="subtitle3" />}>
+										Kamu sekarang Premium
 									</DialogTitle>
-									<DialogDescription asChild>
+									<DialogDescription render={<div />}>
 										<div className="flex flex-col gap-0.5 text-center">
 											<Typography weight="medium" as="span">
 												{success.premiumDays} hari ditambahkan
@@ -99,14 +82,14 @@ export function ReferralRow() {
 										</div>
 									</DialogDescription>
 								</DialogHeader>
-							</m.div>
+							</div>
 
-							<m.div variants={staggerChild} className="w-full">
+							<div className="w-full">
 								<Button size="sm" className="w-full" onClick={dismissCelebration}>
 									Mantap
 								</Button>
-							</m.div>
-						</m.div>
+							</div>
+						</div>
 					)}
 				</DialogContent>
 			</Dialog>

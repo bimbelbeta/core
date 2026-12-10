@@ -27,10 +27,8 @@ export function ResultsActivity() {
 						title="Kamu belum mengikuti tryout apapun"
 						desc={null}
 						action={
-							<Button asChild>
-								<Link to="/tryout">
-									Mulai Tryout <ArrowRightIcon />
-								</Link>
+							<Button render={<Link to="/tryout" />}>
+								Mulai Tryout <ArrowRightIcon />
 							</Button>
 						}
 					/>
@@ -81,10 +79,11 @@ const ResultCard = memo(function ResultCard({ attemptId, title, score, maxScore 
 				<span className="text-3xl">
 					{score} <span className="text-base">/ {maxScore}</span>
 				</span>
-				<Button size="sm" asChild>
-					<Link to="/tryout/results/$attemptId" params={{ attemptId: attemptId.toString() }}>
-						Lihat Hasil
-					</Link>
+				<Button
+					size="sm"
+					render={<Link to="/tryout/results/$attemptId" params={{ attemptId: attemptId.toString() }} />}
+				>
+					Lihat Hasil
 				</Button>
 			</div>
 		</Card>

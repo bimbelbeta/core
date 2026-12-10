@@ -40,3 +40,7 @@ export function formatDateTime(date: Date): string {
 		minute: "2-digit",
 	});
 }
+
+export function localDateFromISO(isoDate: string): Date {
+	return new Date(`${isoDate}T00:00:00`);
+}

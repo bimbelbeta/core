@@ -8,6 +8,11 @@ export const SUBJECT_CATEGORY_LABELS: Record<SubjectCategory, string> = {
 	utbk: "UTBK",
 };
 
+export const SUBJECT_CATEGORY_OPTIONS = Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({
+	value,
+	label,
+}));
+
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
 	multiple_choice: "Pilihan Ganda",
 	multiple_choice_complex: "Pilihan Ganda Kompleks",

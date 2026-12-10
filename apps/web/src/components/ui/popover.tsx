@@ -1,38 +1,26 @@
-import { Popover as PopoverPrimitive } from "radix-ui";
+import { PopoverContent as PopoverContentPrimitive } from "@ui-sdk/react/popover";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
-
-function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-	return <PopoverPrimitive.Root data-slot="popover" {...props} />;
-}
-
-function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
-	return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
-}
+import { popupSurface } from "./surfaces";
 
 function PopoverContent({
 	className,
 	align = "center",
 	sideOffset = 4,
-	variant = "default",
 	...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content> & { variant?: "default" | "flush" }) {
+}: Omit<React.ComponentProps<typeof PopoverContentPrimitive>, "className"> & {
+	className?: string;
+}) {
 	return (
-		<PopoverPrimitive.Portal>
-			<PopoverPrimitive.Content
-				data-slot="popover-content"
-				align={align}
-				sideOffset={sideOffset}
-				className={cn(
-					"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 bg-popover text-popover-foreground data-[state=closed]:animate-out data-[state=open]:animate-in z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-md border p-4 shadow-md outline-hidden duration-150 ease-(--ease-out)",
-					variant === "flush" && "w-auto p-0",
-					className,
-				)}
-				{...props}
-			/>
-		</PopoverPrimitive.Portal>
+		<PopoverContentPrimitive
+			align={align}
+			sideOffset={sideOffset}
+			className={cn(popupSurface, "w-72 p-4", className)}
+			{...props}
+		/>
 	);
 }
 
-export { Popover, PopoverContent, PopoverTrigger };
+export { PopoverContent };
+export { Popover, PopoverTrigger } from "@ui-sdk/react/popover";

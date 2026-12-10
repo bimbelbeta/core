@@ -35,11 +35,9 @@ export function RecentQuestions() {
 				<Typography variant="subtitle4" as="h2">
 					Soal terbaru
 				</Typography>
-				<Button variant="ghost-muted" size="xs" asChild>
-					<Link to="/admin/questions">
-						Lihat semua soal
-						<CaretRightIcon className="size-3" />
-					</Link>
+				<Button variant="ghost-muted" size="xs" render={<Link to="/admin/questions" />}>
+					Lihat semua soal
+					<CaretRightIcon className="size-3" />
 				</Button>
 			</header>
 
@@ -57,8 +55,8 @@ export function RecentQuestions() {
 						isEmpty={!isLoading && !isError && questions.length === 0}
 						emptyMessage="Belum ada soal."
 						emptyAction={
-							<Button size="xs" asChild>
-								<Link to="/admin/questions/create">Tambah soal</Link>
+							<Button size="xs" render={<Link to="/admin/questions/create" />}>
+								Tambah soal
 							</Button>
 						}
 						columns={2}

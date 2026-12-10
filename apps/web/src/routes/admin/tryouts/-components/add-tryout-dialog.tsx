@@ -1,18 +1,10 @@
-import {
-	type SubjectCategory,
-	SubjectCategorySchema,
-	type TryoutStatus as TryoutStatusValue,
-	TryoutStatusSchema,
-} from "@bimbelbeta/contract/common/enums";
-import { CalendarIcon } from "@phosphor-icons/react";
-import { useForm } from "@tanstack/react-form";
+import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useState } from "react";
-import { toast } from "sonner";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { DateRangePicker } from "@/components/ui/date-picker";
 import {
 	Dialog,
 	DialogContent,
@@ -22,15 +14,26 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { Typography } from "@/components/ui/typography";
-import { formatDateMedium } from "@/lib/format-date";
+import { toast } from "@/components/ui/toast";
+import { useAppForm } from "@/hooks/use-app-form";
+import { localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { TryoutStatusSelect } from "./tryout-status-select";
+
+const tryoutSchema = type({
+	title: "string >= 1",
+	description: "string",
+	category: SubjectCategorySchema,
+	status: TryoutStatusSchema,
+});
+
+const defaultValues: typeof tryoutSchema.infer = {
+	title: "",
+	description: "",
+	category: "utbk",
+	status: "draft",
+};
 
 export function AddTryoutDialog({
 	open,
@@ -41,50 +44,22 @@ export function AddTryoutDialog({
 	onOpenChange: (open: boolean) => void;
 	onSuccess: () => void;
 }) {
-	type TryoutFormValues = {
-		title: string;
-		description: string;
-		category: SubjectCategory;
-		duration: number;
-		status: TryoutStatusValue;
-		startsAt: string;
-		endsAt: string;
-	};
+	const [dateRange, setDateRange] = useState<[string, string] | null>(null);
 
-	const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
-		from: undefined,
-		to: undefined,
-	});
-
-	const defaultValues: TryoutFormValues = {
-		title: "",
-		description: "",
-		category: "utbk",
-		duration: 60,
-		status: "draft",
-		startsAt: "",
-		endsAt: "",
-	};
-
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ value }) => {
-			createMutation.mutate({
+			await createMutation.mutateAsync({
 				title: value.title,
 				description: value.description || undefined,
 				category: value.category,
 				status: value.status,
-				startsAt: dateRange.from ? dateRange.from.toISOString() : undefined,
-				endsAt: dateRange.to ? dateRange.to.toISOString() : undefined,
+				startsAt: dateRange ? localDateFromISO(dateRange[0]).toISOString() : undefined,
+				endsAt: dateRange ? localDateFromISO(dateRange[1]).toISOString() : undefined,
 			});
 		},
 		validators: {
-			onChange: type({
-				title: "string >= 1",
-				category: SubjectCategorySchema,
-				duration: "1 <= number <= 500",
-				status: TryoutStatusSchema,
-			}),
+			onChange: tryoutSchema,
 		},
 	});
 
@@ -93,7 +68,7 @@ export function AddTryoutDialog({
 			onSuccess: () => {
 				toast.success("Tryout berhasil dibuat");
 				form.reset();
-				setDateRange({ from: undefined, to: undefined });
+				setDateRange(null);
 				onSuccess();
 				onOpenChange(false);
 			},
@@ -105,144 +80,49 @@ export function AddTryoutDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogTrigger asChild>
-				<Button size="xs" className="ml-auto">
-					Tambah tryout
-				</Button>
-			</DialogTrigger>
+			<DialogTrigger render={<Button size="xs" className="ml-auto" />}>Tambah tryout</DialogTrigger>
 			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
 					<DialogTitle>Tambah tryout</DialogTitle>
 					<DialogDescription>Tambahkan tryout baru ke dalam sistem. Isi form di bawah ini.</DialogDescription>
 				</DialogHeader>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						form.handleSubmit();
-					}}
-					className="flex flex-1 flex-col gap-3"
-				>
-					<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
-						<div className="grid gap-3">
-							<form.Field name="title">
-								{(field) => (
-									<AdminFieldRow label="Judul" htmlFor={field.name}>
-										<div className="space-y-1">
-											<Input
-												id={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												placeholder="Judul Tryoutmu..."
-												onChange={(e) => field.handleChange(e.target.value)}
-											/>
-											{field.state.meta.errors.map((error) => (
-												<Typography variant="caption" tone="destructive" key={error?.message}>
-													{error?.message}
-												</Typography>
-											))}
-										</div>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="description">
-								{(field) => (
-									<AdminFieldRow label="Deskripsi" htmlFor={field.name}>
-										<Textarea
-											id={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											placeholder="Deskripsi tryout..."
-											rows={3}
+				<form.AppForm>
+					<form.Form className="flex flex-1 flex-col gap-3">
+						<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
+							<div className="grid gap-3">
+								<form.AppField name="title">
+									{(field) => <field.TextField label="Judul" placeholder="Judul Tryoutmu..." />}
+								</form.AppField>
+								<form.AppField name="description">
+									{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi tryout..." rows={3} />}
+								</form.AppField>
+								<form.AppField name="category">
+									{(field) => (
+										<field.SelectField
+											label="Kategori"
+											placeholder="Pilih kategori"
+											options={SUBJECT_CATEGORY_OPTIONS}
 										/>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="category">
-								{(field) => (
-									<AdminFieldRow label="Kategori" htmlFor={field.name}>
-										<Select
-											value={field.state.value}
-											onValueChange={(val) => field.handleChange(SubjectCategorySchema.assert(val))}
-										>
-											<SelectTrigger id={field.name} className="w-full">
-												<SelectValue placeholder="Pilih kategori" />
-											</SelectTrigger>
-											<SelectContent>
-												{Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => (
-													<SelectItem key={value} value={value}>
-														{label}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<form.Field name="status">
-								{(field) => (
-									<AdminFieldRow label="Status" htmlFor={field.name}>
-										<TryoutStatusSelect
-											id={field.name}
-											value={field.state.value}
-											onChange={(val) => field.handleChange(val)}
-										/>
-									</AdminFieldRow>
-								)}
-							</form.Field>
-
-							<AdminFieldRow label="Periode Tryout">
-								<Popover>
-									<PopoverTrigger asChild>
-										<Button variant="input" data-empty={!dateRange.from}>
-											<CalendarIcon className="mr-2 size-4" />
-											{dateRange.from ? (
-												dateRange.to ? (
-													<>
-														{formatDateMedium(dateRange.from)} - {formatDateMedium(dateRange.to)}
-													</>
-												) : (
-													formatDateMedium(dateRange.from)
-												)
-											) : (
-												<span>Pilih rentang tanggal</span>
-											)}
-										</Button>
-									</PopoverTrigger>
-									<PopoverContent variant="flush" align="start">
-										<Calendar
-											mode="range"
-											selected={{
-												from: dateRange.from,
-												to: dateRange.to,
-											}}
-											onSelect={(range) => {
-												setDateRange({
-													from: range?.from,
-													to: range?.to,
-												});
-											}}
-											numberOfMonths={2}
-										/>
-									</PopoverContent>
-								</Popover>
-							</AdminFieldRow>
+									)}
+								</form.AppField>
+								<form.AppField name="status">
+									{(field) => (
+										<AdminFieldRow label="Status" htmlFor={field.name}>
+											<TryoutStatusSelect id={field.name} value={field.state.value} onChange={field.handleChange} />
+										</AdminFieldRow>
+									)}
+								</form.AppField>
+								<AdminFieldRow label="Periode Tryout">
+									<DateRangePicker value={dateRange} onValueChange={setDateRange} />
+								</AdminFieldRow>
+							</div>
 						</div>
-					</div>
 
-					<DialogFooter className="shrink-0">
-						<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-							{([canSubmit, isSubmitting]) => (
-								<Button size="xs" isPending={isSubmitting} type="submit" disabled={!canSubmit || isSubmitting}>
-									{"Tambah tryout"}
-								</Button>
-							)}
-						</form.Subscribe>
-					</DialogFooter>
-				</form>
+						<DialogFooter className="shrink-0">
+							<form.SubmitButton>Tambah tryout</form.SubmitButton>
+						</DialogFooter>
+					</form.Form>
+				</form.AppForm>
 			</DialogContent>
 		</Dialog>
 	);

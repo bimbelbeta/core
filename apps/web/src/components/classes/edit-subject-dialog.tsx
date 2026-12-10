@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { isValidCategory } from "./classes-constants";
 import type { SubjectListItem } from "./classes-types";
@@ -46,8 +46,7 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 			title="Edit Subject"
 			description="Perbarui informasi kelas."
 			defaultValues={defaultValues}
-			isPending={updateMutation.isPending}
-			onSubmit={(payload) => updateMutation.mutate({ id: subject.id, ...payload })}
+			onSubmit={(payload) => updateMutation.mutateAsync({ id: subject.id, ...payload })}
 		/>
 	);
 }

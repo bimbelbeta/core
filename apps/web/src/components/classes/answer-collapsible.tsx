@@ -1,6 +1,4 @@
 import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
-import * as m from "motion/react-m";
-import { useState } from "react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Typography } from "@/components/ui/typography";
 
@@ -13,25 +11,17 @@ export function AnswerCollapsible({
 	title?: string;
 	defaultOpen?: boolean;
 }) {
-	const [isOpen, setIsOpen] = useState(defaultOpen);
-
 	return (
-		<Collapsible open={isOpen} onOpenChange={setIsOpen}>
+		<Collapsible defaultOpen={defaultOpen}>
 			<CollapsibleTrigger className="group flex items-center">
 				<Typography weight="medium" variant="body" as="span">
 					{title}
 				</Typography>
-				{isOpen ? <EyeIcon className="size-4" /> : <EyeSlashIcon className="size-4" />}
+				<EyeIcon className="hidden size-4 group-data-open:block" />
+				<EyeSlashIcon className="size-4 group-data-open:hidden" />
 			</CollapsibleTrigger>
-			<CollapsibleContent className="mt-2 overflow-hidden">
-				<m.div
-					initial={{ opacity: 0, y: -10 }}
-					animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
-					exit={{ opacity: 0, y: -10 }}
-					transition={{ duration: 0.3, ease: "easeInOut" }}
-				>
-					{children}
-				</m.div>
+			<CollapsibleContent>
+				<div className="pt-2">{children}</div>
 			</CollapsibleContent>
 		</Collapsible>
 	);

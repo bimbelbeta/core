@@ -2,10 +2,10 @@ import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import ErrorComponent from "@/components/shared/error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -115,11 +115,9 @@ function RouteComponent() {
 		return (
 			<div className="flex flex-col gap-4">
 				<div className="flex flex-col gap-1">
-					<Button variant="ghost" size="sm" asChild>
-						<Link to="/tryout">
-							<ArrowLeftIcon />
-							Kembali
-						</Link>
+					<Button variant="ghost" size="sm" render={<Link to="/tryout" />}>
+						<ArrowLeftIcon />
+						Kembali
 					</Button>
 					<Skeleton className="h-8 w-56" />
 				</div>
@@ -135,11 +133,9 @@ function RouteComponent() {
 	return (
 		<div className={cn("flex flex-col gap-4", view === "questions" && "h-screen-inset")}>
 			<div className="flex flex-col gap-1">
-				<Button variant="ghost" size="sm" asChild className="self-start">
-					<Link to="/tryout">
-						<ArrowLeftIcon />
-						Kembali
-					</Link>
+				<Button variant="ghost" size="sm" className="self-start" render={<Link to="/tryout" />}>
+					<ArrowLeftIcon />
+					Kembali
 				</Button>
 				<Typography variant="title">{data.title}</Typography>
 			</div>

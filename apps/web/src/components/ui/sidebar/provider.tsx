@@ -1,5 +1,4 @@
 import * as React from "react";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import {
@@ -84,19 +83,17 @@ function SidebarProvider({
 
 	return (
 		<SidebarContext.Provider value={contextValue}>
-			<TooltipProvider delayDuration={400} skipDelayDuration={300}>
-				<div
-					data-slot="sidebar-wrapper"
-					style={sidebarStyle}
-					className={cn(
-						"group/sidebar-wrapper admin-shell has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full",
-						className,
-					)}
-					{...props}
-				>
-					{children}
-				</div>
-			</TooltipProvider>
+			<div
+				data-slot="sidebar-wrapper"
+				style={sidebarStyle}
+				className={cn(
+					"group/sidebar-wrapper admin-shell has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full",
+					className,
+				)}
+				{...props}
+			>
+				{children}
+			</div>
 		</SidebarContext.Provider>
 	);
 }

@@ -8,10 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
+import { CreateContentDialog, DeleteContentDialog, EditContentDialog } from "../-components/content-dialogs";
 import { ContentsList } from "../-components/contents-list";
-import { CreateContentDialog } from "../-components/create-content-dialog";
-import { DeleteContentDialog } from "../-components/delete-content-dialog";
-import { EditContentDialog } from "../-components/edit-content-dialog";
 import { useReorderContents } from "../-hooks/use-reorder-contents";
 import { useSubjectContents } from "../-hooks/use-subject-contents";
 

@@ -3,7 +3,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 
 export function ProductFormHelpAccordion() {
 	return (
-		<Accordion type="single" collapsible defaultValue="variant-guide" className="flex flex-col">
+		<Accordion collapsible defaultValue={["variant-guide"]} className="flex flex-col">
 			<AccordionItem value="variant-guide">
 				<AccordionTrigger className="[&>svg]:hidden">
 					<span className="flex items-start gap-2">

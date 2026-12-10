@@ -55,11 +55,9 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 						<Typography tone="muted">Pilih TO publik lalu masukkan kode akses seperti biasa.</Typography>
 					</div>
 					<Dialog>
-						<DialogTrigger asChild>
-							<Button variant="outline" size="sm">
-								<InfoIcon weight="bold" />
-								Petunjuk Pengerjaan
-							</Button>
+						<DialogTrigger render={<Button variant="outline" size="sm" />}>
+							<InfoIcon weight="bold" />
+							Petunjuk Pengerjaan
 						</DialogTrigger>
 						<DialogContent size="lg">
 							<DialogHeader>
@@ -139,10 +137,8 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 						Akses Pembahasan Dengan <span className="font-semibold">Tryout Premium</span>
 					</CardTitle>
 					<CardAction className="mt-auto">
-						<Button size="icon" asChild>
-							<Link to="/premium" aria-label="Lihat Tryout Premium">
-								<ArrowUpRightIcon weight="bold" />
-							</Link>
+						<Button size="icon" aria-label="Lihat Tryout Premium" render={<Link to="/premium" />}>
+							<ArrowUpRightIcon weight="bold" />
 						</Button>
 					</CardAction>
 				</CardHeader>

@@ -1,7 +1,6 @@
 import { CopyIcon, KeyIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
 import { adminStatusLabel } from "@/components/admin/admin-status-labels";
 import {
@@ -17,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { formatDateTime } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";

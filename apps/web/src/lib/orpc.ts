@@ -5,7 +5,7 @@ import { StandardRPCJsonSerializer } from "@orpc/client/standard";
 import type { RouterClient } from "@orpc/server";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 export function getApiUrl() {
 	return (
@@ -32,14 +32,12 @@ export const queryClient = new QueryClient({
 			if (isDefinedError(error))
 				toast.error(`${error}`, {
 					action: {
-						label: "Retry",
-						onClick: () => {
-							queryClient.invalidateQueries({ queryKey: query.queryKey });
-						},
+						label: "Coba lagi",
+						onAction: () => queryClient.invalidateQueries({ queryKey: query.queryKey }),
 					},
 				});
 			else
-				toast.error("An unexpected error occurred", {
+				toast.error("Terjadi kesalahan tak terduga", {
 					description: error.message,
 				});
 		},

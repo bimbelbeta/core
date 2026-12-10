@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import type { ContentListItem } from "@/components/classes/classes-types";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 
 export function useReorderContents(subjectId: number) {

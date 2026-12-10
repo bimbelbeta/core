@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { AdminBackLink } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { AttachQuestionsDialog } from "../../-components/attach-questions-dialog";
@@ -82,13 +82,16 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 					<Button variant="outline" size="xs" onClick={() => setIsAttachOpen(true)}>
 						Tambah soal
 					</Button>
-					<Button size="xs" asChild>
-						<Link
-							to="/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new"
-							params={{ tryoutId: tryoutId.toString(), subtestId: subtestId.toString() }}
-						>
-							Buat soal
-						</Link>
+					<Button
+						size="xs"
+						render={
+							<Link
+								to="/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new"
+								params={{ tryoutId: tryoutId.toString(), subtestId: subtestId.toString() }}
+							/>
+						}
+					>
+						Buat soal
 					</Button>
 				</div>
 			</div>

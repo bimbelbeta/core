@@ -1,0 +1,170 @@
+import type { ComponentProps, ReactNode } from "react";
+import { AdminFieldRow } from "@/components/admin/admin-page";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { useFieldContext, useFormContext } from "@/lib/form-context";
+
+interface RowProps {
+	label: string;
+	hint?: ReactNode;
+	optional?: boolean;
+}
+
+type ControlProps<T> = Omit<T, "id" | "value" | "defaultValue" | "onChange" | "onBlur" | "children">;
+
+function FieldRow({ label, hint, optional, children }: RowProps & { children: ReactNode }) {
+	const field = useFieldContext();
+	return (
+		<AdminFieldRow label={label} hint={hint} optional={optional} htmlFor={field.name}>
+			<div className="flex flex-col gap-1.5">
+				{children}
+				<FieldError errors={field.state.meta.errors} />
+			</div>
+		</AdminFieldRow>
+	);
+}
+
+export function TextField({ label, hint, optional, ...props }: RowProps & ControlProps<ComponentProps<typeof Input>>) {
+	const field = useFieldContext<string>();
+	return (
+		<FieldRow label={label} hint={hint} optional={optional}>
+			<Input
+				id={field.name}
+				value={field.state.value}
+				onBlur={field.handleBlur}
+				onChange={(e) => field.handleChange(e.target.value)}
+				{...props}
+			/>
+		</FieldRow>
+	);
+}
+
+export function NumberField({
+	label,
+	hint,
+	optional,
+	...props
+}: RowProps & ControlProps<ComponentProps<typeof Input>>) {
+	const field = useFieldContext<number | null>();
+	return (
+		<FieldRow label={label} hint={hint} optional={optional}>
+			<Input
+				id={field.name}
+				type="number"
+				value={field.state.value ?? ""}
+				onBlur={field.handleBlur}
+				onChange={(e) => field.handleChange(e.target.value === "" ? null : e.target.valueAsNumber)}
+				{...props}
+			/>
+		</FieldRow>
+	);
+}
+
+export function TextareaField({
+	label,
+	hint,
+	optional,
+	...props
+}: RowProps & ControlProps<ComponentProps<typeof Textarea>>) {
+	const field = useFieldContext<string>();
+	return (
+		<FieldRow label={label} hint={hint} optional={optional}>
+			<Textarea
+				id={field.name}
+				value={field.state.value}
+				onBlur={field.handleBlur}
+				onChange={(e) => field.handleChange(e.target.value)}
+				{...props}
+			/>
+		</FieldRow>
+	);
+}
+
+export function CheckboxField({ label, hint, optional }: RowProps) {
+	const field = useFieldContext<boolean>();
+	return (
+		<FieldRow label={label} hint={hint} optional={optional}>
+			<div className="flex h-8 items-center">
+				<Checkbox
+					id={field.name}
+					checked={field.state.value}
+					onCheckedChange={(checked) => field.handleChange(checked === true)}
+				/>
+			</div>
+		</FieldRow>
+	);
+}
+
+export function SwitchField({ label, hint, optional }: RowProps) {
+	const field = useFieldContext<boolean>();
+	return (
+		<FieldRow label={label} hint={hint} optional={optional}>
+			<Switch id={field.name} checked={field.state.value} onCheckedChange={field.handleChange} />
+		</FieldRow>
+	);
+}
+
+export function SelectField({
+	label,
+	hint,
+	optional,
+	options,
+	placeholder,
+	disabled,
+}: RowProps & {
+	options: ReadonlyArray<{ value: string; label: string }>;
+	placeholder?: string;
+	disabled?: boolean;
+}) {
+	const field = useFieldContext<string>();
+	return (
+		<FieldRow label={label} hint={hint} optional={optional}>
+			<Select value={field.state.value} onValueChange={field.handleChange} disabled={disabled}>
+				<SelectTrigger id={field.name} className="w-full">
+					<SelectValue placeholder={placeholder} />
+				</SelectTrigger>
+				<SelectContent>
+					{options.map((option) => (
+						<SelectItem key={option.value} value={option.value}>
+							{option.label}
+						</SelectItem>
+					))}
+				</SelectContent>
+			</Select>
+		</FieldRow>
+	);
+}
+
+export function Form(props: Omit<ComponentProps<"form">, "onSubmit" | "action">) {
+	const form = useFormContext();
+	return (
+		<form
+			{...props}
+			onSubmit={(e) => {
+				e.preventDefault();
+				form.handleSubmit();
+			}}
+		/>
+	);
+}
+
+export function SubmitButton({
+	children,
+	...props
+}: Omit<ComponentProps<typeof Button>, "type" | "isPending" | "disabled">) {
+	const form = useFormContext();
+	return (
+		<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
+			{([canSubmit, isSubmitting]) => (
+				<Button size="xs" type="submit" isPending={isSubmitting} disabled={!canSubmit} {...props}>
+					{children}
+				</Button>
+			)}
+		</form.Subscribe>
+	);
+}

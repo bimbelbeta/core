@@ -1,10 +1,10 @@
 import { ArrowCounterClockwiseIcon, ArrowRightIcon, ClipboardTextIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
 import { AdminSection } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { PasteScoresDialog } from "./paste-scores-dialog";
 

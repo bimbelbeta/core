@@ -3,10 +3,16 @@ import type * as React from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 
-const toggleGroupItemClassName = cn(
-	buttonVariants({ variant: "outline", size: "xs" }),
-	"data-checked:border-primary data-checked:bg-primary data-checked:hover:bg-primary/90 data-checked:text-white",
-);
+const checkedClassName =
+	"data-checked:border-primary data-checked:bg-primary data-checked:hover:bg-primary/90 data-checked:text-white";
+
+const toggleGroupItemVariants = {
+	default: cn(buttonVariants({ variant: "outline", size: "xs" }), checkedClassName),
+	card: cn(
+		"group/toggle-card hover:bg-muted focus-visible:ring-ring/50 flex cursor-pointer flex-col items-start gap-0.5 rounded-lg border bg-white px-3 py-2 text-left outline-none focus-visible:ring-[3px] data-disabled:pointer-events-none data-disabled:opacity-50",
+		checkedClassName,
+	),
+} as const;
 
 function ToggleGroup<T extends string>({ className, ...props }: React.ComponentProps<typeof SegmentedControl<T>>) {
 	return (
@@ -14,11 +20,15 @@ function ToggleGroup<T extends string>({ className, ...props }: React.ComponentP
 	);
 }
 
-function ToggleGroupItem({ className, ...props }: React.ComponentProps<typeof SegmentedControlItem>) {
+function ToggleGroupItem({
+	className,
+	variant = "default",
+	...props
+}: React.ComponentProps<typeof SegmentedControlItem> & { variant?: keyof typeof toggleGroupItemVariants }) {
 	return (
 		<SegmentedControlItem
 			data-slot="toggle-group-item"
-			className={cn(toggleGroupItemClassName, className)}
+			className={cn(toggleGroupItemVariants[variant], className)}
 			{...props}
 		/>
 	);

@@ -1,23 +1,27 @@
 import { VideoCamera, VideoCameraSlash } from "@phosphor-icons/react";
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import { toast } from "sonner";
 import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
-import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
+import { useAppForm } from "@/hooks/use-app-form";
 import { useDebounceValue } from "@/hooks/use-debounce-value";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { extractYouTubeId } from "@/lib/youtube";
-import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
+import {
+	AdminContentDeleteDialog,
+	AdminContentEditorHeader,
+	ContentEditorField,
+} from "../-components/content-editor-header";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/video")({
 	staticData: { breadcrumb: "Video" },
@@ -72,7 +76,7 @@ function RouteComponent() {
 		}),
 	);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			videoUrl: "",
 			content: {} as Record<string, unknown>,
@@ -120,102 +124,71 @@ function RouteComponent() {
 	return (
 		<div className="flex flex-col gap-3">
 			<AdminContentEditorHeader title="Edit Video Materi">
-				<form.Subscribe>
-					{(state) => (
-						<Button
-							isPending={saveMutation.isPending}
-							type="submit"
-							variant="default"
-							disabled={!state.canSubmit || saveMutation.isPending}
-							size="xs"
-							onClick={() => form.handleSubmit()}
-						>
-							{"Simpan"}
-						</Button>
-					)}
-				</form.Subscribe>
+				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
+					Simpan
+				</Button>
 				{hasVideo && (
 					<AdminContentDeleteDialog
 						triggerLabel="Hapus"
 						title="Hapus Video?"
 						description="Apakah Anda yakin ingin menghapus video ini? Tindakan ini tidak dapat dibatalkan."
 						confirmLabel="Hapus"
-						isPending={deleteMutation.isPending}
-						onConfirm={() => deleteMutation.mutate({ id: contentId })}
+						onConfirm={() => deleteMutation.mutateAsync({ id: contentId })}
 					/>
 				)}
 			</AdminContentEditorHeader>
 
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					form.handleSubmit();
-				}}
-				className="space-y-3"
-			>
-				<form.Field name="videoUrl">
-					{(field) => (
-						<div className="space-y-2">
-							<div className="flex items-center justify-between">
-								<Label htmlFor={field.name}>URL Video (YouTube)</Label>
-								<div className="flex items-center gap-2">
-									{showPreview ? <VideoCamera className="size-4" /> : <VideoCameraSlash className="size-4" />}
-									<Switch checked={showPreview} onCheckedChange={setShowPreview} aria-label="Pratinjau video" />
+			<form.AppForm>
+				<form.Form className="space-y-3">
+					<form.Field name="videoUrl">
+						{(field) => (
+							<div className="space-y-2">
+								<div className="flex items-center justify-between">
+									<Label htmlFor={field.name}>URL Video (YouTube)</Label>
+									<div className="flex items-center gap-2">
+										{showPreview ? <VideoCamera className="size-4" /> : <VideoCameraSlash className="size-4" />}
+										<Switch checked={showPreview} onCheckedChange={setShowPreview} aria-label="Pratinjau video" />
+									</div>
 								</div>
-							</div>
-							<Input
-								id={field.name}
-								name={field.name}
-								type="url"
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								placeholder="https://www.youtube.com/watch?v=..."
-							/>
-							{field.state.meta.errors.map((error) => (
-								<Typography key={error?.message} tone="destructive">
-									{error?.message}
-								</Typography>
-							))}
-						</div>
-					)}
-				</form.Field>
-
-				{showPreview && (
-					<div className="space-y-2">
-						<Label>Preview</Label>
-						{isValidUrl ? (
-							<div className="aspect-video w-full overflow-hidden rounded-lg border">
-								<YouTubePlayer videoId={videoId} />
-							</div>
-						) : (
-							<div className="border-muted-foreground/30 bg-muted/50 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed">
-								<Typography tone="muted">
-									{debouncedVideoUrl ? "URL tidak valid" : "Masukkan URL YouTube untuk preview"}
-								</Typography>
+								<Input
+									id={field.name}
+									name={field.name}
+									type="url"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(e) => field.handleChange(e.target.value)}
+									placeholder="https://www.youtube.com/watch?v=..."
+								/>
+								<FieldError errors={field.state.meta.errors} />
 							</div>
 						)}
-					</div>
-				)}
+					</form.Field>
 
-				<form.Field name="content">
-					{(field) => (
+					{showPreview && (
 						<div className="space-y-2">
-							<Label>Konten Video (Deskripsi)</Label>
-							<TiptapSimpleEditor
-								label="Konten Video (Deskripsi)"
-								content={field.state.value}
-								onChange={(c) => field.handleChange(c)}
-							/>
-							{field.state.meta.errors.map((error) => (
-								<Typography key={error?.message} tone="destructive">
-									{error?.message}
-								</Typography>
-							))}
+							<Label>Preview</Label>
+							{isValidUrl ? (
+								<div className="aspect-video w-full overflow-hidden rounded-lg border">
+									<YouTubePlayer videoId={videoId} />
+								</div>
+							) : (
+								<div className="border-muted-foreground/30 bg-muted/50 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed">
+									<Typography tone="muted">
+										{debouncedVideoUrl ? "URL tidak valid" : "Masukkan URL YouTube untuk preview"}
+									</Typography>
+								</div>
+							)}
 						</div>
 					)}
-				</form.Field>
-			</form>
+
+					<div className="space-y-2">
+						<Label>Konten Video (Deskripsi)</Label>
+						<form.AppField name="content">
+							{() => <ContentEditorField label="Konten Video (Deskripsi)" />}
+						</form.AppField>
+					</div>
+				</form.Form>
+			</form.AppForm>
 		</div>
 	);
 }

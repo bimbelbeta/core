@@ -3,10 +3,10 @@ import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { type } from "arktype";
-import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
@@ -58,8 +58,8 @@ function InvalidResetLink() {
 						<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
 					</Alert>
 
-					<Button asChild className="w-full">
-						<Link to="/forgot-password">Minta Link Baru</Link>
+					<Button className="w-full" render={<Link to="/forgot-password" />}>
+						Minta Link Baru
 					</Button>
 				</div>
 			</Card>

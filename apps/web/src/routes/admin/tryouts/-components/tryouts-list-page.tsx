@@ -48,7 +48,6 @@ export function TryoutsListPage() {
 		handleNext,
 		handlePrevious,
 		handleDelete,
-		isDeleting,
 	} = useTryoutsList();
 
 	const hasFilters = Boolean(searchInput || category || status);
@@ -160,10 +159,10 @@ export function TryoutsListPage() {
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">
 										<AdminRowActions label={`Aksi untuk ${tryout.title}`}>
-											<DropdownMenuItem asChild>
-												<Link to="/admin/tryouts/$tryoutId" params={{ tryoutId: tryout.id.toString() }}>
-													Buka tryout
-												</Link>
+											<DropdownMenuItem
+												render={<Link to="/admin/tryouts/$tryoutId" params={{ tryoutId: tryout.id.toString() }} />}
+											>
+												Buka tryout
 											</DropdownMenuItem>
 											<AdminRowDeleteItem onSelect={() => setDeleteDialogOpen(tryout.id)}>
 												Hapus tryout
@@ -174,7 +173,6 @@ export function TryoutsListPage() {
 											onOpenChange={(open) => setDeleteDialogOpen(open ? tryout.id : null)}
 											title="Hapus Tryout"
 											description={`Apakah Anda yakin ingin menghapus tryout "${tryout.title}"? Tindakan ini tidak dapat dibatalkan.`}
-											isPending={isDeleting}
 											onConfirm={() => handleDelete(tryout.id)}
 										/>
 									</AdminTableCell>

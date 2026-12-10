@@ -1,3 +1,4 @@
+import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -10,15 +11,16 @@ import {
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Typography } from "@/components/ui/typography";
+import { useFieldContext } from "@/lib/form-context";
 
 interface AdminContentDeleteDialogProps {
 	triggerLabel: string;
 	title: string;
 	description: string;
 	confirmLabel: string;
-	isPending: boolean;
-	onConfirm: () => void;
+	onConfirm: () => Promise<unknown>;
 }
 
 export function AdminContentDeleteDialog({
@@ -26,16 +28,11 @@ export function AdminContentDeleteDialog({
 	title,
 	description,
 	confirmLabel,
-	isPending,
 	onConfirm,
 }: AdminContentDeleteDialogProps) {
 	return (
 		<AlertDialog>
-			<AlertDialogTrigger asChild>
-				<Button isPending={isPending} type="button" variant="destructive" disabled={isPending} size="xs">
-					{triggerLabel}
-				</Button>
-			</AlertDialogTrigger>
+			<AlertDialogTrigger render={<Button variant="destructive" size="xs" />}>{triggerLabel}</AlertDialogTrigger>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>{title}</AlertDialogTitle>
@@ -43,7 +40,7 @@ export function AdminContentDeleteDialog({
 				</AlertDialogHeader>
 				<AlertDialogFooter>
 					<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-					<AlertDialogAction size="xs" onClick={onConfirm}>
+					<AlertDialogAction size="xs" variant="destructive" action={onConfirm}>
 						{confirmLabel}
 					</AlertDialogAction>
 				</AlertDialogFooter>
@@ -62,6 +59,16 @@ export function AdminContentEditorHeader({ title, children }: AdminContentEditor
 		<div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
 			<Typography variant="subtitle4">{title}</Typography>
 			<div className="flex items-center gap-2">{children}</div>
+		</div>
+	);
+}
+
+export function ContentEditorField({ label }: { label: string }) {
+	const field = useFieldContext<Record<string, unknown>>();
+	return (
+		<div className="space-y-2">
+			<TiptapSimpleEditor label={label} content={field.state.value} onChange={field.handleChange} />
+			<FieldError errors={field.state.meta.errors} />
 		</div>
 	);
 }

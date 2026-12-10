@@ -1,30 +1,25 @@
 import { Check } from "@phosphor-icons/react";
-import { Checkbox as CheckboxPrimitive } from "radix-ui";
+import { Checkbox as CheckboxPrimitive, CheckboxIndicator } from "@ui-sdk/react/checkbox";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-const checkboxSurface =
-	"border-input data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground size-4 shrink-0 rounded-[4px] border transition-shadow";
-
-function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+function Checkbox({
+	className,
+	...props
+}: Omit<React.ComponentProps<typeof CheckboxPrimitive>, "className" | "children"> & { className?: string }) {
 	return (
-		<CheckboxPrimitive.Root
-			data-slot="checkbox"
+		<CheckboxPrimitive
 			className={cn(
-				"peer focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-[state=checked]:bg-primary dark:aria-invalid:ring-destructive/40 outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
-				checkboxSurface,
+				"peer border-input data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-shadow outline-none focus-visible:ring-[3px] data-disabled:cursor-not-allowed data-disabled:opacity-50",
 				className,
 			)}
 			{...props}
 		>
-			<CheckboxPrimitive.Indicator
-				data-slot="checkbox-indicator"
-				className="flex items-center justify-center text-current transition-none"
-			>
+			<CheckboxIndicator className="flex items-center justify-center text-current transition-[opacity,scale] duration-150 ease-(--ease-out) data-ending-style:scale-50 data-ending-style:opacity-0 data-starting-style:scale-50 data-starting-style:opacity-0 motion-reduce:transition-none">
 				<Check className="size-3.5" />
-			</CheckboxPrimitive.Indicator>
-		</CheckboxPrimitive.Root>
+			</CheckboxIndicator>
+		</CheckboxPrimitive>
 	);
 }
 

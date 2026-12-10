@@ -51,11 +51,9 @@ export function PassingGradeDialog({ className }: { className?: string }) {
 
 	return (
 		<Dialog>
-			<DialogTrigger asChild>
-				<Button variant="outline" size="sm" className={className}>
-					<GraduationCapIcon weight="bold" />
-					Cek Passing Grade
-				</Button>
+			<DialogTrigger render={<Button variant="outline" size="sm" className={className} />}>
+				<GraduationCapIcon weight="bold" />
+				Cek Passing Grade
 			</DialogTrigger>
 
 			<DialogContent size="lg" className="flex h-svh flex-col sm:max-w-3xl">

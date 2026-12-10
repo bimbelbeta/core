@@ -1,7 +1,6 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouteContext, useRouter } from "@tanstack/react-router";
-import * as m from "motion/react-m";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +19,7 @@ import { CreditOption } from "./credit-option";
 import { UploadPaymentProof } from "./upload-payment-proof";
 
 interface TryoutStartConfirmationProps {
-	children: React.ReactNode;
+	children: React.ReactElement;
 	disabled?: boolean;
 	tryoutId?: number;
 }
@@ -113,9 +112,7 @@ export function TryoutStartConfirmation({ children, disabled = false, tryoutId }
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
-			<DialogTrigger asChild disabled={disabled}>
-				{children}
-			</DialogTrigger>
+			<DialogTrigger render={children} disabled={disabled} />
 			<DialogContent>
 				{step === "premium" && <PremiumStepContent isPending={startTryoutMutation.isPending} onStart={handleStart} />}
 				{step === "notice" && (
@@ -179,13 +176,7 @@ function NoticeStepContent({
 }) {
 	return (
 		<>
-			<m.div
-				key="notice"
-				initial={{ opacity: 0, x: 50 }}
-				animate={{ opacity: 1, x: 0 }}
-				exit={{ opacity: 0, x: -50 }}
-				transition={{ duration: 0.3, ease: "easeOut" }}
-			>
+			<div className="animate-slide-in">
 				<DialogHeader>
 					<DialogTitle>Pilih Metode</DialogTitle>
 					<DialogDescription>Pilih cara untuk memulai tryout ini.</DialogDescription>
@@ -202,7 +193,7 @@ function NoticeStepContent({
 						</Button>
 					</DialogFooter>
 				</div>
-			</m.div>
+			</div>
 			{errorMessage && <Typography tone="destructive">{errorMessage}</Typography>}
 		</>
 	);
@@ -224,13 +215,7 @@ function SubmitProofStepContent({
 	onStart: () => void;
 }) {
 	return (
-		<m.div
-			key="submit-url"
-			initial={{ opacity: 0, x: 50 }}
-			animate={{ opacity: 1, x: 0 }}
-			exit={{ opacity: 0, x: -50 }}
-			transition={{ duration: 0.3, ease: "easeOut" }}
-		>
+		<div className="animate-slide-in">
 			<DialogHeader>
 				<DialogTitle>Upload Bukti Pembayaran</DialogTitle>
 				<DialogDescription>Untuk melanjutkan, silakan upload bukti pembayaran Anda (maksimal 5MB).</DialogDescription>
@@ -249,6 +234,6 @@ function SubmitProofStepContent({
 					</Button>
 				</DialogFooter>
 			</div>
-		</m.div>
+		</div>
 	);
 }

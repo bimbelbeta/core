@@ -1,13 +1,11 @@
 import { PlusIcon } from "@phosphor-icons/react";
-import { Reorder } from "motion/react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
+import { SortableList } from "@/components/ui/sortable-list";
 import { Typography } from "@/components/ui/typography";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import type { ContentFilter, ContentListItem } from "./classes-types";
 import { ContentCard } from "./content-card";
-import { ReorderableContentCard } from "./reorderable-content-card";
-import { useDebouncedReorder } from "./use-debounced-reorder";
 
 function isContentCompleted(item: ContentListItem): boolean {
 	const checks: boolean[] = [];
@@ -55,7 +53,6 @@ export function ContentList({
 	activeFilter,
 }: ContentListProps) {
 	const isAdmin = useIsAdmin();
-	const { localItems, handleReorder } = useDebouncedReorder(items, onReorder);
 	const canReorder = Boolean(isAdmin && onReorder && activeFilter !== "all");
 	const canCreate = Boolean(isAdmin && onCreate && activeFilter !== "all");
 
@@ -73,11 +70,11 @@ export function ContentList({
 			/>
 
 			<ContentListBody
-				items={localItems}
+				items={items}
 				isLoading={isLoading}
 				error={error}
 				canReorder={canReorder}
-				onReorder={handleReorder}
+				onReorder={onReorder}
 				onEdit={onEdit}
 				onDelete={onDelete}
 				userIsPremium={userIsPremium}
@@ -163,7 +160,7 @@ function ContentListBody({
 	isLoading?: boolean;
 	error?: string;
 	canReorder: boolean;
-	onReorder: (newItems: ContentListItem[]) => void;
+	onReorder?: (newItems: ContentListItem[]) => void;
 	onEdit?: (item: ContentListItem) => void;
 	onDelete?: (item: ContentListItem) => void;
 	userIsPremium?: boolean;
@@ -200,7 +197,7 @@ function ContentListItems({
 }: {
 	items: ContentListItem[];
 	canReorder: boolean;
-	onReorder: (newItems: ContentListItem[]) => void;
+	onReorder?: (newItems: ContentListItem[]) => void;
 	onEdit?: (item: ContentListItem) => void;
 	onDelete?: (item: ContentListItem) => void;
 	userIsPremium?: boolean;
@@ -209,17 +206,22 @@ function ContentListItems({
 }) {
 	if (canReorder) {
 		return (
-			<Reorder.Group as="div" axis="y" values={items} onReorder={onReorder} className="space-y-2">
-				{items.map((item, index) => (
-					<ReorderableContentCard
-						key={item.id}
+			<SortableList
+				items={items}
+				getKey={(item) => item.id.toString()}
+				getLabel={(item) => item.title}
+				onReorder={onReorder}
+			>
+				{(item, index) => (
+					<ContentCard
 						item={item}
 						index={index}
+						sortable
 						onEdit={onEdit ? () => onEdit(item) : undefined}
 						onDelete={onDelete ? () => onDelete(item) : undefined}
 					/>
-				))}
-			</Reorder.Group>
+				)}
+			</SortableList>
 		);
 	}
 

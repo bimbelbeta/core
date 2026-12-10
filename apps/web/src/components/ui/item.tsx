@@ -1,5 +1,5 @@
+import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -32,52 +32,21 @@ function Item({
 	variant = "default",
 	size = "default",
 	selected,
-	asChild = false,
+	render,
 	...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemVariants> & { asChild?: boolean; selected?: boolean }) {
-	const Comp = asChild ? Slot.Root : "div";
-	return (
-		<Comp
-			data-slot="item"
-			data-variant={variant}
-			data-size={size}
-			data-selected={selected || undefined}
-			className={cn(itemVariants({ variant, size, className }))}
-			{...props}
-		/>
-	);
-}
-
-const itemMediaVariants = cva(
-	"flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&_svg]:pointer-events-none",
-	{
-		variants: {
-			variant: {
-				default: "bg-transparent",
-				icon: "bg-muted size-8 rounded-sm border [&_svg:not([class*='size-'])]:size-4",
-				image: "size-10 overflow-hidden rounded-sm [&_img]:size-full [&_img]:object-cover",
-				destructive:
-					"border-destructive/20 bg-destructive/10 size-8 rounded-sm border [&_svg:not([class*='size-'])]:size-4",
-			},
+}: Omit<PartProps<"div">, "className"> &
+	VariantProps<typeof itemVariants> & { className?: string; selected?: boolean }) {
+	return renderElement(
+		"div",
+		{
+			"data-slot": "item",
+			"data-variant": variant,
+			"data-size": size,
+			"data-selected": selected || undefined,
+			className: cn(itemVariants({ variant, size, className })),
+			...props,
 		},
-		defaultVariants: {
-			variant: "default",
-		},
-	},
-);
-
-function ItemMedia({
-	className,
-	variant = "default",
-	...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemMediaVariants>) {
-	return (
-		<div
-			data-slot="item-media"
-			data-variant={variant}
-			className={cn(itemMediaVariants({ variant, className }))}
-			{...props}
-		/>
+		render,
 	);
 }
 
@@ -115,4 +84,4 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-export { Item, ItemActions, ItemContent, ItemHeader, ItemMedia, ItemTitle };
+export { Item, ItemActions, ItemContent, ItemHeader, ItemTitle };

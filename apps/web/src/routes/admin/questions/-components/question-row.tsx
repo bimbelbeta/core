@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import { AdminTableCell, AdminTableRow } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
+import { toast } from "@/components/ui/toast";
 import { extractTextFromTiptap } from "@/lib/content-text";
 import { formatDateMedium } from "@/lib/format-date";
 import { type BodyOutputs, orpc } from "@/lib/orpc";
@@ -66,10 +66,10 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 			</AdminTableCell>
 			<AdminTableCell className="relative z-10 text-right align-top">
 				<AdminRowActions label={`Aksi untuk soal ${question.id}`}>
-					<DropdownMenuItem asChild>
-						<Link to="/admin/questions/$questionId" params={{ questionId: question.id.toString() }}>
-							Buka soal
-						</Link>
+					<DropdownMenuItem
+						render={<Link to="/admin/questions/$questionId" params={{ questionId: question.id.toString() }} />}
+					>
+						Buka soal
 					</DropdownMenuItem>
 					<AdminRowDeleteItem onSelect={() => setDeleteOpen(true)}>Hapus soal</AdminRowDeleteItem>
 				</AdminRowActions>
@@ -78,8 +78,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 					onOpenChange={setDeleteOpen}
 					title="Hapus Soal"
 					description={`Apakah Anda yakin ingin menghapus soal #${question.id}? Tindakan ini tidak dapat dibatalkan.`}
-					isPending={deleteMutation.isPending}
-					onConfirm={() => deleteMutation.mutate({ id: question.id })}
+					onConfirm={() => deleteMutation.mutateAsync({ id: question.id })}
 				/>
 			</AdminTableCell>
 		</AdminTableRow>

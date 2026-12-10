@@ -2,6 +2,7 @@ import { DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import type * as React from "react";
 import {
 	AlertDialog,
+	AlertDialogAction,
 	AlertDialogCancel,
 	AlertDialogContent,
 	AlertDialogDescription,
@@ -20,10 +21,8 @@ import {
 export function AdminRowActions({ label, children }: { label: string; children: React.ReactNode }) {
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger asChild>
-				<Button variant="ghost" size="icon-xs" aria-label={label}>
-					<DotsThreeIcon className="size-4" weight="bold" />
-				</Button>
+			<DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" aria-label={label} />}>
+				<DotsThreeIcon className="size-4" weight="bold" />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">{children}</DropdownMenuContent>
 		</DropdownMenu>
@@ -43,15 +42,13 @@ export function AdminDeleteConfirm({
 	onOpenChange,
 	title,
 	description,
-	isPending = false,
 	onConfirm,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	title: string;
 	description: React.ReactNode;
-	isPending?: boolean;
-	onConfirm: () => void;
+	onConfirm: () => Promise<unknown>;
 }) {
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -61,12 +58,10 @@ export function AdminDeleteConfirm({
 					<AlertDialogDescription>{description}</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel size="xs" disabled={isPending}>
-						Batal
-					</AlertDialogCancel>
-					<Button size="xs" variant="destructive" isPending={isPending} disabled={isPending} onClick={onConfirm}>
+					<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
+					<AlertDialogAction size="xs" variant="destructive" action={onConfirm}>
 						Hapus
-					</Button>
+					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>
 		</AlertDialog>

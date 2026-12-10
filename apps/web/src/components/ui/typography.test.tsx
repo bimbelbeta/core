@@ -1,18 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { JSDOM } from "jsdom";
+import "@/test/dom";
 import type * as React from "react";
-
-const dom = new JSDOM("<!doctype html><html><body></body></html>");
-Object.assign(globalThis, {
-	window: dom.window,
-	document: dom.window.document,
-	navigator: dom.window.navigator,
-	HTMLElement: dom.window.HTMLElement,
-	Element: dom.window.Element,
-	Node: dom.window.Node,
-	getComputedStyle: dom.window.getComputedStyle,
-});
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const { cleanup, render } = await import("@testing-library/react");
 const { createElement } = await import("react");

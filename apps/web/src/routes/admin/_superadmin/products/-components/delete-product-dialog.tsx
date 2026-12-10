@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
+import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 
 interface DeleteProductDialogProps {
@@ -30,8 +30,7 @@ export function DeleteProductDialog({ productId, open, onOpenChange, onSuccess }
 			onOpenChange={onOpenChange}
 			title="Hapus Produk"
 			description="Produk akan dihapus secara soft delete dan dapat dipulihkan kembali."
-			isPending={deleteMutation.isPending}
-			onConfirm={() => deleteMutation.mutate({ productId })}
+			onConfirm={() => deleteMutation.mutateAsync({ productId })}
 		/>
 	);
 }

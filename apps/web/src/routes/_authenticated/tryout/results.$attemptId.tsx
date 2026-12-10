@@ -78,11 +78,9 @@ function RouteComponent() {
 		<>
 			{/* Header Section */}
 			<div className="space-y-6">
-				<Button variant="default" asChild>
-					<Link to="/tryout">
-						<ArrowLeftIcon className="mr-2 size-4" />
-						Kembali
-					</Link>
+				<Button variant="default" render={<Link to="/tryout" />}>
+					<ArrowLeftIcon className="mr-2 size-4" />
+					Kembali
 				</Button>
 
 				<Typography variant="display">Berikut Hasil Tryoutmu!</Typography>
@@ -206,9 +204,7 @@ function RouteComponent() {
 						<Button variant="outline" onClick={() => setShowPremiumDialog(false)}>
 							Tutup
 						</Button>
-						<Button asChild>
-							<Link to="/premium">Upgrade Sekarang</Link>
-						</Button>
+						<Button render={<Link to="/premium" />}>Upgrade Sekarang</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>

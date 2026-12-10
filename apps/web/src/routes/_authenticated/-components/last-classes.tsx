@@ -32,10 +32,8 @@ export const LastClasses = () => {
 					title="Kamu belum melihat kelas apapun"
 					desc={null}
 					action={
-						<Button asChild>
-							<Link to="/classes">
-								Belajar Sekarang <ArrowRightIcon />
-							</Link>
+						<Button render={<Link to="/classes" />}>
+							Belajar Sekarang <ArrowRightIcon />
 						</Button>
 					}
 				/>
