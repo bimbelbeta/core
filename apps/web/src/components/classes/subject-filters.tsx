@@ -20,11 +20,9 @@ export function SubjectFilters({
 }) {
 	return (
 		<ToggleGroup
-			type="single"
 			value={activeFilter}
 			onValueChange={(value) => {
-				const filter = FILTERS.find((filter) => filter.value === value);
-				if (filter) onChange(filter.value);
+				if (value) onChange(value);
 			}}
 			aria-label="Kategori kelas"
 			className="justify-start overflow-x-auto sm:overflow-visible"
