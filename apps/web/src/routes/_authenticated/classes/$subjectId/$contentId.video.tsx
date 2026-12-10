@@ -72,9 +72,7 @@ function RouteComponent() {
 	if (!video) {
 		return (
 			<div className="space-y-4">
-				<Typography variant="subtitle4" as="p" tone="accent">
-					Video Materi
-				</Typography>
+				<Typography as="p">Video Materi</Typography>
 				<EmptyState />
 			</div>
 		);
@@ -83,21 +81,19 @@ function RouteComponent() {
 	const videoId = extractYouTubeId(video.videoUrl);
 
 	return (
-		<div className="space-y-4">
-			<Typography variant="subtitle4" as="p" tone="accent">
-				Video Materi
-			</Typography>
+		<div className="space-y-6">
+			<Typography as="p">Video Materi</Typography>
 
 			<div className="aspect-video w-full">
 				<YouTubePlayer videoId={videoId} />
 			</div>
 
-			<Typography variant="title" as="h2">
+			<Typography variant="subtitle1" weight="bold" as="h2">
 				{content.data.title}
 			</Typography>
-			<hr />
+			<hr className="border-neutral-300" />
 
-			<Typography variant="subtitle2" as="h3">
+			<Typography variant="subtitle3" as="h3">
 				Tentang Video
 			</Typography>
 			<TiptapRenderer content={video.content} />

@@ -25,9 +25,19 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 	const role = isAdmin ? "admin" : "user";
 	const isPremiumSubject = isSubjectPremium(subject?.order ?? 1, role, userIsPremium);
 	const isLocked = !isAdmin && isPremiumSubject;
+	const gradeLabel =
+		subject.category === "utbk"
+			? "SMA kelas 12"
+			: `${subject.category.toUpperCase()} kelas ${subject.gradeLevel ?? "-"}`;
+	const badges = (
+		<>
+			<Badge variant="navy">{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>
+			{subject.hasViewed && <Badge variant="navy">Sudah Pernah Dibuka</Badge>}
+		</>
+	);
 
 	return (
-		<Card variant="panel" className="relative h-auto overflow-hidden">
+		<Card variant="subject" className="relative overflow-hidden">
 			{/* Lock overlay for premium content */}
 			{isLocked && (
 				<>
@@ -42,56 +52,48 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 					</div>
 				</>
 			)}
-			<div className="flex h-full items-center justify-between gap-4">
-				<div className="min-w-0">
-					<Typography truncate variant="subtitle2" as="h3" title={subject?.name}>
-						{subject?.name}
-					</Typography>
+			{!isLocked && <div className="flex justify-end gap-1 sm:hidden">{badges}</div>}
 
-					<p className="text-muted-foreground text-meta mt-0.5">
-						{subject.category === "utbk" ? (
-							"SMA Kelas 12"
-						) : (
-							<>
-								<span className="uppercase">{subject.category}</span> Kelas {subject.gradeLevel ?? "-"}
-							</>
-						)}
-					</p>
+			<div className="flex items-end justify-between gap-4 sm:items-center">
+				<div className="min-w-0">
+					<Typography truncate variant="subtitle1" weight="bold" title={subject.name}>
+						{subject.name}
+					</Typography>
+					<Typography variant="caption" tone="default">
+						{gradeLabel}
+					</Typography>
 				</div>
 
 				{isLocked ? (
-					<div className={cn(buttonVariants({ size: "icon-xs" }), "z-10 shrink-0 cursor-not-allowed opacity-50")}>
-						<LockIcon size={16} weight="bold" />
+					<div className={cn(buttonVariants({ size: "icon-md" }), "z-10 shrink-0 cursor-not-allowed opacity-50")}>
+						<LockIcon size={20} weight="bold" />
 					</div>
 				) : (
-					<div className="flex shrink-0 flex-col items-end gap-y-2">
-						<div className="flex flex-wrap justify-end gap-1.5">
-							{subject?.category && <Badge>{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>}
-							{subject.hasViewed && <Badge>Sudah Pernah Dibuka</Badge>}
-						</div>
+					<div className="flex shrink-0 flex-col items-end gap-4">
+						<div className="hidden gap-4.5 sm:flex">{badges}</div>
 
 						<div className="flex items-center gap-1.5">
 							{isAdmin && (
 								<>
 									<Button
 										type="button"
-										size="icon-xs"
+										size="icon-md"
 										variant="outline"
 										aria-label={`Edit ${subject.name}`}
 										onClick={() => setEditOpen(true)}
 										className="z-10"
 									>
-										<PencilSimpleIcon size={16} weight="bold" />
+										<PencilSimpleIcon size={20} weight="bold" />
 									</Button>
 									<Button
 										type="button"
-										size="icon-xs"
+										size="icon-md"
 										variant="destructive"
 										aria-label={`Hapus ${subject.name}`}
 										onClick={() => setDeleteOpen(true)}
 										className="z-10"
 									>
-										<TrashIcon size={16} weight="bold" />
+										<TrashIcon size={20} weight="bold" />
 									</Button>
 								</>
 							)}
@@ -99,9 +101,12 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 								to={isAdmin ? "/admin/classes/$subjectId" : "/classes/$subjectId"}
 								params={{ subjectId: subject.id.toString() }}
 								aria-label={`Buka ${subject.name}`}
-								className={cn(buttonVariants({ size: "icon" }), "z-10")}
+								className={cn(
+									buttonVariants({ size: "icon-md" }),
+									"bg-secondary-700 hover:bg-secondary-800 z-10 rounded-lg",
+								)}
 							>
-								<ArrowRightIcon size={16} weight="bold" />
+								<ArrowRightIcon size={20} weight="bold" />
 							</Link>
 						</div>
 					</div>

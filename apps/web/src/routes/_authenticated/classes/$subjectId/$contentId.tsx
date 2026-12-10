@@ -50,11 +50,11 @@ function RouteComponent() {
 
 	return (
 		<Container variant="sheet">
-			<div className="flex justify-between">
+			<div className="flex items-center justify-between">
 				{currentTab === "video" ? (
-					<BackButton to="/classes/$subjectId" params={{ subjectId }} />
+					<BackButton appearance="outline" to="/classes/$subjectId" params={{ subjectId }} />
 				) : (
-					<BackButton to="/classes/$subjectId/$contentId/video" params={params} />
+					<BackButton appearance="outline" to="/classes/$subjectId/$contentId/video" params={params} />
 				)}
 				{currentTab === "video" && <NextButton to="/classes/$subjectId/$contentId/notes" params={params} />}
 				{currentTab === "notes" && <NextButton to="/classes/$subjectId/$contentId/latihan-soal" params={params} />}
