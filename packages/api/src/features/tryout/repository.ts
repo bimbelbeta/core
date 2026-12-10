@@ -1,4 +1,5 @@
 import type { DbClient } from "@bimbelbeta/db";
+import { user } from "@bimbelbeta/db/schema/auth";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import {
 	tryout,
@@ -9,8 +10,11 @@ import {
 	tryoutSubtestQuestion,
 	tryoutUserAnswer,
 } from "@bimbelbeta/db/schema/tryout";
-import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { studyProgram, university } from "@bimbelbeta/db/schema/university";
+import { and, asc, desc, eq, gt, ilike, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { CreditRepository } from "@/features/credit/repository";
+import type { RankingCursor } from "@/lib/pagination/cursor";
+import { escapeLikePattern } from "@/lib/utils";
 import type { SubtestQuestionRow } from "./question-utils";
 import type { ScoringRepository } from "./scoring.repository";
 
@@ -126,6 +130,42 @@ export type AnswerFields = {
 };
 
 export type UserFinishedAttemptSummary = Pick<AttemptRow, "id" | "attemptNumber" | "score" | "status" | "completedAt">;
+
+export type RankingListQuery = {
+	tryoutId: number;
+	limit: number;
+	backward: boolean;
+	cursor?: RankingCursor;
+	search?: string;
+	universityId?: number;
+};
+
+export type RankingRow = {
+	id: number;
+	rank: number;
+	userId: string;
+	name: string;
+	targetUniversityName: string | null;
+	targetStudyProgramName: string | null;
+	score: number;
+	completedAt: Date | null;
+};
+
+export type UserRankingRow = {
+	rank: number;
+	score: number;
+	totalParticipants: number;
+	countStrictlyHigher: number;
+};
+
+export function officialRankEligibility() {
+	return and(
+		eq(tryoutAttempt.attemptNumber, 1),
+		eq(tryoutAttempt.status, "finished"),
+		isNotNull(tryoutAttempt.score),
+		eq(tryoutAttempt.isRevoked, false),
+	);
+}
 
 export type MemberListQuery = {
 	userId: string;
@@ -516,7 +556,131 @@ export function createTryoutRepository(client: DbClient) {
 			.where(and(eq(tryoutSubtestAttempt.tryoutAttemptId, id), eq(tryoutSubtestAttempt.status, "ongoing")));
 	}
 
+	async function findTryoutById(id: number): Promise<TryoutRow | undefined> {
+		const [row] = await client.select().from(tryout).where(eq(tryout.id, id)).limit(1);
+		return row;
+	}
+
+	async function listRanking({
+		tryoutId,
+		limit,
+		backward,
+		cursor,
+		search,
+		universityId,
+	}: RankingListQuery): Promise<RankingRow[]> {
+		const ranked = client.$with("ranked").as(
+			client
+				.select({
+					id: tryoutAttempt.id,
+					userId: tryoutAttempt.userId,
+					score: tryoutAttempt.score,
+					completedAt: tryoutAttempt.completedAt,
+					rank: sql<number>`dense_rank() over (order by ${tryoutAttempt.score} desc)::int`.as("rank"),
+				})
+				.from(tryoutAttempt)
+				.where(and(eq(tryoutAttempt.tryoutId, tryoutId), officialRankEligibility())),
+		);
+
+		const cursorFilter = (() => {
+			if (!cursor) return undefined;
+			const cursorScore = sql`${cursor.score}::numeric`;
+			if (backward) {
+				return or(
+					gt(ranked.score, cursorScore),
+					and(
+						eq(ranked.score, cursorScore),
+						cursor.completedAt === null
+							? or(isNotNull(ranked.completedAt), and(isNull(ranked.completedAt), lt(ranked.id, cursor.id)))
+							: or(
+									lt(ranked.completedAt, cursor.completedAt),
+									and(eq(ranked.completedAt, cursor.completedAt), lt(ranked.id, cursor.id)),
+								),
+					),
+				);
+			}
+			return or(
+				lt(ranked.score, cursorScore),
+				and(
+					eq(ranked.score, cursorScore),
+					cursor.completedAt === null
+						? and(isNull(ranked.completedAt), gt(ranked.id, cursor.id))
+						: or(
+								gt(ranked.completedAt, cursor.completedAt),
+								isNull(ranked.completedAt),
+								and(eq(ranked.completedAt, cursor.completedAt), gt(ranked.id, cursor.id)),
+							),
+				),
+			);
+		})();
+
+		const rows = await client
+			.with(ranked)
+			.select({
+				id: ranked.id,
+				rank: ranked.rank,
+				userId: user.id,
+				name: user.name,
+				targetUniversityName: university.name,
+				targetStudyProgramName: studyProgram.name,
+				score: ranked.score,
+				completedAt: ranked.completedAt,
+			})
+			.from(ranked)
+			.innerJoin(user, eq(user.id, ranked.userId))
+			.leftJoin(university, eq(university.id, user.targetUniversityId))
+			.leftJoin(studyProgram, eq(studyProgram.id, user.targetStudyProgramId))
+			.where(
+				and(
+					universityId !== undefined ? eq(user.targetUniversityId, universityId) : undefined,
+					search ? ilike(user.name, `%${escapeLikePattern(search)}%`) : undefined,
+					cursorFilter,
+				),
+			)
+			.orderBy(
+				backward ? asc(ranked.score) : desc(ranked.score),
+				backward ? sql`${ranked.completedAt} desc nulls first` : sql`${ranked.completedAt} asc nulls last`,
+				backward ? desc(ranked.id) : asc(ranked.id),
+			)
+			.limit(limit + 1);
+
+		return rows.flatMap((row) => (row.score === null ? [] : [{ ...row, score: row.score }]));
+	}
+
+	async function findUserRanking(tryoutId: number, userId: string): Promise<UserRankingRow | undefined> {
+		const ranked = client.$with("ranked").as(
+			client
+				.select({
+					userId: tryoutAttempt.userId,
+					score: tryoutAttempt.score,
+					rank: sql<number>`dense_rank() over (order by ${tryoutAttempt.score} desc)::int`.as("rank"),
+					totalParticipants: sql<number>`count(*) over ()::int`.as("total_participants"),
+					countStrictlyHigher: sql<number>`(rank() over (order by ${tryoutAttempt.score} desc) - 1)::int`.as(
+						"count_strictly_higher",
+					),
+				})
+				.from(tryoutAttempt)
+				.where(and(eq(tryoutAttempt.tryoutId, tryoutId), officialRankEligibility())),
+		);
+
+		const [row] = await client
+			.with(ranked)
+			.select({
+				rank: ranked.rank,
+				score: ranked.score,
+				totalParticipants: ranked.totalParticipants,
+				countStrictlyHigher: ranked.countStrictlyHigher,
+			})
+			.from(ranked)
+			.where(eq(ranked.userId, userId))
+			.limit(1);
+
+		if (!row || row.score === null) return undefined;
+		return { ...row, score: row.score };
+	}
+
 	return {
+		findTryoutById,
 		findPublishedTryoutWithSubtests,
 		listForMember,
 		listActiveAttempts,
@@ -544,6 +708,8 @@ export function createTryoutRepository(client: DbClient) {
 		listExpiredOngoingAttemptIds,
 		finishSubtestAttempt,
 		finishAttempt,
+		listRanking,
+		findUserRanking,
 	};
 }
 
