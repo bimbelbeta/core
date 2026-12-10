@@ -94,31 +94,39 @@ export function QuestionFooter() {
 
 	return (
 		<>
-			<div className="flex items-center justify-between gap-1">
-				<Button onClick={handlePrev} isPending={submitSubtestMutation.isPending} disabled={currentQuestionIndex === 0}>
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<Button
+					variant="outline-primary"
+					onClick={handlePrev}
+					isPending={submitSubtestMutation.isPending}
+					disabled={currentQuestionIndex === 0}
+				>
 					<ArrowLeftIcon weight="bold" />
-					<span className="max-sm:hidden">Sebelumnya</span>
+					Sebelumnya
 				</Button>
 
-				<Button
-					isPending={toggleRaguRaguMutation.isPending}
-					variant={"warning"}
-					onClick={handleRaguRagu}
-					disabled={toggleRaguRaguMutation.isPending}
-				>
-					{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
-					Ragu-ragu
-				</Button>
+				<div className="max-sm:order-last max-sm:basis-full">
+					<Button
+						className="w-full"
+						isPending={toggleRaguRaguMutation.isPending}
+						variant="warning"
+						onClick={handleRaguRagu}
+						disabled={toggleRaguRaguMutation.isPending}
+					>
+						{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
+						Ragu-Ragu
+					</Button>
+				</div>
 
 				<Button onClick={handleNext} isPending={submitSubtestMutation.isPending}>
 					{isLastQuestion ? (
 						<>
-							<span className="max-sm:hidden">Selesai</span>
+							Selesai
 							<CheckIcon weight="bold" />
 						</>
 					) : (
 						<>
-							<span className="max-sm:hidden">Selanjutnya</span>
+							Selanjutnya
 							<ArrowRightIcon weight="bold" />
 						</>
 					)}
