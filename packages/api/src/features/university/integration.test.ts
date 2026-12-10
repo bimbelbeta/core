@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { db } from "@bimbelbeta/db";
-import { university } from "@bimbelbeta/db/schema/university";
+import { studyProgram, university } from "@bimbelbeta/db/schema/university";
 import { call } from "@orpc/server";
 import { like } from "drizzle-orm";
 import { appRouter } from "@/routers";
@@ -16,6 +16,7 @@ const missingId = 999_999_999;
 describe.skipIf(!enabled)("university feature integration", () => {
 	afterAll(async () => {
 		await db.delete(university).where(like(university.slug, `${slugPrefix}%`));
+		await db.delete(studyProgram).where(like(studyProgram.slug, `${slugPrefix}%`));
 	});
 
 	test("a bad university id still returns NOT_FOUND from every university find", async () => {
@@ -75,6 +76,48 @@ describe.skipIf(!enabled)("university feature integration", () => {
 				code: "NOT_FOUND",
 			},
 		);
+	});
+
+	test("a taken slug is rejected when creating or renaming a university or study program", async () => {
+		const slug = `${slugPrefix}${crypto.randomUUID()}`;
+		const taken = { code: "BAD_REQUEST", message: `Slug "${slug}" sudah digunakan` };
+		const first = await call(appRouter.admin.university.universities.create, { name: "Universitas A", slug }, options);
+
+		await expect(
+			call(appRouter.admin.university.universities.create, { name: "Universitas B", slug }, options),
+		).rejects.toMatchObject(taken);
+
+		const second = await call(
+			appRouter.admin.university.universities.create,
+			{ name: "Universitas B", slug: `${slug}-b` },
+			options,
+		);
+		await expect(
+			call(appRouter.admin.university.universities.update, { id: second.id, slug }, options),
+		).rejects.toMatchObject(taken);
+		await expect(
+			call(appRouter.admin.university.universities.update, { id: first.id, slug }, options),
+		).resolves.toEqual({ message: "Universitas berhasil diperbarui" });
+
+		const program = await call(
+			appRouter.admin.university.studyPrograms.create,
+			{ name: "Program A", slug, category: "SAINTEK" },
+			options,
+		);
+		await expect(
+			call(appRouter.admin.university.studyPrograms.create, { name: "Program B", slug, category: "SAINTEK" }, options),
+		).rejects.toMatchObject(taken);
+		const otherProgram = await call(
+			appRouter.admin.university.studyPrograms.create,
+			{ name: "Program B", slug: `${slug}-b`, category: "SAINTEK" },
+			options,
+		);
+		await expect(
+			call(appRouter.admin.university.studyPrograms.update, { id: otherProgram.id, slug }, options),
+		).rejects.toMatchObject(taken);
+		await expect(
+			call(appRouter.admin.university.studyPrograms.update, { id: program.id, slug }, options),
+		).resolves.toEqual({ message: "Program studi berhasil diperbarui" });
 	});
 
 	test("a member can browse universities and university programs", async () => {
