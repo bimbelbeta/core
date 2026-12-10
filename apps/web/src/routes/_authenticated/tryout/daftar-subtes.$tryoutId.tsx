@@ -39,11 +39,13 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col gap-5">
-			<Button variant="outline-secondary" asChild className="self-start">
-				<Link to="/tryout" search={{ level: isTka ? "tka" : "utbk", tab: "daftar" }}>
-					<ArrowLeftIcon className="size-5" weight="bold" />
-					Kembali
-				</Link>
+			<Button
+				variant="outline-secondary"
+				className="self-start"
+				render={<Link to="/tryout" search={{ level: isTka ? "tka" : "utbk", tab: "daftar" }} />}
+			>
+				<ArrowLeftIcon className="size-5" weight="bold" />
+				Kembali
 			</Button>
 
 			{isPending ? (
