@@ -19,43 +19,43 @@ export const Route = createFileRoute("/_authenticated/tryout/$tryoutId")({
 	component: RouteComponent,
 });
 
-function RouteComponent() {
+function SubtestAutoSubmitWatcher() {
 	const { tryoutId: rawTryoutId } = Route.useParams();
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 	const router = useRouter();
 	const queryClient = useQueryClient();
-	const { data, isPending, error } = useQuery(
+	const { data } = useQuery(
 		orpc.tryout.find.queryOptions({
 			input: { id: tryoutId },
 		}),
 	);
-
-	const { reset, view, setView } = useTryoutStore();
-	const prevSubtestIdRef = useRef<number | null>(null);
+	const setView = useTryoutStore((state) => state.setView);
 	const hasAutoSubmitted = useRef(false);
-	// Track when component mounted to prevent immediate auto-submit due to clock skew
 	const [canAutoSubmit, setCanAutoSubmit] = useState(false);
 
+	const attemptId = data?.attempt.id;
+	const subtestId = data?.currentSubtest?.id ?? null;
+	const deadline = data?.currentSubtest?.deadline ?? null;
+
 	useEffect(() => {
-		// Add a 3-second grace period after mount before allowing auto-submit
-		// This prevents auto-submit due to server-client clock skew
 		const timer = setTimeout(() => {
 			setCanAutoSubmit(true);
 		}, 3000);
 		return () => clearTimeout(timer);
 	}, []);
 
-	const deadline = data?.currentSubtest?.deadline ?? null;
-	const [, hours, minutes, seconds] = useCountdown(deadline);
-	const isExpired =
-		typeof hours === "string" && hours === "00" && minutes === "00" && seconds === "00" && deadline !== null;
+	useEffect(() => {
+		hasAutoSubmitted.current = false;
+	}, [subtestId]);
+
+	const { isExpired } = useCountdown(deadline);
 
 	const submitSubtestMutation = useMutation(
 		orpc.tryout.submitSubtest.mutationOptions({
 			onSuccess: (responseData) => {
 				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
 				queryClient.invalidateQueries({
-					queryKey: orpc.tryout.result.key({ input: { attemptId: data?.attempt.id } }),
+					queryKey: orpc.tryout.result.key({ input: { attemptId } }),
 				});
 				if (responseData.tryoutCompleted) {
 					toast.success("Tryout selesai!");
@@ -69,6 +69,38 @@ function RouteComponent() {
 			},
 		}),
 	);
+
+	useEffect(() => {
+		if (
+			isExpired &&
+			deadline &&
+			subtestId !== null &&
+			!hasAutoSubmitted.current &&
+			!submitSubtestMutation.isPending &&
+			canAutoSubmit
+		) {
+			hasAutoSubmitted.current = true;
+			submitSubtestMutation.mutate({ tryoutId, subtestId });
+			router.navigate({ to: "/tryout" });
+		}
+	}, [isExpired, deadline, subtestId, tryoutId, submitSubtestMutation, router, canAutoSubmit]);
+
+	return null;
+}
+
+function RouteComponent() {
+	const { tryoutId: rawTryoutId } = Route.useParams();
+	const tryoutId = parseRouteParamToNumber(rawTryoutId);
+	const router = useRouter();
+	const { data, isPending, error } = useQuery(
+		orpc.tryout.find.queryOptions({
+			input: { id: tryoutId },
+		}),
+	);
+
+	const view = useTryoutStore((state) => state.view);
+	const reset = useTryoutStore((state) => state.reset);
+	const prevSubtestIdRef = useRef<number | null>(null);
 
 	useEffect(() => {
 		if (!data) return;
@@ -92,24 +124,9 @@ function RouteComponent() {
 
 		if (prevSubtestIdRef.current !== data.currentSubtest.id) {
 			reset();
-			hasAutoSubmitted.current = false;
 			prevSubtestIdRef.current = data.currentSubtest.id;
 		}
 	}, [data, router, reset]);
-
-	useEffect(() => {
-		if (
-			isExpired &&
-			data?.currentSubtest?.deadline &&
-			!hasAutoSubmitted.current &&
-			!submitSubtestMutation.isPending &&
-			canAutoSubmit
-		) {
-			hasAutoSubmitted.current = true;
-			submitSubtestMutation.mutate({ tryoutId: tryoutId, subtestId: data.currentSubtest.id });
-			router.navigate({ to: "/tryout" });
-		}
-	}, [isExpired, data, tryoutId, submitSubtestMutation, router, canAutoSubmit]);
 
 	if (isPending) {
 		return (
@@ -132,6 +149,7 @@ function RouteComponent() {
 
 	return (
 		<div className={cn("flex flex-col gap-4", view === "questions" && "h-screen-inset")}>
+			<SubtestAutoSubmitWatcher />
 			<div className="flex flex-col gap-1">
 				<Button variant="ghost" size="sm" className="self-start" render={<Link to="/tryout" />}>
 					<ArrowLeftIcon />
@@ -140,16 +158,7 @@ function RouteComponent() {
 				<Typography variant="title">{data.title}</Typography>
 			</div>
 
-			{view === "greeting" ? (
-				<TryoutGreeting
-					countdownProps={{ hours: String(hours), minutes: String(minutes), seconds: String(seconds), isExpired }}
-				/>
-			) : (
-				<TryoutQuestions
-					countdownProps={{ hours: String(hours), minutes: String(minutes), seconds: String(seconds), isExpired }}
-					data={data}
-				/>
-			)}
+			{view === "greeting" ? <TryoutGreeting /> : <TryoutQuestions />}
 		</div>
 	);
 }

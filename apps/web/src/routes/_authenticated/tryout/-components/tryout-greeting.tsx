@@ -9,20 +9,10 @@ import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import useCountdown from "../-hooks/use-countdown";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 
-type CountdownProps = {
-	hours: string;
-	minutes: string;
-	seconds: string;
-	isExpired: boolean;
-};
-
-interface TryoutGreetingProps {
-	countdownProps: CountdownProps;
-}
-
-export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
+export function TryoutGreeting() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
@@ -33,9 +23,11 @@ export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
 	);
 
 	const queryClient = useQueryClient();
-	const { view, setView } = useTryoutStore();
+	const view = useTryoutStore((state) => state.view);
+	const setView = useTryoutStore((state) => state.setView);
 	const now = useNow();
-	const { hours, minutes, seconds, isExpired } = countdownProps;
+	const deadline = data?.currentSubtest?.deadline ?? null;
+	const { hours, minutes, seconds, isExpired } = useCountdown(deadline);
 
 	const startSubtestMutation = useMutation(
 		orpc.tryout.startSubtest.mutationOptions({
@@ -45,7 +37,6 @@ export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
 		}),
 	);
 
-	// Check if the current subtest has been started (has a deadline)
 	const hasSubtestStarted = data?.currentSubtest?.deadline !== null;
 
 	const submitSubtestMutation = useMutation(
@@ -105,7 +96,6 @@ export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
 					if (isCompletedSubtest) {
 						submitSubtestMutation.mutate({ tryoutId, subtestId: data.currentSubtest!.id });
 					} else if (!hasSubtestStarted) {
-						// Start the subtest first to set the deadline, then show questions
 						startSubtestMutation.mutate(
 							{ tryoutId, subtestId: data.currentSubtest!.id },
 							{

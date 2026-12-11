@@ -21,20 +21,27 @@ import { question, questionChoice } from "@/schema/question";
 export const tryoutCategory = app.enum("tryout_category", ["sd", "smp", "sma", "utbk"]);
 export const tryoutStatus = app.enum("tryout_status", ["draft", "published", "archived"]);
 
-export const tryout = app.table("tryout", {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	title: text().notNull(),
-	description: text(),
-	passingGrade: integer("passing_grade").notNull().default(600),
-	category: tryoutCategory("category").notNull().default("utbk"),
-	status: tryoutStatus("status").notNull().default("draft"),
-	startsAt: timestamp("starts_at"),
-	endsAt: timestamp("ends_at"),
-	createdAt: timestamp("created_at").defaultNow(),
-	updatedAt: timestamp("updated_at")
-		.defaultNow()
-		.$onUpdate(() => new Date()),
-});
+export const tryout = app.table(
+	"tryout",
+	{
+		id: integer().primaryKey().generatedAlwaysAsIdentity(),
+		title: text().notNull(),
+		description: text(),
+		passingGrade: integer("passing_grade").notNull().default(600),
+		category: tryoutCategory("category").notNull().default("utbk"),
+		status: tryoutStatus("status").notNull().default("draft"),
+		startsAt: timestamp("starts_at"),
+		endsAt: timestamp("ends_at"),
+		createdAt: timestamp("created_at").defaultNow(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => new Date()),
+	},
+	(t) => [
+		index("idx_tryout_status_starts_at").on(t.status, t.startsAt),
+		index("idx_tryout_status_category_starts_at").on(t.status, t.category, t.startsAt),
+	],
+);
 
 export const tryoutAccessCode = app.table(
 	"tryout_access_code",
@@ -94,7 +101,10 @@ export const tryoutSubtestQuestion = app.table(
 		createdAt: timestamp("created_at").defaultNow(),
 		updatedAt: timestamp("updated_at").defaultNow(),
 	},
-	(t) => [primaryKey({ columns: [t.subtestId, t.questionId] })],
+	(t) => [
+		primaryKey({ columns: [t.subtestId, t.questionId] }),
+		index("idx_tryout_subtest_question_subtest_order").on(t.subtestId, t.order),
+	],
 );
 
 /*
@@ -128,6 +138,8 @@ export const tryoutAttempt = app.table(
 	(t) => [
 		unique("user_tryout_attempt_number").on(t.userId, t.tryoutId, t.attemptNumber),
 		index("idx_tryout_attempt_tryout_id").on(t.tryoutId),
+		index("idx_tryout_attempt_status_deadline").on(t.status, t.deadline),
+		index("idx_tryout_attempt_user_status_started_at").on(t.userId, t.status, t.startedAt),
 	],
 );
 
@@ -151,6 +163,7 @@ export const tryoutSubtestAttempt = app.table(
 	(t) => [
 		unique("user_tryout_subtest_attempt").on(t.tryoutAttemptId, t.subtestId),
 		index("idx_tryout_subtest_attempt_subtest_id").on(t.subtestId),
+		index("idx_tryout_subtest_attempt_attempt_status").on(t.tryoutAttemptId, t.status),
 	],
 );
 

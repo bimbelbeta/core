@@ -6,6 +6,7 @@ import {
 	tryoutSubtest,
 	tryoutSubtestAttempt,
 	tryoutSubtestQuestion,
+	tryoutUserAnswer,
 } from "@bimbelbeta/db/schema/tryout";
 import { eq, inArray, sql } from "drizzle-orm";
 import type { SubtestAttemptRow, SubtestRow } from "./repository";
@@ -20,6 +21,13 @@ export type ScoringAnswerRow = {
 };
 
 export type SubtestScoringInput = SubtestMaxScoreInput & { tryoutId: number };
+
+export type SubtestQuestionForScoring = {
+	subtestId: number;
+	questionId: number;
+	type: QuestionType;
+	essayCorrectAnswer: string | null;
+};
 
 export function createScoringRepository(client: DbClient) {
 	async function listSubtestAttemptScoreInputs(
@@ -37,51 +45,52 @@ export function createScoringRepository(client: DbClient) {
 	}
 
 	async function listSubtestScoringInputs(tryoutIds: number[]): Promise<SubtestScoringInput[]> {
-		const questionCount =
-			sql<number>`(select count(*) from ${tryoutSubtestQuestion} where ${tryoutSubtestQuestion.subtestId} = ${tryoutSubtest.id})`.mapWith(
-				Number,
-			);
+		const uniqueIds = Array.from(new Set(tryoutIds));
+		if (uniqueIds.length === 0) return [];
 		return client
-			.select({ tryoutId: tryoutSubtest.tryoutId, scoringMap: tryoutSubtest.scoringMap, questionCount })
+			.select({
+				tryoutId: tryoutSubtest.tryoutId,
+				scoringMap: tryoutSubtest.scoringMap,
+				questionCount: sql<number>`count(${tryoutSubtestQuestion.questionId})`.mapWith(Number),
+			})
 			.from(tryoutSubtest)
-			.where(inArray(tryoutSubtest.tryoutId, tryoutIds));
+			.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtest.id))
+			.where(inArray(tryoutSubtest.tryoutId, uniqueIds))
+			.groupBy(tryoutSubtest.id, tryoutSubtest.tryoutId, tryoutSubtest.scoringMap);
 	}
 
 	async function listAnswersWithSelectedChoice(attemptId: number): Promise<ScoringAnswerRow[]> {
-		const rows = await client.query.tryoutUserAnswer.findMany({
-			where: { attemptId: { eq: attemptId } },
-			with: { selectedChoice: { columns: { isCorrect: true } } },
-		});
-		return rows.map((row) => ({
-			questionId: row.questionId,
-			selectedChoiceId: row.selectedChoiceId,
-			selectedChoiceIds: row.selectedChoiceIds,
-			essayAnswer: row.essayAnswer,
-			selectedChoiceCorrect: row.selectedChoice ? row.selectedChoice.isCorrect : null,
-		}));
+		return client
+			.select({
+				questionId: tryoutUserAnswer.questionId,
+				selectedChoiceId: tryoutUserAnswer.selectedChoiceId,
+				selectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
+				essayAnswer: tryoutUserAnswer.essayAnswer,
+				selectedChoiceCorrect: questionChoice.isCorrect,
+			})
+			.from(tryoutUserAnswer)
+			.leftJoin(questionChoice, eq(questionChoice.id, tryoutUserAnswer.selectedChoiceId))
+			.where(eq(tryoutUserAnswer.attemptId, attemptId));
 	}
 
-	async function listSubtestQuestionPairs(
-		subtestIds: number[],
-	): Promise<Array<{ subtestId: number; questionId: number }>> {
+	async function listSubtestQuestionsForScoring(subtestIds: number[]): Promise<SubtestQuestionForScoring[]> {
+		if (subtestIds.length === 0) return [];
 		return client
-			.select({ subtestId: tryoutSubtestQuestion.subtestId, questionId: tryoutSubtestQuestion.questionId })
+			.select({
+				subtestId: tryoutSubtestQuestion.subtestId,
+				questionId: tryoutSubtestQuestion.questionId,
+				type: question.type,
+				essayCorrectAnswer: question.essayCorrectAnswer,
+			})
 			.from(tryoutSubtestQuestion)
+			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
 			.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds));
-	}
-
-	async function listQuestionsForScoring(
-		questionIds: number[],
-	): Promise<Array<{ id: number; type: QuestionType; essayCorrectAnswer: string | null }>> {
-		return client
-			.select({ id: question.id, type: question.type, essayCorrectAnswer: question.essayCorrectAnswer })
-			.from(question)
-			.where(inArray(question.id, questionIds));
 	}
 
 	async function listChoiceCorrectness(
 		questionIds: number[],
 	): Promise<Array<{ questionId: number; id: number; isCorrect: boolean }>> {
+		if (questionIds.length === 0) return [];
 		return client
 			.select({ questionId: questionChoice.questionId, id: questionChoice.id, isCorrect: questionChoice.isCorrect })
 			.from(questionChoice)
@@ -109,8 +118,7 @@ export function createScoringRepository(client: DbClient) {
 		listSubtestAttemptScoreInputs,
 		listSubtestScoringInputs,
 		listAnswersWithSelectedChoice,
-		listSubtestQuestionPairs,
-		listQuestionsForScoring,
+		listSubtestQuestionsForScoring,
 		listChoiceCorrectness,
 		saveScores,
 	};

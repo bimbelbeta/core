@@ -15,7 +15,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
-import { useTryoutStore } from "../-hooks/use-tryout-store";
+import { updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
 
 export function QuestionFooter() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
@@ -23,7 +23,14 @@ export function QuestionFooter() {
 
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const queryClient = useQueryClient();
-	const { currentQuestionIndex, setView, nextQuestion, prevQuestion, currentQuestion, raguRaguIds } = useTryoutStore();
+	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
+	const currentQuestionId = useTryoutStore((state) => state.currentQuestion?.id);
+	const isDoubtful = useTryoutStore((state) =>
+		state.currentQuestion ? state.raguRaguIds.has(state.currentQuestion.id) : false,
+	);
+	const setView = useTryoutStore((state) => state.setView);
+	const nextQuestion = useTryoutStore((state) => state.nextQuestion);
+	const prevQuestion = useTryoutStore((state) => state.prevQuestion);
 	const savingAnswerCount = useIsMutating({ mutationKey: orpc.tryout.saveAnswer.mutationKey() });
 	const isSavingAnswer = savingAnswerCount > 0;
 
@@ -58,11 +65,24 @@ export function QuestionFooter() {
 
 	const toggleRaguRaguMutation = useMutation(
 		orpc.tryout.toggleRaguRagu.mutationOptions({
-			onSuccess: () => {
-				if (currentQuestion?.id) {
-					useTryoutStore.getState().toggleRaguRagu(currentQuestion.id);
+			onMutate: async (variables) => {
+				const queryKey = orpc.tryout.find.queryKey({ input: { id: tryoutId } });
+				const wasDoubtful = useTryoutStore.getState().raguRaguIds.has(variables.questionId);
+				const nextDoubtful = !wasDoubtful;
+				useTryoutStore.getState().toggleRaguRagu(variables.questionId);
+				queryClient.setQueryData(queryKey, (old) =>
+					updateTryoutAnswerCache(old, { questionId: variables.questionId, isDoubtful: nextDoubtful }),
+				);
+				return { queryKey, wasDoubtful };
+			},
+			onError: (error: Error, variables, context) => {
+				if (context) {
+					useTryoutStore.getState().toggleRaguRagu(variables.questionId);
+					queryClient.setQueryData(context.queryKey, (old) =>
+						updateTryoutAnswerCache(old, { questionId: variables.questionId, isDoubtful: context.wasDoubtful }),
+					);
 				}
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
+				toast.error(error.message);
 			},
 		}),
 	);
@@ -85,12 +105,10 @@ export function QuestionFooter() {
 	};
 
 	const handleRaguRagu = () => {
-		if (currentQuestion?.id) {
-			toggleRaguRaguMutation.mutate({ tryoutId, questionId: currentQuestion.id });
+		if (currentQuestionId) {
+			toggleRaguRaguMutation.mutate({ tryoutId, questionId: currentQuestionId });
 		}
 	};
-
-	const isDoubtful = currentQuestion?.id && raguRaguIds.has(currentQuestion.id);
 
 	return (
 		<>

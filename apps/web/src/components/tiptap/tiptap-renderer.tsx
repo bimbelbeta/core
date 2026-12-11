@@ -1,22 +1,27 @@
 import { EditorContent, useEditor } from "@tiptap/react";
-import { useEffect } from "react";
+import { memo, useEffect, useRef } from "react";
 import { createTiptapExtensions } from "./extensions";
 import "./tiptap-styles.css";
+
+const READONLY_EXTENSIONS = createTiptapExtensions(false);
 
 interface TiptapRendererProps {
 	content: unknown;
 	className?: string;
 }
 
-export function TiptapRenderer({ content, className }: TiptapRendererProps) {
+export const TiptapRenderer = memo(function TiptapRenderer({ content, className }: TiptapRendererProps) {
+	const appliedContentRef = useRef(content);
 	const editor = useEditor({
-		extensions: createTiptapExtensions(false),
+		extensions: READONLY_EXTENSIONS,
 		editable: false,
 		content: typeof content === "object" && content !== null ? content : undefined,
 	});
 
 	useEffect(() => {
-		if (editor && typeof content === "object" && content !== null) {
+		if (!editor || appliedContentRef.current === content) return;
+		appliedContentRef.current = content;
+		if (typeof content === "object" && content !== null) {
 			editor.commands.setContent(content, { emitUpdate: false });
 		}
 	}, [editor, content]);
@@ -30,4 +35,4 @@ export function TiptapRenderer({ content, className }: TiptapRendererProps) {
 			<EditorContent editor={editor} />
 		</div>
 	);
-}
+});

@@ -11,7 +11,7 @@ import {
 } from "@bimbelbeta/db/schema/tryout";
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { CreditRepository } from "@/features/credit/repository";
-import type { SubtestQuestionRow } from "./question-utils";
+import type { ActiveSubtestQuestionRow, SubtestQuestionRow } from "./question-utils";
 import type { ScoringRepository } from "./scoring.repository";
 
 export type TryoutRow = typeof tryout.$inferSelect;
@@ -231,7 +231,8 @@ export function createTryoutRepository(client: DbClient) {
 			.from(tryout)
 			.leftJoin(tryoutAttempt, and(eq(tryoutAttempt.tryoutId, tryout.id), eq(tryoutAttempt.userId, userId)))
 			.where(eq(tryout.status, "published"))
-			.orderBy(desc(tryout.startsAt));
+			.orderBy(desc(tryout.startsAt))
+			.limit(1);
 		return row;
 	}
 
@@ -298,7 +299,36 @@ export function createTryoutRepository(client: DbClient) {
 		return row;
 	}
 
-	async function listSubtestQuestionRows(subtestId: number, attemptId: number): Promise<SubtestQuestionRow[]> {
+	async function listActiveSubtestQuestionRows(
+		subtestId: number,
+		attemptId: number,
+	): Promise<ActiveSubtestQuestionRow[]> {
+		return client
+			.select({
+				questionId: question.id,
+				questionContent: question.content,
+				questionContentJson: question.contentJson,
+				questionType: question.type,
+				choiceId: questionChoice.id,
+				choiceContent: questionChoice.content,
+				choiceCode: questionChoice.code,
+				userSelectedChoiceId: tryoutUserAnswer.selectedChoiceId,
+				userSelectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
+				userEssayAnswer: tryoutUserAnswer.essayAnswer,
+				userIsDoubtful: tryoutUserAnswer.isDoubtful,
+			})
+			.from(tryoutSubtestQuestion)
+			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
+			.leftJoin(questionChoice, eq(questionChoice.questionId, question.id))
+			.leftJoin(
+				tryoutUserAnswer,
+				and(eq(tryoutUserAnswer.questionId, question.id), eq(tryoutUserAnswer.attemptId, attemptId)),
+			)
+			.where(eq(tryoutSubtestQuestion.subtestId, subtestId))
+			.orderBy(tryoutSubtestQuestion.order);
+	}
+
+	async function listReviewSubtestQuestionRows(subtestId: number, attemptId: number): Promise<SubtestQuestionRow[]> {
 		return client
 			.select({
 				questionId: question.id,
@@ -369,7 +399,12 @@ export function createTryoutRepository(client: DbClient) {
 		return client.query.tryoutAttempt.findFirst({
 			columns: { id: true, breakEndsAt: true },
 			where: { tryoutId: { eq: tryoutId }, userId: { eq: userId }, status: { eq: "ongoing" } },
-			with: { subtestAttempts: { columns: { status: true, deadline: true } } },
+			with: {
+				subtestAttempts: {
+					where: { status: { eq: "ongoing" } },
+					columns: { status: true, deadline: true },
+				},
+			},
 		});
 	}
 
@@ -499,7 +534,8 @@ export function createTryoutRepository(client: DbClient) {
 		findFinishedAttemptResult,
 		findAttemptForReview,
 		findSubtestName,
-		listSubtestQuestionRows,
+		listActiveSubtestQuestionRows,
+		listReviewSubtestQuestionRows,
 		lockAttemptByIdForUpdate,
 		lockAttemptForUpdate,
 		findAttempt,
