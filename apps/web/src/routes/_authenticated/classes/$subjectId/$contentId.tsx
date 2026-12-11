@@ -14,6 +14,29 @@ export const Route = createFileRoute("/_authenticated/classes/$subjectId/$conten
 	component: RouteComponent,
 });
 
+type LessonTab = "video" | "notes" | "latihan-soal";
+
+const ALL_LESSON_TABS = [
+	{ value: "video", label: "Video Materi", to: "/classes/$subjectId/$contentId/video", key: "video" },
+	{ value: "notes", label: "Catatan Materi", to: "/classes/$subjectId/$contentId/notes", key: "note" },
+	{
+		value: "latihan-soal",
+		label: "Latihan Soal",
+		to: "/classes/$subjectId/$contentId/latihan-soal",
+		key: "practiceQuestions",
+	},
+] as const;
+
+function resolveLessonNavigation(
+	currentTab: LessonTab,
+	data?: { video: unknown; note: unknown; practiceQuestions: unknown },
+) {
+	const lessonTabs = data ? ALL_LESSON_TABS.filter((tab) => Boolean(data[tab.key])) : ALL_LESSON_TABS;
+	const currentIndex = lessonTabs.findIndex((tab) => tab.value === currentTab);
+	const nextTab = currentIndex >= 0 ? (lessonTabs[currentIndex + 1]?.to ?? null) : null;
+	return { lessonTabs, nextTab };
+}
+
 function RouteComponent() {
 	const { subjectId, contentId: rawContentId } = Route.useParams();
 	const contentId = parseRouteParamToNumber(rawContentId);
@@ -42,44 +65,13 @@ function RouteComponent() {
 	}
 
 	const params = { subjectId, contentId: rawContentId };
-	const currentTab = matchRoute({ to: "/classes/$subjectId/$contentId/latihan-soal", params })
+	const currentTab: LessonTab = matchRoute({ to: "/classes/$subjectId/$contentId/latihan-soal", params })
 		? "latihan-soal"
 		: matchRoute({ to: "/classes/$subjectId/$contentId/notes", params })
 			? "notes"
 			: "video";
 
-	const hasVideo = !content.data || Boolean(content.data.video);
-	const hasNote = !content.data || Boolean(content.data.note);
-	const hasPracticeQuestions = !content.data || Boolean(content.data.practiceQuestions);
-
-	const lessonTabs = [
-		...(hasVideo
-			? [{ value: "video" as const, label: "Video Materi", to: "/classes/$subjectId/$contentId/video" as const }]
-			: []),
-		...(hasNote
-			? [{ value: "notes" as const, label: "Catatan Materi", to: "/classes/$subjectId/$contentId/notes" as const }]
-			: []),
-		...(hasPracticeQuestions
-			? [
-					{
-						value: "latihan-soal" as const,
-						label: "Latihan Soal",
-						to: "/classes/$subjectId/$contentId/latihan-soal" as const,
-					},
-				]
-			: []),
-	];
-
-	const nextTab =
-		currentTab === "video"
-			? hasNote
-				? "/classes/$subjectId/$contentId/notes"
-				: hasPracticeQuestions
-					? "/classes/$subjectId/$contentId/latihan-soal"
-					: null
-			: currentTab === "notes" && hasPracticeQuestions
-				? "/classes/$subjectId/$contentId/latihan-soal"
-				: null;
+	const { lessonTabs, nextTab } = resolveLessonNavigation(currentTab, content.data);
 
 	return (
 		<Container variant="sheet">
