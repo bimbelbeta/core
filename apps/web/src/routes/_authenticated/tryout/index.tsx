@@ -88,7 +88,7 @@ function RouteComponent() {
 
 				<section className="space-y-4">
 					<div className="flex items-center gap-4">
-						<Typography variant="subtitle2">Hasil TryOut</Typography>
+						<Typography variant="subtitle2">Hasil Tryout</Typography>
 						{activeLevel === "utbk" && <PassingGradeDialog className="ml-auto" />}
 					</div>
 					<ResultsActivity />

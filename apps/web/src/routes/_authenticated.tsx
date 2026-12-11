@@ -37,9 +37,7 @@ function AuthedLayout() {
 			<HeaderDashboard />
 
 			{/^\/classes\/[^/]+\/[^/]+\/(video|notes|latihan-soal)/.test(pathname) ? (
-				<Container variant="flush">
-					<Outlet />
-				</Container>
+				<Outlet />
 			) : (
 				<Container variant="page">
 					<Outlet />

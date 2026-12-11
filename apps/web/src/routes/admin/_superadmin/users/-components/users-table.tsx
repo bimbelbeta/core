@@ -73,7 +73,7 @@ export function UsersTable() {
 												<span className="truncate">{user.email}</span>
 												{premiumDate && (
 													<Tooltip>
-														<TooltipTrigger render={<span className="inline-flex" />}>
+														<TooltipTrigger render={<span className="relative z-10 inline-flex" />}>
 															<AdminStatus
 																tone="positive"
 																className={cn(isPremiumExpired && "line-through decoration-1")}
@@ -107,7 +107,9 @@ export function UsersTable() {
 
 								<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 									<Tooltip>
-										<TooltipTrigger render={<span />}>{formatDateMedium(updatedDate)}</TooltipTrigger>
+										<TooltipTrigger render={<span className="relative z-10" />}>
+											{formatDateMedium(updatedDate)}
+										</TooltipTrigger>
 										<TooltipContent>{formatDateLong(updatedDate)}</TooltipContent>
 									</Tooltip>
 								</AdminTableCell>

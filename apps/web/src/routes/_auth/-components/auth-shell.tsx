@@ -13,7 +13,7 @@ interface AuthShellProps {
 
 export function AuthShell({ backTo, children }: AuthShellProps) {
 	return (
-		<main className="from-primary-300 to-primary-600 relative isolate flex min-h-dvh w-full flex-col items-center justify-end bg-gradient-to-r pt-5 md:justify-center md:bg-none md:px-8 md:py-12">
+		<main className="from-primary-300 to-primary-600 relative isolate flex min-h-dvh w-full flex-col items-center justify-end bg-linear-to-r pt-5 md:justify-center md:bg-none md:px-8 md:py-12">
 			<div className="mb-auto w-full px-4 md:mb-6 md:max-w-5xl md:px-0">
 				<Link
 					to={backTo}
@@ -84,7 +84,7 @@ export function AuthCard({ panel, mobileTitle, mobileDescription, title, descrip
 
 function AuthHighlightPanel({ title, description, highlights }: AuthCardProps["panel"]) {
 	return (
-		<div className="from-primary-300 to-primary-600 hidden flex-col justify-between bg-gradient-to-b p-10 pb-0 text-white md:col-span-5 md:flex">
+		<div className="from-primary-300 to-primary-600 hidden flex-col justify-between bg-linear-to-b p-10 pb-0 text-white md:col-span-5 md:flex">
 			<div>
 				<p className="text-lg font-bold tracking-tight">BimbelBeta</p>
 				<Typography as="h2" variant="display" weight="bold" className="mt-8">

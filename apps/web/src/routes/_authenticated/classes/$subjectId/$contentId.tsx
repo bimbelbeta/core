@@ -6,7 +6,7 @@ import { PremiumGateModal } from "@/components/premium/premium-gate-modal";
 import { BackButton } from "@/components/shared/back-button";
 import { NextButton } from "@/components/shared/next-button";
 import { Container } from "@/components/ui/container";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
@@ -48,19 +48,64 @@ function RouteComponent() {
 			? "notes"
 			: "video";
 
+	const hasVideo = !content.data || Boolean(content.data.video);
+	const hasNote = !content.data || Boolean(content.data.note);
+	const hasPracticeQuestions = !content.data || Boolean(content.data.practiceQuestions);
+
+	const lessonTabs = [
+		...(hasVideo
+			? [{ value: "video" as const, label: "Video Materi", to: "/classes/$subjectId/$contentId/video" as const }]
+			: []),
+		...(hasNote
+			? [{ value: "notes" as const, label: "Catatan Materi", to: "/classes/$subjectId/$contentId/notes" as const }]
+			: []),
+		...(hasPracticeQuestions
+			? [
+					{
+						value: "latihan-soal" as const,
+						label: "Latihan Soal",
+						to: "/classes/$subjectId/$contentId/latihan-soal" as const,
+					},
+				]
+			: []),
+	];
+
+	const nextTab =
+		currentTab === "video"
+			? hasNote
+				? "/classes/$subjectId/$contentId/notes"
+				: hasPracticeQuestions
+					? "/classes/$subjectId/$contentId/latihan-soal"
+					: null
+			: currentTab === "notes" && hasPracticeQuestions
+				? "/classes/$subjectId/$contentId/latihan-soal"
+				: null;
+
 	return (
 		<Container variant="sheet">
 			<div className="flex justify-between">
-				{currentTab === "video" ? (
-					<BackButton to="/classes/$subjectId" params={{ subjectId }} />
-				) : (
-					<BackButton to="/classes/$subjectId/$contentId/video" params={params} />
-				)}
-				{currentTab === "video" && <NextButton to="/classes/$subjectId/$contentId/notes" params={params} />}
-				{currentTab === "notes" && <NextButton to="/classes/$subjectId/$contentId/latihan-soal" params={params} />}
+				<BackButton to="/classes/$subjectId" params={{ subjectId }} />
+				{nextTab && <NextButton to={nextTab} params={params} />}
 			</div>
 
-			<Tabs value={currentTab}>
+			<Tabs
+				value={currentTab}
+				onValueChange={(value) => {
+					const target = lessonTabs.find((tab) => tab.value === value);
+					if (target) {
+						navigate({ to: target.to, params });
+					}
+				}}
+			>
+				{lessonTabs.length > 1 && (
+					<TabsList className="mb-4">
+						{lessonTabs.map((tab) => (
+							<TabsTrigger key={tab.value} value={tab.value}>
+								{tab.label}
+							</TabsTrigger>
+						))}
+					</TabsList>
+				)}
 				<TabsContent value={currentTab}>
 					<Outlet />
 				</TabsContent>

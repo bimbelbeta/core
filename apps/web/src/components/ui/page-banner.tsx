@@ -2,7 +2,6 @@ import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
 import { Image } from "@unpic/react";
 import type * as React from "react";
 import { Typography } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
 
 type PageBannerProps = {
 	title: React.ReactNode;
@@ -17,12 +16,7 @@ function PageBanner({ title, description, image, children }: PageBannerProps) {
 			data-slot="page-banner"
 			className="rounded-default from-primary-700 to-secondary-800 relative overflow-hidden bg-linear-to-r"
 		>
-			<div
-				className={cn(
-					"grid grid-cols-1 gap-6 px-6 pt-8 sm:grid-cols-3 sm:items-center sm:px-10 sm:py-10",
-					image ? "pb-0" : "pb-8",
-				)}
-			>
+			<div className="grid grid-cols-1 gap-6 px-6 py-8 sm:grid-cols-3 sm:items-center sm:px-10 sm:py-10">
 				<div className="relative z-10 flex flex-col gap-2 sm:col-span-2">
 					<Typography tone="inverse" variant="subtitle1" as="h1">
 						{title}
@@ -31,13 +25,13 @@ function PageBanner({ title, description, image, children }: PageBannerProps) {
 					{children && <div className="mt-2 flex flex-wrap gap-2">{children}</div>}
 				</div>
 				{image && (
-					<div className="relative -mx-6 h-27.5 overflow-hidden sm:mx-0 sm:h-auto sm:overflow-visible">
+					<div className="relative hidden sm:block">
 						<Image
 							src={image.src}
 							alt={image.alt}
 							width={260}
 							height={260}
-							className="absolute right-0 size-52.5 -translate-y-10 object-cover select-none sm:bottom-0 sm:translate-y-1/2"
+							className="pointer-events-none absolute -right-10 -bottom-10 size-52.5 object-cover select-none"
 						/>
 					</div>
 				)}

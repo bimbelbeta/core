@@ -7,7 +7,7 @@ import {
 import { ArrowCounterClockwiseIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker, toISODate } from "@/components/ui/date-picker";
@@ -40,21 +40,18 @@ const statusHints: Record<TryoutStatusValue, string> = {
 };
 
 export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: TryoutSettingsTabProps) {
-	const formValues = useMemo(
-		() => ({
+	const formValues = useMemo(() => {
+		const startsAt = toISODate(tryout.startsAt ? new Date(tryout.startsAt) : null);
+		const endsAt = toISODate(tryout.endsAt ? new Date(tryout.endsAt) : null);
+		const dateRange: [string, string] | null = startsAt && endsAt ? [startsAt, endsAt] : null;
+		return {
 			title: tryout.title,
 			description: tryout.description ?? "",
 			category: tryout.category,
 			status: tryout.status,
-		}),
-		[tryout.category, tryout.description, tryout.status, tryout.title],
-	);
-
-	const [dateRange, setDateRange] = useState<[string, string] | null>(() => {
-		const startsAt = toISODate(tryout.startsAt ? new Date(tryout.startsAt) : null);
-		const endsAt = toISODate(tryout.endsAt ? new Date(tryout.endsAt) : null);
-		return startsAt && endsAt ? [startsAt, endsAt] : null;
-	});
+			dateRange,
+		};
+	}, [tryout.category, tryout.description, tryout.endsAt, tryout.startsAt, tryout.status, tryout.title]);
 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.update.mutationOptions({
@@ -77,8 +74,8 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 				description: value.description || undefined,
 				category: value.category,
 				status: value.status,
-				startsAt: dateRange ? localDateFromISO(dateRange[0]).toISOString() : undefined,
-				endsAt: dateRange ? localDateFromISO(dateRange[1]).toISOString() : undefined,
+				startsAt: value.dateRange ? localDateFromISO(value.dateRange[0]).toISOString() : "",
+				endsAt: value.dateRange ? localDateFromISO(value.dateRange[1]).toISOString() : "",
 			});
 		},
 		validators: {
@@ -99,7 +96,9 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 			prev.title !== formValues.title ||
 			prev.description !== formValues.description ||
 			prev.category !== formValues.category ||
-			prev.status !== formValues.status;
+			prev.status !== formValues.status ||
+			prev.dateRange?.[0] !== formValues.dateRange?.[0] ||
+			prev.dateRange?.[1] !== formValues.dateRange?.[1];
 
 		if (hasChanged) {
 			prevFormValuesRef.current = formValues;
@@ -148,29 +147,31 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 								)}
 							</form.AppField>
 
-							<AdminFieldRow
-								label="Periode tryout"
-								optional
-								hint="Kosongkan untuk membuat tryout tersedia segera atau tanpa batas waktu"
-							>
-								<DateRangePicker value={dateRange} onValueChange={setDateRange} />
-							</AdminFieldRow>
-							<div className="flex items-center justify-end gap-1">
-								<Button
-									type="button"
-									variant="outline"
-									size="xs"
-									disabled={!form.state.isDirty}
-									onClick={() => form.reset()}
-								>
-									<ArrowCounterClockwiseIcon className="size-3.5" />
-									Batalkan
-								</Button>
-								<Button type="submit" size="xs" isPending={form.state.isSubmitting} disabled={!form.state.isDirty}>
-									<FloppyDiskIcon className="size-3.5" />
-									Simpan
-								</Button>
-							</div>
+							<form.Field name="dateRange">
+								{(field) => (
+									<AdminFieldRow
+										label="Periode tryout"
+										optional
+										hint="Kosongkan untuk membuat tryout tersedia segera atau tanpa batas waktu"
+									>
+										<DateRangePicker value={field.state.value} onValueChange={field.handleChange} />
+									</AdminFieldRow>
+								)}
+							</form.Field>
+							<form.Subscribe selector={(state) => ({ isDirty: state.isDirty, isSubmitting: state.isSubmitting })}>
+								{({ isDirty, isSubmitting }) => (
+									<div className="flex items-center justify-end gap-1">
+										<Button type="button" variant="outline" size="xs" disabled={!isDirty} onClick={() => form.reset()}>
+											<ArrowCounterClockwiseIcon className="size-3.5" />
+											Batalkan
+										</Button>
+										<Button type="submit" size="xs" isPending={isSubmitting} disabled={!isDirty}>
+											<FloppyDiskIcon className="size-3.5" />
+											Simpan
+										</Button>
+									</div>
+								)}
+							</form.Subscribe>
 						</div>
 					</AdminFormShell>
 				</AdminSection>

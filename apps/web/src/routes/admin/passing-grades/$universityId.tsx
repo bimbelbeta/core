@@ -175,7 +175,7 @@ function RouteComponent() {
 													setEditProgram(prog);
 													setIsEditDialogOpen(true);
 												}}
-												className="after:absolute after:inset-0 active:scale-100"
+												className="after:absolute after:inset-0 active:scale-none"
 											>
 												{prog.studyProgram.name}
 											</Button>

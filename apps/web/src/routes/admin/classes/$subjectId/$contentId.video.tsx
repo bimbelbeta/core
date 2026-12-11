@@ -1,9 +1,8 @@
 import { VideoCamera, VideoCameraSlash } from "@phosphor-icons/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -15,11 +14,11 @@ import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
 import { useDebounceValue } from "@/hooks/use-debounce-value";
 import { orpc } from "@/lib/orpc";
-import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { extractYouTubeId } from "@/lib/youtube";
 import {
 	AdminContentDeleteDialog,
 	AdminContentEditorHeader,
+	AdminContentEditorLoader,
 	ContentEditorField,
 } from "../-components/content-editor-header";
 
@@ -28,17 +27,37 @@ export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/video
 	component: RouteComponent,
 });
 
-function RouteComponent() {
-	const { contentId: rawContentId } = Route.useParams();
-	const contentId = parseRouteParamToNumber(rawContentId);
+function VideoPreview({ url }: { url: string }) {
+	const debouncedVideoUrl = useDebounceValue(url, 500);
+	const videoId = extractYouTubeId(debouncedVideoUrl);
+
+	return (
+		<div className="space-y-2">
+			<Label>Preview</Label>
+			{videoId ? (
+				<div className="aspect-video w-full overflow-hidden rounded-lg border">
+					<YouTubePlayer videoId={videoId} />
+				</div>
+			) : (
+				<div className="border-muted-foreground/30 bg-muted/50 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed">
+					<Typography tone="muted">
+						{debouncedVideoUrl ? "URL tidak valid" : "Masukkan URL YouTube untuk preview"}
+					</Typography>
+				</div>
+			)}
+		</div>
+	);
+}
+
+function VideoEditorForm({
+	contentId,
+	initialVideo,
+}: {
+	contentId: number;
+	initialVideo: { videoUrl: string; content: unknown } | null | undefined;
+}) {
 	const queryClient = useQueryClient();
 	const [showPreview, setShowPreview] = useState(true);
-
-	const content = useQuery(
-		orpc.subject.findContent.queryOptions({
-			input: { contentId },
-		}),
-	);
 
 	const saveMutation = useMutation(
 		orpc.admin.content.upsertVideo.mutationOptions({
@@ -78,8 +97,8 @@ function RouteComponent() {
 
 	const form = useAppForm({
 		defaultValues: {
-			videoUrl: "",
-			content: {} as Record<string, unknown>,
+			videoUrl: initialVideo?.videoUrl || "",
+			content: (initialVideo?.content as Record<string, unknown>) || {},
 		},
 		onSubmit: async ({ value }) => {
 			saveMutation.mutate({
@@ -96,30 +115,7 @@ function RouteComponent() {
 		},
 	});
 
-	if (content.data?.video) {
-		if (form.state.values.videoUrl !== content.data.video.videoUrl) {
-			form.setFieldValue("videoUrl", content.data.video.videoUrl || "");
-		}
-		if (form.state.values.content !== content.data.video.content) {
-			form.setFieldValue("content", (content.data.video.content as Record<string, unknown>) || {});
-		}
-	}
-
-	const debouncedVideoUrl = useDebounceValue(form.state.values.videoUrl, 500);
-	const videoId = extractYouTubeId(debouncedVideoUrl);
-	const isValidUrl = !!videoId;
-
-	if (content.isPending) {
-		return <Loader />;
-	}
-
-	if (content.isError) {
-		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
-	}
-
-	if (!content.data) return notFound();
-
-	const hasVideo = !!content.data.video;
+	const hasVideo = !!initialVideo;
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -165,20 +161,9 @@ function RouteComponent() {
 					</form.Field>
 
 					{showPreview && (
-						<div className="space-y-2">
-							<Label>Preview</Label>
-							{isValidUrl ? (
-								<div className="aspect-video w-full overflow-hidden rounded-lg border">
-									<YouTubePlayer videoId={videoId} />
-								</div>
-							) : (
-								<div className="border-muted-foreground/30 bg-muted/50 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed">
-									<Typography tone="muted">
-										{debouncedVideoUrl ? "URL tidak valid" : "Masukkan URL YouTube untuk preview"}
-									</Typography>
-								</div>
-							)}
-						</div>
+						<form.Subscribe selector={(state) => state.values.videoUrl}>
+							{(videoUrl) => <VideoPreview url={videoUrl} />}
+						</form.Subscribe>
 					)}
 
 					<div className="space-y-2">
@@ -190,5 +175,15 @@ function RouteComponent() {
 				</form.Form>
 			</form.AppForm>
 		</div>
+	);
+}
+
+function RouteComponent() {
+	const { contentId: rawContentId } = Route.useParams();
+
+	return (
+		<AdminContentEditorLoader rawContentId={rawContentId}>
+			{(contentId, data) => <VideoEditorForm key={contentId} contentId={contentId} initialVideo={data.video} />}
+		</AdminContentEditorLoader>
 	);
 }

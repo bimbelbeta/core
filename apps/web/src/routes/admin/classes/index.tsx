@@ -86,11 +86,6 @@ function RouteComponent() {
 				}
 			>
 				<Typography variant="title">Kelas</Typography>
-				{subjectsQuery.data && (
-					<Typography variant="body" tone="muted">
-						{items.length} subject
-					</Typography>
-				)}
 			</AdminPageHeader>
 
 			<ClassesTableContent

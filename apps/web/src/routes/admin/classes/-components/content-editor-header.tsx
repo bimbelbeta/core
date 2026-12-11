@@ -1,3 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
+import { notFound } from "@tanstack/react-router";
+import Loader from "@/components/shared/loader";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import {
 	AlertDialog,
@@ -14,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Typography } from "@/components/ui/typography";
 import { useFieldContext } from "@/lib/form-context";
+import { type BodyOutputs, orpc } from "@/lib/orpc";
+import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 interface AdminContentDeleteDialogProps {
 	triggerLabel: string;
@@ -71,4 +76,33 @@ export function ContentEditorField({ label }: { label: string }) {
 			<FieldError errors={field.state.meta.errors} />
 		</div>
 	);
+}
+
+type AdminContentData = NonNullable<BodyOutputs["subject"]["findContent"]>;
+
+export function AdminContentEditorLoader({
+	rawContentId,
+	children,
+}: {
+	rawContentId: string;
+	children: (contentId: number, data: AdminContentData) => React.ReactNode;
+}) {
+	const contentId = parseRouteParamToNumber(rawContentId);
+	const content = useQuery(
+		orpc.subject.findContent.queryOptions({
+			input: { contentId },
+		}),
+	);
+
+	if (content.isPending) {
+		return <Loader />;
+	}
+
+	if (content.isError) {
+		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
+	}
+
+	if (!content.data) throw notFound();
+
+	return <>{children(contentId, content.data)}</>;
 }

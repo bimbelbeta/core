@@ -55,6 +55,7 @@ interface AdminTableBodyProps {
 	onRetry?: () => void;
 	emptyMessage?: string;
 	emptyAction?: React.ReactNode;
+	onResetFilters?: () => void;
 	columns?: number;
 	className?: string;
 }
@@ -67,6 +68,7 @@ export function AdminTableBody({
 	onRetry,
 	emptyMessage = "Tidak ada data ditemukan.",
 	emptyAction,
+	onResetFilters,
 	columns = 6,
 	className,
 }: AdminTableBodyProps) {
@@ -98,12 +100,19 @@ export function AdminTableBody({
 	}
 
 	if (isEmpty) {
+		const action =
+			emptyAction ??
+			(onResetFilters && (
+				<Button variant="outline" size="xs" onClick={onResetFilters}>
+					Hapus filter
+				</Button>
+			));
 		return (
 			<TableBody>
 				<TableRow>
 					<TableCell colSpan={colSpan} className="h-32 text-center">
 						<p>{emptyMessage}</p>
-						{emptyAction && <div className="mt-3 flex justify-center">{emptyAction}</div>}
+						{action && <div className="mt-3 flex justify-center">{action}</div>}
 					</TableCell>
 				</TableRow>
 			</TableBody>
