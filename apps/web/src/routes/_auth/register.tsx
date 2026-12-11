@@ -90,24 +90,29 @@ function SignUpForm() {
 		onSubmit: async ({ value }) => {
 			setError(null);
 			setSubmitted(true);
-			await authClient.signUp.email(
-				{
-					email: value.email.trim(),
-					password: value.password,
-					name: value.name.trim(),
-				},
-				{
-					onSuccess: () => {
-						navigate({
-							to: "/login",
-						});
+			try {
+				await authClient.signUp.email(
+					{
+						email: value.email.trim(),
+						password: value.password,
+						name: value.name.trim(),
 					},
-					onError: (ctx) => {
-						setSubmitted(false);
-						setError(translateRegisterError(ctx.error.message || ctx.error.statusText));
+					{
+						onSuccess: () => {
+							navigate({
+								to: "/login",
+							});
+						},
+						onError: (ctx) => {
+							setSubmitted(false);
+							setError(translateRegisterError(ctx.error.message || ctx.error.statusText));
+						},
 					},
-				},
-			);
+				);
+			} catch {
+				setSubmitted(false);
+				setError("Terjadi kesalahan saat mendaftar. Silakan coba lagi.");
+			}
 		},
 		validators: {
 			onSubmit: signUpSchema,

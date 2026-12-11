@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { orpc } from "@/lib/orpc";
 
-type ContentProgressKind = "note" | "practiceQuestions";
+type ContentProgressKind = "video" | "note" | "practiceQuestions";
 
 export function useContentWithProgress(contentId: number, kind: ContentProgressKind) {
 	const queryClient = useQueryClient();
@@ -19,15 +19,29 @@ export function useContentWithProgress(contentId: number, kind: ContentProgressK
 				queryClient.invalidateQueries({
 					queryKey: orpc.subject.stats.key(),
 				});
+				queryClient.invalidateQueries({
+					queryKey: orpc.subject.listContent.key(),
+				});
 			},
 		}),
 	);
 
-	const hasTarget = kind === "note" ? Boolean(content.data?.note) : Boolean(content.data?.practiceQuestions);
+	const hasTarget =
+		kind === "video"
+			? Boolean(content.data?.video)
+			: kind === "note"
+				? Boolean(content.data?.note)
+				: Boolean(content.data?.practiceQuestions);
 
 	useEffect(() => {
 		if (!hasTarget) return;
-		mutate(kind === "note" ? { contentId, noteCompleted: true } : { contentId, practiceQuestionsCompleted: true });
+		const payload =
+			kind === "video"
+				? { contentId, videoCompleted: true }
+				: kind === "note"
+					? { contentId, noteCompleted: true }
+					: { contentId, practiceQuestionsCompleted: true };
+		mutate(payload);
 	}, [hasTarget, contentId, kind, mutate]);
 
 	return content;

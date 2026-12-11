@@ -1,11 +1,10 @@
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
-import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
-import { AdminRowActions } from "@/components/admin/admin-row-actions";
+import { AdminRowActions, AdminRowLinkItem } from "@/components/admin/admin-row-actions";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
@@ -17,8 +16,6 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
-import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
@@ -68,6 +65,7 @@ function RouteComponent() {
 	} = useListSearch(navigate, { search, isActive }, limit, pageInfo);
 	const handleSearch = (value: string) => setFilter("search", value);
 	const handleStatusChange = (value: string) => setFilter("isActive", value === "all" ? undefined : value === "true");
+	const hasFilters = Boolean(search || isActive !== undefined);
 
 	return (
 		<AdminPageRoot>
@@ -125,15 +123,9 @@ function RouteComponent() {
 							isEmpty={!isLoading && data?.items.length === 0}
 							columns={6}
 							emptyMessage={
-								search ? "Tidak ada universitas yang cocok dengan pencarian ini." : "Belum ada universitas."
+								hasFilters ? "Tidak ada universitas yang cocok dengan filter ini." : "Belum ada universitas."
 							}
-							emptyAction={
-								search ? (
-									<Button variant="outline" size="xs" onClick={handleReset}>
-										Hapus filter
-									</Button>
-								) : undefined
-							}
+							onResetFilters={hasFilters ? handleReset : undefined}
 						>
 							{data?.items.map((uni) => (
 								<AdminTableRow key={uni.id}>
@@ -171,13 +163,13 @@ function RouteComponent() {
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">
 										<AdminRowActions label={`Aksi untuk ${uni.name}`}>
-											<DropdownMenuItem
+											<AdminRowLinkItem
 												render={
 													<Link to="/admin/passing-grades/$universityId" params={{ universityId: uni.id.toString() }} />
 												}
 											>
-												<ArrowSquareOutIcon className="size-4" /> Buka detail
-											</DropdownMenuItem>
+												Buka detail
+											</AdminRowLinkItem>
 										</AdminRowActions>
 									</AdminTableCell>
 								</AdminTableRow>

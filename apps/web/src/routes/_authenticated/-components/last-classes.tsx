@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, BookOpenTextIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { LastContentViewedCard } from "@/components/classes/last-content-viewed-card";
@@ -29,6 +29,7 @@ export const LastClasses = () => {
 			<section>
 				<Typography variant="subtitle2">Kelas terakhirmu</Typography>
 				<EmptyState
+					icon={<BookOpenTextIcon className="text-muted-foreground size-14" weight="duotone" />}
 					title="Kamu belum melihat kelas apapun"
 					desc={null}
 					action={
@@ -44,7 +45,7 @@ export const LastClasses = () => {
 	return (
 		<section>
 			<Typography variant="subtitle2" className="mb-4">
-				Kelas Terakhir
+				Kelas terakhirmu
 			</Typography>
 			<div className="space-y-6">
 				{data.map((view, idx) => (

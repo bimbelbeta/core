@@ -40,10 +40,10 @@ export function GuidelineActivity({ level }: GuidelineActivityProps) {
 	return (
 		<section className="flex flex-col gap-6">
 			<section className="space-y-4">
-				<div className="flex items-end justify-between gap-4">
+				<div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
 					<div className="space-y-1">
 						<Typography variant="subtitle2">Tryout yang tersedia</Typography>
-						<Typography tone="muted">Pilih tryout publik yang tersedia untuk mulai mengerjakan.</Typography>
+						<Typography tone="muted">Pilih tryout yang tersedia untuk mulai mengerjakan.</Typography>
 					</div>
 					<Dialog>
 						<DialogTrigger render={<Button variant="outline" size="sm" />}>

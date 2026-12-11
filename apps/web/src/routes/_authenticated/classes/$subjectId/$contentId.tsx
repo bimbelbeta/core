@@ -6,13 +6,36 @@ import { PremiumGateModal } from "@/components/premium/premium-gate-modal";
 import { BackButton } from "@/components/shared/back-button";
 import { NextButton } from "@/components/shared/next-button";
 import { Container } from "@/components/ui/container";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 export const Route = createFileRoute("/_authenticated/classes/$subjectId/$contentId")({
 	component: RouteComponent,
 });
+
+type LessonTab = "video" | "notes" | "latihan-soal";
+
+const ALL_LESSON_TABS = [
+	{ value: "video", label: "Video Materi", to: "/classes/$subjectId/$contentId/video", key: "video" },
+	{ value: "notes", label: "Catatan Materi", to: "/classes/$subjectId/$contentId/notes", key: "note" },
+	{
+		value: "latihan-soal",
+		label: "Latihan Soal",
+		to: "/classes/$subjectId/$contentId/latihan-soal",
+		key: "practiceQuestions",
+	},
+] as const;
+
+function resolveLessonNavigation(
+	currentTab: LessonTab,
+	data?: { video: unknown; note: unknown; practiceQuestions: unknown },
+) {
+	const lessonTabs = data ? ALL_LESSON_TABS.filter((tab) => Boolean(data[tab.key])) : ALL_LESSON_TABS;
+	const currentIndex = lessonTabs.findIndex((tab) => tab.value === currentTab);
+	const nextTab = currentIndex >= 0 ? (lessonTabs[currentIndex + 1]?.to ?? null) : null;
+	return { lessonTabs, nextTab };
+}
 
 function RouteComponent() {
 	const { subjectId, contentId: rawContentId } = Route.useParams();
@@ -42,25 +65,39 @@ function RouteComponent() {
 	}
 
 	const params = { subjectId, contentId: rawContentId };
-	const currentTab = matchRoute({ to: "/classes/$subjectId/$contentId/latihan-soal", params })
+	const currentTab: LessonTab = matchRoute({ to: "/classes/$subjectId/$contentId/latihan-soal", params })
 		? "latihan-soal"
 		: matchRoute({ to: "/classes/$subjectId/$contentId/notes", params })
 			? "notes"
 			: "video";
 
+	const { lessonTabs, nextTab } = resolveLessonNavigation(currentTab, content.data);
+
 	return (
 		<Container variant="sheet">
 			<div className="flex justify-between">
-				{currentTab === "video" ? (
-					<BackButton to="/classes/$subjectId" params={{ subjectId }} />
-				) : (
-					<BackButton to="/classes/$subjectId/$contentId/video" params={params} />
-				)}
-				{currentTab === "video" && <NextButton to="/classes/$subjectId/$contentId/notes" params={params} />}
-				{currentTab === "notes" && <NextButton to="/classes/$subjectId/$contentId/latihan-soal" params={params} />}
+				<BackButton to="/classes/$subjectId" params={{ subjectId }} />
+				{nextTab && <NextButton to={nextTab} params={params} />}
 			</div>
 
-			<Tabs value={currentTab}>
+			<Tabs
+				value={currentTab}
+				onValueChange={(value) => {
+					const target = lessonTabs.find((tab) => tab.value === value);
+					if (target) {
+						navigate({ to: target.to, params });
+					}
+				}}
+			>
+				{lessonTabs.length > 1 && (
+					<TabsList className="mb-4">
+						{lessonTabs.map((tab) => (
+							<TabsTrigger key={tab.value} value={tab.value}>
+								{tab.label}
+							</TabsTrigger>
+						))}
+					</TabsList>
+				)}
 				<TabsContent value={currentTab}>
 					<Outlet />
 				</TabsContent>

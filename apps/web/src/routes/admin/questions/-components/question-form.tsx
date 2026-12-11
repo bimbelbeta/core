@@ -127,6 +127,89 @@ interface QuestionFormProps {
 	onCancel: () => void;
 }
 
+function buildQuestionPayload(
+	questionType: QuestionType,
+	choices: Choice[],
+	value: {
+		content: Record<string, unknown> | undefined;
+		discussion: Record<string, unknown> | undefined;
+		essayCorrectAnswer: string;
+		tags: string[];
+	},
+) {
+	const hasChoices = questionType === "multiple_choice" || questionType === "multiple_choice_complex";
+	return {
+		content: value.content ?? "",
+		discussion: value.discussion ?? "",
+		essayCorrectAnswer: questionType === "essay" ? value.essayCorrectAnswer : undefined,
+		tags: value.tags.length > 0 ? value.tags : undefined,
+		hasChoices,
+		choices,
+	};
+}
+
+function AnswerEditorSection({
+	isEdit,
+	questionType,
+	choices,
+	essayField,
+	onTypeChange,
+	onChoicesChange,
+}: {
+	isEdit: boolean;
+	questionType: QuestionType;
+	choices: Choice[];
+	essayField: React.ReactNode;
+	onTypeChange: (type: QuestionType) => void;
+	onChoicesChange: (choices: Choice[]) => void;
+}) {
+	const description = isEdit
+		? questionType === "essay"
+			? "Kunci jawaban acuan penilaian esai."
+			: "Pilihan bertanda benar adalah kunci jawaban."
+		: "Tipe soal menentukan bentuk kunci jawaban.";
+
+	return (
+		<AdminSection title="Jawaban" description={description}>
+			{isEdit ? (
+				questionType === "essay" ? (
+					essayField
+				) : (
+					<ChoicesEditor
+						complex={questionType === "multiple_choice_complex"}
+						choices={choices}
+						onChange={onChoicesChange}
+					/>
+				)
+			) : (
+				<Tabs
+					value={questionType}
+					onValueChange={(val) => {
+						if (QuestionTypeSchema.allows(val)) onTypeChange(val);
+					}}
+				>
+					<TabsList>
+						<TabsTrigger value="multiple_choice">{QUESTION_TYPE_SHORT_LABELS.multiple_choice}</TabsTrigger>
+						<TabsTrigger value="multiple_choice_complex">
+							{QUESTION_TYPE_SHORT_LABELS.multiple_choice_complex}
+						</TabsTrigger>
+						<TabsTrigger value="essay">{QUESTION_TYPE_SHORT_LABELS.essay}</TabsTrigger>
+					</TabsList>
+					<TabsContent value="multiple_choice" className="mt-4">
+						<ChoicesEditor complex={false} choices={choices} onChange={onChoicesChange} />
+					</TabsContent>
+					<TabsContent value="multiple_choice_complex" className="mt-4">
+						<ChoicesEditor complex choices={choices} onChange={onChoicesChange} />
+					</TabsContent>
+					<TabsContent value="essay" className="mt-4">
+						{essayField}
+					</TabsContent>
+				</Tabs>
+			)}
+		</AdminSection>
+	);
+}
+
 export function QuestionForm({
 	question,
 	initialType = "multiple_choice",
@@ -195,27 +278,31 @@ export function QuestionForm({
 			tags: initialTags,
 		},
 		onSubmit: async ({ value }) => {
-			const hasChoices = questionType === "multiple_choice" || questionType === "multiple_choice_complex";
+			const payload = buildQuestionPayload(questionType, choices, value);
 			if (question) {
 				await updateMutation.mutateAsync({
 					id: question.id,
-					content: value.content ?? "",
-					discussion: value.discussion ?? "",
-					essayCorrectAnswer: questionType === "essay" ? value.essayCorrectAnswer : undefined,
-					tags: value.tags.length > 0 ? value.tags : undefined,
-					choices: hasChoices
-						? choices.map((c) => ({ id: c.id > 0 ? c.id : undefined, content: c.content, isCorrect: c.isCorrect }))
+					content: payload.content,
+					discussion: payload.discussion,
+					essayCorrectAnswer: payload.essayCorrectAnswer,
+					tags: payload.tags,
+					choices: payload.hasChoices
+						? payload.choices.map((c) => ({
+								id: c.id > 0 ? c.id : undefined,
+								content: c.content,
+								isCorrect: c.isCorrect,
+							}))
 						: undefined,
 				});
 				return;
 			}
 			await createMutation.mutateAsync({
 				type: questionType,
-				content: value.content ?? "",
-				discussion: value.discussion ?? "",
-				essayCorrectAnswer: questionType === "essay" ? value.essayCorrectAnswer : undefined,
-				tags: value.tags.length > 0 ? value.tags : undefined,
-				choices: hasChoices ? choices : undefined,
+				content: payload.content,
+				discussion: payload.discussion,
+				essayCorrectAnswer: payload.essayCorrectAnswer,
+				tags: payload.tags,
+				choices: payload.hasChoices ? payload.choices : undefined,
 			});
 		},
 		validators: {
@@ -296,52 +383,14 @@ export function QuestionForm({
 									</form.Field>
 								</AdminSection>
 
-								<AdminSection
-									title="Jawaban"
-									description={
-										question
-											? questionType === "essay"
-												? "Kunci jawaban acuan penilaian esai."
-												: "Pilihan bertanda benar adalah kunci jawaban."
-											: "Tipe soal menentukan bentuk kunci jawaban."
-									}
-								>
-									{question ? (
-										questionType === "essay" ? (
-											essayField
-										) : (
-											<ChoicesEditor
-												complex={questionType === "multiple_choice_complex"}
-												choices={choices}
-												onChange={setChoices}
-											/>
-										)
-									) : (
-										<Tabs
-											value={questionType}
-											onValueChange={(val) => {
-												if (QuestionTypeSchema.allows(val)) setQuestionType(val);
-											}}
-										>
-											<TabsList>
-												<TabsTrigger value="multiple_choice">{QUESTION_TYPE_SHORT_LABELS.multiple_choice}</TabsTrigger>
-												<TabsTrigger value="multiple_choice_complex">
-													{QUESTION_TYPE_SHORT_LABELS.multiple_choice_complex}
-												</TabsTrigger>
-												<TabsTrigger value="essay">{QUESTION_TYPE_SHORT_LABELS.essay}</TabsTrigger>
-											</TabsList>
-											<TabsContent value="multiple_choice" className="mt-4">
-												<ChoicesEditor complex={false} choices={choices} onChange={setChoices} />
-											</TabsContent>
-											<TabsContent value="multiple_choice_complex" className="mt-4">
-												<ChoicesEditor complex choices={choices} onChange={setChoices} />
-											</TabsContent>
-											<TabsContent value="essay" className="mt-4">
-												{essayField}
-											</TabsContent>
-										</Tabs>
-									)}
-								</AdminSection>
+								<AnswerEditorSection
+									isEdit={isEdit}
+									questionType={questionType}
+									choices={choices}
+									essayField={essayField}
+									onTypeChange={setQuestionType}
+									onChoicesChange={setChoices}
+								/>
 
 								<AdminSection title="Pembahasan" description="Tampil untuk peserta setelah soal selesai.">
 									<form.Field name="discussion">

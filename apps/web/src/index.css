@@ -507,7 +507,7 @@
 	& [data-slot="table-container"] {
 		@apply min-h-0 flex-1 overflow-auto;
 	}
-	& [data-slot="checkbox"][data-state="unchecked"] {
+	& [data-slot="checkbox"][data-unchecked] {
 		@apply border-neutral-600 shadow-none;
 	}
 	& [data-slot="table-row"] {
