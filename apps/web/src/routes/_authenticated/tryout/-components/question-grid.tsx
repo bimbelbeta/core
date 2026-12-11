@@ -1,17 +1,16 @@
+import { memo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 
-export function QuestionGrid() {
-	const {
-		currentQuestionIndex,
-		raguRaguIds,
-		answers,
-		complexAnswers,
-		essayAnswers,
-		questions,
-		setCurrentQuestionIndex,
-	} = useTryoutStore();
+export const QuestionGrid = memo(function QuestionGrid() {
+	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
+	const raguRaguIds = useTryoutStore((state) => state.raguRaguIds);
+	const answers = useTryoutStore((state) => state.answers);
+	const complexAnswers = useTryoutStore((state) => state.complexAnswers);
+	const essayAnswers = useTryoutStore((state) => state.essayAnswers);
+	const questions = useTryoutStore((state) => state.questions);
+	const setCurrentQuestionIndex = useTryoutStore((state) => state.setCurrentQuestionIndex);
 
 	const handleQuestionClick = (index: number) => {
 		setCurrentQuestionIndex(index);
@@ -54,4 +53,4 @@ export function QuestionGrid() {
 			</CardContent>
 		</Card>
 	);
-}
+});

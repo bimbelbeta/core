@@ -30,7 +30,10 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 
 	return {
 		async start(input: StartTryoutInput, caller: Session["user"]) {
-			const tryoutData = await repository.findPublishedTryoutWithSubtests(input.id);
+			const [tryoutData, existingAttempt] = await Promise.all([
+				repository.findPublishedTryoutWithSubtests(input.id),
+				repository.findAttempt(input.id, caller.id),
+			]);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 			const now = new Date();
@@ -38,7 +41,6 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 			if (availability === "upcoming") throw new DomainError("BAD_REQUEST", "Tryout belum dimulai");
 			if (availability === "expired") throw new DomainError("BAD_REQUEST", "Tryout sudah selesai");
 
-			const existingAttempt = await repository.findAttempt(input.id, caller.id);
 			if (existingAttempt) {
 				if (existingAttempt.isRevoked) {
 					throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");

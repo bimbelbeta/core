@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 
 export function QuestionPanel() {
-	const { currentQuestion } = useTryoutStore();
+	const currentQuestion = useTryoutStore((state) => state.currentQuestion);
 	const isComplexQuestion = currentQuestion?.type === "multiple_choice_complex";
 
 	return (

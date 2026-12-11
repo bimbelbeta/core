@@ -2,25 +2,28 @@ import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { readTiptapContent } from "@/lib/content-utils";
 import type { ReviewQuestion, TryoutQuestion } from "@/types/question";
 
-export type SubtestQuestionRow = {
+export type ActiveSubtestQuestionRow = {
 	questionId: number;
 	questionContent: string;
 	questionContentJson: unknown;
 	questionType: QuestionType;
-	essayCorrectAnswer?: string | null;
-	discussion: string;
-	discussionJson: unknown;
 	choiceId: number | null;
 	choiceContent: string | null;
 	choiceCode: string | null;
-	isCorrectChoice: boolean | null;
 	userSelectedChoiceId: number | null;
 	userSelectedChoiceIds: number[] | null;
 	userEssayAnswer: string | null;
 	userIsDoubtful: boolean | null;
 };
 
-function buildBaseQuestion(row: SubtestQuestionRow) {
+export type SubtestQuestionRow = ActiveSubtestQuestionRow & {
+	essayCorrectAnswer?: string | null;
+	discussion: string;
+	discussionJson: unknown;
+	isCorrectChoice: boolean | null;
+};
+
+function buildBaseQuestion(row: ActiveSubtestQuestionRow) {
 	return {
 		id: row.questionId,
 		content: readTiptapContent(row.questionContentJson, row.questionContent),
@@ -34,11 +37,11 @@ function buildBaseQuestion(row: SubtestQuestionRow) {
 	};
 }
 
-function groupSubtestQuestions<TQuestion extends { choices: TChoice[] }, TChoice>(
-	rows: SubtestQuestionRow[],
-	createQuestion: (row: SubtestQuestionRow) => TQuestion,
-	createChoice: (row: SubtestQuestionRow) => TChoice,
-): TQuestion[] {
+function groupSubtestQuestions<
+	TRow extends ActiveSubtestQuestionRow,
+	TQuestion extends { choices: TChoice[] },
+	TChoice,
+>(rows: TRow[], createQuestion: (row: TRow) => TQuestion, createChoice: (row: TRow) => TChoice): TQuestion[] {
 	const map = new Map<number, TQuestion>();
 	for (const row of rows) {
 		if (!map.has(row.questionId)) {
@@ -51,7 +54,7 @@ function groupSubtestQuestions<TQuestion extends { choices: TChoice[] }, TChoice
 	return Array.from(map.values());
 }
 
-export function flattenTryoutQuestions(rows: SubtestQuestionRow[]): TryoutQuestion[] {
+export function flattenTryoutQuestions(rows: ActiveSubtestQuestionRow[]): TryoutQuestion[] {
 	return groupSubtestQuestions(
 		rows,
 		(row) => ({ ...buildBaseQuestion(row), choices: [] }),

@@ -15,8 +15,7 @@ export function EssayForm({
 	saveAnswer: (data: { tryoutId: number; questionId: number; essayAnswer: string }) => void;
 	isPending: boolean;
 }) {
-	const { essayAnswers } = useTryoutStore();
-	const defaultAnswer = essayAnswers[questionId] ?? "";
+	const defaultAnswer = useTryoutStore((state) => state.essayAnswers[questionId] ?? "");
 
 	const [value, setValue] = useState(defaultAnswer);
 	const [showSaved, setShowSaved] = useState(false);

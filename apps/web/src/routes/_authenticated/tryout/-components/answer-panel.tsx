@@ -28,17 +28,15 @@ export function AnswerPanel() {
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
 	const queryClient = useQueryClient();
-	const {
-		answers,
-		setAnswer,
-		removeAnswer,
-		complexAnswers,
-		setComplexAnswer,
-		removeComplexAnswer,
-		currentQuestion,
-		setEssayAnswer,
-	} = useTryoutStore();
+	const currentQuestion = useTryoutStore((state) => state.currentQuestion);
 	const questionId = currentQuestion?.id;
+	const storedAnswerId = useTryoutStore((state) => (questionId ? state.answers[questionId] : undefined));
+	const storedComplexIds = useTryoutStore((state) => (questionId ? state.complexAnswers[questionId] : undefined));
+	const setAnswer = useTryoutStore((state) => state.setAnswer);
+	const removeAnswer = useTryoutStore((state) => state.removeAnswer);
+	const setComplexAnswer = useTryoutStore((state) => state.setComplexAnswer);
+	const removeComplexAnswer = useTryoutStore((state) => state.removeComplexAnswer);
+	const setEssayAnswer = useTryoutStore((state) => state.setEssayAnswer);
 
 	useEffect(() => {
 		const prefix = `${tryoutId}:`;
@@ -149,9 +147,7 @@ export function AnswerPanel() {
 		500,
 	);
 
-	const selectedAnswerId = questionId
-		? (answers[questionId] ?? currentQuestion?.userAnswer?.selectedChoiceId)
-		: undefined;
+	const selectedAnswerId = questionId ? (storedAnswerId ?? currentQuestion?.userAnswer?.selectedChoiceId) : undefined;
 
 	const handleSelectAnswer = (choiceId: number) => {
 		if (!questionId) return;
@@ -169,7 +165,7 @@ export function AnswerPanel() {
 
 	const selectedComplexIds =
 		questionId && currentQuestion?.type === "multiple_choice_complex"
-			? (complexAnswers[questionId] ?? currentQuestion?.userAnswer?.selectedChoiceIds ?? [])
+			? (storedComplexIds ?? currentQuestion?.userAnswer?.selectedChoiceIds ?? [])
 			: [];
 
 	const handleToggleComplexCorrect = (choiceId: number) => {

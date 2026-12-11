@@ -21,6 +21,7 @@ interface TryoutStore {
 	setAnswer: (questionId: number, choiceId: number) => void;
 	setComplexAnswer: (questionId: number, choiceIds: number[]) => void;
 	setEssayAnswer: (questionId: number, answer: string) => void;
+	hydrateAnswers: (questions: TryoutQuestion[]) => void;
 	removeAnswer: (questionId: number) => void;
 	removeComplexAnswer: (questionId: number) => void;
 	toggleRaguRagu: (questionId: number) => void;
@@ -68,6 +69,31 @@ export const useTryoutStore = create<TryoutStore>((set, _get) => ({
 		set((state) => ({
 			essayAnswers: { ...state.essayAnswers, [questionId]: answer },
 		})),
+
+	hydrateAnswers: (questions) =>
+		set((state) => {
+			const answers = { ...state.answers };
+			const complexAnswers = { ...state.complexAnswers };
+			const essayAnswers = { ...state.essayAnswers };
+			const raguRaguIds = new Set<number>();
+
+			for (const question of questions) {
+				if (question.userAnswer?.essayAnswer) {
+					essayAnswers[question.id] = question.userAnswer.essayAnswer;
+				}
+				if (question.userAnswer?.selectedChoiceId) {
+					answers[question.id] = question.userAnswer.selectedChoiceId;
+				}
+				if ((question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0) {
+					complexAnswers[question.id] = question.userAnswer.selectedChoiceIds ?? [];
+				}
+				if (question.userAnswer?.isDoubtful) {
+					raguRaguIds.add(question.id);
+				}
+			}
+
+			return { answers, complexAnswers, essayAnswers, raguRaguIds };
+		}),
 
 	removeAnswer: (questionId) =>
 		set((state) => {
@@ -125,6 +151,7 @@ export interface UpdateTryoutAnswerPayload {
 	selectedChoiceId?: number | null;
 	selectedChoiceIds?: number[] | null;
 	essayAnswer?: string | null;
+	isDoubtful?: boolean;
 	answerType?: string;
 }
 
@@ -168,6 +195,7 @@ export function updateTryoutAnswerCache<
 						...(payload.selectedChoiceId !== undefined ? { selectedChoiceId: payload.selectedChoiceId } : {}),
 						...(payload.selectedChoiceIds !== undefined ? { selectedChoiceIds: payload.selectedChoiceIds } : {}),
 						...(payload.essayAnswer !== undefined ? { essayAnswer: payload.essayAnswer } : {}),
+						...(payload.isDoubtful !== undefined ? { isDoubtful: payload.isDoubtful } : {}),
 					},
 				};
 			}),

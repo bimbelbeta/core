@@ -1,7 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
-import type { BodyOutputs } from "@/lib/orpc";
+import { type BodyOutputs, orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { QuestionBody } from "./question-body";
@@ -9,34 +10,24 @@ import { QuestionFooter } from "./question-footer";
 import { QuestionGrid } from "./question-grid";
 import { QuestionHeader } from "./question-header";
 
-type CountdownProps = {
-	hours: string;
-	minutes: string;
-	seconds: string;
-	isExpired: boolean;
-};
-
-interface TryoutQuestionsProps {
-	countdownProps: CountdownProps;
-	data: NonNullable<BodyOutputs["tryout"]["find"]>;
-}
-
 const EMPTY_QUESTIONS: NonNullable<NonNullable<BodyOutputs["tryout"]["find"]>["currentSubtest"]>["questions"] = [];
 
-export function TryoutQuestions({ countdownProps, data }: TryoutQuestionsProps) {
+export function TryoutQuestions() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
-	const {
-		view,
-		currentQuestion,
-		currentQuestionIndex,
-		setCurrentQuestionIndex,
-		setCurrentQuestion,
-		setComplexAnswer,
-		setEssayAnswer,
-		setAnswer,
-		setQuestions,
-	} = useTryoutStore();
+	const { data } = useQuery(
+		orpc.tryout.find.queryOptions({
+			input: { id: tryoutId },
+		}),
+	);
+	const view = useTryoutStore((state) => state.view);
+	const hasCurrentQuestion = useTryoutStore((state) => state.currentQuestion !== null);
+	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
+	const setCurrentQuestionIndex = useTryoutStore((state) => state.setCurrentQuestionIndex);
+	const setCurrentQuestion = useTryoutStore((state) => state.setCurrentQuestion);
+	const setQuestions = useTryoutStore((state) => state.setQuestions);
+	const hydrateAnswers = useTryoutStore((state) => state.hydrateAnswers);
+	const showQuestionGrid = useTryoutStore((state) => state.showQuestionGrid);
 
 	const questions = data?.currentSubtest?.questions ?? EMPTY_QUESTIONS;
 	const subtestId = data?.currentSubtest?.id;
@@ -44,7 +35,6 @@ export function TryoutQuestions({ countdownProps, data }: TryoutQuestionsProps) 
 	const prevTryoutId = useRef<number | null>(null);
 	const prevSubtestId = useRef<number | null>(null);
 
-	// Reset store when tryoutId changes (navigating between different tryouts)
 	useEffect(() => {
 		if (prevTryoutId.current !== null && prevTryoutId.current !== tryoutId) {
 			useTryoutStore.getState().reset();
@@ -53,7 +43,6 @@ export function TryoutQuestions({ countdownProps, data }: TryoutQuestionsProps) 
 		prevTryoutId.current = tryoutId;
 	}, [tryoutId]);
 
-	// Reset refs when subtestId changes (moving to next subtest within same tryout)
 	useEffect(() => {
 		if (prevSubtestId.current !== null && prevSubtestId.current !== subtestId) {
 			hasInitialized.current = false;
@@ -61,55 +50,34 @@ export function TryoutQuestions({ countdownProps, data }: TryoutQuestionsProps) 
 		prevSubtestId.current = subtestId ?? null;
 	}, [subtestId]);
 
-	// Update stores when current index is past max
 	useEffect(() => {
 		if (questions.length > 0 && currentQuestionIndex >= questions.length) {
 			setCurrentQuestionIndex(questions.length - 1);
 		}
 	}, [questions.length, currentQuestionIndex, setCurrentQuestionIndex]);
 
-	// Update store to store current question information
 	useEffect(() => {
-		setCurrentQuestion(questions[currentQuestionIndex]);
+		setCurrentQuestion(questions[currentQuestionIndex] ?? null);
 	}, [questions, currentQuestionIndex, setCurrentQuestion]);
 
 	useEffect(() => {
 		setQuestions(questions);
 	}, [questions, setQuestions]);
 
-	// Sync saved essay answers from API to store (once on mount)
 	useEffect(() => {
 		if (hasInitialized.current) return;
 		hasInitialized.current = true;
+		hydrateAnswers(questions);
+	}, [questions, hydrateAnswers]);
 
-		const newRaguRaguIds = new Set<number>();
-		questions.forEach((question) => {
-			if (question.userAnswer?.essayAnswer) {
-				setEssayAnswer(question.id, question.userAnswer.essayAnswer);
-			}
-			if (question.userAnswer?.selectedChoiceId) {
-				setAnswer(question.id, question.userAnswer.selectedChoiceId);
-			}
-			if ((question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0) {
-				setComplexAnswer(question.id, question.userAnswer.selectedChoiceIds ?? []);
-			}
-			if (question.userAnswer?.isDoubtful) {
-				newRaguRaguIds.add(question.id);
-			}
-		});
-		useTryoutStore.setState({ raguRaguIds: newRaguRaguIds });
-	}, [questions, setComplexAnswer, setEssayAnswer, setAnswer]);
-
-	const showQuestionGrid = useTryoutStore((state) => state.showQuestionGrid);
-
-	if (!data?.currentSubtest || !currentQuestion || view === "greeting") {
+	if (!data?.currentSubtest || !hasCurrentQuestion || view === "greeting") {
 		return null;
 	}
 
 	return (
 		<div className="flex gap-2 max-lg:flex-col-reverse">
 			<Card variant="panel" className="flex-1">
-				<QuestionHeader countdownProps={countdownProps} />
+				<QuestionHeader />
 				<QuestionBody />
 				<QuestionFooter />
 			</Card>
