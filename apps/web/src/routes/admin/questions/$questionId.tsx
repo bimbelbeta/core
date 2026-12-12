@@ -1,15 +1,9 @@
-import { ChatTextIcon, CheckIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ChatTextIcon, CheckIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import {
-	AdminBackLink,
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageRoot,
-	AdminSection,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot, AdminSection } from "@/components/admin/admin-page";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -23,6 +17,7 @@ import { DetailPageSkeleton } from "@/components/admin/detail-page-skeleton";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Typography } from "@/components/ui/typography";
 import { hasTiptapContent } from "@/lib/content-text";
@@ -38,7 +33,7 @@ const searchSchema = type({
 });
 
 export const Route = createFileRoute("/admin/questions/$questionId")({
-	staticData: { breadcrumb: "Detail soal", breadcrumbParent: { label: "Bank soal", to: "/admin/questions" } },
+	staticData: { breadcrumb: "Detail Soal" },
 	validateSearch: searchSchema,
 	component: QuestionDetailPage,
 });
@@ -85,75 +80,80 @@ function QuestionDetailPage() {
 
 	const hasChoices = (question.type === "multiple_choice" || question.type === "multiple_choice_complex") && choices;
 
+	const backLink =
+		tryoutId && subtestId ? (
+			<Link
+				to="/admin/tryouts/$tryoutId"
+				params={{ tryoutId: tryoutId.toString() }}
+				search={{ tab: "subtests", subtest: subtestId }}
+			/>
+		) : (
+			<Link to="/admin/questions" />
+		);
+
 	return (
-		<AdminPageRoot>
+		<AdminPageRoot className="max-w-none sm:gap-5">
 			<AdminPageHeader
 				actions={
-					<Button variant="outline" size="xs" onClick={() => setIsEditing(true)}>
-						<PencilSimpleIcon className="size-3.5" />
-						Edit
+					<Button variant="brand" size="sm" onClick={() => setIsEditing(true)}>
+						<PencilSimpleIcon className="size-4" />
+						Edit Soal
 					</Button>
 				}
 			>
-				{tryoutId && subtestId ? (
-					<AdminBackLink
-						to="/admin/tryouts/$tryoutId"
-						params={{ tryoutId: tryoutId.toString() }}
-						search={{ tab: "subtests", subtest: subtestId }}
-					>
-						Kembali ke subtest
-					</AdminBackLink>
-				) : (
-					<AdminBackLink to="/admin/questions">Kembali ke bank soal</AdminBackLink>
-				)}
-				<Typography variant="title">Soal #{question.id}</Typography>
+				<div className="flex items-center gap-2">
+					<Button variant="ghost" size="icon-xs" aria-label="Kembali" render={backLink}>
+						<ArrowLeftIcon />
+					</Button>
+					<Typography variant="title" weight="bold">
+						Soal #{question.id}
+					</Typography>
+				</div>
 			</AdminPageHeader>
 
-			<AdminPageContent>
-				<div className="xl:grid-cols-detail grid gap-4">
-					<div className="flex min-w-0 flex-col gap-4">
-						<AdminSection title="Konten soal">
-							<TiptapRenderer content={question.content} className="max-w-none rounded-md border p-4" />
-						</AdminSection>
+			<AdminPageContent className="gap-5">
+				<Card variant="panel">
+					<AdminSection title="Konten soal">
+						<TiptapRenderer content={question.content} className="max-w-none rounded-md border p-4" />
+					</AdminSection>
+					<QuestionAnswerSection
+						type={question.type}
+						choices={choices}
+						essayCorrectAnswer={question.essayCorrectAnswer}
+					/>
+				</Card>
 
-						<QuestionAnswerSection
-							type={question.type}
-							choices={choices}
-							essayCorrectAnswer={question.essayCorrectAnswer}
-						/>
+				<Card variant="panel">
+					<AdminSection title="Pembahasan">
+						{hasTiptapContent(question.discussion) ? (
+							<TiptapRenderer content={question.discussion} className="bg-muted/30 max-w-none rounded-md border p-4" />
+						) : (
+							<div className="rounded-md border">
+								<Empty className="min-h-40">
+									<EmptyHeader>
+										<EmptyMedia variant="icon">
+											<ChatTextIcon />
+										</EmptyMedia>
+										<EmptyTitle>Belum ada pembahasan</EmptyTitle>
+										<EmptyDescription>Pembahasan tampil untuk peserta setelah soal selesai.</EmptyDescription>
+									</EmptyHeader>
+									<Button variant="outline" size="xs" onClick={() => setIsEditing(true)}>
+										<PencilSimpleIcon className="size-3.5" />
+										Tulis pembahasan
+									</Button>
+								</Empty>
+							</div>
+						)}
+					</AdminSection>
+				</Card>
 
-						<AdminSection title="Pembahasan">
-							{hasTiptapContent(question.discussion) ? (
-								<TiptapRenderer
-									content={question.discussion}
-									className="bg-muted/30 max-w-none rounded-md border p-4"
-								/>
-							) : (
-								<div className="rounded-md border">
-									<Empty className="min-h-40">
-										<EmptyHeader>
-											<EmptyMedia variant="icon">
-												<ChatTextIcon />
-											</EmptyMedia>
-											<EmptyTitle>Belum ada pembahasan</EmptyTitle>
-											<EmptyDescription>Pembahasan tampil untuk peserta setelah soal selesai.</EmptyDescription>
-										</EmptyHeader>
-										<Button variant="outline" size="xs" onClick={() => setIsEditing(true)}>
-											<PencilSimpleIcon className="size-3.5" />
-											Tulis pembahasan
-										</Button>
-									</Empty>
-								</div>
-							)}
-						</AdminSection>
-					</div>
-
+				<Card variant="panel">
 					<QuestionDetailSidebar
 						type={question.type}
 						choiceCount={hasChoices ? choices.length : undefined}
 						tags={question.tags}
 					/>
-				</div>
+				</Card>
 			</AdminPageContent>
 		</AdminPageRoot>
 	);
@@ -273,7 +273,7 @@ function QuestionDetailSidebar({
 			: questionType;
 
 	return (
-		<aside className="flex min-w-0 flex-col gap-4">
+		<aside className="grid min-w-0 gap-5 sm:grid-cols-2">
 			<AdminSection title="Detail">
 				<dl className="flex flex-col gap-2.5">
 					<div className="flex items-baseline justify-between gap-3">
