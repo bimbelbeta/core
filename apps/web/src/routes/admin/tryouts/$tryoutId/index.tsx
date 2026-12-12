@@ -1,17 +1,19 @@
+import { GearIcon, KeyIcon, ListBulletsIcon, UsersIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { type } from "arktype";
-import { AdminBackLink, AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
-import { AdminStatusLabel } from "@/components/admin/admin-status";
+import { useState } from "react";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Typography } from "@/components/ui/typography";
-import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { TryoutAttemptsTab } from "./-components/tryout-attempts-tab";
+import { TryoutHeaderActions, TryoutSummaryCard, TryoutTitle } from "./-components/tryout-overview";
 import { TryoutSettingsTab } from "./-components/tryout-settings-tab";
 import { AccessCodeSection } from "./-components/tryout-settings-tab/access-code-section";
+import type { TryoutSettingsFormState } from "./-components/tryout-settings-tab/form-state";
 import { TryoutSubtestsTab } from "./-components/tryout-subtests-tab";
 
 const TRYOUT_TABS = ["settings", "subtests", "attempts", "access"] as const;
@@ -32,6 +34,11 @@ function TryoutDetailPage() {
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 	const { tab = "settings", subtest } = Route.useSearch();
 	const navigate = useNavigate();
+	const [settingsState, setSettingsState] = useState<TryoutSettingsFormState>({
+		isDirty: false,
+		canSubmit: false,
+		isSubmitting: false,
+	});
 
 	const { data, isPending, refetch } = useQuery(
 		orpc.admin.tryout.find.queryOptions({
@@ -54,22 +61,20 @@ function TryoutDetailPage() {
 	};
 
 	return (
-		<AdminPageRoot>
-			<AdminPageHeader>
-				<AdminBackLink to="/admin/tryouts">Kembali ke tryout</AdminBackLink>
-				{isPending ? (
-					<Skeleton className="h-7 w-48" />
-				) : (
-					<>
-						<div className="flex flex-wrap items-center gap-2">
-							<Typography variant="title">{tryout!.title}</Typography>
-							<AdminStatusLabel status={tryout!.status} />
-						</div>
-						<Typography variant="body" tone="muted">
-							Dibuat {tryout!.createdAt ? formatDateMedium(new Date(tryout!.createdAt)) : "—"}
-						</Typography>
-					</>
-				)}
+		<AdminPageRoot className="bg-primary-100/40 max-w-none">
+			<AdminPageHeader
+				actions={
+					tryout && (
+						<TryoutHeaderActions
+							tryout={tryout}
+							canSave={tab === "settings" && settingsState.isDirty && settingsState.canSubmit}
+							isSaving={settingsState.isSubmitting}
+							onUpdate={() => refetch()}
+						/>
+					)
+				}
+			>
+				{tryout ? <TryoutTitle tryout={tryout} /> : <Skeleton className="h-7 w-48" />}
 			</AdminPageHeader>
 
 			<AdminPageContent>
@@ -79,31 +84,46 @@ function TryoutDetailPage() {
 						<Skeleton className="h-48 w-full" />
 					</div>
 				) : (
-					<Tabs value={tab} onValueChange={handleTabChange} className="w-full">
-						<TabsList>
-							<TabsTrigger value="settings">Pengaturan</TabsTrigger>
-							<TabsTrigger value="subtests">
-								Subtest
-								<span className="bg-muted-foreground/15 text-foreground/80 text-meta rounded-full px-1.5 py-0.5 font-medium tabular-nums">
-									{subtests.length}
-								</span>
-							</TabsTrigger>
-							<TabsTrigger value="attempts">Percobaan</TabsTrigger>
-							<TabsTrigger value="access">Kode akses</TabsTrigger>
-						</TabsList>
-						<TabsContent value="settings">
-							<TryoutSettingsTab tryout={tryout!} onUpdate={() => refetch()} />
-						</TabsContent>
-						<TabsContent value="subtests">
-							<TryoutSubtestsTab tryoutId={tryoutId} subtests={subtests} onUpdate={() => refetch()} />
-						</TabsContent>
-						<TabsContent value="attempts">
-							<TryoutAttemptsTab subtests={subtests} />
-						</TabsContent>
-						<TabsContent value="access">
-							<AccessCodeSection tryoutId={tryoutId} />
-						</TabsContent>
-					</Tabs>
+					<>
+						<TryoutSummaryCard tryout={tryout!} subtestCount={subtests.length} />
+						<Tabs value={tab} onValueChange={handleTabChange} className="w-full">
+							<TabsList variant="pill">
+								<TabsTrigger value="settings" variant="pill">
+									<GearIcon />
+									Pengaturan
+								</TabsTrigger>
+								<TabsTrigger value="subtests" variant="pill">
+									<ListBulletsIcon />
+									Subtest
+									<span className="text-meta rounded-full bg-neutral-200 px-1.5 font-medium text-neutral-900 tabular-nums">
+										{subtests.length}
+									</span>
+								</TabsTrigger>
+								<TabsTrigger value="attempts" variant="pill">
+									<UsersIcon />
+									Percobaan
+								</TabsTrigger>
+								<TabsTrigger value="access" variant="pill">
+									<KeyIcon />
+									Kode akses
+								</TabsTrigger>
+							</TabsList>
+							<Card variant="panel">
+								<TabsContent value="settings">
+									<TryoutSettingsTab tryout={tryout!} onUpdate={() => refetch()} onFormStateChange={setSettingsState} />
+								</TabsContent>
+								<TabsContent value="subtests">
+									<TryoutSubtestsTab tryoutId={tryoutId} subtests={subtests} onUpdate={() => refetch()} />
+								</TabsContent>
+								<TabsContent value="attempts">
+									<TryoutAttemptsTab subtests={subtests} />
+								</TabsContent>
+								<TabsContent value="access">
+									<AccessCodeSection tryoutId={tryoutId} />
+								</TabsContent>
+							</Card>
+						</Tabs>
+					</>
 				)}
 			</AdminPageContent>
 		</AdminPageRoot>
