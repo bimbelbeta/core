@@ -19,7 +19,7 @@ interface ChoiceEditItemProps {
 export function ChoiceEditItem({ choice, onUpdate, onDelete }: ChoiceEditItemProps) {
 	return (
 		<Item variant={choice.isCorrect ? "success" : "outline"} size="sm" className="flex-nowrap items-start">
-			<div className="bg-muted text-muted-foreground mt-2 flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold">
+			<div className="mt-1.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-200/70 text-xs font-semibold text-neutral-700">
 				{choice.code}
 			</div>
 			<div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -41,7 +41,7 @@ export function ChoiceEditItem({ choice, onUpdate, onDelete }: ChoiceEditItemPro
 					<span className="text-meta">Jawaban Benar</span>
 				</label>
 			</div>
-			<Button type="button" variant="ghost-destructive" size="icon-xs" onClick={onDelete} className="shrink-0">
+			<Button type="button" variant="ghost-destructive" size="icon-xs" onClick={onDelete} className="mt-0.5 shrink-0">
 				<TrashIcon className="size-4" />
 				<span className="sr-only">Hapus pilihan {choice.code}</span>
 			</Button>

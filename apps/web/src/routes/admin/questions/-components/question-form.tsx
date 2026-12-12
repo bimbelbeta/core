@@ -385,7 +385,9 @@ export function QuestionForm({
 					<Button type="button" variant="ghost" size="icon-xs" aria-label="Kembali" onClick={onCancel}>
 						<ArrowLeftIcon />
 					</Button>
-					<Typography variant="title">{question ? `Edit Soal #${question.id}` : "Buat Soal"}</Typography>
+					<Typography variant="title" weight="bold">
+						{question ? `Edit Soal #${question.id}` : "Buat Soal"}
+					</Typography>
 				</div>
 				{!question && (
 					<Typography variant="body" tone="muted">
