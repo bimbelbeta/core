@@ -366,15 +366,15 @@ export function QuestionForm({
 	);
 
 	return (
-		<AdminPageRoot className="bg-primary-100/40 max-w-none">
+		<AdminPageRoot className="max-w-none sm:gap-5">
 			<AdminPageHeader
 				actions={
 					<>
-						<Button type="button" variant="outline" size="default" onClick={onCancel}>
+						<Button type="button" variant="outline" size="sm" onClick={onCancel}>
 							Batal
 						</Button>
 						<form.AppForm>
-							<form.SubmitButton form="question-form" variant="brand" size="default">
+							<form.SubmitButton form="question-form" variant="brand" size="sm">
 								{question ? "Simpan Perubahan" : "Simpan Soal"}
 							</form.SubmitButton>
 						</form.AppForm>
@@ -396,7 +396,7 @@ export function QuestionForm({
 
 			<AdminPageContent>
 				<form.AppForm>
-					<form.Form id="question-form" className="flex flex-col gap-4">
+					<form.Form id="question-form" className="flex flex-col gap-5">
 						<Card variant="panel">
 							<AdminSection
 								title={question ? "Edit Konten Soal" : "Buat Konten Soal"}
