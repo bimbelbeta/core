@@ -93,8 +93,8 @@ export function TryoutHeaderActions({
 function SummaryItem({ label, children }: { label: string; children: React.ReactNode }) {
 	return (
 		<div className="flex flex-col gap-1.5">
-			<dt className="text-muted-foreground text-xs uppercase">{label}</dt>
-			<dd className="text-foreground flex items-center gap-2 text-base font-medium">{children}</dd>
+			<dt className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{label}</dt>
+			<dd className="text-foreground flex items-center gap-2 text-sm font-semibold">{children}</dd>
 		</div>
 	);
 }

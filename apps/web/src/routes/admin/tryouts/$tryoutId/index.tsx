@@ -95,7 +95,7 @@ function TryoutDetailPage() {
 								<TabsTrigger value="subtests" variant="pill">
 									<ListBulletsIcon />
 									Subtest
-									<span className="text-meta rounded-full bg-neutral-200 px-1.5 font-medium text-neutral-900 tabular-nums">
+									<span className="text-meta rounded-full bg-neutral-200/80 px-1.5 font-semibold text-neutral-700 tabular-nums group-data-selected/tab:bg-white/25 group-data-selected/tab:text-white">
 										{subtests.length}
 									</span>
 								</TabsTrigger>

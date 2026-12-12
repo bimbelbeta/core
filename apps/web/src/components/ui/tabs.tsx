@@ -12,7 +12,7 @@ type TabsVariant = "underline" | "pill";
 
 const tabsListVariants: Record<TabsVariant, string> = {
 	underline: "border-border gap-2 border-b sm:gap-5",
-	pill: "gap-3 pb-0.5",
+	pill: "mb-1.5 gap-3 pb-0.5",
 };
 
 const tabsTriggerVariants: Record<TabsVariant, string> = {
@@ -21,7 +21,7 @@ const tabsTriggerVariants: Record<TabsVariant, string> = {
 		"data-selected:border-primary data-selected:text-foreground data-selected:font-medium",
 	),
 	pill: cn(
-		"border-primary-200 text-primary-400 hover:border-primary-300 rounded-lg border bg-white px-4 py-2 text-xs font-normal shadow-xs",
+		"border-primary-200 text-primary-400 hover:border-primary-300 rounded-lg border bg-white px-4 py-2 text-xs font-medium shadow-xs",
 		"data-selected:border-primary-300 data-selected:bg-primary-300 data-selected:text-white",
 	),
 };
@@ -52,7 +52,7 @@ function TabsTrigger({
 	return (
 		<TabsTab
 			className={cn(
-				"focus-visible:ring-ring/50 inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-2 data-disabled:pointer-events-none data-disabled:opacity-50",
+				"group/tab focus-visible:ring-ring/50 inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-2 data-disabled:pointer-events-none data-disabled:opacity-50",
 				tabsTriggerVariants[variant],
 				"sm:data-[orientation=vertical]:mb-0 sm:data-[orientation=vertical]:-ml-px sm:data-[orientation=vertical]:justify-start sm:data-[orientation=vertical]:border-b-0 sm:data-[orientation=vertical]:border-l-2 sm:data-[orientation=vertical]:py-2 sm:data-[orientation=vertical]:pr-3 sm:data-[orientation=vertical]:pl-3",
 				"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

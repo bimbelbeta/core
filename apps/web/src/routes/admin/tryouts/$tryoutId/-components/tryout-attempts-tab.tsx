@@ -145,7 +145,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 												{attempt.rank == null ? (
 													<span className="text-muted-foreground text-meta">-</span>
 												) : (
-													<span className="bg-muted text-foreground flex size-6 items-center justify-center rounded-full border text-xs font-semibold tabular-nums">
+													<span className="text-foreground flex size-7 items-center justify-center rounded-full bg-neutral-200/60 text-xs font-semibold tabular-nums">
 														{attempt.rank}
 													</span>
 												)}
@@ -154,7 +154,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 												<div className="flex min-w-0 items-center gap-2.5">
 													<span
 														aria-hidden
-														className="bg-primary-100 text-primary-700 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase"
+														className="bg-primary-100 text-primary-600 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase"
 													>
 														{user.name.trim().charAt(0)}
 													</span>
