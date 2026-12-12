@@ -1,9 +1,8 @@
 import { ROLES } from "@bimbelbeta/contract/common/roles";
-import { ArrowSquareInIcon } from "@phosphor-icons/react";
-import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AdminBreadcrumb } from "@/components/admin/admin-breadcrumb";
 import { AppSidebar } from "@/components/admin/app-sidebar";
-import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { loadRouteSession, requireRouteSession } from "@/lib/route-guards";
 import { createMeta } from "@/lib/seo-utils";
@@ -36,21 +35,12 @@ function AdminLayout() {
 		<SidebarProvider>
 			<AppSidebar />
 			<SidebarInset className="h-svh">
-				<header className="bg-card/85 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-4 backdrop-blur-md sm:px-5">
+				<header className="bg-sidebar sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b px-4 sm:px-5">
 					<SidebarTrigger title="Buka/tutup navigasi" />
+					<Separator orientation="vertical" className="h-5" />
 					<AdminBreadcrumb />
-					<Button
-						variant="ghost-muted"
-						size="xs"
-						className="ml-auto"
-						render={<Link to="/dashboard" aria-label="Buka dashboard pengguna" />}
-					>
-						<ArrowSquareInIcon className="size-4" />
-						<span className="hidden sm:inline">Buka dashboard pengguna</span>
-						<span className="sm:hidden">Situs</span>
-					</Button>
 				</header>
-				<main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+				<main className="bg-primary-100/40 flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<Outlet />
 				</main>
 			</SidebarInset>
