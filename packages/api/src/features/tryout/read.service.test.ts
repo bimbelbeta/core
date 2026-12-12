@@ -14,6 +14,7 @@ import type {
 	ResultRow,
 	ReviewAttemptRow,
 	TryoutWithSubtests,
+	UserTryoutAttemptSummary,
 } from "./repository";
 import type { SubtestScoringInput } from "./scoring.repository";
 import type { TimelinePhase } from "./timeline";
@@ -62,6 +63,7 @@ type ReadRepositoryOverrides = {
 	history?: HistoryRow[];
 	scoringInputs?: SubtestScoringInput[];
 	result?: ResultRow | undefined;
+	userTryoutAttempts?: UserTryoutAttemptSummary[];
 	reviewAttempt?: ReviewAttemptRow | undefined;
 	subtestName?: { name: string } | undefined;
 	rows?: SubtestQuestionRow[][];
@@ -87,6 +89,7 @@ function makeRepository(overrides: ReadRepositoryOverrides) {
 		findAttemptForReview: async () => overrides.reviewAttempt,
 		findSubtestName: async () => overrides.subtestName,
 		listSubtestQuestionRows: async () => pendingRows.shift() ?? questionRows,
+		listUserTryoutAttempts: async () => overrides.userTryoutAttempts ?? [],
 	};
 }
 
@@ -504,6 +507,7 @@ describe("tryout list", () => {
 			findAttemptForReview: async () => undefined,
 			findSubtestName: async () => undefined,
 			listSubtestQuestionRows: async () => [],
+			listUserTryoutAttempts: async () => [],
 		};
 		const service = createTryoutReadService({
 			repository,
@@ -754,6 +758,48 @@ describe("history and result", () => {
 				questionCount: 0,
 			},
 		]);
+		expect(found.isRetake).toBe(false);
+		expect(found.allAttempts).toEqual([]);
+	});
+
+	test("populates allAttempts and marks isRetake for retake results", async () => {
+		const completedAt1 = new Date("2026-01-01T10:00:00Z");
+		const completedAt2 = new Date("2026-01-02T10:00:00Z");
+		const allAttempts: UserTryoutAttemptSummary[] = [
+			{ id: 8, attemptNumber: 1, score: 650, status: "finished", completedAt: completedAt1 },
+			{ id: 9, attemptNumber: 2, score: 820, status: "finished", completedAt: completedAt2 },
+		];
+		const result: ResultRow = {
+			id: 9,
+			attemptNumber: 2,
+			startedAt: new Date("2026-01-02T09:00:00Z"),
+			score: 820,
+			deadline: new Date("2100-01-01"),
+			completedAt: completedAt2,
+			status: "finished",
+			usedCredit: false,
+			usedAccessCode: false,
+			tryout: {
+				id: 1,
+				title: "Tryout",
+				category: "utbk",
+				passingGrade: 600,
+				subtests: [{ id: 10, name: "First", duration: 30 }],
+			},
+			subtestAttempts: [{ id: 6, subtestId: 10, status: "finished", completedAt: completedAt2, score: 820 }],
+		};
+		const { service } = makeService({
+			...baseOverrides(),
+			result,
+			userTryoutAttempts: allAttempts,
+			scoringInputs: [{ tryoutId: 1, scoringMap: { "10": 900 }, questionCount: 10 }],
+		});
+
+		const found = await service.result({ attemptId: 9 }, caller);
+
+		expect(found.attemptNumber).toBe(2);
+		expect(found.isRetake).toBe(true);
+		expect(found.allAttempts).toEqual(allAttempts);
 	});
 });
 
@@ -822,6 +868,27 @@ describe("subtest review", () => {
 		});
 		expect(result.questions[1]?.essayCorrectAnswer).toBe("Kunci esai");
 		expect(result.subtest).toEqual({ name: "First" });
+		expect(result.attemptNumber).toBe(1);
+		expect(result.isRetake).toBe(false);
+	});
+
+	test("marks retake attempts in review response", async () => {
+		const { service } = makeService({
+			...baseOverrides(),
+			reviewAttempt: {
+				id: 9,
+				attemptNumber: 2,
+				tryout: { id: 1, title: "Tryout", category: "utbk" },
+				subtestAttempts: [subtestAttemptFinished],
+			},
+			subtestName: { name: "First" },
+			subtestQuestionRows: [questionRows],
+		});
+
+		const result = await service.review({ attemptId: 9, subtestId: 10 }, caller);
+
+		expect(result.attemptNumber).toBe(2);
+		expect(result.isRetake).toBe(true);
 	});
 
 	test("rejects a removed subtest after the attempt check", async () => {

@@ -9,7 +9,7 @@ import { runInTransaction } from "./transaction";
 
 export type StartTryoutRepository = Pick<
 	TryoutRepository,
-	"findPublishedTryoutWithSubtests" | "findAttempt" | "insertAttempt" | "insertSubtestAttempt"
+	"findPublishedTryoutWithSubtests" | "findAttempt" | "lockAttemptForUpdate" | "insertAttempt" | "insertSubtestAttempt"
 >;
 
 export type StartTryoutDependencies = {
@@ -39,14 +39,20 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 			if (availability === "expired") throw new DomainError("BAD_REQUEST", "Tryout sudah selesai");
 
 			const existingAttempt = await repository.findAttempt(input.id, caller.id);
-			if (existingAttempt) {
+			if (!existingAttempt) {
+				if (input.retake) {
+					throw new DomainError("BAD_REQUEST", "Belum ada pengerjaan tryout yang selesai untuk diulang");
+				}
+			} else {
 				if (existingAttempt.isRevoked) {
 					throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
 				}
-				return {
-					...existingAttempt,
-					score: existingAttempt.score,
-				};
+				if (existingAttempt.status !== "finished" || !input.retake) {
+					return {
+						...existingAttempt,
+						score: existingAttempt.score,
+					};
+				}
 			}
 
 			if (tryoutData.subtests.length === 0) {
@@ -59,9 +65,25 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 			);
 
 			const result = await deps.withTransaction(async ({ repository: repo }) => {
+				let attemptNumber = 1;
+				if (input.retake) {
+					const locked = await repo.lockAttemptForUpdate(input.id, caller.id);
+					if (!locked) {
+						throw new DomainError("BAD_REQUEST", "Belum ada pengerjaan tryout yang selesai untuk diulang");
+					}
+					if (locked.isRevoked) {
+						throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
+					}
+					if (locked.status !== "finished") {
+						return { created: false as const, attempt: locked };
+					}
+					attemptNumber = locked.attemptNumber + 1;
+				}
+
 				const newAttempt = await repo.insertAttempt({
 					tryoutId: input.id,
 					userId: caller.id,
+					attemptNumber,
 					submittedImageUrl: null,
 					deadline: overallDeadline,
 					usedCredit: false,
