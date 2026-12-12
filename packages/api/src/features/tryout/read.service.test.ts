@@ -6,6 +6,7 @@ import type { ReadServiceDependencies } from "./read.service";
 import { createTryoutReadService } from "./read.service";
 import type {
 	ActiveAttemptRow,
+	AttemptRow,
 	AttemptWithSubtestAttempts,
 	FeaturedTryoutRow,
 	HistoryRow,
@@ -13,6 +14,7 @@ import type {
 	MemberTryoutListItem,
 	ResultRow,
 	ReviewAttemptRow,
+	TryoutPreviewRow,
 	TryoutWithSubtests,
 } from "./repository";
 import type { SubtestScoringInput } from "./scoring.repository";
@@ -55,6 +57,8 @@ const questionRows = [
 type ReadRepositoryOverrides = {
 	tryouts?: Array<TryoutWithSubtests | undefined>;
 	tryout?: TryoutWithSubtests | undefined;
+	preview?: TryoutPreviewRow | undefined;
+	rawAttempt?: AttemptRow | undefined;
 	attempts?: Array<AttemptWithSubtestAttempts | undefined>;
 	attempt?: AttemptWithSubtestAttempts | undefined;
 	activeAttempts?: ActiveAttemptRow[];
@@ -77,6 +81,8 @@ function makeRepository(overrides: ReadRepositoryOverrides) {
 	return {
 		findPublishedTryoutWithSubtests: async () =>
 			pendingTryouts.length > 0 ? pendingTryouts.shift() : overrides.tryout,
+		findPublishedTryoutPreview: async () => overrides.preview,
+		findAttempt: async () => overrides.rawAttempt,
 		findAttemptWithSubtestAttempts: async () =>
 			pendingAttempts.length > 0 ? pendingAttempts.shift() : overrides.attempt,
 		listForMember: async (): Promise<MemberTryoutListItem[]> => [],
@@ -492,6 +498,8 @@ describe("tryout list", () => {
 		const listCalls: MemberListQuery[] = [];
 		const repository = {
 			findPublishedTryoutWithSubtests: async () => undefined,
+			findPublishedTryoutPreview: async () => undefined,
+			findAttempt: async () => undefined,
 			findAttemptWithSubtestAttempts: async () => undefined,
 			listForMember: async (query: MemberListQuery) => {
 				listCalls.push(query);
@@ -837,6 +845,100 @@ describe("subtest review", () => {
 		await expect(service.review({ attemptId: 8, subtestId: 10 }, caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Subtest tidak ditemukan",
+		});
+	});
+});
+
+describe("tryout preview", () => {
+	const basePreview: TryoutPreviewRow = {
+		id: 1,
+		title: "Tryout UTBK #1",
+		description: "Simulasi lengkap",
+		category: "utbk",
+		passingGrade: 650,
+		startsAt: null,
+		endsAt: null,
+		subtests: [
+			{ id: 10, name: "Penalaran Umum", description: "Logika", duration: 30, order: 1, questionCount: 20 },
+			{ id: 11, name: "Literasi", description: null, duration: 45, order: 2, questionCount: 0 },
+		],
+	};
+
+	test("rejects a draft, archived, or missing tryout with NOT_FOUND", async () => {
+		const { service } = makeService({ ...baseOverrides(), preview: undefined });
+		await expect(service.preview({ id: 999 }, caller)).rejects.toMatchObject({
+			code: "NOT_FOUND",
+			message: "Tryout tidak ditemukan.",
+		});
+	});
+
+	test("returns ordered subtests with questionCount and null attempt metadata before start", async () => {
+		const { service } = makeService({
+			...baseOverrides(),
+			preview: basePreview,
+			rawAttempt: undefined,
+		});
+		const result = await service.preview({ id: 1 }, caller);
+		expect(result).toEqual({
+			...basePreview,
+			isOpen: true,
+			attemptId: null,
+			attemptNumber: null,
+			attemptStatus: null,
+		});
+	});
+
+	test("marks upcoming and expired published tryouts as closed", async () => {
+		const now = Date.now();
+		const { service: upcoming } = makeService({
+			...baseOverrides(),
+			preview: { ...basePreview, startsAt: new Date(now + 60_000), endsAt: null },
+		});
+		expect((await upcoming.preview({ id: 1 }, caller)).isOpen).toBe(false);
+
+		const { service: expired } = makeService({
+			...baseOverrides(),
+			preview: { ...basePreview, startsAt: null, endsAt: new Date(now - 60_000) },
+		});
+		expect((await expired.preview({ id: 1 }, caller)).isOpen).toBe(false);
+
+		const { service: openWindow } = makeService({
+			...baseOverrides(),
+			preview: {
+				...basePreview,
+				startsAt: new Date(now - 60_000),
+				endsAt: new Date(now + 60_000),
+			},
+		});
+		expect((await openWindow.preview({ id: 1 }, caller)).isOpen).toBe(true);
+	});
+
+	test("includes prior attempt metadata when the caller has an existing attempt", async () => {
+		const existing = makeAttemptRow({ id: 42, attemptNumber: 2, status: "ongoing" });
+		const { service } = makeService({
+			...baseOverrides(),
+			preview: basePreview,
+			rawAttempt: existing,
+		});
+		const result = await service.preview({ id: 1 }, caller);
+		expect(result).toMatchObject({
+			id: 1,
+			isOpen: true,
+			attemptId: 42,
+			attemptNumber: 2,
+			attemptStatus: "ongoing",
+		});
+
+		const finished = makeAttemptRow({ id: 43, attemptNumber: 1, status: "finished" });
+		const { service: finishedService } = makeService({
+			...baseOverrides(),
+			preview: basePreview,
+			rawAttempt: finished,
+		});
+		expect(await finishedService.preview({ id: 1 }, caller)).toMatchObject({
+			attemptId: 43,
+			attemptNumber: 1,
+			attemptStatus: "finished",
 		});
 	});
 });
