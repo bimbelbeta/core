@@ -42,6 +42,17 @@ export type AttemptStatus = AttemptRow["status"];
 
 export type TryoutWithSubtests = TryoutRow & { subtests: Array<SubtestRow & { questionCount?: number }> };
 
+type PreviewSubtestRow = Pick<SubtestRow, "id" | "name" | "description" | "duration" | "order"> & {
+	questionCount: number;
+};
+
+export type TryoutPreviewRow = Pick<
+	TryoutRow,
+	"id" | "title" | "description" | "category" | "passingGrade" | "startsAt" | "endsAt"
+> & {
+	subtests: PreviewSubtestRow[];
+};
+
 export type AttemptWithSubtestAttempts = AttemptRow & { subtestAttempts: SubtestAttemptRow[] };
 
 export type SubmissionAttempt = AttemptRow & {
@@ -152,6 +163,41 @@ export function createTryoutRepository(client: DbClient) {
 			where: { id: { eq: id }, status: { eq: "published" } },
 			with: { subtests: { orderBy: (subtests, { asc }) => [asc(subtests.order)] } },
 		});
+	}
+
+	async function findPublishedTryoutPreview(id: number): Promise<TryoutPreviewRow | undefined> {
+		const [tryoutRow] = await client
+			.select({
+				id: tryout.id,
+				title: tryout.title,
+				description: tryout.description,
+				category: tryout.category,
+				passingGrade: tryout.passingGrade,
+				startsAt: tryout.startsAt,
+				endsAt: tryout.endsAt,
+			})
+			.from(tryout)
+			.where(and(eq(tryout.id, id), eq(tryout.status, "published")))
+			.limit(1);
+
+		if (!tryoutRow) return undefined;
+
+		const subtests = await client
+			.select({
+				id: tryoutSubtest.id,
+				name: tryoutSubtest.name,
+				description: tryoutSubtest.description,
+				duration: tryoutSubtest.duration,
+				order: tryoutSubtest.order,
+				questionCount: sql<number>`count(${tryoutSubtestQuestion.questionId})`.mapWith(Number),
+			})
+			.from(tryoutSubtest)
+			.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtest.id))
+			.where(eq(tryoutSubtest.tryoutId, tryoutRow.id))
+			.groupBy(tryoutSubtest.id)
+			.orderBy(asc(tryoutSubtest.order));
+
+		return { ...tryoutRow, subtests };
 	}
 
 	async function listForMember({
@@ -492,6 +538,7 @@ export function createTryoutRepository(client: DbClient) {
 
 	return {
 		findPublishedTryoutWithSubtests,
+		findPublishedTryoutPreview,
 		listForMember,
 		listActiveAttempts,
 		findFeatured,

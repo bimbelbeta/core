@@ -14,6 +14,8 @@ import { reconcileTimeline, type TimelinePhase } from "./timeline";
 export type ReadRepository = Pick<
 	TryoutRepository,
 	| "findPublishedTryoutWithSubtests"
+	| "findPublishedTryoutPreview"
+	| "findAttempt"
 	| "findAttemptWithSubtestAttempts"
 	| "listForMember"
 	| "listActiveAttempts"
@@ -113,6 +115,22 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			if (data.completedAt) status = "finished";
 
 			return { ...data, status };
+		},
+
+		async preview(input: { id: number }, caller: Session["user"]) {
+			const [tryoutData, attempt] = await Promise.all([
+				repository.findPublishedTryoutPreview(input.id),
+				repository.findAttempt(input.id, caller.id),
+			]);
+			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
+
+			return {
+				...tryoutData,
+				isOpen: availabilityOf(tryoutData, new Date()) === "open",
+				attemptId: attempt?.id ?? null,
+				attemptNumber: attempt?.attemptNumber ?? null,
+				attemptStatus: attempt?.status ?? null,
+			};
 		},
 
 		async find(input: { id: number }, caller: Session["user"]) {
