@@ -1,9 +1,15 @@
-import { ArrowLeftIcon, ChatTextIcon, CheckIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { ChatTextIcon, CheckIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import { AdminPageContent, AdminPageHeader, AdminPageRoot, AdminSection } from "@/components/admin/admin-page";
+import {
+	AdminBackLink,
+	AdminPageContent,
+	AdminPageHeader,
+	AdminPageRoot,
+	AdminSection,
+} from "@/components/admin/admin-page";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -17,7 +23,6 @@ import { DetailPageSkeleton } from "@/components/admin/detail-page-skeleton";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Typography } from "@/components/ui/typography";
 import { hasTiptapContent } from "@/lib/content-text";
@@ -81,91 +86,74 @@ function QuestionDetailPage() {
 	const hasChoices = (question.type === "multiple_choice" || question.type === "multiple_choice_complex") && choices;
 
 	return (
-		<AdminPageRoot className="max-w-none sm:gap-5">
+		<AdminPageRoot>
 			<AdminPageHeader
 				actions={
-					<Button variant="brand" size="sm" onClick={() => setIsEditing(true)}>
-						<PencilSimpleIcon className="size-4" />
-						Edit Soal
+					<Button variant="outline" size="xs" onClick={() => setIsEditing(true)}>
+						<PencilSimpleIcon className="size-3.5" />
+						Edit
 					</Button>
 				}
 			>
-				<div className="flex items-center gap-2">
-					{tryoutId && subtestId ? (
-						<Button
-							variant="ghost"
-							size="icon-xs"
-							aria-label="Kembali ke subtest"
-							render={
-								<Link
-									to="/admin/tryouts/$tryoutId"
-									params={{ tryoutId: tryoutId.toString() }}
-									search={{ tab: "subtests", subtest: subtestId }}
-								/>
-							}
-						>
-							<ArrowLeftIcon />
-						</Button>
-					) : (
-						<Button
-							variant="ghost"
-							size="icon-xs"
-							aria-label="Kembali ke bank soal"
-							render={<Link to="/admin/questions" />}
-						>
-							<ArrowLeftIcon />
-						</Button>
-					)}
-					<Typography variant="title" weight="bold">
-						Soal #{question.id}
-					</Typography>
-				</div>
+				{tryoutId && subtestId ? (
+					<AdminBackLink
+						to="/admin/tryouts/$tryoutId"
+						params={{ tryoutId: tryoutId.toString() }}
+						search={{ tab: "subtests", subtest: subtestId }}
+					>
+						Kembali ke subtest
+					</AdminBackLink>
+				) : (
+					<AdminBackLink to="/admin/questions">Kembali ke bank soal</AdminBackLink>
+				)}
+				<Typography variant="title">Soal #{question.id}</Typography>
 			</AdminPageHeader>
 
-			<AdminPageContent className="gap-5">
-				<Card variant="panel">
-					<AdminSection title="Konten Soal">
-						<TiptapRenderer content={question.content} className="max-w-none rounded-xl border bg-white p-4" />
-					</AdminSection>
+			<AdminPageContent>
+				<div className="xl:grid-cols-detail grid gap-4">
+					<div className="flex min-w-0 flex-col gap-4">
+						<AdminSection title="Konten soal">
+							<TiptapRenderer content={question.content} className="max-w-none rounded-md border p-4" />
+						</AdminSection>
 
-					<QuestionAnswerSection
-						type={question.type}
-						choices={choices}
-						essayCorrectAnswer={question.essayCorrectAnswer}
-					/>
-				</Card>
+						<QuestionAnswerSection
+							type={question.type}
+							choices={choices}
+							essayCorrectAnswer={question.essayCorrectAnswer}
+						/>
 
-				<Card variant="panel">
-					<AdminSection title="Pembahasan" description="Tampil untuk peserta setelah soal selesai.">
-						{hasTiptapContent(question.discussion) ? (
-							<TiptapRenderer content={question.discussion} className="max-w-none rounded-xl border bg-white p-4" />
-						) : (
-							<div className="rounded-xl border">
-								<Empty className="min-h-40">
-									<EmptyHeader>
-										<EmptyMedia variant="icon">
-											<ChatTextIcon />
-										</EmptyMedia>
-										<EmptyTitle>Belum ada pembahasan</EmptyTitle>
-										<EmptyDescription>Pembahasan tampil untuk peserta setelah soal selesai.</EmptyDescription>
-									</EmptyHeader>
-									<Button variant="outline" size="xs" onClick={() => setIsEditing(true)}>
-										<PencilSimpleIcon className="size-3.5" />
-										Tulis pembahasan
-									</Button>
-								</Empty>
-							</div>
-						)}
-					</AdminSection>
-				</Card>
+						<AdminSection title="Pembahasan">
+							{hasTiptapContent(question.discussion) ? (
+								<TiptapRenderer
+									content={question.discussion}
+									className="bg-muted/30 max-w-none rounded-md border p-4"
+								/>
+							) : (
+								<div className="rounded-md border">
+									<Empty className="min-h-40">
+										<EmptyHeader>
+											<EmptyMedia variant="icon">
+												<ChatTextIcon />
+											</EmptyMedia>
+											<EmptyTitle>Belum ada pembahasan</EmptyTitle>
+											<EmptyDescription>Pembahasan tampil untuk peserta setelah soal selesai.</EmptyDescription>
+										</EmptyHeader>
+										<Button variant="outline" size="xs" onClick={() => setIsEditing(true)}>
+											<PencilSimpleIcon className="size-3.5" />
+											Tulis pembahasan
+										</Button>
+									</Empty>
+								</div>
+							)}
+						</AdminSection>
+					</div>
 
-				<Card variant="panel">
 					<QuestionDetailSidebar
 						type={question.type}
 						choiceCount={hasChoices ? choices.length : undefined}
 						tags={question.tags}
 					/>
-				</Card>
+				</div>
 			</AdminPageContent>
 		</AdminPageRoot>
 	);
@@ -195,14 +183,14 @@ function QuestionAnswerSection({
 						<div
 							key={choice.id}
 							className={cn(
-								"flex items-center gap-3 rounded-xl border px-4 py-3",
-								choice.isCorrect ? "border-green-200 bg-green-100/40" : "border-border bg-white",
+								"flex items-center gap-3 rounded-md border p-3",
+								choice.isCorrect ? "border-green-200 bg-green-100/40" : "border-border",
 							)}
 						>
 							<span
 								className={cn(
-									"flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-									choice.isCorrect ? "bg-green-800 text-white" : "bg-neutral-200/70 text-neutral-700",
+									"border-foreground/20 text-meta rounded-xs border px-2 py-0.5 font-medium",
+									choice.isCorrect && "border-green-800 bg-green-800 text-white",
 								)}
 							>
 								{choice.code}
@@ -285,7 +273,7 @@ function QuestionDetailSidebar({
 			: questionType;
 
 	return (
-		<aside className="grid min-w-0 gap-5 sm:grid-cols-2">
+		<aside className="flex min-w-0 flex-col gap-4">
 			<AdminSection title="Detail">
 				<dl className="flex flex-col gap-2.5">
 					<div className="flex items-baseline justify-between gap-3">
