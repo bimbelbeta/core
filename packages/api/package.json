@@ -11,7 +11,8 @@
 		"build": "tsdown",
 		"check-types": "tsc --noEmit",
 		"test": "bun test src",
-		"test:oracles": "vitest run --config vitest.oracle.config.ts"
+		"test:oracles": "vitest run --config vitest.oracle.config.ts",
+		"bench:tryout": "bun run src/scripts/load-concurrency-benchmark.ts"
 	},
 	"devDependencies": {
 		"@bimbelbeta/config": "workspace:*",
