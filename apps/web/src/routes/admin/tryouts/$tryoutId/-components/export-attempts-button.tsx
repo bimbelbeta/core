@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
-import { attemptsExportFileName, buildAttemptsTable, sanitizeCell, toCsv } from "../-utils/attempts-export";
+import { attemptsExportFileName, buildAttemptsTable, toCsv, toXlsxBlob } from "../-utils/attempts-export";
 
 type ExportFormat = "csv" | "xlsx";
 
@@ -37,8 +37,7 @@ export function ExportAttemptsButton({ tryoutId }: { tryoutId: number }) {
 				downloadBlob(new Blob([toCsv(table)], { type: "text/csv;charset=utf-8" }), fileName);
 				return;
 			}
-			const { default: writeXlsxFile } = await import("write-excel-file/browser");
-			downloadBlob(await writeXlsxFile(table.map((row) => row.map(sanitizeCell))).toBlob(), fileName);
+			downloadBlob(await toXlsxBlob(table), fileName);
 		},
 		onSuccess: (_, format) => toast.success(`Hasil tryout berhasil diekspor ke ${format.toUpperCase()}`),
 		onError: (error) => toast.error(error.message),
