@@ -24,7 +24,7 @@ const searchSchema = type({
 });
 
 export const Route = createFileRoute("/admin/tryouts/$tryoutId/")({
-	staticData: { breadcrumb: "Detail tryout", breadcrumbParent: { label: "Tryout", to: "/admin/tryouts" } },
+	staticData: { breadcrumb: "Detail Tryout" },
 	validateSearch: searchSchema,
 	component: TryoutDetailPage,
 });
