@@ -23,6 +23,7 @@ export type ReadRepository = Pick<
 	| "findAttemptForReview"
 	| "findSubtestName"
 	| "listSubtestQuestionRows"
+	| "listUserTryoutAttempts"
 >;
 
 export type ReadServiceDependencies = {
@@ -223,7 +224,10 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const attempt = await repository.findFinishedAttemptResult(input.attemptId, caller.id);
 			if (!attempt) throw new DomainError("NOT_FOUND", "Gagal menemukan pengerjaan tryout.");
 
-			const scoringInputs = await deps.scoring.listSubtestScoringInputs([attempt.tryout.id]);
+			const [scoringInputs, allAttempts] = await Promise.all([
+				deps.scoring.listSubtestScoringInputs([attempt.tryout.id]),
+				repository.listUserTryoutAttempts(attempt.tryout.id, caller.id),
+			]);
 
 			return {
 				...attempt,
@@ -234,7 +238,7 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 					correctCount: 0,
 					questionCount: 0,
 				})),
-				allAttempts: [],
+				allAttempts,
 			};
 		},
 
