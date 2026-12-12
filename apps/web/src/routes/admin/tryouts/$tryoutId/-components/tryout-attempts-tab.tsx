@@ -1,4 +1,4 @@
-import { ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -14,14 +14,15 @@ import {
 } from "@/components/admin/admin-table";
 import { PaginationButtons } from "@/components/admin/pagination-buttons";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
+import { ExportAttemptsButton } from "./export-attempts-button";
 
 interface TryoutAttemptsTabProps {
 	subtests: {
@@ -30,14 +31,14 @@ interface TryoutAttemptsTabProps {
 	}[];
 }
 
-function formatAttemptDuration(startedAt: Date, completedAt: Date) {
-	const totalSeconds = Math.max(0, Math.round((completedAt.getTime() - startedAt.getTime()) / 1000));
-	if (totalSeconds < 60) return `${totalSeconds} dtk`;
-	const totalMinutes = Math.round(totalSeconds / 60);
-	if (totalMinutes < 60) return `${totalMinutes} mnt`;
-	const hours = Math.floor(totalMinutes / 60);
-	const minutes = totalMinutes % 60;
-	return minutes > 0 ? `${hours}j ${minutes}m` : `${hours}j`;
+function AttemptDate({ date, icon }: { date: Date | null; icon: React.ReactNode }) {
+	if (!date) return <span className="text-muted-foreground text-meta">-</span>;
+	return (
+		<span className="text-muted-foreground text-meta flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+			{icon}
+			{formatDateTime(date)}
+		</span>
+	);
 }
 
 export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
@@ -58,7 +59,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	);
 
 	const pageInfo = data?.pageInfo;
-	const tableColumnCount = 4 + subtests.length;
+	const tableColumnCount = 6 + subtests.length;
 
 	const getStatusConfig = (status: string) => {
 		switch (status) {
@@ -86,124 +87,144 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const isEmpty = !isPending && data?.items.length === 0;
 
 	return (
-		<AdminSection title="Daftar percobaan" description="Riwayat pengerjaan tryout oleh peserta">
-			{isEmpty ? (
-				<AdminTableRoot>
-					<Empty className="min-h-48">
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<UserIcon />
-							</EmptyMedia>
-							<EmptyTitle>Belum ada percobaan</EmptyTitle>
-							<EmptyDescription>
-								Belum ada peserta yang mengerjakan tryout ini. Bagikan kode akses agar peserta bisa mulai.
-							</EmptyDescription>
-						</EmptyHeader>
-					</Empty>
-				</AdminTableRoot>
-			) : (
-				<AdminTableRoot>
-					<AdminTable>
-						<AdminTableHeader>
-							<AdminTableHead>User</AdminTableHead>
-							<AdminTableHead className="w-28">Status</AdminTableHead>
-							<AdminTableHead className="w-24">Skor</AdminTableHead>
-							{subtests.map((subtest) => (
-								<AdminTableHead key={subtest.id} className="min-w-28">
-									{subtest.name}
-								</AdminTableHead>
-							))}
-							<AdminTableHead className="w-28">Durasi</AdminTableHead>
-						</AdminTableHeader>
-						<AdminTableBody columns={tableColumnCount}>
-							{isPending ? (
-								<TableSkeleton columns={tableColumnCount} />
-							) : (
-								data?.items.map(({ attempt, user, subtestAttempts }) => {
-									const statusConfig = getStatusConfig(attempt.status);
-									const startedAt = attempt.startedAt ? new Date(attempt.startedAt) : null;
-									const completedAt = attempt.completedAt ? new Date(attempt.completedAt) : null;
-									const subtestScoreMap = new Map(
-										subtestAttempts.map((subtestAttempt) => [subtestAttempt.subtestId, subtestAttempt.score]),
-									);
+		<Card variant="panel">
+			<AdminSection
+				title={
+					<span className="flex items-center gap-2">
+						<UserIcon className="size-4" />
+						Daftar Percobaan
+					</span>
+				}
+				description="Riwayat pengerjaan tryout oleh peserta"
+				actions={<ExportAttemptsButton tryoutId={Number(id)} />}
+			>
+				{isEmpty ? (
+					<AdminTableRoot>
+						<Empty className="min-h-48">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<UserIcon />
+								</EmptyMedia>
+								<EmptyTitle>Belum ada percobaan</EmptyTitle>
+								<EmptyDescription>
+									Belum ada peserta yang mengerjakan tryout ini. Bagikan kode akses agar peserta bisa mulai.
+								</EmptyDescription>
+							</EmptyHeader>
+						</Empty>
+					</AdminTableRoot>
+				) : (
+					<AdminTableRoot>
+						<AdminTable>
+							<AdminTableHeader>
+								<AdminTableHead className="w-20">Peringkat</AdminTableHead>
+								<AdminTableHead>User</AdminTableHead>
+								<AdminTableHead className="w-28">Status</AdminTableHead>
+								<AdminTableHead className="w-24">Skor</AdminTableHead>
+								{subtests.map((subtest) => (
+									<AdminTableHead key={subtest.id} className="min-w-28">
+										{subtest.name}
+									</AdminTableHead>
+								))}
+								<AdminTableHead className="min-w-44">Mulai</AdminTableHead>
+								<AdminTableHead className="min-w-44">Selesai</AdminTableHead>
+							</AdminTableHeader>
+							<AdminTableBody columns={tableColumnCount}>
+								{isPending ? (
+									<TableSkeleton columns={tableColumnCount} />
+								) : (
+									data?.items.map(({ attempt, user, subtestAttempts }) => {
+										const statusConfig = getStatusConfig(attempt.status);
+										const startedAt = attempt.startedAt ? new Date(attempt.startedAt) : null;
+										const completedAt = attempt.completedAt ? new Date(attempt.completedAt) : null;
+										const subtestScoreMap = new Map(
+											subtestAttempts.map((subtestAttempt) => [subtestAttempt.subtestId, subtestAttempt.score]),
+										);
 
-									return (
-										<AdminTableRow key={attempt.id}>
-											<AdminTableCell>
-												<TableRowStack
-													title={
-														<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
-															{user.name}
-														</Link>
-													}
-													subtitle={<span className="truncate">{user.email}</span>}
-												/>
-											</AdminTableCell>
+										return (
+											<AdminTableRow key={attempt.id}>
+												<AdminTableCell>
+													{attempt.rank == null ? (
+														<span className="text-muted-foreground text-meta">-</span>
+													) : (
+														<span className="bg-muted text-foreground flex size-6 items-center justify-center rounded-full border text-xs font-semibold tabular-nums">
+															{attempt.rank}
+														</span>
+													)}
+												</AdminTableCell>
+												<AdminTableCell>
+													<div className="flex min-w-0 items-center gap-2.5">
+														<span
+															aria-hidden
+															className="bg-primary-100 text-primary-700 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase"
+														>
+															{user.name.trim().charAt(0)}
+														</span>
+														<TableRowStack
+															title={
+																<Link
+																	to="/admin/users/$userId"
+																	params={{ userId: user.id }}
+																	className={tableRowLinkClass}
+																>
+																	{user.name}
+																</Link>
+															}
+															subtitle={<span className="truncate">{user.email}</span>}
+														/>
+													</div>
+												</AdminTableCell>
 
-											<AdminTableCell>
-												<Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
-											</AdminTableCell>
+												<AdminTableCell>
+													<Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
+												</AdminTableCell>
 
-											<AdminTableCell>
-												<div className="flex items-center gap-1.5">
-													<ChartBarIcon className="text-muted-foreground size-3.5" />
-													<span
-														className={cn(
-															"text-row-title tabular-nums",
-															attempt.score == null ? "text-muted-foreground" : "text-foreground",
-														)}
-													>
-														{attempt.score ?? "-"}
-													</span>
-												</div>
-											</AdminTableCell>
-
-											{subtests.map((subtest) => {
-												const subtestScore = subtestScoreMap.get(subtest.id);
-												return (
-													<AdminTableCell key={subtest.id}>
+												<AdminTableCell>
+													<div className="flex items-center gap-1.5">
+														<ChartBarIcon className="text-muted-foreground size-3.5" />
 														<span
 															className={cn(
 																"text-row-title tabular-nums",
-																subtestScore == null ? "text-muted-foreground" : "text-foreground",
+																attempt.score == null ? "text-muted-foreground" : "text-foreground",
 															)}
 														>
-															{subtestScore ?? "-"}
+															{attempt.score ?? "-"}
 														</span>
-													</AdminTableCell>
-												);
-											})}
+													</div>
+												</AdminTableCell>
 
-											<AdminTableCell>
-												{startedAt ? (
-													<Tooltip>
-														<TooltipTrigger render={<span className="relative z-10 inline-flex" />}>
-															<span className="text-muted-foreground text-meta flex items-center gap-1.5 tabular-nums">
-																<TimerIcon className="size-3.5" />
-																{completedAt ? formatAttemptDuration(startedAt, completedAt) : "Berlangsung"}
+												{subtests.map((subtest) => {
+													const subtestScore = subtestScoreMap.get(subtest.id);
+													return (
+														<AdminTableCell key={subtest.id}>
+															<span
+																className={cn(
+																	"text-row-title tabular-nums",
+																	subtestScore == null ? "text-muted-foreground" : "text-foreground",
+																)}
+															>
+																{subtestScore ?? "-"}
 															</span>
-														</TooltipTrigger>
-														<TooltipContent>
-															<div className="flex flex-col gap-0.5">
-																<span>Mulai: {formatDateTime(startedAt)}</span>
-																{completedAt && <span>Selesai: {formatDateTime(completedAt)}</span>}
-															</div>
-														</TooltipContent>
-													</Tooltip>
-												) : (
-													<span className="text-muted-foreground text-meta">-</span>
-												)}
-											</AdminTableCell>
-										</AdminTableRow>
-									);
-								})
-							)}
-						</AdminTableBody>
-					</AdminTable>
-				</AdminTableRoot>
-			)}
+														</AdminTableCell>
+													);
+												})}
 
-			<PaginationButtons pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
-		</AdminSection>
+												<AdminTableCell>
+													<AttemptDate date={startedAt} icon={<CalendarBlankIcon className="size-3.5" />} />
+												</AdminTableCell>
+												<AdminTableCell>
+													<AttemptDate date={completedAt} icon={<TimerIcon className="size-3.5" />} />
+												</AdminTableCell>
+											</AdminTableRow>
+										);
+									})
+								)}
+							</AdminTableBody>
+						</AdminTable>
+					</AdminTableRoot>
+				)}
+
+				<PaginationButtons pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
+			</AdminSection>
+		</Card>
 	);
 };
