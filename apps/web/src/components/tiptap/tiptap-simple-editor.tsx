@@ -37,6 +37,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { createTiptapExtensions } from "./extensions";
+import { ImageGalleryDialog } from "./image-gallery-dialog";
 import { normalizeImageUrl, probeImageUrl } from "./image-url";
 import "./tiptap-styles.css";
 
@@ -44,6 +45,7 @@ interface TiptapSimpleEditorProps {
 	content?: Record<string, unknown>;
 	onChange?: (content: Record<string, unknown>) => void;
 	label: string;
+	toolbarActions?: React.ReactNode;
 }
 
 const HIGHLIGHT_COLORS = [
@@ -294,7 +296,7 @@ function ImagePopover({ editor }: { editor: Editor }) {
 	);
 }
 
-function EditorToolbar({ editor }: { editor: Editor }) {
+function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.ReactNode }) {
 	return (
 		<div className="border-border bg-muted/30 flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1">
 			<ToolbarButton label="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
@@ -472,11 +474,19 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 			<Separator orientation="vertical" className="mx-1 h-5" />
 
 			<ImagePopover editor={editor} />
+			<ImageGalleryDialog editor={editor} />
+
+			{actions && (
+				<>
+					<Separator orientation="vertical" className="mx-1 h-5" />
+					{actions}
+				</>
+			)}
 		</div>
 	);
 }
 
-export default function TiptapSimpleEditor({ content, onChange, label }: TiptapSimpleEditorProps) {
+export default function TiptapSimpleEditor({ content, onChange, label, toolbarActions }: TiptapSimpleEditorProps) {
 	const extensions = useMemo(() => createTiptapExtensions(true), []);
 	const editor = useEditor({
 		immediatelyRender: false,
@@ -509,7 +519,7 @@ export default function TiptapSimpleEditor({ content, onChange, label }: TiptapS
 			aria-label={label}
 			className="border-input bg-background m-0 flex max-h-[400px] min-h-[160px] w-full min-w-0 flex-col overflow-hidden rounded-md border p-0"
 		>
-			{editor && <EditorToolbar editor={editor} />}
+			{editor && <EditorToolbar editor={editor} actions={toolbarActions} />}
 			<div className="flex-1 overflow-y-auto">
 				<EditorContent editor={editor} />
 			</div>
