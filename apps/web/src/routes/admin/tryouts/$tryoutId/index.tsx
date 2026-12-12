@@ -61,7 +61,7 @@ function TryoutDetailPage() {
 	};
 
 	return (
-		<AdminPageRoot className="bg-primary-100/40 max-w-none">
+		<AdminPageRoot className="max-w-none sm:gap-5">
 			<AdminPageHeader
 				actions={
 					tryout && (
@@ -77,7 +77,7 @@ function TryoutDetailPage() {
 				{tryout ? <TryoutTitle tryout={tryout} /> : <Skeleton className="h-7 w-48" />}
 			</AdminPageHeader>
 
-			<AdminPageContent>
+			<AdminPageContent className="gap-5">
 				{isPending ? (
 					<div className="space-y-2">
 						<Skeleton className="h-10 w-64" />

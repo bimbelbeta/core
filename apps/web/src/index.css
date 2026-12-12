@@ -493,10 +493,10 @@
 
 @utility admin-tables-comfortable {
 	& [data-slot="table"] [data-slot="table-head"] {
-		@apply text-foreground h-11 bg-white text-sm font-medium tracking-normal normal-case;
+		@apply text-foreground h-9 bg-white text-sm font-medium tracking-normal normal-case;
 	}
 	& [data-slot="table"] [data-slot="table-cell"]:not([colspan]) {
-		@apply h-13 text-sm;
+		@apply h-11 text-sm;
 	}
 }
 

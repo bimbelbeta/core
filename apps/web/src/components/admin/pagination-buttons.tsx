@@ -17,21 +17,11 @@ export function PaginationButtons({ pageInfo, onPrevious, onNext, align = "end" 
 				<p className="text-muted-foreground mr-auto text-xs">Total {pageInfo.totalCount}</p>
 			)}
 			<nav aria-label="Navigasi halaman" className="flex items-center gap-2">
-				<Button
-					variant="outline"
-					size={align === "center" ? "sm" : "xs"}
-					disabled={!pageInfo.hasPreviousPage}
-					onClick={onPrevious}
-				>
+				<Button variant="outline" size="xs" disabled={!pageInfo.hasPreviousPage} onClick={onPrevious}>
 					<CaretLeftIcon className="size-3.5" />
 					Sebelumnya
 				</Button>
-				<Button
-					variant="outline"
-					size={align === "center" ? "sm" : "xs"}
-					disabled={!pageInfo.hasNextPage}
-					onClick={onNext}
-				>
+				<Button variant="outline" size="xs" disabled={!pageInfo.hasNextPage} onClick={onNext}>
 					Berikutnya
 					<CaretRightIcon className="size-3.5" />
 				</Button>

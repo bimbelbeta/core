@@ -87,6 +87,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 
 	return (
 		<AdminSection
+			className="gap-6"
 			title={
 				<span className="flex items-center gap-2">
 					<UserIcon className="size-4" />

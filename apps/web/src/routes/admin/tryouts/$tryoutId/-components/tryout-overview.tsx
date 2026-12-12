@@ -66,12 +66,20 @@ export function TryoutHeaderActions({
 
 	return (
 		<>
-			<Button type="submit" form="tryout-settings-form" variant="lightBlue" disabled={!canSave} isPending={isSaving}>
+			<Button
+				type="submit"
+				form="tryout-settings-form"
+				variant="lightBlue"
+				size="sm"
+				disabled={!canSave}
+				isPending={isSaving}
+			>
 				Simpan Perubahan
 			</Button>
 			{tryout.status !== "published" && (
 				<Button
 					variant="brand"
+					size="sm"
 					isPending={publishMutation.isPending}
 					onClick={() => publishMutation.mutate({ id: tryout.id, status: "published" })}
 				>
@@ -100,7 +108,7 @@ export function TryoutSummaryCard({ tryout, subtestCount }: { tryout: TryoutOver
 	return (
 		<Card variant="panel">
 			<Typography variant="subtitle4">Ringkasan</Typography>
-			<dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+			<dl className="grid grid-cols-2 gap-4 pt-4 sm:grid-cols-4">
 				<SummaryItem label="Status">
 					<span aria-hidden className={cn("size-2 rounded-full", STATUS_DOT[tryout.status])} />
 					{adminStatusLabel(tryout.status)}
