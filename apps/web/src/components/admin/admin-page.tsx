@@ -59,18 +59,22 @@ function AdminBackButton({ className, children, ...props }: React.ComponentProps
 interface AdminSectionProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
 	title: React.ReactNode;
 	description?: React.ReactNode;
+	actions?: React.ReactNode;
 }
 
-function AdminSection({ className, title, description, children, ...props }: AdminSectionProps) {
+function AdminSection({ className, title, description, actions, children, ...props }: AdminSectionProps) {
 	return (
 		<section className={cn("flex flex-col gap-3", className)} {...props}>
-			<div className="flex min-w-0 flex-col gap-1">
-				<Typography variant="subtitle4">{title}</Typography>
-				{description && (
-					<Typography variant="body" tone="muted">
-						{description}
-					</Typography>
-				)}
+			<div className="flex flex-wrap items-start justify-between gap-3">
+				<div className="flex min-w-0 flex-col gap-1">
+					<Typography variant="subtitle4">{title}</Typography>
+					{description && (
+						<Typography variant="body" tone="muted">
+							{description}
+						</Typography>
+					)}
+				</div>
+				{actions}
 			</div>
 			{children}
 		</section>
