@@ -4,13 +4,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import ErrorComponent from "@/components/shared/error";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 import { QuestionReviewItem } from "./-components/question-review-item";
+import { RetakeButton } from "./-components/retake-button";
 
 export const Route = createFileRoute("/_authenticated/tryout/review/$attemptId/$subtestId")({
 	component: RouteComponent,
@@ -20,28 +20,18 @@ function RouteComponent() {
 	const { attemptId: rawAttemptId, subtestId: rawSubtestId } = Route.useParams();
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
 	const subtestId = parseRouteParamToNumber(rawSubtestId);
-	const { data, isPending, error } = useQuery(
-		orpc.tryout.review.queryOptions({
-			input: {
-				attemptId: attemptId,
-				subtestId: subtestId,
-			},
-		}),
-	);
+	const { data, isPending, error } = useQuery(orpc.tryout.review.queryOptions({ input: { attemptId, subtestId } }));
 
 	if (isPending) {
 		return (
-			<>
-				<div className="space-y-4">
-					<Skeleton className="h-10 w-32" />
-					<Skeleton className="h-10 w-64" />
+			<div className="flex flex-col gap-4 sm:gap-10">
+				<Skeleton className="h-40 w-full sm:h-45.5" />
+				<div className="flex flex-col gap-2 sm:gap-5">
+					<Skeleton className="h-24 w-full sm:h-31.5" />
+					<Skeleton className="h-24 w-full sm:h-31.5" />
+					<Skeleton className="h-24 w-full sm:h-31.5" />
 				</div>
-				<div className="space-y-4">
-					<Skeleton className="h-24 w-full" />
-					<Skeleton className="h-24 w-full" />
-					<Skeleton className="h-24 w-full" />
-				</div>
-			</>
+			</div>
 		);
 	}
 
@@ -50,37 +40,36 @@ function RouteComponent() {
 	}
 
 	return (
-		<div className="flex flex-col gap-6 sm:gap-8">
-			{/* Header */}
-			<Card variant="panel">
-				<Button
-					variant="default"
-					size="sm"
-					render={<Link to="/tryout/results/$attemptId" params={{ attemptId: attemptId.toString() }} />}
-				>
-					<div className="flex items-center">
-						<ArrowLeftIcon className="mr-2 size-4" />
+		<div className="flex flex-col gap-4 sm:gap-10">
+			<header className="flex flex-col gap-4.5 rounded-lg border border-neutral-400 bg-white px-5.5 pt-5.5 pb-7.5 sm:gap-5.5">
+				<div className="flex flex-wrap items-center justify-between gap-3">
+					<Button
+						variant="outline-secondary"
+						render={<Link to="/tryout/results/$attemptId" params={{ attemptId: rawAttemptId }} />}
+					>
+						<ArrowLeftIcon className="size-5" />
 						Kembali
-					</div>
-				</Button>
-
-				<div className="space-y-1">
-					<Typography weight="medium" variant="body" tone="muted">
-						Review Hasil Subtes
-					</Typography>
-					<Typography variant="display">{data.subtest?.name}</Typography>
+					</Button>
+					<RetakeButton tryoutId={data.tryout.id} withIcon />
 				</div>
-			</Card>
+				<div className="text-neutral-1000 flex flex-col">
+					<p className="text-xs sm:text-xl sm:leading-7.5 sm:font-bold">
+						Review Hasil {data.tryout.title || "Tryout"}
+						{data.isRetake && ` · Percobaan ${data.attemptNumber} (Latihan)`}
+					</p>
+					<Typography variant="subtitle1" as="h1">
+						{data.subtest.name}
+					</Typography>
+				</div>
+			</header>
 
-			{/* Questions List */}
-			<div className="space-y-3 sm:space-y-4">
-				{data.questions.map((question, index) => {
-					const correctChoice = question.choices.find((c) => c.isCorrect);
-					const isCorrect = question.userAnswer.selectedChoiceId === correctChoice?.id;
-
-					return <QuestionReviewItem key={question.id} index={index} question={question} isCorrect={isCorrect} />;
-				})}
-			</div>
+			<ol className="flex flex-col gap-2 sm:gap-5">
+				{data.questions.map((question, index) => (
+					<li key={question.id}>
+						<QuestionReviewItem number={index + 1} question={question} />
+					</li>
+				))}
+			</ol>
 		</div>
 	);
 }

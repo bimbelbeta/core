@@ -1,91 +1,76 @@
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { memo } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
+import { formatDateMedium } from "@/lib/format-date";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
+import { RetakeButton } from "./retake-button";
 
-export function ResultsActivity() {
+export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 	const attempts = useQuery(orpc.tryout.history.queryOptions());
+	const levelAttempts = (attempts.data ?? []).filter(
+		(attempt) => (attempt.tryout.category === "utbk") === (level === "utbk"),
+	);
+	const officialAttempts = [...new Map(levelAttempts.map((attempt) => [attempt.tryout.id, attempt])).values()];
 
 	return (
-		<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+		<section className="border-primary-200 flex flex-col gap-2.5 rounded-xl border bg-white px-3.5 py-4 sm:gap-3 sm:rounded-lg sm:px-7 sm:py-6.5">
+			<Typography variant="subtitle3" as="h2">
+				Hasil TryOut
+			</Typography>
 			{attempts.isPending ? (
 				<>
-					<ResultsActivitySkeleton />
-					<ResultsActivitySkeleton />
-					<ResultsActivitySkeleton />
+					<Skeleton className="h-36 w-full sm:h-20" />
+					<Skeleton className="h-36 w-full sm:h-20" />
+					<Skeleton className="h-36 w-full sm:h-20" />
 				</>
-			) : attempts.data?.length === 0 || attempts.isError ? (
-				<div className="col-span-full">
-					<EmptyState
-						title="Kamu belum mengikuti tryout apapun"
-						desc={null}
-						action={
-							<Button render={<Link to="/tryout" />}>
-								Mulai Tryout <ArrowRightIcon />
-							</Button>
-						}
-					/>
-				</div>
+			) : officialAttempts.length === 0 ? (
+				<EmptyState
+					title="Kamu belum mengikuti tryout apapun"
+					desc={null}
+					action={
+						<Button render={<Link to="/tryout" search={{ level, tab: "daftar" }} />}>
+							Mulai Tryout <ArrowRightIcon />
+						</Button>
+					}
+				/>
 			) : (
-				attempts.data?.map((result) => (
-					<ResultCard
-						key={result.id}
-						attemptId={result.id}
-						title={result.tryout.title}
-						score={result.score ?? 0}
-						maxScore={result.maxScore}
-					/>
-				))
+				<ul className="flex flex-col gap-2.5 sm:gap-3">
+					{officialAttempts.map((attempt) => (
+						<li
+							key={attempt.tryout.id}
+							className="border-secondary-500 bg-secondary-100 flex flex-wrap items-center gap-x-2 gap-y-2.5 rounded-xl border p-3.5 sm:flex-nowrap sm:gap-x-4 sm:rounded-lg sm:px-5 sm:py-4"
+						>
+							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
+								<p className="text-neutral-1000 truncate text-sm sm:text-base">{attempt.tryout.title}</p>
+								<p className="text-xs text-neutral-700">
+									Dikerjakan {formatDateMedium(new Date(attempt.completedAt ?? attempt.startedAt))}
+								</p>
+							</div>
+							<div className="flex shrink-0 flex-col items-end">
+								<span className="text-xs text-neutral-700">Total Skor</span>
+								<span className="text-primary-800 text-xl font-bold tabular-nums sm:text-2xl">
+									{formatCount(attempt.score ?? 0)} /{formatCount(attempt.maxScore)}
+								</span>
+							</div>
+							<div className="flex w-full gap-2 sm:w-auto sm:gap-4">
+								<Button
+									size="sm"
+									className="flex-1 sm:flex-none"
+									render={<Link to="/tryout/results/$attemptId" params={{ attemptId: attempt.id.toString() }} />}
+								>
+									Lihat Hasil
+								</Button>
+								<RetakeButton tryoutId={attempt.tryout.id} size="sm" className="flex-1 sm:flex-none" />
+							</div>
+						</li>
+					))}
+				</ul>
 			)}
-		</div>
+		</section>
 	);
 }
-
-function ResultsActivitySkeleton() {
-	return (
-		<Card variant="panel">
-			<Skeleton className="h-6 w-3/4" />
-			<Separator className="my-0" />
-			<Skeleton className="h-6 w-20 translate-y-1" />
-			<div className="mt-auto flex items-center justify-between">
-				<Skeleton className="h-9 w-24" />
-				<Skeleton className="h-8 w-24" />
-			</div>
-		</Card>
-	);
-}
-
-type ResultCardProps = {
-	attemptId: number;
-	title: string;
-	score: number;
-	maxScore: number;
-};
-
-const ResultCard = memo(function ResultCard({ attemptId, title, score, maxScore }: ResultCardProps) {
-	return (
-		<Card variant="panel">
-			<Typography variant="subtitle4">{title}</Typography>
-			<Separator className="my-0" />
-			<div className="text-muted-foreground translate-y-1 text-base">Total Score</div>
-			<div className="mt-auto flex items-center justify-between">
-				<span className="text-3xl">
-					{score} <span className="text-base">/ {maxScore}</span>
-				</span>
-				<Button
-					size="sm"
-					render={<Link to="/tryout/results/$attemptId" params={{ attemptId: attemptId.toString() }} />}
-				>
-					Lihat Hasil
-				</Button>
-			</div>
-		</Card>
-	);
-});
