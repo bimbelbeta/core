@@ -65,6 +65,11 @@ export function toCsv(table: ExportCell[][]) {
 	return `﻿${table.map((row) => row.map(toCsvCell).join(",")).join("\r\n")}`;
 }
 
+export async function toXlsxBlob(table: ExportCell[][]) {
+	const { default: writeXlsxFile } = await import("write-excel-file/browser");
+	return writeXlsxFile(table.map((row) => row.map(sanitizeCell))).toBlob();
+}
+
 export function attemptsExportFileName(tryoutId: number, date: Date, extension: "csv" | "xlsx") {
 	const month = String(date.getMonth() + 1).padStart(2, "0");
 	const day = String(date.getDate()).padStart(2, "0");
