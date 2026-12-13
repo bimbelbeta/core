@@ -1,16 +1,14 @@
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import ErrorComponent from "@/components/shared/error";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Typography } from "@/components/ui/typography";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
-import { cn } from "@/lib/utils";
+import { useRankingOverview } from "./-hooks/use-ranking-overview";
 
 export const Route = createFileRoute("/_authenticated/tryout/results/$attemptId")({
 	component: RouteComponent,
@@ -19,152 +17,176 @@ export const Route = createFileRoute("/_authenticated/tryout/results/$attemptId"
 function RouteComponent() {
 	const { attemptId: rawAttemptId } = Route.useParams();
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
-	const navigate = useNavigate();
-
-	const { data, isPending, error } = useQuery(
-		orpc.tryout.result.queryOptions({
-			input: { attemptId: attemptId },
-		}),
-	);
-
-	const target = useQuery(orpc.userSettings.findTarget.queryOptions());
+	const { data, isPending, error } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
 
 	if (isPending) {
 		return (
-			<>
-				<div className="space-y-4">
-					<Skeleton className="h-10 w-32" />
-					<Skeleton className="h-10 w-64" />
+			<div className="flex flex-col gap-6">
+				<Skeleton className="h-10 w-28" />
+				<Skeleton className="h-9 w-72" />
+				<div className="grid grid-cols-2 gap-3 sm:gap-4">
+					<Skeleton className="h-28" />
+					<Skeleton className="h-28" />
 				</div>
-				<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-					<Skeleton className="h-48" />
-					<Skeleton className="h-48" />
-				</div>
-				<div className="space-y-4">
-					<Skeleton className="h-8 w-48" />
-					<Skeleton className="h-96 w-full" />
-				</div>
-			</>
+				<Skeleton className="h-96 w-full" />
+			</div>
 		);
 	}
 
-	const passingGrade = target.data?.studyProgram?.averageScore || 600;
-
-	const tryoutCategory = (data?.tryout?.category ?? "").toString().toLowerCase();
 	if (error || !data) {
 		return <ErrorComponent error={error} />;
 	}
 
-	const subtestScores = new Map(data.subtestAttempts.map((sa) => [sa.subtestId, sa.score]));
-
-	const score = data.score ?? 0;
-	const scaledPassingGrade = data.maxScore > 0 ? Math.round((passingGrade / 1000) * data.maxScore) : passingGrade;
-	const isPassed = score >= scaledPassingGrade;
+	const isTka = data.tryout.category !== "utbk";
+	const unit = isTka ? "Mapel TKA" : "Subtes";
+	const subtestAttempts = new Map(data.subtestAttempts.map((attempt) => [attempt.subtestId, attempt]));
+	const subtests = data.tryout.subtests.map((subtest, index) => {
+		const attempt = subtestAttempts.get(subtest.id);
+		return {
+			...subtest,
+			number: index + 1,
+			score: attempt?.score ?? 0,
+			correctLabel: isTka ? `${attempt?.correctCount ?? 0} / ${attempt?.questionCount ?? 0} Benar` : null,
+			durationLabel: `${formatCount(subtest.duration)} Menit`,
+		};
+	});
 
 	return (
-		<>
-			<div className="space-y-6">
-				<Button variant="default" render={<Link to="/tryout" />}>
-					<ArrowLeftIcon className="mr-2 size-4" />
-					Kembali
-				</Button>
+		<div className="flex flex-col gap-6 sm:gap-9">
+			<Button
+				variant="outline-secondary"
+				className="self-start"
+				render={<Link to="/tryout" search={{ level: isTka ? "tka" : "utbk", tab: "hasil" }} />}
+			>
+				<ArrowLeftIcon className="size-5" weight="bold" />
+				Kembali
+			</Button>
 
-				<Typography variant="display">Berikut Hasil Tryoutmu!</Typography>
-			</div>
-
-			<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-				<Card tone="info">
-					<CardHeader>
-						<CardTitle>Skor</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<div className="flex items-baseline gap-2 tabular-nums">
-							<span className="text-primary-navy-700 text-5xl font-semibold">{score}</span>
-							<span className="text-muted-foreground text-xl font-medium">/ {data.maxScore}</span>
+			<section className="flex flex-col gap-4">
+				<Typography variant="subtitle1" as="h1" weight="bold">
+					Berikut Hasil Tryoutmu!
+				</Typography>
+				<div className="grid grid-cols-2 gap-3 sm:gap-4">
+					<div className="border-primary-600 bg-primary-100 flex min-w-0 flex-col gap-2.5 rounded-2xl border px-3.5 py-4 sm:px-5.5 sm:py-5">
+						<Typography weight="medium">Skor</Typography>
+						<div className="flex flex-wrap items-end gap-x-2">
+							<span className="text-primary-800 text-3xl font-bold tabular-nums sm:text-5xl">
+								{formatCount(data.score ?? 0)}
+							</span>
+							<Typography tone="muted" weight="medium">
+								/ {formatCount(data.maxScore)}
+							</Typography>
 						</div>
-					</CardContent>
-				</Card>
+					</div>
+					<RankCard tryoutId={data.tryout.id} />
+				</div>
+			</section>
 
-				{tryoutCategory === "utbk" ? (
-					<Card tone="success" className="relative overflow-hidden">
-						<CardHeader className="flex items-center justify-between">
-							<CardTitle className="mr-2 min-w-0">
-								Passing Grade
-								{target.data?.studyProgram && (
-									<Typography truncate variant="caption">
-										{target.data.studyProgram.name} {target.data.university.name}
-									</Typography>
-								)}
-							</CardTitle>
-							<Badge variant={isPassed ? "success" : "danger"}>{isPassed ? "Lulus" : "Tidak Lulus"}</Badge>
-						</CardHeader>
-						<CardContent className="mt-auto">
-							<div className="flex items-baseline gap-2 tabular-nums">
-								<span className={cn("text-5xl font-semibold", isPassed ? "text-green-800" : "text-destructive")}>
-									{scaledPassingGrade}
-								</span>
-								<span className="text-muted-foreground text-xl font-medium">/ {data.maxScore}</span>
-							</div>
-						</CardContent>
-					</Card>
-				) : null}
-			</div>
-
-			<div className="space-y-6">
-				<div className="space-y-1">
-					<Typography variant="title" as="h2">
-						Lihat Lebih Detail
+			<section className="flex flex-col gap-4 sm:gap-6">
+				<div className="flex flex-col gap-1.5">
+					<Typography variant="subtitle2" as="h2" weight="bold">
+						Pembahasan per {unit}
 					</Typography>
-					<Typography tone="muted">Buka untuk melihat setiap jawabanmu</Typography>
+					<Typography tone="muted">Buka untuk melihat jawaban dan pembahasan tiap {unit.toLowerCase()}</Typography>
 				</div>
 
-				<Card variant="flush">
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead>Nama Subtes</TableHead>
-								<TableHead>Score</TableHead>
-								<TableHead>Durasi</TableHead>
-								<TableHead className="w-25 text-right" />
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{data.tryout.subtests.map((subtest) => {
-								const subtestScore = subtestScores.get(subtest.id);
+				<div className="overflow-hidden rounded-lg border border-neutral-300 bg-white max-sm:hidden">
+					<table className="w-full text-left">
+						<thead className="bg-primary-100 text-primary-600">
+							<tr>
+								<th className="w-24 py-3 pl-4 font-semibold">No</th>
+								<th className="px-4 py-3 font-normal">Nama {unit}</th>
+								<th className="w-56 px-4 py-3 font-normal">Skor</th>
+								<th className="w-44 px-4 py-3 font-normal">Durasi</th>
+								<th className="w-20 py-3 pr-8">
+									<span className="sr-only">Pembahasan</span>
+								</th>
+							</tr>
+						</thead>
+						<tbody className="text-base">
+							{subtests.map((subtest) => (
+								<tr key={subtest.id} className="border-b border-neutral-200 last:border-b-0">
+									<td className="py-3 pl-4 tabular-nums">{subtest.number}</td>
+									<td className="px-4 py-3">{subtest.name}</td>
+									<td className="px-4 py-3">
+										<span className="tabular-nums">{formatCount(subtest.score)}</span>
+										{subtest.correctLabel && (
+											<Typography variant="caption" tabularNums>
+												{subtest.correctLabel}
+											</Typography>
+										)}
+									</td>
+									<td className="px-4 py-3 tabular-nums">{subtest.durationLabel}</td>
+									<td className="py-3 pr-8 text-right">
+										<ReviewLink attemptId={rawAttemptId} subtestId={subtest.id} name={subtest.name} />
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
 
-								return (
-									<TableRow key={subtest.id}>
-										<TableCell>{subtest.name}</TableCell>
-										<TableCell>
-											<span className="tabular-nums">{subtestScore ?? 0}</span>
-										</TableCell>
-										<TableCell>
-											<span className="tabular-nums">{subtest.duration} Menit</span>
-										</TableCell>
-										<TableCell className="text-right">
-											<Button
-												size="icon-xs"
-												aria-label={`Lihat pembahasan ${subtest.name}`}
-												onClick={() => {
-													navigate({
-														to: "/tryout/review/$attemptId/$subtestId",
-														params: {
-															attemptId: attemptId.toString(),
-															subtestId: subtest.id.toString(),
-														},
-													});
-												}}
-											>
-												<ArrowRightIcon className="size-4 text-white" weight="bold" />
-											</Button>
-										</TableCell>
-									</TableRow>
-								);
-							})}
-						</TableBody>
-					</Table>
-				</Card>
-			</div>
-		</>
+				<ol className="flex flex-col gap-3 sm:hidden">
+					{subtests.map((subtest) => (
+						<li
+							key={subtest.id}
+							className="border-primary-200 flex items-center gap-3 rounded-lg border bg-white px-3 py-3.5"
+						>
+							<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs tabular-nums">
+								{subtest.number}
+							</span>
+							<div className="flex min-w-0 flex-1 flex-col gap-1">
+								<Typography weight="medium">{subtest.name}</Typography>
+								<Typography variant="caption" tabularNums>
+									Skor {formatCount(subtest.score)}
+									{subtest.correctLabel && ` (${subtest.correctLabel})`} · {subtest.durationLabel}
+								</Typography>
+							</div>
+							<ReviewLink attemptId={rawAttemptId} subtestId={subtest.id} name={subtest.name} />
+						</li>
+					))}
+				</ol>
+			</section>
+		</div>
+	);
+}
+
+function RankCard({ tryoutId }: { tryoutId: number }) {
+	const { data, isPending } = useRankingOverview(tryoutId);
+	const myRank = data?.myRank;
+
+	return (
+		<div className="bg-primary-100 flex min-w-0 flex-col gap-2.5 rounded-2xl border border-green-200 px-3.5 py-4 sm:px-5.5 sm:py-5">
+			<Typography weight="medium">Peringkat</Typography>
+			{isPending ? (
+				<Skeleton className="h-9 w-32 sm:h-12" />
+			) : (
+				<div className="flex flex-wrap items-end gap-x-2">
+					<span className="text-3xl font-bold text-green-200 tabular-nums sm:text-5xl">
+						{myRank ? `#${myRank.rank}` : "-"}
+					</span>
+					<Typography tone="muted" weight="medium">
+						{myRank ? `dari ${formatCount(myRank.totalParticipants)} peserta` : "Belum ada peringkat"}
+					</Typography>
+				</div>
+			)}
+		</div>
+	);
+}
+
+function ReviewLink({ attemptId, subtestId, name }: { attemptId: string; subtestId: number; name: string }) {
+	return (
+		<Button
+			size="icon"
+			render={
+				<Link
+					to="/tryout/review/$attemptId/$subtestId"
+					params={{ attemptId, subtestId: subtestId.toString() }}
+					aria-label={`Lihat pembahasan ${name}`}
+				/>
+			}
+		>
+			<ArrowRightIcon className="size-5" weight="bold" />
+		</Button>
 	);
 }

@@ -1,12 +1,11 @@
-import { TrophyIcon } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
-import { EmptyState } from "@/components/shared/empty-state";
 import { GuidelineActivity } from "./-components/guideline-activity";
 import { PassingGradeTable } from "./-components/passing-grade-dialog";
 import { ResultsActivity } from "./-components/results-activity";
 import { TryoutBanner } from "./-components/tryout-banner";
 import { TryoutList } from "./-components/tryout-list";
+import { TryoutRanking } from "./-components/tryout-ranking";
 import { TryoutTabs } from "./-components/tryout-tabs";
 
 const searchSchema = type({
@@ -31,13 +30,7 @@ function RouteComponent() {
 			{tab === "guideline" && <GuidelineActivity level={level} />}
 			{tab === "daftar" && <TryoutList level={level} />}
 			{tab === "passing-grade" && <PassingGradeTable />}
-			{tab === "ranking" && (
-				<EmptyState
-					icon={<TrophyIcon size={80} />}
-					title="Ranking segera hadir"
-					desc="Peringkatmu dibanding peserta lain akan muncul di sini setelah tryout selesai."
-				/>
-			)}
+			{tab === "ranking" && <TryoutRanking level={level} />}
 			{tab === "hasil" && <ResultsActivity />}
 		</div>
 	);
