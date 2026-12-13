@@ -33,7 +33,9 @@ const sidebarMenuButtonVariants = cva(
 		variants: {
 			variant: {
 				default:
-					"text-muted-foreground hover:bg-sidebar-accent hover:text-foreground data-[active=true]:bg-primary/8 data-[active=true]:text-primary gap-2.5 px-2.5 font-normal transition-colors data-[active=true]:font-semibold",
+					"text-foreground hover:bg-sidebar-accent data-[active=true]:text-foreground gap-2.5 px-2.5 font-normal transition-colors data-[active=true]:bg-neutral-200/70 data-[active=true]:font-normal",
+				destructive:
+					"text-destructive hover:bg-destructive/10 hover:text-destructive active:text-destructive gap-2.5 px-2.5 font-normal transition-colors",
 				outline:
 					"bg-background hover:bg-sidebar-accent hover:text-sidebar-accent-foreground shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
 			},
