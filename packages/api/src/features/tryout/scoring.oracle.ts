@@ -58,12 +58,14 @@
  * - `getScoreFromMap` assumes callers pass `0 <= correctCount <= totalCount`.
  */
 
+import type { TryoutCategory } from "@bimbelbeta/contract/common/enums";
 import { differs, type Observation, oracleProperty, pass, violation } from "@tanstack/oracles";
 import fc from "fast-check";
 import {
 	calcTotalScore,
 	calcTryoutMaxScore,
 	getScoreFromMap,
+	isTkaCategory,
 	scoreComplexChoice,
 	scoreEssay,
 	scoreMultipleChoice,
@@ -640,6 +642,206 @@ oracleProperty({
 			law: "tryout-max-score",
 			history: { constructed: "all-zero-questions" },
 			corrupt: (trace) => trace.map((o) => (o.checkpoint === "maxScore" ? { ...o, value: 500 } : o)),
+		},
+	],
+});
+
+type TkaCategory = Exclude<TryoutCategory, "utbk">;
+
+type TkaSubtestScoreHistory = {
+	category: TkaCategory;
+	hasMap: boolean;
+	mappedScore: number;
+	totalCount: number;
+	correctOffset: number;
+};
+
+const tkaCategoryArb: fc.Arbitrary<TkaCategory> = fc.constantFrom("sd", "smp", "sma");
+
+const tkaSubtestScoreHistoryArb: fc.Arbitrary<TkaSubtestScoreHistory> = fc.record({
+	category: tkaCategoryArb,
+	hasMap: fc.boolean(),
+	mappedScore: fc.integer({ min: 0, max: 1000 }),
+	totalCount: fc.integer({ min: 0, max: 40 }),
+	correctOffset: fc.integer({ min: 0, max: 40 }),
+});
+
+oracleProperty({
+	id: "scoring/tka-subtest-ratio-ignores-map",
+	owns: ["src/features/tryout/scoring.ts#getScoreFromMap", "src/features/tryout/scoring.ts#isTkaCategory"],
+	law: {
+		statement:
+			"For every TKA category (sd, smp, sma), scoringMap, and counts 0 <= correctCount <= totalCount, getScoreFromMap ignores scoringMap and returns 0 when totalCount === 0, else Math.round((correctCount / totalCount) * 10000) / 100.",
+		authority: "Doc 3 BE-B3; Approved by user, 2026-12-13",
+		limits: "Assumes 0 <= correctCount <= totalCount.",
+	},
+	histories: {
+		arbitrary: tkaSubtestScoreHistoryArb,
+		states: ["zero-total", "ignores-populated-map", "fractional-two-decimals"],
+		runs: 120,
+		fixedSeeds: [1, 42],
+		constructed: [
+			{
+				name: "zero-total",
+				enters: ["zero-total"],
+				build: (): TkaSubtestScoreHistory => ({
+					category: "sd",
+					hasMap: true,
+					mappedScore: 500,
+					totalCount: 0,
+					correctOffset: 0,
+				}),
+			},
+			{
+				name: "ignores-populated-map",
+				enters: ["ignores-populated-map"],
+				build: (): TkaSubtestScoreHistory => ({
+					category: "sma",
+					hasMap: true,
+					mappedScore: 850,
+					totalCount: 4,
+					correctOffset: 3,
+				}),
+			},
+			{
+				name: "fractional-two-decimals",
+				enters: ["fractional-two-decimals"],
+				build: (): TkaSubtestScoreHistory => ({
+					category: "smp",
+					hasMap: false,
+					mappedScore: 0,
+					totalCount: 3,
+					correctOffset: 2,
+				}),
+			},
+		],
+	},
+	resolve: (history) => {
+		const correctCount = history.totalCount === 0 ? 0 : history.correctOffset % (history.totalCount + 1);
+		const scoringMap = history.hasMap ? { [String(correctCount)]: history.mappedScore } : null;
+		return { category: history.category, scoringMap, correctCount, totalCount: history.totalCount };
+	},
+	model: (plan) => ({
+		isTka: true,
+		score: plan.totalCount === 0 ? 0 : Math.round((plan.correctCount / plan.totalCount) * 10000) / 100,
+	}),
+	driver: (plan, observe) => {
+		if (plan.totalCount === 0) observe("reach", "zero-total");
+		else if (plan.scoringMap !== null) observe("reach", "ignores-populated-map");
+		else observe("reach", "fractional-two-decimals");
+		runSafely(observe, () => {
+			observe("result", {
+				isTka: isTkaCategory(plan.category),
+				score: getScoreFromMap(plan.scoringMap, plan.correctCount, plan.totalCount, plan.category),
+			});
+		});
+	},
+	check: (_plan, observations, expected) =>
+		checkNoError(observations, "tka-subtest-ratio-ignores-map") ??
+		differs("result", "tka-subtest-ratio-ignores-map", findObservation(observations, "result"), expected) ??
+		pass,
+	calibrations: [
+		{
+			name: "used-utbk-map-for-tka",
+			law: "tka-subtest-ratio-ignores-map",
+			history: { constructed: "ignores-populated-map" },
+			corrupt: (trace) =>
+				trace.map((o) => (o.checkpoint === "result" ? { ...o, value: { isTka: true, score: 850 } } : o)),
+		},
+	],
+});
+
+type TkaTotalAndMaxHistory = {
+	category: TkaCategory;
+	scoreHundredths: number[];
+	subtests: MaxScoreSubtest[];
+};
+
+const tkaTotalAndMaxHistoryArb: fc.Arbitrary<TkaTotalAndMaxHistory> = fc.record({
+	category: tkaCategoryArb,
+	scoreHundredths: fc.array(fc.integer({ min: 0, max: 10000 }), { minLength: 0, maxLength: 8 }),
+	subtests: fc.array(
+		fc.record({
+			hasMap: fc.boolean(),
+			fullScore: fc.integer({ min: 0, max: 1000 }),
+			questionCount: fc.integer({ min: 0, max: 30 }),
+		}),
+		{ minLength: 0, maxLength: 6 },
+	),
+});
+
+oracleProperty({
+	id: "scoring/tka-total-and-max-score",
+	owns: ["src/features/tryout/scoring.ts#calcTotalScore", "src/features/tryout/scoring.ts#calcTryoutMaxScore"],
+	law: {
+		statement:
+			"For every TKA category (sd, smp, sma), calcTotalScore returns 0 when empty else the two-decimal rounded mean, and calcTryoutMaxScore returns 0 when no subtest has questions else 100.",
+		authority: "Doc 3 BE-B3; Approved by user, 2026-12-13",
+		limits: "Covers TKA scores in [0, 100] with two decimals and subtests with questionCount in [0, 30].",
+	},
+	histories: {
+		arbitrary: tkaTotalAndMaxHistoryArb,
+		states: ["empty", "active-tka-max-100"],
+		runs: 120,
+		fixedSeeds: [1, 42],
+		constructed: [
+			{
+				name: "empty",
+				enters: ["empty"],
+				build: (): TkaTotalAndMaxHistory => ({
+					category: "sd",
+					scoreHundredths: [],
+					subtests: [{ hasMap: true, fullScore: 1000, questionCount: 0 }],
+				}),
+			},
+			{
+				name: "active-tka-max-100",
+				enters: ["active-tka-max-100"],
+				build: (): TkaTotalAndMaxHistory => ({
+					category: "sma",
+					scoreHundredths: [6667, 10000, 5000],
+					subtests: [{ hasMap: true, fullScore: 1000, questionCount: 10 }],
+				}),
+			},
+		],
+	},
+	resolve: (history) => ({
+		category: history.category,
+		scores: history.scoreHundredths.map((n) => n / 100),
+		subtests: history.subtests.map((s) => ({
+			scoringMap: s.hasMap ? { [String(s.questionCount)]: s.fullScore } : null,
+			questionCount: s.questionCount,
+		})),
+	}),
+	model: (plan) => {
+		const total =
+			plan.scores.length === 0
+				? 0
+				: Math.round((plan.scores.reduce((sum, s) => sum + s, 0) / plan.scores.length) * 100) / 100;
+		const maxScore = plan.subtests.some((s) => s.questionCount > 0) ? 100 : 0;
+		return { total, maxScore };
+	},
+	driver: (plan, observe) => {
+		if (plan.scores.length === 0 && plan.subtests.every((s) => s.questionCount === 0)) observe("reach", "empty");
+		else if (plan.subtests.some((s) => s.questionCount > 0)) observe("reach", "active-tka-max-100");
+		runSafely(observe, () => {
+			observe("result", {
+				total: calcTotalScore(plan.scores, plan.category),
+				maxScore: calcTryoutMaxScore(plan.subtests, plan.category),
+			});
+		});
+	},
+	check: (_plan, observations, expected) =>
+		checkNoError(observations, "tka-total-and-max-score") ??
+		differs("result", "tka-total-and-max-score", findObservation(observations, "result"), expected) ??
+		pass,
+	calibrations: [
+		{
+			name: "tka-max-score-1000-instead-of-100",
+			law: "tka-total-and-max-score",
+			history: { constructed: "active-tka-max-100" },
+			corrupt: (trace) =>
+				trace.map((o) => (o.checkpoint === "result" ? { ...o, value: { total: 72.22, maxScore: 1000 } } : o)),
 		},
 	],
 });
