@@ -22,13 +22,13 @@ export default function Testimonial() {
 		<section className="bg-background py-12 lg:py-20">
 			<Container variant="flush" className="max-w-7xl">
 				<div className="flex flex-col">
-					<Typography variant="display" as="h2" weight="bold" className="text-center">
+					<Typography variant="display" as="h2" weight="bold" className="text-center" data-reveal>
 						Hasil Nyata dari Strategi Belajar <span className="text-secondary-700">Bimbel Beta</span>
 					</Typography>
 
 					<div className="mt-8 flex flex-wrap justify-center gap-x-10 gap-y-5 lg:mt-6 lg:gap-x-36">
-						{HOME_PAGE_CONTENT.stats.map((stat) => (
-							<div key={stat.id} className="flex flex-col items-center gap-1 text-center">
+						{HOME_PAGE_CONTENT.stats.map((stat, index) => (
+							<div key={stat.id} data-reveal={index + 2} className="flex flex-col items-center gap-1 text-center">
 								<p className="text-secondary-700 text-4xl leading-normal font-bold lg:text-5xl lg:leading-normal">
 									{stat.value}
 								</p>
@@ -37,10 +37,13 @@ export default function Testimonial() {
 						))}
 					</div>
 
-					<div className="relative mx-auto mt-8 hidden w-full max-w-292 grid-cols-10 items-center gap-6 lg:mt-17 lg:grid">
-						<TestimonialCard index={wrapIndex(activeIndex - 1)} className="col-span-3" />
-						<TestimonialCard index={activeIndex} featured className="col-span-4" />
-						<TestimonialCard index={wrapIndex(activeIndex + 1)} className="col-span-3" />
+					<div
+						data-reveal
+						className="relative mx-auto mt-8 hidden w-full max-w-292 grid-cols-10 items-center gap-6 lg:mt-17 lg:grid"
+					>
+						<TestimonialSlot activeIndex={wrapIndex(activeIndex - 1)} className="col-span-3" />
+						<TestimonialSlot activeIndex={activeIndex} featured className="col-span-4" />
+						<TestimonialSlot activeIndex={wrapIndex(activeIndex + 1)} className="col-span-3" />
 
 						<CarouselArrow
 							direction="previous"
@@ -54,8 +57,8 @@ export default function Testimonial() {
 						/>
 					</div>
 
-					<div className="mt-8 lg:hidden">
-						<TestimonialCard index={activeIndex} featured />
+					<div data-reveal className="mt-8 lg:hidden">
+						<TestimonialSlot activeIndex={activeIndex} featured />
 						<div className="mt-3 flex justify-between">
 							<CarouselArrow direction="previous" onClick={showPrevious} />
 							<CarouselArrow direction="next" onClick={showNext} />
@@ -91,25 +94,47 @@ function CarouselArrow({
 	);
 }
 
-function TestimonialCard({
-	index,
+function TestimonialSlot({
+	activeIndex,
 	featured = false,
 	className,
 }: {
-	index: number;
+	activeIndex: number;
 	featured?: boolean;
 	className?: string;
 }) {
-	const testimonial = testimonials[index];
+	return (
+		<div className={cn("grid", className)}>
+			{testimonials.map((testimonial, index) => (
+				<TestimonialCard
+					key={testimonial.id}
+					testimonial={testimonial}
+					featured={featured}
+					active={index === activeIndex}
+				/>
+			))}
+		</div>
+	);
+}
 
+function TestimonialCard({
+	testimonial,
+	featured,
+	active,
+}: {
+	testimonial: (typeof testimonials)[number];
+	featured: boolean;
+	active: boolean;
+}) {
 	return (
 		<article
+			aria-hidden={!active}
 			className={cn(
-				"flex flex-col border",
+				"col-start-1 row-start-1 flex flex-col border transition duration-500 ease-out motion-reduce:transition-none",
+				active ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
 				featured
 					? "bg-primary-300 border-primary-400 min-h-64 gap-5.5 rounded-md p-4 lg:min-h-67 lg:rounded-lg lg:p-6"
 					: "min-h-50 gap-4 rounded-sm border-neutral-200 bg-white p-4.5",
-				className,
 			)}
 		>
 			<div className={cn("flex items-center", featured ? "gap-4" : "gap-3")}>

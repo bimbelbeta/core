@@ -212,6 +212,7 @@
 	--animate-rise: rise 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
 	--animate-slide-in: slide-in 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
 	--animate-pop: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 100ms both;
+	--animate-reveal: reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	--animate-fire-ignite: fire-ignite 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	--animate-fire-flicker: fire-flicker 2.6s ease-in-out 700ms infinite;
 	--animate-fire-glow: fire-glow 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -237,6 +238,13 @@
 		from {
 			opacity: 0;
 			scale: 0.5;
+		}
+	}
+
+	@keyframes reveal {
+		from {
+			opacity: 0;
+			transform: translateY(1.5rem);
 		}
 	}
 
@@ -513,6 +521,26 @@
 	& [data-slot="table-row"] {
 		@apply border-border;
 	}
+}
+
+[data-reveal]:not([data-revealed]) {
+	opacity: 0;
+}
+
+[data-reveal][data-revealed] {
+	animation: var(--animate-reveal);
+}
+
+[data-reveal="2"][data-revealed] {
+	animation-delay: 100ms;
+}
+
+[data-reveal="3"][data-revealed] {
+	animation-delay: 200ms;
+}
+
+[data-reveal="4"][data-revealed] {
+	animation-delay: 300ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

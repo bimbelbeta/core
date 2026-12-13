@@ -12,7 +12,7 @@ import { HOME_PAGE_CONTENT } from "./data";
 export function Pricing() {
 	return (
 		<Container className="max-w-7xl items-center">
-			<div className="text-center *:text-pretty">
+			<div data-reveal className="text-center *:text-pretty">
 				<Typography variant="subtitle2" as="p">
 					Jangan sampai menyesal pas UTBK.
 				</Typography>
@@ -22,13 +22,13 @@ export function Pricing() {
 			</div>
 
 			<div className="space-y-6">
-				<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+				<div data-reveal="2" className="grid grid-cols-1 gap-6 md:grid-cols-2">
 					{HOME_PAGE_CONTENT.pricing.programs.map((item) => (
 						<ProgramPricingCard key={item.id} {...item} />
 					))}
 				</div>
 
-				<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-4">
+				<div data-reveal className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-4">
 					{HOME_PAGE_CONTENT.pricing.tryouts.map((item) => (
 						<TryoutPricingCard key={item.id} {...item} />
 					))}
