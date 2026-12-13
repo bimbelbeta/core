@@ -12,7 +12,7 @@ export default function Header() {
 				<span className="text-secondary-900">Bimbel</span>
 				<span className="text-tertiary-1000">Beta</span>
 			</Link>
-			<div className="flex items-center gap-2">
+			<div className="flex items-center gap-2.5">
 				{session.data?.user ? (
 					<>
 						{(session.data?.user.role === ROLES.ADMIN || session.data?.user.role === ROLES.SUPER_ADMIN) && (
@@ -25,9 +25,14 @@ export default function Header() {
 						</Button>
 					</>
 				) : (
-					<Button variant={"default"} render={<Link to="/login" />}>
-						Coba Gratis
-					</Button>
+					<>
+						<Button variant="auth" size="xl" className="md:w-51" render={<Link to="/register" />}>
+							Daftar
+						</Button>
+						<Button variant="outline-subtle" size="xl" className="md:w-51" render={<Link to="/login" />}>
+							Masuk
+						</Button>
+					</>
 				)}
 			</div>
 		</div>
