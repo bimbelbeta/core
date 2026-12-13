@@ -29,7 +29,7 @@ function RouteComponent() {
 	if (!note) {
 		return (
 			<div className="space-y-4">
-				<Typography variant="subtitle4" as="p" tone="accent">
+				<Typography variant="subtitle3" as="p">
 					Catatan Materi
 				</Typography>
 				<EmptyState />
@@ -38,16 +38,20 @@ function RouteComponent() {
 	}
 
 	return (
-		<div className="space-y-4">
-			<Typography variant="subtitle4" as="p" tone="accent">
+		<div className="space-y-6">
+			<Typography variant="subtitle3" as="p">
 				Catatan Materi
 			</Typography>
 
-			<Typography variant="title" as="h2">
+			<Typography variant="subtitle1" weight="bold" as="h2">
 				{content.data.title}
 			</Typography>
 
-			<hr />
+			<hr className="border-neutral-300" />
+
+			<Typography variant="subtitle3" as="h3">
+				Tentang Materi
+			</Typography>
 
 			<TiptapRenderer content={note.content} />
 		</div>

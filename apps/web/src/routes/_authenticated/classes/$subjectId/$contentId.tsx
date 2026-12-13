@@ -75,8 +75,8 @@ function RouteComponent() {
 
 	return (
 		<Container variant="sheet">
-			<div className="flex justify-between">
-				<BackButton to="/classes/$subjectId" params={{ subjectId }} />
+			<div className="flex items-center justify-between">
+				<BackButton appearance="outline" to="/classes/$subjectId" params={{ subjectId }} />
 				{nextTab && <NextButton to={nextTab} params={params} />}
 			</div>
 
