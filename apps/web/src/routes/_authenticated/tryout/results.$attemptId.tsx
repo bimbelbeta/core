@@ -1,13 +1,15 @@
-import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowRightIcon, InfoIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import ErrorComponent from "@/components/shared/error";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import { RetakeButton } from "./-components/retake-button";
 import { useRankingOverview } from "./-hooks/use-ranking-overview";
 
 export const Route = createFileRoute("/_authenticated/tryout/results/$attemptId")({
@@ -63,9 +65,21 @@ function RouteComponent() {
 			</Button>
 
 			<section className="flex flex-col gap-4">
-				<Typography variant="subtitle1" as="h1" weight="bold">
-					Berikut Hasil Tryoutmu!
-				</Typography>
+				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+					<Typography variant="subtitle1" as="h1" weight="bold">
+						Berikut Hasil Tryoutmu!
+					</Typography>
+					<div className="flex flex-wrap items-center gap-2 sm:gap-3">
+						<AttemptSelector attemptId={attemptId} />
+						<RetakeButton tryoutId={data.tryout.id} withIcon className="max-sm:flex-1" />
+					</div>
+				</div>
+				{data.isRetake && (
+					<div className="border-primary-200 bg-primary-100 text-neutral-1000 flex items-start gap-3 rounded-lg border px-4 py-3 text-sm">
+						<InfoIcon weight="fill" className="text-primary-700 size-5 shrink-0" />
+						Hasil pengerjaan ulang bersifat latihan dan tidak mempengaruhi peringkat resmi pada Leaderboard.
+					</div>
+				)}
 				<div className="grid grid-cols-2 gap-3 sm:gap-4">
 					<div className="border-primary-600 bg-primary-100 flex min-w-0 flex-col gap-2.5 rounded-2xl border px-3.5 py-4 sm:px-5.5 sm:py-5">
 						<Typography weight="medium">Skor</Typography>
@@ -78,7 +92,7 @@ function RouteComponent() {
 							</Typography>
 						</div>
 					</div>
-					<RankCard tryoutId={data.tryout.id} />
+					<RankCard attemptId={attemptId} />
 				</div>
 			</section>
 
@@ -151,7 +165,60 @@ function RouteComponent() {
 	);
 }
 
-function RankCard({ tryoutId }: { tryoutId: number }) {
+function AttemptSelector({ attemptId }: { attemptId: number }) {
+	const navigate = useNavigate();
+	const { data } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
+	const attempts = data?.allAttempts.filter((attempt) => attempt.status === "finished") ?? [];
+
+	if (attempts.length < 2) return null;
+
+	return (
+		<Select
+			value={attemptId.toString()}
+			onValueChange={(value) => navigate({ to: "/tryout/results/$attemptId", params: { attemptId: value } })}
+		>
+			<SelectTrigger aria-label="Pilih percobaan" className="h-10 max-sm:flex-1 sm:w-56">
+				<SelectValue />
+			</SelectTrigger>
+			<SelectContent>
+				{attempts.map((attempt) => (
+					<SelectItem key={attempt.id} value={attempt.id.toString()}>
+						Percobaan {attempt.attemptNumber} ({attempt.attemptNumber === 1 ? "Resmi" : "Latihan"})
+					</SelectItem>
+				))}
+			</SelectContent>
+		</Select>
+	);
+}
+
+function RankCard({ attemptId }: { attemptId: number }) {
+	const { data } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
+
+	if (!data) return null;
+	if (data.isRetake) return <LockedRankCard />;
+	return <OfficialRankCard tryoutId={data.tryout.id} />;
+}
+
+function LockedRankCard() {
+	return (
+		<div
+			aria-disabled
+			className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-neutral-300 bg-neutral-200/60 px-3.5 py-4 sm:px-5.5 sm:py-5"
+		>
+			<Typography weight="medium" tone="muted">
+				Peringkat
+			</Typography>
+			<div className="flex flex-wrap items-end gap-x-2">
+				<LockSimpleIcon className="size-8 text-neutral-600 sm:size-12" weight="bold" />
+				<Typography tone="muted" weight="medium">
+					Tidak dihitung untuk latihan
+				</Typography>
+			</div>
+		</div>
+	);
+}
+
+function OfficialRankCard({ tryoutId }: { tryoutId: number }) {
 	const { data, isPending } = useRankingOverview(tryoutId);
 	const myRank = data?.myRank;
 

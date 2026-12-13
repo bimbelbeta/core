@@ -31,7 +31,7 @@ function RouteComponent() {
 			{tab === "daftar" && <TryoutList level={level} />}
 			{tab === "passing-grade" && <PassingGradeTable />}
 			{tab === "ranking" && <TryoutRanking level={level} />}
-			{tab === "hasil" && <ResultsActivity />}
+			{tab === "hasil" && <ResultsActivity level={level} />}
 		</div>
 	);
 }
