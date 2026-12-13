@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 
 const TRYOUT_TABS = [
 	{ value: "guideline", label: "Guideline", utbkOnly: false },
+	{ value: "daftar", label: "Daftar Tryout", utbkOnly: false },
 	{ value: "passing-grade", label: "Passing Grade", utbkOnly: true },
 	{ value: "ranking", label: "Ranking", utbkOnly: false },
 	{ value: "hasil", label: "Hasil TryOut", utbkOnly: false },
@@ -21,10 +22,10 @@ export function TryoutTabs({ level, activeTab }: { level: "tka" | "utbk"; active
 					resetScroll={false}
 					aria-current={tab.value === activeTab ? "page" : undefined}
 					className={cn(
-						"inline-flex h-10 items-center rounded-lg border px-4 text-xs shadow-xs transition-colors",
+						"rounded-default inline-flex h-10 items-center border px-4 text-sm transition-colors",
 						tab.value === activeTab
-							? "border-secondary-700 bg-secondary-700 text-white"
-							: "border-primary-700 text-primary-700 hover:bg-primary-100 bg-white",
+							? "border-secondary-700 bg-secondary-700 font-semibold text-white"
+							: "border-primary-300 text-primary-800 hover:bg-primary-100 bg-white font-medium",
 					)}
 				>
 					{tab.label}
