@@ -22,6 +22,7 @@ import {
 	TextSuperscriptIcon,
 	TextUnderlineIcon,
 	TrashIcon,
+	UploadSimpleIcon,
 } from "@phosphor-icons/react";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -35,8 +36,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
+import { getApiUrl } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { createTiptapExtensions } from "./extensions";
+import { ImageGalleryDialog } from "./image-gallery-dialog";
 import { normalizeImageUrl, probeImageUrl } from "./image-url";
 import "./tiptap-styles.css";
 
@@ -44,6 +47,7 @@ interface TiptapSimpleEditorProps {
 	content?: Record<string, unknown>;
 	onChange?: (content: Record<string, unknown>) => void;
 	label: string;
+	toolbarActions?: React.ReactNode;
 }
 
 const HIGHLIGHT_COLORS = [
@@ -85,24 +89,116 @@ function ToolbarButton({
 	);
 }
 
-type ImageSubmitState = { status: "idle" } | { status: "checking" } | { status: "error"; message: string };
+type ImageSubmitState =
+	{ status: "idle" } | { status: "checking" } | { status: "uploading" } | { status: "error"; message: string };
 
-function EditorToolbar({ editor }: { editor: Editor }) {
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+
+function isUploadResponse(value: unknown): value is {
+	files?: Array<{ signedUrl?: string; headers?: Record<string, string> }>;
+	error?: { message?: string };
+} {
+	return typeof value === "object" && value !== null;
+}
+
+async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+	if (!file.type.startsWith("image/")) {
+		return { ok: false, error: "File harus berupa gambar." };
+	}
+	if (file.size > MAX_IMAGE_SIZE_BYTES) {
+		return { ok: false, error: "Ukuran gambar maksimal 5 MB." };
+	}
+
+	const signResponse = await fetch(`${getApiUrl()}/upload`, {
+		method: "POST",
+		credentials: "include",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			route: "question",
+			files: [{ name: file.name, size: file.size, type: file.type }],
+		}),
+	});
+
+	let payload: unknown = null;
+	try {
+		payload = await signResponse.json();
+	} catch {
+		payload = null;
+	}
+
+	if (!signResponse.ok || !isUploadResponse(payload)) {
+		const message = isUploadResponse(payload) ? payload.error?.message : undefined;
+		return { ok: false, error: message || "Gagal menyiapkan unggahan gambar." };
+	}
+
+	const entry = payload.files?.[0];
+	if (!entry?.signedUrl) {
+		return { ok: false, error: "URL unggahan gambar tidak tersedia." };
+	}
+
+	const putResponse = await fetch(entry.signedUrl, {
+		method: "PUT",
+		headers: {
+			"Content-Type": file.type,
+			...entry.headers,
+		},
+		body: file,
+	});
+
+	if (!putResponse.ok) {
+		return { ok: false, error: "Gagal mengunggah gambar ke server penyimpanan." };
+	}
+
+	const parsed = new URL(entry.signedUrl);
+	return { ok: true, url: `${parsed.origin}${parsed.pathname}` };
+}
+
+function HighlightPopover({ editor }: { editor: Editor }) {
+	return (
+		<Popover>
+			<PopoverTrigger
+				render={
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-xs"
+						aria-label="Highlight"
+						title="Highlight"
+						className={cn(editor.isActive("highlight") && "bg-muted text-foreground")}
+					/>
+				}
+			>
+				<HighlighterIcon />
+			</PopoverTrigger>
+			<PopoverContent className="flex w-auto items-center gap-1.5 p-2">
+				{HIGHLIGHT_COLORS.map((color) => (
+					<button
+						key={color.value}
+						type="button"
+						aria-label={color.label}
+						title={color.label}
+						onClick={() => editor.chain().focus().toggleHighlight({ color: color.value }).run()}
+						className="border-border size-5 cursor-(--cursor-interactive) rounded-full border"
+						style={{ backgroundColor: color.value }}
+					/>
+				))}
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon-xs"
+					aria-label="Hapus highlight"
+					onClick={() => editor.chain().focus().unsetHighlight().run()}
+				>
+					<TrashIcon />
+				</Button>
+			</PopoverContent>
+		</Popover>
+	);
+}
+
+function LinkPopover({ editor }: { editor: Editor }) {
 	const [linkOpen, setLinkOpen] = useState(false);
 	const [linkUrl, setLinkUrl] = useState("");
-	const [imageOpen, setImageOpen] = useState(false);
-	const [imageUrl, setImageUrl] = useState("");
-	const [imageSubmitState, setImageSubmitState] = useState<ImageSubmitState>({ status: "idle" });
-	const imageProbeIdRef = useRef(0);
-
-	const handleImageOpenChange = (open: boolean) => {
-		setImageOpen(open);
-		if (!open) {
-			imageProbeIdRef.current += 1;
-			setImageUrl("");
-			setImageSubmitState({ status: "idle" });
-		}
-	};
 
 	const applyLink = () => {
 		const trimmed = linkUrl.trim();
@@ -112,6 +208,83 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 			editor.chain().focus().unsetLink().run();
 		}
 		setLinkOpen(false);
+	};
+
+	return (
+		<Popover
+			open={linkOpen}
+			onOpenChange={(open) => {
+				setLinkOpen(open);
+				if (open) {
+					const href = editor.getAttributes("link").href;
+					setLinkUrl(typeof href === "string" ? href : "");
+				}
+			}}
+		>
+			<PopoverTrigger
+				render={
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-xs"
+						aria-label="Link"
+						title="Link"
+						className={cn(editor.isActive("link") && "bg-muted text-foreground")}
+					/>
+				}
+			>
+				<LinkIcon />
+			</PopoverTrigger>
+			<PopoverContent className="flex w-72 items-center gap-1.5 p-2">
+				<Input
+					type="url"
+					placeholder="https://..."
+					value={linkUrl}
+					onChange={(e) => setLinkUrl(e.target.value)}
+					onKeyDown={(e) => {
+						if (e.key === "Enter") {
+							e.preventDefault();
+							applyLink();
+						}
+					}}
+					className="h-8 text-xs"
+				/>
+				<Button type="button" size="xs" onClick={applyLink}>
+					Simpan
+				</Button>
+				{editor.isActive("link") && (
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-xs"
+						aria-label="Hapus link"
+						onClick={() => {
+							editor.chain().focus().unsetLink().run();
+							setLinkOpen(false);
+						}}
+					>
+						<TrashIcon />
+					</Button>
+				)}
+			</PopoverContent>
+		</Popover>
+	);
+}
+
+function ImagePopover({ editor }: { editor: Editor }) {
+	const [imageOpen, setImageOpen] = useState(false);
+	const [imageUrl, setImageUrl] = useState("");
+	const [imageSubmitState, setImageSubmitState] = useState<ImageSubmitState>({ status: "idle" });
+	const imageProbeIdRef = useRef(0);
+	const fileInputRef = useRef<HTMLInputElement>(null);
+
+	const handleImageOpenChange = (open: boolean) => {
+		setImageOpen(open);
+		if (!open) {
+			imageProbeIdRef.current += 1;
+			setImageUrl("");
+			setImageSubmitState({ status: "idle" });
+		}
 	};
 
 	const applyImage = async () => {
@@ -141,10 +314,106 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 		setImageOpen(false);
 	};
 
-	const isCheckingImage = imageSubmitState.status === "checking";
+	const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+		event.target.value = "";
+		if (!file) return;
+
+		const requestId = imageProbeIdRef.current + 1;
+		imageProbeIdRef.current = requestId;
+		setImageSubmitState({ status: "uploading" });
+
+		try {
+			const uploaded = await uploadQuestionImage(file);
+			if (imageProbeIdRef.current !== requestId) {
+				return;
+			}
+			if (!uploaded.ok) {
+				setImageSubmitState({ status: "error", message: uploaded.error });
+				return;
+			}
+
+			editor.chain().focus().setImage({ src: uploaded.url }).run();
+			setImageUrl("");
+			setImageSubmitState({ status: "idle" });
+			setImageOpen(false);
+		} catch {
+			if (imageProbeIdRef.current === requestId) {
+				setImageSubmitState({ status: "error", message: "Terjadi kesalahan saat mengunggah gambar." });
+			}
+		}
+	};
+
+	const isBusy = imageSubmitState.status === "checking" || imageSubmitState.status === "uploading";
 
 	return (
-		<div className="border-border bg-muted/30 flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1">
+		<Popover open={imageOpen} onOpenChange={handleImageOpenChange}>
+			<PopoverTrigger
+				render={
+					<Button type="button" variant="ghost" size="icon-xs" aria-label="Sisipkan gambar" title="Sisipkan gambar" />
+				}
+			>
+				<ImageIcon />
+			</PopoverTrigger>
+			<PopoverContent className="flex w-80 flex-col gap-2 p-2.5">
+				<div className="flex items-center gap-1.5">
+					<Input
+						type="url"
+						placeholder="https://..."
+						value={imageUrl}
+						autoFocus
+						disabled={isBusy}
+						onChange={(e) => {
+							setImageUrl(e.target.value);
+							if (imageSubmitState.status === "error") {
+								setImageSubmitState({ status: "idle" });
+							}
+						}}
+						onKeyDown={(e) => {
+							if (e.key === "Enter") {
+								e.preventDefault();
+								void applyImage();
+							}
+						}}
+						className="h-8 text-xs"
+					/>
+					<Button type="button" size="xs" disabled={isBusy} onClick={() => void applyImage()}>
+						{imageSubmitState.status === "checking" ? "Memeriksa..." : "Tambah"}
+					</Button>
+				</div>
+				<div className="flex items-center gap-2">
+					<input
+						ref={fileInputRef}
+						type="file"
+						accept="image/*"
+						className="sr-only"
+						onChange={(e) => void handleFileChange(e)}
+					/>
+					<Button
+						type="button"
+						variant="outline"
+						size="xs"
+						className="w-full"
+						disabled={isBusy}
+						onClick={() => fileInputRef.current?.click()}
+					>
+						<UploadSimpleIcon className="size-3.5" />
+						{imageSubmitState.status === "uploading" ? "Mengunggah..." : "Unggah Gambar (Maks. 5 MB)"}
+					</Button>
+				</div>
+				{imageSubmitState.status === "error" && (
+					<p role="alert" className="text-destructive text-xs leading-snug">
+						{imageSubmitState.message}
+					</p>
+				)}
+			</PopoverContent>
+		</Popover>
+	);
+}
+
+function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.ReactNode }) {
+	return (
+		<div className="border-border flex flex-wrap items-center gap-0.5 border-b bg-white px-2 py-1.5">
 			<ToolbarButton label="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
 				<ArrowCounterClockwiseIcon />
 			</ToolbarButton>
@@ -173,7 +442,7 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 					{HEADING_LEVELS.map((level) => (
 						<DropdownMenuItem
 							key={level}
-							onClick={() => editor.chain().focus().toggleHeading({ level }).run()}
+							onSelect={() => editor.chain().focus().toggleHeading({ level }).run()}
 							className={cn(editor.isActive("heading", { level }) && "bg-muted font-semibold")}
 						>
 							Heading {level}
@@ -201,13 +470,13 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 					<ListBulletsIcon />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start">
-					<DropdownMenuItem onClick={() => editor.chain().focus().toggleBulletList().run()}>
+					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleBulletList().run()}>
 						<ListBulletsIcon /> Bullet List
 					</DropdownMenuItem>
-					<DropdownMenuItem onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleOrderedList().run()}>
 						<ListNumbersIcon /> Ordered List
 					</DropdownMenuItem>
-					<DropdownMenuItem onClick={() => editor.chain().focus().toggleTaskList().run()}>
+					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleTaskList().run()}>
 						<CheckSquareIcon /> Task List
 					</DropdownMenuItem>
 				</DropdownMenuContent>
@@ -266,102 +535,8 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 				<TextUnderlineIcon />
 			</ToolbarButton>
 
-			<Popover>
-				<PopoverTrigger
-					render={
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							aria-label="Highlight"
-							title="Highlight"
-							className={cn(editor.isActive("highlight") && "bg-muted text-foreground")}
-						/>
-					}
-				>
-					<HighlighterIcon />
-				</PopoverTrigger>
-				<PopoverContent className="flex w-auto items-center gap-1.5 p-2">
-					{HIGHLIGHT_COLORS.map((color) => (
-						<button
-							key={color.value}
-							type="button"
-							aria-label={color.label}
-							title={color.label}
-							onClick={() => editor.chain().focus().toggleHighlight({ color: color.value }).run()}
-							className="border-border size-5 cursor-(--cursor-interactive) rounded-full border"
-							style={{ backgroundColor: color.value }}
-						/>
-					))}
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-xs"
-						aria-label="Hapus highlight"
-						onClick={() => editor.chain().focus().unsetHighlight().run()}
-					>
-						<TrashIcon />
-					</Button>
-				</PopoverContent>
-			</Popover>
-
-			<Popover
-				open={linkOpen}
-				onOpenChange={(open) => {
-					setLinkOpen(open);
-					if (open) {
-						const href = editor.getAttributes("link").href;
-						setLinkUrl(typeof href === "string" ? href : "");
-					}
-				}}
-			>
-				<PopoverTrigger
-					render={
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							aria-label="Link"
-							title="Link"
-							className={cn(editor.isActive("link") && "bg-muted text-foreground")}
-						/>
-					}
-				>
-					<LinkIcon />
-				</PopoverTrigger>
-				<PopoverContent className="flex w-72 items-center gap-1.5 p-2">
-					<Input
-						type="url"
-						placeholder="https://..."
-						value={linkUrl}
-						onChange={(e) => setLinkUrl(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								e.preventDefault();
-								applyLink();
-							}
-						}}
-						className="h-8 text-xs"
-					/>
-					<Button type="button" size="xs" onClick={applyLink}>
-						Simpan
-					</Button>
-					{editor.isActive("link") && (
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							aria-label="Hapus link"
-							onClick={() => {
-								editor.chain().focus().unsetLink().run();
-								setLinkOpen(false);
-							}}
-						>
-							<TrashIcon />
-						</Button>
-					)}
-				</PopoverContent>
-			</Popover>
+			<HighlightPopover editor={editor} />
+			<LinkPopover editor={editor} />
 
 			<Separator orientation="vertical" className="mx-1 h-5" />
 
@@ -413,52 +588,20 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 
 			<Separator orientation="vertical" className="mx-1 h-5" />
 
-			<Popover open={imageOpen} onOpenChange={handleImageOpenChange}>
-				<PopoverTrigger
-					render={
-						<Button type="button" variant="ghost" size="icon-xs" aria-label="Sisipkan gambar" title="Sisipkan gambar" />
-					}
-				>
-					<ImageIcon />
-				</PopoverTrigger>
-				<PopoverContent className="flex w-80 flex-col gap-2 p-2.5">
-					<div className="flex items-center gap-1.5">
-						<Input
-							type="url"
-							placeholder="https://..."
-							value={imageUrl}
-							autoFocus
-							disabled={isCheckingImage}
-							onChange={(e) => {
-								setImageUrl(e.target.value);
-								if (imageSubmitState.status === "error") {
-									setImageSubmitState({ status: "idle" });
-								}
-							}}
-							onKeyDown={(e) => {
-								if (e.key === "Enter") {
-									e.preventDefault();
-									void applyImage();
-								}
-							}}
-							className="h-8 text-xs"
-						/>
-						<Button type="button" size="xs" disabled={isCheckingImage} onClick={() => void applyImage()}>
-							{isCheckingImage ? "Memeriksa..." : "Tambah"}
-						</Button>
-					</div>
-					{imageSubmitState.status === "error" && (
-						<p role="alert" className="text-destructive text-xs leading-snug">
-							{imageSubmitState.message}
-						</p>
-					)}
-				</PopoverContent>
-			</Popover>
+			<ImagePopover editor={editor} />
+			<ImageGalleryDialog editor={editor} />
+
+			{actions && (
+				<>
+					<Separator orientation="vertical" className="mx-1 h-5" />
+					{actions}
+				</>
+			)}
 		</div>
 	);
 }
 
-export default function TiptapSimpleEditor({ content, onChange, label }: TiptapSimpleEditorProps) {
+export default function TiptapSimpleEditor({ content, onChange, label, toolbarActions }: TiptapSimpleEditorProps) {
 	const extensions = useMemo(() => createTiptapExtensions(true), []);
 	const editor = useEditor({
 		immediatelyRender: false,
@@ -468,7 +611,7 @@ export default function TiptapSimpleEditor({ content, onChange, label }: TiptapS
 				autocorrect: "off",
 				autocapitalize: "off",
 				"aria-label": label,
-				class: "tiptap min-h-[120px] px-3 py-2 text-sm focus:outline-none",
+				class: "tiptap min-h-[200px] px-4 py-3 text-sm focus:outline-none",
 			},
 		},
 		extensions,
@@ -489,9 +632,9 @@ export default function TiptapSimpleEditor({ content, onChange, label }: TiptapS
 	return (
 		<fieldset
 			aria-label={label}
-			className="border-input bg-background m-0 flex max-h-[400px] min-h-[160px] w-full min-w-0 flex-col overflow-hidden rounded-md border p-0"
+			className="border-input m-0 flex max-h-[460px] min-h-[240px] w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-white p-0"
 		>
-			{editor && <EditorToolbar editor={editor} />}
+			{editor && <EditorToolbar editor={editor} actions={toolbarActions} />}
 			<div className="flex-1 overflow-y-auto">
 				<EditorContent editor={editor} />
 			</div>

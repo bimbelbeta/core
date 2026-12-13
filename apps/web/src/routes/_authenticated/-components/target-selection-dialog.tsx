@@ -96,12 +96,18 @@ export function TargetSelectionDialog({ open: controlledOpen, onOpenChange }: Ta
 }
 
 interface TargetSelectionFormProps {
-	onDismiss: () => void;
+	onDismiss?: () => void;
 	onSaved: () => void;
-	cancelLabel: string;
+	cancelLabel?: string;
+	submitLabel?: string;
 }
 
-function TargetSelectionForm({ onDismiss, onSaved, cancelLabel }: TargetSelectionFormProps) {
+export function TargetSelectionForm({
+	onDismiss,
+	onSaved,
+	cancelLabel,
+	submitLabel = "Simpan",
+}: TargetSelectionFormProps) {
 	const queryClient = useQueryClient();
 	const { data } = useQuery(orpc.userSettings.findTarget.queryOptions());
 
@@ -169,7 +175,7 @@ function TargetSelectionForm({ onDismiss, onSaved, cancelLabel }: TargetSelectio
 								}}
 								disabled={isPending || (universities?.items && universities.items.length < 1)}
 							>
-								<SelectTrigger id={field.name}>
+								<SelectTrigger id={field.name} className="w-full">
 									<SelectValue placeholder="Pilih universitas" />
 								</SelectTrigger>
 								<SelectContent>
@@ -210,12 +216,29 @@ function TargetSelectionForm({ onDismiss, onSaved, cancelLabel }: TargetSelectio
 				</form.Subscribe>
 
 				<div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-					<Button type="button" variant="outline" onClick={onDismiss} className="sm:w-auto">
-						{cancelLabel}
-					</Button>
-					<form.SubmitButton size="default" className="sm:w-auto">
-						Simpan
-					</form.SubmitButton>
+					{cancelLabel && (
+						<Button type="button" variant="outline" onClick={onDismiss} className="sm:w-auto">
+							{cancelLabel}
+						</Button>
+					)}
+					<form.Subscribe
+						selector={(state) => ({
+							isReady: Boolean(state.values.universityId && state.values.studyProgramId),
+							isSubmitting: state.isSubmitting,
+						})}
+					>
+						{({ isReady, isSubmitting }) => (
+							<Button
+								type="submit"
+								size="default"
+								isPending={isSubmitting}
+								disabled={!isReady || isSubmitting}
+								className="sm:w-auto"
+							>
+								{submitLabel}
+							</Button>
+						)}
+					</form.Subscribe>
 				</div>
 			</form.Form>
 		</form.AppForm>
@@ -251,7 +274,7 @@ function StudyProgramField({
 				onValueChange={(val) => onChange(Number.parseInt(val, 10))}
 				disabled={isFetching || !studyPrograms?.items}
 			>
-				<SelectTrigger id={name}>
+				<SelectTrigger id={name} className="w-full">
 					<SelectValue placeholder={!studyPrograms?.items ? "Pilih universitas dulu" : "Pilih program studi"} />
 				</SelectTrigger>
 				<SelectContent>

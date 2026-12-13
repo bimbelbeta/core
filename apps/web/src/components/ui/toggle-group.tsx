@@ -16,6 +16,11 @@ const toggleGroupItemVariants = {
 		"group/toggle-card hover:bg-muted focus-visible:ring-ring/50 flex cursor-(--cursor-interactive) flex-col items-start gap-0.5 rounded-lg border bg-white px-3 py-2 text-left outline-none focus-visible:ring-[3px] data-disabled:pointer-events-none data-disabled:opacity-50",
 		"data-checked:border-primary data-checked:bg-primary data-checked:hover:bg-primary/90 data-checked:text-white",
 	),
+	brand: cn(
+		buttonVariants({ variant: "outline", size: "sm" }),
+		"border-secondary-700 text-secondary-1000 hover:bg-secondary-100 rounded-lg px-4 text-xs font-normal",
+		"data-checked:border-secondary-700 data-checked:bg-secondary-700 data-checked:hover:bg-secondary-800 data-checked:text-white",
+	),
 } as const;
 
 function ToggleGroup<T extends string>({ className, ...props }: React.ComponentProps<typeof SegmentedControl<T>>) {

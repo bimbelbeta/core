@@ -9,7 +9,7 @@ const cardVariants = cva("bg-card border", {
 			default: "text-card-foreground flex flex-col gap-6 rounded-xl py-6",
 			flush: "text-foreground flex flex-col gap-0 overflow-clip rounded-lg py-0",
 			unpadded: "text-foreground rounded-lg",
-			panel: "text-card-foreground flex flex-col gap-4 rounded-xl p-4 sm:p-5",
+			panel: "text-card-foreground flex flex-col gap-4 rounded-xl p-4 shadow-xs sm:p-5",
 			content: "text-card-foreground rounded-default flex flex-col gap-5 p-4 sm:gap-6 sm:p-5.5",
 			subject:
 				"text-card-foreground rounded-default hover:border-primary-300 flex flex-col gap-2 border-neutral-200 p-4 transition-colors sm:py-5 sm:pr-4 sm:pl-7",

@@ -1,18 +1,26 @@
 import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
-import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import {
 	tryout,
 	tryoutAttempt,
 	tryoutSubtest,
 	tryoutSubtestAttempt,
 	tryoutSubtestQuestion,
-	tryoutUserAnswer,
 } from "@bimbelbeta/db/schema/tryout";
 import { studyProgram, university } from "@bimbelbeta/db/schema/university";
 import { and, asc, desc, eq, getTableColumns, gt, ilike, inArray, lt, sql } from "drizzle-orm";
 import { escapeLikePattern } from "@/lib/utils";
-import type { AttemptRow, SubtestInsert, SubtestRow, TryoutInsert, TryoutRow } from "./repository";
+import {
+	type AttemptRow,
+	officialRankEligibility,
+	type SubtestInsert,
+	type SubtestRow,
+	type TryoutInsert,
+	type TryoutRow,
+} from "./repository";
+import { createScoringRepository, type ExportSubtestScoreRow } from "./scoring.repository";
+
+export type { ExportSubtestScoreRow };
 
 export type TryoutChanges = Partial<TryoutInsert>;
 
@@ -31,6 +39,11 @@ export type SubtestScorePair = {
 	score: number | null;
 };
 
+export type AttemptRankRow = {
+	attemptId: number;
+	rank: number;
+};
+
 export type ExportAttemptRow = Pick<
 	AttemptRow,
 	"id" | "attemptNumber" | "status" | "startedAt" | "completedAt" | "score"
@@ -41,14 +54,6 @@ export type ExportAttemptRow = Pick<
 	userEmail: string;
 	targetUniversityName: string | null;
 	targetStudyProgramName: string | null;
-};
-
-export type ExportSubtestScoreRow = {
-	tryoutAttemptId: number;
-	subtestId: number;
-	score: number | null;
-	correctCount: number;
-	questionCount: number;
 };
 
 export type AdminListQuery = {
@@ -167,11 +172,34 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.orderBy(asc(tryoutSubtestAttempt.subtestId));
 	}
 
+	async function listAttemptRanks(tryoutId: number, attemptIds: number[]): Promise<AttemptRankRow[]> {
+		if (attemptIds.length === 0) return [];
+		const ranked = client.$with("ranked").as(
+			client
+				.select({
+					attemptId: tryoutAttempt.id,
+					rank: sql<number>`dense_rank() over (order by ${tryoutAttempt.score} desc)::int`.as("rank"),
+				})
+				.from(tryoutAttempt)
+				.where(and(eq(tryoutAttempt.tryoutId, tryoutId), officialRankEligibility())),
+		);
+
+		return client
+			.with(ranked)
+			.select({
+				attemptId: ranked.attemptId,
+				rank: ranked.rank,
+			})
+			.from(ranked)
+			.where(inArray(ranked.attemptId, attemptIds));
+	}
+
 	async function listExportAttempts(tryoutId: number, includeRetakes: boolean): Promise<ExportAttemptRow[]> {
 		const eligibleForRank = sql`
 			${tryoutAttempt.attemptNumber} = 1
 			and ${tryoutAttempt.status} = 'finished'
 			and ${tryoutAttempt.score} is not null
+			and not ${tryoutAttempt.isRevoked}
 		`;
 		const rank = sql<number | null>`
 			case when ${eligibleForRank} then dense_rank() over (
@@ -202,64 +230,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.orderBy(asc(tryoutAttempt.attemptNumber), asc(tryoutAttempt.id));
 	}
 
-	async function listExportSubtestScores(tryoutAttemptIds: number[]): Promise<ExportSubtestScoreRow[]> {
-		const isCorrect = sql<boolean>`
-			case
-				when ${question.type} = 'multiple_choice' then exists (
-					select 1
-					from ${questionChoice}
-					where ${questionChoice.id} = ${tryoutUserAnswer.selectedChoiceId}
-					and ${questionChoice.isCorrect}
-				)
-				when ${question.type} = 'multiple_choice_complex' then
-					${tryoutUserAnswer.selectedChoiceIds} is not null
-					and not exists (
-						select 1
-						from ${questionChoice}
-						where ${questionChoice.questionId} = ${question.id}
-						and (
-							(${questionChoice.isCorrect} and not (${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds})))
-							or (not ${questionChoice.isCorrect} and ${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds}))
-						)
-					)
-				when ${question.type} = 'essay' then
-					${tryoutUserAnswer.essayAnswer} is not null
-					and ${question.essayCorrectAnswer} is not null
-					and btrim(${tryoutUserAnswer.essayAnswer}) <> ''
-					and btrim(${question.essayCorrectAnswer}) <> ''
-					and lower(btrim(${tryoutUserAnswer.essayAnswer})) = lower(btrim(${question.essayCorrectAnswer}))
-				else false
-			end
-		`;
-
-		return client
-			.select({
-				tryoutAttemptId: tryoutSubtestAttempt.tryoutAttemptId,
-				subtestId: tryoutSubtestAttempt.subtestId,
-				score: tryoutSubtestAttempt.score,
-				correctCount: sql<number>`count(*) filter (where ${isCorrect})`.mapWith(Number),
-				questionCount: sql<number>`count(${question.id})`.mapWith(Number),
-			})
-			.from(tryoutSubtestAttempt)
-			.innerJoin(tryoutSubtest, eq(tryoutSubtest.id, tryoutSubtestAttempt.subtestId))
-			.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtestAttempt.subtestId))
-			.leftJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
-			.leftJoin(
-				tryoutUserAnswer,
-				and(
-					eq(tryoutUserAnswer.attemptId, tryoutSubtestAttempt.tryoutAttemptId),
-					eq(tryoutUserAnswer.questionId, tryoutSubtestQuestion.questionId),
-				),
-			)
-			.where(inArray(tryoutSubtestAttempt.tryoutAttemptId, tryoutAttemptIds))
-			.groupBy(
-				tryoutSubtestAttempt.tryoutAttemptId,
-				tryoutSubtestAttempt.subtestId,
-				tryoutSubtestAttempt.score,
-				tryoutSubtest.order,
-			)
-			.orderBy(asc(tryoutSubtestAttempt.tryoutAttemptId), asc(tryoutSubtest.order));
-	}
+	const { listExportSubtestScores } = createScoringRepository(client);
 
 	async function findSubtestById(id: number): Promise<SubtestRow | undefined> {
 		const [row] = await client.select().from(tryoutSubtest).where(eq(tryoutSubtest.id, id)).limit(1);
@@ -348,6 +319,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 		deleteTryout,
 		listAttemptsWithUsers,
 		listSubtestAttemptScores,
+		listAttemptRanks,
 		listExportAttempts,
 		listExportSubtestScores,
 		findSubtestById,

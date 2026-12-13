@@ -88,17 +88,6 @@ function RouteComponent() {
 
 	return (
 		<>
-			<ClassHeader subject={contents.data.subject} />
-
-			{/* Since search is admin only feature */}
-			{/*<div className="space-y-4">
-				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<div className="max-w-md flex-1">
-						<SearchInput value={searchQuery} onChange={(q) => updateSearch({ q })} placeholder="Cari konten..." />
-					</div>
-				</div>
-			</div>*/}
-
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>
@@ -116,6 +105,8 @@ function RouteComponent() {
 					</BreadcrumbItem>
 				</BreadcrumbList>
 			</Breadcrumb>
+
+			<ClassHeader subject={contents.data.subject} />
 
 			<ContentList
 				items={contents.data.items}

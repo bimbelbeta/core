@@ -39,13 +39,13 @@ function PageBanner({ title, description, image, backdrop, children }: PageBanne
 					{children && <div className="mt-2 flex flex-wrap gap-2">{children}</div>}
 				</div>
 				{image && (
-					<div className="relative -mx-6 h-27.5 overflow-hidden sm:mx-0 sm:h-auto sm:overflow-visible">
+					<div className="relative hidden sm:block">
 						<Image
 							src={image.src}
 							alt={image.alt}
 							width={260}
 							height={260}
-							className="absolute right-0 size-52.5 -translate-y-10 object-cover select-none sm:bottom-0 sm:translate-y-1/2"
+							className="pointer-events-none absolute -right-10 -bottom-10 size-52.5 object-cover select-none"
 						/>
 					</div>
 				)}

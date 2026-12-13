@@ -7,12 +7,23 @@ import { pickDefined } from "@/lib/utils";
 import { generateAccessCode, hashAccessCode } from "./access-code";
 import { type AccessCodeRepository, createAccessCodeRepository } from "./access-code.repository";
 import { createTryoutAdminRepository, type TryoutAdminRepository } from "./admin.repository";
+import { isTkaCategory } from "./scoring";
+import { createScoringRepository, type ScoringRepository } from "./scoring.repository";
 import { createSubtestQuestionRepository, type SubtestQuestionRepository } from "./subtest-question.repository";
+import { runAdminTransaction, type TryoutAdminTransaction } from "./transaction";
+
+export type AdminScoringRepository = Pick<ScoringRepository, "findTryoutIdBySubtestId" | "recalculateForTryouts">;
 
 export type TryoutAdminDependencies = {
 	admin: Omit<TryoutAdminRepository, "listRecentWithCounts">;
 	accessCodes: AccessCodeRepository;
 	subtestQuestions: SubtestQuestionRepository;
+	scoring?: AdminScoringRepository;
+	withTransaction?: <T>(
+		fn: (
+			tx: TryoutAdminTransaction<Omit<TryoutAdminRepository, "listRecentWithCounts">, SubtestQuestionRepository>,
+		) => Promise<T>,
+	) => Promise<T>;
 };
 
 export type CreateTryoutInput = {
@@ -78,7 +89,30 @@ export type BySubtestInput = { subtestId: number };
 export type AddQuestionInput = { subtestId: number; questionId: number; order?: number };
 export type BulkQuestionsInput = { subtestId: number; questionIds: number[] };
 
-export function createTryoutAdminService({ admin, accessCodes, subtestQuestions }: TryoutAdminDependencies) {
+const noopAdminScoring: AdminScoringRepository = {
+	findTryoutIdBySubtestId: async () => undefined,
+	recalculateForTryouts: async () => {},
+};
+
+function areScoringMapsEqual(
+	a: Record<string, number> | null | undefined,
+	b: Record<string, number> | null | undefined,
+) {
+	if (!a && !b) return true;
+	if (!a || !b) return false;
+	const aKeys = Object.keys(a);
+	const bKeys = Object.keys(b);
+	if (aKeys.length !== bKeys.length) return false;
+	return aKeys.every((key) => a[key] === b[key]);
+}
+
+export function createTryoutAdminService({
+	admin,
+	accessCodes,
+	subtestQuestions,
+	scoring = noopAdminScoring,
+	withTransaction = (fn) => fn({ admin, subtestQuestions, scoring }),
+}: TryoutAdminDependencies) {
 	return {
 		async create(input: CreateTryoutInput) {
 			const created = await admin.insertTryout({
@@ -144,8 +178,17 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 				updatedAt: new Date(),
 			};
 
-			const updated = await admin.updateTryout(input.id, updateData);
-			if (!updated) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+			await withTransaction(async ({ admin: txAdmin, scoring: txScoring }) => {
+				const existing = await txAdmin.findTryoutById(input.id);
+				if (!existing) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+
+				const updated = await txAdmin.updateTryout(input.id, updateData);
+				if (!updated) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+
+				if (input.category !== undefined && isTkaCategory(existing.category) !== isTkaCategory(input.category)) {
+					await txScoring.recalculateForTryouts([input.id]);
+				}
+			});
 
 			return { message: "Tryout berhasil diperbarui" };
 		},
@@ -214,9 +257,13 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 			const { items: pagedItems, pageInfo } = buildIdCursorPage(mappedRows, limit, isBackward, hasCursor);
 			const attemptIds = pagedItems.map((row) => row.id);
 			const subtestAttemptsByAttemptId = new Map<number, { subtestId: number; score: number | null }[]>();
+			const rankByAttemptId = new Map<number, number>();
 
 			if (attemptIds.length > 0) {
-				const subtestAttempts = await admin.listSubtestAttemptScores(attemptIds);
+				const [subtestAttempts, attemptRanks] = await Promise.all([
+					admin.listSubtestAttemptScores(attemptIds),
+					admin.listAttemptRanks(input.id, attemptIds),
+				]);
 				for (const subtestAttempt of subtestAttempts) {
 					const attempts = subtestAttemptsByAttemptId.get(subtestAttempt.tryoutAttemptId) ?? [];
 					attempts.push({
@@ -225,10 +272,17 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 					});
 					subtestAttemptsByAttemptId.set(subtestAttempt.tryoutAttemptId, attempts);
 				}
+				for (const attemptRank of attemptRanks) {
+					rankByAttemptId.set(attemptRank.attemptId, attemptRank.rank);
+				}
 			}
 
 			const items = pagedItems.map((row) => ({
 				...row,
+				attempt: {
+					...row.attempt,
+					rank: rankByAttemptId.get(row.id) ?? null,
+				},
 				subtestAttempts: subtestAttemptsByAttemptId.get(row.id) ?? [],
 			}));
 
@@ -324,15 +378,33 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 				updatedAt: new Date(),
 			};
 
-			const updated = await admin.updateSubtest(input.id, updateData);
-			if (!updated) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
+			await withTransaction(async ({ admin: txAdmin, scoring: txScoring }) => {
+				const existing = await txAdmin.findSubtestById(input.id);
+				if (!existing) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
+
+				const updated = await txAdmin.updateSubtest(input.id, updateData);
+				if (!updated) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
+
+				if (input.scoringMap !== undefined && !areScoringMapsEqual(existing.scoringMap, input.scoringMap)) {
+					const parentTryout = await txAdmin.findTryoutById(existing.tryoutId);
+					if (parentTryout && !isTkaCategory(parentTryout.category)) {
+						await txScoring.recalculateForTryouts([existing.tryoutId]);
+					}
+				}
+			});
 
 			return { message: "Subtest berhasil diperbarui" };
 		},
 
 		async removeSubtest(input: { id: number }) {
-			const removed = await admin.deleteSubtest(input.id);
-			if (!removed) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
+			await withTransaction(async ({ admin: txAdmin, scoring: txScoring }) => {
+				const tryoutId = await txScoring.findTryoutIdBySubtestId(input.id);
+				const removed = await txAdmin.deleteSubtest(input.id);
+				if (!removed) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
+
+				const affectedTryoutId = tryoutId ?? removed.tryoutId;
+				await txScoring.recalculateForTryouts([affectedTryoutId]);
+			});
 			return { message: "Subtest berhasil dihapus" };
 		},
 
@@ -350,18 +422,25 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 		},
 
 		async addQuestionToSubtest(input: AddQuestionInput) {
-			let nextOrder = input.order;
-			if (nextOrder === undefined) {
-				const maxOrder = await subtestQuestions.maxQuestionOrder(input.subtestId);
-				nextOrder = (maxOrder ?? 0) + 1;
-			}
+			await withTransaction(async ({ subtestQuestions: txSubtestQuestions, scoring: txScoring }) => {
+				let nextOrder = input.order;
+				if (nextOrder === undefined) {
+					const maxOrder = await txSubtestQuestions.maxQuestionOrder(input.subtestId);
+					nextOrder = (maxOrder ?? 0) + 1;
+				}
 
-			const existing = await subtestQuestions.findSubtestQuestion(input.subtestId, input.questionId);
-			if (existing) throw new DomainError("BAD_REQUEST", "Question sudah ada di subtest ini");
+				const existing = await txSubtestQuestions.findSubtestQuestion(input.subtestId, input.questionId);
+				if (existing) throw new DomainError("BAD_REQUEST", "Question sudah ada di subtest ini");
 
-			await subtestQuestions.insertSubtestQuestions([
-				{ subtestId: input.subtestId, questionId: input.questionId, order: nextOrder },
-			]);
+				const tryoutId = await txScoring.findTryoutIdBySubtestId(input.subtestId);
+				await txSubtestQuestions.insertSubtestQuestions([
+					{ subtestId: input.subtestId, questionId: input.questionId, order: nextOrder },
+				]);
+
+				if (tryoutId !== undefined) {
+					await txScoring.recalculateForTryouts([tryoutId]);
+				}
+			});
 
 			return { message: "Question berhasil ditambahkan ke subtest" };
 		},
@@ -371,28 +450,37 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 				throw new DomainError("BAD_REQUEST", "Question IDs tidak boleh kosong");
 			}
 
-			const existingQuestions = await subtestQuestions.listSubtestQuestionIds(input.subtestId);
-			const existingIds = existingQuestions.map((q) => q.questionId);
-			const newQuestionIds = input.questionIds.filter((id) => !existingIds.includes(id));
+			const addedCount = await withTransaction(async ({ subtestQuestions: txSubtestQuestions, scoring: txScoring }) => {
+				const existingQuestions = await txSubtestQuestions.listSubtestQuestionIds(input.subtestId);
+				const existingIds = existingQuestions.map((q) => q.questionId);
+				const newQuestionIds = input.questionIds.filter((id) => !existingIds.includes(id));
 
-			if (newQuestionIds.length === 0) {
-				throw new DomainError("BAD_REQUEST", "Semua question sudah ada di subtest ini");
-			}
+				if (newQuestionIds.length === 0) {
+					throw new DomainError("BAD_REQUEST", "Semua question sudah ada di subtest ini");
+				}
 
-			const maxOrder = await subtestQuestions.maxQuestionOrder(input.subtestId);
-			const startOrder = (maxOrder ?? 0) + 1;
+				const maxOrder = await txSubtestQuestions.maxQuestionOrder(input.subtestId);
+				const startOrder = (maxOrder ?? 0) + 1;
+				const tryoutId = await txScoring.findTryoutIdBySubtestId(input.subtestId);
 
-			await subtestQuestions.insertSubtestQuestions(
-				newQuestionIds.map((questionId, index) => ({
-					subtestId: input.subtestId,
-					questionId,
-					order: startOrder + index,
-				})),
-			);
+				await txSubtestQuestions.insertSubtestQuestions(
+					newQuestionIds.map((questionId, index) => ({
+						subtestId: input.subtestId,
+						questionId,
+						order: startOrder + index,
+					})),
+				);
+
+				if (tryoutId !== undefined) {
+					await txScoring.recalculateForTryouts([tryoutId]);
+				}
+
+				return newQuestionIds.length;
+			});
 
 			return {
 				message: "Questions berhasil ditambahkan ke subtest",
-				addedCount: newQuestionIds.length,
+				addedCount,
 			};
 		},
 
@@ -401,11 +489,20 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 				throw new DomainError("BAD_REQUEST", "Question IDs tidak boleh kosong");
 			}
 
-			const removed = await subtestQuestions.deleteSubtestQuestions(input.subtestId, input.questionIds);
+			const removedCount = await withTransaction(
+				async ({ subtestQuestions: txSubtestQuestions, scoring: txScoring }) => {
+					const tryoutId = await txScoring.findTryoutIdBySubtestId(input.subtestId);
+					const removed = await txSubtestQuestions.deleteSubtestQuestions(input.subtestId, input.questionIds);
+					if (removed.length > 0 && tryoutId !== undefined) {
+						await txScoring.recalculateForTryouts([tryoutId]);
+					}
+					return removed.length;
+				},
+			);
 
 			return {
 				message: "Questions berhasil dihapus dari subtest",
-				removedCount: removed.length,
+				removedCount,
 			};
 		},
 
@@ -416,8 +513,14 @@ export function createTryoutAdminService({ admin, accessCodes, subtestQuestions 
 		},
 
 		async removeQuestionFromSubtest(input: { subtestId: number; questionId: number }) {
-			const removed = await subtestQuestions.deleteSubtestQuestions(input.subtestId, [input.questionId]);
-			if (removed.length === 0) throw new DomainError("NOT_FOUND", "Question di subtest tidak ditemukan");
+			await withTransaction(async ({ subtestQuestions: txSubtestQuestions, scoring: txScoring }) => {
+				const tryoutId = await txScoring.findTryoutIdBySubtestId(input.subtestId);
+				const removed = await txSubtestQuestions.deleteSubtestQuestions(input.subtestId, [input.questionId]);
+				if (removed.length === 0) throw new DomainError("NOT_FOUND", "Question di subtest tidak ditemukan");
+				if (tryoutId !== undefined) {
+					await txScoring.recalculateForTryouts([tryoutId]);
+				}
+			});
 			return { message: "Question berhasil dihapus dari subtest" };
 		},
 	};
@@ -427,4 +530,6 @@ export const tryoutAdminService = createTryoutAdminService({
 	admin: createTryoutAdminRepository(db),
 	accessCodes: createAccessCodeRepository(db),
 	subtestQuestions: createSubtestQuestionRepository(db),
+	scoring: createScoringRepository(db),
+	withTransaction: runAdminTransaction,
 });

@@ -10,6 +10,7 @@ function Checkbox({
 }: Omit<React.ComponentProps<typeof CheckboxPrimitive>, "className" | "children"> & { className?: string }) {
 	return (
 		<CheckboxPrimitive
+			data-slot="checkbox"
 			className={cn(
 				"peer border-input data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-shadow outline-none focus-visible:ring-[3px] data-disabled:cursor-not-allowed data-disabled:opacity-50",
 				className,
