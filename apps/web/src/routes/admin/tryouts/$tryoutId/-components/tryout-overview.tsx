@@ -83,7 +83,7 @@ export function TryoutHeaderActions({
 					isPending={publishMutation.isPending}
 					onClick={() => publishMutation.mutate({ id: tryout.id, status: "published" })}
 				>
-					Publish
+					Terbitkan
 				</Button>
 			)}
 		</>
