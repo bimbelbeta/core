@@ -73,9 +73,6 @@ export function calcTryoutMaxScore(subtests: SubtestMaxScoreInput[], category: T
 	if (activeSubtests.length === 0) return 0;
 	if (isTkaCategory(category)) return 100;
 	return calcTotalScore(
-		activeSubtests.map((subtest) =>
-			getScoreFromMap(subtest.scoringMap, subtest.questionCount, subtest.questionCount, category),
-		),
-		category,
+		activeSubtests.map((subtest) => getScoreFromMap(subtest.scoringMap, subtest.questionCount, subtest.questionCount)),
 	);
 }

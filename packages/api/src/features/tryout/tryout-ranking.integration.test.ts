@@ -395,6 +395,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 			makeOptions(userIds[6]!),
 		);
 		expect(revokedUser.myRank).toBeNull();
+		expect(revokedUser.items).toEqual([]);
 
 		const noAttemptUser = await call(
 			appRouter.tryout.ranking,
@@ -402,6 +403,7 @@ describe.skipIf(!enabled)("tryout ranking and admin attempt rank integration", (
 			makeOptions(userIds[9]!),
 		);
 		expect(noAttemptUser.myRank).toBeNull();
+		expect(noAttemptUser.items).toEqual([]);
 	});
 
 	test("preserves global rank and myRank when filtering by universityId or search", async () => {

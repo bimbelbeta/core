@@ -302,20 +302,31 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 				throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 			}
 
+			const myRankRow = await repository.findUserRanking(input.id, caller.id);
+			if (!myRankRow) {
+				return {
+					items: [],
+					myRank: null,
+					pageInfo: {
+						hasNextPage: false,
+						hasPreviousPage: false,
+						startCursor: null,
+						endCursor: null,
+					},
+				};
+			}
+
 			const { limit, backward: isBackward, cursorRanking, hasCursor } = decodeRankingPage(input);
 			const search = input.search?.trim() || undefined;
 
-			const [rows, myRankRow] = await Promise.all([
-				repository.listRanking({
-					tryoutId: input.id,
-					limit,
-					backward: isBackward,
-					cursor: cursorRanking,
-					search,
-					universityId: input.universityId,
-				}),
-				repository.findUserRanking(input.id, caller.id),
-			]);
+			const rows = await repository.listRanking({
+				tryoutId: input.id,
+				limit,
+				backward: isBackward,
+				cursor: cursorRanking,
+				search,
+				universityId: input.universityId,
+			});
 
 			const { items, pageInfo } = buildRankingCursorPage(rows, limit, isBackward, hasCursor);
 
@@ -328,14 +339,12 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 					targetStudyProgramName: row.targetStudyProgramName,
 					score: Number(row.score),
 				})),
-				myRank: myRankRow
-					? {
-							rank: myRankRow.rank,
-							score: Number(myRankRow.score),
-							totalParticipants: myRankRow.totalParticipants,
-							percentile: Math.ceil(((myRankRow.countStrictlyHigher + 1) / myRankRow.totalParticipants) * 100),
-						}
-					: null,
+				myRank: {
+					rank: myRankRow.rank,
+					score: Number(myRankRow.score),
+					totalParticipants: myRankRow.totalParticipants,
+					percentile: Math.ceil(((myRankRow.countStrictlyHigher + 1) / myRankRow.totalParticipants) * 100),
+				},
 				pageInfo,
 			};
 		},
