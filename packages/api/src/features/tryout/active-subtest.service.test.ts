@@ -9,9 +9,12 @@ function makeRepository(rows: {
 	attempt?: ActiveSessionAttempt | undefined;
 	answers: RecordedAnswer[];
 	toggles: Array<{ attemptId: number; questionId: number }>;
+	validQuestionIds?: number[];
 }) {
 	return {
 		findOngoingAttemptForSession: async () => rows.attempt,
+		isQuestionInSubtest: async (_subtestId: number, questionId: number) =>
+			rows.validQuestionIds ? rows.validQuestionIds.includes(questionId) : true,
 		upsertAnswer: async (attemptId: number, questionId: number, fields: AnswerFields) => {
 			rows.answers.push({ attemptId, questionId, fields });
 		},
@@ -22,10 +25,14 @@ function makeRepository(rows: {
 }
 
 function sessionWith(
-	subtestAttempts: Array<{ status: "ongoing" | "finished"; deadline: Date }>,
+	subtestAttempts: Array<{ subtestId?: number; status: "ongoing" | "finished"; deadline: Date }>,
 	breakEndsAt: Date | null = null,
 ) {
-	return { id: 42, breakEndsAt, subtestAttempts };
+	return {
+		id: 42,
+		breakEndsAt,
+		subtestAttempts: subtestAttempts.map((item, idx) => ({ subtestId: item.subtestId ?? idx + 1, ...item })),
+	};
 }
 
 describe("active subtest service", () => {
@@ -36,7 +43,7 @@ describe("active subtest service", () => {
 			toggles: [],
 		});
 		const service = createActiveSubtestService({ repository });
-		expect(await service.require(1, "user-1")).toBe(42);
+		expect(await service.require(1, "user-1")).toEqual({ attemptId: 42, subtestId: 1 });
 	});
 
 	test("rejects missing attempts and missing active subtests", async () => {
@@ -77,7 +84,7 @@ describe("active subtest service", () => {
 			code: "BAD_REQUEST",
 			message: "Batas waktu subtest telah habis",
 		});
-		expect(await future.require(1, "user-1")).toBe(42);
+		expect(await future.require(1, "user-1")).toEqual({ attemptId: 42, subtestId: 1 });
 	});
 
 	test("reports expected failures as DomainError", async () => {
@@ -152,6 +159,32 @@ describe("active subtest service", () => {
 			code: "BAD_REQUEST",
 			message: "Tidak ada pengerjaan yang aktif",
 		});
+		expect(toggles).toEqual([]);
+	});
+
+	test("rejects saveAnswer and toggleRaguRagu when question does not belong to the active subtest", async () => {
+		const answers: RecordedAnswer[] = [];
+		const toggles: Array<{ attemptId: number; questionId: number }> = [];
+		const service = createActiveSubtestService({
+			repository: makeRepository({
+				attempt: sessionWith([{ subtestId: 10, status: "ongoing", deadline: new Date("2100-01-01") }]),
+				answers,
+				toggles,
+				validQuestionIds: [101, 102],
+			}),
+		});
+
+		await expect(
+			service.saveAnswer({ tryoutId: 1, questionId: 999, answerType: "choice", selectedChoiceId: 3 }, "user-1"),
+		).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+			message: "Soal tidak termasuk dalam subtes yang sedang aktif",
+		});
+		await expect(service.toggleRaguRagu({ tryoutId: 1, questionId: 999 }, "user-1")).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+			message: "Soal tidak termasuk dalam subtes yang sedang aktif",
+		});
+		expect(answers).toEqual([]);
 		expect(toggles).toEqual([]);
 	});
 

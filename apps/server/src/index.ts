@@ -15,6 +15,14 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 
+async function requireAdminUpload({ req }: { req: Request }) {
+	const session = await auth.api.getSession({ headers: req.headers });
+	const role = session?.user.role;
+	if (role !== "admin" && role !== "superadmin") {
+		throw new RejectUpload("Akses ditolak");
+	}
+}
+
 function createS3Router(): Router {
 	return {
 		client: custom({
@@ -30,17 +38,12 @@ function createS3Router(): Router {
 			tryout: route({
 				fileTypes: ["image/*"],
 				maxFileSize: 1024 * 1024 * 5,
+				onBeforeUpload: requireAdminUpload,
 			}),
 			question: route({
 				fileTypes: ["image/*"],
 				maxFileSize: 1024 * 1024 * 5,
-				onBeforeUpload: async ({ req }) => {
-					const session = await auth.api.getSession({ headers: req.headers });
-					const role = session?.user.role;
-					if (role !== "admin" && role !== "superadmin") {
-						throw new RejectUpload("Akses ditolak");
-					}
-				},
+				onBeforeUpload: requireAdminUpload,
 			}),
 		},
 	};

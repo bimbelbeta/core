@@ -491,6 +491,15 @@
 	font-variant-numeric: tabular-nums;
 }
 
+@utility admin-tables-comfortable {
+	& [data-slot="table"] [data-slot="table-head"] {
+		@apply text-foreground h-11 bg-neutral-200/35 px-4 text-xs font-semibold tracking-normal normal-case;
+	}
+	& [data-slot="table"] [data-slot="table-cell"]:not([colspan]) {
+		@apply h-14 px-4 text-sm;
+	}
+}
+
 @utility admin-tables {
 	& [data-slot="table-container"] {
 		@apply bg-card rounded-none;

@@ -1,4 +1,5 @@
 import type { DbClient } from "@bimbelbeta/db";
+import { user } from "@bimbelbeta/db/schema/auth";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import {
 	tryout,
@@ -9,8 +10,11 @@ import {
 	tryoutSubtestQuestion,
 	tryoutUserAnswer,
 } from "@bimbelbeta/db/schema/tryout";
-import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { studyProgram, university } from "@bimbelbeta/db/schema/university";
+import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { CreditRepository } from "@/features/credit/repository";
+import type { RankingCursor } from "@/lib/pagination/cursor";
+import { escapeLikePattern } from "@/lib/utils";
 import type { SubtestQuestionRow } from "./question-utils";
 import type { ScoringRepository } from "./scoring.repository";
 
@@ -42,6 +46,17 @@ export type AttemptStatus = AttemptRow["status"];
 
 export type TryoutWithSubtests = TryoutRow & { subtests: Array<SubtestRow & { questionCount?: number }> };
 
+type PreviewSubtestRow = Pick<SubtestRow, "id" | "name" | "description" | "duration" | "order"> & {
+	questionCount: number;
+};
+
+export type TryoutPreviewRow = Pick<
+	TryoutRow,
+	"id" | "title" | "description" | "category" | "passingGrade" | "startsAt" | "endsAt"
+> & {
+	subtests: PreviewSubtestRow[];
+};
+
 export type AttemptWithSubtestAttempts = AttemptRow & { subtestAttempts: SubtestAttemptRow[] };
 
 export type SubmissionAttempt = AttemptRow & {
@@ -51,11 +66,11 @@ export type SubmissionAttempt = AttemptRow & {
 
 export type SubtestStartAttempt = Pick<AttemptRow, "id" | "status" | "deadline" | "breakEndsAt" | "isRevoked"> & {
 	subtestAttempts: SubtestAttemptRow[];
-	tryout: (Pick<TryoutRow, "id"> & { subtests: SubtestRow[] }) | null;
+	tryout: (Pick<TryoutRow, "id"> & { category?: TryoutRow["category"]; subtests: SubtestRow[] }) | null;
 };
 
 export type ActiveSessionAttempt = Pick<AttemptRow, "id" | "breakEndsAt"> & {
-	subtestAttempts: Array<Pick<SubtestAttemptRow, "status" | "deadline">>;
+	subtestAttempts: Array<Pick<SubtestAttemptRow, "subtestId" | "status" | "deadline">>;
 };
 
 export type MemberTryoutListItem = {
@@ -105,8 +120,6 @@ export type ResultRow = {
 	subtestAttempts: Array<Pick<SubtestAttemptRow, "id" | "subtestId" | "status" | "completedAt" | "score">>;
 };
 
-export type UserTryoutAttemptSummary = Pick<AttemptRow, "id" | "attemptNumber" | "score" | "status" | "completedAt">;
-
 export type ReviewAttemptRow = Pick<AttemptRow, "id" | "attemptNumber"> & {
 	tryout?: { id: number; title: string; category: TryoutRow["category"] } | null;
 	subtestAttempts: SubtestAttemptRow[];
@@ -126,6 +139,44 @@ export type AnswerFields = {
 	selectedChoiceIds: number[] | null;
 	essayAnswer: string | null;
 };
+
+export type UserFinishedAttemptSummary = Pick<AttemptRow, "id" | "attemptNumber" | "score" | "status" | "completedAt">;
+
+export type RankingListQuery = {
+	tryoutId: number;
+	limit: number;
+	backward: boolean;
+	cursor?: RankingCursor;
+	search?: string;
+	universityId?: number;
+};
+
+export type RankingRow = {
+	id: number;
+	rank: number;
+	userId: string;
+	name: string;
+	targetUniversityName: string | null;
+	targetStudyProgramName: string | null;
+	score: number;
+	completedAt: Date | null;
+};
+
+export type UserRankingRow = {
+	rank: number;
+	score: number;
+	totalParticipants: number;
+	countStrictlyHigher: number;
+};
+
+export function officialRankEligibility() {
+	return and(
+		eq(tryoutAttempt.attemptNumber, 1),
+		eq(tryoutAttempt.status, "finished"),
+		isNotNull(tryoutAttempt.score),
+		eq(tryoutAttempt.isRevoked, false),
+	);
+}
 
 export type MemberListQuery = {
 	userId: string;
@@ -150,10 +201,66 @@ function memberCursorFilter(cursor: { date: Date | null; id: number }, backward:
 
 export function createTryoutRepository(client: DbClient) {
 	async function findPublishedTryoutWithSubtests(id: number): Promise<TryoutWithSubtests | undefined> {
-		return client.query.tryout.findFirst({
+		const row = await client.query.tryout.findFirst({
 			where: { id: { eq: id }, status: { eq: "published" } },
 			with: { subtests: { orderBy: (subtests, { asc }) => [asc(subtests.order)] } },
 		});
+		if (!row) return undefined;
+		const subtestIds = row.subtests.map((subtest) => subtest.id);
+		if (subtestIds.length === 0) return row;
+
+		const countRows = await client
+			.select({
+				subtestId: tryoutSubtestQuestion.subtestId,
+				questionCount: count(),
+			})
+			.from(tryoutSubtestQuestion)
+			.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds))
+			.groupBy(tryoutSubtestQuestion.subtestId);
+
+		const countBySubtest = new Map(countRows.map((entry) => [entry.subtestId, entry.questionCount]));
+		return {
+			...row,
+			subtests: row.subtests.map((subtest) => ({
+				...subtest,
+				questionCount: countBySubtest.get(subtest.id) ?? 0,
+			})),
+		};
+	}
+
+	async function findPublishedTryoutPreview(id: number): Promise<TryoutPreviewRow | undefined> {
+		const [tryoutRow] = await client
+			.select({
+				id: tryout.id,
+				title: tryout.title,
+				description: tryout.description,
+				category: tryout.category,
+				passingGrade: tryout.passingGrade,
+				startsAt: tryout.startsAt,
+				endsAt: tryout.endsAt,
+			})
+			.from(tryout)
+			.where(and(eq(tryout.id, id), eq(tryout.status, "published")))
+			.limit(1);
+
+		if (!tryoutRow) return undefined;
+
+		const subtests = await client
+			.select({
+				id: tryoutSubtest.id,
+				name: tryoutSubtest.name,
+				description: tryoutSubtest.description,
+				duration: tryoutSubtest.duration,
+				order: tryoutSubtest.order,
+				questionCount: sql<number>`count(${tryoutSubtestQuestion.questionId})`.mapWith(Number),
+			})
+			.from(tryoutSubtest)
+			.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtest.id))
+			.where(eq(tryoutSubtest.tryoutId, tryoutRow.id))
+			.groupBy(tryoutSubtest.id)
+			.orderBy(asc(tryoutSubtest.order));
+
+		return { ...tryoutRow, subtests };
 	}
 
 	async function listForMember({
@@ -253,7 +360,7 @@ export function createTryoutRepository(client: DbClient) {
 	async function listHistory(userId: string): Promise<HistoryRow[]> {
 		const rows = await client.query.tryoutAttempt.findMany({
 			columns: { id: true, attemptNumber: true, score: true, status: true, startedAt: true, completedAt: true },
-			where: { userId: { eq: userId }, status: { eq: "finished" } },
+			where: { userId: { eq: userId }, status: { eq: "finished" }, isRevoked: { eq: false } },
 			orderBy: { startedAt: "desc" },
 			with: { tryout: { columns: { id: true, title: true, category: true } } },
 		});
@@ -273,7 +380,7 @@ export function createTryoutRepository(client: DbClient) {
 				usedCredit: true,
 				usedAccessCode: true,
 			},
-			where: { id: { eq: attemptId }, userId: { eq: userId }, status: { eq: "finished" } },
+			where: { id: { eq: attemptId }, userId: { eq: userId }, status: { eq: "finished" }, isRevoked: { eq: false } },
 			with: {
 				tryout: {
 					columns: { id: true, title: true, category: true, passingGrade: true },
@@ -343,20 +450,6 @@ export function createTryoutRepository(client: DbClient) {
 			.orderBy(tryoutSubtestQuestion.order);
 	}
 
-	async function listUserTryoutAttempts(tryoutId: number, userId: string): Promise<UserTryoutAttemptSummary[]> {
-		return client
-			.select({
-				id: tryoutAttempt.id,
-				attemptNumber: tryoutAttempt.attemptNumber,
-				score: tryoutAttempt.score,
-				status: tryoutAttempt.status,
-				completedAt: tryoutAttempt.completedAt,
-			})
-			.from(tryoutAttempt)
-			.where(and(eq(tryoutAttempt.tryoutId, tryoutId), eq(tryoutAttempt.userId, userId)))
-			.orderBy(asc(tryoutAttempt.attemptNumber));
-	}
-
 	async function lockAttemptByIdForUpdate(id: number): Promise<AttemptRow | undefined> {
 		const [row] = await client.select().from(tryoutAttempt).where(eq(tryoutAttempt.id, id)).for("update").limit(1);
 		return row;
@@ -400,10 +493,24 @@ export function createTryoutRepository(client: DbClient) {
 	): Promise<ActiveSessionAttempt | undefined> {
 		return client.query.tryoutAttempt.findFirst({
 			columns: { id: true, breakEndsAt: true },
-			where: { tryoutId: { eq: tryoutId }, userId: { eq: userId }, status: { eq: "ongoing" } },
+			where: {
+				tryoutId: { eq: tryoutId },
+				userId: { eq: userId },
+				status: { eq: "ongoing" },
+				isRevoked: { eq: false },
+			},
 			orderBy: { attemptNumber: "desc" },
-			with: { subtestAttempts: { columns: { status: true, deadline: true } } },
+			with: { subtestAttempts: { columns: { subtestId: true, status: true, deadline: true } } },
 		});
+	}
+
+	async function isQuestionInSubtest(subtestId: number, questionId: number): Promise<boolean> {
+		const [row] = await client
+			.select({ questionId: tryoutSubtestQuestion.questionId })
+			.from(tryoutSubtestQuestion)
+			.where(and(eq(tryoutSubtestQuestion.subtestId, subtestId), eq(tryoutSubtestQuestion.questionId, questionId)))
+			.limit(1);
+		return row !== undefined;
 	}
 
 	async function findAttemptForSubmission(tryoutId: number, userId: string): Promise<SubmissionAttempt | undefined> {
@@ -427,6 +534,30 @@ export function createTryoutRepository(client: DbClient) {
 		});
 	}
 
+	async function listUserFinishedAttemptsForTryout(
+		tryoutId: number,
+		userId: string,
+	): Promise<UserFinishedAttemptSummary[]> {
+		return client
+			.select({
+				id: tryoutAttempt.id,
+				attemptNumber: tryoutAttempt.attemptNumber,
+				score: tryoutAttempt.score,
+				status: tryoutAttempt.status,
+				completedAt: tryoutAttempt.completedAt,
+			})
+			.from(tryoutAttempt)
+			.where(
+				and(
+					eq(tryoutAttempt.tryoutId, tryoutId),
+					eq(tryoutAttempt.userId, userId),
+					eq(tryoutAttempt.status, "finished"),
+					eq(tryoutAttempt.isRevoked, false),
+				),
+			)
+			.orderBy(asc(tryoutAttempt.attemptNumber));
+	}
+
 	async function findAttemptForSubtestStart(
 		tryoutId: number,
 		userId: string,
@@ -438,7 +569,7 @@ export function createTryoutRepository(client: DbClient) {
 			with: {
 				subtestAttempts: true,
 				tryout: {
-					columns: { id: true },
+					columns: { id: true, category: true },
 					with: { subtests: { orderBy: (subtests, { asc }) => [asc(subtests.order)] } },
 				},
 			},
@@ -525,22 +656,148 @@ export function createTryoutRepository(client: DbClient) {
 			.where(and(eq(tryoutSubtestAttempt.tryoutAttemptId, id), eq(tryoutSubtestAttempt.status, "ongoing")));
 	}
 
+	async function findTryoutById(id: number): Promise<TryoutRow | undefined> {
+		const [row] = await client.select().from(tryout).where(eq(tryout.id, id)).limit(1);
+		return row;
+	}
+
+	async function listRanking({
+		tryoutId,
+		limit,
+		backward,
+		cursor,
+		search,
+		universityId,
+	}: RankingListQuery): Promise<RankingRow[]> {
+		const ranked = client.$with("ranked").as(
+			client
+				.select({
+					id: tryoutAttempt.id,
+					userId: tryoutAttempt.userId,
+					score: tryoutAttempt.score,
+					completedAt: tryoutAttempt.completedAt,
+					rank: sql<number>`dense_rank() over (order by ${tryoutAttempt.score} desc)::int`.as("rank"),
+				})
+				.from(tryoutAttempt)
+				.where(and(eq(tryoutAttempt.tryoutId, tryoutId), officialRankEligibility())),
+		);
+
+		const cursorFilter = (() => {
+			if (!cursor) return undefined;
+			const cursorScore = sql`${cursor.score}::numeric`;
+			if (backward) {
+				return or(
+					gt(ranked.score, cursorScore),
+					and(
+						eq(ranked.score, cursorScore),
+						cursor.completedAt === null
+							? or(isNotNull(ranked.completedAt), and(isNull(ranked.completedAt), lt(ranked.id, cursor.id)))
+							: or(
+									lt(ranked.completedAt, cursor.completedAt),
+									and(eq(ranked.completedAt, cursor.completedAt), lt(ranked.id, cursor.id)),
+								),
+					),
+				);
+			}
+			return or(
+				lt(ranked.score, cursorScore),
+				and(
+					eq(ranked.score, cursorScore),
+					cursor.completedAt === null
+						? and(isNull(ranked.completedAt), gt(ranked.id, cursor.id))
+						: or(
+								gt(ranked.completedAt, cursor.completedAt),
+								isNull(ranked.completedAt),
+								and(eq(ranked.completedAt, cursor.completedAt), gt(ranked.id, cursor.id)),
+							),
+				),
+			);
+		})();
+
+		const rows = await client
+			.with(ranked)
+			.select({
+				id: ranked.id,
+				rank: ranked.rank,
+				userId: user.id,
+				name: user.name,
+				targetUniversityName: university.name,
+				targetStudyProgramName: studyProgram.name,
+				score: ranked.score,
+				completedAt: ranked.completedAt,
+			})
+			.from(ranked)
+			.innerJoin(user, eq(user.id, ranked.userId))
+			.leftJoin(university, eq(university.id, user.targetUniversityId))
+			.leftJoin(studyProgram, eq(studyProgram.id, user.targetStudyProgramId))
+			.where(
+				and(
+					universityId !== undefined ? eq(user.targetUniversityId, universityId) : undefined,
+					search ? ilike(user.name, `%${escapeLikePattern(search)}%`) : undefined,
+					cursorFilter,
+				),
+			)
+			.orderBy(
+				backward ? asc(ranked.score) : desc(ranked.score),
+				backward ? sql`${ranked.completedAt} desc nulls first` : sql`${ranked.completedAt} asc nulls last`,
+				backward ? desc(ranked.id) : asc(ranked.id),
+			)
+			.limit(limit + 1);
+
+		return rows.flatMap((row) => (row.score === null ? [] : [{ ...row, score: row.score }]));
+	}
+
+	async function findUserRanking(tryoutId: number, userId: string): Promise<UserRankingRow | undefined> {
+		const ranked = client.$with("ranked").as(
+			client
+				.select({
+					userId: tryoutAttempt.userId,
+					score: tryoutAttempt.score,
+					rank: sql<number>`dense_rank() over (order by ${tryoutAttempt.score} desc)::int`.as("rank"),
+					totalParticipants: sql<number>`count(*) over ()::int`.as("total_participants"),
+					countStrictlyHigher: sql<number>`(rank() over (order by ${tryoutAttempt.score} desc) - 1)::int`.as(
+						"count_strictly_higher",
+					),
+				})
+				.from(tryoutAttempt)
+				.where(and(eq(tryoutAttempt.tryoutId, tryoutId), officialRankEligibility())),
+		);
+
+		const [row] = await client
+			.with(ranked)
+			.select({
+				rank: ranked.rank,
+				score: ranked.score,
+				totalParticipants: ranked.totalParticipants,
+				countStrictlyHigher: ranked.countStrictlyHigher,
+			})
+			.from(ranked)
+			.where(eq(ranked.userId, userId))
+			.limit(1);
+
+		if (!row || row.score === null) return undefined;
+		return { ...row, score: row.score };
+	}
+
 	return {
+		findTryoutById,
 		findPublishedTryoutWithSubtests,
+		findPublishedTryoutPreview,
 		listForMember,
 		listActiveAttempts,
 		findFeatured,
 		listHistory,
 		findFinishedAttemptResult,
+		listUserFinishedAttemptsForTryout,
 		findAttemptForReview,
 		findSubtestName,
 		listSubtestQuestionRows,
-		listUserTryoutAttempts,
 		lockAttemptByIdForUpdate,
 		lockAttemptForUpdate,
 		findAttempt,
 		findAttemptWithSubtestAttempts,
 		findOngoingAttemptForSession,
+		isQuestionInSubtest,
 		findAttemptForSubmission,
 		findAttemptForSubmissionById,
 		findAttemptForSubtestStart,
@@ -553,6 +810,8 @@ export function createTryoutRepository(client: DbClient) {
 		listExpiredOngoingAttemptIds,
 		finishSubtestAttempt,
 		finishAttempt,
+		listRanking,
+		findUserRanking,
 	};
 }
 
