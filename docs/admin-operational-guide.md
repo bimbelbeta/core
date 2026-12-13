@@ -2,32 +2,32 @@
 
 Panduan ini ditujukan untuk admin Bimbel Beta yang menjalankan kegiatan sehari-hari melalui halaman admin. Anda tidak perlu memahami pemrograman untuk mengikuti panduan ini.
 
-Panduan ini menjelaskan cara membuat tryout, mengatur soal dan skor, mengunggah atau memakai ulang gambar, memantau dan mengunduh hasil peserta, memahami alur ujian peserta, serta menangani kendala operasional.
+Panduan ini menjelaskan cara membuat tryout, mengatur soal dan skor, memantau peserta, serta menangani pekerjaan yang masih membutuhkan bantuan tim teknis.
 
 ## 1. Sebelum mulai
 
-Buka halaman admin di alamat `/admin`, lalu masuk menggunakan akun Anda sendiri.
+Buka halaman admin di alamat /admin, lalu masuk menggunakan akun Anda sendiri.
 
 | Jenis akun     | Menu yang dapat dibuka                                         |
 | -------------- | -------------------------------------------------------------- |
-| Admin          | Dashboard, Tryout, Bank Soal, Kelas, dan Passing Grade         |
-| Superadmin     | Semua menu admin, ditambah Pengguna, Produk, dan Kode Referral |
+| Admin          | Dashboard, Tryout, Bank soal, Kelas, dan Passing grade         |
+| Superadmin     | Semua menu admin, ditambah Pengguna, Produk, dan Kode referral |
 | Pengguna biasa | Tidak dapat membuka halaman admin                              |
 
-Menu **Dashboard Siswa** pada kelompok **Lainnya** di sidebar digunakan untuk beralih cepat ke tampilan siswa. Jangan membagikan password, sesi login, atau kode rahasia kepada orang lain.
+Jangan membagikan password, sesi login, atau kode rahasia kepada orang lain.
 
 ### Pekerjaan yang dapat dilakukan melalui halaman admin
 
-| Pekerjaan                            | Dapat dilakukan sendiri? | Tindakan                                                                  |
-| ------------------------------------ | ------------------------ | ------------------------------------------------------------------------- |
-| Membuat dan mengatur tryout          | Ya                       | Gunakan menu **Tryout**                                                   |
-| Menambah subtest dan soal            | Ya                       | Gunakan tab **Subtest**                                                   |
-| Mengatur skor subtest (UTBK)         | Ya                       | Gunakan tab **Skoring** (TKA otomatis 0–100)                              |
-| Mengganti tipe soal                  | Ya                       | Buka **Edit soal** dari Bank Soal atau subtest                            |
-| Mengunggah dan memakai ulang gambar  | Ya                       | Gunakan unggah gambar (maks. 5 MB) atau **Pilih Gambar dari Bank Soal**   |
-| Menghitung ulang hasil lama          | Otomatis                 | Perubahan kunci jawaban atau tabel skor otomatis menghitung ulang hasil   |
-| Mengunduh hasil tryout (CSV/Excel)   | Ya                       | Gunakan tombol ekspor di tab **Percobaan**                                |
-| Melihat tanggal pendaftaran pengguna | Ya, khusus superadmin    | Lihat kolom **Tanggal Pendaftaran** di daftar **Pengguna** atau detailnya |
+| Pekerjaan                            | Dapat dilakukan sendiri? | Tindakan                                  |
+| ------------------------------------ | ------------------------ | ----------------------------------------- |
+| Membuat dan mengatur tryout          | Ya                       | Gunakan menu **Tryout**                   |
+| Menambah subtest dan soal            | Ya                       | Gunakan tab **Subtest**                   |
+| Mengatur skor subtest                | Ya                       | Gunakan tab **Skoring**                   |
+| Mengganti tipe soal lama             | Belum                    | Buat soal baru atau hubungi tim teknis    |
+| Memakai ulang gambar soal lama       | Belum                    | Hubungi tim teknis                        |
+| Menghitung ulang hasil lama          | Belum                    | Hentikan perubahan dan hubungi tim teknis |
+| Mengunduh hasil tryout               | Belum                    | Minta bantuan tim teknis                  |
+| Melihat tanggal pendaftaran pengguna | Ya, khusus superadmin    | Buka detail pengguna                      |
 
 Jika sebuah tombol tidak tersedia, jangan mencoba mengubah data memakai alat khusus di luar halaman admin. Hubungi tim teknis.
 
@@ -37,8 +37,8 @@ Jika sebuah tombol tidak tersedia, jangan mencoba mengubah data memakai alat khu
 2. Lengkapi subtest, soal, kunci jawaban, waktu, dan skor.
 3. Uji tryout menggunakan akun peserta uji.
 4. Terbitkan tryout hanya setelah semua bagian diperiksa.
-5. Setelah peserta mulai mengerjakan, hindari perubahan besar pada susunan subtest. Jika kunci jawaban atau skoring harus diperbaiki, perhatikan bahwa sistem akan menghitung ulang seluruh percobaan yang sudah berstatus **Selesai**.
-6. Setelah menyimpan perubahan, tunggu pesan berhasil lalu muat ulang halaman bila diperlukan untuk memastikan perubahan tersimpan.
+5. Setelah peserta mulai mengerjakan, jangan mengubah soal, kunci jawaban, susunan subtest, atau tabel skor.
+6. Setelah menyimpan perubahan, tunggu pesan berhasil lalu muat ulang halaman untuk memastikan perubahan tersimpan.
 
 Jangan menghapus tryout atau subtest yang sudah pernah dikerjakan peserta. Penghapusan dapat menghilangkan jawaban dan hasil peserta secara permanen.
 
@@ -51,7 +51,7 @@ Jangan menghapus tryout atau subtest yang sudah pernah dikerjakan peserta. Pengh
 3. Isi bagian berikut:
    - **Judul**: nama tryout yang akan dilihat peserta.
    - **Deskripsi**: penjelasan singkat tentang tryout.
-   - **Kategori**: pilih SD, SMP, SMA (kategori TKA), atau UTBK.
+   - **Kategori**: pilih SD, SMP, SMA, atau UTBK.
    - **Status**: pilih **Draf** selama tryout masih disiapkan.
    - **Periode tryout**: isi tanggal mulai dan selesai jika tryout hanya boleh dikerjakan pada waktu tertentu.
 4. Pilih **Tambah tryout**.
@@ -101,16 +101,16 @@ Kode tidak dapat digunakan jika sudah dinonaktifkan, kedaluwarsa, atau mencapai 
 - [ ] Urutan subtest sudah benar.
 - [ ] Setiap subtest memiliki soal.
 - [ ] Semua soal memiliki jawaban benar dan pembahasan.
-- [ ] Untuk UTBK, tabel skor sudah diperiksa dari nol jawaban benar sampai semua jawaban benar.
+- [ ] Tabel skor sudah diperiksa dari nol jawaban benar sampai semua jawaban benar.
 - [ ] Kode akses sudah diuji jika akan digunakan.
 - [ ] Tryout sudah dicoba menggunakan akun peserta uji.
-- [ ] Setelah semuanya benar, pilih tombol **Terbitkan** di bagian atas halaman detail tryout atau ubah status menjadi **Terbit** lalu pilih **Simpan Perubahan**.
+- [ ] Setelah semuanya benar, ubah status menjadi **Terbit** lalu pilih **Simpan**.
 
 ## 4. Menambah soal
 
-### 4.1 Membuat soal dari Bank Soal
+### 4.1 Membuat soal dari Bank soal
 
-1. Buka menu **Bank Soal**.
+1. Buka menu **Bank soal**.
 2. Pilih **Tambah soal**.
 3. Isi pertanyaan pada bagian **Konten soal**.
 4. Pilih tipe jawaban:
@@ -118,11 +118,11 @@ Kode tidak dapat digunakan jika sudah dinonaktifkan, kedaluwarsa, atau mencapai 
    - **PG kompleks**.
    - **Esai**.
 5. Isi pilihan jawaban atau kunci jawaban.
-6. Isi pembahasan. Pembahasan dapat berupa teks, gambar saja, atau gabungan keduanya.
+6. Isi pembahasan.
 7. Tambahkan tag agar soal mudah ditemukan.
 8. Pilih **Simpan soal**.
 
-Soal yang dibuat dari Bank Soal belum otomatis masuk ke subtest.
+Soal yang dibuat dari Bank soal belum otomatis masuk ke subtest.
 
 ### 4.2 Membuat soal dari dalam subtest
 
@@ -133,7 +133,7 @@ Soal yang dibuat dari Bank Soal belum otomatis masuk ke subtest.
 5. Simpan soal.
 6. Pastikan soal muncul di dalam subtest.
 
-Jika soal sudah tersimpan tetapi belum muncul, cari soal tersebut di Bank Soal lalu tambahkan ke subtest. Jangan langsung membuat salinan baru karena dapat menimbulkan soal ganda.
+Jika soal sudah tersimpan tetapi belum muncul, cari soal tersebut di Bank soal lalu tambahkan ke subtest. Jangan langsung membuat salinan baru karena dapat menimbulkan soal ganda.
 
 ### 4.3 Memasang soal yang sudah ada
 
@@ -155,33 +155,33 @@ Satu soal tidak dapat dimasukkan dua kali ke subtest yang sama, tetapi boleh dig
 #### PG kompleks
 
 - Harus memiliki 2 sampai 7 pernyataan.
-- Harus memiliki minimal satu pernyataan yang ditandai benar.
-- Jawaban peserta dianggap benar jika semua pilihan yang seharusnya benar dipilih dan tidak ada pilihan salah yang ikut dipilih.
+- Tandai setiap pernyataan sebagai benar atau salah.
+- Jawaban peserta dianggap benar jika semua pilihan yang seharusnya benar dipilih dan pilihan yang salah tidak dipilih.
 
 #### Esai
 
 - Tidak memakai daftar pilihan.
-- Jawaban peserta dibatasi paling banyak 15 karakter.
-- Sistem tidak membedakan huruf besar dan kecil serta mengabaikan spasi di awal dan akhir jawaban.
+- Kunci jawaban paling banyak 15 karakter.
+- Sistem tidak membedakan huruf besar dan kecil.
 - Perbedaan ejaan atau tanda baca dapat menyebabkan jawaban dianggap salah.
 
 ## 5. Mengatur skor
 
-Cara perhitungan skor berbeda antara kategori **UTBK** dan **TKA (SD, SMP, SMA)**.
+Skor diatur untuk setiap subtest.
 
-### 5.1 Skoring UTBK (Skala 0–1000)
-
-Skor UTBK diatur per subtest melalui tab **Skoring**:
-
-1. Buka tryout UTBK dan pilih tab **Subtest**.
+1. Buka tryout dan pilih tab **Subtest**.
 2. Buka subtest yang ingin diatur.
 3. Pilih tab **Skoring**.
-4. Isi skor untuk setiap jumlah jawaban benar, atau gunakan **Tempel skor** mulai dari satu jawaban benar.
+4. Isi skor untuk setiap jumlah jawaban benar.
 5. Pilih **Simpan skoring**.
 
-Jika tabel skor dikosongkan (atau Anda memilih **Kembalikan ke linear**), sistem membagi jumlah jawaban benar dengan jumlah seluruh soal lalu mengubahnya ke skala 0 sampai 1000.
+Anda dapat memakai **Tempel skor** untuk memasukkan banyak nilai sekaligus. Masukkan nilai mulai dari satu jawaban benar.
 
-Contoh untuk subtest UTBK dengan 5 soal:
+### Jika nilai skor dikosongkan
+
+Sistem akan membagi jumlah jawaban benar dengan jumlah seluruh soal, lalu mengubahnya ke skala 0 sampai 1000.
+
+Contoh untuk subtest dengan 5 soal:
 
 | Jawaban benar | Skor otomatis |
 | ------------: | ------------: |
@@ -192,117 +192,129 @@ Contoh untuk subtest UTBK dengan 5 soal:
 |             4 |           800 |
 |             5 |          1000 |
 
-### 5.2 Skoring TKA untuk SD, SMP, dan SMA (Skala 0–100)
+### Aturan skor
 
-Untuk tryout berkategori **SD**, **SMP**, atau **SMA**:
+- Skor harus berupa angka.
+- Skor tidak boleh kurang dari nol.
+- Skor tidak boleh turun ketika jumlah jawaban benar bertambah.
+- Subtest tanpa soal tidak ikut dihitung.
+- Nilai akhir tryout adalah rata-rata dari subtest yang memiliki soal.
+- Pilih **Kembalikan ke linear** jika ingin memakai perhitungan otomatis untuk seluruh nilai.
 
-- Skor setiap mapel TKA dihitung otomatis pada skala **0 sampai 100** dengan pembulatan dua angka di belakang koma berdasarkan rasio jawaban benar dibagi jumlah soal pada mapel tersebut.
-- Tabel `scoringMap` tidak dipakai untuk kategori TKA.
-- Nilai akhir tryout TKA adalah rata-rata dari seluruh mapel yang memiliki soal (skala maksimum 100).
-- Halaman hasil peserta TKA menampilkan skor mapel beserta jumlah jawaban benar, misalnya `8 / 10 Benar`.
-
-### 5.3 Aturan umum skor
-
-- Skor pada tabel UTBK harus berupa angka, tidak boleh kurang dari nol, dan tidak boleh turun ketika jumlah jawaban benar bertambah.
-- Subtest atau mapel tanpa soal tidak ikut dihitung dalam rata-rata nilai akhir.
-- Subtest yang belum dikerjakan saat waktu habis dihitung bernilai nol.
+Kategori SD, SMP, SMA, dan UTBK saat ini memakai cara pengaturan skor yang sama. Jika ada tabel nilai khusus, masukkan tabel tersebut pada setiap subtest.
 
 ## 6. Mengganti tipe soal yang sudah tersimpan
 
-Halaman **Edit soal** mendukung penggantian tipe soal (misalnya dari **Pilihan ganda** ke **PG kompleks** atau **Esai**).
+Saat ini tipe soal hanya dapat dipilih ketika membuat soal. Halaman **Edit soal** belum menyediakan pilihan untuk mengganti tipe.
 
-Langkah yang aman:
+Cara yang paling aman:
 
-1. Pastikan apakah soal sudah pernah dikerjakan peserta.
-2. Jika belum dikerjakan, buka **Edit soal**, ubah tipe soal, perbarui pilihan atau kunci jawaban, lalu simpan.
-3. Jika soal sudah pernah dikerjakan peserta, hindari mengubah tipe soal karena jawaban lama peserta dapat menjadi tidak cocok dengan tipe baru. Buat soal baru bila perubahan bersifat struktural.
-4. Setiap perubahan pada kunci jawaban atau pilihan benar/salah soal akan otomatis menghitung ulang percobaan yang sudah berstatus **Selesai**.
+1. Buat soal baru dengan tipe yang benar.
+2. Salin isi pertanyaan dan pembahasan.
+3. Isi kembali pilihan atau kunci jawaban.
+4. Pasang soal baru pada subtest yang belum dikerjakan peserta.
+5. Lepaskan soal lama hanya setelah soal baru diperiksa.
 
-## 7. Mengunggah dan memakai ulang gambar soal
+Jangan mengganti tipe soal yang sudah dijawab peserta. Perubahan tersebut dapat membuat jawaban dan hasil lama tidak sesuai dengan soal yang pernah dikerjakan.
 
-Editor soal menyediakan tiga cara untuk menyisipkan gambar:
+Jika perubahan harus dilakukan pada soal lama, hubungi tim teknis dan sertakan:
 
-1. **Unggah langsung dari perangkat**: klik ikon gambar pada toolbar editor lalu pilih **Unggah Gambar (Maks. 5 MB)**. File gambar diunggah ke penyimpanan objek melalui rute unggah khusus admin (`POST /upload`) dan langsung disisipkan ke editor.
-2. **Tempel alamat gambar (URL)**: masukkan URL gambar (`https://...`) pada popover gambar lalu pilih **Tambah**.
-3. **Galeri Bank Soal**: klik ikon **Pilih Gambar dari Bank Soal** pada toolbar editor, cari berdasarkan potongan isi soal atau URL, lalu klik gambar untuk menyisipkannya tanpa membuat salinan file baru.
+- Nama tryout dan subtest.
+- Judul atau potongan isi soal.
+- Tipe soal sekarang dan tipe yang diinginkan.
+- Pilihan jawaban atau kunci jawaban baru.
+- Keterangan apakah soal sudah pernah dikerjakan peserta.
 
-Aturan keamanan gambar:
+## 7. Memakai ulang gambar dari Bank soal
 
-- Ukuran file maksimal adalah **5 MB** dan harus bertipe gambar (`image/*`).
-- Hanya akun **Admin** dan **Superadmin** yang diizinkan mengunggah gambar.
-- Pastikan gambar dapat dimuat dengan jelas pada tampilan peserta sebelum tryout diterbitkan.
+Sistem dapat memakai kembali gambar yang sudah pernah digunakan, tetapi halaman admin belum memiliki galeri gambar.
+
+Jika ingin memakai gambar lama:
+
+1. Cari soal lama yang memakai gambar tersebut.
+2. Catat nama tryout, subtest, atau potongan isi soalnya.
+3. Beri tahu tim teknis gambar mana yang ingin digunakan kembali.
+4. Setelah dibantu, periksa tampilan gambar pada soal baru sebelum menerbitkan tryout.
+
+Menggunakan kembali gambar lama tidak membuat salinan file baru.
+
+Untuk gambar baru, gunakan file gambar berukuran paling besar 5 MB. Tombol unggah gambar pada editor belum tersedia, sehingga pengunggahan masih membutuhkan bantuan tim teknis.
+
+Jangan mengunggah gambar melalui alat lain atau menempelkan alamat gambar yang tidak dikenal. Pastikan Anda memiliki izin untuk memakai gambar tersebut.
 
 ## 8. Menghitung ulang hasil peserta
 
-Skor dihitung otomatis saat peserta menyelesaikan tryout atau saat waktu pengerjaan habis.
+Skor dihitung ketika peserta menyelesaikan tryout atau ketika waktu pengerjaan habis.
 
-Selain itu, sistem menjalankan **penghitungan ulang otomatis** setiap kali admin mengubah:
+Saat ini halaman admin belum memiliki tombol untuk menghitung ulang hasil yang sudah tersimpan. Mengubah kunci jawaban atau tabel skor tidak otomatis memperbaiki hasil peserta yang sudah selesai.
 
-- Kunci jawaban esai atau status benar/salah pada pilihan jawaban.
-- Daftar soal di dalam subtest.
-- Tabel skoring subtest UTBK.
+Jika ditemukan kesalahan setelah peserta selesai:
 
-Perilaku penghitungan ulang:
+1. Jangan mengubah skor peserta satu per satu.
+2. Ubah tryout menjadi **Arsip** jika kesalahan masih dapat memengaruhi peserta berikutnya.
+3. Catat nama tryout, subtest, soal, waktu kejadian, dan kesalahan yang ditemukan.
+4. Simpan bukti tabel skor atau kunci jawaban lama dan yang seharusnya.
+5. Hubungi tim teknis untuk meminta penghitungan ulang.
+6. Setelah selesai, periksa beberapa contoh peserta, nilai setiap subtest, nilai akhir, dan peringkat.
 
-- Seluruh percobaan yang sudah berstatus **Selesai** (termasuk percobaan ulang latihan dan percobaan yang dicabut) otomatis dihitung ulang.
-- Percobaan yang masih berstatus **Berlangsung** tidak disentuh hingga peserta menyelesaikannya atau waktunya habis.
-- Setelah melakukan perubahan pada tryout yang sudah diikuti peserta, periksa tab **Percobaan** untuk memastikan nilai subtest, nilai akhir, dan peringkat resmi sudah sesuai.
+Mengunduh hasil tidak akan memperbaiki skor yang salah.
 
 ## 9. Mengunduh hasil tryout
 
-Tab **Percobaan** pada detail tryout menyediakan tombol ekspor langsung ke berkas **CSV** dan **Excel (.xlsx)**.
+Tab **Percobaan** belum memiliki tombol untuk mengunduh hasil. Minta bantuan tim teknis jika hasil perlu dibuat menjadi berkas kerja.
 
-Langkah mengunduh hasil:
+Saat mengajukan permintaan, sertakan:
 
-1. Buka menu **Tryout** lalu pilih tryout yang diinginkan.
-2. Buka tab **Percobaan**.
-3. Pilih tombol ekspor **CSV** atau **Excel**.
+- Nama tryout.
+- Apakah hanya percobaan pertama atau juga percobaan ulang yang dibutuhkan.
+- Bentuk berkas yang diinginkan, misalnya CSV atau Excel.
+- Tujuan penggunaan dan siapa yang boleh menerima berkas.
 
-Berkas unduhan memuat:
+Hasil dapat memuat:
 
-- Nama, email, dan tanggal pendaftaran peserta.
-- Target universitas dan program studi (untuk UTBK).
-- Nomor percobaan, waktu mulai, waktu selesai, dan status pengerjaan.
-- Peringkat resmi (hanya untuk percobaan pertama yang selesai dan tidak dicabut; nilai sama mendapat peringkat sama).
-- Nilai akhir serta nilai dan jumlah jawaban benar pada setiap subtest.
+- Nama dan email peserta.
+- Target universitas dan program studi.
+- Waktu mulai dan selesai.
+- Status pengerjaan.
+- Nilai akhir.
+- Nilai dan jumlah jawaban benar pada setiap subtest.
 
-Hasil tryout berisi data pribadi peserta. Simpan hanya di tempat kerja yang disetujui, jangan kirim ke grup umum, dan hapus salinan yang sudah tidak dibutuhkan.
+Secara bawaan, hasil hanya mengambil percobaan pertama. Percobaan ulang dapat diminta, tetapi tidak mendapat peringkat resmi. Peserta dengan nilai sama mendapat peringkat yang sama.
+
+Tanggal pendaftaran peserta tidak termasuk dalam hasil unduhan.
+
+Hasil tryout berisi data pribadi. Simpan hanya di tempat kerja yang disetujui, jangan kirim ke grup umum, dan hapus salinan yang sudah tidak dibutuhkan.
 
 ## 10. Melihat tanggal pendaftaran pengguna
 
 Menu **Pengguna** hanya tersedia untuk superadmin.
 
 1. Buka menu **Pengguna**.
-2. Lihat kolom **Tanggal Pendaftaran** langsung pada tabel pengguna.
-3. Gunakan pengurutan daftar untuk melihat pengguna yang paling baru atau paling lama mendaftar, serta pencarian nama/email yang tidak peka huruf besar-kecil.
-4. Pilih nama pengguna untuk membuka detail pengguna dan melihat bagian **Dibuat** serta **Diupdate**.
+2. Daftar akan menampilkan pengguna yang paling baru mendaftar terlebih dahulu.
+3. Pilih nama pengguna.
+4. Lihat bagian **Dibuat** untuk mengetahui waktu pendaftaran.
+5. Bagian **Diupdate** menunjukkan waktu perubahan data terakhir.
 
-## 11. Alur ujian peserta, pengerjaan ulang, dan papan peringkat
+Kolom **Diperbarui** pada daftar bukan tanggal pendaftaran. Jika membutuhkan daftar dari pengguna paling lama, minta bantuan tim teknis karena pilihan urutan tersebut belum tersedia di halaman admin.
 
-Memahami alur di sisi peserta membantu admin menangani pertanyaan peserta:
-
-- **Halaman pratinjau subtest**: sebelum memulai tryout, peserta melihat daftar subtest/mapel beserta jumlah soal dan durasinya. Untuk UTBK, peserta juga dapat mengatur Target PTN sebelum mulai.
-- **Timer dan jeda antar subtest**: setiap subtest memiliki timer masing-masing. Saat waktu subtest habis, dialog waktu habis muncul lalu peserta masuk ke layar jeda 60 detik sebelum subtest berikutnya dimulai.
-- **Pengumpulan lebih awal**: pada soal terakhir subtest non-akhir, peserta dapat menekan tombol **Selesai**. Sistem menampilkan dialog konfirmasi **Selesaikan Subtes?** (atau **Selesaikan Mapel TKA?**) yang menampilkan jumlah soal belum dijawab dan ditandai ragu-ragu, dengan tombol **Cek Kembali** dan **Ya, Selesaikan**.
-- **Halaman hasil**: menampilkan ringkasan 2 kartu (**Skor** dan **Peringkat**) serta tabel pembahasan per subtest/mapel.
-- **Pengerjaan ulang (Retake)**: setelah menyelesaikan percobaan pertama (resmi), peserta dapat menekan **Kerjakan Ulang** selama periode tryout masih terbuka. Percobaan ke-2 dan seterusnya berstatus **Latihan** dan tidak mengubah skor resmi maupun peringkat di Leaderboard.
-- **Kunci papan peringkat (Leaderboard)**: server mengunci data papan peringkat suatu tryout hingga peserta menyelesaikan percobaan resmi pertama (`attemptNumber = 1`). Jika peserta sedang mengerjakan percobaan ulang, tryout yang sudah memiliki percobaan pertama selesai tetap dapat dilihat peringkatnya.
-
-## 12. Akses kelas dan materi
+## 11. Akses kelas dan materi
 
 Semua pengguna yang sudah login dapat membuka seluruh kelas dan materi, termasuk video, catatan, dan latihan. Akses materi tidak bergantung pada status premium.
 
-Status premium masih dipakai untuk fitur lain sesuai pengaturan produk. Jika pengguna yang sudah login masih melihat tanda terkunci:
+Status premium masih dapat dipakai untuk fitur lain, termasuk akses tryout. Jangan menghapus status premium pengguna hanya karena materi kelas sudah terbuka.
+
+Jika pengguna yang sudah login masih melihat tanda terkunci:
 
 1. Minta pengguna memuat ulang halaman.
 2. Jika masih terkunci, minta pengguna keluar lalu masuk kembali.
-3. Catat nama kelas, nama materi, tautan halaman, dan waktu kejadian, lalu hubungi tim teknis.
+3. Catat nama kelas, nama materi, alamat halaman, dan waktu kejadian.
+4. Hubungi tim teknis jika masalah tetap terjadi.
 
-## 13. Memantau percobaan peserta
+## 12. Memantau percobaan peserta
 
 1. Buka tryout.
 2. Pilih tab **Percobaan**.
-3. Periksa nama peserta, nomor percobaan, status, peringkat resmi, nilai akhir, nilai setiap subtest, waktu mulai, dan waktu selesai.
+3. Periksa nama peserta, status, nilai akhir, nilai setiap subtest, waktu mulai, dan waktu selesai.
 4. Gunakan tombol halaman berikutnya atau sebelumnya untuk melihat peserta lain.
 
 | Status          | Artinya                                                   |
@@ -311,9 +323,9 @@ Status premium masih dipakai untuk fitur lain sesuai pengaturan produk. Jika pen
 | **Berlangsung** | Peserta masih mengerjakan atau belum menyelesaikan tryout |
 | **Selesai**     | Peserta sudah menyelesaikan tryout                        |
 
-Tanda minus berarti nilai, peringkat, atau waktu selesai belum tersedia. Tanda tersebut bukan nilai nol.
+Tanda minus berarti nilai atau waktu selesai belum tersedia. Tanda tersebut bukan nilai nol.
 
-## 14. Mengatasi masalah umum
+## 13. Mengatasi masalah umum
 
 ### Tryout terlihat tetapi tidak dapat dimulai
 
@@ -321,36 +333,41 @@ Periksa hal berikut:
 
 1. Status tryout harus **Terbit**.
 2. Waktu pengerjaan harus berada dalam periode tryout.
-3. Tryout harus memiliki minimal satu subtest yang berisi soal.
-4. Jika menggunakan kode akses, pastikan kode aktif, belum kedaluwarsa, dan belum habis digunakan.
+3. Tryout harus memiliki minimal satu subtest.
+4. Peserta harus memiliki akses yang sesuai, misalnya premium, bukti pembayaran, kredit tryout, atau kode akses.
+5. Kode akses harus aktif, belum kedaluwarsa, dan belum habis digunakan.
 
 ### Soal tidak dapat disimpan
 
-Periksa jumlah pilihan dan jawaban benar. Pilihan ganda harus memiliki tepat satu jawaban benar, PG kompleks minimal satu jawaban benar, dan soal esai tidak boleh memiliki daftar pilihan.
+Periksa jumlah pilihan dan jawaban benar. Pilihan ganda harus memiliki tepat satu jawaban benar. Soal esai tidak boleh memiliki daftar pilihan.
 
 ### Skor tidak dapat disimpan
 
-Pastikan semua nilai pada tabel skor UTBK berupa angka, tidak negatif, dan tidak turun ketika jumlah jawaban benar bertambah.
+Pastikan semua nilai berupa angka, tidak negatif, dan tidak turun ketika jumlah jawaban benar bertambah.
 
-### Gambar gagal diunggah
+### Soal baru tidak muncul di subtest
 
-Pastikan file bertipe gambar (`image/*`), ukuran tidak melebihi **5 MB**, dan Anda login sebagai **Admin** atau **Superadmin**.
+Cari soal tersebut di Bank soal. Jika sudah ada, gunakan **Tambah soal** untuk memasukkannya ke subtest. Jangan membuat soal baru sebelum memastikan soal lama benar-benar tidak tersimpan.
 
 ### Hasil kosong atau peringkat tidak muncul
 
-Pastikan peserta sudah menyelesaikan percobaan resmi pertama (`Percobaan 1`). Peringkat hanya diberikan pada percobaan pertama yang berstatus **Selesai**, tidak dicabut, dan memiliki nilai.
+Pastikan tryout sudah memiliki peserta. Peringkat hanya diberikan pada percobaan pertama yang sudah selesai dan memiliki nilai.
+
+### Tanggal pendaftaran tidak terlihat
+
+Buka detail pengguna dan lihat bagian **Dibuat**. Kolom **Diperbarui** pada daftar menunjukkan perubahan data terakhir.
 
 ### Perubahan tidak terlihat
 
 Pastikan pesan berhasil sudah muncul, lalu muat ulang halaman. Jika perubahan tetap tidak terlihat, catat langkah yang dilakukan dan hubungi tim teknis.
 
-## 15. Informasi yang perlu disiapkan saat meminta bantuan
+## 14. Informasi yang perlu disiapkan saat meminta bantuan
 
 Sertakan informasi berikut agar masalah lebih cepat diperiksa:
 
 - Nama menu atau halaman.
 - Nama tryout, subtest, soal, atau peserta yang terkait.
-- Tautan halaman.
+- Alamat halaman.
 - Waktu kejadian beserta zona waktu.
 - Langkah yang dilakukan sebelum masalah muncul.
 - Hasil yang diharapkan dan hasil yang terlihat.
