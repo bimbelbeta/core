@@ -65,8 +65,6 @@ export function ContentCard({
 	const isAdmin = useIsAdmin();
 	const { subjectId } = useParams({ from: "/_authenticated/classes/$subjectId/" });
 	const basePath = isAdmin ? "/admin/classes" : "/classes";
-	// Use canAccessContent to determine if this content is premium locked
-	// item.order is = content order (1-based), subtestOrder is = subtest order
 	const isPremiumContent =
 		!isAdmin && !canAccessContent(userIsPremium ?? false, userRole, subtestOrder ?? 1, item.order);
 
