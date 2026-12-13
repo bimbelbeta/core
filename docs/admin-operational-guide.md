@@ -307,7 +307,7 @@ Jika pengguna yang sudah login masih melihat tanda terkunci:
 
 1. Minta pengguna memuat ulang halaman.
 2. Jika masih terkunci, minta pengguna keluar lalu masuk kembali.
-3. Catat nama kelas, nama materi, alamat halaman, dan waktu kejadian.
+3. Catat nama kelas, nama materi, tautan halaman, dan waktu kejadian.
 4. Hubungi tim teknis jika masalah tetap terjadi.
 
 ## 12. Memantau percobaan peserta
@@ -367,7 +367,7 @@ Sertakan informasi berikut agar masalah lebih cepat diperiksa:
 
 - Nama menu atau halaman.
 - Nama tryout, subtest, soal, atau peserta yang terkait.
-- Alamat halaman.
+- tautan halaman.
 - Waktu kejadian beserta zona waktu.
 - Langkah yang dilakukan sebelum masalah muncul.
 - Hasil yang diharapkan dan hasil yang terlihat.
