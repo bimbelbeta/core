@@ -7,6 +7,7 @@ import {
 	PackageIcon,
 	RankingIcon,
 	TicketIcon,
+	UserFocusIcon,
 	UserIcon,
 } from "@phosphor-icons/react";
 import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
@@ -14,59 +15,65 @@ import { Sidebar, SidebarContent, SidebarHeader, SidebarRail, useSidebar } from 
 import { NavFooter } from "./nav-footer";
 import { NavMain } from "./nav-main";
 
-const NAV_GROUPS = ["", "Konten", "Manajemen"] as const;
+const NAV_GROUPS = ["Menu", "Lainnya"] as const;
 
 const allAdminNavLinks = [
 	{
 		title: "Dashboard",
 		url: "/admin/dashboard",
 		icon: HouseIcon,
-		group: "",
+		group: "Menu",
 	},
 	{
 		title: "Tryout",
 		url: "/admin/tryouts",
 		icon: FileTextIcon,
-		group: "Konten",
+		group: "Menu",
 	},
 	{
-		title: "Bank soal",
+		title: "Bank Soal",
 		url: "/admin/questions",
 		icon: ArchiveIcon,
-		group: "Konten",
+		group: "Menu",
 	},
 	{
 		title: "Kelas",
 		url: "/admin/classes",
 		icon: BooksIcon,
-		group: "Konten",
+		group: "Menu",
 	},
 	{
-		title: "Passing grade",
+		title: "Passing Grade",
 		url: "/admin/passing-grades",
 		icon: RankingIcon,
-		group: "Manajemen",
+		group: "Menu",
 	},
 	{
 		title: "Pengguna",
 		url: "/admin/users",
 		icon: UserIcon,
-		group: "Manajemen",
+		group: "Menu",
 		superadminOnly: true,
 	},
 	{
 		title: "Produk",
 		url: "/admin/products",
 		icon: PackageIcon,
-		group: "Manajemen",
+		group: "Menu",
 		superadminOnly: true,
 	},
 	{
-		title: "Kode referral",
+		title: "Kode Referral",
 		url: "/admin/referrals",
 		icon: TicketIcon,
-		group: "Manajemen",
+		group: "Menu",
 		superadminOnly: true,
+	},
+	{
+		title: "Dashboard Siswa",
+		url: "/dashboard",
+		icon: UserFocusIcon,
+		group: "Lainnya",
 	},
 ].map((link) => ({ superadminOnly: false, ...link }));
 
@@ -96,10 +103,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 					onClick={() => setOpenMobile(false)}
 					className="flex items-center gap-2.5 overflow-hidden"
 				>
-					<div className="grid min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-						<span className="text-row-title truncate font-sans">bimbelbeta</span>
-						<span className="text-muted-foreground text-meta truncate">Konsol admin</span>
-					</div>
+					<span className="text-foreground truncate px-2 py-1.5 text-sm font-semibold group-data-[collapsible=icon]:hidden">
+						BimbelBeta Admin
+					</span>
 				</Link>
 			</SidebarHeader>
 			<SidebarContent>

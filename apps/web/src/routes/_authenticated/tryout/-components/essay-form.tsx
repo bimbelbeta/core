@@ -15,8 +15,7 @@ export function EssayForm({
 	saveAnswer: (data: { tryoutId: number; questionId: number; essayAnswer: string }) => void;
 	isPending: boolean;
 }) {
-	const { essayAnswers } = useTryoutStore();
-	const defaultAnswer = essayAnswers[questionId] ?? "";
+	const defaultAnswer = useTryoutStore((state) => state.essayAnswers[questionId] ?? "");
 
 	const [value, setValue] = useState(defaultAnswer);
 	const [showSaved, setShowSaved] = useState(false);
@@ -32,7 +31,6 @@ export function EssayForm({
 	const MAX_CHARACTERS = 15;
 	const isOverLimit = value.length > MAX_CHARACTERS;
 
-	// Track when isPending transitions from true to false (save completed)
 	useEffect(() => {
 		if (!showSaved) return;
 		const timer = setTimeout(() => setShowSaved(false), 2500);
@@ -53,7 +51,7 @@ export function EssayForm({
 	return (
 		<div className="flex flex-col gap-1.5">
 			<Textarea
-				placeholder="Tuliskan jawabamu disini"
+				placeholder="Tuliskan jawabanmu di sini"
 				value={value}
 				onBlur={handleBlur}
 				onChange={(e) => setValue(e.target.value.trimStart())}

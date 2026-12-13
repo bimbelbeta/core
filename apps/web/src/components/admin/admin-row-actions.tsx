@@ -1,4 +1,4 @@
-import { DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import type * as React from "react";
 import {
 	AlertDialog,
@@ -26,6 +26,14 @@ export function AdminRowActions({ label, children }: { label: string; children: 
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">{children}</DropdownMenuContent>
 		</DropdownMenu>
+	);
+}
+
+export function AdminRowLinkItem({ children, render }: { children: React.ReactNode; render: React.ReactElement }) {
+	return (
+		<DropdownMenuItem render={render}>
+			<ArrowSquareOutIcon className="size-4" /> {children}
+		</DropdownMenuItem>
 	);
 }
 
