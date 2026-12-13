@@ -357,3 +357,7 @@ Sertakan informasi berikut agar masalah lebih cepat diperiksa:
 - Pesan kesalahan atau tangkapan layar jika ada.
 
 Jangan menyertakan password, kode rahasia, atau data pribadi yang tidak diperlukan.
+
+---
+
+_Terakhir diperbarui: 13 Desember 2026 (selaras dengan implementasi Sprint 1–3)._
