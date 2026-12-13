@@ -1,15 +1,9 @@
-import { type QuestionType, QuestionTypeSchema } from "@bimbelbeta/contract/common/enums";
-import { FloppyDiskIcon } from "@phosphor-icons/react";
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
+import { ArrowLeftIcon, ClipboardTextIcon, CopyIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useState } from "react";
-import {
-	AdminBackButton,
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageRoot,
-	AdminSection,
-} from "@/components/admin/admin-page";
+import { AdminPageContent, AdminPageHeader, AdminPageRoot, AdminSection } from "@/components/admin/admin-page";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -19,18 +13,19 @@ import {
 } from "@/components/admin/admin-table";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TagInput } from "@/components/ui/tag-input";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
-import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
+import { parseQuestionSnapshot, serializeQuestionSnapshot } from "../-utils/question-clipboard";
 import { ChoiceEditItem } from "./choice-edit-item";
 import { ComplexChoiceEditRow } from "./complex-choice-edit-row";
+import { QuestionTypeSwitcher } from "./question-type-switcher";
 import type { Choice } from "./types";
 
 const CHOICE_CODES = ["A", "B", "C", "D", "E", "F", "G"] as const;
@@ -148,66 +143,46 @@ function buildQuestionPayload(
 	};
 }
 
+function FieldHeading({ children }: { children: React.ReactNode }) {
+	return (
+		<Typography variant="body" weight="medium" as="h3">
+			{children}
+		</Typography>
+	);
+}
+
 function AnswerEditorSection({
-	isEdit,
 	questionType,
 	choices,
 	essayField,
-	onTypeChange,
 	onChoicesChange,
 }: {
-	isEdit: boolean;
 	questionType: QuestionType;
 	choices: Choice[];
 	essayField: React.ReactNode;
-	onTypeChange: (type: QuestionType) => void;
 	onChoicesChange: (choices: Choice[]) => void;
 }) {
-	const description = isEdit
-		? questionType === "essay"
-			? "Kunci jawaban acuan penilaian esai."
-			: "Pilihan bertanda benar adalah kunci jawaban."
-		: "Tipe soal menentukan bentuk kunci jawaban.";
+	const isEssay = questionType === "essay";
 
 	return (
-		<AdminSection title="Jawaban" description={description}>
-			{isEdit ? (
-				questionType === "essay" ? (
-					essayField
-				) : (
-					<ChoicesEditor
-						complex={questionType === "multiple_choice_complex"}
-						choices={choices}
-						onChange={onChoicesChange}
-					/>
-				)
+		<div className="flex flex-col gap-3">
+			{!isEssay && <FieldHeading>Pilihan Jawaban</FieldHeading>}
+			{isEssay ? (
+				essayField
 			) : (
-				<Tabs
-					value={questionType}
-					onValueChange={(val) => {
-						if (QuestionTypeSchema.allows(val)) onTypeChange(val);
-					}}
-				>
-					<TabsList>
-						<TabsTrigger value="multiple_choice">{QUESTION_TYPE_SHORT_LABELS.multiple_choice}</TabsTrigger>
-						<TabsTrigger value="multiple_choice_complex">
-							{QUESTION_TYPE_SHORT_LABELS.multiple_choice_complex}
-						</TabsTrigger>
-						<TabsTrigger value="essay">{QUESTION_TYPE_SHORT_LABELS.essay}</TabsTrigger>
-					</TabsList>
-					<TabsContent value="multiple_choice" className="mt-4">
-						<ChoicesEditor complex={false} choices={choices} onChange={onChoicesChange} />
-					</TabsContent>
-					<TabsContent value="multiple_choice_complex" className="mt-4">
-						<ChoicesEditor complex choices={choices} onChange={onChoicesChange} />
-					</TabsContent>
-					<TabsContent value="essay" className="mt-4">
-						{essayField}
-					</TabsContent>
-				</Tabs>
+				<ChoicesEditor
+					complex={questionType === "multiple_choice_complex"}
+					choices={choices}
+					onChange={onChoicesChange}
+				/>
 			)}
-		</AdminSection>
+		</div>
 	);
+}
+
+function keepSingleCorrect(choices: Choice[]) {
+	const firstCorrectId = choices.find((choice) => choice.isCorrect)?.id;
+	return choices.map((choice) => ({ ...choice, isCorrect: choice.id === firstCorrectId }));
 }
 
 export function QuestionForm({
@@ -222,6 +197,11 @@ export function QuestionForm({
 	const queryClient = useQueryClient();
 	const [questionType, setQuestionType] = useState<QuestionType>(question?.type ?? initialType);
 	const [choices, setChoices] = useState<Choice[]>(initialChoices);
+
+	const changeQuestionType = (nextType: QuestionType) => {
+		setQuestionType(nextType);
+		if (nextType === "multiple_choice") setChoices(keepSingleCorrect);
+	};
 
 	const addQuestionToSubtestMutation = useMutation(
 		orpc.admin.tryout.questionsBulk.addQuestionToSubtest.mutationOptions({
@@ -282,6 +262,7 @@ export function QuestionForm({
 			if (question) {
 				await updateMutation.mutateAsync({
 					id: question.id,
+					type: questionType,
 					content: payload.content,
 					discussion: payload.discussion,
 					essayCorrectAnswer: payload.essayCorrectAnswer,
@@ -315,6 +296,50 @@ export function QuestionForm({
 		},
 	});
 
+	const copyQuestion = async () => {
+		const { content, discussion, essayCorrectAnswer, tags } = form.state.values;
+		try {
+			await navigator.clipboard.writeText(
+				serializeQuestionSnapshot({
+					type: questionType,
+					content,
+					discussion,
+					essayCorrectAnswer,
+					tags,
+					choices: choices.map((choice) => ({ content: choice.content, isCorrect: choice.isCorrect })),
+				}),
+			);
+			toast.success("Soal berhasil disalin");
+		} catch {
+			toast.error("Gagal menyalin soal ke clipboard");
+		}
+	};
+
+	const pasteQuestion = async () => {
+		const snapshot = await navigator.clipboard
+			.readText()
+			.then(parseQuestionSnapshot)
+			.catch(() => undefined);
+		if (!snapshot) {
+			toast.error("Tidak ada soal untuk ditempel. Salin soal terlebih dahulu.");
+			return;
+		}
+		const pastedAt = Date.now();
+		setQuestionType(snapshot.type);
+		setChoices(
+			snapshot.choices.slice(0, CHOICE_CODES.length).map((choice, index) => ({
+				...choice,
+				id: -(pastedAt + index),
+				code: CHOICE_CODES[index] ?? "",
+			})),
+		);
+		form.setFieldValue("content", snapshot.content);
+		form.setFieldValue("discussion", snapshot.discussion);
+		form.setFieldValue("essayCorrectAnswer", snapshot.essayCorrectAnswer);
+		form.setFieldValue("tags", snapshot.tags);
+		toast.success("Soal berhasil ditempel");
+	};
+
 	const essayField = (
 		<form.Field
 			name="essayCorrectAnswer"
@@ -325,7 +350,7 @@ export function QuestionForm({
 		>
 			{(field) => (
 				<div className="flex flex-col gap-1.5">
-					<Label htmlFor={field.name}>Kunci jawaban</Label>
+					<Label htmlFor={field.name}>Kunci Jawaban</Label>
 					<Input
 						id={field.name}
 						value={field.state.value}
@@ -341,24 +366,29 @@ export function QuestionForm({
 	);
 
 	return (
-		<AdminPageRoot>
+		<AdminPageRoot className="max-w-none sm:gap-5">
 			<AdminPageHeader
 				actions={
 					<>
-						<Button type="button" variant="outline" size="xs" onClick={onCancel}>
+						<Button type="button" variant="outline" size="sm" onClick={onCancel}>
 							Batal
 						</Button>
 						<form.AppForm>
-							<form.SubmitButton form="question-form">
-								<FloppyDiskIcon className="size-3.5" />
-								{question ? "Simpan perubahan" : "Simpan soal"}
+							<form.SubmitButton form="question-form" variant="brand" size="sm">
+								{question ? "Simpan Perubahan" : "Simpan Soal"}
 							</form.SubmitButton>
 						</form.AppForm>
 					</>
 				}
 			>
-				<AdminBackButton onClick={onCancel}>Kembali</AdminBackButton>
-				<Typography variant="title">{question ? `Edit soal #${question.id}` : "Buat soal"}</Typography>
+				<div className="flex items-center gap-2">
+					<Button type="button" variant="ghost" size="icon-xs" aria-label="Kembali" onClick={onCancel}>
+						<ArrowLeftIcon />
+					</Button>
+					<Typography variant="title" weight="bold">
+						{question ? `Edit Soal #${question.id}` : "Buat Soal"}
+					</Typography>
+				</div>
 				{!question && (
 					<Typography variant="body" tone="muted">
 						{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}
@@ -368,77 +398,71 @@ export function QuestionForm({
 
 			<AdminPageContent>
 				<form.AppForm>
-					<form.Form id="question-form" className="flex flex-col gap-4">
-						<div className="xl:grid-cols-detail grid gap-4">
-							<div className="flex min-w-0 flex-col gap-4">
-								<AdminSection title="Konten soal" description="Pertanyaan yang dibaca peserta.">
-									<form.Field name="content">
-										{(field) => (
-											<TiptapSimpleEditor
-												label="Konten soal"
-												content={field.state.value}
-												onChange={(content) => field.handleChange(content)}
-											/>
-										)}
-									</form.Field>
-								</AdminSection>
+					<form.Form id="question-form" className="flex flex-col gap-5">
+						<Card variant="panel">
+							<AdminSection
+								title={question ? "Edit Konten Soal" : "Buat Konten Soal"}
+								actions={<QuestionTypeSwitcher value={questionType} onChange={changeQuestionType} />}
+							>
+								<FieldHeading>Konten Soal *</FieldHeading>
+								<form.Field name="content">
+									{(field) => (
+										<TiptapSimpleEditor
+											label="Konten soal"
+											content={field.state.value}
+											onChange={(content) => field.handleChange(content)}
+											toolbarActions={
+												<>
+													<Button type="button" variant="ghost" size="xs" onClick={() => void copyQuestion()}>
+														<CopyIcon />
+														Salin Soal
+													</Button>
+													<Button type="button" variant="ghost" size="xs" onClick={() => void pasteQuestion()}>
+														<ClipboardTextIcon />
+														Tempel Soal
+													</Button>
+												</>
+											}
+										/>
+									)}
+								</form.Field>
+							</AdminSection>
 
-								<AnswerEditorSection
-									isEdit={isEdit}
-									questionType={questionType}
-									choices={choices}
-									essayField={essayField}
-									onTypeChange={setQuestionType}
-									onChoicesChange={setChoices}
-								/>
+							<AnswerEditorSection
+								questionType={questionType}
+								choices={choices}
+								essayField={essayField}
+								onChoicesChange={setChoices}
+							/>
+						</Card>
 
-								<AdminSection title="Pembahasan" description="Tampil untuk peserta setelah soal selesai.">
-									<form.Field name="discussion">
-										{(field) => (
-											<TiptapSimpleEditor
-												label="Pembahasan"
-												content={field.state.value}
-												onChange={(content) => field.handleChange(content)}
-											/>
-										)}
-									</form.Field>
-								</AdminSection>
-							</div>
-
-							<aside className="flex min-w-0 flex-col gap-4">
-								{question && (
-									<AdminSection title="Detail">
-										<dl className="flex flex-col gap-2.5">
-											<div className="flex items-baseline justify-between gap-3">
-												<dt className="text-muted-foreground text-meta">Jenis</dt>
-												<dd className="text-meta text-right font-medium">
-													{QUESTION_TYPE_SHORT_LABELS[question.type] ?? question.type}
-												</dd>
-											</div>
-											{question.type !== "essay" && (
-												<div className="flex items-baseline justify-between gap-3">
-													<dt className="text-muted-foreground text-meta">Pilihan</dt>
-													<dd className="text-meta text-right font-medium tabular-nums">{choices.length}</dd>
-												</div>
-											)}
-										</dl>
-									</AdminSection>
-								)}
-
-								<AdminSection title="Tags" description="Memudahkan penyaringan di bank soal.">
-									<form.Field name="tags">
-										{(field) => (
-											<TagInput
-												value={field.state.value}
-												onChange={(tags) => field.handleChange(tags)}
-												placeholder="Tambah tag..."
-												maxLength={10}
-											/>
-										)}
-									</form.Field>
-								</AdminSection>
-							</aside>
-						</div>
+						<Card variant="panel">
+							<AdminSection title="Pembahasan" description="Tampil untuk peserta setelah soal selesai.">
+								<form.Field name="discussion">
+									{(field) => (
+										<TiptapSimpleEditor
+											label="Pembahasan"
+											content={field.state.value}
+											onChange={(content) => field.handleChange(content)}
+										/>
+									)}
+								</form.Field>
+							</AdminSection>
+						</Card>
+						<Card variant="panel">
+							<AdminSection title="Tags" description="Memudahkan penyaringan di bank soal.">
+								<form.Field name="tags">
+									{(field) => (
+										<TagInput
+											value={field.state.value}
+											onChange={(tags) => field.handleChange(tags)}
+											placeholder="Tambah tag..."
+											maxLength={10}
+										/>
+									)}
+								</form.Field>
+							</AdminSection>
+						</Card>
 					</form.Form>
 				</form.AppForm>
 			</AdminPageContent>

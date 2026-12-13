@@ -6,11 +6,14 @@ import ErrorComponent from "@/components/shared/error";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
+import { QuestionGridToggle } from "./-components/question-grid";
+import { TimeUpDialog } from "./-components/time-up-dialog";
+import { TryoutBreak } from "./-components/tryout-break";
 import { TryoutGreeting } from "./-components/tryout-greeting";
+import { TryoutInfoBar } from "./-components/tryout-info-bar";
 import { TryoutQuestions } from "./-components/tryout-questions";
 import useCountdown from "./-hooks/use-countdown";
 import { useTryoutStore } from "./-hooks/use-tryout-store";
@@ -19,124 +22,114 @@ export const Route = createFileRoute("/_authenticated/tryout/$tryoutId")({
 	component: RouteComponent,
 });
 
-function SubtestAutoSubmitWatcher() {
-	const { tryoutId: rawTryoutId } = Route.useParams();
-	const tryoutId = parseRouteParamToNumber(rawTryoutId);
-	const router = useRouter();
-	const queryClient = useQueryClient();
-	const { data } = useQuery(
-		orpc.tryout.find.queryOptions({
-			input: { id: tryoutId },
-		}),
+const AUTO_SUBMIT_GRACE_MS = 3000;
+
+type TimeUpNotice = { kind: "next" | "completed"; subtestId: number };
+
+function BackButton() {
+	return (
+		<Button variant="outline-secondary" className="self-start" render={<Link to="/tryout" />}>
+			<ArrowLeftIcon className="size-5" weight="bold" />
+			Kembali
+		</Button>
 	);
-	const setView = useTryoutStore((state) => state.setView);
-	const hasAutoSubmitted = useRef(false);
-	const [canAutoSubmit, setCanAutoSubmit] = useState(false);
-
-	const attemptId = data?.attempt.id;
-	const subtestId = data?.currentSubtest?.id ?? null;
-	const deadline = data?.currentSubtest?.deadline ?? null;
-
-	useEffect(() => {
-		const timer = setTimeout(() => {
-			setCanAutoSubmit(true);
-		}, 3000);
-		return () => clearTimeout(timer);
-	}, []);
-
-	useEffect(() => {
-		hasAutoSubmitted.current = false;
-	}, [subtestId]);
-
-	const { isExpired } = useCountdown(deadline);
-
-	const submitSubtestMutation = useMutation(
-		orpc.tryout.submitSubtest.mutationOptions({
-			onSuccess: (responseData) => {
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
-				queryClient.invalidateQueries({
-					queryKey: orpc.tryout.result.key({ input: { attemptId } }),
-				});
-				if (responseData.tryoutCompleted) {
-					toast.success("Tryout selesai!");
-				} else {
-					toast.info("Waktu habis! Subtest otomatis dikumpulkan.");
-				}
-				setView("greeting");
-			},
-			onError: (error: Error) => {
-				toast.error(error.message);
-			},
-		}),
-	);
-
-	useEffect(() => {
-		if (
-			isExpired &&
-			deadline &&
-			subtestId !== null &&
-			!hasAutoSubmitted.current &&
-			!submitSubtestMutation.isPending &&
-			canAutoSubmit
-		) {
-			hasAutoSubmitted.current = true;
-			submitSubtestMutation.mutate({ tryoutId, subtestId });
-			router.navigate({ to: "/tryout" });
-		}
-	}, [isExpired, deadline, subtestId, tryoutId, submitSubtestMutation, router, canAutoSubmit]);
-
-	return null;
 }
 
 function RouteComponent() {
 	const { tryoutId: rawTryoutId } = Route.useParams();
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 	const router = useRouter();
-	const { data, isPending, error } = useQuery(
-		orpc.tryout.find.queryOptions({
-			input: { id: tryoutId },
-		}),
-	);
+	const queryClient = useQueryClient();
+	const findQueryKey = orpc.tryout.find.key({ input: { id: tryoutId } });
+	const { data, isPending, error } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
 
 	const view = useTryoutStore((state) => state.view);
 	const reset = useTryoutStore((state) => state.reset);
 	const prevSubtestIdRef = useRef<number | null>(null);
+	const autoSubmittedForSubtestIdRef = useRef<number | null>(null);
+	const acknowledgedSubtestIdRef = useRef<number | null>(null);
+	const [timeUpNotice, setTimeUpNotice] = useState<TimeUpNotice | null>(null);
+	const [canAutoSubmit, setCanAutoSubmit] = useState(false);
 
 	useEffect(() => {
-		if (!data) return;
+		const timer = setTimeout(() => setCanAutoSubmit(true), AUTO_SUBMIT_GRACE_MS);
+		return () => clearTimeout(timer);
+	}, []);
 
-		if (data.attempt === null) {
-			toast.error("Kamu belum memulai tryout ini");
-			router.navigate({ to: "/tryout" });
+	const deadline = data?.currentSubtest?.deadline ?? null;
+	const { isExpired } = useCountdown(deadline);
+	const isOnBreak = data?.currentSubtest?.status === "not_started";
+
+	const { mutate: submitExpiredSubtest, isPending: isSubmittingExpired } = useMutation(
+		orpc.tryout.submitSubtest.mutationOptions({
+			onSuccess: (result, variables) => {
+				if (result.autoCompletedByTimer) {
+					setTimeUpNotice({ kind: result.tryoutCompleted ? "completed" : "next", subtestId: variables.subtestId });
+				}
+				queryClient.invalidateQueries({ queryKey: orpc.tryout.result.key() });
+				return queryClient.invalidateQueries({ queryKey: findQueryKey });
+			},
+			onError: (error) => {
+				toast.error(error.message);
+				return queryClient.invalidateQueries({ queryKey: findQueryKey });
+			},
+		}),
+	);
+
+	useEffect(() => {
+		if (!data || timeUpNotice) return;
+
+		const { autoSubmittedSubtestId, currentSubtest, attempt } = data;
+		if (autoSubmittedSubtestId !== null && acknowledgedSubtestIdRef.current !== autoSubmittedSubtestId) {
+			setTimeUpNotice({ kind: currentSubtest ? "next" : "completed", subtestId: autoSubmittedSubtestId });
 			return;
 		}
 
-		if (data.attempt.status === "finished") {
-			router.navigate({ to: "/tryout" });
+		if (attempt.status === "finished" || !currentSubtest) {
+			router.navigate({
+				to: "/tryout/results/$attemptId",
+				params: { attemptId: String(attempt.id) },
+				replace: true,
+			});
 			return;
 		}
 
-		if (data.currentSubtest === null) {
-			toast.success("Tryout selesai!");
-			router.navigate({ to: "/tryout" });
-			return;
-		}
-
-		if (prevSubtestIdRef.current !== data.currentSubtest.id) {
+		if (prevSubtestIdRef.current !== currentSubtest.id) {
 			reset();
-			prevSubtestIdRef.current = data.currentSubtest.id;
+			prevSubtestIdRef.current = currentSubtest.id;
 		}
-	}, [data, router, reset]);
+	}, [data, timeUpNotice, router, reset]);
+
+	useEffect(() => {
+		const subtestId = data?.currentSubtest?.id;
+		if (
+			!isExpired ||
+			!canAutoSubmit ||
+			isSubmittingExpired ||
+			subtestId === undefined ||
+			autoSubmittedForSubtestIdRef.current === subtestId
+		) {
+			return;
+		}
+		autoSubmittedForSubtestIdRef.current = subtestId;
+		submitExpiredSubtest({ tryoutId, subtestId });
+	}, [isExpired, canAutoSubmit, isSubmittingExpired, data?.currentSubtest?.id, submitExpiredSubtest, tryoutId]);
+
+	const handleTimeUpContinue = () => {
+		if (!timeUpNotice || !data) return;
+		acknowledgedSubtestIdRef.current = timeUpNotice.subtestId;
+		setTimeUpNotice(null);
+		if (timeUpNotice.kind === "completed") {
+			router.navigate({ to: "/tryout/results/$attemptId", params: { attemptId: String(data.attempt.id) } });
+		}
+	};
 
 	if (isPending) {
 		return (
 			<div className="flex flex-col gap-4">
-				<div className="flex flex-col gap-1">
-					<Button variant="ghost" size="sm" render={<Link to="/tryout" />}>
-						<ArrowLeftIcon />
-						Kembali
-					</Button>
-					<Skeleton className="h-8 w-56" />
+				<div className="flex items-center justify-between gap-3">
+					<BackButton />
+					<Skeleton className="h-10 w-72" />
 				</div>
 				<Skeleton className="h-96 w-full" />
 			</div>
@@ -148,17 +141,24 @@ function RouteComponent() {
 	}
 
 	return (
-		<div className={cn("flex flex-col gap-4", view === "questions" && "h-screen-inset")}>
-			<SubtestAutoSubmitWatcher />
-			<div className="flex flex-col gap-1">
-				<Button variant="ghost" size="sm" className="self-start" render={<Link to="/tryout" />}>
-					<ArrowLeftIcon />
-					Kembali
-				</Button>
-				<Typography variant="title">{data.title}</Typography>
-			</div>
+		<div className={cn("flex flex-col gap-4", view === "questions" && !isOnBreak && "h-screen-inset")}>
+			{!isOnBreak && (
+				<div className="flex flex-wrap items-center justify-between gap-3">
+					<BackButton />
+					{view === "questions" && (
+						<div className="sm:hidden">
+							<QuestionGridToggle />
+						</div>
+					)}
+					<div className="min-w-0 max-sm:basis-full sm:ml-auto">
+						<TryoutInfoBar />
+					</div>
+				</div>
+			)}
 
-			{view === "greeting" ? <TryoutGreeting /> : <TryoutQuestions />}
+			{isOnBreak && !timeUpNotice ? <TryoutBreak /> : view === "greeting" ? <TryoutGreeting /> : <TryoutQuestions />}
+
+			<TimeUpDialog kind={timeUpNotice?.kind ?? null} onContinue={handleTimeUpContinue} />
 		</div>
 	);
 }

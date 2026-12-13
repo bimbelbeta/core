@@ -23,11 +23,7 @@ export function NavMain({ groups }: { groups: { label: string; items: NavItem[] 
 		<>
 			{groups.map((group) => (
 				<SidebarGroup key={group.label}>
-					{group.label && (
-						<SidebarGroupLabel render={<Typography variant="caption" weight="medium" />}>
-							{group.label}
-						</SidebarGroupLabel>
-					)}
+					<SidebarGroupLabel render={<Typography variant="caption" />}>{group.label}</SidebarGroupLabel>
 					<SidebarMenu>
 						{group.items.map((item) => (
 							<SidebarMenuItem key={item.title}>
@@ -36,7 +32,7 @@ export function NavMain({ groups }: { groups: { label: string; items: NavItem[] 
 									tooltip={item.title}
 									render={<Link to={item.url} onClick={() => setOpenMobile(false)} />}
 								>
-									<item.icon weight={item.isActive ? "fill" : "regular"} className="size-4" />
+									<item.icon weight={item.isActive ? "fill" : "regular"} className="size-4.5" />
 									<span>{item.title}</span>
 								</SidebarMenuButton>
 							</SidebarMenuItem>

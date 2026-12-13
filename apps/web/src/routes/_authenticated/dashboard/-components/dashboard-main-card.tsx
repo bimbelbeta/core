@@ -1,53 +1,72 @@
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
+
+type MainCardAccent = "teal" | "blue" | "purple";
 
 interface DashboardMainCardProps {
 	title: string;
 	description: string;
-	to?: string;
-	href?: string;
+	to: "/classes" | "/tryout";
+	search?: { level?: "tka" | "utbk" };
 	src: string;
+	accent: MainCardAccent;
+	imageClassName: string;
 }
 
-export function DashboardMainCard({ title, description, to, href, src }: DashboardMainCardProps) {
+const ACCENT_BUTTON_CLASSES: Record<MainCardAccent, string> = {
+	teal: "bg-secondary-800 group-hover:bg-secondary-900",
+	blue: "bg-primary-700 group-hover:bg-primary-800",
+	purple: "bg-tertiary-500 group-hover:bg-tertiary-600",
+};
+
+const ACCENT_TEXT_CLASSES: Record<MainCardAccent, string> = {
+	teal: "text-secondary-800",
+	blue: "text-primary-800",
+	purple: "text-tertiary-500",
+};
+
+export function DashboardMainCard({
+	title,
+	description,
+	to,
+	search,
+	src,
+	accent,
+	imageClassName,
+}: DashboardMainCardProps) {
 	return (
-		<Card variant="panel" className="h-full overflow-visible">
-			<div className="bg-secondary-100 relative flex h-21.5 w-full justify-end overflow-visible rounded-sm p-1.5">
-				<Image
-					src={src}
-					width={150}
-					alt=""
-					height={150}
-					className="absolute bottom-0 left-0 h-3/2 w-auto select-none"
-				/>
+		<Link to={to} search={search} className="group block h-full">
+			<Card variant="tile" className="h-full items-center">
+				<div className="bg-primary-100 relative h-20 w-24 shrink-0 self-stretch overflow-hidden rounded-xl sm:h-auto sm:min-h-22 sm:w-36 sm:rounded-2xl">
+					<img src={src} alt="" className={cn("absolute max-w-none select-none", imageClassName)} />
+				</div>
 
-				<Button
-					size="icon"
-					aria-label={`Selengkapnya: ${title}`}
-					render={(props) =>
-						to ? (
-							<Link {...props} to={to} />
-						) : (
-							<a {...props} href={href} target="_blank" rel="noopener noreferrer">
-								{props.children}
-							</a>
-						)
-					}
+				<div className="min-w-0 flex-1 space-y-1.5">
+					<div className={ACCENT_TEXT_CLASSES[accent]}>
+						<Typography variant="subtitle2" weight="bold">
+							{title}
+						</Typography>
+					</div>
+					<div className="max-w-65">
+						<Typography variant="caption" tone="muted">
+							{description}
+						</Typography>
+					</div>
+				</div>
+
+				<span
+					aria-hidden
+					className={cn(
+						"text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-full shadow-xs transition-transform group-hover:translate-x-0.5 sm:size-10",
+						ACCENT_BUTTON_CLASSES[accent],
+					)}
 				>
-					<ArrowRightIcon weight="bold" />
-				</Button>
-			</div>
-
-			<div className="text-secondary-800 space-y-1">
-				<Typography tone="primary" variant="subtitle1">
-					{title}
-				</Typography>
-				<Typography variant="subtitle3">{description}</Typography>
-			</div>
-		</Card>
+					<ArrowRightIcon className="size-5" weight="bold" />
+				</span>
+			</Card>
+		</Link>
 	);
 }

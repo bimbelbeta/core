@@ -4,17 +4,19 @@ import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { availabilityOf } from "./availability";
 import { createTryoutRepository, type TryoutRepository, type TryoutTransaction } from "./repository";
+import { submitService } from "./submit.service";
 import { computeOverallDeadline } from "./timeline";
 import { runInTransaction } from "./transaction";
 
 export type StartTryoutRepository = Pick<
 	TryoutRepository,
-	"findPublishedTryoutWithSubtests" | "findAttempt" | "insertAttempt" | "insertSubtestAttempt"
+	"findPublishedTryoutWithSubtests" | "findAttempt" | "lockAttemptForUpdate" | "insertAttempt" | "insertSubtestAttempt"
 >;
 
 export type StartTryoutDependencies = {
 	repository: StartTryoutRepository;
 	withTransaction: <T>(fn: (tx: Omit<TryoutTransaction<StartTryoutRepository>, "scoring">) => Promise<T>) => Promise<T>;
+	reconcileFindAttempt?: (tryoutId: number, userId: string, now: Date) => Promise<unknown>;
 };
 
 export type StartTryoutInput = {
@@ -30,7 +32,7 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 
 	return {
 		async start(input: StartTryoutInput, caller: Session["user"]) {
-			const [tryoutData, existingAttempt] = await Promise.all([
+			const [tryoutData, initialAttempt] = await Promise.all([
 				repository.findPublishedTryoutWithSubtests(input.id),
 				repository.findAttempt(input.id, caller.id),
 			]);
@@ -41,14 +43,32 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 			if (availability === "upcoming") throw new DomainError("BAD_REQUEST", "Tryout belum dimulai");
 			if (availability === "expired") throw new DomainError("BAD_REQUEST", "Tryout sudah selesai");
 
-			if (existingAttempt) {
+			let existingAttempt = initialAttempt;
+			if (
+				existingAttempt &&
+				!existingAttempt.isRevoked &&
+				existingAttempt.status === "ongoing" &&
+				input.retake &&
+				existingAttempt.deadline <= now &&
+				deps.reconcileFindAttempt
+			) {
+				await deps.reconcileFindAttempt(input.id, caller.id, now);
+				existingAttempt = await repository.findAttempt(input.id, caller.id);
+			}
+			if (!existingAttempt) {
+				if (input.retake) {
+					throw new DomainError("BAD_REQUEST", "Belum ada pengerjaan tryout yang selesai untuk diulang");
+				}
+			} else {
 				if (existingAttempt.isRevoked) {
 					throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
 				}
-				return {
-					...existingAttempt,
-					score: existingAttempt.score,
-				};
+				if (existingAttempt.status !== "finished" || !input.retake) {
+					return {
+						...existingAttempt,
+						score: existingAttempt.score,
+					};
+				}
 			}
 
 			if (tryoutData.subtests.length === 0) {
@@ -61,9 +81,25 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 			);
 
 			const result = await deps.withTransaction(async ({ repository: repo }) => {
+				let attemptNumber = 1;
+				if (input.retake) {
+					const locked = await repo.lockAttemptForUpdate(input.id, caller.id);
+					if (!locked) {
+						throw new DomainError("BAD_REQUEST", "Belum ada pengerjaan tryout yang selesai untuk diulang");
+					}
+					if (locked.isRevoked) {
+						throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
+					}
+					if (locked.status !== "finished") {
+						return { created: false as const, attempt: locked };
+					}
+					attemptNumber = locked.attemptNumber + 1;
+				}
+
 				const newAttempt = await repo.insertAttempt({
 					tryoutId: input.id,
 					userId: caller.id,
+					attemptNumber,
 					submittedImageUrl: null,
 					deadline: overallDeadline,
 					usedCredit: false,
@@ -108,4 +144,5 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 export const startTryoutService = createStartTryoutService({
 	repository: createTryoutRepository(db),
 	withTransaction: runInTransaction,
+	reconcileFindAttempt: (tryoutId, userId, now) => submitService.reconcileFindAttempt(tryoutId, userId, now),
 });

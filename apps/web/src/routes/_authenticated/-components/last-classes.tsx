@@ -27,7 +27,7 @@ export const LastClasses = () => {
 	if (!data || data.length === 0) {
 		return (
 			<section>
-				<Typography variant="subtitle2">Kelas terakhirmu</Typography>
+				<Typography variant="subtitle2">Kelas Terakhir</Typography>
 				<EmptyState
 					icon={<BookOpenTextIcon className="text-muted-foreground size-14" weight="duotone" />}
 					title="Kamu belum melihat kelas apapun"

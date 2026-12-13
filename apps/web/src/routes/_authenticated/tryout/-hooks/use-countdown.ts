@@ -2,7 +2,7 @@ import { useNow } from "@/hooks/use-now";
 
 const PLACEHOLDER_MS = 24 * 60 * 60 * 1000;
 
-export type CountdownTarget = Date | string | number | null;
+type CountdownTarget = Date | string | number | null;
 
 const useCountdown = (targetDate: CountdownTarget) => {
 	const now = useNow();

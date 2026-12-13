@@ -19,7 +19,7 @@ import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNow } from "@/hooks/use-now";
-import { formatDateLong, formatDateMedium, formatDateTime } from "@/lib/format-date";
+import { formatDateMedium, formatDateTime } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { useUsersList } from "../-hooks/use-users-list";
 import { formatPremiumExpiry, roleConfig } from "../-utils";
@@ -42,7 +42,7 @@ export function UsersTable() {
 					<AdminTableHead className="w-23/50">Nama</AdminTableHead>
 					<AdminTableHead className="w-17/100">Role</AdminTableHead>
 					<AdminTableHead className="hidden w-11/100 text-right sm:table-cell">Kredit</AdminTableHead>
-					<AdminTableHead className="hidden w-1/5 text-right sm:table-cell">Diperbarui</AdminTableHead>
+					<AdminTableHead className="hidden w-1/5 text-right sm:table-cell">Tanggal Pendaftaran</AdminTableHead>
 					<AdminTableHead className="w-3/50 text-right">
 						<span className="sr-only">Aksi</span>
 					</AdminTableHead>
@@ -57,7 +57,7 @@ export function UsersTable() {
 						const roleInfo = roleConfig[user.role];
 						const premiumDate = user.premiumExpiresAt ? new Date(user.premiumExpiresAt) : null;
 						const isPremiumExpired = !hasActivePremium(premiumDate, new Date(now));
-						const updatedDate = new Date(user.updatedAt);
+						const registeredDate = new Date(user.createdAt);
 
 						return (
 							<AdminTableRow key={user.id}>
@@ -108,9 +108,9 @@ export function UsersTable() {
 								<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 									<Tooltip>
 										<TooltipTrigger render={<span className="relative z-10" />}>
-											{formatDateMedium(updatedDate)}
+											{formatDateMedium(registeredDate)}
 										</TooltipTrigger>
-										<TooltipContent>{formatDateLong(updatedDate)}</TooltipContent>
+										<TooltipContent>{formatDateTime(registeredDate)}</TooltipContent>
 									</Tooltip>
 								</AdminTableCell>
 

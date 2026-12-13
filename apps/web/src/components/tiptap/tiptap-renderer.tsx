@@ -10,19 +10,26 @@ interface TiptapRendererProps {
 	className?: string;
 }
 
+function normalizeContent(content: unknown) {
+	if (typeof content === "string") return content;
+	if (typeof content === "object" && content !== null) return content;
+	return undefined;
+}
+
 export const TiptapRenderer = memo(function TiptapRenderer({ content, className }: TiptapRendererProps) {
 	const appliedContentRef = useRef(content);
 	const editor = useEditor({
 		extensions: READONLY_EXTENSIONS,
 		editable: false,
-		content: typeof content === "object" && content !== null ? content : undefined,
+		content: normalizeContent(content),
 	});
 
 	useEffect(() => {
 		if (!editor || appliedContentRef.current === content) return;
 		appliedContentRef.current = content;
-		if (typeof content === "object" && content !== null) {
-			editor.commands.setContent(content, { emitUpdate: false });
+		const next = normalizeContent(content);
+		if (next !== undefined) {
+			editor.commands.setContent(next, { emitUpdate: false });
 		}
 	}, [editor, content]);
 
