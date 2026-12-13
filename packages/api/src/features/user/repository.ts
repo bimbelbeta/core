@@ -3,7 +3,8 @@ import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
 import { creditTransaction } from "@bimbelbeta/db/schema/credit";
 
-import { and, asc, count, desc, eq, gt, isNull, like, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { escapeLikePattern } from "@/lib/utils";
 
 export type UserRow = typeof user.$inferSelect;
 
@@ -62,7 +63,12 @@ export function createUserRepository(client: DbClient) {
 				.where(
 					and(
 						cursorCreatedAt ? userCursorFilter(cursorCreatedAt, descending) : undefined,
-						search ? or(like(user.name, `%${search}%`), like(user.email, `%${search}%`)) : undefined,
+						search
+							? or(
+									ilike(user.name, `%${escapeLikePattern(search)}%`),
+									ilike(user.email, `%${escapeLikePattern(search)}%`),
+								)
+							: undefined,
 						role ? eq(user.role, role) : undefined,
 						isPremium === undefined
 							? undefined

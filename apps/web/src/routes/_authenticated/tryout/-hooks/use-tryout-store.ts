@@ -12,7 +12,6 @@ interface TryoutStore {
 	complexAnswers: Record<number, number[]>;
 	essayAnswers: Record<number, string>;
 	raguRaguIds: Set<number>;
-	showQuestionGrid: boolean;
 
 	setView: (view: "greeting" | "questions") => void;
 	setQuestions: (questions: TryoutQuestion[]) => void;
@@ -21,11 +20,10 @@ interface TryoutStore {
 	setAnswer: (questionId: number, choiceId: number) => void;
 	setComplexAnswer: (questionId: number, choiceIds: number[]) => void;
 	setEssayAnswer: (questionId: number, answer: string) => void;
+	hydrateAnswers: (questions: TryoutQuestion[]) => void;
 	removeAnswer: (questionId: number) => void;
 	removeComplexAnswer: (questionId: number) => void;
 	toggleRaguRagu: (questionId: number) => void;
-	setShowQuestionGrid: (show: boolean) => void;
-	toggleQuestionGrid: () => void;
 	nextQuestion: () => void;
 	prevQuestion: () => void;
 	reset: () => void;
@@ -40,7 +38,6 @@ export const useTryoutStore = create<TryoutStore>((set, _get) => ({
 	complexAnswers: {},
 	essayAnswers: {},
 	raguRaguIds: new Set(),
-	showQuestionGrid: false,
 
 	setView: (view) => set({ view }),
 
@@ -69,6 +66,31 @@ export const useTryoutStore = create<TryoutStore>((set, _get) => ({
 			essayAnswers: { ...state.essayAnswers, [questionId]: answer },
 		})),
 
+	hydrateAnswers: (questions) =>
+		set((state) => {
+			const answers = { ...state.answers };
+			const complexAnswers = { ...state.complexAnswers };
+			const essayAnswers = { ...state.essayAnswers };
+			const raguRaguIds = new Set<number>();
+
+			for (const question of questions) {
+				if (question.userAnswer?.essayAnswer) {
+					essayAnswers[question.id] = question.userAnswer.essayAnswer;
+				}
+				if (question.userAnswer?.selectedChoiceId) {
+					answers[question.id] = question.userAnswer.selectedChoiceId;
+				}
+				if ((question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0) {
+					complexAnswers[question.id] = question.userAnswer.selectedChoiceIds ?? [];
+				}
+				if (question.userAnswer?.isDoubtful) {
+					raguRaguIds.add(question.id);
+				}
+			}
+
+			return { answers, complexAnswers, essayAnswers, raguRaguIds };
+		}),
+
 	removeAnswer: (questionId) =>
 		set((state) => {
 			const { [questionId]: _, ...rest } = state.answers;
@@ -92,10 +114,6 @@ export const useTryoutStore = create<TryoutStore>((set, _get) => ({
 			return { raguRaguIds: newRaguRaguIds };
 		}),
 
-	setShowQuestionGrid: (show) => set({ showQuestionGrid: show }),
-
-	toggleQuestionGrid: () => set((state) => ({ showQuestionGrid: !state.showQuestionGrid })),
-
 	nextQuestion: () =>
 		set((state) => ({
 			currentQuestionIndex: Math.min(state.questions.length - 1, state.currentQuestionIndex + 1),
@@ -116,7 +134,6 @@ export const useTryoutStore = create<TryoutStore>((set, _get) => ({
 			complexAnswers: {},
 			essayAnswers: {},
 			raguRaguIds: new Set(),
-			showQuestionGrid: false,
 		}),
 }));
 
@@ -125,6 +142,7 @@ export interface UpdateTryoutAnswerPayload {
 	selectedChoiceId?: number | null;
 	selectedChoiceIds?: number[] | null;
 	essayAnswer?: string | null;
+	isDoubtful?: boolean;
 	answerType?: string;
 }
 
@@ -168,6 +186,7 @@ export function updateTryoutAnswerCache<
 						...(payload.selectedChoiceId !== undefined ? { selectedChoiceId: payload.selectedChoiceId } : {}),
 						...(payload.selectedChoiceIds !== undefined ? { selectedChoiceIds: payload.selectedChoiceIds } : {}),
 						...(payload.essayAnswer !== undefined ? { essayAnswer: payload.essayAnswer } : {}),
+						...(payload.isDoubtful !== undefined ? { isDoubtful: payload.isDoubtful } : {}),
 					},
 				};
 			}),

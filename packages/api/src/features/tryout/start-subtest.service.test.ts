@@ -95,13 +95,9 @@ function makeService(rows: StartRows) {
 		listAnswersWithSelectedChoice: async (): Promise<ScoringAnswerRow[]> => [
 			{ questionId: 1, selectedChoiceId: 2, selectedChoiceIds: null, essayAnswer: null, selectedChoiceCorrect: true },
 		],
-		listSubtestQuestionPairs: async () => [
-			{ subtestId: 10, questionId: 1 },
-			{ subtestId: 11, questionId: 2 },
-		],
-		listQuestionsForScoring: async () => [
-			{ id: 1, type: "multiple_choice", essayCorrectAnswer: null },
-			{ id: 2, type: "multiple_choice", essayCorrectAnswer: null },
+		listSubtestQuestionsForScoring: async () => [
+			{ subtestId: 10, questionId: 1, type: "multiple_choice", essayCorrectAnswer: null },
+			{ subtestId: 11, questionId: 2, type: "multiple_choice", essayCorrectAnswer: null },
 		],
 		listChoiceCorrectness: async () => [],
 		saveScores: async (attemptId, scores) => {

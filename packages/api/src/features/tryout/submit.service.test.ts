@@ -71,11 +71,13 @@ function makeRepository(rows: ServiceRows): SubmitRepository & SubmitScoring {
 		listAnswersWithSelectedChoice: async (): Promise<ScoringAnswerRow[]> => [
 			{ questionId: 11, selectedChoiceId: 21, selectedChoiceIds: null, essayAnswer: null, selectedChoiceCorrect: true },
 		],
-		listSubtestQuestionPairs: async () => rows.questionPairs ?? [{ subtestId: 1, questionId: 11 }],
-		listQuestionsForScoring: async () => [
-			{ id: 11, type: "multiple_choice" as const, essayCorrectAnswer: null },
-			{ id: 12, type: "multiple_choice" as const, essayCorrectAnswer: null },
-		],
+		listSubtestQuestionsForScoring: async () =>
+			(rows.questionPairs ?? [{ subtestId: 1, questionId: 11 }]).map((pair) => ({
+				subtestId: pair.subtestId,
+				questionId: pair.questionId,
+				type: "multiple_choice" as const,
+				essayCorrectAnswer: null,
+			})),
 		listChoiceCorrectness: async () => [],
 		listExpiredOngoingAttemptIds: async (now: Date, limit: number) => {
 			rows.sweepQueries = rows.sweepQueries ?? [];
@@ -497,9 +499,51 @@ describe("tryout submission", () => {
 		const result = await service.submitTryout({ tryoutId: 1 }, "user-1");
 
 		expect(result).toEqual({ success: true, score: 1000 });
+		expect(rows.lockedCalls).toBe(1);
+		expect(rows.insertedSubtestAttempts).toMatchObject([
+			{ tryoutAttemptId: 8, subtestId: 2, status: "finished", autoSubmitted: false },
+		]);
 		expect(rows.finishedAttempts).toEqual([8]);
-		expect(rows.finishedAttemptDetails).toEqual([{ id: 8, options: undefined }]);
+		expect(rows.finishedAttemptDetails).toEqual([
+			{ id: 8, options: { completedAt: expect.any(Date), autoSubmitted: false } },
+		]);
 		expect(rows.savedScores).toHaveLength(1);
+	});
+
+	test("submitTryout scores TKA on 0-100 scale and counts unattempted subtests with questions as 0", async () => {
+		const tkaAttempt: SubmissionAttempt = {
+			...attempt,
+			tryout: {
+				...attempt.tryout!,
+				category: "sma",
+			},
+		};
+		const rows: ServiceRows = {
+			attempt: tkaAttempt,
+			scoreInputs: [{ id: 5, subtestId: 1, scoringMap: { "1": 900 } }],
+			questionPairs: [
+				{ subtestId: 1, questionId: 11 },
+				{ subtestId: 2, questionId: 12 },
+			],
+			finishedSubtestAttempts: [],
+			finishedAttempts: [],
+			savedScores: [],
+			insertedSubtestAttempts: [],
+		};
+		const { service } = makeService(rows);
+
+		const result = await service.submitTryout({ tryoutId: 1 }, "user-1");
+
+		expect(result).toEqual({ success: true, score: 50 });
+		expect(rows.savedScores).toEqual([
+			{
+				attemptId: 8,
+				scores: {
+					subtests: [{ subtestAttemptId: 5, subtestId: 1, score: 100, correct: 1, total: 1 }],
+					totalScore: 50,
+				},
+			},
+		]);
 	});
 
 	test("finalizeExpiredAttempt inserts missing subtests before scoring across all subtests", async () => {

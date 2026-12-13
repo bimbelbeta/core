@@ -1,3 +1,4 @@
+import { asc } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PgTable } from "drizzle-orm/pg-core";
 import {
@@ -575,12 +576,18 @@ export async function clearContent(db: NodePgDatabase) {
 }
 
 export async function seedContent(db: NodePgDatabase) {
+	const subjects = await db.select({ id: subject.id }).from(subject).orderBy(asc(subject.id));
+	const resolvedContents = CONTENT_DATA.flatMap((c) => {
+		const target = subjects[c.subjectId - 1];
+		return target ? [{ ...c, resolvedSubjectId: target.id }] : [];
+	});
+
 	await db.transaction(async (tx) => {
 		const insertedContents = await tx
 			.insert(contentItem)
 			.values(
-				CONTENT_DATA.map((c) => ({
-					subjectId: c.subjectId,
+				resolvedContents.map((c) => ({
+					subjectId: c.resolvedSubjectId,
 					title: c.title,
 					order: c.order,
 				})),
@@ -594,7 +601,9 @@ export async function seedContent(db: NodePgDatabase) {
 		console.log(`Content: ${insertedContents.length} created`);
 
 		for (const content of insertedContents) {
-			const sourceContent = CONTENT_DATA.find((c) => c.title === content.title && c.subjectId === content.subjectId);
+			const sourceContent = resolvedContents.find(
+				(c) => c.title === content.title && c.resolvedSubjectId === content.subjectId,
+			);
 			if (!sourceContent) continue;
 
 			await tx.insert(videoMaterial).values({
