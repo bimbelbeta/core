@@ -54,7 +54,11 @@ export function TargetUniversityCard() {
 	const finishedUtbkScores = historyItems
 		.filter(
 			(item) =>
-				item.tryout.category === "utbk" && item.status === "finished" && item.score !== null && item.maxScore > 0,
+				item.tryout.category === "utbk" &&
+				item.status === "finished" &&
+				item.attemptNumber === 1 &&
+				item.score !== null &&
+				item.maxScore > 0,
 		)
 		.map((item) => Math.round(((item.score ?? 0) / item.maxScore) * UTBK_SCORE_SCALE));
 	const averageUtbkScore =

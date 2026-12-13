@@ -2,7 +2,7 @@ import { CaretDownIcon, CheckIcon, CheckSquareIcon, SquareIcon, XCircleIcon } fr
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Typography } from "@/components/ui/typography";
-import { extractTextFromTiptap } from "@/lib/content-text";
+import { hasTiptapContent } from "@/lib/content-text";
 import type { BodyOutputs } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +36,7 @@ function isAnsweredCorrectly(question: ReviewQuestion) {
 
 export function QuestionReviewItem({ number, question }: { number: number; question: ReviewQuestion }) {
 	const isCorrect = isAnsweredCorrectly(question);
-	const hasDiscussion = extractTextFromTiptap(question.discussion).length > 0;
+	const hasDiscussion = hasTiptapContent(question.discussion);
 	const correctChoices = question.choices.filter((choice) => choice.isCorrect);
 	const selectedChoiceIds = new Set(
 		question.userAnswer.selectedChoiceIds ??

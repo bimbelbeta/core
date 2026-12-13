@@ -7,11 +7,13 @@ export function RetakeButton({
 	withIcon,
 	size,
 	className,
+	disabled,
 }: {
 	tryoutId: number;
 	withIcon?: boolean;
 	size?: "default" | "sm";
 	className?: string;
+	disabled?: boolean;
 }) {
 	const retake = useRetakeTryout();
 
@@ -21,7 +23,7 @@ export function RetakeButton({
 			size={size}
 			className={className}
 			isPending={retake.isPending}
-			disabled={retake.isPending}
+			disabled={disabled || retake.isPending}
 			onClick={() => retake.mutate({ id: tryoutId, retake: true })}
 		>
 			{withIcon && <ArrowCounterClockwiseIcon className="size-4" weight="bold" />}

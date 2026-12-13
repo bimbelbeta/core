@@ -20,6 +20,13 @@ function RouteComponent() {
 	const { attemptId: rawAttemptId } = Route.useParams();
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
 	const { data, isPending, error } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
+	const tryoutsQuery = useQuery({
+		...orpc.tryout.list.queryOptions({ input: { limit: 100 } }),
+		enabled: data !== undefined,
+		retry: false,
+		meta: { skipErrorToast: true },
+	});
+	const isTryoutOpen = tryoutsQuery.data?.items.find((item) => item.id === data?.tryout.id)?.isOpen;
 
 	if (isPending) {
 		return (
@@ -71,7 +78,12 @@ function RouteComponent() {
 					</Typography>
 					<div className="flex flex-wrap items-center gap-2 sm:gap-3">
 						<AttemptSelector attemptId={attemptId} />
-						<RetakeButton tryoutId={data.tryout.id} withIcon className="max-sm:flex-1" />
+						<RetakeButton
+							tryoutId={data.tryout.id}
+							disabled={isTryoutOpen === false}
+							withIcon
+							className="max-sm:flex-1"
+						/>
 					</div>
 				</div>
 				{data.isRetake && (
@@ -196,7 +208,7 @@ function RankCard({ attemptId }: { attemptId: number }) {
 
 	if (!data) return null;
 	if (data.isRetake) return <LockedRankCard />;
-	return <OfficialRankCard tryoutId={data.tryout.id} />;
+	return <OfficialRankCard tryoutId={data.tryout.id} level={data.tryout.category === "utbk" ? "utbk" : "tka"} />;
 }
 
 function LockedRankCard() {
@@ -218,12 +230,16 @@ function LockedRankCard() {
 	);
 }
 
-function OfficialRankCard({ tryoutId }: { tryoutId: number }) {
+function OfficialRankCard({ tryoutId, level }: { tryoutId: number; level: "utbk" | "tka" }) {
 	const { data, isPending } = useRankingOverview(tryoutId);
 	const myRank = data?.myRank;
 
 	return (
-		<div className="bg-primary-100 flex min-w-0 flex-col gap-2.5 rounded-2xl border border-green-200 px-3.5 py-4 sm:px-5.5 sm:py-5">
+		<Link
+			to="/tryout"
+			search={{ level, tab: "ranking" }}
+			className="bg-primary-100 hover:bg-primary-200/40 flex min-w-0 flex-col gap-2.5 rounded-2xl border border-green-200 px-3.5 py-4 transition-colors sm:px-5.5 sm:py-5"
+		>
 			<Typography weight="medium">Peringkat</Typography>
 			{isPending ? (
 				<Skeleton className="h-9 w-32 sm:h-12" />
@@ -237,7 +253,7 @@ function OfficialRankCard({ tryoutId }: { tryoutId: number }) {
 					</Typography>
 				</div>
 			)}
-		</div>
+		</Link>
 	);
 }
 

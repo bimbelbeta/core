@@ -35,7 +35,12 @@ function useFinishedTryouts(level: TryoutLevel) {
 		retry: false,
 		meta: { skipErrorToast: true },
 	});
-	return { ...query, finished: (query.data?.items ?? []).filter((tryout) => tryout.attemptStatus === "finished") };
+	return {
+		...query,
+		finished: (query.data?.items ?? []).filter(
+			(tryout) => tryout.attemptStatus === "finished" || (tryout.attemptNumber ?? 0) > 1,
+		),
+	};
 }
 
 export function TryoutRanking({ level }: { level: TryoutLevel }) {
@@ -118,7 +123,7 @@ function RankingPosition({ tryoutId }: { tryoutId: number }) {
 			</div>
 			{myRank && (
 				<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
-					<Typography>Skor tertinggimu</Typography>
+					<Typography>Skor resmimu</Typography>
 					<p className="text-primary-800 text-3xl font-bold tabular-nums">{formatCount(myRank.score)}</p>
 				</div>
 			)}
@@ -134,7 +139,10 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 	const [cursor, setCursor] = useState<Cursor>({});
 	const isFiltered = search !== "" || universityId !== undefined;
 
-	const universities = useQuery({ ...orpc.university.list.queryOptions({ input: {} }), enabled: level === "utbk" });
+	const universities = useQuery({
+		...orpc.university.list.queryOptions({ input: { limit: 100 } }),
+		enabled: level === "utbk",
+	});
 	const overview = useRankingOverview(tryoutId);
 	const ranking = useQuery({
 		...orpc.tryout.ranking.queryOptions({

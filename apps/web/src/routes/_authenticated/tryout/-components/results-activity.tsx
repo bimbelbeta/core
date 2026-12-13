@@ -12,6 +12,12 @@ import { RetakeButton } from "./retake-button";
 
 export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 	const attempts = useQuery(orpc.tryout.history.queryOptions());
+	const tryoutsQuery = useQuery({
+		...orpc.tryout.list.queryOptions({ input: { limit: 100, level } }),
+		retry: false,
+		meta: { skipErrorToast: true },
+	});
+	const isOpenByTryoutId = new Map((tryoutsQuery.data?.items ?? []).map((item) => [item.id, item.isOpen]));
 	const levelAttempts = (attempts.data ?? []).filter(
 		(attempt) => (attempt.tryout.category === "utbk") === (level === "utbk"),
 	);
@@ -72,7 +78,12 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 								>
 									Lihat Hasil
 								</Button>
-								<RetakeButton tryoutId={attempt.tryout.id} size="sm" className="flex-1 sm:flex-none" />
+								<RetakeButton
+									tryoutId={attempt.tryout.id}
+									disabled={isOpenByTryoutId.get(attempt.tryout.id) === false}
+									size="sm"
+									className="flex-1 sm:flex-none"
+								/>
 							</div>
 						</li>
 					))}
