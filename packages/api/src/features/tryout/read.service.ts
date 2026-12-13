@@ -124,12 +124,13 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			]);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
 
+			const visibleAttempt = attempt && !attempt.isRevoked ? attempt : null;
 			return {
 				...tryoutData,
 				isOpen: availabilityOf(tryoutData, new Date()) === "open",
-				attemptId: attempt?.id ?? null,
-				attemptNumber: attempt?.attemptNumber ?? null,
-				attemptStatus: attempt?.status ?? null,
+				attemptId: visibleAttempt?.id ?? null,
+				attemptNumber: visibleAttempt?.attemptNumber ?? null,
+				attemptStatus: visibleAttempt?.status ?? null,
 			};
 		},
 
