@@ -8,26 +8,26 @@ Panduan ini menjelaskan cara membuat tryout, mengatur soal dan skor, mengunggah 
 
 Buka halaman admin di alamat `/admin`, lalu masuk menggunakan akun Anda sendiri.
 
-| Jenis akun     | Menu yang dapat dibuka                                            |
-| -------------- | ----------------------------------------------------------------- |
-| Admin          | Dashboard, Tryout, Bank Soal, Kelas, dan Passing Grade            |
-| Superadmin     | Semua menu admin, ditambah Pengguna, Produk, dan Kode Referral    |
-| Pengguna biasa | Tidak dapat membuka halaman admin                                 |
+| Jenis akun     | Menu yang dapat dibuka                                         |
+| -------------- | -------------------------------------------------------------- |
+| Admin          | Dashboard, Tryout, Bank Soal, Kelas, dan Passing Grade         |
+| Superadmin     | Semua menu admin, ditambah Pengguna, Produk, dan Kode Referral |
+| Pengguna biasa | Tidak dapat membuka halaman admin                              |
 
 Menu **Dashboard Siswa** pada kelompok **Lainnya** di sidebar digunakan untuk beralih cepat ke tampilan siswa. Jangan membagikan password, sesi login, atau kode rahasia kepada orang lain.
 
 ### Pekerjaan yang dapat dilakukan melalui halaman admin
 
-| Pekerjaan                            | Dapat dilakukan sendiri? | Tindakan                                                                   |
-| ------------------------------------ | ------------------------ | -------------------------------------------------------------------------- |
-| Membuat dan mengatur tryout          | Ya                       | Gunakan menu **Tryout**                                                    |
-| Menambah subtest dan soal            | Ya                       | Gunakan tab **Subtest**                                                    |
-| Mengatur skor subtest (UTBK)         | Ya                       | Gunakan tab **Skoring** (TKA otomatis 0–100)                               |
-| Mengganti tipe soal                  | Ya                       | Buka **Edit soal** dari Bank Soal atau subtest                             |
-| Mengunggah dan memakai ulang gambar  | Ya                       | Gunakan unggah gambar (maks. 5 MB) atau **Pilih Gambar dari Bank Soal**    |
-| Menghitung ulang hasil lama          | Otomatis                 | Perubahan kunci jawaban atau tabel skor otomatis menghitung ulang hasil    |
-| Mengunduh hasil tryout (CSV/Excel)   | Ya                       | Gunakan tombol ekspor di tab **Percobaan**                                 |
-| Melihat tanggal pendaftaran pengguna | Ya, khusus superadmin    | Lihat kolom **Tanggal Pendaftaran** di daftar **Pengguna** atau detailnya  |
+| Pekerjaan                            | Dapat dilakukan sendiri? | Tindakan                                                                  |
+| ------------------------------------ | ------------------------ | ------------------------------------------------------------------------- |
+| Membuat dan mengatur tryout          | Ya                       | Gunakan menu **Tryout**                                                   |
+| Menambah subtest dan soal            | Ya                       | Gunakan tab **Subtest**                                                   |
+| Mengatur skor subtest (UTBK)         | Ya                       | Gunakan tab **Skoring** (TKA otomatis 0–100)                              |
+| Mengganti tipe soal                  | Ya                       | Buka **Edit soal** dari Bank Soal atau subtest                            |
+| Mengunggah dan memakai ulang gambar  | Ya                       | Gunakan unggah gambar (maks. 5 MB) atau **Pilih Gambar dari Bank Soal**   |
+| Menghitung ulang hasil lama          | Otomatis                 | Perubahan kunci jawaban atau tabel skor otomatis menghitung ulang hasil   |
+| Mengunduh hasil tryout (CSV/Excel)   | Ya                       | Gunakan tombol ekspor di tab **Percobaan**                                |
+| Melihat tanggal pendaftaran pengguna | Ya, khusus superadmin    | Lihat kolom **Tanggal Pendaftaran** di daftar **Pengguna** atau detailnya |
 
 Jika sebuah tombol tidak tersedia, jangan mencoba mengubah data memakai alat khusus di luar halaman admin. Hubungi tim teknis.
 
