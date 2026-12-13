@@ -47,9 +47,10 @@ function makeRepository(overrides: Partial<QuestionRepository> = {}): QuestionRe
 
 	const repository: QuestionRepository = {
 		listQuestions: unused,
-		listImages: unused, // BE-A2
+		listImages: unused,
 		countQuestions: unused,
 		findQuestion: unused,
+		findChoice: unused,
 		listChoices: unused,
 		listQuestionsWithChoices: unused,
 		insertQuestion: unused,
@@ -148,6 +149,25 @@ describe("question service create", () => {
 			expect(error).toHaveProperty("code", "BAD_REQUEST");
 			expect(error).toHaveProperty("message", "Pilihan majemuk kompleks harus memiliki minimal 2 pilihan");
 		}
+	});
+
+	test("rejects a complex multiple choice with zero correct choices", async () => {
+		const { repository } = makeRecordingRepository();
+
+		await expect(
+			createQuestionService({ repository }).create({
+				type: "multiple_choice_complex",
+				content: "Soal",
+				discussion: "Pembahasan",
+				choices: [
+					{ content: "A", isCorrect: false },
+					{ content: "B", isCorrect: false },
+				],
+			}),
+		).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+			message: "Pilihan ganda kompleks harus memiliki minimal satu jawaban benar",
+		});
 	});
 
 	test("creates a question with normalized content and choices coded by position", async () => {
@@ -698,5 +718,23 @@ describe("question service updateChoice and removeChoice", () => {
 		await createQuestionService({ repository }).removeChoice({ id: 5 });
 
 		expect(deletedIds).toEqual([5]);
+	});
+
+	test("rejects updateChoice that breaks single-correct invariant on multiple_choice", async () => {
+		const repository = makeRepository({
+			findChoice: async () => makeChoiceRow({ id: 1, questionId: 7, isCorrect: true }),
+			findQuestion: async () => makeQuestionRow({ id: 7, type: "multiple_choice" }),
+			listChoices: async () => [
+				makeChoiceRow({ id: 1, questionId: 7, code: "A", isCorrect: true }),
+				makeChoiceRow({ id: 2, questionId: 7, code: "B", isCorrect: false }),
+			],
+		});
+
+		await expect(createQuestionService({ repository }).updateChoice({ id: 1, isCorrect: false })).rejects.toMatchObject(
+			{
+				code: "BAD_REQUEST",
+				message: "Multiple choice harus memiliki tepat 1 pilihan yang benar",
+			},
+		);
 	});
 });

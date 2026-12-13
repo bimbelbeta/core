@@ -125,9 +125,10 @@ function makeQuestionRepository(overrides: Partial<QuestionRepository> = {}): Qu
 
 	const repository: QuestionRepository = {
 		listQuestions: unused,
-		listImages: unused, // BE-A2
+		listImages: unused,
 		countQuestions: unused,
 		findQuestion: unused,
+		findChoice: unused,
 		listChoices: unused,
 		listQuestionsWithChoices: unused,
 		insertQuestion: unused,
