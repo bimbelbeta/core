@@ -71,7 +71,7 @@ function RouteComponent() {
 
 	return (
 		<>
-			<TargetSelectionDialog />
+			{activeLevel === "utbk" && <TargetSelectionDialog />}
 			<TryoutHeader level={activeLevel} />
 			<Tabs value={activeLevel} onValueChange={(value) => value && setLevel(value)}>
 				<TabsList>
