@@ -1,5 +1,5 @@
 import { ListIcon, XCircleIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
@@ -35,16 +35,14 @@ export function QuestionGridToggle() {
 	);
 }
 
-function QuestionGrid() {
-	const {
-		currentQuestionIndex,
-		raguRaguIds,
-		answers,
-		complexAnswers,
-		essayAnswers,
-		questions,
-		setCurrentQuestionIndex,
-	} = useTryoutStore();
+const QuestionGrid = memo(function QuestionGrid() {
+	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
+	const raguRaguIds = useTryoutStore((state) => state.raguRaguIds);
+	const answers = useTryoutStore((state) => state.answers);
+	const complexAnswers = useTryoutStore((state) => state.complexAnswers);
+	const essayAnswers = useTryoutStore((state) => state.essayAnswers);
+	const questions = useTryoutStore((state) => state.questions);
+	const setCurrentQuestionIndex = useTryoutStore((state) => state.setCurrentQuestionIndex);
 
 	return (
 		<div className="grid grid-cols-5 gap-x-5 gap-y-4 px-2 pb-1">
@@ -80,4 +78,4 @@ function QuestionGrid() {
 			})}
 		</div>
 	);
-}
+});

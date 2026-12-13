@@ -31,7 +31,8 @@ export type ReadRepository = Pick<
 	| "listUserFinishedAttemptsForTryout"
 	| "findAttemptForReview"
 	| "findSubtestName"
-	| "listSubtestQuestionRows"
+	| "listActiveSubtestQuestionRows"
+	| "listReviewSubtestQuestionRows"
 	| "listRanking"
 	| "findUserRanking"
 >;
@@ -149,10 +150,11 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 		},
 
 		async find(input: { id: number }, caller: Session["user"]) {
-			const tryoutData = await repository.findPublishedTryoutWithSubtests(input.id);
+			const [tryoutData, initialAttempt] = await Promise.all([
+				repository.findPublishedTryoutWithSubtests(input.id),
+				repository.findAttemptWithSubtestAttempts(input.id, caller.id),
+			]);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
-
-			const initialAttempt = await repository.findAttemptWithSubtestAttempts(input.id, caller.id);
 			if (!initialAttempt || initialAttempt.isRevoked) {
 				throw new DomainError("UNAUTHORIZED", "Gagal menemukan pengerjaan tryout.");
 			}
@@ -223,7 +225,7 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 				};
 			}
 
-			const rows = await repository.listSubtestQuestionRows(currentSubtest.id, attempt.id);
+			const rows = await repository.listActiveSubtestQuestionRows(currentSubtest.id, attempt.id);
 			const questions = flattenTryoutQuestions(rows);
 
 			return {
@@ -245,13 +247,17 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 
 		async history(caller: Session["user"]) {
 			const attempts = await repository.listHistory(caller.id);
+			if (attempts.length === 0) return [];
 			const scoringInputs = await deps.scoring.listSubtestScoringInputs(attempts.map((attempt) => attempt.tryout.id));
+			const inputsByTryout = new Map<number, typeof scoringInputs>();
+			for (const input of scoringInputs) {
+				const list = inputsByTryout.get(input.tryoutId);
+				if (list) list.push(input);
+				else inputsByTryout.set(input.tryoutId, [input]);
+			}
 			return attempts.map((attempt) => ({
 				...attempt,
-				maxScore: calcTryoutMaxScore(
-					scoringInputs.filter((input) => input.tryoutId === attempt.tryout.id),
-					attempt.tryout.category,
-				),
+				maxScore: calcTryoutMaxScore(inputsByTryout.get(attempt.tryout.id) ?? [], attempt.tryout.category),
 			}));
 		},
 
@@ -358,11 +364,12 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 				throw new DomainError("BAD_REQUEST", "Subtest belum selesai atau tidak ditemukan.");
 			}
 
-			const rows = await repository.listSubtestQuestionRows(input.subtestId, attempt.id);
-			const questions = flattenReviewQuestions(rows);
-
-			const subtestData = await repository.findSubtestName(input.subtestId);
+			const [rows, subtestData] = await Promise.all([
+				repository.listReviewSubtestQuestionRows(input.subtestId, attempt.id),
+				repository.findSubtestName(input.subtestId),
+			]);
 			if (!subtestData) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
+			const questions = flattenReviewQuestions(rows);
 
 			return {
 				tryout: attempt.tryout ?? { id: 0, title: "", category: "utbk" as const },

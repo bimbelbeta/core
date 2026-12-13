@@ -15,7 +15,7 @@ import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, isNull, lt, o
 import type { CreditRepository } from "@/features/credit/repository";
 import type { RankingCursor } from "@/lib/pagination/cursor";
 import { escapeLikePattern } from "@/lib/utils";
-import type { SubtestQuestionRow } from "./question-utils";
+import type { ActiveSubtestQuestionRow, SubtestQuestionRow } from "./question-utils";
 import type { ScoringRepository } from "./scoring.repository";
 
 export type TryoutRow = typeof tryout.$inferSelect;
@@ -420,7 +420,36 @@ export function createTryoutRepository(client: DbClient) {
 		return row;
 	}
 
-	async function listSubtestQuestionRows(subtestId: number, attemptId: number): Promise<SubtestQuestionRow[]> {
+	async function listActiveSubtestQuestionRows(
+		subtestId: number,
+		attemptId: number,
+	): Promise<ActiveSubtestQuestionRow[]> {
+		return client
+			.select({
+				questionId: question.id,
+				questionContent: question.content,
+				questionContentJson: question.contentJson,
+				questionType: question.type,
+				choiceId: questionChoice.id,
+				choiceContent: questionChoice.content,
+				choiceCode: questionChoice.code,
+				userSelectedChoiceId: tryoutUserAnswer.selectedChoiceId,
+				userSelectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
+				userEssayAnswer: tryoutUserAnswer.essayAnswer,
+				userIsDoubtful: tryoutUserAnswer.isDoubtful,
+			})
+			.from(tryoutSubtestQuestion)
+			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
+			.leftJoin(questionChoice, eq(questionChoice.questionId, question.id))
+			.leftJoin(
+				tryoutUserAnswer,
+				and(eq(tryoutUserAnswer.questionId, question.id), eq(tryoutUserAnswer.attemptId, attemptId)),
+			)
+			.where(eq(tryoutSubtestQuestion.subtestId, subtestId))
+			.orderBy(tryoutSubtestQuestion.order);
+	}
+
+	async function listReviewSubtestQuestionRows(subtestId: number, attemptId: number): Promise<SubtestQuestionRow[]> {
 		return client
 			.select({
 				questionId: question.id,
@@ -500,7 +529,12 @@ export function createTryoutRepository(client: DbClient) {
 				isRevoked: { eq: false },
 			},
 			orderBy: { attemptNumber: "desc" },
-			with: { subtestAttempts: { columns: { subtestId: true, status: true, deadline: true } } },
+			with: {
+				subtestAttempts: {
+					where: { status: { eq: "ongoing" } },
+					columns: { subtestId: true, status: true, deadline: true },
+				},
+			},
 		});
 	}
 
@@ -791,7 +825,8 @@ export function createTryoutRepository(client: DbClient) {
 		listUserFinishedAttemptsForTryout,
 		findAttemptForReview,
 		findSubtestName,
-		listSubtestQuestionRows,
+		listActiveSubtestQuestionRows,
+		listReviewSubtestQuestionRows,
 		lockAttemptByIdForUpdate,
 		lockAttemptForUpdate,
 		findAttempt,

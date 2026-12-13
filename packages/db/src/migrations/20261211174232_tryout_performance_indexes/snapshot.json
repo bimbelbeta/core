@@ -1,0 +1,335 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f76e8579-6134-4716-9b6b-5b3ea21e2a6f",
+  "prevIds": [
+    "a1f52e6a-62ec-4b3e-9ca8-c83793152aaf"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "tryout",
+        "idx_tryout_status_starts_at"
+      ],
+      "writes": [
+        "s|idx|app.idx_tryout_status_starts_at",
+        "n|idx|app.idx_tryout_status_starts_at",
+        "e|idx|app.idx_tryout_status_starts_at",
+        "n|rel|app.idx_tryout_status_starts_at"
+      ],
+      "reads": [
+        "n|tbl|app.tryout",
+        "n|sch|app",
+        "n|col|app.tryout.status",
+        "n|col|app.tryout.starts_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "tryout",
+        "idx_tryout_status_category_starts_at"
+      ],
+      "writes": [
+        "s|idx|app.idx_tryout_status_category_starts_at",
+        "n|idx|app.idx_tryout_status_category_starts_at",
+        "e|idx|app.idx_tryout_status_category_starts_at",
+        "n|rel|app.idx_tryout_status_category_starts_at"
+      ],
+      "reads": [
+        "n|tbl|app.tryout",
+        "n|sch|app",
+        "n|col|app.tryout.status",
+        "n|col|app.tryout.category",
+        "n|col|app.tryout.starts_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "tryout_attempt",
+        "idx_tryout_attempt_status_deadline"
+      ],
+      "writes": [
+        "s|idx|app.idx_tryout_attempt_status_deadline",
+        "n|idx|app.idx_tryout_attempt_status_deadline",
+        "e|idx|app.idx_tryout_attempt_status_deadline",
+        "n|rel|app.idx_tryout_attempt_status_deadline"
+      ],
+      "reads": [
+        "n|tbl|app.tryout_attempt",
+        "n|sch|app",
+        "n|col|app.tryout_attempt.status",
+        "n|col|app.tryout_attempt.deadline"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "tryout_attempt",
+        "idx_tryout_attempt_user_status_started_at"
+      ],
+      "writes": [
+        "s|idx|app.idx_tryout_attempt_user_status_started_at",
+        "n|idx|app.idx_tryout_attempt_user_status_started_at",
+        "e|idx|app.idx_tryout_attempt_user_status_started_at",
+        "n|rel|app.idx_tryout_attempt_user_status_started_at"
+      ],
+      "reads": [
+        "n|tbl|app.tryout_attempt",
+        "n|sch|app",
+        "n|col|app.tryout_attempt.user_id",
+        "n|col|app.tryout_attempt.status",
+        "n|col|app.tryout_attempt.started_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "tryout_subtest_attempt",
+        "idx_tryout_subtest_attempt_attempt_status"
+      ],
+      "writes": [
+        "s|idx|app.idx_tryout_subtest_attempt_attempt_status",
+        "n|idx|app.idx_tryout_subtest_attempt_attempt_status",
+        "e|idx|app.idx_tryout_subtest_attempt_attempt_status",
+        "n|rel|app.idx_tryout_subtest_attempt_attempt_status"
+      ],
+      "reads": [
+        "n|tbl|app.tryout_subtest_attempt",
+        "n|sch|app",
+        "n|col|app.tryout_subtest_attempt.tryout_attempt_id",
+        "n|col|app.tryout_subtest_attempt.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "tryout_subtest_question",
+        "idx_tryout_subtest_question_subtest_order"
+      ],
+      "writes": [
+        "s|idx|app.idx_tryout_subtest_question_subtest_order",
+        "n|idx|app.idx_tryout_subtest_question_subtest_order",
+        "e|idx|app.idx_tryout_subtest_question_subtest_order",
+        "n|rel|app.idx_tryout_subtest_question_subtest_order"
+      ],
+      "reads": [
+        "n|tbl|app.tryout_subtest_question",
+        "n|sch|app",
+        "n|col|app.tryout_subtest_question.subtest_id",
+        "n|col|app.tryout_subtest_question.order"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "tryout",
+        "name": "idx_tryout_status_starts_at",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "starts_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "tryout",
+        "name": "idx_tryout_status_category_starts_at",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "category",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "starts_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "tryout_attempt",
+        "name": "idx_tryout_attempt_status_deadline",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "deadline",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "tryout_attempt",
+        "name": "idx_tryout_attempt_user_status_started_at",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "started_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "tryout_subtest_attempt",
+        "name": "idx_tryout_subtest_attempt_attempt_status",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tryout_attempt_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "tryout_subtest_question",
+        "name": "idx_tryout_subtest_question_subtest_order",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "subtest_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "order",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

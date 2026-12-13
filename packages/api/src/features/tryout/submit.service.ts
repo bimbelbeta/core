@@ -1,4 +1,4 @@
-import type { TryoutCategory } from "@bimbelbeta/contract/common/enums";
+import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
 import { db } from "@bimbelbeta/db";
 
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
@@ -53,8 +53,7 @@ export type SubmitScoring = Pick<
 	ScoringRepository,
 	| "listSubtestAttemptScoreInputs"
 	| "listAnswersWithSelectedChoice"
-	| "listSubtestQuestionPairs"
-	| "listQuestionsForScoring"
+	| "listSubtestQuestionsForScoring"
 	| "listChoiceCorrectness"
 	| "saveScores"
 >;
@@ -85,13 +84,22 @@ type AttemptScoringContext = {
 	tryoutSubtestIds?: number[];
 };
 
+function pushToGroup<K, V>(map: Map<K, V[]>, key: K, value: V) {
+	const list = map.get(key);
+	if (list) list.push(value);
+	else map.set(key, [value]);
+}
+
 async function calculateScores(
 	scoring: SubmitScoring,
 	attemptId: number,
 	context?: AttemptScoringContext,
 ): Promise<TryoutScoreResult> {
 	const category = context?.category ?? "utbk";
-	const subtestAttempts = await scoring.listSubtestAttemptScoreInputs(attemptId);
+	const [subtestAttempts, userAnswers] = await Promise.all([
+		scoring.listSubtestAttemptScoreInputs(attemptId),
+		scoring.listAnswersWithSelectedChoice(attemptId),
+	]);
 	const allSubtestIds = Array.from(
 		new Set([...subtestAttempts.map((sa) => sa.subtestId), ...(context?.tryoutSubtestIds ?? [])]),
 	);
@@ -99,31 +107,30 @@ async function calculateScores(
 		return { subtests: [], totalScore: 0 };
 	}
 
-	const userAnswers = await scoring.listAnswersWithSelectedChoice(attemptId);
 	const answerMap = new Map(userAnswers.map((a) => [a.questionId, a]));
-
-	const allSubtestQuestions = await scoring.listSubtestQuestionPairs(allSubtestIds);
+	const joinedQuestions = await scoring.listSubtestQuestionsForScoring(allSubtestIds);
 	const questionsBySubtest = new Map<number, number[]>();
-	for (const sq of allSubtestQuestions) {
-		if (!questionsBySubtest.has(sq.subtestId)) {
-			questionsBySubtest.set(sq.subtestId, []);
+	const questionMap = new Map<number, { id: number; type: QuestionType; essayCorrectAnswer: string | null }>();
+	const complexQuestionIds: number[] = [];
+
+	for (const row of joinedQuestions) {
+		pushToGroup(questionsBySubtest, row.subtestId, row.questionId);
+		if (!questionMap.has(row.questionId)) {
+			questionMap.set(row.questionId, {
+				id: row.questionId,
+				type: row.type,
+				essayCorrectAnswer: row.essayCorrectAnswer,
+			});
+			if (row.type === "multiple_choice_complex") {
+				complexQuestionIds.push(row.questionId);
+			}
 		}
-		questionsBySubtest.get(sq.subtestId)!.push(sq.questionId);
 	}
-
-	const allQuestionIds = Array.from(new Set(allSubtestQuestions.map((sq) => sq.questionId)));
-	const allQuestions = allQuestionIds.length > 0 ? await scoring.listQuestionsForScoring(allQuestionIds) : [];
-	const questionMap = new Map(allQuestions.map((q) => [q.id, q]));
-
-	const complexQuestionIds = allQuestions.filter((q) => q.type === "multiple_choice_complex").map((q) => q.id);
 	const allComplexChoices =
 		complexQuestionIds.length > 0 ? await scoring.listChoiceCorrectness(complexQuestionIds) : [];
 	const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
 	for (const choice of allComplexChoices) {
-		if (!choicesByQuestion.has(choice.questionId)) {
-			choicesByQuestion.set(choice.questionId, []);
-		}
-		choicesByQuestion.get(choice.questionId)!.push({ id: choice.id, isCorrect: choice.isCorrect });
+		pushToGroup(choicesByQuestion, choice.questionId, { id: choice.id, isCorrect: choice.isCorrect });
 	}
 
 	const subtestScores: SubtestScoreResult[] = [];

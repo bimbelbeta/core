@@ -8,26 +8,17 @@ import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import useCountdown from "../-hooks/use-countdown";
 import { useExamUnit } from "../-hooks/use-exam-unit";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 
-type CountdownProps = {
-	hours: string;
-	minutes: string;
-	seconds: string;
-	isExpired: boolean;
-};
-
-interface TryoutGreetingProps {
-	countdownProps: CountdownProps;
-}
-
-export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
+export function TryoutGreeting() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
-	const { data } = useQuery(orpc.tryout.find.queryOptions({ input: { id: parseRouteParamToNumber(rawTryoutId) } }));
+	const tryoutId = parseRouteParamToNumber(rawTryoutId);
+	const { data } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
 	const setView = useTryoutStore((state) => state.setView);
 	const { unit } = useExamUnit();
-	const { hours, minutes, seconds, isExpired } = countdownProps;
+	const { hours, minutes, seconds, isExpired } = useCountdown(data?.currentSubtest?.deadline ?? null);
 
 	if (!data?.currentSubtest) return null;
 

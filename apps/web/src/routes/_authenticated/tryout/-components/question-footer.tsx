@@ -1,10 +1,11 @@
-import { ArrowLeftIcon, ArrowRightIcon, CheckSquareIcon, SquareIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CheckSquareIcon, SquareIcon } from "@phosphor-icons/react";
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
+	DialogClose,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
@@ -15,26 +16,25 @@ import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamUnit } from "../-hooks/use-exam-unit";
-import { useTryoutStore } from "../-hooks/use-tryout-store";
+import { updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
 
 export function QuestionFooter() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
-	const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+	const [isFinishDialogOpen, setIsFinishDialogOpen] = useState(false);
 	const { unit, unitLower } = useExamUnit();
 	const queryClient = useQueryClient();
-	const {
-		currentQuestionIndex,
-		setView,
-		nextQuestion,
-		prevQuestion,
-		currentQuestion,
-		raguRaguIds,
-		answers,
-		complexAnswers,
-		essayAnswers,
-	} = useTryoutStore();
+	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
+	const currentQuestionId = useTryoutStore((state) => state.currentQuestion?.id);
+	const raguRaguIds = useTryoutStore((state) => state.raguRaguIds);
+	const answers = useTryoutStore((state) => state.answers);
+	const complexAnswers = useTryoutStore((state) => state.complexAnswers);
+	const essayAnswers = useTryoutStore((state) => state.essayAnswers);
+	const isDoubtful = currentQuestionId !== undefined && raguRaguIds.has(currentQuestionId);
+	const setView = useTryoutStore((state) => state.setView);
+	const nextQuestion = useTryoutStore((state) => state.nextQuestion);
+	const prevQuestion = useTryoutStore((state) => state.prevQuestion);
 	const savingAnswerCount = useIsMutating({ mutationKey: orpc.tryout.saveAnswer.mutationKey() });
 	const isSavingAnswer = savingAnswerCount > 0;
 
@@ -51,28 +51,27 @@ export function QuestionFooter() {
 	const nextSubtest = subtests[currentSubtestIndex + 1];
 	const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
-	const unansweredCount = questions.filter((q) => {
-		if (q.type === "essay") {
-			const val = essayAnswers[q.id];
-			return !val || val.trim().length === 0;
-		}
-		if (q.type === "multiple_choice_complex") {
-			const val = complexAnswers[q.id];
-			return !val || val.length === 0;
-		}
-		return answers[q.id] === undefined;
+	const unansweredCount = questions.filter((question) => {
+		const hasChoice = answers[question.id] !== undefined || question.userAnswer?.selectedChoiceId !== null;
+		const hasComplex =
+			(complexAnswers[question.id]?.length ?? 0) > 0 || (question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0;
+		const hasEssay =
+			(essayAnswers[question.id]?.trim().length ?? 0) > 0 || (question.userAnswer?.essayAnswer?.trim().length ?? 0) > 0;
+		return !hasChoice && !hasComplex && !hasEssay;
 	}).length;
 
-	const doubtfulCount = questions.filter((q) => raguRaguIds.has(q.id)).length;
+	const doubtfulCount = questions.filter(
+		(question) => raguRaguIds.has(question.id) || question.userAnswer?.isDoubtful,
+	).length;
 
 	const submitSubtestMutation = useMutation(
 		orpc.tryout.submitSubtest.mutationOptions({
-			onSuccess: (res) => {
+			onSuccess: (response) => {
 				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
-				if (res.tryoutCompleted) {
+				if (response.tryoutCompleted) {
 					toast.success("Selamat, kamu telah menyelesaikan tryout!");
 				}
-				setShowConfirmDialog(false);
+				setIsFinishDialogOpen(false);
 				setView("greeting");
 			},
 			onError: (error: Error) => {
@@ -83,11 +82,24 @@ export function QuestionFooter() {
 
 	const toggleRaguRaguMutation = useMutation(
 		orpc.tryout.toggleRaguRagu.mutationOptions({
-			onSuccess: () => {
-				if (currentQuestion?.id) {
-					useTryoutStore.getState().toggleRaguRagu(currentQuestion.id);
+			onMutate: async (variables) => {
+				const queryKey = orpc.tryout.find.queryKey({ input: { id: tryoutId } });
+				const wasDoubtful = useTryoutStore.getState().raguRaguIds.has(variables.questionId);
+				const nextDoubtful = !wasDoubtful;
+				useTryoutStore.getState().toggleRaguRagu(variables.questionId);
+				queryClient.setQueryData(queryKey, (old) =>
+					updateTryoutAnswerCache(old, { questionId: variables.questionId, isDoubtful: nextDoubtful }),
+				);
+				return { queryKey, wasDoubtful };
+			},
+			onError: (error: Error, variables, context) => {
+				if (context) {
+					useTryoutStore.getState().toggleRaguRagu(variables.questionId);
+					queryClient.setQueryData(context.queryKey, (old) =>
+						updateTryoutAnswerCache(old, { questionId: variables.questionId, isDoubtful: context.wasDoubtful }),
+					);
 				}
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
+				toast.error(error.message);
 			},
 		}),
 	);
@@ -97,7 +109,7 @@ export function QuestionFooter() {
 			if (document.activeElement instanceof HTMLElement) {
 				document.activeElement.blur();
 			}
-			setShowConfirmDialog(true);
+			setIsFinishDialogOpen(true);
 		} else {
 			nextQuestion();
 		}
@@ -113,12 +125,10 @@ export function QuestionFooter() {
 	};
 
 	const handleRaguRagu = () => {
-		if (currentQuestion?.id) {
-			toggleRaguRaguMutation.mutate({ tryoutId, questionId: currentQuestion.id });
+		if (currentQuestionId) {
+			toggleRaguRaguMutation.mutate({ tryoutId, questionId: currentQuestionId });
 		}
 	};
-
-	const isDoubtful = currentQuestion?.id && raguRaguIds.has(currentQuestion.id);
 
 	return (
 		<>
@@ -147,41 +157,54 @@ export function QuestionFooter() {
 				</div>
 
 				<Button onClick={handleNext} isPending={submitSubtestMutation.isPending}>
-					{isLastQuestion ? "Selesai" : "Selanjutnya"}
-					<ArrowRightIcon weight="bold" />
+					{isLastQuestion ? (
+						<>
+							Selesai
+							<CheckIcon weight="bold" />
+						</>
+					) : (
+						<>
+							Selanjutnya
+							<ArrowRightIcon weight="bold" />
+						</>
+					)}
 				</Button>
 			</div>
 
-			<Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
-				<DialogContent>
+			<Dialog open={isFinishDialogOpen} onOpenChange={setIsFinishDialogOpen}>
+				<DialogContent className="sm:max-w-104">
 					<DialogHeader>
-						<DialogTitle>{nextSubtest ? `Selesaikan ${unit}?` : "Selesaikan Tryout?"}</DialogTitle>
+						<DialogTitle>Selesaikan {unit}?</DialogTitle>
 						<DialogDescription>
-							{nextSubtest
-								? `Setelah menyelesaikan ${unitLower} ini, kamu akan masuk ke jeda singkat sebelum melanjutkan ke ${nextSubtest.name} dan tidak dapat kembali mengubah jawaban.`
-								: "Apakah kamu yakin ingin menyelesaikan seluruh tryout ini? Jawaban tidak dapat diubah setelah dikumpulkan."}
+							{nextSubtest ? (
+								<>
+									Kamu akan melanjutkan ke {unitLower} berikutnya: <strong>{nextSubtest.name}</strong>. Jawaban pada{" "}
+									{unitLower} ini tidak dapat diubah lagi setelah diselesaikan.
+								</>
+							) : (
+								"Kamu akan menyelesaikan seluruh tryout ini. Pastikan semua jawaban sudah sesuai."
+							)}
 						</DialogDescription>
 					</DialogHeader>
 
-					{(unansweredCount > 0 || doubtfulCount > 0) && (
-						<div className="flex flex-col gap-1.5 rounded-lg border border-yellow-200 bg-yellow-100/50 px-3.5 py-3 text-sm text-yellow-800">
-							{unansweredCount > 0 && <p>{unansweredCount} Soal belum dijawab</p>}
-							{doubtfulCount > 0 && <p>{doubtfulCount} Soal ragu-ragu</p>}
+					<div className="grid grid-cols-2 gap-3">
+						<div className="rounded-lg border border-red-100 bg-red-100/10 px-3 py-2.5">
+							<p className="text-2xl font-bold text-red-800 tabular-nums">{unansweredCount}</p>
+							<p className="text-muted-foreground text-xs">Soal belum dijawab</p>
 						</div>
-					)}
+						<div className="rounded-lg border border-yellow-200 bg-yellow-100/30 px-3 py-2.5">
+							<p className="text-2xl font-bold text-yellow-800 tabular-nums">{doubtfulCount}</p>
+							<p className="text-muted-foreground text-xs">Soal ragu-ragu</p>
+						</div>
+					</div>
 
 					<DialogFooter>
-						<Button
-							variant="outline"
-							disabled={submitSubtestMutation.isPending}
-							onClick={() => setShowConfirmDialog(false)}
-						>
-							Cek Kembali
-						</Button>
+						<DialogClose render={<Button variant="outline" />}>Cek Kembali</DialogClose>
 						<Button
 							isPending={submitSubtestMutation.isPending || isSavingAnswer}
 							pendingText={submitSubtestMutation.isPending ? "Mengumpulkan..." : "Menyimpan jawaban..."}
 							onClick={handleConfirmSubmit}
+							disabled={submitSubtestMutation.isPending || isSavingAnswer}
 						>
 							Ya, Selesaikan
 						</Button>

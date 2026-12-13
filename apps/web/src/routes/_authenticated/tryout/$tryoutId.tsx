@@ -43,7 +43,8 @@ function RouteComponent() {
 	const findQueryKey = orpc.tryout.find.key({ input: { id: tryoutId } });
 	const { data, isPending, error } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
 
-	const { reset, view } = useTryoutStore();
+	const view = useTryoutStore((state) => state.view);
+	const reset = useTryoutStore((state) => state.reset);
 	const prevSubtestIdRef = useRef<number | null>(null);
 	const autoSubmittedForSubtestIdRef = useRef<number | null>(null);
 	const acknowledgedSubtestIdRef = useRef<number | null>(null);
@@ -56,10 +57,8 @@ function RouteComponent() {
 	}, []);
 
 	const deadline = data?.currentSubtest?.deadline ?? null;
-	const [, hours, minutes, seconds] = useCountdown(deadline);
-	const isExpired = deadline !== null && hours === "00" && minutes === "00" && seconds === "00";
+	const { isExpired } = useCountdown(deadline);
 	const isOnBreak = data?.currentSubtest?.status === "not_started";
-	const countdownProps = { hours: String(hours), minutes: String(minutes), seconds: String(seconds), isExpired };
 
 	const { mutate: submitExpiredSubtest, isPending: isSubmittingExpired } = useMutation(
 		orpc.tryout.submitSubtest.mutationOptions({
@@ -151,19 +150,13 @@ function RouteComponent() {
 							<QuestionGridToggle />
 						</div>
 					)}
-					<div className="min-w-0 max-sm:order-last max-sm:basis-full sm:ml-auto">
+					<div className="min-w-0 max-sm:basis-full sm:ml-auto">
 						<TryoutInfoBar />
 					</div>
 				</div>
 			)}
 
-			{isOnBreak ? (
-				<TryoutBreak />
-			) : view === "greeting" ? (
-				<TryoutGreeting countdownProps={countdownProps} />
-			) : (
-				<TryoutQuestions countdownProps={countdownProps} data={data} />
-			)}
+			{isOnBreak && !timeUpNotice ? <TryoutBreak /> : view === "greeting" ? <TryoutGreeting /> : <TryoutQuestions />}
 
 			<TimeUpDialog kind={timeUpNotice?.kind ?? null} onContinue={handleTimeUpContinue} />
 		</div>

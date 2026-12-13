@@ -105,7 +105,8 @@ function makeRepository(overrides: ReadRepositoryOverrides) {
 		findFinishedAttemptResult: async () => overrides.result,
 		findAttemptForReview: async () => overrides.reviewAttempt,
 		findSubtestName: async () => overrides.subtestName,
-		listSubtestQuestionRows: async () => pendingRows.shift() ?? questionRows,
+		listActiveSubtestQuestionRows: async () => pendingRows.shift() ?? questionRows,
+		listReviewSubtestQuestionRows: async () => pendingRows.shift() ?? questionRows,
 		listRanking: async (query: RankingListQuery) => {
 			overrides.rankingQueries?.push(query);
 			return overrides.rankingRows ?? [];
@@ -534,7 +535,8 @@ describe("tryout list", () => {
 			findFinishedAttemptResult: async () => undefined,
 			findAttemptForReview: async () => undefined,
 			findSubtestName: async () => undefined,
-			listSubtestQuestionRows: async () => [],
+			listActiveSubtestQuestionRows: async () => [],
+			listReviewSubtestQuestionRows: async () => [],
 			listRanking: async () => [],
 			findUserRanking: async () => undefined,
 		};

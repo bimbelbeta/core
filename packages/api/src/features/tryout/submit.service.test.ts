@@ -71,11 +71,13 @@ function makeRepository(rows: ServiceRows): SubmitRepository & SubmitScoring {
 		listAnswersWithSelectedChoice: async (): Promise<ScoringAnswerRow[]> => [
 			{ questionId: 11, selectedChoiceId: 21, selectedChoiceIds: null, essayAnswer: null, selectedChoiceCorrect: true },
 		],
-		listSubtestQuestionPairs: async () => rows.questionPairs ?? [{ subtestId: 1, questionId: 11 }],
-		listQuestionsForScoring: async () => [
-			{ id: 11, type: "multiple_choice" as const, essayCorrectAnswer: null },
-			{ id: 12, type: "multiple_choice" as const, essayCorrectAnswer: null },
-		],
+		listSubtestQuestionsForScoring: async () =>
+			(rows.questionPairs ?? [{ subtestId: 1, questionId: 11 }]).map((pair) => ({
+				subtestId: pair.subtestId,
+				questionId: pair.questionId,
+				type: "multiple_choice" as const,
+				essayCorrectAnswer: null,
+			})),
 		listChoiceCorrectness: async () => [],
 		listExpiredOngoingAttemptIds: async (now: Date, limit: number) => {
 			rows.sweepQueries = rows.sweepQueries ?? [];

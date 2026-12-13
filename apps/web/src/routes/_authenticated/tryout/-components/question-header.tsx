@@ -6,25 +6,50 @@ import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
+import useCountdown from "../-hooks/use-countdown";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { QuestionGridToggle } from "./question-grid";
 
-type CountdownProps = {
-	hours: string;
-	minutes: string;
-	seconds: string;
-	isExpired: boolean;
-};
+function SubtestCountdownBadge() {
+	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
+	const tryoutId = parseRouteParamToNumber(rawTryoutId);
+	const { data } = useQuery(
+		orpc.tryout.find.queryOptions({
+			input: { id: tryoutId },
+		}),
+	);
+	const deadline = data?.currentSubtest?.deadline ?? null;
+	const { hours, minutes, seconds, isExpired } = useCountdown(deadline);
 
-interface QuestionHeaderProps {
-	countdownProps: CountdownProps;
+	if (!deadline) return null;
+
+	return (
+		<div
+			className={cn(
+				buttonVariants({
+					size: "xs",
+					variant: "outline",
+					className: "pointer-events-none border border-neutral-500 font-normal",
+				}),
+				isExpired && "text-destructive",
+			)}
+		>
+			Sisa waktu:
+			<span className="font-semibold tabular-nums">
+				{hours}:{minutes}:{seconds}
+			</span>
+		</div>
+	);
 }
 
-export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
+export function QuestionHeader() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
-	const { currentQuestionIndex, currentQuestion, raguRaguIds } = useTryoutStore();
+	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
+	const isDoubtful = useTryoutStore((state) =>
+		state.currentQuestion ? state.raguRaguIds.has(state.currentQuestion.id) : false,
+	);
 
 	const { data } = useQuery(
 		orpc.tryout.find.queryOptions({
@@ -32,11 +57,7 @@ export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
 		}),
 	);
 
-	const questions = data?.currentSubtest?.questions ?? [];
-	const totalQuestions = questions.length;
-	const { hours, minutes, seconds, isExpired } = countdownProps;
-
-	const isDoubtful = currentQuestion ? raguRaguIds.has(currentQuestion.id) : false;
+	const totalQuestions = data?.currentSubtest?.questions.length ?? 0;
 
 	return (
 		<>
@@ -57,23 +78,7 @@ export function QuestionHeader({ countdownProps }: QuestionHeaderProps) {
 							Ragu-Ragu
 						</div>
 					)}
-					{data?.currentSubtest?.deadline && (
-						<div
-							className={cn(
-								buttonVariants({
-									size: "xs",
-									variant: "outline",
-									className: "pointer-events-none border border-neutral-500 font-normal",
-								}),
-								isExpired && "text-destructive",
-							)}
-						>
-							Sisa waktu:
-							<span className="font-semibold tabular-nums">
-								{hours}:{minutes}:{seconds}
-							</span>
-						</div>
-					)}
+					<SubtestCountdownBadge />
 					<div className="max-sm:hidden">
 						<QuestionGridToggle />
 					</div>
