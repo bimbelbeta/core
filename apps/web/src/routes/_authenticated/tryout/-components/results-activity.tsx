@@ -12,10 +12,23 @@ import { RetakeButton } from "./retake-button";
 
 export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 	const attempts = useQuery(orpc.tryout.history.queryOptions());
+	const tryoutsQuery = useQuery({
+		...orpc.tryout.list.queryOptions({ input: { limit: 100, level } }),
+		retry: false,
+		meta: { skipErrorToast: true },
+	});
+	const isOpenByTryoutId = new Map((tryoutsQuery.data?.items ?? []).map((item) => [item.id, item.isOpen]));
 	const levelAttempts = (attempts.data ?? []).filter(
 		(attempt) => (attempt.tryout.category === "utbk") === (level === "utbk"),
 	);
-	const officialAttempts = [...new Map(levelAttempts.map((attempt) => [attempt.tryout.id, attempt])).values()];
+	const officialByTryout = new Map<number, (typeof levelAttempts)[number]>();
+	for (const attempt of levelAttempts) {
+		const existing = officialByTryout.get(attempt.tryout.id);
+		if (!existing || attempt.attemptNumber === 1 || attempt.attemptNumber < existing.attemptNumber) {
+			officialByTryout.set(attempt.tryout.id, attempt);
+		}
+	}
+	const officialAttempts = [...officialByTryout.values()];
 
 	return (
 		<section className="border-primary-200 flex flex-col gap-2.5 rounded-xl border bg-white px-3.5 py-4 sm:gap-3 sm:rounded-lg sm:px-7 sm:py-6.5">
@@ -65,7 +78,12 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 								>
 									Lihat Hasil
 								</Button>
-								<RetakeButton tryoutId={attempt.tryout.id} size="sm" className="flex-1 sm:flex-none" />
+								<RetakeButton
+									tryoutId={attempt.tryout.id}
+									disabled={isOpenByTryoutId.get(attempt.tryout.id) === false}
+									size="sm"
+									className="flex-1 sm:flex-none"
+								/>
 							</div>
 						</li>
 					))}
