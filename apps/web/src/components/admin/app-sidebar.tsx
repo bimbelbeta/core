@@ -15,7 +15,7 @@ import { Sidebar, SidebarContent, SidebarHeader, SidebarRail, useSidebar } from 
 import { NavFooter } from "./nav-footer";
 import { NavMain } from "./nav-main";
 
-const NAV_GROUPS = ["Menu", "Other"] as const;
+const NAV_GROUPS = ["Menu", "Lainnya"] as const;
 
 const allAdminNavLinks = [
 	{
@@ -25,19 +25,19 @@ const allAdminNavLinks = [
 		group: "Menu",
 	},
 	{
-		title: "Tryouts",
+		title: "Tryout",
 		url: "/admin/tryouts",
 		icon: FileTextIcon,
 		group: "Menu",
 	},
 	{
-		title: "Questions",
+		title: "Bank Soal",
 		url: "/admin/questions",
 		icon: ArchiveIcon,
 		group: "Menu",
 	},
 	{
-		title: "Classes",
+		title: "Kelas",
 		url: "/admin/classes",
 		icon: BooksIcon,
 		group: "Menu",
@@ -49,31 +49,31 @@ const allAdminNavLinks = [
 		group: "Menu",
 	},
 	{
-		title: "Users",
+		title: "Pengguna",
 		url: "/admin/users",
 		icon: UserIcon,
 		group: "Menu",
 		superadminOnly: true,
 	},
 	{
-		title: "Products",
+		title: "Produk",
 		url: "/admin/products",
 		icon: PackageIcon,
 		group: "Menu",
 		superadminOnly: true,
 	},
 	{
-		title: "Referral Codes",
+		title: "Kode Referral",
 		url: "/admin/referrals",
 		icon: TicketIcon,
 		group: "Menu",
 		superadminOnly: true,
 	},
 	{
-		title: "User Dashboard",
+		title: "Dashboard Siswa",
 		url: "/dashboard",
 		icon: UserFocusIcon,
-		group: "Other",
+		group: "Lainnya",
 	},
 ].map((link) => ({ superadminOnly: false, ...link }));
 
