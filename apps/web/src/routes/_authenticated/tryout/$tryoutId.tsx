@@ -151,7 +151,7 @@ function RouteComponent() {
 							<QuestionGridToggle />
 						</div>
 					)}
-					<div className="min-w-0 max-sm:hidden sm:ml-auto">
+					<div className="min-w-0 max-sm:order-last max-sm:basis-full sm:ml-auto">
 						<TryoutInfoBar />
 					</div>
 				</div>
