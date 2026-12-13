@@ -145,8 +145,7 @@ export function Form(props: Omit<ComponentProps<"form">, "onSubmit" | "action">)
 	return (
 		<form
 			{...props}
-			onSubmit={(e) => {
-				e.preventDefault();
+			action={() => {
 				form.handleSubmit();
 			}}
 		/>

@@ -4,7 +4,7 @@ import { type AnswerFields, createTryoutRepository, type TryoutRepository } from
 
 export type ActiveSubtestRepository = Pick<
 	TryoutRepository,
-	"findOngoingAttemptForSession" | "upsertAnswer" | "toggleAnswerDoubtful"
+	"findOngoingAttemptForSession" | "isQuestionInSubtest" | "upsertAnswer" | "toggleAnswerDoubtful"
 >;
 
 export type SaveAnswerInput =
@@ -31,14 +31,23 @@ export function createActiveSubtestService({ repository }: { repository: ActiveS
 			throw new DomainError("BAD_REQUEST", "Batas waktu subtest telah habis");
 		}
 
-		return attempt.id;
+		return { attemptId: attempt.id, subtestId: subtest.subtestId };
+	}
+
+	async function requireQuestionInActiveSubtest(tryoutId: number, questionId: number, userId: string) {
+		const { attemptId, subtestId } = await require(tryoutId, userId);
+		const belongs = await repository.isQuestionInSubtest(subtestId, questionId);
+		if (!belongs) {
+			throw new DomainError("BAD_REQUEST", "Soal tidak termasuk dalam subtes yang sedang aktif");
+		}
+		return attemptId;
 	}
 
 	return {
 		require,
 
 		async saveAnswer(input: SaveAnswerInput, userId: string) {
-			const attemptId = await require(input.tryoutId, userId);
+			const attemptId = await requireQuestionInActiveSubtest(input.tryoutId, input.questionId, userId);
 			const answerFields: AnswerFields = {
 				selectedChoiceId: input.answerType === "choice" ? input.selectedChoiceId : null,
 				selectedChoiceIds: input.answerType === "complex" ? input.selectedChoiceIds : null,
@@ -51,7 +60,7 @@ export function createActiveSubtestService({ repository }: { repository: ActiveS
 		},
 
 		async toggleRaguRagu(input: { tryoutId: number; questionId: number }, userId: string) {
-			const attemptId = await require(input.tryoutId, userId);
+			const attemptId = await requireQuestionInActiveSubtest(input.tryoutId, input.questionId, userId);
 			await withErrorFallback("Gagal menyimpan status ragu-ragu.", () =>
 				repository.toggleAnswerDoubtful(attemptId, input.questionId),
 			);

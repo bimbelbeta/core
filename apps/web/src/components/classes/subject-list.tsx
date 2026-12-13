@@ -123,7 +123,7 @@ function SubjectListItems({
 	}
 
 	return (
-		<div className="space-y-2">
+		<div className="space-y-3.5">
 			{items.map((item) => (
 				<SubjectCard key={item.id} subject={item} />
 			))}

@@ -39,6 +39,7 @@ export type QuestionRepository = {
 	listQuestions: (query: ListQuestionsQuery) => Promise<QuestionRow[]>;
 	countQuestions: () => Promise<{ total: number; essay: number }>;
 	findQuestion: (id: number) => Promise<QuestionRow | undefined>;
+	findChoice: (id: number) => Promise<ChoiceRow | undefined>;
 	listChoices: (questionId: number) => Promise<ChoiceRow[]>;
 	listQuestionsWithChoices: (questionIds: number[]) => Promise<{ question: QuestionRow; choices: ChoiceRow[] }[]>;
 	insertQuestion: (data: QuestionInsertData) => Promise<QuestionRow | undefined>;
@@ -175,6 +176,11 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 
 		async findQuestion(id: number): Promise<QuestionRow | undefined> {
 			const [row] = await client.select().from(question).where(eq(question.id, id)).limit(1);
+			return row;
+		},
+
+		async findChoice(id: number): Promise<ChoiceRow | undefined> {
+			const [row] = await client.select().from(questionChoice).where(eq(questionChoice.id, id)).limit(1);
 			return row;
 		},
 

@@ -10,6 +10,7 @@ import {
 	BreadcrumbItem,
 	BreadcrumbLink,
 	BreadcrumbList,
+	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -87,36 +88,25 @@ function RouteComponent() {
 
 	return (
 		<>
-			<ClassHeader subject={contents.data.subject} />
-
-			{/* Since search is admin only feature */}
-			{/*<div className="space-y-4">
-				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<div className="max-w-md flex-1">
-						<SearchInput value={searchQuery} onChange={(q) => updateSearch({ q })} placeholder="Cari konten..." />
-					</div>
-				</div>
-			</div>*/}
-
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>
 						<BreadcrumbLink render={<Link to="/classes" />}>Kelas</BreadcrumbLink>
 					</BreadcrumbItem>
-					<BreadcrumbSeparator />
+					<BreadcrumbSeparator className="[&>svg]:size-5" />
 					<BreadcrumbItem>
 						<BreadcrumbLink render={<Link to="/classes" search={{ category: contents.data.subject.category }} />}>
 							{SUBJECT_CATEGORY_LABELS[contents.data.subject.category]}
 						</BreadcrumbLink>
 					</BreadcrumbItem>
-					<BreadcrumbSeparator />
+					<BreadcrumbSeparator className="[&>svg]:size-5" />
 					<BreadcrumbItem>
-						<BreadcrumbLink render={<Link to="/classes/$subjectId" params={{ subjectId: rawSubjectId }} />}>
-							{contents.data.subject.name}
-						</BreadcrumbLink>
+						<BreadcrumbPage>{contents.data.subject.name}</BreadcrumbPage>
 					</BreadcrumbItem>
 				</BreadcrumbList>
 			</Breadcrumb>
+
+			<ClassHeader subject={contents.data.subject} />
 
 			<ContentList
 				items={contents.data.items}

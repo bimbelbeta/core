@@ -16,33 +16,28 @@ type SubjectHeaderProps = {
 
 export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
 	const isAdmin = useIsAdmin();
+	const gradeLabel =
+		subject.category === "utbk"
+			? "SMA kelas 12"
+			: `${subject.category.toUpperCase()} kelas ${subject.gradeLevel ?? "-"}`;
 
 	return (
-		<Card variant="panel" className="relative h-auto overflow-hidden">
-			<div className="flex h-full justify-between pb-5">
-				<div className="my-auto space-y-4">
-					<BackButton to={isAdmin ? "/admin/classes" : "/classes"} />
-					<div>
-						<Typography variant="title" as="h3">
-							{subject?.name}
-						</Typography>
-
-						{subject.category === "utbk" ? (
-							<Typography variant="body">SMA Kelas 12</Typography>
-						) : (
-							<Typography variant="body">
-								<span className="uppercase">{subject.category}</span> Kelas {subject.gradeLevel ?? "-"}
-							</Typography>
-						)}
-					</div>
+		<Card variant="content">
+			<div className="flex items-start justify-between gap-4">
+				<BackButton to={isAdmin ? "/admin/classes" : "/classes"} />
+				<div className="hidden gap-4.5 sm:flex">
+					<Badge variant="navy">{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>
+					{subject.hasViewed && <Badge variant="navy">Sudah Pernah Dibuka</Badge>}
 				</div>
+			</div>
 
-				<div className="flex flex-col items-end justify-between gap-y-4.5">
-					<div className="space-x-3">
-						{subject?.category && <Badge>{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>}
-						{subject.hasViewed && <Badge>Sudah Pernah Dibuka</Badge>}
-					</div>
-				</div>
+			<div className="sm:px-2.5">
+				<Typography variant="subtitle1" weight="bold" as="h1">
+					{subject.name}
+				</Typography>
+				<Typography variant="caption" tone="default">
+					{gradeLabel}
+				</Typography>
 			</div>
 		</Card>
 	);

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/classes/")({
 	head: () => ({
 		meta: createMeta({
 			title: "Kelas",
-			description: "Upgrade ke premium untuk akses penuh ke semua fitur dan materi bimbelbeta.",
+			description: "Ikuti kelas belajar bimbelbeta untuk meningkatkan pengetahuan.",
 			noIndex: true,
 		}),
 	}),
@@ -53,17 +53,19 @@ function RouteComponent() {
 		<>
 			<SubjectHeader />
 
-			<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<SubjectFilters
 					activeFilter={activeFilter}
 					onChange={(category) => updateSearch({ category: category === "all" ? undefined : category })}
 				/>
-				<div className="max-w-md flex-1">
-					<SearchInput value={searchQuery} onChange={(q) => updateSearch({ q })} placeholder="Cari kelas..." />
+				<div className="w-full sm:w-62.5">
+					<SearchInput value={searchQuery} onChange={(q) => updateSearch({ q })} placeholder="Cari" />
 				</div>
 			</div>
 
-			<div>
+			<div className="space-y-3.5">
+				{searchQuery && <Typography>Hasil Pencarian “{searchQuery}”</Typography>}
+
 				{!subjectsQuery.data && subjectsQuery.isPending && (
 					<div className="flex h-full flex-col gap-2">
 						{Array.from({ length: 9 }).map((_, i) => (
@@ -76,10 +78,7 @@ function RouteComponent() {
 				{subjectsQuery.isError && <Typography tone="destructive">Error: {subjectsQuery.error.message}</Typography>}
 
 				{subjectsQuery.data && subjectsQuery.data.items.length === 0 && (
-					<EmptyState
-						title="Tidak ada kelas yang ditemukan"
-						desc="Coba cari dengan kata kunci lain atau hubungi admin."
-					/>
+					<EmptyState title="Hasil tidak ditemukan," desc="Coba gunakan keyword lain" />
 				)}
 
 				{subjectsQuery.data && subjectsQuery.data.items.length > 0 && (
@@ -87,7 +86,6 @@ function RouteComponent() {
 						items={subjectsQuery.data.items}
 						isLoading={subjectsQuery.isPending}
 						error={subjectsQuery.isError ? subjectsQuery.error.message : undefined}
-						searchQuery={searchQuery}
 					/>
 				)}
 			</div>

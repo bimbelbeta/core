@@ -4,8 +4,7 @@ import { AnswerPanel } from "./answer-panel";
 import { QuestionPanel } from "./question-panel";
 
 export function QuestionBody() {
-	const { currentQuestion } = useTryoutStore();
-	const isComplexQuestion = currentQuestion?.type === "multiple_choice_complex";
+	const isComplexQuestion = useTryoutStore((state) => state.currentQuestion?.type === "multiple_choice_complex");
 
 	return (
 		<div
