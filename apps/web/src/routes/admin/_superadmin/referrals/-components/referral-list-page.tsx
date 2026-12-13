@@ -13,7 +13,6 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
-import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
@@ -89,14 +88,8 @@ export function ReferralListPage() {
 						<AdminTableBody
 							isLoading={isLoading}
 							isEmpty={!isLoading && data?.items.length === 0}
-							emptyMessage={search ? "Tidak ada kode yang cocok dengan pencarian ini." : "Belum ada kode referal."}
-							emptyAction={
-								search ? (
-									<Button variant="outline" size="xs" onClick={handleReset}>
-										Hapus filter
-									</Button>
-								) : undefined
-							}
+							emptyMessage={hasFilters ? "Tidak ada kode yang cocok dengan filter ini." : "Belum ada kode referal."}
+							onResetFilters={hasFilters ? handleReset : undefined}
 							columns={6}
 						>
 							{data?.items.map((item) => {

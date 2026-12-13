@@ -1,4 +1,4 @@
-import { CalendarDotsIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
+import { ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -19,7 +19,7 @@ import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatDateTime, formatRelativeDate } from "@/lib/format-date";
+import { formatDateTime } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +28,16 @@ interface TryoutAttemptsTabProps {
 		id: number;
 		name: string;
 	}[];
+}
+
+function formatAttemptDuration(startedAt: Date, completedAt: Date) {
+	const totalSeconds = Math.max(0, Math.round((completedAt.getTime() - startedAt.getTime()) / 1000));
+	if (totalSeconds < 60) return `${totalSeconds} dtk`;
+	const totalMinutes = Math.round(totalSeconds / 60);
+	if (totalMinutes < 60) return `${totalMinutes} mnt`;
+	const hours = Math.floor(totalMinutes / 60);
+	const minutes = totalMinutes % 60;
+	return minutes > 0 ? `${hours}j ${minutes}m` : `${hours}j`;
 }
 
 export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
@@ -48,7 +58,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	);
 
 	const pageInfo = data?.pageInfo;
-	const tableColumnCount = 5 + subtests.length;
+	const tableColumnCount = 4 + subtests.length;
 
 	const getStatusConfig = (status: string) => {
 		switch (status) {
@@ -103,8 +113,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 									{subtest.name}
 								</AdminTableHead>
 							))}
-							<AdminTableHead className="w-36">Mulai</AdminTableHead>
-							<AdminTableHead className="w-36">Selesai</AdminTableHead>
+							<AdminTableHead className="w-28">Durasi</AdminTableHead>
 						</AdminTableHeader>
 						<AdminTableBody columns={tableColumnCount}>
 							{isPending ? (
@@ -168,29 +177,18 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 											<AdminTableCell>
 												{startedAt ? (
 													<Tooltip>
-														<TooltipTrigger render={<span />}>
-															<span className="text-muted-foreground text-meta flex items-center gap-1.5">
-																<CalendarDotsIcon className="size-3.5" />
-																{formatRelativeDate(startedAt)}
-															</span>
-														</TooltipTrigger>
-														<TooltipContent>{formatDateTime(startedAt)}</TooltipContent>
-													</Tooltip>
-												) : (
-													<span className="text-muted-foreground text-meta">-</span>
-												)}
-											</AdminTableCell>
-
-											<AdminTableCell>
-												{completedAt ? (
-													<Tooltip>
-														<TooltipTrigger render={<span />}>
-															<span className="text-muted-foreground text-meta flex items-center gap-1.5">
+														<TooltipTrigger render={<span className="relative z-10 inline-flex" />}>
+															<span className="text-muted-foreground text-meta flex items-center gap-1.5 tabular-nums">
 																<TimerIcon className="size-3.5" />
-																{formatRelativeDate(completedAt)}
+																{completedAt ? formatAttemptDuration(startedAt, completedAt) : "Berlangsung"}
 															</span>
 														</TooltipTrigger>
-														<TooltipContent>{formatDateTime(completedAt)}</TooltipContent>
+														<TooltipContent>
+															<div className="flex flex-col gap-0.5">
+																<span>Mulai: {formatDateTime(startedAt)}</span>
+																{completedAt && <span>Selesai: {formatDateTime(completedAt)}</span>}
+															</div>
+														</TooltipContent>
 													</Tooltip>
 												) : (
 													<span className="text-muted-foreground text-meta">-</span>

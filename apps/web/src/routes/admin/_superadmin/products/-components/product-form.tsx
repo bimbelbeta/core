@@ -102,6 +102,32 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 				price: "string >= 1",
 				type: ProductTypeSchema,
 				variant: ProductVariantSchema,
+				"credits?": "number | null",
+				"durationDays?": "number | null",
+				"fixedExpiryDay?": "number | null",
+			}).narrow((data, ctx) => {
+				if (data.variant === "credits" && (typeof data.credits !== "number" || data.credits < 1)) {
+					return ctx.reject({
+						path: ["credits"],
+						message: "Jumlah credits minimal 1",
+					});
+				}
+				if (data.variant === "monthly" && (typeof data.durationDays !== "number" || data.durationDays < 1)) {
+					return ctx.reject({
+						path: ["durationDays"],
+						message: "Durasi minimal 1 hari",
+					});
+				}
+				if (
+					data.variant === "fixed_date" &&
+					(typeof data.fixedExpiryDay !== "number" || data.fixedExpiryDay < 1 || data.fixedExpiryDay > 31)
+				) {
+					return ctx.reject({
+						path: ["fixedExpiryDay"],
+						message: "Tanggal expired harus antara 1 sampai 31",
+					});
+				}
+				return true;
 			}),
 		},
 	});

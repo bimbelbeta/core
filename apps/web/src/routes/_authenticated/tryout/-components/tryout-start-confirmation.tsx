@@ -1,4 +1,4 @@
-import { ClockIcon, GraduationCapIcon, ListChecksIcon } from "@phosphor-icons/react";
+import { GraduationCapIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
@@ -21,14 +21,6 @@ interface TryoutStartConfirmationProps {
 	children: React.ReactElement;
 	disabled?: boolean;
 	tryoutId?: number;
-}
-
-interface SubtestSummary {
-	id: number;
-	name: string;
-	order: number;
-	questionCount: number;
-	duration: number;
 }
 
 interface TargetUniversitySummaryProps {
@@ -76,77 +68,12 @@ function TargetUniversitySummary({
 	);
 }
 
-interface SubtestsSummaryListProps {
-	isPending: boolean;
-	subtests: SubtestSummary[];
-}
-
-function SubtestsSummaryList({ isPending, subtests }: SubtestsSummaryListProps) {
-	const totalQuestions = subtests.reduce((sum, subtest) => sum + subtest.questionCount, 0);
-	const totalDuration = subtests.reduce((sum, subtest) => sum + subtest.duration, 0);
-
-	return (
-		<div className="space-y-3">
-			<div className="flex items-center justify-between gap-2">
-				<Typography variant="subtitle4">Daftar Subtes</Typography>
-				{subtests.length > 0 && (
-					<Typography variant="caption" tone="muted">
-						{subtests.length} Subtes · {totalQuestions} Soal · {totalDuration} Menit
-					</Typography>
-				)}
-			</div>
-
-			{isPending ? (
-				<div className="space-y-2">
-					<Skeleton className="h-12 w-full" />
-					<Skeleton className="h-12 w-full" />
-					<Skeleton className="h-12 w-full" />
-				</div>
-			) : subtests.length > 0 ? (
-				<Card variant="flush">
-					<ul className="divide-y">
-						{subtests.map((subtest, index) => (
-							<li key={subtest.id} className="flex items-center justify-between gap-3 px-4 py-3">
-								<div className="flex min-w-0 items-center gap-3">
-									<span className="bg-primary-100 text-primary-800 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
-										{subtest.order ?? index + 1}
-									</span>
-									<Typography variant="body" weight="medium" truncate>
-										{subtest.name}
-									</Typography>
-								</div>
-								<div className="text-muted-foreground flex shrink-0 items-center gap-3 text-xs">
-									<span className="inline-flex items-center gap-1">
-										<ListChecksIcon className="size-3.5" />
-										{subtest.questionCount} Soal
-									</span>
-									<span className="inline-flex items-center gap-1">
-										<ClockIcon className="size-3.5" />
-										{subtest.duration} Menit
-									</span>
-								</div>
-							</li>
-						))}
-					</ul>
-				</Card>
-			) : (
-				<Card variant="panel" tone="muted">
-					<Typography variant="body" tone="muted">
-						Daftar subtes, jumlah soal, dan durasi akan ditampilkan saat pengerjaan dimulai.
-					</Typography>
-				</Card>
-			)}
-		</div>
-	);
-}
-
 function resolveTryoutMeta(
-	detail?: { category?: string | null; title?: string | null },
 	summary?: { category?: string | null; title?: string | null },
 	featured?: { category?: string | null; title?: string | null },
 ) {
-	const category = (detail?.category ?? summary?.category ?? featured?.category ?? "").toLowerCase();
-	const title = detail?.title ?? summary?.title ?? featured?.title ?? "Mulai Tryout";
+	const category = (summary?.category ?? featured?.category ?? "").toLowerCase();
+	const title = summary?.title ?? featured?.title ?? "Mulai Tryout";
 	return { isUtbk: category === "utbk", title };
 }
 
@@ -168,19 +95,8 @@ export function TryoutStartConfirmation({ children, disabled = false, tryoutId }
 		meta: { skipErrorToast: true },
 	});
 
-	const tryoutDetailQuery = useQuery({
-		...orpc.tryout.find.queryOptions({ input: { id: targetTryoutId ?? 0 } }),
-		enabled: isOpen && targetTryoutId !== undefined,
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
-
 	const tryoutSummary = publishedTryoutsQuery.data?.items.find((item) => item.id === targetTryoutId);
-	const { isUtbk, title: tryoutTitle } = resolveTryoutMeta(
-		tryoutDetailQuery.data,
-		tryoutSummary,
-		featuredTryoutQuery.data,
-	);
+	const { isUtbk, title: tryoutTitle } = resolveTryoutMeta(tryoutSummary, featuredTryoutQuery.data);
 
 	const targetUniversityQuery = useQuery({
 		...orpc.userSettings.findTarget.queryOptions(),
@@ -201,7 +117,6 @@ export function TryoutStartConfirmation({ children, disabled = false, tryoutId }
 
 	if (!targetTryoutId) return null;
 
-	const sortedSubtests = [...(tryoutDetailQuery.data?.subtests ?? [])].sort((a, b) => a.order - b.order);
 	const startErrorMessage = startTryoutMutation.error?.message ?? null;
 
 	const handleStart = () => {
@@ -227,7 +142,11 @@ export function TryoutStartConfirmation({ children, disabled = false, tryoutId }
 						/>
 					)}
 
-					<SubtestsSummaryList isPending={tryoutDetailQuery.isPending} subtests={sortedSubtests} />
+					<Card variant="panel" tone="muted">
+						<Typography variant="body" tone="muted">
+							Daftar subtes, jumlah soal, dan durasi akan ditampilkan saat pengerjaan dimulai.
+						</Typography>
+					</Card>
 
 					{startErrorMessage && <Typography tone="destructive">{startErrorMessage}</Typography>}
 				</div>

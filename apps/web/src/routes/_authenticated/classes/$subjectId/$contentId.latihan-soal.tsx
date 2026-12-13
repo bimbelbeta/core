@@ -1,7 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PracticeQuestion } from "@/components/classes/practice-question";
 import { PracticeQuestionHeader } from "@/components/classes/practice-question-header";
-import { BackButton } from "@/components/shared/back-button";
 import { EmptyState } from "@/components/shared/empty-state";
 import Loader from "@/components/shared/loader";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
@@ -14,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/classes/$subjectId/$conten
 });
 
 function RouteComponent() {
-	const { subjectId, contentId: rawContentId } = Route.useParams();
+	const { contentId: rawContentId } = Route.useParams();
 	const contentId = parseRouteParamToNumber(rawContentId);
 	const content = useContentWithProgress(contentId, "practiceQuestions");
 
@@ -32,9 +31,6 @@ function RouteComponent() {
 	if (!practiceQuestions) {
 		return (
 			<div className="space-y-4">
-				<div className="flex justify-start">
-					<BackButton to="/classes/$subjectId/$contentId/video" params={{ subjectId, contentId: rawContentId }} />
-				</div>
 				<Typography variant="subtitle4" as="p" tone="accent">
 					Latihan Soal
 				</Typography>

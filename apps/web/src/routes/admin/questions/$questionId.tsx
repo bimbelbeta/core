@@ -25,7 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Typography } from "@/components/ui/typography";
-import { extractTextFromTiptap } from "@/lib/content-text";
+import { hasTiptapContent } from "@/lib/content-text";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -123,7 +123,7 @@ function QuestionDetailPage() {
 						/>
 
 						<AdminSection title="Pembahasan">
-							{extractTextFromTiptap(question.discussion) ? (
+							{hasTiptapContent(question.discussion) ? (
 								<TiptapRenderer
 									content={question.discussion}
 									className="bg-muted/30 max-w-none rounded-md border p-4"

@@ -87,9 +87,125 @@ function ToolbarButton({
 
 type ImageSubmitState = { status: "idle" } | { status: "checking" } | { status: "error"; message: string };
 
-function EditorToolbar({ editor }: { editor: Editor }) {
+function HighlightPopover({ editor }: { editor: Editor }) {
+	return (
+		<Popover>
+			<PopoverTrigger
+				render={
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-xs"
+						aria-label="Highlight"
+						title="Highlight"
+						className={cn(editor.isActive("highlight") && "bg-muted text-foreground")}
+					/>
+				}
+			>
+				<HighlighterIcon />
+			</PopoverTrigger>
+			<PopoverContent className="flex w-auto items-center gap-1.5 p-2">
+				{HIGHLIGHT_COLORS.map((color) => (
+					<button
+						key={color.value}
+						type="button"
+						aria-label={color.label}
+						title={color.label}
+						onClick={() => editor.chain().focus().toggleHighlight({ color: color.value }).run()}
+						className="border-border size-5 cursor-(--cursor-interactive) rounded-full border"
+						style={{ backgroundColor: color.value }}
+					/>
+				))}
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon-xs"
+					aria-label="Hapus highlight"
+					onClick={() => editor.chain().focus().unsetHighlight().run()}
+				>
+					<TrashIcon />
+				</Button>
+			</PopoverContent>
+		</Popover>
+	);
+}
+
+function LinkPopover({ editor }: { editor: Editor }) {
 	const [linkOpen, setLinkOpen] = useState(false);
 	const [linkUrl, setLinkUrl] = useState("");
+
+	const applyLink = () => {
+		const trimmed = linkUrl.trim();
+		if (trimmed) {
+			editor.chain().focus().extendMarkRange("link").setLink({ href: trimmed }).run();
+		} else {
+			editor.chain().focus().unsetLink().run();
+		}
+		setLinkOpen(false);
+	};
+
+	return (
+		<Popover
+			open={linkOpen}
+			onOpenChange={(open) => {
+				setLinkOpen(open);
+				if (open) {
+					const href = editor.getAttributes("link").href;
+					setLinkUrl(typeof href === "string" ? href : "");
+				}
+			}}
+		>
+			<PopoverTrigger
+				render={
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-xs"
+						aria-label="Link"
+						title="Link"
+						className={cn(editor.isActive("link") && "bg-muted text-foreground")}
+					/>
+				}
+			>
+				<LinkIcon />
+			</PopoverTrigger>
+			<PopoverContent className="flex w-72 items-center gap-1.5 p-2">
+				<Input
+					type="url"
+					placeholder="https://..."
+					value={linkUrl}
+					onChange={(e) => setLinkUrl(e.target.value)}
+					onKeyDown={(e) => {
+						if (e.key === "Enter") {
+							e.preventDefault();
+							applyLink();
+						}
+					}}
+					className="h-8 text-xs"
+				/>
+				<Button type="button" size="xs" onClick={applyLink}>
+					Simpan
+				</Button>
+				{editor.isActive("link") && (
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-xs"
+						aria-label="Hapus link"
+						onClick={() => {
+							editor.chain().focus().unsetLink().run();
+							setLinkOpen(false);
+						}}
+					>
+						<TrashIcon />
+					</Button>
+				)}
+			</PopoverContent>
+		</Popover>
+	);
+}
+
+function ImagePopover({ editor }: { editor: Editor }) {
 	const [imageOpen, setImageOpen] = useState(false);
 	const [imageUrl, setImageUrl] = useState("");
 	const [imageSubmitState, setImageSubmitState] = useState<ImageSubmitState>({ status: "idle" });
@@ -102,16 +218,6 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 			setImageUrl("");
 			setImageSubmitState({ status: "idle" });
 		}
-	};
-
-	const applyLink = () => {
-		const trimmed = linkUrl.trim();
-		if (trimmed) {
-			editor.chain().focus().extendMarkRange("link").setLink({ href: trimmed }).run();
-		} else {
-			editor.chain().focus().unsetLink().run();
-		}
-		setLinkOpen(false);
 	};
 
 	const applyImage = async () => {
@@ -144,6 +250,52 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 	const isCheckingImage = imageSubmitState.status === "checking";
 
 	return (
+		<Popover open={imageOpen} onOpenChange={handleImageOpenChange}>
+			<PopoverTrigger
+				render={
+					<Button type="button" variant="ghost" size="icon-xs" aria-label="Sisipkan gambar" title="Sisipkan gambar" />
+				}
+			>
+				<ImageIcon />
+			</PopoverTrigger>
+			<PopoverContent className="flex w-80 flex-col gap-2 p-2.5">
+				<div className="flex items-center gap-1.5">
+					<Input
+						type="url"
+						placeholder="https://..."
+						value={imageUrl}
+						autoFocus
+						disabled={isCheckingImage}
+						onChange={(e) => {
+							setImageUrl(e.target.value);
+							if (imageSubmitState.status === "error") {
+								setImageSubmitState({ status: "idle" });
+							}
+						}}
+						onKeyDown={(e) => {
+							if (e.key === "Enter") {
+								e.preventDefault();
+								void applyImage();
+							}
+						}}
+						className="h-8 text-xs"
+					/>
+					<Button type="button" size="xs" disabled={isCheckingImage} onClick={() => void applyImage()}>
+						{isCheckingImage ? "Memeriksa..." : "Tambah"}
+					</Button>
+				</div>
+				{imageSubmitState.status === "error" && (
+					<p role="alert" className="text-destructive text-xs leading-snug">
+						{imageSubmitState.message}
+					</p>
+				)}
+			</PopoverContent>
+		</Popover>
+	);
+}
+
+function EditorToolbar({ editor }: { editor: Editor }) {
+	return (
 		<div className="border-border bg-muted/30 flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1">
 			<ToolbarButton label="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
 				<ArrowCounterClockwiseIcon />
@@ -173,7 +325,7 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 					{HEADING_LEVELS.map((level) => (
 						<DropdownMenuItem
 							key={level}
-							onClick={() => editor.chain().focus().toggleHeading({ level }).run()}
+							onSelect={() => editor.chain().focus().toggleHeading({ level }).run()}
 							className={cn(editor.isActive("heading", { level }) && "bg-muted font-semibold")}
 						>
 							Heading {level}
@@ -201,13 +353,13 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 					<ListBulletsIcon />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start">
-					<DropdownMenuItem onClick={() => editor.chain().focus().toggleBulletList().run()}>
+					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleBulletList().run()}>
 						<ListBulletsIcon /> Bullet List
 					</DropdownMenuItem>
-					<DropdownMenuItem onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleOrderedList().run()}>
 						<ListNumbersIcon /> Ordered List
 					</DropdownMenuItem>
-					<DropdownMenuItem onClick={() => editor.chain().focus().toggleTaskList().run()}>
+					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleTaskList().run()}>
 						<CheckSquareIcon /> Task List
 					</DropdownMenuItem>
 				</DropdownMenuContent>
@@ -266,102 +418,8 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 				<TextUnderlineIcon />
 			</ToolbarButton>
 
-			<Popover>
-				<PopoverTrigger
-					render={
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							aria-label="Highlight"
-							title="Highlight"
-							className={cn(editor.isActive("highlight") && "bg-muted text-foreground")}
-						/>
-					}
-				>
-					<HighlighterIcon />
-				</PopoverTrigger>
-				<PopoverContent className="flex w-auto items-center gap-1.5 p-2">
-					{HIGHLIGHT_COLORS.map((color) => (
-						<button
-							key={color.value}
-							type="button"
-							aria-label={color.label}
-							title={color.label}
-							onClick={() => editor.chain().focus().toggleHighlight({ color: color.value }).run()}
-							className="border-border size-5 cursor-(--cursor-interactive) rounded-full border"
-							style={{ backgroundColor: color.value }}
-						/>
-					))}
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-xs"
-						aria-label="Hapus highlight"
-						onClick={() => editor.chain().focus().unsetHighlight().run()}
-					>
-						<TrashIcon />
-					</Button>
-				</PopoverContent>
-			</Popover>
-
-			<Popover
-				open={linkOpen}
-				onOpenChange={(open) => {
-					setLinkOpen(open);
-					if (open) {
-						const href = editor.getAttributes("link").href;
-						setLinkUrl(typeof href === "string" ? href : "");
-					}
-				}}
-			>
-				<PopoverTrigger
-					render={
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							aria-label="Link"
-							title="Link"
-							className={cn(editor.isActive("link") && "bg-muted text-foreground")}
-						/>
-					}
-				>
-					<LinkIcon />
-				</PopoverTrigger>
-				<PopoverContent className="flex w-72 items-center gap-1.5 p-2">
-					<Input
-						type="url"
-						placeholder="https://..."
-						value={linkUrl}
-						onChange={(e) => setLinkUrl(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								e.preventDefault();
-								applyLink();
-							}
-						}}
-						className="h-8 text-xs"
-					/>
-					<Button type="button" size="xs" onClick={applyLink}>
-						Simpan
-					</Button>
-					{editor.isActive("link") && (
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							aria-label="Hapus link"
-							onClick={() => {
-								editor.chain().focus().unsetLink().run();
-								setLinkOpen(false);
-							}}
-						>
-							<TrashIcon />
-						</Button>
-					)}
-				</PopoverContent>
-			</Popover>
+			<HighlightPopover editor={editor} />
+			<LinkPopover editor={editor} />
 
 			<Separator orientation="vertical" className="mx-1 h-5" />
 
@@ -413,47 +471,7 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 
 			<Separator orientation="vertical" className="mx-1 h-5" />
 
-			<Popover open={imageOpen} onOpenChange={handleImageOpenChange}>
-				<PopoverTrigger
-					render={
-						<Button type="button" variant="ghost" size="icon-xs" aria-label="Sisipkan gambar" title="Sisipkan gambar" />
-					}
-				>
-					<ImageIcon />
-				</PopoverTrigger>
-				<PopoverContent className="flex w-80 flex-col gap-2 p-2.5">
-					<div className="flex items-center gap-1.5">
-						<Input
-							type="url"
-							placeholder="https://..."
-							value={imageUrl}
-							autoFocus
-							disabled={isCheckingImage}
-							onChange={(e) => {
-								setImageUrl(e.target.value);
-								if (imageSubmitState.status === "error") {
-									setImageSubmitState({ status: "idle" });
-								}
-							}}
-							onKeyDown={(e) => {
-								if (e.key === "Enter") {
-									e.preventDefault();
-									void applyImage();
-								}
-							}}
-							className="h-8 text-xs"
-						/>
-						<Button type="button" size="xs" disabled={isCheckingImage} onClick={() => void applyImage()}>
-							{isCheckingImage ? "Memeriksa..." : "Tambah"}
-						</Button>
-					</div>
-					{imageSubmitState.status === "error" && (
-						<p role="alert" className="text-destructive text-xs leading-snug">
-							{imageSubmitState.message}
-						</p>
-					)}
-				</PopoverContent>
-			</Popover>
+			<ImagePopover editor={editor} />
 		</div>
 	);
 }

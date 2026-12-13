@@ -21,7 +21,7 @@ export function TagInput({ value, onChange, placeholder = "Tambah tag...", maxLe
 						<ComboboxChip
 							key={tag}
 							value={tag}
-							className="bg-muted text-foreground/80 data-highlighted:ring-ring/50 inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2 text-xs font-medium data-highlighted:ring-2"
+							className="bg-muted text-foreground/80 focus:ring-ring/50 inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2 text-xs font-medium outline-none focus:ring-2"
 						>
 							{tag}
 							<ComboboxChipRemove
