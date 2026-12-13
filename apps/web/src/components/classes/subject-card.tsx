@@ -38,12 +38,9 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 
 	return (
 		<Card variant="subject" className="relative overflow-hidden">
-			{/* Lock overlay for premium content */}
 			{isLocked && (
 				<>
-					{/* Dark overlay */}
 					<div className="absolute inset-0 z-5 bg-black/40" />
-					{/* Lock badge */}
 					<div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 transition-opacity duration-300">
 						<div className="flex items-center justify-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 backdrop-blur-sm">
 							<LockKeyIcon size={16} className="text-white" weight="fill" />
@@ -113,10 +110,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 				)}
 			</div>
 
-			{/* Edit Subject Dialog */}
 			<EditSubjectDialog open={editOpen} onOpenChange={setEditOpen} subject={subject} />
-
-			{/* Delete Subject Dialog */}
 			<DeleteSubjectDialog open={deleteOpen} onOpenChange={setDeleteOpen} subject={subject} />
 		</Card>
 	);
