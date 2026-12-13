@@ -20,6 +20,8 @@ export type ReadRepository = Pick<
 	TryoutRepository,
 	| "findTryoutById"
 	| "findPublishedTryoutWithSubtests"
+	| "findPublishedTryoutPreview"
+	| "findAttempt"
 	| "findAttemptWithSubtestAttempts"
 	| "listForMember"
 	| "listActiveAttempts"
@@ -127,6 +129,23 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			if (data.completedAt) status = "finished";
 
 			return { ...data, status };
+		},
+
+		async preview(input: { id: number }, caller: Session["user"]) {
+			const [tryoutData, attempt] = await Promise.all([
+				repository.findPublishedTryoutPreview(input.id),
+				repository.findAttempt(input.id, caller.id),
+			]);
+			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
+
+			const visibleAttempt = attempt && !attempt.isRevoked ? attempt : null;
+			return {
+				...tryoutData,
+				isOpen: availabilityOf(tryoutData, new Date()) === "open",
+				attemptId: visibleAttempt?.id ?? null,
+				attemptNumber: visibleAttempt?.attemptNumber ?? null,
+				attemptStatus: visibleAttempt?.status ?? null,
+			};
 		},
 
 		async find(input: { id: number }, caller: Session["user"]) {
