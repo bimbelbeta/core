@@ -26,7 +26,8 @@ export function useTryoutRouteLevel(pathname: string) {
 		meta: { skipErrorToast: true },
 	});
 
-	const listedCategory = tryoutId !== null ? list.data?.items.find((item) => item.id === tryoutId)?.category : undefined;
+	const listedCategory =
+		tryoutId !== null ? list.data?.items.find((item) => item.id === tryoutId)?.category : undefined;
 	const category = result.data?.tryout.category ?? listedCategory;
 	if (category === undefined) return undefined;
 	return category === "utbk" ? "utbk" : "tka";
