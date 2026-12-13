@@ -46,6 +46,9 @@ type QuestionValidation =
 			status: "too_few_complex_choices";
 	  }
 	| {
+			status: "complex_no_correct_choice";
+	  }
+	| {
 			status: "essay_has_choices";
 	  };
 const QUESTION_VALIDATION_MESSAGES: Record<QuestionValidation["status"], string> = {
@@ -53,6 +56,7 @@ const QUESTION_VALIDATION_MESSAGES: Record<QuestionValidation["status"], string>
 	too_many_choices: "Maksimal 7 pilihan jawaban",
 	incorrect_choice_count: "Multiple choice harus memiliki tepat 1 pilihan yang benar",
 	too_few_complex_choices: "Pilihan majemuk kompleks harus memiliki minimal 2 pilihan",
+	complex_no_correct_choice: "Pilihan ganda kompleks harus memiliki minimal satu jawaban benar",
 	essay_has_choices: "Soal essay tidak boleh memiliki pilihan jawaban",
 };
 function validateQuestion(input: {
@@ -69,11 +73,12 @@ function validateQuestion(input: {
 			return { status: "incorrect_choice_count" };
 		}
 	}
-	if (input.type === "multiple_choice_complex" && (!choices || choices.length < 2)) {
-		return { status: "too_few_complex_choices" };
-	}
-	if (input.type === "multiple_choice_complex" && choices && choices.length > CHOICE_CODES.length) {
-		return { status: "too_many_choices" };
+	if (input.type === "multiple_choice_complex") {
+		if (!choices || choices.length < 2) return { status: "too_few_complex_choices" };
+		if (choices.length > CHOICE_CODES.length) return { status: "too_many_choices" };
+		if (choices.filter((choice) => choice.isCorrect).length < 1) {
+			return { status: "complex_no_correct_choice" };
+		}
 	}
 	if (input.type === "essay" && choices && choices.length > 0) return { status: "essay_has_choices" };
 	return null;
@@ -278,7 +283,21 @@ export function createQuestionService({ repository }: { repository: QuestionRepo
 				isCorrect?: boolean;
 			} = {};
 			if (input.content !== undefined) updateData.content = input.content;
-			if (input.isCorrect !== undefined) updateData.isCorrect = input.isCorrect;
+			if (input.isCorrect !== undefined) {
+				const existingChoice = await repository.findChoice(input.id);
+				if (!existingChoice) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
+				const parentQuestion = await repository.findQuestion(existingChoice.questionId);
+				if (parentQuestion?.type === "multiple_choice") {
+					const siblings = await repository.listChoices(existingChoice.questionId);
+					const nextCorrectCount = siblings.filter((choice) =>
+						choice.id === existingChoice.id ? input.isCorrect : choice.isCorrect,
+					).length;
+					if (nextCorrectCount !== 1) {
+						throw new DomainError("BAD_REQUEST", QUESTION_VALIDATION_MESSAGES.incorrect_choice_count);
+					}
+				}
+				updateData.isCorrect = input.isCorrect;
+			}
 			const updated = await repository.updateChoice(input.id, updateData);
 			if (!updated) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
 		},
