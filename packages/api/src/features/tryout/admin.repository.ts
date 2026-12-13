@@ -10,7 +10,14 @@ import {
 import { studyProgram, university } from "@bimbelbeta/db/schema/university";
 import { and, asc, desc, eq, getTableColumns, gt, ilike, inArray, lt, sql } from "drizzle-orm";
 import { escapeLikePattern } from "@/lib/utils";
-import type { AttemptRow, SubtestInsert, SubtestRow, TryoutInsert, TryoutRow } from "./repository";
+import {
+	type AttemptRow,
+	officialRankEligibility,
+	type SubtestInsert,
+	type SubtestRow,
+	type TryoutInsert,
+	type TryoutRow,
+} from "./repository";
 import { createScoringRepository, type ExportSubtestScoreRow } from "./scoring.repository";
 
 export type { ExportSubtestScoreRow };
@@ -30,6 +37,11 @@ export type SubtestScorePair = {
 	tryoutAttemptId: number;
 	subtestId: number;
 	score: number | null;
+};
+
+export type AttemptRankRow = {
+	attemptId: number;
+	rank: number;
 };
 
 export type ExportAttemptRow = Pick<
@@ -160,11 +172,34 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.orderBy(asc(tryoutSubtestAttempt.subtestId));
 	}
 
+	async function listAttemptRanks(tryoutId: number, attemptIds: number[]): Promise<AttemptRankRow[]> {
+		if (attemptIds.length === 0) return [];
+		const ranked = client.$with("ranked").as(
+			client
+				.select({
+					attemptId: tryoutAttempt.id,
+					rank: sql<number>`dense_rank() over (order by ${tryoutAttempt.score} desc)::int`.as("rank"),
+				})
+				.from(tryoutAttempt)
+				.where(and(eq(tryoutAttempt.tryoutId, tryoutId), officialRankEligibility())),
+		);
+
+		return client
+			.with(ranked)
+			.select({
+				attemptId: ranked.attemptId,
+				rank: ranked.rank,
+			})
+			.from(ranked)
+			.where(inArray(ranked.attemptId, attemptIds));
+	}
+
 	async function listExportAttempts(tryoutId: number, includeRetakes: boolean): Promise<ExportAttemptRow[]> {
 		const eligibleForRank = sql`
 			${tryoutAttempt.attemptNumber} = 1
 			and ${tryoutAttempt.status} = 'finished'
 			and ${tryoutAttempt.score} is not null
+			and not ${tryoutAttempt.isRevoked}
 		`;
 		const rank = sql<number | null>`
 			case when ${eligibleForRank} then dense_rank() over (
@@ -284,6 +319,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 		deleteTryout,
 		listAttemptsWithUsers,
 		listSubtestAttemptScores,
+		listAttemptRanks,
 		listExportAttempts,
 		listExportSubtestScores,
 		findSubtestById,
