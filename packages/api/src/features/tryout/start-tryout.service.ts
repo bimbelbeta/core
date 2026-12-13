@@ -4,6 +4,7 @@ import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { availabilityOf } from "./availability";
 import { createTryoutRepository, type TryoutRepository, type TryoutTransaction } from "./repository";
+import { submitService } from "./submit.service";
 import { computeOverallDeadline } from "./timeline";
 import { runInTransaction } from "./transaction";
 
@@ -15,6 +16,7 @@ export type StartTryoutRepository = Pick<
 export type StartTryoutDependencies = {
 	repository: StartTryoutRepository;
 	withTransaction: <T>(fn: (tx: Omit<TryoutTransaction<StartTryoutRepository>, "scoring">) => Promise<T>) => Promise<T>;
+	reconcileFindAttempt?: (tryoutId: number, userId: string, now: Date) => Promise<unknown>;
 };
 
 export type StartTryoutInput = {
@@ -30,7 +32,10 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 
 	return {
 		async start(input: StartTryoutInput, caller: Session["user"]) {
-			const tryoutData = await repository.findPublishedTryoutWithSubtests(input.id);
+			const [tryoutData, initialAttempt] = await Promise.all([
+				repository.findPublishedTryoutWithSubtests(input.id),
+				repository.findAttempt(input.id, caller.id),
+			]);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 			const now = new Date();
@@ -38,7 +43,18 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 			if (availability === "upcoming") throw new DomainError("BAD_REQUEST", "Tryout belum dimulai");
 			if (availability === "expired") throw new DomainError("BAD_REQUEST", "Tryout sudah selesai");
 
-			const existingAttempt = await repository.findAttempt(input.id, caller.id);
+			let existingAttempt = initialAttempt;
+			if (
+				existingAttempt &&
+				!existingAttempt.isRevoked &&
+				existingAttempt.status === "ongoing" &&
+				input.retake &&
+				existingAttempt.deadline <= now &&
+				deps.reconcileFindAttempt
+			) {
+				await deps.reconcileFindAttempt(input.id, caller.id, now);
+				existingAttempt = await repository.findAttempt(input.id, caller.id);
+			}
 			if (!existingAttempt) {
 				if (input.retake) {
 					throw new DomainError("BAD_REQUEST", "Belum ada pengerjaan tryout yang selesai untuk diulang");
@@ -128,4 +144,5 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 export const startTryoutService = createStartTryoutService({
 	repository: createTryoutRepository(db),
 	withTransaction: runInTransaction,
+	reconcileFindAttempt: (tryoutId, userId, now) => submitService.reconcileFindAttempt(tryoutId, userId, now),
 });
