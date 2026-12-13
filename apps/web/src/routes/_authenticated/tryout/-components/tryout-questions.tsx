@@ -6,7 +6,6 @@ import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { QuestionBody } from "./question-body";
 import { QuestionFooter } from "./question-footer";
-import { QuestionGrid } from "./question-grid";
 import { QuestionHeader } from "./question-header";
 
 type CountdownProps = {
@@ -100,20 +99,15 @@ export function TryoutQuestions({ countdownProps, data }: TryoutQuestionsProps) 
 		useTryoutStore.setState({ raguRaguIds: newRaguRaguIds });
 	}, [questions, setComplexAnswer, setEssayAnswer, setAnswer]);
 
-	const showQuestionGrid = useTryoutStore((state) => state.showQuestionGrid);
-
 	if (!data?.currentSubtest || !currentQuestion || view === "greeting") {
 		return null;
 	}
 
 	return (
-		<div className="flex gap-2 max-lg:flex-col-reverse">
-			<Card variant="panel" className="flex-1">
-				<QuestionHeader countdownProps={countdownProps} />
-				<QuestionBody />
-				<QuestionFooter />
-			</Card>
-			{showQuestionGrid && <QuestionGrid />}
-		</div>
+		<Card variant="panel" className="flex-1">
+			<QuestionHeader countdownProps={countdownProps} />
+			<QuestionBody />
+			<QuestionFooter />
+		</Card>
 	);
 }

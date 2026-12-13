@@ -17,6 +17,8 @@ export const buttonVariants = cva(
 				outline: "border-border bg-card text-foreground hover:bg-muted border disabled:opacity-50",
 				"outline-primary":
 					"border-primary-600 text-foreground border bg-transparent hover:bg-transparent disabled:opacity-50",
+				"outline-secondary":
+					"border-secondary-700 text-secondary-700 hover:bg-secondary-100 border bg-white font-normal shadow-xs disabled:opacity-50",
 				"outline-subtle":
 					"bg-primary-100 text-primary-800 hover:bg-primary-200 border border-transparent disabled:opacity-50",
 				auth: "bg-secondary-700 hover:bg-secondary-800 focus-visible:ring-primary-600 text-white disabled:opacity-50",

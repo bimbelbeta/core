@@ -69,7 +69,7 @@ export function TryoutBreak() {
 					{unit} {data.completedSubtests} selesai, istirahat sebentar
 				</Typography>
 				<Typography tone="muted">
-					{unit} berikutnya: {nextSubtest.name} ({nextSubtest.questionCount} soal · {nextSubtest.duration} menit)
+					{unit} berikutnya: {nextSubtest.name} ({nextSubtest.duration} menit)
 				</Typography>
 				<p role="timer" className="text-secondary-700 text-6xl font-bold tabular-nums sm:text-7xl">
 					{formatBreakCountdown(remainingMs)}

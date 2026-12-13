@@ -1,27 +1,21 @@
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CheckSquareIcon, SquareIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowRightIcon, CheckSquareIcon, SquareIcon } from "@phosphor-icons/react";
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import { useExamUnit } from "../-hooks/use-exam-unit";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
+import { ExamNoticeDialog } from "./exam-notice-dialog";
 
 export function QuestionFooter() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
-	const [isDialogOpen, setIsDialogOpen] = useState(false);
+	const [notice, setNotice] = useState<"finish" | "locked" | null>(null);
+	const { unitLower } = useExamUnit();
 	const queryClient = useQueryClient();
 	const { currentQuestionIndex, setView, nextQuestion, prevQuestion, currentQuestion, raguRaguIds } = useTryoutStore();
 	const savingAnswerCount = useIsMutating({ mutationKey: orpc.tryout.saveAnswer.mutationKey() });
@@ -47,7 +41,7 @@ export function QuestionFooter() {
 				if (data.tryoutCompleted) {
 					toast.success("Selamat, kamu telah menyelesaikan tryout!");
 				}
-				setIsDialogOpen(false);
+				setNotice(null);
 				setView("greeting");
 			},
 			onError: (error: Error) => {
@@ -69,7 +63,7 @@ export function QuestionFooter() {
 
 	const handleNext = () => {
 		if (isLastQuestion) {
-			setIsDialogOpen(true);
+			setNotice(nextSubtest ? "locked" : "finish");
 		} else {
 			nextQuestion();
 		}
@@ -94,69 +88,57 @@ export function QuestionFooter() {
 
 	return (
 		<>
-			<div className="flex items-center justify-between gap-1">
-				<Button onClick={handlePrev} isPending={submitSubtestMutation.isPending} disabled={currentQuestionIndex === 0}>
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<Button
+					variant="outline-secondary"
+					onClick={handlePrev}
+					isPending={submitSubtestMutation.isPending}
+					disabled={currentQuestionIndex === 0}
+				>
 					<ArrowLeftIcon weight="bold" />
-					<span className="max-sm:hidden">Sebelumnya</span>
+					Sebelumnya
 				</Button>
 
-				<Button
-					isPending={toggleRaguRaguMutation.isPending}
-					variant={"warning"}
-					onClick={handleRaguRagu}
-					disabled={toggleRaguRaguMutation.isPending}
-				>
-					{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
-					Ragu-ragu
-				</Button>
+				<div className="max-sm:order-last max-sm:basis-full">
+					<Button
+						className="w-full"
+						isPending={toggleRaguRaguMutation.isPending}
+						variant="warning"
+						onClick={handleRaguRagu}
+						disabled={toggleRaguRaguMutation.isPending}
+					>
+						{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
+						Ragu-Ragu
+					</Button>
+				</div>
 
 				<Button onClick={handleNext} isPending={submitSubtestMutation.isPending}>
-					{isLastQuestion ? (
-						<>
-							<span className="max-sm:hidden">Selesai</span>
-							<CheckIcon weight="bold" />
-						</>
-					) : (
-						<>
-							<span className="max-sm:hidden">Selanjutnya</span>
-							<ArrowRightIcon weight="bold" />
-						</>
-					)}
+					Selanjutnya
+					<ArrowRightIcon weight="bold" />
 				</Button>
 			</div>
 
-			<Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-				<DialogContent>
-					<DialogHeader>
-						<DialogTitle>Selesaikan Subtest?</DialogTitle>
-						<DialogDescription>
-							{nextSubtest ? (
-								<span>
-									Anda akan melanjutkan ke subtest berikutnya: <strong>{nextSubtest.name}</strong>. Anda tidak akan
-									dapat mengubah jawaban Anda lagi, pastikan semua jawaban sudah sesuai.
-								</span>
-							) : (
-								"Anda akan menyelesaikan tryout ini."
-							)}
-						</DialogDescription>
-					</DialogHeader>
-					<DialogFooter>
-						<DialogClose render={<Button variant="outline" />}>Batal</DialogClose>
-						<Button
-							isPending={submitSubtestMutation.isPending || isSavingAnswer}
-							pendingText={submitSubtestMutation.isPending ? "Memindahkan..." : "Menyimpan jawaban..."}
-							onClick={handleConfirmSubmit}
-							disabled={submitSubtestMutation.isPending || isSavingAnswer}
-						>
-							{submitSubtestMutation.isPending
-								? "Memindahkan..."
-								: isSavingAnswer
-									? "Menyimpan jawaban..."
-									: "Ya, Lanjutkan"}
-						</Button>
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
+			<ExamNoticeDialog
+				open={notice === "locked"}
+				subtitle="Waktu belum habis"
+				description={`Waktu belum habis, kamu belum bisa berganti ${unitLower}.`}
+				onClose={() => setNotice(null)}
+			/>
+			<ExamNoticeDialog
+				open={notice === "finish"}
+				subtitle="Selesai Mengerjakan"
+				description="Apakah kamu yakin sudah selesai?"
+				onClose={() => setNotice(null)}
+				action={
+					<Button
+						isPending={submitSubtestMutation.isPending || isSavingAnswer}
+						pendingText={submitSubtestMutation.isPending ? "Mengumpulkan..." : "Menyimpan jawaban..."}
+						onClick={handleConfirmSubmit}
+					>
+						Sudah Selesai
+					</Button>
+				}
+			/>
 		</>
 	);
 }

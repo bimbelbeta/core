@@ -10,8 +10,8 @@ export function QuestionPanel() {
 	return (
 		<div
 			className={cn(
-				"flex h-full min-h-0 flex-col overflow-hidden border-dashed",
-				isComplexQuestion ? "border-b-2 pb-4" : "lg:border-r-2 lg:pr-4",
+				"flex h-full min-h-0 flex-col overflow-hidden",
+				isComplexQuestion ? "border-b pb-4" : "max-lg:border-b max-lg:pb-4 lg:border-r lg:pr-4",
 			)}
 		>
 			<div className="flex-1 overflow-y-auto">
