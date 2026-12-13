@@ -21,9 +21,10 @@ const LABEL = "Pilih Gambar dari Bank Soal";
 function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: string) => void }) {
 	const { data, isPending, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
 		orpc.admin.tryout.questions.listImages.infiniteOptions({
-			input: (pageParam) => ({ after: pageParam, limit: 24, search: search || undefined }),
-			getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
-			initialPageParam: undefined as string | undefined,
+			input: (pageParam) => ({ after: pageParam || undefined, limit: 24, search: search || undefined }),
+			getNextPageParam: (lastPage) =>
+				lastPage.pageInfo.hasNextPage ? (lastPage.pageInfo.endCursor ?? undefined) : undefined,
+			initialPageParam: "",
 		}),
 	);
 
