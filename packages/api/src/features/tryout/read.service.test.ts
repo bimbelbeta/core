@@ -796,6 +796,7 @@ describe("history and result", () => {
 				questionCount: 10,
 			},
 		]);
+		expect(found.isRetake).toBe(false);
 		expect(found.allAttempts).toEqual([
 			{ id: 8, attemptNumber: 1, score: 700, status: "finished", completedAt },
 			{ id: 9, attemptNumber: 2, score: 850, status: "finished", completedAt },
@@ -847,6 +848,46 @@ describe("history and result", () => {
 		expect(found.maxScore).toBe(100);
 		expect(found.score).toBe(66.67);
 		expect(found.subtestAttempts[0]).toMatchObject({ score: 66.67, correctCount: 2, questionCount: 3 });
+	});
+
+	test("populates allAttempts and marks isRetake for retake results", async () => {
+		const completedAt1 = new Date("2026-01-01T10:00:00Z");
+		const completedAt2 = new Date("2026-01-02T10:00:00Z");
+		const userFinishedAttempts: UserFinishedAttemptSummary[] = [
+			{ id: 8, attemptNumber: 1, score: 650, status: "finished", completedAt: completedAt1 },
+			{ id: 9, attemptNumber: 2, score: 820, status: "finished", completedAt: completedAt2 },
+		];
+		const result: ResultRow = {
+			id: 9,
+			attemptNumber: 2,
+			startedAt: new Date("2026-01-02T09:00:00Z"),
+			score: 820,
+			deadline: new Date("2100-01-01"),
+			completedAt: completedAt2,
+			status: "finished",
+			usedCredit: false,
+			usedAccessCode: false,
+			tryout: {
+				id: 1,
+				title: "Tryout",
+				category: "utbk",
+				passingGrade: 600,
+				subtests: [{ id: 10, name: "First", duration: 30 }],
+			},
+			subtestAttempts: [{ id: 6, subtestId: 10, status: "finished", completedAt: completedAt2, score: 820 }],
+		};
+		const { service } = makeService({
+			...baseOverrides(),
+			result,
+			userFinishedAttempts,
+			scoringInputs: [{ tryoutId: 1, scoringMap: { "10": 900 }, questionCount: 10 }],
+		});
+
+		const found = await service.result({ attemptId: 9 }, caller);
+
+		expect(found.attemptNumber).toBe(2);
+		expect(found.isRetake).toBe(true);
+		expect(found.allAttempts).toEqual(userFinishedAttempts);
 	});
 });
 
@@ -915,6 +956,27 @@ describe("subtest review", () => {
 		});
 		expect(result.questions[1]?.essayCorrectAnswer).toBe("Kunci esai");
 		expect(result.subtest).toEqual({ name: "First" });
+		expect(result.attemptNumber).toBe(1);
+		expect(result.isRetake).toBe(false);
+	});
+
+	test("marks retake attempts in review response", async () => {
+		const { service } = makeService({
+			...baseOverrides(),
+			reviewAttempt: {
+				id: 9,
+				attemptNumber: 2,
+				tryout: { id: 1, title: "Tryout", category: "utbk" },
+				subtestAttempts: [subtestAttemptFinished],
+			},
+			subtestName: { name: "First" },
+			subtestQuestionRows: [questionRows],
+		});
+
+		const result = await service.review({ attemptId: 9, subtestId: 10 }, caller);
+
+		expect(result.attemptNumber).toBe(2);
+		expect(result.isRetake).toBe(true);
 	});
 
 	test("rejects a removed subtest after the attempt check", async () => {
@@ -1055,9 +1117,7 @@ describe("tryout ranking", () => {
 
 		const result = await service.ranking({ id: 1, search: "   " }, caller);
 
-		expect(rankingQueries).toEqual([
-			{ tryoutId: 1, limit: 20, backward: false, cursor: undefined, search: undefined, universityId: undefined },
-		]);
+		expect(rankingQueries).toEqual([]);
 		expect(result.myRank).toBeNull();
 		expect(result.items).toEqual([]);
 	});
