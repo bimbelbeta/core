@@ -271,6 +271,18 @@ export function createTryoutRepository(client: DbClient) {
 		level,
 		category,
 	}: MemberListQuery): Promise<MemberTryoutListItem[]> {
+		const latestAttempt = client
+			.selectDistinctOn([tryoutAttempt.tryoutId], {
+				id: tryoutAttempt.id,
+				tryoutId: tryoutAttempt.tryoutId,
+				attemptNumber: tryoutAttempt.attemptNumber,
+				status: tryoutAttempt.status,
+			})
+			.from(tryoutAttempt)
+			.where(eq(tryoutAttempt.userId, userId))
+			.orderBy(tryoutAttempt.tryoutId, desc(tryoutAttempt.attemptNumber))
+			.as("latest_attempt");
+
 		return client
 			.select({
 				id: tryout.id,
@@ -278,13 +290,13 @@ export function createTryoutRepository(client: DbClient) {
 				passingGrade: tryout.passingGrade,
 				startsAt: tryout.startsAt,
 				endsAt: tryout.endsAt,
-				attemptId: tryoutAttempt.id,
-				attemptNumber: tryoutAttempt.attemptNumber,
+				attemptId: latestAttempt.id,
+				attemptNumber: latestAttempt.attemptNumber,
 				category: tryout.category,
-				attemptStatus: tryoutAttempt.status,
+				attemptStatus: latestAttempt.status,
 			})
 			.from(tryout)
-			.leftJoin(tryoutAttempt, and(eq(tryoutAttempt.tryoutId, tryout.id), eq(tryoutAttempt.userId, userId)))
+			.leftJoin(latestAttempt, eq(latestAttempt.tryoutId, tryout.id))
 			.where(
 				and(
 					eq(tryout.status, "published"),
@@ -340,7 +352,8 @@ export function createTryoutRepository(client: DbClient) {
 			.from(tryout)
 			.leftJoin(tryoutAttempt, and(eq(tryoutAttempt.tryoutId, tryout.id), eq(tryoutAttempt.userId, userId)))
 			.where(eq(tryout.status, "published"))
-			.orderBy(desc(tryout.startsAt));
+			.orderBy(desc(tryout.startsAt), desc(tryoutAttempt.attemptNumber))
+			.limit(1);
 		return row;
 	}
 
@@ -447,6 +460,7 @@ export function createTryoutRepository(client: DbClient) {
 			.select()
 			.from(tryoutAttempt)
 			.where(and(eq(tryoutAttempt.tryoutId, tryoutId), eq(tryoutAttempt.userId, userId)))
+			.orderBy(desc(tryoutAttempt.attemptNumber))
 			.for("update")
 			.limit(1);
 		return row;
@@ -457,6 +471,7 @@ export function createTryoutRepository(client: DbClient) {
 			.select()
 			.from(tryoutAttempt)
 			.where(and(eq(tryoutAttempt.tryoutId, tryoutId), eq(tryoutAttempt.userId, userId)))
+			.orderBy(desc(tryoutAttempt.attemptNumber))
 			.limit(1);
 		return row;
 	}
@@ -467,6 +482,7 @@ export function createTryoutRepository(client: DbClient) {
 	): Promise<AttemptWithSubtestAttempts | undefined> {
 		return client.query.tryoutAttempt.findFirst({
 			where: { tryoutId: { eq: tryoutId }, userId: { eq: userId } },
+			orderBy: { attemptNumber: "desc" },
 			with: { subtestAttempts: true },
 		});
 	}
@@ -483,6 +499,7 @@ export function createTryoutRepository(client: DbClient) {
 				status: { eq: "ongoing" },
 				isRevoked: { eq: false },
 			},
+			orderBy: { attemptNumber: "desc" },
 			with: { subtestAttempts: { columns: { subtestId: true, status: true, deadline: true } } },
 		});
 	}
@@ -499,6 +516,7 @@ export function createTryoutRepository(client: DbClient) {
 	async function findAttemptForSubmission(tryoutId: number, userId: string): Promise<SubmissionAttempt | undefined> {
 		return client.query.tryoutAttempt.findFirst({
 			where: { tryoutId: { eq: tryoutId }, userId: { eq: userId } },
+			orderBy: { attemptNumber: "desc" },
 			with: {
 				subtestAttempts: true,
 				tryout: { with: { subtests: { orderBy: (subtests, { asc }) => [asc(subtests.order)] } } },
@@ -547,6 +565,7 @@ export function createTryoutRepository(client: DbClient) {
 		return client.query.tryoutAttempt.findFirst({
 			columns: { id: true, status: true, deadline: true, breakEndsAt: true, isRevoked: true },
 			where: { tryoutId: { eq: tryoutId }, userId: { eq: userId } },
+			orderBy: { attemptNumber: "desc" },
 			with: {
 				subtestAttempts: true,
 				tryout: {
