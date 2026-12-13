@@ -1,14 +1,9 @@
-import { type ClassValue, clsx } from "clsx";
-import { extendTailwindMerge } from "tailwind-merge";
+import { createCn } from "cn/config";
 
-const twMerge = extendTailwindMerge({
+export const cn = createCn({
 	extend: {
 		classGroups: {
 			"font-size": [{ text: ["page-title", "section-title", "row-title", "meta", "metric"] }],
 		},
 	},
 });
-
-export function cn(...inputs: ClassValue[]) {
-	return twMerge(clsx(inputs));
-}

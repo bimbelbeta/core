@@ -28,7 +28,7 @@ function RouteComponent() {
 					<Typography truncate variant="display" title={firstName}>
 						Halo, {firstName}!
 					</Typography>
-					<Typography>Kembali belajar bersama bimbel-beta</Typography>
+					<Typography>Kembali belajar bersama BimbelBeta</Typography>
 				</div>
 			</section>
 
@@ -40,8 +40,8 @@ function RouteComponent() {
 					src="/images/main-card-kelas.webp"
 				/>
 				<DashboardMainCard
-					title="Tryout UTBK"
-					description="Yuk belajar bersama untuk sukses dalam UTBK!"
+					title="Tryout"
+					description="Yuk belajar bersama untuk sukses dalam UTBK & TKA!"
 					to="/tryout"
 					src="/images/main-card-tryout.webp"
 				/>

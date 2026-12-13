@@ -1,4 +1,4 @@
-import { CalendarDotsIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -18,16 +18,26 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatDateTime, formatRelativeDate } from "@/lib/format-date";
+import { formatDateTime } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
+import { ExportAttemptsButton } from "./export-attempts-button";
 
 interface TryoutAttemptsTabProps {
 	subtests: {
 		id: number;
 		name: string;
 	}[];
+}
+
+function AttemptDate({ date, icon }: { date: Date | null; icon: React.ReactNode }) {
+	if (!date) return <span className="text-muted-foreground text-meta">-</span>;
+	return (
+		<span className="text-muted-foreground text-meta flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+			{icon}
+			{formatDateTime(date)}
+		</span>
+	);
 }
 
 export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
@@ -48,7 +58,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	);
 
 	const pageInfo = data?.pageInfo;
-	const tableColumnCount = 5 + subtests.length;
+	const tableColumnCount = 6 + subtests.length;
 
 	const getStatusConfig = (status: string) => {
 		switch (status) {
@@ -76,7 +86,17 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const isEmpty = !isPending && data?.items.length === 0;
 
 	return (
-		<AdminSection title="Daftar percobaan" description="Riwayat pengerjaan tryout oleh peserta">
+		<AdminSection
+			className="gap-6"
+			title={
+				<span className="flex items-center gap-2">
+					<UserIcon className="size-4" />
+					Daftar Percobaan
+				</span>
+			}
+			description="Riwayat pengerjaan tryout oleh peserta"
+			actions={<ExportAttemptsButton tryoutId={Number(id)} />}
+		>
 			{isEmpty ? (
 				<AdminTableRoot>
 					<Empty className="min-h-48">
@@ -92,9 +112,10 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 					</Empty>
 				</AdminTableRoot>
 			) : (
-				<AdminTableRoot>
+				<AdminTableRoot className="admin-tables-comfortable">
 					<AdminTable>
 						<AdminTableHeader>
+							<AdminTableHead className="w-20">Peringkat</AdminTableHead>
 							<AdminTableHead>User</AdminTableHead>
 							<AdminTableHead className="w-28">Status</AdminTableHead>
 							<AdminTableHead className="w-24">Skor</AdminTableHead>
@@ -103,8 +124,8 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 									{subtest.name}
 								</AdminTableHead>
 							))}
-							<AdminTableHead className="w-36">Mulai</AdminTableHead>
-							<AdminTableHead className="w-36">Selesai</AdminTableHead>
+							<AdminTableHead className="min-w-44">Mulai</AdminTableHead>
+							<AdminTableHead className="min-w-44">Selesai</AdminTableHead>
 						</AdminTableHeader>
 						<AdminTableBody columns={tableColumnCount}>
 							{isPending ? (
@@ -121,14 +142,35 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 									return (
 										<AdminTableRow key={attempt.id}>
 											<AdminTableCell>
-												<TableRowStack
-													title={
-														<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
-															{user.name}
-														</Link>
-													}
-													subtitle={<span className="truncate">{user.email}</span>}
-												/>
+												{attempt.rank == null ? (
+													<span className="text-muted-foreground text-meta">-</span>
+												) : (
+													<span className="text-foreground flex size-7 items-center justify-center rounded-full bg-neutral-200/60 text-xs font-semibold tabular-nums">
+														{attempt.rank}
+													</span>
+												)}
+											</AdminTableCell>
+											<AdminTableCell>
+												<div className="flex min-w-0 items-center gap-2.5">
+													<span
+														aria-hidden
+														className="bg-primary-100 text-primary-600 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase"
+													>
+														{user.name.trim().charAt(0)}
+													</span>
+													<TableRowStack
+														title={
+															<Link
+																to="/admin/users/$userId"
+																params={{ userId: user.id }}
+																className={tableRowLinkClass}
+															>
+																{user.name}
+															</Link>
+														}
+														subtitle={<span className="truncate">{user.email}</span>}
+													/>
+												</div>
 											</AdminTableCell>
 
 											<AdminTableCell>
@@ -166,35 +208,10 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 											})}
 
 											<AdminTableCell>
-												{startedAt ? (
-													<Tooltip>
-														<TooltipTrigger render={<span />}>
-															<span className="text-muted-foreground text-meta flex items-center gap-1.5">
-																<CalendarDotsIcon className="size-3.5" />
-																{formatRelativeDate(startedAt)}
-															</span>
-														</TooltipTrigger>
-														<TooltipContent>{formatDateTime(startedAt)}</TooltipContent>
-													</Tooltip>
-												) : (
-													<span className="text-muted-foreground text-meta">-</span>
-												)}
+												<AttemptDate date={startedAt} icon={<CalendarBlankIcon className="size-3.5" />} />
 											</AdminTableCell>
-
 											<AdminTableCell>
-												{completedAt ? (
-													<Tooltip>
-														<TooltipTrigger render={<span />}>
-															<span className="text-muted-foreground text-meta flex items-center gap-1.5">
-																<TimerIcon className="size-3.5" />
-																{formatRelativeDate(completedAt)}
-															</span>
-														</TooltipTrigger>
-														<TooltipContent>{formatDateTime(completedAt)}</TooltipContent>
-													</Tooltip>
-												) : (
-													<span className="text-muted-foreground text-meta">-</span>
-												)}
+												<AttemptDate date={completedAt} icon={<TimerIcon className="size-3.5" />} />
 											</AdminTableCell>
 										</AdminTableRow>
 									);
@@ -205,7 +222,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 				</AdminTableRoot>
 			)}
 
-			<PaginationButtons pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
+			<PaginationButtons pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} align="center" />
 		</AdminSection>
 	);
 };

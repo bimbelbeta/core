@@ -84,14 +84,19 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 		},
 
 		async active(caller: Session["user"]) {
-			const rows = await repository.listActiveAttempts(caller.id, new Date());
+			const now = new Date();
+			const rows = await repository.listActiveAttempts(caller.id, now);
 			return rows.flatMap((row) => {
 				if (row.tryout?.status !== "published") return [];
 				const tryoutData = row.tryout;
 				const completedSubtestIds = new Set(
-					row.subtestAttempts.filter((sa) => sa.status === "finished").map((sa) => sa.subtestId),
+					row.subtestAttempts
+						.filter((sa) => sa.status === "finished" || (sa.status === "ongoing" && sa.deadline && sa.deadline <= now))
+						.map((sa) => sa.subtestId),
 				);
-				const ongoing = row.subtestAttempts.find((sa) => sa.status === "ongoing");
+				const ongoing = row.subtestAttempts.find(
+					(sa) => sa.status === "ongoing" && (!sa.deadline || sa.deadline > now),
+				);
 				const activeSubtest = ongoing
 					? tryoutData.subtests.find((s) => s.id === ongoing.subtestId)
 					: tryoutData.subtests.find((s) => !completedSubtestIds.has(s.id));
