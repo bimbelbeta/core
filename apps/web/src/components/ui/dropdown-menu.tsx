@@ -1,4 +1,4 @@
-import { MenuContent, MenuItem, MenuSeparator } from "@ui-sdk/react/menu";
+import { MenuContent, MenuItem } from "@ui-sdk/react/menu";
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -55,9 +55,5 @@ function DropdownMenuLabel({ className, inset, ...props }: React.ComponentProps<
 	);
 }
 
-function DropdownMenuSeparator({ className, ...props }: WithClassName<React.ComponentProps<typeof MenuSeparator>>) {
-	return <MenuSeparator className={cn("bg-border -mx-1 my-1 h-px", className)} {...props} />;
-}
-
-export { DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator };
+export { DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel };
 export { Menu as DropdownMenu, MenuTrigger as DropdownMenuTrigger } from "@ui-sdk/react/menu";

@@ -21,6 +21,10 @@ const featured = authed.tryout.featured.handler(async ({ context }) =>
 	tryoutReadService.featured(context.session.user),
 );
 
+const preview = authed.tryout.preview.handler(async ({ input, context }) =>
+	tryoutReadService.preview(input, context.session.user),
+);
+
 const find = authed.tryout.find.handler(async ({ input, context }) =>
 	tryoutReadService.find(input, context.session.user),
 );
@@ -62,6 +66,7 @@ const review = authed.tryout.review.handler(async ({ input, context }) =>
 export const tryoutRouter = {
 	list,
 	active,
+	preview,
 	find,
 	start,
 	featured,

@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "@phosphor-icons/react";
+import { ClipboardTextIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { memo } from "react";
@@ -24,13 +24,9 @@ export function ResultsActivity() {
 			) : attempts.data?.length === 0 || attempts.isError ? (
 				<div className="col-span-full">
 					<EmptyState
+						icon={<ClipboardTextIcon className="text-muted-foreground size-14" weight="duotone" />}
 						title="Kamu belum mengikuti tryout apapun"
-						desc={null}
-						action={
-							<Button render={<Link to="/tryout" />}>
-								Mulai Tryout <ArrowRightIcon />
-							</Button>
-						}
+						desc="Pilih tryout yang tersedia di atas untuk mulai mengerjakan."
 					/>
 				</div>
 			) : (

@@ -14,12 +14,15 @@ import { reconcileTimeline, type TimelinePhase } from "./timeline";
 export type ReadRepository = Pick<
 	TryoutRepository,
 	| "findPublishedTryoutWithSubtests"
+	| "findPublishedTryoutPreview"
+	| "findAttempt"
 	| "findAttemptWithSubtestAttempts"
 	| "listForMember"
 	| "listActiveAttempts"
 	| "findFeatured"
 	| "listHistory"
 	| "findFinishedAttemptResult"
+	| "listUserFinishedAttemptsForTryout"
 	| "findAttemptForReview"
 	| "findSubtestName"
 	| "listSubtestQuestionRows"
@@ -27,7 +30,7 @@ export type ReadRepository = Pick<
 
 export type ReadServiceDependencies = {
 	repository: ReadRepository;
-	scoring: Pick<ScoringRepository, "listSubtestScoringInputs">;
+	scoring: Pick<ScoringRepository, "listSubtestScoringInputs" | "listExportSubtestScores">;
 	reconcileFindAttempt: (
 		tryoutId: number,
 		userId: string,
@@ -75,14 +78,19 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 		},
 
 		async active(caller: Session["user"]) {
-			const rows = await repository.listActiveAttempts(caller.id, new Date());
+			const now = new Date();
+			const rows = await repository.listActiveAttempts(caller.id, now);
 			return rows.flatMap((row) => {
 				if (row.tryout?.status !== "published") return [];
 				const tryoutData = row.tryout;
 				const completedSubtestIds = new Set(
-					row.subtestAttempts.filter((sa) => sa.status === "finished").map((sa) => sa.subtestId),
+					row.subtestAttempts
+						.filter((sa) => sa.status === "finished" || (sa.status === "ongoing" && sa.deadline && sa.deadline <= now))
+						.map((sa) => sa.subtestId),
 				);
-				const ongoing = row.subtestAttempts.find((sa) => sa.status === "ongoing");
+				const ongoing = row.subtestAttempts.find(
+					(sa) => sa.status === "ongoing" && (!sa.deadline || sa.deadline > now),
+				);
 				const activeSubtest = ongoing
 					? tryoutData.subtests.find((s) => s.id === ongoing.subtestId)
 					: tryoutData.subtests.find((s) => !completedSubtestIds.has(s.id));
@@ -113,6 +121,23 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			if (data.completedAt) status = "finished";
 
 			return { ...data, status };
+		},
+
+		async preview(input: { id: number }, caller: Session["user"]) {
+			const [tryoutData, attempt] = await Promise.all([
+				repository.findPublishedTryoutPreview(input.id),
+				repository.findAttempt(input.id, caller.id),
+			]);
+			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
+
+			const visibleAttempt = attempt && !attempt.isRevoked ? attempt : null;
+			return {
+				...tryoutData,
+				isOpen: availabilityOf(tryoutData, new Date()) === "open",
+				attemptId: visibleAttempt?.id ?? null,
+				attemptNumber: visibleAttempt?.attemptNumber ?? null,
+				attemptStatus: visibleAttempt?.status ?? null,
+			};
 		},
 
 		async find(input: { id: number }, caller: Session["user"]) {
@@ -215,7 +240,10 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const scoringInputs = await deps.scoring.listSubtestScoringInputs(attempts.map((attempt) => attempt.tryout.id));
 			return attempts.map((attempt) => ({
 				...attempt,
-				maxScore: calcTryoutMaxScore(scoringInputs.filter((input) => input.tryoutId === attempt.tryout.id)),
+				maxScore: calcTryoutMaxScore(
+					scoringInputs.filter((input) => input.tryoutId === attempt.tryout.id),
+					attempt.tryout.category,
+				),
 			}));
 		},
 
@@ -223,18 +251,37 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const attempt = await repository.findFinishedAttemptResult(input.attemptId, caller.id);
 			if (!attempt) throw new DomainError("NOT_FOUND", "Gagal menemukan pengerjaan tryout.");
 
-			const scoringInputs = await deps.scoring.listSubtestScoringInputs([attempt.tryout.id]);
+			const [scoringInputs, subtestScoreRows, userAttempts] = await Promise.all([
+				deps.scoring.listSubtestScoringInputs([attempt.tryout.id]),
+				deps.scoring.listExportSubtestScores([attempt.id]),
+				repository.listUserFinishedAttemptsForTryout(attempt.tryout.id, caller.id),
+			]);
+			const countsBySubtestId = new Map(
+				subtestScoreRows.map((row) => [
+					row.subtestId,
+					{ correctCount: row.correctCount, questionCount: row.questionCount },
+				]),
+			);
 
 			return {
 				...attempt,
 				isRetake: attempt.attemptNumber > 1,
-				maxScore: calcTryoutMaxScore(scoringInputs),
-				subtestAttempts: attempt.subtestAttempts.map((sa) => ({
-					...sa,
-					correctCount: 0,
-					questionCount: 0,
+				maxScore: calcTryoutMaxScore(scoringInputs, attempt.tryout.category),
+				subtestAttempts: attempt.subtestAttempts.map((sa) => {
+					const counts = countsBySubtestId.get(sa.subtestId);
+					return {
+						...sa,
+						correctCount: counts?.correctCount ?? 0,
+						questionCount: counts?.questionCount ?? 0,
+					};
+				}),
+				allAttempts: userAttempts.map((a) => ({
+					id: a.id,
+					attemptNumber: a.attemptNumber,
+					score: a.score,
+					status: a.status,
+					completedAt: a.completedAt,
 				})),
-				allAttempts: [],
 			};
 		},
 

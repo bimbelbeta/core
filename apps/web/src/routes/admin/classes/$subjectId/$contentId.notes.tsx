@@ -1,16 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
-import Loader from "@/components/shared/loader";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
-import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import {
 	AdminContentDeleteDialog,
 	AdminContentEditorHeader,
+	AdminContentEditorLoader,
 	ContentEditorField,
 } from "../-components/content-editor-header";
 
@@ -19,16 +17,14 @@ export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/notes
 	component: RouteComponent,
 });
 
-function RouteComponent() {
-	const { contentId: rawContentId } = Route.useParams();
-	const contentId = parseRouteParamToNumber(rawContentId);
+function NotesEditorForm({
+	contentId,
+	initialNote,
+}: {
+	contentId: number;
+	initialNote: { content: unknown } | null | undefined;
+}) {
 	const queryClient = useQueryClient();
-
-	const content = useQuery(
-		orpc.subject.findContent.queryOptions({
-			input: { contentId },
-		}),
-	);
 
 	const saveMutation = useMutation(
 		orpc.admin.content.upsertNote.mutationOptions({
@@ -64,7 +60,7 @@ function RouteComponent() {
 
 	const form = useAppForm({
 		defaultValues: {
-			content: {} as Record<string, unknown>,
+			content: (initialNote?.content as Record<string, unknown>) || {},
 		},
 		onSubmit: async ({ value }) => {
 			saveMutation.mutate({
@@ -79,23 +75,7 @@ function RouteComponent() {
 		},
 	});
 
-	if (content.data?.note) {
-		if (form.state.values.content !== content.data.note.content) {
-			form.setFieldValue("content", (content.data.note.content as Record<string, unknown>) || {});
-		}
-	}
-
-	if (content.isPending) {
-		return <Loader />;
-	}
-
-	if (content.isError) {
-		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
-	}
-
-	if (!content.data) return notFound();
-
-	const hasNote = !!content.data.note;
+	const hasNote = !!initialNote;
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -120,5 +100,15 @@ function RouteComponent() {
 				</form.Form>
 			</form.AppForm>
 		</div>
+	);
+}
+
+function RouteComponent() {
+	const { contentId: rawContentId } = Route.useParams();
+
+	return (
+		<AdminContentEditorLoader rawContentId={rawContentId}>
+			{(contentId, data) => <NotesEditorForm key={contentId} contentId={contentId} initialNote={data.note} />}
+		</AdminContentEditorLoader>
 	);
 }

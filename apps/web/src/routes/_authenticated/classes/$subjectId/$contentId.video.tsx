@@ -1,13 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
-import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
-import { orpc } from "@/lib/orpc";
+import { useContentWithProgress } from "@/hooks/use-content-progress";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { extractYouTubeId } from "@/lib/youtube";
 
@@ -18,45 +15,7 @@ export const Route = createFileRoute("/_authenticated/classes/$subjectId/$conten
 function RouteComponent() {
 	const { contentId: rawContentId } = Route.useParams();
 	const contentId = parseRouteParamToNumber(rawContentId);
-	const queryClient = useQueryClient();
-	const hasUpdatedProgress = useRef(false);
-
-	const content = useQuery(
-		orpc.subject.findContent.queryOptions({
-			input: { contentId },
-		}),
-	);
-
-	const updateProgressMutation = useMutation(
-		orpc.subject.updateProgress.mutationOptions({
-			onSuccess: () => {
-				queryClient.invalidateQueries({
-					queryKey: orpc.subject.stats.key(),
-				});
-				queryClient.invalidateQueries({
-					queryKey: orpc.subject.listContent.key(),
-				});
-			},
-		}),
-	);
-
-	useEffect(() => {
-		if (content.data?.video && !hasUpdatedProgress.current) {
-			hasUpdatedProgress.current = true;
-			updateProgressMutation.mutate(
-				{
-					contentId,
-					videoCompleted: true,
-				},
-				{
-					onError: () => {
-						toast.error("Gagal memperbarui progress video");
-						hasUpdatedProgress.current = false;
-					},
-				},
-			);
-		}
-	}, [content.data?.video, contentId, updateProgressMutation]);
+	const content = useContentWithProgress(contentId, "video");
 
 	if (content.isPending) {
 		return <Loader />;

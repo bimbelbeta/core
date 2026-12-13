@@ -1,14 +1,14 @@
-import { ArrowRightIcon, ClockIcon } from "@phosphor-icons/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
-import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import { useExamUnit } from "../-hooks/use-exam-unit";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 
 type CountdownProps = {
@@ -24,56 +24,31 @@ interface TryoutGreetingProps {
 
 export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
-	const tryoutId = parseRouteParamToNumber(rawTryoutId);
-
-	const { data } = useQuery(
-		orpc.tryout.find.queryOptions({
-			input: { id: tryoutId },
-		}),
-	);
-
-	const queryClient = useQueryClient();
-	const { view, setView } = useTryoutStore();
-	const now = useNow();
+	const { data } = useQuery(orpc.tryout.find.queryOptions({ input: { id: parseRouteParamToNumber(rawTryoutId) } }));
+	const setView = useTryoutStore((state) => state.setView);
+	const { unit } = useExamUnit();
 	const { hours, minutes, seconds, isExpired } = countdownProps;
 
-	const startSubtestMutation = useMutation(
-		orpc.tryout.startSubtest.mutationOptions({
-			onSuccess: () => {
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
-			},
-		}),
-	);
+	if (!data?.currentSubtest) return null;
 
-	// Check if the current subtest has been started (has a deadline)
-	const hasSubtestStarted = data?.currentSubtest?.deadline !== null;
-
-	const submitSubtestMutation = useMutation(
-		orpc.tryout.submitSubtest.mutationOptions({
-			onSuccess: () => {
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
-			},
-		}),
-	);
-
-	if (view !== "greeting" || !data || !data.currentSubtest) return null;
-
-	const isCompletedSubtest = isExpired && data.currentSubtest.deadline !== null;
-
-	const isOverallDeadlineExpired = data.overallDeadline && now > new Date(data.overallDeadline).getTime();
+	const { currentSubtest } = data;
 
 	return (
 		<Card variant="panel" className="w-full">
 			<div className="flex items-center justify-between gap-4">
 				<Typography tabularNums variant="subtitle2" as="p" tone="muted" className="min-w-0">
-					Subtest {data.currentSubtest.order}
+					{unit} {data.completedSubtests + 1} dari {data.totalSubtests}
 				</Typography>
-				{data.currentSubtest?.deadline && (
+				{currentSubtest.deadline && (
 					<div
-						className={buttonVariants({ variant: "outline", size: "sm", className: "pointer-events-none shrink-0" })}
+						className={buttonVariants({
+							variant: "outline",
+							size: "sm",
+							className: "pointer-events-none shrink-0 border border-neutral-500 font-normal",
+						})}
 					>
-						Sisa Waktu:
-						<span className="text-primary tabular-nums">
+						Sisa waktu:
+						<span className="font-semibold tabular-nums">
 							{hours}:{minutes}:{seconds}
 						</span>
 					</div>
@@ -84,59 +59,21 @@ export function TryoutGreeting({ countdownProps }: TryoutGreetingProps) {
 
 			<div className="space-y-2">
 				<Typography variant="display" as="h2">
-					{data.currentSubtest?.name}
+					{currentSubtest.name}
 				</Typography>
-				{data.currentSubtest.description && (
+				{currentSubtest.description && (
 					<Typography variant="body" tone="muted">
-						{data.currentSubtest.description}
+						{currentSubtest.description}
 					</Typography>
 				)}
-				<div className="text-muted-foreground">
-					<Typography>
-						{data.currentSubtest.questions.length} Soal - {data.currentSubtest.duration} Menit
-					</Typography>
-				</div>
+				<Typography tone="muted">
+					{currentSubtest.questions.length} Soal · {currentSubtest.duration} Menit
+				</Typography>
 			</div>
 
-			<Button
-				isPending={startSubtestMutation.isPending || submitSubtestMutation.isPending}
-				size="lg"
-				onClick={() => {
-					if (isCompletedSubtest) {
-						submitSubtestMutation.mutate({ tryoutId, subtestId: data.currentSubtest!.id });
-					} else if (!hasSubtestStarted) {
-						// Start the subtest first to set the deadline, then show questions
-						startSubtestMutation.mutate(
-							{ tryoutId, subtestId: data.currentSubtest!.id },
-							{
-								onSuccess: () => {
-									setView("questions");
-								},
-							},
-						);
-					} else {
-						setView("questions");
-					}
-				}}
-				disabled={startSubtestMutation.isPending || submitSubtestMutation.isPending || isOverallDeadlineExpired}
-				className="mt-8 ml-auto"
-			>
-				{isOverallDeadlineExpired ? (
-					<>
-						<ClockIcon weight="bold" />
-						Tryout Berakhir
-					</>
-				) : isCompletedSubtest ? (
-					<>
-						<ClockIcon weight="bold" />
-						Lanjut
-					</>
-				) : (
-					<>
-						Mulai
-						<ArrowRightIcon weight="bold" />
-					</>
-				)}
+			<Button size="lg" disabled={isExpired} onClick={() => setView("questions")} className="mt-8 ml-auto">
+				Mulai
+				<ArrowRightIcon weight="bold" />
 			</Button>
 		</Card>
 	);

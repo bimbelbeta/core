@@ -20,6 +20,7 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Typography } from "@/components/ui/typography";
 import { formatDateTime } from "@/lib/format-date";
@@ -58,6 +59,15 @@ export function UserDetailPage() {
 			<AdminPageHeader
 				actions={
 					<>
+						<Button variant="outline" size="xs" onClick={() => setIsEditRoleDialogOpen(true)}>
+							Ubah role
+						</Button>
+						<Button variant="outline" size="xs" onClick={() => setIsGrantCreditsDialogOpen(true)}>
+							Beri kredit
+						</Button>
+						<Button size="xs" onClick={() => setIsGrantPremiumDialogOpen(true)}>
+							Beri premium
+						</Button>
 						<EditRoleDialog
 							userId={user.id}
 							userName={user.name}
