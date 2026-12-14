@@ -16,7 +16,7 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 
 async function requireAdminUpload({ req }: { req: Request }) {
-	const session = await auth.api.getSession({ headers: req.headers });
+	const session = await auth.api.getSession({ headers: req.headers, query: { disableCookieCache: true } });
 	const role = session?.user.role;
 	if (role !== "admin" && role !== "superadmin") {
 		throw new RejectUpload("Akses ditolak");

@@ -74,29 +74,29 @@ describe("user service", () => {
 			repository: fakeRepository(),
 			universityPrograms: fakeUniversityPrograms(),
 		});
-		const result = await service.getTarget(memberUser);
+		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual({ university: null, studyProgram: null });
 	});
 
 	test("returns the target pair when the repository finds it", async () => {
+		const repository = fakeRepository();
+		repository.findById = async () => ({ ...userRow(memberUser.id), targetUniversityId: 1, targetStudyProgramId: 2 });
 		const service = createUserService({
-			repository: fakeRepository(),
+			repository,
 			universityPrograms: { ...fakeUniversityPrograms(), findUniversityProgramDetail: async () => targetRow },
 		});
-		const result = await service.getTarget({
-			...memberUser,
-			targetUniversityId: 1,
-			targetStudyProgramId: 2,
-		});
+		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual(targetRow);
 	});
 
 	test("returns null targets for a dangling target", async () => {
+		const repository = fakeRepository();
+		repository.findById = async () => ({ ...userRow(memberUser.id), targetUniversityId: 1, targetStudyProgramId: 2 });
 		const service = createUserService({
-			repository: fakeRepository(),
+			repository,
 			universityPrograms: fakeUniversityPrograms(),
 		});
-		const result = await service.getTarget({ ...memberUser, targetUniversityId: 1, targetStudyProgramId: 2 });
+		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual({ university: null, studyProgram: null });
 	});
 

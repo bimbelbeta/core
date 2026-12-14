@@ -87,9 +87,13 @@ export async function fetchSessionWithRetry(
 }
 
 export async function refreshSession(queryClient: RouterAppContext["queryClient"]) {
-	const session = await fetchSessionWithRetry({ query: { disableCookieCache: true } });
-	queryClient.setQueryData(["auth", "getSession"], session);
-	authClient.$store.notify("$sessionSignal");
+	try {
+		const session = await fetchSessionWithRetry({ query: { disableCookieCache: true } });
+		queryClient.setQueryData(["auth", "getSession"], session);
+		authClient.$store.notify("$sessionSignal");
+	} catch {
+		return;
+	}
 }
 
 export const $getSession = createIsomorphicFn()

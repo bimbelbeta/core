@@ -36,8 +36,9 @@ export const createUserService = ({
 	repository: UserRepository;
 	universityPrograms: Pick<UniversityProgramRepository, "findUniversityProgramDetail" | "findUniversityProgramByPair">;
 }) => ({
-	async getTarget(user: Session["user"]) {
-		if (!user.targetUniversityId || !user.targetStudyProgramId) {
+	async getTarget(userId: string) {
+		const user = await repository.findById(userId);
+		if (!user?.targetUniversityId || !user.targetStudyProgramId) {
 			return { university: null, studyProgram: null };
 		}
 

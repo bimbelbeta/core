@@ -1,5 +1,6 @@
 import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { refreshSession } from "@/lib/get-user";
@@ -7,6 +8,7 @@ import { orpc } from "@/lib/orpc";
 
 export function useMidtrans() {
 	const queryClient = useQueryClient();
+	const router = useRouter();
 	const transactionMutation = useMutation(orpc.transaction.subscribe.mutationOptions());
 	const [token, setToken] = useState<string | undefined>();
 
@@ -35,7 +37,7 @@ export function useMidtrans() {
 				onSuccess: () => {
 					toast.success("Pembayaran berhasil!");
 					queryClient.invalidateQueries({ queryKey: orpc.transaction.status.key() });
-					void refreshSession(queryClient);
+					void refreshSession(queryClient).then(() => router.invalidate());
 				},
 				onPending: () => {
 					toast.info("Menunggu pembayaran...");
@@ -48,7 +50,7 @@ export function useMidtrans() {
 				},
 			});
 		}
-	}, [token, queryClient]);
+	}, [token, queryClient, router]);
 
 	const handlePurchase = async (slug: string) => {
 		if (!FEATURE_FLAGS.payments) {
