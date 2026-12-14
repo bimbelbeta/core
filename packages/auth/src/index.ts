@@ -10,6 +10,8 @@ import { generateResetPasswordEmail } from "@/lib/templates/reset-password";
 
 export const resend = new Resend(process.env.RESEND_API_KEY);
 
+const isUsername = (value: string) => value.length >= 3 && value.length <= 30 && /^[a-zA-Z0-9 ]+$/.test(value);
+
 export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: "pg",
@@ -72,15 +74,7 @@ export const auth = betterAuth({
 	},
 	plugins: [
 		username({
-			schema: {
-				user: {
-					fields: {
-						username: "name",
-						displayUsername: "name",
-					},
-				},
-			},
-			usernameValidator: (value) => /^[a-zA-Z0-9 ]+$/.test(value.trim()),
+			usernameValidator: (value) => isUsername(value.trim()),
 		}),
 	],
 	socialProviders: {
@@ -89,6 +83,24 @@ export const auth = betterAuth({
 			clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
 			accessType: "offline",
 			prompt: "select_account consent",
+		},
+	},
+	databaseHooks: {
+		user: {
+			create: {
+				before: async (newUser, context) => {
+					if (typeof newUser.username === "string" || !context) return;
+					const displayUsername = newUser.name.trim();
+					if (!isUsername(displayUsername)) return;
+					const username = displayUsername.toLowerCase();
+					const taken = await context.context.adapter.findOne({
+						model: "user",
+						where: [{ field: "username", value: username }],
+					});
+					if (taken) return;
+					return { data: { ...newUser, username, displayUsername } };
+				},
+			},
 		},
 	},
 	session: {
