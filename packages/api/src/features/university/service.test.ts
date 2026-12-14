@@ -1,21 +1,20 @@
 import { describe, expect, type Mock, mock, test } from "bun:test";
 import { createIdCursor } from "@/lib/pagination/cursor";
 import type {
+	ProgramYearlyRow,
+	StudyProgramRecord,
+	StudyProgramRepository,
 	UniversityDetailRow,
 	UniversityListItemRow,
-	UniversityRecord,
-	UniversityRecordRow,
-	UniversityRepository,
-} from "./repository";
-import { createUniversityService } from "./service";
-import type { StudyProgramRecord, StudyProgramRepository } from "./study-program.repository";
-import type {
-	ProgramYearlyRow,
 	UniversityProgramRecord,
 	UniversityProgramRepository,
 	UniversityProgramRow,
+	UniversityRecord,
+	UniversityRecordRow,
+	UniversityRepository,
 	YearlyDataRow,
-} from "./university-program.repository";
+} from "./repository";
+import { createUniversityService } from "./service";
 
 type Stub<Implementation> = Implementation extends (...args: infer Args) => infer Return
 	? Mock<(...args: Args) => Return>

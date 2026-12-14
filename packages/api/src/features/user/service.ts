@@ -1,9 +1,6 @@
 import type { Role } from "@bimbelbeta/contract/common/roles";
 import { db } from "@bimbelbeta/db";
-import {
-	createUniversityProgramRepository,
-	type UniversityProgramRepository,
-} from "@/features/university/university-program.repository";
+import { createUniversityProgramRepository, type UniversityProgramRepository } from "@/features/university/repository";
 import { DomainError } from "@/lib/domain-error";
 import { buildDateStringIdCursorPage, decodeDateStringIdPage } from "@/lib/pagination/cursor";
 import { createUserRepository, type UserRepository } from "./repository";

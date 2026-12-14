@@ -3,13 +3,15 @@ import { db } from "@bimbelbeta/db";
 import { DomainError } from "@/lib/domain-error";
 import { buildIdCursorPage, decodeIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
-import { createUniversityRepository, type UniversityRepository } from "./repository";
-import { createStudyProgramRepository, type StudyProgramRepository } from "./study-program.repository";
 import {
+	createStudyProgramRepository,
 	createUniversityProgramRepository,
+	createUniversityRepository,
+	type StudyProgramRepository,
 	type UniversityProgramData,
 	type UniversityProgramRepository,
-} from "./university-program.repository";
+	type UniversityRepository,
+} from "./repository";
 
 export type PageServiceInput = {
 	limit?: number;
