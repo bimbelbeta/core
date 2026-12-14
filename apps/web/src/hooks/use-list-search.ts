@@ -3,7 +3,7 @@ import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
 type PageInfo = Parameters<typeof usePaginationNavigation>[1];
 type NavigateFn = Parameters<typeof usePaginationNavigation>[0];
 
-export function listSearchParams(filters: Record<string, unknown>, limit: number): Record<string, unknown> {
+function listSearchParams(filters: Record<string, unknown>, limit: number): Record<string, unknown> {
 	return {
 		...Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined && value !== "")),
 		limit,

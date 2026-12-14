@@ -28,7 +28,6 @@
 		"@bimbelbeta/db": "workspace:*",
 		"@orpc/arktype": "catalog:",
 		"@orpc/experimental-ratelimit": "catalog:",
-		"@orpc/openapi": "catalog:",
 		"@orpc/server": "catalog:",
 		"arktype": "catalog:",
 		"drizzle-orm": "catalog:",

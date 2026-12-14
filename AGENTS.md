@@ -86,6 +86,12 @@ See `docs/adr/0001-feature-sliced-api-layers.md` and `docs/adr/0003-fixed-file-n
 - Use `buildIdCursorPage` / `parseIdCursor` from `@/lib/pagination/cursor`
 - Fetch `limit + 1`, extra item → `hasNextPage`/`hasPreviousPage`
 
+### Testing
+
+- Never write unit tests after you write code.
+- Highly prefer E2E tests as the sole testing mechanism. Use them to verify complex features work. At the end of E2E tests, produce a verifiable and repeatable artifact.
+- If you must test a system in isolation, first write down all the ways it could fail, then write the code.
+
 ### File Structure
 
 ```
@@ -96,7 +102,7 @@ packages/api/src/features/
     service.ts       # Business rules with I/O + wired singletons
     repository.ts    # DB access, client-bound factories, transaction helpers
     domain.ts        # Types, constants, pure functions
-    service.test.ts / domain.test.ts / integration.test.ts
+    integration.test.ts
     *.oracle.ts      # Named after the law it owns
     providers/       # One file per external vendor, each implementing a port from domain.ts
 packages/api/src/routers/
