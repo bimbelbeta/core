@@ -35,6 +35,7 @@ function userRow(id: string): UserRow {
 	return {
 		id,
 		name: `Member ${id}`,
+		username: null,
 		email: `${id}@example.com`,
 		emailVerified: true,
 		image: null,

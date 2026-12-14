@@ -1,0 +1,108 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d38759c7-d78d-45ad-8b83-6cf1aee227ca",
+  "prevIds": [
+    "f76e8579-6134-4716-9b6b-5b3ea21e2a6f"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "app",
+        "user"
+      ],
+      "writes": [
+        "s|uq|app.user.user_name_key",
+        "n|uq|app.user.user_name_key",
+        "e|uq|app.user.user_name_key",
+        "n|con|app.user.user_name_key",
+        "n|rel|app.user_name_key"
+      ],
+      "reads": [
+        "n|tbl|app.user",
+        "n|sch|app",
+        "e|col|app.user.name"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|app.user.name"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "user",
+        "username"
+      ],
+      "writes": [
+        "s|col|app.user.username",
+        "n|col|app.user.username",
+        "e|col|app.user.username"
+      ],
+      "reads": [
+        "n|tbl|app.user",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "app",
+        "user"
+      ],
+      "writes": [
+        "s|uq|app.user.user_username_key",
+        "n|uq|app.user.user_username_key",
+        "e|uq|app.user.user_username_key",
+        "n|con|app.user.user_username_key",
+        "n|rel|app.user_username_key"
+      ],
+      "reads": [
+        "n|tbl|app.user",
+        "n|sch|app",
+        "n|col|app.user.username"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "user",
+        "name": "username",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "user",
+        "name": "user_username_key",
+        "nameExplicit": false,
+        "columns": [
+          "username"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"app\",\"user\",\"user_name_key\"]"
+    }
+  ]
+}

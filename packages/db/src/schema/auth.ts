@@ -6,7 +6,8 @@ export const userRole = app.enum("user_role", ["user", "admin", "superadmin"]);
 
 export const user = app.table("user", {
 	id: text("id").primaryKey(),
-	name: text("name").notNull().unique(),
+	name: text("name").notNull(),
+	username: text("username").unique(),
 	email: text("email").notNull().unique(),
 	emailVerified: boolean("email_verified").default(false).notNull(),
 	image: text("image"),
