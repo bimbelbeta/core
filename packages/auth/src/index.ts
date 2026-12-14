@@ -4,6 +4,7 @@ import { userRole } from "@bimbelbeta/db/schema/auth";
 import { type } from "arktype";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { Resend } from "resend";
 import { generateResetPasswordEmail } from "@/lib/templates/reset-password";
@@ -11,6 +12,19 @@ import { generateResetPasswordEmail } from "@/lib/templates/reset-password";
 export const resend = new Resend(process.env.RESEND_API_KEY);
 
 const usernameFormat = type(/^[a-zA-Z0-9 ]{3,30}$/);
+const displayNameFormat = type(/^[^<>\p{Cc}]*$/u).and("string <= 100");
+
+function assertDisplayName(name: string | undefined) {
+	if (name === undefined || displayNameFormat.allows(name)) return;
+	throw new APIError("BAD_REQUEST", { message: "Nama maksimal 100 karakter dan tidak boleh mengandung < atau >." });
+}
+
+const imageFormat = type("string <= 2048");
+
+function assertImage(image: string | null | undefined) {
+	if (!image || imageFormat.allows(image)) return;
+	throw new APIError("BAD_REQUEST", { message: "Tautan foto profil maksimal 2048 karakter." });
+}
 
 export const auth = betterAuth({
 	database: drizzleAdapter(db, {
@@ -90,6 +104,8 @@ export const auth = betterAuth({
 		user: {
 			create: {
 				before: async (newUser, context) => {
+					assertDisplayName(newUser.name);
+					assertImage(newUser.image);
 					if (typeof newUser.username === "string" || context?.path !== "/sign-up/email") return;
 					const name = newUser.name.trim();
 					if (!usernameFormat.allows(name)) return;
@@ -100,6 +116,12 @@ export const auth = betterAuth({
 					});
 					if (taken) return;
 					return { data: { ...newUser, username } };
+				},
+			},
+			update: {
+				before: async (changes) => {
+					assertDisplayName(changes.name);
+					assertImage(changes.image);
 				},
 			},
 		},
