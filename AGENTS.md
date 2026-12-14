@@ -61,6 +61,18 @@ See `docs/adr/0001-feature-sliced-api-layers.md`.
 - Cross-feature: import another feature's repository, never its service
 - Middleware is router layer: may import repositories, never services, and holds no business rules
 
+### Naming
+
+- No one-letter identifiers. Exceptions: `i`/`j` loop or map indices, `_` for unused params, `T`/`K`/`V` generics. Sort comparators take `(left, right)`
+- **Repository methods**: `action` + `Feature` + `By<Column>` in camelCase with `Id` (not `ID`): `getUserById`, `getUsers`, `getUserByUsername`, `createTryout`, `updateUser`, `deleteSubtest`, `countReferralCodes`
+  - `get…` returns one row or `undefined`; `get…s` returns a list. Never `find*`/`list*`/`insert*`/`remove*`
+  - Several filter columns: `getAttemptByTryoutIdAndUserId`. Audience or joined shape: `getProductsForAdmin`, `getTransactionWithProductByOrderId`
+  - Keep verbs that name distinct SQL or domain behaviour, always with the feature noun: `lock…ForUpdate`, `upsert…`, `increment…`, `softDeleteProduct`, `grantUserPremium`, `finishAttempt`, `is…`
+- **Repository factory**: `export function create<Feature>Repository(client: DbClient)`
+- **Dependencies**: a repository is named after its type in camelCase (`UserRepository` → `userRepository`) everywhere it is injected, destructured, or bound to a transaction. A transaction callback reuses that name: `transaction(async (userRepository) => …)`
+- **Services**: `export function create<Feature>Service({ userRepository, … }: <Feature>ServiceDependencies)`; methods are verb + noun (`getTryouts`, `createProduct`, `startTryout`), using `get` for reads
+- Router handler names and contract keys follow the oRPC contract; renaming them is an API change
+
 ### Error Messages
 
 - **Indonesian** for all user-facing errors, consistent across routers
