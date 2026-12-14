@@ -4,11 +4,11 @@ import { userService } from "./service";
 const superadmin = superAdminImplementer;
 
 const list = superadmin.admin.users.list.handler(async ({ input }) => {
-	return userService.listUsers(input);
+	return userService.getUsers(input);
 });
 
 const find = superadmin.admin.users.find.handler(async ({ input }) => {
-	return userService.findUser(input.userId);
+	return userService.getUser(input.userId);
 });
 
 const update = superadmin.admin.users.update.handler(async ({ input }) => {

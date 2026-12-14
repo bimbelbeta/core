@@ -3,7 +3,7 @@ import { createDashboardService, type DashboardDependencies } from "./service";
 
 function makeDependencies(overrides: Partial<DashboardDependencies> = {}): DashboardDependencies {
 	return {
-		users: { countDashboardStats: async () => undefined },
+		users: { countDashboardUsers: async () => undefined },
 		questions: { countQuestions: async () => ({ total: 0, essay: 0 }) },
 		transactions: { sumSuccessfulGrossSince: async () => undefined },
 		tryouts: { listRecentWithCounts: async () => [] },
@@ -19,7 +19,7 @@ describe("dashboard service", () => {
 		const service = createDashboardService(
 			makeDependencies({
 				users: {
-					countDashboardStats: async (since) => {
+					countDashboardUsers: async (since) => {
 						userCountsSince.push(since);
 						return undefined;
 					},
@@ -55,7 +55,7 @@ describe("dashboard service", () => {
 		const revenueCalls: Date[] = [];
 		const service = createDashboardService(
 			makeDependencies({
-				users: { countDashboardStats: async () => ({ total: 150, premium: 50, createdSince: 100 }) },
+				users: { countDashboardUsers: async () => ({ total: 150, premium: 50, createdSince: 100 }) },
 				questions: { countQuestions: async () => ({ total: 12, essay: 4 }) },
 				transactions: {
 					sumSuccessfulGrossSince: async () => {

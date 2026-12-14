@@ -145,7 +145,7 @@ export function createReferralRepository(client: DbClient) {
 				.set({ status: false, updatedAt: new Date() })
 				.where(inArray(referralCode.id, codeIds));
 		},
-		grantPremium: createUserRepository(client).grantPremium,
+		grantPremium: createUserRepository(client).grantUserPremium,
 		transaction,
 	};
 }

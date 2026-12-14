@@ -5,7 +5,7 @@ import type { PurchaseBenefits, Settlement, TransactionWithProduct } from "./typ
 
 export interface ProcessSuccessfulTransactionOpts {
 	repository: Pick<TransactionRepository, "claimOrder">;
-	userRepository: Pick<UserRepository, "grantPremium">;
+	userRepository: Pick<UserRepository, "grantUserPremium">;
 	creditRepository: Pick<CreditRepository, "grantPurchasedCredits">;
 	orderId: string;
 	userId: string;
@@ -44,7 +44,7 @@ export async function processSuccessfulTransaction({
 	if (!claimed) return false;
 
 	if (benefits.grantsPremium && benefits.premiumExpiry) {
-		await userRepository.grantPremium(userId, benefits.premiumExpiry);
+		await userRepository.grantUserPremium(userId, benefits.premiumExpiry);
 	}
 
 	if (benefits.grantsCredits && benefits.creditsToAdd) {

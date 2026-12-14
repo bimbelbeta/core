@@ -37,7 +37,7 @@ function makeFakes({ claimed = true } = {}) {
 			},
 		},
 		userRepository: {
-			async grantPremium(userId: string, expiresAt: Date) {
+			async grantUserPremium(userId: string, expiresAt: Date) {
 				premiumGrants.push({ userId, expiresAt });
 			},
 		},
