@@ -106,6 +106,9 @@ export const auth = betterAuth({
 			secure: process.env.NODE_ENV === "production",
 			httpOnly: true,
 		},
+		ipAddress: {
+			trustedProxies: ["127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7"],
+		},
 		...(process.env.NODE_ENV === "production" && {
 			crossSubDomainCookies: {
 				enabled: true,
