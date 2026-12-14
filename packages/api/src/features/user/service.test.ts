@@ -74,29 +74,29 @@ describe("user service", () => {
 			repository: fakeRepository(),
 			universityPrograms: fakeUniversityPrograms(),
 		});
-		const result = await service.getTarget(memberUser);
+		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual({ university: null, studyProgram: null });
 	});
 
 	test("returns the target pair when the repository finds it", async () => {
+		const repository = fakeRepository();
+		repository.findById = async () => ({ ...userRow(memberUser.id), targetUniversityId: 1, targetStudyProgramId: 2 });
 		const service = createUserService({
-			repository: fakeRepository(),
+			repository,
 			universityPrograms: { ...fakeUniversityPrograms(), findUniversityProgramDetail: async () => targetRow },
 		});
-		const result = await service.getTarget({
-			...memberUser,
-			targetUniversityId: 1,
-			targetStudyProgramId: 2,
-		});
+		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual(targetRow);
 	});
 
 	test("returns null targets for a dangling target", async () => {
+		const repository = fakeRepository();
+		repository.findById = async () => ({ ...userRow(memberUser.id), targetUniversityId: 1, targetStudyProgramId: 2 });
 		const service = createUserService({
-			repository: fakeRepository(),
+			repository,
 			universityPrograms: fakeUniversityPrograms(),
 		});
-		const result = await service.getTarget({ ...memberUser, targetUniversityId: 1, targetStudyProgramId: 2 });
+		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual({ university: null, studyProgram: null });
 	});
 
@@ -111,7 +111,7 @@ describe("user service", () => {
 			repository,
 			universityPrograms: { ...fakeUniversityPrograms(), findUniversityProgramByPair: async () => ({ id: 9 }) },
 		});
-		const result = await service.updateTarget(memberUser, { universityId: 1, studyProgramId: 2 });
+		const result = await service.updateTarget(memberUser.id, { universityId: 1, studyProgramId: 2 });
 		expect(result).toEqual({ id: memberUser.id, targetUniversityId: 1, targetStudyProgramId: 2 });
 	});
 
@@ -120,7 +120,7 @@ describe("user service", () => {
 			repository: fakeRepository(),
 			universityPrograms: fakeUniversityPrograms(),
 		});
-		const call = service.updateTarget(memberUser, { universityId: 1, studyProgramId: 2 });
+		const call = service.updateTarget(memberUser.id, { universityId: 1, studyProgramId: 2 });
 		await expect(call).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Kombinasi universitas dan program studi tidak valid",
@@ -132,7 +132,7 @@ describe("user service", () => {
 			repository: fakeRepository(),
 			universityPrograms: { ...fakeUniversityPrograms(), findUniversityProgramByPair: async () => ({ id: 9 }) },
 		});
-		const call = service.updateTarget(memberUser, { universityId: 1, studyProgramId: 2 });
+		const call = service.updateTarget(memberUser.id, { universityId: 1, studyProgramId: 2 });
 		await expect(call).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR", message: "Gagal menyimpan target" });
 	});
 

@@ -64,15 +64,8 @@ describe.skipIf(!enabled)("user feature", () => {
 	});
 
 	test("returns null targets for a dangling target instead of a server error", async () => {
-		const dangling = {
-			context: {
-				session: {
-					...session,
-					user: { ...session.user, targetUniversityId: 99999999, targetStudyProgramId: 99999999 },
-				},
-			},
-		};
-		const read = await call(appRouter.userSettings.findTarget, undefined, dangling);
+		await db.update(user).set({ targetUniversityId: 99999999, targetStudyProgramId: 99999999 }).where(eq(user.id, id));
+		const read = await call(appRouter.userSettings.findTarget, undefined, options);
 		expect(read).toEqual({ university: null, studyProgram: null });
 	});
 
@@ -84,15 +77,7 @@ describe.skipIf(!enabled)("user feature", () => {
 		expect(row!.targetUniversityId).toBe(universityId);
 		expect(row!.targetStudyProgramId).toBe(studyProgramId);
 
-		const targetSession = {
-			context: {
-				session: {
-					...session,
-					user: { ...session.user, targetUniversityId: universityId, targetStudyProgramId: studyProgramId },
-				},
-			},
-		};
-		const found = await call(appRouter.userSettings.findTarget, undefined, targetSession);
+		const found = await call(appRouter.userSettings.findTarget, undefined, options);
 		expect(found).toMatchObject({
 			university: { id: universityId, name: id, slug: `${id}-uni` },
 			studyProgram: {

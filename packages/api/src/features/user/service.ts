@@ -1,6 +1,5 @@
 import type { Role } from "@bimbelbeta/contract/common/roles";
 import { db } from "@bimbelbeta/db";
-import type { Session } from "@/context";
 import {
 	createUniversityProgramRepository,
 	type UniversityProgramRepository,
@@ -36,8 +35,9 @@ export const createUserService = ({
 	repository: UserRepository;
 	universityPrograms: Pick<UniversityProgramRepository, "findUniversityProgramDetail" | "findUniversityProgramByPair">;
 }) => ({
-	async getTarget(user: Session["user"]) {
-		if (!user.targetUniversityId || !user.targetStudyProgramId) {
+	async getTarget(userId: string) {
+		const user = await repository.findById(userId);
+		if (!user?.targetUniversityId || !user.targetStudyProgramId) {
 			return { university: null, studyProgram: null };
 		}
 
@@ -49,7 +49,7 @@ export const createUserService = ({
 		);
 	},
 
-	async updateTarget(user: Session["user"], input: UpdateTargetInput) {
+	async updateTarget(userId: string, input: UpdateTargetInput) {
 		const { universityId, studyProgramId } = input;
 
 		const existing = await universityPrograms.findUniversityProgramByPair(universityId, studyProgramId);
@@ -57,7 +57,7 @@ export const createUserService = ({
 			throw new DomainError("BAD_REQUEST", "Kombinasi universitas dan program studi tidak valid");
 		}
 
-		const updated = await repository.updateUserTarget(user.id, universityId, studyProgramId);
+		const updated = await repository.updateUserTarget(userId, universityId, studyProgramId);
 		if (!updated) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal menyimpan target");
 
 		return updated;
