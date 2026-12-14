@@ -8,7 +8,6 @@ import type {
 	SubjectInsert,
 	SubjectRepository,
 	SubjectRow,
-	SubjectTrackingRepository,
 	UpsertProgressInput,
 } from "./repository";
 import { createSubjectService } from "./service";
@@ -58,13 +57,11 @@ const subjectRow: SubjectRow = {
 	updatedAt: now,
 };
 
-type SubjectFake = SubjectRepository & SubjectTrackingRepository;
-
-function makeRepository(overrides: Partial<SubjectFake> = {}): SubjectFake {
+function makeRepository(overrides: Partial<SubjectRepository> = {}): SubjectRepository {
 	const unused = async () => {
 		throw new Error("Metode repositori tidak terpakai dalam pengujian ini");
 	};
-	const subjectRepository: SubjectFake = {
+	const subjectRepository: SubjectRepository = {
 		getSubjects: unused,
 		getSubjectSummaryById: unused,
 		getContentItems: unused,
@@ -154,10 +151,10 @@ function makeQuestionRepository(overrides: Partial<QuestionRepository> = {}): Qu
 }
 
 function makeService(
-	subjectRepository: SubjectFake,
+	subjectRepository: SubjectRepository,
 	questionRepository: QuestionRepository = makeQuestionRepository(),
 ) {
-	return createSubjectService({ subjectRepository, subjectTrackingRepository: subjectRepository, questionRepository });
+	return createSubjectService({ subjectRepository, questionRepository });
 }
 
 async function expectDomainError(promise: Promise<unknown>, code: string, message: string) {

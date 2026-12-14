@@ -287,45 +287,6 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
-	return {
-		getSubjects,
-		getSubjectSummaryById,
-		getContentItems,
-		getContentDetailById,
-		getPracticeQuestionLinksByContentId,
-		getContentRefById,
-		getSubjectRefById,
-		createSubject,
-		updateSubject,
-		deleteSubject,
-		updateSubjectOrders,
-		getSubjectCategoryById,
-	};
-}
-
-export type SubjectRepository = ReturnType<typeof createSubjectRepository>;
-
-export type RecentViewRow = {
-	viewedAt: Date;
-	contentId: number;
-	contentTitle: string;
-	subjectId: number;
-	subjectName: string;
-	subjectShortName: string;
-	hasVideo: boolean;
-	hasNote: boolean;
-	hasPracticeQuestions: boolean;
-};
-
-export type UpsertProgressInput = {
-	userId: string;
-	contentItemId: number;
-	videoCompleted?: boolean;
-	noteCompleted?: boolean;
-	practiceQuestionsCompleted?: boolean;
-};
-
-export function createSubjectTrackingRepository(client: DbClient) {
 	async function getRecentViewsByUserId(userId: string): Promise<RecentViewRow[]> {
 		return client
 			.select({
@@ -426,11 +387,23 @@ export function createSubjectTrackingRepository(client: DbClient) {
 		return row;
 	}
 
-	async function transaction<T>(fn: (subjectTrackingRepository: SubjectTrackingRepository) => Promise<T>): Promise<T> {
-		return await client.transaction((tx) => fn(createSubjectTrackingRepository(tx)));
+	async function transaction<T>(fn: (subjectRepository: SubjectRepository) => Promise<T>): Promise<T> {
+		return await client.transaction((tx) => fn(createSubjectRepository(tx)));
 	}
 
 	return {
+		getSubjects,
+		getSubjectSummaryById,
+		getContentItems,
+		getContentDetailById,
+		getPracticeQuestionLinksByContentId,
+		getContentRefById,
+		getSubjectRefById,
+		createSubject,
+		updateSubject,
+		deleteSubject,
+		updateSubjectOrders,
+		getSubjectCategoryById,
 		getRecentViewsByUserId,
 		deleteRecentView,
 		createRecentView,
@@ -443,4 +416,24 @@ export function createSubjectTrackingRepository(client: DbClient) {
 	};
 }
 
-export type SubjectTrackingRepository = ReturnType<typeof createSubjectTrackingRepository>;
+export type SubjectRepository = ReturnType<typeof createSubjectRepository>;
+
+export type RecentViewRow = {
+	viewedAt: Date;
+	contentId: number;
+	contentTitle: string;
+	subjectId: number;
+	subjectName: string;
+	subjectShortName: string;
+	hasVideo: boolean;
+	hasNote: boolean;
+	hasPracticeQuestions: boolean;
+};
+
+export type UpsertProgressInput = {
+	userId: string;
+	contentItemId: number;
+	videoCompleted?: boolean;
+	noteCompleted?: boolean;
+	practiceQuestionsCompleted?: boolean;
+};

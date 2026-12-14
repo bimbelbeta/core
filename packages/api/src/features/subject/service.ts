@@ -8,14 +8,7 @@ import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import { buildIdCursorPage, buildOrderIdCursorPage, decodeIdPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
 import { validateGradeLevel } from "./domain";
-import {
-	createSubjectRepository,
-	createSubjectTrackingRepository,
-	type SubjectChanges,
-	type SubjectRepository,
-	type SubjectRow,
-	type SubjectTrackingRepository,
-} from "./repository";
+import { createSubjectRepository, type SubjectChanges, type SubjectRepository, type SubjectRow } from "./repository";
 
 export type MemberListInput = {
 	category?: SubjectRow["category"];
@@ -61,7 +54,6 @@ export type UpdateSubjectInput = {
 
 export type SubjectServiceDependencies = {
 	subjectRepository: SubjectRepository;
-	subjectTrackingRepository: SubjectTrackingRepository;
 	questionRepository: QuestionRepository;
 };
 
@@ -77,11 +69,7 @@ function classNotFound() {
 	return new DomainError("NOT_FOUND", "Kelas tidak ditemukan");
 }
 
-export function createSubjectService({
-	subjectRepository,
-	questionRepository,
-	subjectTrackingRepository,
-}: SubjectServiceDependencies) {
+export function createSubjectService({ subjectRepository, questionRepository }: SubjectServiceDependencies) {
 	return {
 		async getSubjects(input: MemberListInput | undefined, caller: Session["user"]) {
 			const { limit, backward, cursorOrderId, hasCursor } = decodeOrderIdPage(input);
@@ -186,13 +174,13 @@ export function createSubjectService({
 			const item = await subjectRepository.getContentRefById(input.contentId);
 			if (!item) throw contentNotFound();
 
-			await subjectTrackingRepository.transaction(async (subjectTrackingRepository) => {
-				await subjectTrackingRepository.deleteRecentView({ userId: caller.id, contentId: input.contentId });
-				await subjectTrackingRepository.createRecentView({ userId: caller.id, contentId: input.contentId });
+			await subjectRepository.transaction(async (subjectRepository) => {
+				await subjectRepository.deleteRecentView({ userId: caller.id, contentId: input.contentId });
+				await subjectRepository.createRecentView({ userId: caller.id, contentId: input.contentId });
 
-				const toDelete = await subjectTrackingRepository.getOverflowRecentViewsByUserId(caller.id);
+				const toDelete = await subjectRepository.getOverflowRecentViewsByUserId(caller.id);
 				if (toDelete.length > 0) {
-					await subjectTrackingRepository.deleteRecentViews(toDelete.map((view) => view.id));
+					await subjectRepository.deleteRecentViews(toDelete.map((view) => view.id));
 				}
 			});
 
@@ -200,14 +188,14 @@ export function createSubjectService({
 		},
 
 		async getRecentViews(caller: Session["user"]) {
-			return await subjectTrackingRepository.getRecentViewsByUserId(caller.id);
+			return await subjectRepository.getRecentViewsByUserId(caller.id);
 		},
 
 		async trackSubjectView(input: { subjectId: number }, caller: Session["user"]) {
 			const targetSubject = await subjectRepository.getSubjectRefById(input.subjectId);
 			if (!targetSubject) throw subjectNotFound();
 
-			await subjectTrackingRepository.upsertSubjectView({ userId: caller.id, subjectId: input.subjectId });
+			await subjectRepository.upsertSubjectView({ userId: caller.id, subjectId: input.subjectId });
 
 			return { message: "Berhasil mencatat aktivitas" };
 		},
@@ -217,7 +205,7 @@ export function createSubjectService({
 			if (!item) throw contentNotFound();
 
 			await withErrorFallback("Gagal menyimpan progres.", () =>
-				subjectTrackingRepository.upsertContentProgress({
+				subjectRepository.upsertContentProgress({
 					userId: caller.id,
 					contentItemId: input.contentId,
 					videoCompleted: input.videoCompleted,
@@ -230,7 +218,7 @@ export function createSubjectService({
 		},
 
 		async getProgressStats(caller: Session["user"]) {
-			const stats = await subjectTrackingRepository.countCompletedMaterialsByUserId(caller.id);
+			const stats = await subjectRepository.countCompletedMaterialsByUserId(caller.id);
 			return {
 				materialsCompleted: Number(stats?.materialsCompleted ?? 0),
 			};
@@ -309,6 +297,5 @@ export function createSubjectService({
 
 export const subjectService = createSubjectService({
 	subjectRepository: createSubjectRepository(db),
-	subjectTrackingRepository: createSubjectTrackingRepository(db),
 	questionRepository: createQuestionRepository(db),
 });
