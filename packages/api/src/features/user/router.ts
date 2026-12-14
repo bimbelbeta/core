@@ -8,7 +8,7 @@ const findTarget = authed.userSettings.findTarget.handler(async ({ context }) =>
 });
 
 const update = authed.userSettings.update.handler(async ({ input, context }) => {
-	return userService.updateTarget(context.session.user, input);
+	return userService.updateTarget(context.session.user.id, input);
 });
 
 export const userSettingsRouter = {
