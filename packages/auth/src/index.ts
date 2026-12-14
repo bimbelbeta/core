@@ -10,7 +10,7 @@ import { generateResetPasswordEmail } from "@/lib/templates/reset-password";
 
 export const resend = new Resend(process.env.RESEND_API_KEY);
 
-const isUsername = (value: string) => value.length >= 3 && value.length <= 30 && /^[a-zA-Z0-9 ]+$/.test(value);
+const usernameFormat = type(/^[a-zA-Z0-9 ]{3,30}$/);
 
 export const auth = betterAuth({
 	database: drizzleAdapter(db, {
@@ -74,7 +74,7 @@ export const auth = betterAuth({
 	},
 	plugins: [
 		username({
-			usernameValidator: (value) => isUsername(value.trim()),
+			usernameValidator: (value) => usernameFormat.allows(value.trim()),
 		}),
 	],
 	socialProviders: {
@@ -91,7 +91,7 @@ export const auth = betterAuth({
 				before: async (newUser, context) => {
 					if (typeof newUser.username === "string" || !context) return;
 					const displayUsername = newUser.name.trim();
-					if (!isUsername(displayUsername)) return;
+					if (!usernameFormat.allows(displayUsername)) return;
 					const username = displayUsername.toLowerCase();
 					const taken = await context.context.adapter.findOne({
 						model: "user",
