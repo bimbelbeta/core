@@ -118,11 +118,13 @@ describe.skipIf(!enabled)("subject feature", () => {
 				})),
 			)
 			.returning();
-		const expected = created.toSorted((a, b) => a.order - b.order || a.id - b.id).map((s) => s.id);
+		const expected = created
+			.toSorted((left, right) => left.order - right.order || left.id - right.id)
+			.map((subject) => subject.id);
 
 		try {
 			const page1 = await call(appRouter.subject.list, { search, limit: 2 }, memberOptions);
-			expect(page1.items.map((s) => s.id)).toEqual(expected.slice(0, 2));
+			expect(page1.items.map((subject) => subject.id)).toEqual(expected.slice(0, 2));
 			expect(page1.pageInfo.hasNextPage).toBe(true);
 
 			const page2 = await call(
@@ -130,7 +132,7 @@ describe.skipIf(!enabled)("subject feature", () => {
 				{ search, limit: 2, after: page1.pageInfo.endCursor ?? undefined },
 				memberOptions,
 			);
-			expect(page2.items.map((s) => s.id)).toEqual(expected.slice(2));
+			expect(page2.items.map((subject) => subject.id)).toEqual(expected.slice(2));
 			expect(page2.pageInfo.hasNextPage).toBe(false);
 
 			const back = await call(
@@ -138,7 +140,7 @@ describe.skipIf(!enabled)("subject feature", () => {
 				{ search, limit: 1, before: page2.pageInfo.startCursor ?? undefined },
 				memberOptions,
 			);
-			expect(back.items.map((s) => s.id)).toEqual(expected.slice(1, 2));
+			expect(back.items.map((subject) => subject.id)).toEqual(expected.slice(1, 2));
 			expect(back.pageInfo.hasPreviousPage).toBe(true);
 
 			await expect(
@@ -148,7 +150,7 @@ describe.skipIf(!enabled)("subject feature", () => {
 			await db.delete(subject).where(
 				inArray(
 					subject.id,
-					created.map((s) => s.id),
+					created.map((subject) => subject.id),
 				),
 			);
 		}
@@ -184,7 +186,7 @@ describe.skipIf(!enabled)("subject feature", () => {
 				.from(subject)
 				.where(inArray(subject.id, reorderIds));
 
-			expect(rows.sort((a, b) => a.id - b.id)).toEqual([
+			expect(rows.sort((left, right) => left.id - right.id)).toEqual([
 				{ id: first.id, order: 2 },
 				{ id: second.id, order: 1 },
 			]);

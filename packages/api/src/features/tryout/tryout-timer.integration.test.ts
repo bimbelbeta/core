@@ -97,8 +97,8 @@ describe.skipIf(!enabled)("tryout timer and auto-finish integration", () => {
 			.select()
 			.from(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, attemptRow!.id));
-		const firstRow = rows.find((r) => r.subtestId === s1.id)!;
-		const secondRow = rows.find((r) => r.subtestId === s2.id)!;
+		const firstRow = rows.find((row) => row.subtestId === s1.id)!;
+		const secondRow = rows.find((row) => row.subtestId === s2.id)!;
 		expect(firstRow.status).toBe("finished");
 		expect(firstRow.autoSubmitted).toBe(true);
 		expect(firstRow.completedAt?.getTime()).toBe(s1Deadline.getTime());
@@ -154,7 +154,7 @@ describe.skipIf(!enabled)("tryout timer and auto-finish integration", () => {
 			.select()
 			.from(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, attemptRow!.id))
-			.then((rows) => rows.filter((r) => r.subtestId === s2.id));
+			.then((rows) => rows.filter((row) => row.subtestId === s2.id));
 		expect(savedS2?.status).toBe("finished");
 		expect(savedS2?.autoSubmitted).toBe(true);
 		expect(savedS2?.completedAt?.getTime()).toBe(s2Deadline.getTime());
@@ -193,7 +193,7 @@ describe.skipIf(!enabled)("tryout timer and auto-finish integration", () => {
 			.select()
 			.from(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, started.id));
-		expect(rows.every((r) => r.autoSubmitted === false)).toBe(true);
+		expect(rows.every((row) => row.autoSubmitted === false)).toBe(true);
 	});
 
 	test("handles find expiry, find+submit race, and concurrent submitSubtest calls cleanly", async () => {

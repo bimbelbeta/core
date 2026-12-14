@@ -61,19 +61,19 @@ describe.skipIf(!enabled)("tryout inter-subtest break integration", () => {
 	beforeAll(async () => {
 		await db.insert(user).values({ id, name: id, email: session.user.email, role: "user", tryoutCredits: 0 });
 		for (let i = 0; i < 4; i++) {
-			const [q] = await db
+			const [insertedQuestion] = await db
 				.insert(question)
 				.values({ type: "multiple_choice", content: `${id} soal ${i + 1}`, discussion: "Pembahasan" })
 				.returning();
-			createdQuestionIds.push(q!.id);
+			createdQuestionIds.push(insertedQuestion!.id);
 			const [correct] = await db
 				.insert(questionChoice)
 				.values([
-					{ questionId: q!.id, content: "Benar", code: "A", isCorrect: true },
-					{ questionId: q!.id, content: "Salah", code: "B", isCorrect: false },
+					{ questionId: insertedQuestion!.id, content: "Benar", code: "A", isCorrect: true },
+					{ questionId: insertedQuestion!.id, content: "Salah", code: "B", isCorrect: false },
 				])
 				.returning();
-			questionCorrectChoiceId.set(q!.id, correct!.id);
+			questionCorrectChoiceId.set(insertedQuestion!.id, correct!.id);
 		}
 	});
 
@@ -236,9 +236,9 @@ describe.skipIf(!enabled)("tryout inter-subtest break integration", () => {
 			.from(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, attemptRow!.id));
 		expect(rows).toHaveLength(4);
-		expect(rows.find((r) => r.subtestId === s2.id)).toMatchObject({ status: "finished", autoSubmitted: true });
-		expect(rows.find((r) => r.subtestId === s3.id)).toMatchObject({ status: "finished", autoSubmitted: true });
-		const s4Row = rows.find((r) => r.subtestId === s4.id)!;
+		expect(rows.find((row) => row.subtestId === s2.id)).toMatchObject({ status: "finished", autoSubmitted: true });
+		expect(rows.find((row) => row.subtestId === s3.id)).toMatchObject({ status: "finished", autoSubmitted: true });
+		const s4Row = rows.find((row) => row.subtestId === s4.id)!;
 		expect(s4Row.status).toBe("ongoing");
 		expect(s4Row.deadline.getTime() - s4Row.startedAt.getTime()).toBe(15 * 60_000);
 	});
@@ -354,7 +354,13 @@ describe.skipIf(!enabled)("tryout inter-subtest break integration", () => {
 			.from(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, attemptRow!.id));
 		expect(subtestRows).toHaveLength(2);
-		expect(subtestRows.find((r) => r.subtestId === s1.id)).toMatchObject({ status: "finished", autoSubmitted: true });
-		expect(subtestRows.find((r) => r.subtestId === s2.id)).toMatchObject({ status: "finished", autoSubmitted: true });
+		expect(subtestRows.find((row) => row.subtestId === s1.id)).toMatchObject({
+			status: "finished",
+			autoSubmitted: true,
+		});
+		expect(subtestRows.find((row) => row.subtestId === s2.id)).toMatchObject({
+			status: "finished",
+			autoSubmitted: true,
+		});
 	});
 });

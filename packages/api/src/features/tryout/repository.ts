@@ -852,8 +852,8 @@ export function createTryoutRepository(client: DbClient) {
 
 export type TryoutRepository = ReturnType<typeof createTryoutRepository>;
 
-export type TryoutTransaction<R = TryoutRepository, S = ScoringRepository> = {
-	repository: R;
-	scoring: S;
+export type TryoutTransaction<Repository = TryoutRepository, Scoring = ScoringRepository> = {
+	repository: Repository;
+	scoring: Scoring;
 	credit: Pick<CreditRepository, "deductCreditForTryoutAttempt">;
 };

@@ -68,7 +68,7 @@ export function toTimelineInput(
 		attemptStatus: attempt.status,
 		attemptDeadline: attempt.deadline,
 		breakEndsAt: attempt.breakEndsAt ?? null,
-		subtests: subtests.map((s) => ({ id: s.id, order: s.order, durationMinutes: s.duration })),
+		subtests: subtests.map((subtest) => ({ id: subtest.id, order: subtest.order, durationMinutes: subtest.duration })),
 		subtestAttempts: attempt.subtestAttempts,
 	};
 }
@@ -107,7 +107,7 @@ async function calculateScores(
 		return { subtests: [], totalScore: 0 };
 	}
 
-	const answerMap = new Map(userAnswers.map((a) => [a.questionId, a]));
+	const answerMap = new Map(userAnswers.map((answer) => [answer.questionId, answer]));
 	const joinedQuestions = await scoring.listSubtestQuestionsForScoring(allSubtestIds);
 	const questionsBySubtest = new Map<number, number[]>();
 	const questionMap = new Map<number, { id: number; type: QuestionType; essayCorrectAnswer: string | null }>();
@@ -221,7 +221,9 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 			if (attempt?.status === "finished") return;
 			if (attempt?.tryout) {
 				const missing = planMissingSubtestsForFinalization(toTimelineInput(attempt, attempt.tryout.subtests), now);
-				await repo.insertSubtestAttempts(missing.map(({ kind: _k, ...v }) => ({ tryoutAttemptId: attemptId, ...v })));
+				await repo.insertSubtestAttempts(
+					missing.map(({ kind: _k, ...subtestAttempt }) => ({ tryoutAttemptId: attemptId, ...subtestAttempt })),
+				);
 			}
 			await closeAndScoreAttempt(tx, attemptId, now, {
 				autoSubmitted: true,
@@ -243,24 +245,25 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 	) {
 		const repo = tx.repository;
 		const inserts: SubtestAttemptInsert[] = [];
-		for (const m of mutations) {
-			if (m.kind === "finish_subtest") {
-				await repo.finishSubtestAttempt(m.subtestAttemptId, {
-					completedAt: m.completedAt,
-					autoSubmitted: m.autoSubmitted,
+		for (const mutation of mutations) {
+			if (mutation.kind === "finish_subtest") {
+				await repo.finishSubtestAttempt(mutation.subtestAttemptId, {
+					completedAt: mutation.completedAt,
+					autoSubmitted: mutation.autoSubmitted,
 				});
-			} else if (m.kind === "insert_subtest") {
-				const { kind: _kind, ...values } = m;
+			} else if (mutation.kind === "insert_subtest") {
+				const { kind: _kind, ...values } = mutation;
 				inserts.push({ tryoutAttemptId: attemptId, ...values });
 			}
 		}
 		const insertedSubtests = await repo.insertSubtestAttempts(inserts);
 		let scores: TryoutScoreResult | null = null;
-		for (const m of mutations) {
-			if (m.kind === "set_break") await repo.updateAttemptBreakAndDeadline(attemptId, m.breakEndsAt, m.overallDeadline);
-			if (m.kind === "finish_attempt") {
+		for (const mutation of mutations) {
+			if (mutation.kind === "set_break")
+				await repo.updateAttemptBreakAndDeadline(attemptId, mutation.breakEndsAt, mutation.overallDeadline);
+			if (mutation.kind === "finish_attempt") {
 				scores = await withErrorFallback("Gagal menyimpan skor tryout.", () =>
-					closeAndScoreAttempt(tx, attemptId, m.completedAt, {
+					closeAndScoreAttempt(tx, attemptId, mutation.completedAt, {
 						autoSubmitted: true,
 						category: scoringContext?.category,
 						tryoutSubtestIds: scoringContext?.tryoutSubtestIds,
@@ -290,7 +293,7 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 
 					await applyTimelineMutations(tx, attempt.id, reconciled.mutations, {
 						category: attempt.tryout.category,
-						tryoutSubtestIds: attempt.tryout.subtests.map((s) => s.id),
+						tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
 					});
 					return {
 						attempt: (await repo.findAttemptForSubmission(tryoutId, userId)) ?? attempt,
@@ -335,7 +338,7 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 						plan.mutations.length > 0
 							? await applyTimelineMutations(tx, attempt.id, plan.mutations, {
 									category: attempt.tryout.category,
-									tryoutSubtestIds: attempt.tryout.subtests.map((s) => s.id),
+									tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
 								})
 							: null;
 					if (plan.kind === "next") {
@@ -373,9 +376,9 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 					if (attempt.tryout) {
 						const missing = planMissingSubtestsForFinalization(toTimelineInput(attempt, attempt.tryout.subtests), now);
 						await repo.insertSubtestAttempts(
-							missing.map(({ kind: _k, ...v }) => ({
+							missing.map(({ kind: _k, ...subtestAttempt }) => ({
 								tryoutAttemptId: attempt.id,
-								...v,
+								...subtestAttempt,
 								autoSubmitted: false,
 							})),
 						);
@@ -384,7 +387,7 @@ export function createSubmitService(deps: SubmitServiceDependencies) {
 					const scores = await closeAndScoreAttempt(tx, attempt.id, now, {
 						autoSubmitted: false,
 						category: attempt.tryout?.category,
-						tryoutSubtestIds: attempt.tryout?.subtests.map((s) => s.id),
+						tryoutSubtestIds: attempt.tryout?.subtests.map((subtest) => subtest.id),
 					});
 
 					return { success: true as const, score: scores.totalScore };

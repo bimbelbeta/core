@@ -145,12 +145,12 @@ function modelOverallDeadlineMs(fromMs: number, remainingDurations: ReadonlyArra
 }
 
 function sortSchedule(subtests: ReadonlyArray<SubtestSchedule>) {
-	return [...subtests].sort((a, b) => a.order - b.order || a.id - b.id);
+	return [...subtests].sort((left, right) => left.order - right.order || left.id - right.id);
 }
 
 function buildSubtests(raw: ReadonlyArray<RawSubtest>): SubtestSchedule[] {
-	return raw.map((item, idx) => ({
-		id: idx + 1,
+	return raw.map((item, index) => ({
+		id: index + 1,
 		order: item.order,
 		durationMinutes: item.durationMinutes,
 	}));
@@ -163,28 +163,28 @@ function applyMutations(input: AttemptTimelineInput, mutations: ReadonlyArray<Ti
 	let nextId = input.subtestAttempts.reduce((max, sa) => Math.max(max, sa.id), 10) + 1;
 	const subtestAttempts: PersistedSubtestAttempt[] = input.subtestAttempts.map((sa) => ({ ...sa }));
 
-	for (const m of mutations) {
-		if (m.kind === "finish_subtest") {
-			const target = subtestAttempts.find((sa) => sa.id === m.subtestAttemptId);
+	for (const mutation of mutations) {
+		if (mutation.kind === "finish_subtest") {
+			const target = subtestAttempts.find((sa) => sa.id === mutation.subtestAttemptId);
 			if (target) {
 				target.status = "finished";
-				target.completedAt = m.completedAt;
-				target.autoSubmitted = m.autoSubmitted;
+				target.completedAt = mutation.completedAt;
+				target.autoSubmitted = mutation.autoSubmitted;
 			}
-		} else if (m.kind === "insert_subtest") {
+		} else if (mutation.kind === "insert_subtest") {
 			subtestAttempts.push({
 				id: nextId++,
-				subtestId: m.subtestId,
-				startedAt: m.startedAt,
-				deadline: m.deadline,
-				completedAt: m.completedAt,
-				status: m.status,
-				autoSubmitted: m.autoSubmitted,
+				subtestId: mutation.subtestId,
+				startedAt: mutation.startedAt,
+				deadline: mutation.deadline,
+				completedAt: mutation.completedAt,
+				status: mutation.status,
+				autoSubmitted: mutation.autoSubmitted,
 			});
-		} else if (m.kind === "set_break") {
-			breakEndsAt = m.breakEndsAt;
-			attemptDeadline = m.overallDeadline;
-		} else if (m.kind === "finish_attempt") {
+		} else if (mutation.kind === "set_break") {
+			breakEndsAt = mutation.breakEndsAt;
+			attemptDeadline = mutation.overallDeadline;
+		} else if (mutation.kind === "finish_attempt") {
 			attemptStatus = "finished";
 		}
 	}
@@ -204,7 +204,7 @@ function normalizeState(input: AttemptTimelineInput): NormalizedState {
 		attemptDeadlineMs: input.attemptDeadline.getTime(),
 		breakEndsAtMs: input.breakEndsAt ? input.breakEndsAt.getTime() : null,
 		subtestAttempts: [...input.subtestAttempts]
-			.sort((a, b) => a.subtestId - b.subtestId)
+			.sort((left, right) => left.subtestId - right.subtestId)
 			.map((sa) => ({
 				subtestId: sa.subtestId,
 				startedAtMs: sa.startedAt.getTime(),
@@ -225,7 +225,7 @@ function makeInitialState(
 	const ordered = sortSchedule(subtests);
 	const overallDeadlineMs = modelOverallDeadlineMs(
 		startMs,
-		ordered.map((s) => s.durationMinutes),
+		ordered.map((subtest) => subtest.durationMinutes),
 	);
 	if (ordered.length === 0) {
 		return {
@@ -238,13 +238,13 @@ function makeInitialState(
 	}
 	if (allSubtestsFinishedAttemptOngoing && !alreadyFinished) {
 		let cursor = startMs;
-		const finishedAttempts: PersistedSubtestAttempt[] = ordered.map((s, idx) => {
+		const finishedAttempts: PersistedSubtestAttempt[] = ordered.map((subtest, index) => {
 			const startedAt = new Date(cursor);
-			const deadline = new Date(cursor + s.durationMinutes * MINUTE_MS);
+			const deadline = new Date(cursor + subtest.durationMinutes * MINUTE_MS);
 			cursor = deadline.getTime() + BREAK_MS;
 			return {
-				id: idx + 1,
-				subtestId: s.id,
+				id: index + 1,
+				subtestId: subtest.id,
 				startedAt,
 				deadline,
 				completedAt: deadline,
@@ -282,7 +282,7 @@ function makeInitialState(
 }
 
 function findObservation(observations: ReadonlyArray<Observation>, checkpoint: string) {
-	return observations.find((o) => o.checkpoint === checkpoint)?.value;
+	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;
 }
 
 function runSafely(observe: (checkpoint: string, value: unknown) => void, fn: () => void) {
@@ -399,7 +399,7 @@ oracleProperty({
 	model: (plan) =>
 		modelOverallDeadlineMs(
 			plan.fromMs,
-			plan.subtests.map((s) => s.durationMinutes),
+			plan.subtests.map((subtest) => subtest.durationMinutes),
 		),
 	driver: (plan, observe) => {
 		const state = plan.subtests.length === 0 ? "empty" : plan.subtests.length === 1 ? "single" : "multi";
@@ -419,7 +419,11 @@ oracleProperty({
 			law: "overall-deadline-arithmetic",
 			history: { constructed: "multi-subtest" },
 			corrupt: (trace) =>
-				trace.map((o) => (o.checkpoint === "deadlineMs" ? { ...o, value: Number(o.value) - BREAK_MS } : o)),
+				trace.map((observation) =>
+					observation.checkpoint === "deadlineMs"
+						? { ...observation, value: Number(observation.value) - BREAK_MS }
+						: observation,
+				),
 		},
 	],
 });
@@ -671,7 +675,10 @@ oracleProperty({
 			name: "extra-second-mutation",
 			law: "reconcile-idempotency",
 			history: { constructed: "in-break" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "secondMutationCount" ? { ...o, value: 1 } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "secondMutationCount" ? { ...observation, value: 1 } : observation,
+				),
 		},
 	],
 });
@@ -772,10 +779,10 @@ oracleProperty({
 			law: "reconcile-path-independence",
 			history: { constructed: "cross-break" },
 			corrupt: (trace) =>
-				trace.map((o) => {
-					if (o.checkpoint !== "steppedState") return o;
-					const s = o.value as NormalizedState;
-					return { ...o, value: { ...s, attemptDeadlineMs: s.attemptDeadlineMs + 1_000 } };
+				trace.map((observation) => {
+					if (observation.checkpoint !== "steppedState") return observation;
+					const state = observation.value as NormalizedState;
+					return { ...observation, value: { ...state, attemptDeadlineMs: state.attemptDeadlineMs + 1_000 } };
 				}),
 		},
 	],
@@ -829,7 +836,7 @@ oracleProperty({
 		const ordered = sortSchedule(subtests);
 		const endMs = modelOverallDeadlineMs(
 			startMs,
-			ordered.map((s) => s.durationMinutes),
+			ordered.map((subtest) => subtest.durationMinutes),
 		);
 		return { initial, ordered, startMs, endMs };
 	},
@@ -844,7 +851,7 @@ oracleProperty({
 		return windows;
 	},
 	driver: (plan, observe) => {
-		const rawOrders = plan.initial.subtests.map((s) => s.order);
+		const rawOrders = plan.initial.subtests.map((subtest) => subtest.order);
 		const hasUnsorted = rawOrders.some((order, i) => i > 0 && order < rawOrders[i - 1]!);
 		const hasTie = new Set(rawOrders).size < rawOrders.length;
 		if (hasUnsorted) observe("reach", "unsorted-input");
@@ -854,7 +861,7 @@ oracleProperty({
 			const res = reconcileTimeline(plan.initial, new Date(plan.endMs + MINUTE_MS));
 			const finalState = applyMutations(plan.initial, res.mutations);
 			const actualWindows = [...finalState.subtestAttempts]
-				.sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())
+				.sort((left, right) => left.startedAt.getTime() - right.startedAt.getTime())
 				.map((sa) => ({
 					subtestId: sa.subtestId,
 					startedAtMs: sa.startedAt.getTime(),
@@ -873,10 +880,10 @@ oracleProperty({
 			law: "order-and-break-schedule",
 			history: { constructed: "unsorted-input" },
 			corrupt: (trace) =>
-				trace.map((o) => {
-					if (o.checkpoint !== "windows") return o;
-					const list = o.value as Array<{ subtestId: number; startedAtMs: number; deadlineMs: number }>;
-					return { ...o, value: [...list].reverse() };
+				trace.map((observation) => {
+					if (observation.checkpoint !== "windows") return observation;
+					const list = observation.value as Array<{ subtestId: number; startedAtMs: number; deadlineMs: number }>;
+					return { ...observation, value: [...list].reverse() };
 				}),
 		},
 	],
@@ -1055,7 +1062,10 @@ oracleProperty({
 			name: "wrong-auto-flag",
 			law: "timeout-submit-equals-reconcile",
 			history: { constructed: "exact-deadline" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "autoCompletedByTimer" ? { ...o, value: false } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "autoCompletedByTimer" ? { ...observation, value: false } : observation,
+				),
 		},
 	],
 });
@@ -1120,7 +1130,7 @@ oracleProperty({
 			attemptDeadline: new Date(
 				modelOverallDeadlineMs(
 					breakEndsAtMs,
-					remaining.map((s) => s.durationMinutes),
+					remaining.map((subtest) => subtest.durationMinutes),
 				),
 			),
 			breakEndsAt: new Date(breakEndsAtMs),
@@ -1155,7 +1165,7 @@ oracleProperty({
 		breakEndsAtMs: null,
 		overallDeadlineMs: modelOverallDeadlineMs(
 			plan.skipAtMs,
-			plan.remaining.map((s) => s.durationMinutes),
+			plan.remaining.map((subtest) => subtest.durationMinutes),
 		),
 		firstSubtestStatus: "finished",
 	}),
@@ -1196,10 +1206,13 @@ oracleProperty({
 			law: "skip-break-shrinks-deadline",
 			history: { constructed: "early-skip" },
 			corrupt: (trace) =>
-				trace.map((o) => {
-					if (o.checkpoint !== "result") return o;
-					const r = o.value as Record<string, unknown>;
-					return { ...o, value: { ...r, overallDeadlineMs: Number(r.overallDeadlineMs) + BREAK_MS } };
+				trace.map((observation) => {
+					if (observation.checkpoint !== "result") return observation;
+					const result = observation.value as Record<string, unknown>;
+					return {
+						...observation,
+						value: { ...result, overallDeadlineMs: Number(result.overallDeadlineMs) + BREAK_MS },
+					};
 				}),
 		},
 	],
@@ -1267,7 +1280,10 @@ oracleProperty({
 			name: "thrown-error",
 			law: "no-throw-on-valid-input",
 			history: { constructed: "populated-schedule" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "status" ? { ...o, value: "boom" } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "status" ? { ...observation, value: "boom" } : observation,
+				),
 		},
 	],
 });
@@ -1349,7 +1365,7 @@ oracleProperty({
 		const remaining = ordered.slice(1);
 		const overallDeadlineMs = modelOverallDeadlineMs(
 			breakEndsAtMs,
-			remaining.map((s) => s.durationMinutes),
+			remaining.map((subtest) => subtest.durationMinutes),
 		);
 
 		const subtestAttempts: PersistedSubtestAttempt[] = [
@@ -1427,7 +1443,7 @@ oracleProperty({
 				return;
 			}
 			const reFinishedFirst = res.mutations.some(
-				(m) => m.kind === "finish_subtest" && m.subtestId === plan.firstSubtestId,
+				(mutation) => mutation.kind === "finish_subtest" && mutation.subtestId === plan.firstSubtestId,
 			);
 			observe("result", {
 				kind: res.kind,
@@ -1448,10 +1464,10 @@ oracleProperty({
 			law: "submit-retry-idempotency-and-expiry",
 			history: { constructed: "retry-finished-attempt" },
 			corrupt: (trace) =>
-				trace.map((o) => {
-					if (o.checkpoint !== "result") return o;
-					const r = o.value as Record<string, unknown>;
-					return { ...o, value: { ...r, kind: "next" } };
+				trace.map((observation) => {
+					if (observation.checkpoint !== "result") return observation;
+					const result = observation.value as Record<string, unknown>;
+					return { ...observation, value: { ...result, kind: "next" } };
 				}),
 		},
 	],
@@ -1629,8 +1645,10 @@ oracleProperty({
 			law: "start-subtest-idempotency-and-expiry",
 			history: { constructed: "unknown-subtest" },
 			corrupt: (trace) =>
-				trace.map((o) =>
-					o.checkpoint === "outcome" ? { ...o, value: { kind: "invalid", reason: "attempt_finished" } } : o,
+				trace.map((observation) =>
+					observation.checkpoint === "outcome"
+						? { ...observation, value: { kind: "invalid", reason: "attempt_finished" } }
+						: observation,
 				),
 		},
 	],
@@ -1715,7 +1733,10 @@ oracleProperty({
 			name: "accepted-invalid-submit",
 			law: "submit-invalid-rejection",
 			history: { constructed: "unknown-subtest" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "result" ? { ...o, value: { kind: "completed" } } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "result" ? { ...observation, value: { kind: "completed" } } : observation,
+				),
 		},
 	],
 });

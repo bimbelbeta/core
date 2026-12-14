@@ -15,11 +15,11 @@ export const runInTransaction = <T>(fn: (transaction: TryoutTransaction) => Prom
 	);
 
 export type TryoutAdminTransaction<
-	A = Omit<TryoutAdminRepository, "listRecentWithCounts">,
-	SQ = SubtestQuestionRepository,
+	AdminRepository = Omit<TryoutAdminRepository, "listRecentWithCounts">,
+	SubtestQuestions = SubtestQuestionRepository,
 > = {
-	admin: A;
-	subtestQuestions: SQ;
+	admin: AdminRepository;
+	subtestQuestions: SubtestQuestions;
 	scoring: Pick<ScoringRepository, "findTryoutIdBySubtestId" | "recalculateForTryouts">;
 };
 

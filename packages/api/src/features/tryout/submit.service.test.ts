@@ -100,7 +100,7 @@ function makeRepository(rows: ServiceRows): SubmitRepository & SubmitScoring {
 		},
 		insertSubtestAttempts: async (values: InsertedSubtestAttempt[]) => {
 			rows.insertedSubtestAttempts.push(...values);
-			return values.map((v, i) => ({ ...ongoingSubtestAttempt, ...v, id: 6 + i }));
+			return values.map((value, i) => ({ ...ongoingSubtestAttempt, ...value, id: 6 + i }));
 		},
 		updateAttemptBreakAndDeadline: async (attemptId: number, breakEndsAt: Date | null, deadline: Date) => {
 			rows.breakUpdates = rows.breakUpdates ?? [];
@@ -608,7 +608,7 @@ describe("tryout submission", () => {
 		expect(await service.sweepExpiredAttempts(now)).toEqual({ finalized: 2, failedAttemptIds: [9] });
 		expect(rows.sweepQueries).toEqual([{ now, limit: 200 }]);
 		expect(rows.finishedAttempts).toEqual([8, 10]);
-		expect(rows.savedScores.map((s) => s.attemptId)).toEqual([8, 10]);
+		expect(rows.savedScores.map((savedScore) => savedScore.attemptId)).toEqual([8, 10]);
 		expect(errorLog).toHaveBeenCalledTimes(1);
 		expect(errorLog.mock.calls[0]?.[0]).toContain("9");
 

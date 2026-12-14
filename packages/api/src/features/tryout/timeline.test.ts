@@ -15,7 +15,11 @@ const atMinutes = (minutes: number) => new Date(BASE.getTime() + minutes * 60_00
 const atSeconds = (seconds: number) => new Date(BASE.getTime() + seconds * 1_000);
 const atMs = (ms: number) => new Date(BASE.getTime() + ms);
 
-const FOUR_SUBTESTS: SubtestSchedule[] = [1, 2, 3, 4].map((n) => ({ id: n, order: n, durationMinutes: 15 }));
+const FOUR_SUBTESTS: SubtestSchedule[] = [1, 2, 3, 4].map((index) => ({
+	id: index,
+	order: index,
+	durationMinutes: 15,
+}));
 
 const sa = (
 	subtestId: number,

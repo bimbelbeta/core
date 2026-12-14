@@ -31,7 +31,7 @@ describe("load concurrency benchmark stats helpers", () => {
 	});
 
 	test("summarizeLatencies computes min, max, mean, p50, p95, p99 rounded to 2 decimals", () => {
-		const samples = Array.from({ length: 100 }, (_, idx) => idx + 1);
+		const samples = Array.from({ length: 100 }, (_, index) => index + 1);
 		const summary = summarizeLatencies(samples);
 		expect(summary).toEqual({
 			count: 100,

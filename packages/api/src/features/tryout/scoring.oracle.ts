@@ -73,7 +73,7 @@ import {
 } from "./scoring";
 
 function findObservation(observations: ReadonlyArray<Observation>, checkpoint: string) {
-	return observations.find((o) => o.checkpoint === checkpoint)?.value;
+	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;
 }
 
 function runSafely(observe: (checkpoint: string, value: unknown) => void, fn: () => void) {
@@ -191,7 +191,7 @@ oracleProperty({
 				? null
 				: history.mapKind === "undefined"
 					? undefined
-					: Object.fromEntries(history.entries.map((e) => [String(e.key), e.score]));
+					: Object.fromEntries(history.entries.map((entry) => [String(entry.key), entry.score]));
 		return { scoringMap, correctCount, totalCount: history.totalCount };
 	},
 	model: (plan) => modelScoreFromMap(plan.scoringMap, plan.correctCount, plan.totalCount),
@@ -217,7 +217,10 @@ oracleProperty({
 			name: "off-by-one-score",
 			law: "map-precedence-and-linear-fallback",
 			history: { constructed: "mapped-hit" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "score" ? { ...o, value: Number(o.value) + 1 } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "score" ? { ...observation, value: Number(observation.value) + 1 } : observation,
+				),
 		},
 	],
 });
@@ -251,7 +254,10 @@ oracleProperty({
 			name: "inverted-mc-result",
 			law: "multiple-choice-truthiness",
 			history: { enumerated: 0 },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "result" ? { ...o, value: !o.value } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "result" ? { ...observation, value: !observation.value } : observation,
+				),
 		},
 	],
 });
@@ -316,11 +322,11 @@ oracleProperty({
 		],
 	},
 	resolve: (history) => {
-		const choices = history.choiceFlags.map((isCorrect, idx) => ({ id: idx + 1, isCorrect }));
+		const choices = history.choiceFlags.map((isCorrect, index) => ({ id: index + 1, isCorrect }));
 		return { choices, selectedIds: history.selectedIds };
 	},
 	model: (plan) => {
-		const correctSet = new Set(plan.choices.filter((c) => c.isCorrect).map((c) => c.id));
+		const correctSet = new Set(plan.choices.filter((choice) => choice.isCorrect).map((choice) => choice.id));
 		if (correctSet.size === 0) return false;
 		const selectedSet = new Set(plan.selectedIds);
 		if (selectedSet.size !== correctSet.size) return false;
@@ -330,7 +336,7 @@ oracleProperty({
 		return true;
 	},
 	driver: (plan, observe) => {
-		const correctSet = new Set(plan.choices.filter((c) => c.isCorrect).map((c) => c.id));
+		const correctSet = new Set(plan.choices.filter((choice) => choice.isCorrect).map((choice) => choice.id));
 		const selectedSet = new Set(plan.selectedIds);
 		if (correctSet.size === 0 && selectedSet.size === 0) {
 			observe("reach", "zero-correct-empty-selection");
@@ -354,7 +360,10 @@ oracleProperty({
 			name: "flipped-complex-result",
 			law: "complex-choice-exact-set",
 			history: { constructed: "exact-match" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "result" ? { ...o, value: !o.value } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "result" ? { ...observation, value: !observation.value } : observation,
+				),
 		},
 	],
 });
@@ -438,9 +447,9 @@ oracleProperty({
 		return { userAnswer, correctAnswer };
 	},
 	model: (plan) => {
-		const u = (plan.userAnswer ?? "").trim().toLowerCase();
-		const c = (plan.correctAnswer ?? "").trim().toLowerCase();
-		const match = u.length > 0 && c.length > 0 && u === c;
+		const userAnswer = (plan.userAnswer ?? "").trim().toLowerCase();
+		const correctAnswer = (plan.correctAnswer ?? "").trim().toLowerCase();
+		const match = userAnswer.length > 0 && correctAnswer.length > 0 && userAnswer === correctAnswer;
 		return { forward: match, reversed: match };
 	},
 	driver: (plan, observe) => {
@@ -470,7 +479,11 @@ oracleProperty({
 			law: "essay-trimmed-case-insensitive",
 			history: { constructed: "match-trimmed-case" },
 			corrupt: (trace) =>
-				trace.map((o) => (o.checkpoint === "result" ? { ...o, value: { forward: false, reversed: false } } : o)),
+				trace.map((observation) =>
+					observation.checkpoint === "result"
+						? { ...observation, value: { forward: false, reversed: false } }
+						: observation,
+				),
 		},
 	],
 });
@@ -518,7 +531,7 @@ oracleProperty({
 	model: (history) => {
 		if (history.scores.length === 0) return { forward: 0, reversed: 0 };
 		let sum = 0;
-		for (const s of history.scores) sum += s;
+		for (const score of history.scores) sum += score;
 		const mean = Math.round(sum / history.scores.length);
 		return { forward: mean, reversed: mean };
 	},
@@ -543,7 +556,11 @@ oracleProperty({
 			law: "total-score-rounded-mean",
 			history: { constructed: "multi-rounding" },
 			corrupt: (trace) =>
-				trace.map((o) => (o.checkpoint === "result" ? { ...o, value: { forward: 500, reversed: 500 } } : o)),
+				trace.map((observation) =>
+					observation.checkpoint === "result"
+						? { ...observation, value: { forward: 500, reversed: 500 } }
+						: observation,
+				),
 		},
 	],
 });
@@ -610,23 +627,25 @@ oracleProperty({
 		],
 	},
 	resolve: (history) => {
-		const subtests: SubtestMaxScoreInput[] = history.subtests.map((s) => ({
-			scoringMap: s.hasMap ? { [String(s.questionCount)]: s.fullScore } : null,
-			questionCount: s.questionCount,
+		const subtests: SubtestMaxScoreInput[] = history.subtests.map((subtest) => ({
+			scoringMap: subtest.hasMap ? { [String(subtest.questionCount)]: subtest.fullScore } : null,
+			questionCount: subtest.questionCount,
 		}));
 		return { subtests };
 	},
 	model: (plan) => {
-		const active = plan.subtests.filter((s) => s.questionCount > 0);
+		const active = plan.subtests.filter((subtest) => subtest.questionCount > 0);
 		if (active.length === 0) return 0;
-		const scores = active.map((s) => modelScoreFromMap(s.scoringMap, s.questionCount, s.questionCount));
+		const scores = active.map((subtest) =>
+			modelScoreFromMap(subtest.scoringMap, subtest.questionCount, subtest.questionCount),
+		);
 		let sum = 0;
-		for (const v of scores) sum += v;
+		for (const score of scores) sum += score;
 		return Math.round(sum / scores.length);
 	},
 	driver: (plan, observe) => {
 		if (plan.subtests.length === 0) observe("reach", "empty");
-		else if (plan.subtests.every((s) => s.questionCount === 0)) observe("reach", "all-zero-questions");
+		else if (plan.subtests.every((subtest) => subtest.questionCount === 0)) observe("reach", "all-zero-questions");
 		else observe("reach", "mixed-mapped-and-linear");
 		runSafely(observe, () => {
 			observe("maxScore", calcTryoutMaxScore(plan.subtests));
@@ -641,7 +660,10 @@ oracleProperty({
 			name: "included-zero-question-subtest",
 			law: "tryout-max-score",
 			history: { constructed: "all-zero-questions" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "maxScore" ? { ...o, value: 500 } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "maxScore" ? { ...observation, value: 500 } : observation,
+				),
 		},
 	],
 });
@@ -746,7 +768,9 @@ oracleProperty({
 			law: "tka-subtest-ratio-ignores-map",
 			history: { constructed: "ignores-populated-map" },
 			corrupt: (trace) =>
-				trace.map((o) => (o.checkpoint === "result" ? { ...o, value: { isTka: true, score: 850 } } : o)),
+				trace.map((observation) =>
+					observation.checkpoint === "result" ? { ...observation, value: { isTka: true, score: 850 } } : observation,
+				),
 		},
 	],
 });
@@ -807,23 +831,24 @@ oracleProperty({
 	},
 	resolve: (history) => ({
 		category: history.category,
-		scores: history.scoreHundredths.map((n) => n / 100),
-		subtests: history.subtests.map((s) => ({
-			scoringMap: s.hasMap ? { [String(s.questionCount)]: s.fullScore } : null,
-			questionCount: s.questionCount,
+		scores: history.scoreHundredths.map((hundredths) => hundredths / 100),
+		subtests: history.subtests.map((subtest) => ({
+			scoringMap: subtest.hasMap ? { [String(subtest.questionCount)]: subtest.fullScore } : null,
+			questionCount: subtest.questionCount,
 		})),
 	}),
 	model: (plan) => {
 		const total =
 			plan.scores.length === 0
 				? 0
-				: Math.round((plan.scores.reduce((sum, s) => sum + s, 0) / plan.scores.length) * 100) / 100;
-		const maxScore = plan.subtests.some((s) => s.questionCount > 0) ? 100 : 0;
+				: Math.round((plan.scores.reduce((sum, score) => sum + score, 0) / plan.scores.length) * 100) / 100;
+		const maxScore = plan.subtests.some((subtest) => subtest.questionCount > 0) ? 100 : 0;
 		return { total, maxScore };
 	},
 	driver: (plan, observe) => {
-		if (plan.scores.length === 0 && plan.subtests.every((s) => s.questionCount === 0)) observe("reach", "empty");
-		else if (plan.subtests.some((s) => s.questionCount > 0)) observe("reach", "active-tka-max-100");
+		if (plan.scores.length === 0 && plan.subtests.every((subtest) => subtest.questionCount === 0))
+			observe("reach", "empty");
+		else if (plan.subtests.some((subtest) => subtest.questionCount > 0)) observe("reach", "active-tka-max-100");
 		runSafely(observe, () => {
 			observe("result", {
 				total: calcTotalScore(plan.scores, plan.category),
@@ -841,7 +866,11 @@ oracleProperty({
 			law: "tka-total-and-max-score",
 			history: { constructed: "active-tka-max-100" },
 			corrupt: (trace) =>
-				trace.map((o) => (o.checkpoint === "result" ? { ...o, value: { total: 72.22, maxScore: 1000 } } : o)),
+				trace.map((observation) =>
+					observation.checkpoint === "result"
+						? { ...observation, value: { total: 72.22, maxScore: 1000 } }
+						: observation,
+				),
 		},
 	],
 });

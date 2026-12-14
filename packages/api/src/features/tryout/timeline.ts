@@ -69,7 +69,7 @@ const MS_PER_MINUTE = 60_000;
 export type InsertSubtestMutation = Extract<TimelineMutation, { kind: "insert_subtest" }>;
 
 function prepareContext(input: AttemptTimelineInput) {
-	const orderedSubtests = [...input.subtests].sort((a, b) => a.order - b.order || a.id - b.id);
+	const orderedSubtests = [...input.subtests].sort((left, right) => left.order - right.order || left.id - right.id);
 	const attemptBySubtestId = new Map(input.subtestAttempts.map((sa) => [sa.subtestId, sa]));
 	return { orderedSubtests, attemptBySubtestId };
 }
@@ -79,7 +79,9 @@ function remainingUnfinished(
 	attemptBySubtestId: Map<number, PersistedSubtestAttempt>,
 	fromIndex: number,
 ) {
-	return orderedSubtests.slice(fromIndex).filter((s) => attemptBySubtestId.get(s.id)?.status !== "finished");
+	return orderedSubtests
+		.slice(fromIndex)
+		.filter((subtest) => attemptBySubtestId.get(subtest.id)?.status !== "finished");
 }
 
 function finishSubtestMutation(
@@ -171,7 +173,7 @@ export function reconcileSubtestExpiry(
 	}
 
 	const mutations = [finishSubtestMutation(ongoing, ongoing.deadline, true)];
-	const currentIndex = orderedSubtests.findIndex((s) => s.id === ongoing.subtestId);
+	const currentIndex = orderedSubtests.findIndex((subtest) => subtest.id === ongoing.subtestId);
 	const nextSubtest = currentIndex === -1 ? undefined : orderedSubtests[currentIndex + 1];
 	openOrFinalizeWithoutBreak(mutations, nextSubtest, ongoing.deadline, input.attemptDeadline, now);
 	return { mutations, autoSubmittedSubtestId: ongoing.subtestId };
@@ -180,7 +182,7 @@ export function reconcileSubtestExpiry(
 export function planSubmitSubtest(input: AttemptTimelineInput, targetSubtestId: number, now: Date): SubmitSubtestPlan {
 	const { orderedSubtests, attemptBySubtestId } = prepareContext(input);
 	const existing = attemptBySubtestId.get(targetSubtestId);
-	const currentIndex = orderedSubtests.findIndex((s) => s.id === targetSubtestId);
+	const currentIndex = orderedSubtests.findIndex((subtest) => subtest.id === targetSubtestId);
 	if (!existing || currentIndex === -1) return { kind: "invalid" };
 
 	const remaining = remainingUnfinished(orderedSubtests, attemptBySubtestId, currentIndex + 1);
@@ -233,8 +235,8 @@ export function planSubmitSubtest(input: AttemptTimelineInput, targetSubtestId: 
 
 export const INTER_SUBTEST_BREAK_MS = 60_000;
 
-function startPlan(m: InsertSubtestMutation, mutations: TimelineMutation[]): StartSubtestPlan {
-	return { ...m, kind: "start", mutations };
+function startPlan(mutation: InsertSubtestMutation, mutations: TimelineMutation[]): StartSubtestPlan {
+	return { ...mutation, kind: "start", mutations };
 }
 
 function advanceFromBreak(
@@ -317,7 +319,7 @@ export function reconcileTimeline(input: AttemptTimelineInput, now: Date): Timel
 			};
 		}
 		const mutations = [finishSubtestMutation(ongoing, ongoing.deadline, true)];
-		const ongoingIndex = orderedSubtests.findIndex((s) => s.id === ongoing.subtestId);
+		const ongoingIndex = orderedSubtests.findIndex((subtest) => subtest.id === ongoing.subtestId);
 		const remaining =
 			ongoingIndex === -1 ? [] : remainingUnfinished(orderedSubtests, attemptBySubtestId, ongoingIndex + 1);
 		if (remaining.length === 0) {
@@ -328,7 +330,7 @@ export function reconcileTimeline(input: AttemptTimelineInput, now: Date): Timel
 		return advanceFromBreak(input, now, remaining, breakStart, ongoing.subtestId, mutations);
 	}
 
-	const nextIndex = orderedSubtests.findIndex((s) => attemptBySubtestId.get(s.id)?.status !== "finished");
+	const nextIndex = orderedSubtests.findIndex((subtest) => attemptBySubtestId.get(subtest.id)?.status !== "finished");
 	if (nextIndex === -1) {
 		const lastAttempt = attemptBySubtestId.get(orderedSubtests[orderedSubtests.length - 1]!.id);
 		const completedAt = lastAttempt?.completedAt ?? lastAttempt?.deadline ?? now;
@@ -353,7 +355,7 @@ export function reconcileTimeline(input: AttemptTimelineInput, now: Date): Timel
 
 export function planStartSubtest(input: AttemptTimelineInput, targetSubtestId: number, now: Date): StartSubtestPlan {
 	const { orderedSubtests, attemptBySubtestId } = prepareContext(input);
-	const targetIndex = orderedSubtests.findIndex((s) => s.id === targetSubtestId);
+	const targetIndex = orderedSubtests.findIndex((subtest) => subtest.id === targetSubtestId);
 	if (targetIndex === -1) return { kind: "invalid", reason: "subtest_not_found" };
 	if (input.attemptStatus === "finished") return { kind: "invalid", reason: "attempt_finished" };
 
@@ -375,7 +377,7 @@ export function planStartSubtest(input: AttemptTimelineInput, targetSubtestId: n
 		const openMutation = openSubtestMutation(target.id, now, subtestDeadline);
 		const remaining = remainingUnfinished(orderedSubtests, attemptBySubtestId, targetIndex);
 		const mutations = [
-			...reconciled.mutations.filter((m) => m.kind !== "set_break"),
+			...reconciled.mutations.filter((mutation) => mutation.kind !== "set_break"),
 			openMutation,
 			setBreakMutation(null, computeOverallDeadline(now, remaining)),
 		];

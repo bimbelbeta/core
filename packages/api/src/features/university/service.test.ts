@@ -17,9 +17,11 @@ import type {
 	YearlyDataRow,
 } from "./university-program.repository";
 
-type Stub<F> = F extends (...args: infer Args) => infer Return ? Mock<(...args: Args) => Return> : never;
+type Stub<Implementation> = Implementation extends (...args: infer Args) => infer Return
+	? Mock<(...args: Args) => Return>
+	: never;
 type Repositories = UniversityRepository & StudyProgramRepository & UniversityProgramRepository;
-type FakeRepository = { [M in keyof Repositories]: Stub<Repositories[M]> };
+type FakeRepository = { [Method in keyof Repositories]: Stub<Repositories[Method]> };
 
 const makeService = (repository: FakeRepository) =>
 	createUniversityService({ universities: repository, studyPrograms: repository, universityPrograms: repository });

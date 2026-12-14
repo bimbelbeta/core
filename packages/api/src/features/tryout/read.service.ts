@@ -78,9 +78,9 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 			const { items, pageInfo } = buildDateIdCursorPage(rows, limit, isBackward, hasCursor);
 
 			return {
-				items: items.map((t) => ({
-					...t,
-					isOpen: availabilityOf(t, now) === "open",
+				items: items.map((tryout) => ({
+					...tryout,
+					isOpen: availabilityOf(tryout, now) === "open",
 				})),
 				pageInfo,
 			};
@@ -101,8 +101,8 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 					(sa) => sa.status === "ongoing" && (!sa.deadline || sa.deadline > now),
 				);
 				const activeSubtest = ongoing
-					? tryoutData.subtests.find((s) => s.id === ongoing.subtestId)
-					: tryoutData.subtests.find((s) => !completedSubtestIds.has(s.id));
+					? tryoutData.subtests.find((subtest) => subtest.id === ongoing.subtestId)
+					: tryoutData.subtests.find((subtest) => !completedSubtestIds.has(subtest.id));
 
 				return [
 					{
@@ -192,7 +192,7 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 				attempt.subtestAttempts.filter((sa) => sa.status === "finished").map((sa) => sa.subtestId),
 			);
 			const targetSubtestId = phase.phase === "break" ? phase.nextSubtestId : phase.subtestId;
-			const currentSubtest = mappedSubtests.find((s) => s.id === targetSubtestId);
+			const currentSubtest = mappedSubtests.find((subtest) => subtest.id === targetSubtestId);
 
 			if (!currentSubtest) {
 				return {
@@ -289,12 +289,12 @@ export function createTryoutReadService(deps: ReadServiceDependencies) {
 						questionCount: counts?.questionCount ?? 0,
 					};
 				}),
-				allAttempts: userAttempts.map((a) => ({
-					id: a.id,
-					attemptNumber: a.attemptNumber,
-					score: a.score,
-					status: a.status,
-					completedAt: a.completedAt,
+				allAttempts: userAttempts.map((attempt) => ({
+					id: attempt.id,
+					attemptNumber: attempt.attemptNumber,
+					score: attempt.score,
+					status: attempt.status,
+					completedAt: attempt.completedAt,
 				})),
 			};
 		},

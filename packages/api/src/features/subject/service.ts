@@ -145,11 +145,11 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 									code: choice.code,
 									isCorrect: choice.isCorrect,
 								}))
-								.sort((a, b) => a.code.localeCompare(b.code)),
+								.sort((left, right) => left.code.localeCompare(right.code)),
 						},
 					];
 				})
-				.sort((a, b) => a.order - b.order);
+				.sort((left, right) => left.order - right.order);
 
 			return {
 				id: row.id,

@@ -77,7 +77,11 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 
 			const overallDeadline = computeOverallDeadline(
 				now,
-				tryoutData.subtests.map((s) => ({ id: s.id, order: s.order, durationMinutes: s.duration })),
+				tryoutData.subtests.map((subtest) => ({
+					id: subtest.id,
+					order: subtest.order,
+					durationMinutes: subtest.duration,
+				})),
 			);
 
 			const result = await deps.withTransaction(async ({ repository: repo }) => {

@@ -31,7 +31,7 @@ function sessionWith(
 	return {
 		id: 42,
 		breakEndsAt,
-		subtestAttempts: subtestAttempts.map((item, idx) => ({ subtestId: item.subtestId ?? idx + 1, ...item })),
+		subtestAttempts: subtestAttempts.map((item, index) => ({ subtestId: item.subtestId ?? index + 1, ...item })),
 	};
 }
 

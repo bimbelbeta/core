@@ -95,15 +95,15 @@ const noopAdminScoring: AdminScoringRepository = {
 };
 
 function areScoringMapsEqual(
-	a: Record<string, number> | null | undefined,
-	b: Record<string, number> | null | undefined,
+	left: Record<string, number> | null | undefined,
+	right: Record<string, number> | null | undefined,
 ) {
-	if (!a && !b) return true;
-	if (!a || !b) return false;
-	const aKeys = Object.keys(a);
-	const bKeys = Object.keys(b);
+	if (!left && !right) return true;
+	if (!left || !right) return false;
+	const aKeys = Object.keys(left);
+	const bKeys = Object.keys(right);
 	if (aKeys.length !== bKeys.length) return false;
-	return aKeys.every((key) => a[key] === b[key]);
+	return aKeys.every((key) => left[key] === right[key]);
 }
 
 export function createTryoutAdminService({
@@ -411,11 +411,11 @@ export function createTryoutAdminService({
 		async listSubtestQuestions(input: BySubtestInput) {
 			const questionsData = await subtestQuestions.listSubtestQuestions(input.subtestId);
 			return {
-				questions: questionsData.map((q) => ({
-					...q,
+				questions: questionsData.map((question) => ({
+					...question,
 					question: {
-						...q.question,
-						content: readTiptapContent(q.question.contentJson, q.question.content),
+						...question.question,
+						content: readTiptapContent(question.question.contentJson, question.question.content),
 					},
 				})),
 			};
@@ -452,7 +452,7 @@ export function createTryoutAdminService({
 
 			const addedCount = await withTransaction(async ({ subtestQuestions: txSubtestQuestions, scoring: txScoring }) => {
 				const existingQuestions = await txSubtestQuestions.listSubtestQuestionIds(input.subtestId);
-				const existingIds = existingQuestions.map((q) => q.questionId);
+				const existingIds = existingQuestions.map((question) => question.questionId);
 				const newQuestionIds = input.questionIds.filter((id) => !existingIds.includes(id));
 
 				if (newQuestionIds.length === 0) {

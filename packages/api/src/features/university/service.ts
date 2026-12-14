@@ -120,36 +120,36 @@ export function createUniversityService({
 				}
 			>();
 
-			for (const p of programRows) {
-				const existing = programsMap.get(p.programId);
+			for (const programRow of programRows) {
+				const existing = programsMap.get(programRow.programId);
 
 				if (existing) {
-					if (p.year !== null) {
+					if (programRow.year !== null) {
 						existing.yearlyData.push({
-							year: p.year,
-							averageGrade: p.averageGrade,
-							passingGrade: p.passingGrade,
-							applicantCount: p.applicantCount,
-							passedCount: p.passedCount,
+							year: programRow.year,
+							averageGrade: programRow.averageGrade,
+							passingGrade: programRow.passingGrade,
+							applicantCount: programRow.applicantCount,
+							passedCount: programRow.passedCount,
 						});
 					}
 				} else {
-					programsMap.set(p.programId, {
-						id: p.programId,
-						name: p.programName,
-						category: p.programCategory ?? "SAINTEK",
-						tuition: p.tuition,
-						capacity: p.capacity,
-						accreditation: p.accreditation,
+					programsMap.set(programRow.programId, {
+						id: programRow.programId,
+						name: programRow.programName,
+						category: programRow.programCategory ?? "SAINTEK",
+						tuition: programRow.tuition,
+						capacity: programRow.capacity,
+						accreditation: programRow.accreditation,
 						yearlyData:
-							p.year !== null
+							programRow.year !== null
 								? [
 										{
-											year: p.year,
-											averageGrade: p.averageGrade,
-											passingGrade: p.passingGrade,
-											applicantCount: p.applicantCount,
-											passedCount: p.passedCount,
+											year: programRow.year,
+											averageGrade: programRow.averageGrade,
+											passingGrade: programRow.passingGrade,
+											applicantCount: programRow.applicantCount,
+											passedCount: programRow.passedCount,
 										},
 									]
 								: [],
@@ -377,15 +377,15 @@ export function createUniversityService({
 			const { items, pageInfo } = buildIdCursorPage(rows, limit, isBackward, hasCursor);
 
 			return {
-				items: items.map((r) => ({
-					id: r.id,
-					university: { id: r.universityId, name: r.universityName, slug: r.universitySlug },
-					studyProgram: { id: r.studyProgramId, name: r.studyProgramName, category: r.studyProgramCategory },
-					tuition: r.tuition,
-					capacity: r.capacity,
-					accreditation: r.accreditation,
-					averageScore: r.averageScore,
-					isActive: r.isActive,
+				items: items.map((row) => ({
+					id: row.id,
+					university: { id: row.universityId, name: row.universityName, slug: row.universitySlug },
+					studyProgram: { id: row.studyProgramId, name: row.studyProgramName, category: row.studyProgramCategory },
+					tuition: row.tuition,
+					capacity: row.capacity,
+					accreditation: row.accreditation,
+					averageScore: row.averageScore,
+					isActive: row.isActive,
 				})),
 				pageInfo,
 			};

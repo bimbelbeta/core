@@ -99,7 +99,7 @@ function makeRepository(state: ReturnType<typeof makeState>) {
 					userEmail: sessionUser.email,
 					premiumExpiresAt: state.premium.premiumExpiresAt,
 				}))
-				.sort((a, b) => (a.usageId < b.usageId ? -1 : 1));
+				.sort((left, right) => (left.usageId < right.usageId ? -1 : 1));
 			const cursorId = query.cursorId;
 			const scoped = cursorId
 				? query.isBackward
@@ -119,7 +119,7 @@ function makeRepository(state: ReturnType<typeof makeState>) {
 			const matches = state.codes
 				.filter((row) => (query.search ? row.code.toLowerCase().includes(query.search.toLowerCase()) : true))
 				.filter((row) => matchesFilter(row, query.filter, new Date()))
-				.sort((a, b) => (a.id < b.id ? -1 : 1));
+				.sort((left, right) => (left.id < right.id ? -1 : 1));
 			const cursorId = query.cursorId;
 			const scoped = cursorId
 				? query.isBackward

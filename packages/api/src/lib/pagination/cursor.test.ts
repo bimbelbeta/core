@@ -122,7 +122,7 @@ describe("buildIdCursorPage", () => {
 	test("backward: items are reversed", () => {
 		const rows = makeItems(3); // ids: 1, 2, 3
 		const { items } = buildIdCursorPage(rows, 5, true, false);
-		expect(items.map((i) => i.id)).toEqual([3, 2, 1]);
+		expect(items.map((item) => item.id)).toEqual([3, 2, 1]);
 	});
 
 	test("backward: hasPreviousPage=true when extra sentinel present", () => {
@@ -168,7 +168,7 @@ describe("buildStringIdCursorPage", () => {
 	test("backward: items are reversed", () => {
 		const rows = makeItems(3);
 		const { items } = buildStringIdCursorPage(rows, 5, true, false);
-		expect(items.map((i) => i.id)).toEqual(["id-3", "id-2", "id-1"]);
+		expect(items.map((item) => item.id)).toEqual(["id-3", "id-2", "id-1"]);
 	});
 
 	test("startCursor and endCursor use string id encoding", () => {
@@ -187,7 +187,7 @@ describe("buildStringIdCursorPage", () => {
 	test("custom key: cursors use the given row key", () => {
 		const rows = Array.from({ length: 3 }, (_, i) => ({ usageId: `usage-${i + 1}`, userId: `user-${i + 1}` }));
 		const { items, pageInfo } = buildStringIdCursorPage(rows, 5, false, false, "usageId");
-		expect(items.map((i) => i.usageId)).toEqual(["usage-1", "usage-2", "usage-3"]);
+		expect(items.map((item) => item.usageId)).toEqual(["usage-1", "usage-2", "usage-3"]);
 		expect(pageInfo.startCursor).toBe(encodeCursor("usage-1"));
 		expect(pageInfo.endCursor).toBe(encodeCursor("usage-3"));
 	});
@@ -195,7 +195,7 @@ describe("buildStringIdCursorPage", () => {
 	test("custom key: backward pages reverse and keep the extra sentinel flags", () => {
 		const rows = Array.from({ length: 4 }, (_, i) => ({ usageId: `usage-${i + 1}` }));
 		const { items, pageInfo } = buildStringIdCursorPage(rows, 3, true, true, "usageId");
-		expect(items.map((i) => i.usageId)).toEqual(["usage-3", "usage-2", "usage-1"]);
+		expect(items.map((item) => item.usageId)).toEqual(["usage-3", "usage-2", "usage-1"]);
 		expect(pageInfo.hasPreviousPage).toBe(true);
 		expect(pageInfo.hasNextPage).toBe(true);
 	});

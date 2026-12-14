@@ -120,11 +120,12 @@ export function createScoringRepository(client: DbClient) {
 		if (scores.subtests.length > 0) {
 			const caseExpr = sql.join(
 				scores.subtests.map(
-					(s) => sql`WHEN ${tryoutSubtestAttempt.id} = ${s.subtestAttemptId} THEN ${s.score}::numeric`,
+					(subtestScore) =>
+						sql`WHEN ${tryoutSubtestAttempt.id} = ${subtestScore.subtestAttemptId} THEN ${subtestScore.score}::numeric`,
 				),
 				sql` `,
 			);
-			const ids = scores.subtests.map((s) => s.subtestAttemptId);
+			const ids = scores.subtests.map((subtestScore) => subtestScore.subtestAttemptId);
 			await client
 				.update(tryoutSubtestAttempt)
 				.set({ score: sql`CASE ${caseExpr} END` })

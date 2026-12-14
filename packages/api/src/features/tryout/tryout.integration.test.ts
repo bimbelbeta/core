@@ -183,7 +183,7 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 				{ limit: 2, after: createDateIdCursor(startsAt, MISSING_ID) },
 				options,
 			);
-			expect(page1.items.map((t) => t.id)).toEqual([fourth!.id, third!.id]);
+			expect(page1.items.map((tryout) => tryout.id)).toEqual([fourth!.id, third!.id]);
 			expect(page1.pageInfo.hasNextPage).toBe(true);
 
 			const page2 = await call(
@@ -191,14 +191,14 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 				{ limit: 2, after: page1.pageInfo.endCursor ?? undefined },
 				options,
 			);
-			expect(page2.items.map((t) => t.id)).toEqual([second!.id, first!.id]);
+			expect(page2.items.map((tryout) => tryout.id)).toEqual([second!.id, first!.id]);
 
 			const back = await call(
 				appRouter.tryout.list,
 				{ limit: 2, before: page2.pageInfo.startCursor ?? undefined },
 				options,
 			);
-			expect(back.items.map((t) => t.id)).toEqual([fourth!.id, third!.id]);
+			expect(back.items.map((tryout) => tryout.id)).toEqual([fourth!.id, third!.id]);
 			expect(back.pageInfo.hasPreviousPage).toBe(true);
 
 			const listPage = (input: { limit: number; after?: string; before?: string }) =>
@@ -209,8 +209,8 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 			for (let i = 0; i < 100; i++) {
 				if (!cursor) break;
 				const page = await listPage({ limit: 2, after: cursor });
-				expect(page.items.every((t) => t.startsAt !== null)).toBe(true);
-				walked.push(...page.items.map((t) => t.id));
+				expect(page.items.every((tryout) => tryout.startsAt !== null)).toBe(true);
+				walked.push(...page.items.map((tryout) => tryout.id));
 				if (!page.pageInfo.hasNextPage) break;
 				cursor = page.pageInfo.endCursor;
 			}
@@ -221,16 +221,16 @@ describe.skipIf(!enabled)("tryout feature slice", () => {
 			for (let i = 0; i < 100; i++) {
 				if (!cursor) break;
 				const page = await listPage({ limit: 2, before: cursor });
-				expect(page.items.every((t) => t.startsAt === null)).toBe(true);
-				backWalk.push(...page.items.map((t) => t.id));
+				expect(page.items.every((tryout) => tryout.startsAt === null)).toBe(true);
+				backWalk.push(...page.items.map((tryout) => tryout.id));
 				if (!page.pageInfo.hasPreviousPage) break;
 				cursor = page.pageInfo.startCursor;
 			}
 			const knownNulls = backWalk.filter(
 				(wid) => wid === unscheduled!.id || wid === closedTryoutId || wid === openTryoutId,
 			);
-			expect(knownNulls.sort((a, b) => a - b)).toEqual(
-				[openTryoutId, closedTryoutId, unscheduled!.id].sort((a, b) => a - b),
+			expect(knownNulls.sort((left, right) => left - right)).toEqual(
+				[openTryoutId, closedTryoutId, unscheduled!.id].sort((left, right) => left - right),
 			);
 		} finally {
 			if (created.length > 0) {

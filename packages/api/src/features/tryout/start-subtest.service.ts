@@ -47,13 +47,13 @@ export function createStartSubtestService({ withTransaction = runInTransaction }
 						plan.mutations,
 						{
 							category: attempt.tryout.category,
-							tryoutSubtestIds: attempt.tryout.subtests.map((s) => s.id),
+							tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
 						},
 					);
 					const created = insertedSubtests.find((row) => row.subtestId === subtestId);
 					if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memulai subtest");
 
-					const scored = scores?.subtests.find((s) => s.subtestId === subtestId)?.score;
+					const scored = scores?.subtests.find((subtestScore) => subtestScore.subtestId === subtestId)?.score;
 					return { ...created, score: scored ?? created.score };
 				}),
 			);

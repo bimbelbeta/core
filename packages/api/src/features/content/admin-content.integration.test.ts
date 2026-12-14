@@ -117,7 +117,7 @@ describe.skipIf(!enabled)("admin content feature", () => {
 			.from(contentItem)
 			.where(inArray(contentItem.id, reorderIds));
 
-		expect(rows.sort((a, b) => a.id - b.id)).toEqual([
+		expect(rows.sort((left, right) => left.id - right.id)).toEqual([
 			{ id: first.contentId, order: 11 },
 			{ id: second.contentId, order: 10 },
 		]);
@@ -158,8 +158,8 @@ describe.skipIf(!enabled)("admin content feature", () => {
 
 			const listed = await call(appRouter.admin.content.listPracticeQuestions, { id: content.contentId }, options);
 
-			expect(listed.questions.map((q) => q.questionId)).toEqual([questionIds[1]!, questionIds[0]!]);
-			expect(listed.questions.map((q) => q.order)).toEqual([1, 2]);
+			expect(listed.questions.map((question) => question.questionId)).toEqual([questionIds[1]!, questionIds[0]!]);
+			expect(listed.questions.map((question) => question.order)).toEqual([1, 2]);
 		} finally {
 			await call(appRouter.admin.content.remove, { id: content.contentId }, options);
 			await db.delete(question).where(inArray(question.id, questionIds));
