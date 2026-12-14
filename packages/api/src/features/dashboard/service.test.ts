@@ -5,7 +5,7 @@ function makeDependencies(overrides: Partial<DashboardDependencies> = {}): Dashb
 	return {
 		users: { countDashboardUsers: async () => undefined },
 		questions: { countQuestions: async () => ({ total: 0, essay: 0 }) },
-		transactions: { sumSuccessfulGrossSince: async () => undefined },
+		transactions: { sumSuccessfulTransactionGrossSince: async () => undefined },
 		tryouts: { listRecentWithCounts: async () => [] },
 		...overrides,
 	};
@@ -25,7 +25,7 @@ describe("dashboard service", () => {
 					},
 				},
 				transactions: {
-					sumSuccessfulGrossSince: async (since) => {
+					sumSuccessfulTransactionGrossSince: async (since) => {
 						revenueSince.push(since);
 						return undefined;
 					},
@@ -58,7 +58,7 @@ describe("dashboard service", () => {
 				users: { countDashboardUsers: async () => ({ total: 150, premium: 50, createdSince: 100 }) },
 				questions: { countQuestions: async () => ({ total: 12, essay: 4 }) },
 				transactions: {
-					sumSuccessfulGrossSince: async () => {
+					sumSuccessfulTransactionGrossSince: async () => {
 						revenueCalls.push(new Date());
 						return { total: revenueCalls.length === 1 ? 150000 : 100000 };
 					},

@@ -137,7 +137,7 @@ describe.skipIf(!enabled)("transaction feature slice", () => {
 
 		const paidAt = new Date("2025-06-02T08:00:00Z");
 		await expect(
-			createTransactionRepository(db).claimOrder(orderId, {
+			createTransactionRepository(db).claimTransactionByOrderId(orderId, {
 				purchaseDate: paidAt,
 				settlement: { providerTransactionId: null, amountPaid: null, paymentMethod: null },
 			}),

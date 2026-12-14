@@ -54,51 +54,51 @@ const transaction = {
 const checkout = { provider: "midtrans", token: "token", redirectUrl: "url" };
 
 function setup() {
-	const deps = {
+	const dependencies = {
 		productRepository: {
 			getProductBySlug: mock(async (): Promise<typeof plan | undefined> => plan),
 		},
-		repository: {
+		transactionRepository: {
 			createTransaction: mock(async (): Promise<typeof transaction | undefined> => transaction),
 		},
 		createCheckout: mock(async () => checkout),
 		providerName: "midtrans",
 	};
-	return { deps, service: createSubscriptionService(deps) };
+	return { dependencies, service: createSubscriptionService(dependencies) };
 }
 
 describe("subscription service", () => {
 	test("records the transaction before requesting checkout", async () => {
-		const { deps, service } = setup();
-		deps.createCheckout.mockImplementation(async () => {
-			expect(deps.repository.createTransaction).toHaveBeenCalledTimes(1);
+		const { dependencies, service } = setup();
+		dependencies.createCheckout.mockImplementation(async () => {
+			expect(dependencies.transactionRepository.createTransaction).toHaveBeenCalledTimes(1);
 			return checkout;
 		});
 		expect(await service.subscribe("premium", user)).toEqual({ status: "ok", checkout });
-		expect(deps.repository.createTransaction).toHaveBeenCalledTimes(1);
+		expect(dependencies.transactionRepository.createTransaction).toHaveBeenCalledTimes(1);
 	});
 
 	test("rejects missing products and existing premium memberships", async () => {
-		const { deps, service } = setup();
-		deps.productRepository.getProductBySlug.mockResolvedValueOnce(undefined);
+		const { dependencies, service } = setup();
+		dependencies.productRepository.getProductBySlug.mockResolvedValueOnce(undefined);
 		expect(await service.subscribe("missing", user)).toEqual({ status: "not_found" });
 		expect(await service.subscribe("premium", { ...user, premiumExpiresAt: new Date("2100-01-01") })).toEqual({
 			status: "already_premium",
 		});
-		expect(deps.repository.createTransaction).not.toHaveBeenCalled();
+		expect(dependencies.transactionRepository.createTransaction).not.toHaveBeenCalled();
 	});
 
 	test("propagates a failed transaction write without requesting checkout", async () => {
-		const { deps, service } = setup();
-		deps.repository.createTransaction.mockRejectedValueOnce(new Error("insert failed"));
+		const { dependencies, service } = setup();
+		dependencies.transactionRepository.createTransaction.mockRejectedValueOnce(new Error("insert failed"));
 		await expect(service.subscribe("premium", user)).rejects.toThrow("insert failed");
-		expect(deps.createCheckout).not.toHaveBeenCalled();
+		expect(dependencies.createCheckout).not.toHaveBeenCalled();
 	});
 
 	test("reports a failed checkout and logs the provider error", async () => {
-		const { deps, service } = setup();
+		const { dependencies, service } = setup();
 		const failure = new PaymentError("PROVIDER_REJECTED", "rejected");
-		deps.createCheckout.mockRejectedValueOnce(failure);
+		dependencies.createCheckout.mockRejectedValueOnce(failure);
 		const log = spyOn(console, "error").mockImplementation(() => {});
 		try {
 			expect(await service.subscribe("premium", user)).toEqual({ status: "payment_failed" });

@@ -17,7 +17,7 @@ import {
 import { call, ORPCError } from "@orpc/server";
 import { eq } from "drizzle-orm";
 import { Snap } from "midtrans-client";
-import { paymentRepository } from "@/features/transaction/composition";
+import { transactionRepository } from "@/features/transaction/composition";
 import { DomainError } from "@/lib/domain-error";
 import { baseImplementer } from "@/lib/router-definition/base";
 import { appRouter } from "@/routers";
@@ -393,13 +393,13 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 			amountPaid: null,
 			paymentMethod: null,
 		};
-		await paymentRepository.updateStatus(claimed, update);
-		await paymentRepository.updateStatus(unsettled, update);
+		await transactionRepository.updateTransactionStatus(claimed, update);
+		await transactionRepository.updateTransactionStatus(unsettled, update);
 
 		expect((await db.select().from(transaction).where(eq(transaction.id, claimed)))[0]!.status).toBe("success");
 		expect((await db.select().from(transaction).where(eq(transaction.id, unsettled)))[0]!.status).toBe("failed");
 
-		expect(await paymentRepository.findTransactionWithProduct(claimed)).not.toBeNull();
+		expect(await transactionRepository.getTransactionWithProductByOrderId(claimed)).not.toBeNull();
 	});
 
 	test("lets a lapsed member start a new checkout", async () => {

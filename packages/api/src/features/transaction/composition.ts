@@ -9,11 +9,11 @@ import { createTransactionRepository } from "./repository";
 import { createTransactionService } from "./service";
 import { createSubscriptionService } from "./subscription.service";
 
-export const paymentRepository = createTransactionRepository(db);
+export const transactionRepository = createTransactionRepository(db);
 
 export const subscriptionService = createSubscriptionService({
 	productRepository: createProductRepository(db),
-	repository: paymentRepository,
+	transactionRepository,
 	providerName: midtransProvider.name,
 	createCheckout: (input) =>
 		midtransProvider.createCheckout({
@@ -24,21 +24,21 @@ export const subscriptionService = createSubscriptionService({
 
 export const notificationService = createNotificationService({
 	fetchStatus: midtransProvider.fetchStatus,
-	find: paymentRepository.findTransactionWithProduct,
-	updateStatus: paymentRepository.updateStatus,
+	getTransactionWithProductByOrderId: transactionRepository.getTransactionWithProductByOrderId,
+	updateTransactionStatus: transactionRepository.updateTransactionStatus,
 	process: (options) =>
-		db.transaction((trx) =>
+		db.transaction((tx) =>
 			processSuccessfulTransaction({
 				...options,
-				repository: createTransactionRepository(trx),
-				userRepository: createUserRepository(trx),
-				creditRepository: createCreditRepository(trx),
+				transactionRepository: createTransactionRepository(tx),
+				userRepository: createUserRepository(tx),
+				creditRepository: createCreditRepository(tx),
 			}),
 		),
 });
 
 export const transactionService = createTransactionService({
-	repository: paymentRepository,
+	transactionRepository,
 	subscriptionService,
 	notificationService,
 	verifyNotification: midtransProvider.verifyNotification,

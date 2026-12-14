@@ -30,8 +30,8 @@ function makeFakes({ claimed = true } = {}) {
 		claims,
 		premiumGrants,
 		creditGrants,
-		repository: {
-			async claimOrder(orderId: string, options: { purchaseDate: Date; settlement: Settlement }) {
+		transactionRepository: {
+			async claimTransactionByOrderId(orderId: string, options: { purchaseDate: Date; settlement: Settlement }) {
 				claims.push({ orderId, ...options });
 				return claimed;
 			},
@@ -52,7 +52,7 @@ function makeFakes({ claimed = true } = {}) {
 
 function run(fakes: ReturnType<typeof makeFakes>, benefits: ProcessSuccessfulTransactionOpts["benefits"]) {
 	return processSuccessfulTransaction({
-		repository: fakes.repository,
+		transactionRepository: fakes.transactionRepository,
 		userRepository: fakes.userRepository,
 		creditRepository: fakes.creditRepository,
 		orderId: ORDER_ID,

@@ -7,7 +7,7 @@ import { createUserRepository, type UserRepository } from "@/features/user/repos
 export type DashboardDependencies = {
 	users: Pick<UserRepository, "countDashboardUsers">;
 	questions: Pick<QuestionRepository, "countQuestions">;
-	transactions: Pick<TransactionRepository, "sumSuccessfulGrossSince">;
+	transactions: Pick<TransactionRepository, "sumSuccessfulTransactionGrossSince">;
 	tryouts: Pick<TryoutAdminRepository, "listRecentWithCounts">;
 };
 
@@ -25,8 +25,8 @@ export function createDashboardService({ users, questions, transactions, tryouts
 			const [userCounts, questionCounts, monthlyRevenue, lastMonthRevenue, recentTryouts] = await Promise.all([
 				users.countDashboardUsers(currentMonthStart, now),
 				questions.countQuestions(),
-				transactions.sumSuccessfulGrossSince(currentMonthStart),
-				transactions.sumSuccessfulGrossSince(lastMonthStart, currentMonthStart),
+				transactions.sumSuccessfulTransactionGrossSince(currentMonthStart),
+				transactions.sumSuccessfulTransactionGrossSince(lastMonthStart, currentMonthStart),
 				tryouts.listRecentWithCounts(6),
 			]);
 
