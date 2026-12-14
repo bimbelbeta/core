@@ -4,8 +4,8 @@ import type { TransactionRepository } from "./repository";
 import type { PurchaseBenefits, Settlement, TransactionWithProduct } from "./types";
 
 export interface ProcessSuccessfulTransactionOpts {
-	repository: Pick<TransactionRepository, "claimOrder">;
-	userRepository: Pick<UserRepository, "grantPremium">;
+	transactionRepository: Pick<TransactionRepository, "claimTransactionByOrderId">;
+	userRepository: Pick<UserRepository, "grantUserPremium">;
 	creditRepository: Pick<CreditRepository, "grantPurchasedCredits">;
 	orderId: string;
 	userId: string;
@@ -29,7 +29,7 @@ export interface ProcessSuccessfulTransactionOpts {
  * already had.
  */
 export async function processSuccessfulTransaction({
-	repository,
+	transactionRepository,
 	userRepository,
 	creditRepository,
 	orderId,
@@ -39,12 +39,12 @@ export async function processSuccessfulTransaction({
 	benefits,
 	settlement,
 }: ProcessSuccessfulTransactionOpts): Promise<boolean> {
-	const claimed = await repository.claimOrder(orderId, { purchaseDate, settlement });
+	const claimed = await transactionRepository.claimTransactionByOrderId(orderId, { purchaseDate, settlement });
 
 	if (!claimed) return false;
 
 	if (benefits.grantsPremium && benefits.premiumExpiry) {
-		await userRepository.grantPremium(userId, benefits.premiumExpiry);
+		await userRepository.grantUserPremium(userId, benefits.premiumExpiry);
 	}
 
 	if (benefits.grantsCredits && benefits.creditsToAdd) {

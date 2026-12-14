@@ -21,7 +21,7 @@ export function ComplexChoiceEditRow({ choice, onUpdate, onDelete }: ComplexChoi
 			<AdminTableCell>
 				<Input
 					value={choice.content}
-					onChange={(e: ChangeEvent<HTMLInputElement>) => onUpdate(e.target.value, choice.isCorrect)}
+					onChange={(event: ChangeEvent<HTMLInputElement>) => onUpdate(event.target.value, choice.isCorrect)}
 					placeholder="Isi jawaban..."
 				/>
 			</AdminTableCell>

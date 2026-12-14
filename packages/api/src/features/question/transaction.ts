@@ -4,18 +4,18 @@ import { createQuestionRepository, type QuestionRepository } from "./repository"
 
 export type QuestionScoringRepository = Pick<
 	ScoringRepository,
-	"findAffectedTryoutIdsByQuestionId" | "findAffectedTryoutIdsByChoiceId" | "recalculateForTryouts"
+	"getAffectedTryoutIdsByQuestionId" | "getAffectedTryoutIdsByChoiceId" | "recalculateTryoutScores"
 >;
 
 export type QuestionTransaction = {
-	repository: QuestionRepository;
-	scoring: QuestionScoringRepository;
+	questionRepository: QuestionRepository;
+	scoringRepository: QuestionScoringRepository;
 };
 
 export const runQuestionTransaction = <T>(fn: (transaction: QuestionTransaction) => Promise<T>): Promise<T> =>
-	db.transaction((trx) =>
+	db.transaction((tx) =>
 		fn({
-			repository: createQuestionRepository(trx),
-			scoring: createScoringRepository(trx),
+			questionRepository: createQuestionRepository(tx),
+			scoringRepository: createScoringRepository(tx),
 		}),
 	);

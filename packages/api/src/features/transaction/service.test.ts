@@ -8,7 +8,7 @@ import { createTransactionService } from "./service";
 import type { createSubscriptionService } from "./subscription.service";
 
 type SubscriptionResult = Awaited<ReturnType<ReturnType<typeof createSubscriptionService>["subscribe"]>>;
-type NotificationResult = Awaited<ReturnType<ReturnType<typeof createNotificationService>["process"]>>;
+type NotificationResult = Awaited<ReturnType<ReturnType<typeof createNotificationService>["processNotification"]>>;
 
 const now = new Date();
 const sessionUser: Session["user"] = {
@@ -61,19 +61,19 @@ function setup() {
 		subscribe: mock(async (): Promise<SubscriptionResult> => ({ status: "ok", checkout })),
 	};
 	const notificationService = {
-		process: mock(async (): Promise<NotificationResult> => ({ status: "ok" })),
+		processNotification: mock(async (): Promise<NotificationResult> => ({ status: "ok" })),
 	};
 	const verifyNotification = mock((): boolean => true);
-	const repository = {
-		findForMember: mock(async (): Promise<TransactionRow | undefined> => transactionRow()),
+	const transactionRepository = {
+		getTransactionByOrderIdAndUserId: mock(async (): Promise<TransactionRow | undefined> => transactionRow()),
 	};
 	const service = createTransactionService({
-		repository,
+		transactionRepository,
 		subscriptionService,
 		notificationService,
 		verifyNotification,
 	});
-	return { subscriptionService, notificationService, verifyNotification, repository, service };
+	return { subscriptionService, notificationService, verifyNotification, transactionRepository, service };
 }
 
 describe("transaction service", () => {
@@ -119,19 +119,19 @@ describe("transaction service", () => {
 	});
 
 	test("status reports a missing order as not found", async () => {
-		const { repository, service } = setup();
-		repository.findForMember.mockResolvedValueOnce(undefined);
+		const { transactionRepository, service } = setup();
+		transactionRepository.getTransactionByOrderIdAndUserId.mockResolvedValueOnce(undefined);
 
-		const error = await service.status("order-1", sessionUser).catch((error: unknown) => error);
+		const error = await service.getTransactionStatus("order-1", sessionUser).catch((error: unknown) => error);
 
 		expect(error).toBeInstanceOf(DomainError);
 		expect(error).toMatchObject({ code: "NOT_FOUND", message: "Transaksi tidak ditemukan" });
-		expect(repository.findForMember).toHaveBeenCalledWith("order-1", sessionUser.id);
+		expect(transactionRepository.getTransactionByOrderIdAndUserId).toHaveBeenCalledWith("order-1", sessionUser.id);
 	});
 
 	test("status maps the stored row onto the response", async () => {
-		const { repository, service } = setup();
-		repository.findForMember.mockResolvedValueOnce(
+		const { transactionRepository, service } = setup();
+		transactionRepository.getTransactionByOrderIdAndUserId.mockResolvedValueOnce(
 			transactionRow({
 				status: "failed",
 				failureCode: "card_declined",
@@ -140,18 +140,18 @@ describe("transaction service", () => {
 			}),
 		);
 
-		await expect(service.status("order-1", sessionUser)).resolves.toEqual({
+		await expect(service.getTransactionStatus("order-1", sessionUser)).resolves.toEqual({
 			status: "failed",
 			failureCode: "card_declined",
 			failureDetail: "Ditolak",
 			paidAt: purchaseDate.toISOString(),
 		});
 
-		repository.findForMember.mockResolvedValueOnce(
+		transactionRepository.getTransactionByOrderIdAndUserId.mockResolvedValueOnce(
 			transactionRow({ status: "pending", failureCode: "insufficient_balance", failureDetail: null }),
 		);
 
-		await expect(service.status("order-1", sessionUser)).resolves.toEqual({
+		await expect(service.getTransactionStatus("order-1", sessionUser)).resolves.toEqual({
 			status: "pending",
 			failureCode: "insufficient_balance",
 			failureDetail: null,
@@ -168,7 +168,7 @@ describe("transaction service", () => {
 			message: "Invalid webhook signature.",
 		});
 		expect(verifyNotification).toHaveBeenCalledWith(payload);
-		expect(notificationService.process).not.toHaveBeenCalled();
+		expect(notificationService.processNotification).not.toHaveBeenCalled();
 
 		const failure = new Error("no server key");
 		const log = spyOn(console, "error").mockImplementation(() => {});
@@ -184,21 +184,21 @@ describe("transaction service", () => {
 		} finally {
 			log.mockRestore();
 		}
-		expect(notificationService.process).not.toHaveBeenCalled();
+		expect(notificationService.processNotification).not.toHaveBeenCalled();
 	});
 
 	test("processNotification passes the order and purchase date through", async () => {
 		const { notificationService, service } = setup();
 
 		await expect(service.processNotification(payload, purchaseDate)).resolves.toEqual({ status: "ok" });
-		expect(notificationService.process).toHaveBeenCalledWith(payload.order_id, purchaseDate);
+		expect(notificationService.processNotification).toHaveBeenCalledWith(payload.order_id, purchaseDate);
 	});
 
 	test("processNotification returns the benign outcomes as they are", async () => {
 		const { notificationService, service } = setup();
 
 		for (const status of ["not_found", "already_processed", "user_deleted"] as const) {
-			notificationService.process.mockResolvedValueOnce({ status });
+			notificationService.processNotification.mockResolvedValueOnce({ status });
 			await expect(service.processNotification(payload, purchaseDate)).resolves.toEqual({ status });
 		}
 	});
@@ -212,7 +212,7 @@ describe("transaction service", () => {
 			["update_failed", "Gagal memperbarui status transaksi."],
 			["amount_mismatch", "Nominal pembayaran tidak sesuai."],
 		] as const) {
-			notificationService.process.mockResolvedValueOnce({ status });
+			notificationService.processNotification.mockResolvedValueOnce({ status });
 			await expect(service.processNotification(payload, purchaseDate)).rejects.toMatchObject({
 				code: "INTERNAL_SERVER_ERROR",
 				message,

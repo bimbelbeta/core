@@ -31,13 +31,13 @@ export function PasswordField({ name, label, value, onValueChange, errors, ...in
 					autoCorrect="off"
 					spellCheck={false}
 					value={value}
-					onChange={(e) => onValueChange(e.target.value)}
+					onChange={(event) => onValueChange(event.target.value)}
 					{...inputProps}
 				/>
 				<InputGroupAddon align="inline-end">
 					<InputGroupButton
 						size="icon-xs"
-						onMouseDown={(e) => e.preventDefault()}
+						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => setShowPassword((prev) => !prev)}
 						aria-pressed={showPassword}
 						aria-label={toggleLabel}

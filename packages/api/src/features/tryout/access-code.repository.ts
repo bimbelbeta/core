@@ -23,7 +23,10 @@ const accessCodeViewColumns = {
 };
 
 export function createAccessCodeRepository(client: DbClient) {
-	async function findAccessCode(tryoutId: number, codeHash: string): Promise<AccessCodeSummary | undefined> {
+	async function getAccessCodeByTryoutIdAndCodeHash(
+		tryoutId: number,
+		codeHash: string,
+	): Promise<AccessCodeSummary | undefined> {
 		const [row] = await client
 			.select({
 				id: tryoutAccessCode.id,
@@ -38,7 +41,7 @@ export function createAccessCodeRepository(client: DbClient) {
 		return row;
 	}
 
-	async function listAccessCodes(tryoutId: number): Promise<AccessCodeView[]> {
+	async function getAccessCodesByTryoutId(tryoutId: number): Promise<AccessCodeView[]> {
 		return client
 			.select(accessCodeViewColumns)
 			.from(tryoutAccessCode)
@@ -46,7 +49,7 @@ export function createAccessCodeRepository(client: DbClient) {
 			.orderBy(desc(tryoutAccessCode.createdAt));
 	}
 
-	async function insertAccessCode(values: AccessCodeInsert): Promise<AccessCodeView | undefined> {
+	async function createAccessCode(values: AccessCodeInsert): Promise<AccessCodeView | undefined> {
 		const [row] = await client.insert(tryoutAccessCode).values(values).returning(accessCodeViewColumns);
 		return row;
 	}
@@ -65,9 +68,9 @@ export function createAccessCodeRepository(client: DbClient) {
 	}
 
 	return {
-		findAccessCode,
-		listAccessCodes,
-		insertAccessCode,
+		getAccessCodeByTryoutIdAndCodeHash,
+		getAccessCodesByTryoutId,
+		createAccessCode,
 		updateAccessCodeStatus,
 	};
 }

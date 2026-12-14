@@ -54,7 +54,7 @@ export function EssayForm({
 				placeholder="Tuliskan jawabanmu di sini"
 				value={value}
 				onBlur={handleBlur}
-				onChange={(e) => setValue(e.target.value.trimStart())}
+				onChange={(event) => setValue(event.target.value.trimStart())}
 				className="min-h-37.5"
 			/>
 			<div className="text-muted-foreground flex items-center justify-between text-xs">

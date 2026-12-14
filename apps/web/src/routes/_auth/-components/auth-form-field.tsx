@@ -28,7 +28,13 @@ export function AuthFormField({ name, label, value, onValueChange, errors, ...in
 	return (
 		<div className="space-y-2">
 			<Label htmlFor={name}>{label}</Label>
-			<Input id={name} name={name} value={value} onChange={(e) => onValueChange(e.target.value)} {...inputProps} />
+			<Input
+				id={name}
+				name={name}
+				value={value}
+				onChange={(event) => onValueChange(event.target.value)}
+				{...inputProps}
+			/>
 			<AuthFieldErrors errors={errors} />
 		</div>
 	);

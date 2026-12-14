@@ -169,10 +169,10 @@ export function updateTryoutAnswerCache<
 		...oldData,
 		currentSubtest: {
 			...oldData.currentSubtest,
-			questions: oldData.currentSubtest.questions.map((q) => {
-				if (q.id !== payload.questionId) return q;
+			questions: oldData.currentSubtest.questions.map((question) => {
+				if (question.id !== payload.questionId) return question;
 
-				const prevUserAnswer = q.userAnswer ?? {
+				const prevUserAnswer = question.userAnswer ?? {
 					selectedChoiceId: null,
 					selectedChoiceIds: null,
 					essayAnswer: null,
@@ -180,7 +180,7 @@ export function updateTryoutAnswerCache<
 				};
 
 				return {
-					...q,
+					...question,
 					userAnswer: {
 						...prevUserAnswer,
 						...(payload.selectedChoiceId !== undefined ? { selectedChoiceId: payload.selectedChoiceId } : {}),

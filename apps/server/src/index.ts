@@ -52,7 +52,7 @@ function createS3Router(): Router {
 function getCorsOrigins(): string[] {
 	return [
 		process.env.CORS_ORIGIN || "http://localhost:3000",
-		...(process.env.TRUSTED_ORIGINS ? process.env.TRUSTED_ORIGINS.split(",").map((o) => o.trim()) : []),
+		...(process.env.TRUSTED_ORIGINS ? process.env.TRUSTED_ORIGINS.split(",").map((origin) => origin.trim()) : []),
 	];
 }
 
@@ -69,7 +69,7 @@ app.use(
 	}),
 );
 
-app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+app.on(["POST", "GET"], "/api/auth/*", (context) => auth.handler(context.req.raw));
 
 function logUnexpectedError(error: unknown) {
 	if (!(error instanceof ORPCError)) {
@@ -92,36 +92,36 @@ export const rpcHandler = new RPCHandler(appRouter, {
 	interceptors: [onError(logUnexpectedError)],
 });
 
-app.post("/upload", async (c) => {
-	return handleRequest(c.req.raw, createS3Router());
+app.post("/upload", async (context) => {
+	return handleRequest(context.req.raw, createS3Router());
 });
 
-app.use("/*", async (c, next) => {
-	const context = await createContext({ context: c });
+app.use("/*", async (requestContext, next) => {
+	const context = await createContext({ context: requestContext });
 
-	const rpcResult = await rpcHandler.handle(c.req.raw, {
+	const rpcResult = await rpcHandler.handle(requestContext.req.raw, {
 		prefix: "/rpc",
 		context: context,
 	});
 
 	if (rpcResult.matched) {
-		return c.newResponse(rpcResult.response.body, rpcResult.response);
+		return requestContext.newResponse(rpcResult.response.body, rpcResult.response);
 	}
 
-	const apiResult = await apiHandler.handle(c.req.raw, {
+	const apiResult = await apiHandler.handle(requestContext.req.raw, {
 		prefix: "/api-reference",
 		context: context,
 	});
 
 	if (apiResult.matched) {
-		return c.newResponse(apiResult.response.body, apiResult.response);
+		return requestContext.newResponse(apiResult.response.body, apiResult.response);
 	}
 
 	await next();
 });
 
-app.get("/", (c) => {
-	return c.text("OK");
+app.get("/", (context) => {
+	return context.text("OK");
 });
 
 if (process.env.NODE_ENV === "production") {

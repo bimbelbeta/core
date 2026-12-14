@@ -4,30 +4,30 @@ import { questionService } from "./service";
 const admin = adminImplementer;
 
 const create = admin.admin.tryout.questions.create.handler(async ({ input }) => {
-	const { id } = await questionService.create(input);
+	const { id } = await questionService.createQuestion(input);
 	return { message: "Question berhasil dibuat", id };
 });
 
 const list = admin.admin.tryout.questions.list.handler(async ({ input }) => {
-	return await questionService.list(input);
+	return await questionService.getQuestions(input);
 });
 
 const find = admin.admin.tryout.questions.find.handler(async ({ input }) => {
-	return await questionService.find(input);
+	return await questionService.getQuestion(input);
 });
 
 const update = admin.admin.tryout.questions.update.handler(async ({ input }) => {
-	await questionService.update(input);
+	await questionService.updateQuestion(input);
 	return { message: "Question berhasil diperbarui" };
 });
 
 const remove = admin.admin.tryout.questions.remove.handler(async ({ input }) => {
-	await questionService.remove(input);
+	await questionService.removeQuestion(input);
 	return { message: "Question berhasil dihapus" };
 });
 
 const listImages = admin.admin.tryout.questions.listImages.handler(async ({ input }) => {
-	return await questionService.listImages(input);
+	return await questionService.getQuestionImages(input);
 });
 
 const createChoice = admin.admin.tryout.questions.createChoice.handler(async ({ input }) => {

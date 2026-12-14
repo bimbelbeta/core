@@ -49,7 +49,7 @@ export type SubtestQuestionForScoring = {
 };
 
 export function createScoringRepository(client: DbClient) {
-	async function listSubtestAttemptScoreInputs(
+	async function getSubtestAttemptScoreInputsByAttemptId(
 		attemptId: number,
 	): Promise<Array<Pick<SubtestAttemptRow, "id" | "subtestId"> & { scoringMap: SubtestRow["scoringMap"] }>> {
 		return client
@@ -63,7 +63,7 @@ export function createScoringRepository(client: DbClient) {
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, attemptId));
 	}
 
-	async function listSubtestScoringInputs(tryoutIds: number[]): Promise<SubtestScoringInput[]> {
+	async function getSubtestScoringInputsByTryoutIds(tryoutIds: number[]): Promise<SubtestScoringInput[]> {
 		const uniqueIds = Array.from(new Set(tryoutIds));
 		if (uniqueIds.length === 0) return [];
 		return client
@@ -78,7 +78,7 @@ export function createScoringRepository(client: DbClient) {
 			.groupBy(tryoutSubtest.id, tryoutSubtest.tryoutId, tryoutSubtest.scoringMap);
 	}
 
-	async function listAnswersWithSelectedChoice(attemptId: number): Promise<ScoringAnswerRow[]> {
+	async function getAnswersWithSelectedChoiceByAttemptId(attemptId: number): Promise<ScoringAnswerRow[]> {
 		return client
 			.select({
 				questionId: tryoutUserAnswer.questionId,
@@ -92,7 +92,7 @@ export function createScoringRepository(client: DbClient) {
 			.where(eq(tryoutUserAnswer.attemptId, attemptId));
 	}
 
-	async function listSubtestQuestionsForScoring(subtestIds: number[]): Promise<SubtestQuestionForScoring[]> {
+	async function getSubtestQuestionsForScoringBySubtestIds(subtestIds: number[]): Promise<SubtestQuestionForScoring[]> {
 		if (subtestIds.length === 0) return [];
 		return client
 			.select({
@@ -106,7 +106,7 @@ export function createScoringRepository(client: DbClient) {
 			.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds));
 	}
 
-	async function listChoiceCorrectness(
+	async function getChoiceCorrectnessByQuestionIds(
 		questionIds: number[],
 	): Promise<Array<{ questionId: number; id: number; isCorrect: boolean }>> {
 		if (questionIds.length === 0) return [];
@@ -116,15 +116,16 @@ export function createScoringRepository(client: DbClient) {
 			.where(inArray(questionChoice.questionId, questionIds));
 	}
 
-	async function saveScores(attemptId: number, scores: TryoutScoreResult): Promise<void> {
+	async function updateAttemptScores(attemptId: number, scores: TryoutScoreResult): Promise<void> {
 		if (scores.subtests.length > 0) {
 			const caseExpr = sql.join(
 				scores.subtests.map(
-					(s) => sql`WHEN ${tryoutSubtestAttempt.id} = ${s.subtestAttemptId} THEN ${s.score}::numeric`,
+					(subtestScore) =>
+						sql`WHEN ${tryoutSubtestAttempt.id} = ${subtestScore.subtestAttemptId} THEN ${subtestScore.score}::numeric`,
 				),
 				sql` `,
 			);
-			const ids = scores.subtests.map((s) => s.subtestAttemptId);
+			const ids = scores.subtests.map((subtestScore) => subtestScore.subtestAttemptId);
 			await client
 				.update(tryoutSubtestAttempt)
 				.set({ score: sql`CASE ${caseExpr} END` })
@@ -133,7 +134,7 @@ export function createScoringRepository(client: DbClient) {
 		await client.update(tryoutAttempt).set({ score: scores.totalScore }).where(eq(tryoutAttempt.id, attemptId));
 	}
 
-	async function listExportSubtestScores(tryoutAttemptIds: number[]): Promise<ExportSubtestScoreRow[]> {
+	async function getExportSubtestScoresByAttemptIds(tryoutAttemptIds: number[]): Promise<ExportSubtestScoreRow[]> {
 		if (tryoutAttemptIds.length === 0) return [];
 		const isCorrect = sql<boolean>`
 			case
@@ -209,7 +210,7 @@ export function createScoringRepository(client: DbClient) {
 			.orderBy(asc(tryoutSubtestAttempt.tryoutAttemptId), asc(tryoutSubtest.order));
 	}
 
-	async function findAffectedTryoutIdsByQuestionId(questionId: number): Promise<number[]> {
+	async function getAffectedTryoutIdsByQuestionId(questionId: number): Promise<number[]> {
 		const rows = await client
 			.selectDistinct({ tryoutId: tryoutSubtest.tryoutId })
 			.from(tryoutSubtestQuestion)
@@ -218,7 +219,7 @@ export function createScoringRepository(client: DbClient) {
 		return rows.map((row) => row.tryoutId);
 	}
 
-	async function findAffectedTryoutIdsByChoiceId(choiceId: number): Promise<number[]> {
+	async function getAffectedTryoutIdsByChoiceId(choiceId: number): Promise<number[]> {
 		const rows = await client
 			.selectDistinct({ tryoutId: tryoutSubtest.tryoutId })
 			.from(questionChoice)
@@ -228,7 +229,7 @@ export function createScoringRepository(client: DbClient) {
 		return rows.map((row) => row.tryoutId);
 	}
 
-	async function findTryoutIdBySubtestId(subtestId: number): Promise<number | undefined> {
+	async function getTryoutIdBySubtestId(subtestId: number): Promise<number | undefined> {
 		const [row] = await client
 			.select({ tryoutId: tryoutSubtest.tryoutId })
 			.from(tryoutSubtest)
@@ -237,7 +238,7 @@ export function createScoringRepository(client: DbClient) {
 		return row?.tryoutId;
 	}
 
-	async function recalculateForTryouts(tryoutIds: number[]): Promise<void> {
+	async function recalculateTryoutScores(tryoutIds: number[]): Promise<void> {
 		const uniqueTryoutIds = Array.from(new Set(tryoutIds));
 		if (uniqueTryoutIds.length === 0) return;
 
@@ -466,17 +467,17 @@ export function createScoringRepository(client: DbClient) {
 	}
 
 	return {
-		listSubtestAttemptScoreInputs,
-		listSubtestScoringInputs,
-		listAnswersWithSelectedChoice,
-		listSubtestQuestionsForScoring,
-		listChoiceCorrectness,
-		saveScores,
-		listExportSubtestScores,
-		findAffectedTryoutIdsByQuestionId,
-		findAffectedTryoutIdsByChoiceId,
-		findTryoutIdBySubtestId,
-		recalculateForTryouts,
+		getSubtestAttemptScoreInputsByAttemptId,
+		getSubtestScoringInputsByTryoutIds,
+		getAnswersWithSelectedChoiceByAttemptId,
+		getSubtestQuestionsForScoringBySubtestIds,
+		getChoiceCorrectnessByQuestionIds,
+		updateAttemptScores,
+		getExportSubtestScoresByAttemptIds,
+		getAffectedTryoutIdsByQuestionId,
+		getAffectedTryoutIdsByChoiceId,
+		getTryoutIdBySubtestId,
+		recalculateTryoutScores,
 	};
 }
 

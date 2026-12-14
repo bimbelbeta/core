@@ -97,8 +97,8 @@ describe.skipIf(!enabled)("tryout timer and auto-finish integration", () => {
 			.select()
 			.from(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, attemptRow!.id));
-		const firstRow = rows.find((r) => r.subtestId === s1.id)!;
-		const secondRow = rows.find((r) => r.subtestId === s2.id)!;
+		const firstRow = rows.find((row) => row.subtestId === s1.id)!;
+		const secondRow = rows.find((row) => row.subtestId === s2.id)!;
 		expect(firstRow.status).toBe("finished");
 		expect(firstRow.autoSubmitted).toBe(true);
 		expect(firstRow.completedAt?.getTime()).toBe(s1Deadline.getTime());
@@ -154,7 +154,7 @@ describe.skipIf(!enabled)("tryout timer and auto-finish integration", () => {
 			.select()
 			.from(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, attemptRow!.id))
-			.then((rows) => rows.filter((r) => r.subtestId === s2.id));
+			.then((rows) => rows.filter((row) => row.subtestId === s2.id));
 		expect(savedS2?.status).toBe("finished");
 		expect(savedS2?.autoSubmitted).toBe(true);
 		expect(savedS2?.completedAt?.getTime()).toBe(s2Deadline.getTime());
@@ -193,7 +193,7 @@ describe.skipIf(!enabled)("tryout timer and auto-finish integration", () => {
 			.select()
 			.from(tryoutSubtestAttempt)
 			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, started.id));
-		expect(rows.every((r) => r.autoSubmitted === false)).toBe(true);
+		expect(rows.every((row) => row.autoSubmitted === false)).toBe(true);
 	});
 
 	test("handles find expiry, find+submit race, and concurrent submitSubtest calls cleanly", async () => {
@@ -246,7 +246,7 @@ describe.skipIf(!enabled)("tryout timer and auto-finish integration", () => {
 
 		const { tryoutId: findOnlyId, s1: fs1, s2: fs2 } = await setupTwoSubtestTryout("find-expiry");
 		const findS1Deadline = new Date(Date.now() - 10_000);
-		const [findAttempt] = await db
+		const [getAttemptByTryoutIdAndUserId] = await db
 			.insert(tryoutAttempt)
 			.values({
 				userId: id,
@@ -255,9 +255,12 @@ describe.skipIf(!enabled)("tryout timer and auto-finish integration", () => {
 				deadline: new Date(findS1Deadline.getTime() + 31 * 60_000),
 			})
 			.returning();
-		await db
-			.insert(tryoutSubtestAttempt)
-			.values({ tryoutAttemptId: findAttempt!.id, subtestId: fs1.id, startedAt, deadline: findS1Deadline });
+		await db.insert(tryoutSubtestAttempt).values({
+			tryoutAttemptId: getAttemptByTryoutIdAndUserId!.id,
+			subtestId: fs1.id,
+			startedAt,
+			deadline: findS1Deadline,
+		});
 
 		const firstFind = await call(appRouter.tryout.find, { id: findOnlyId }, options);
 		expect(firstFind.autoSubmittedSubtestId).toBe(fs1.id);

@@ -28,96 +28,107 @@ type UpdateUserInput = {
 	premiumExpiresAt?: Date | null | undefined;
 };
 
-export const createUserService = ({
-	repository,
-	universityPrograms,
+export function createUserService({
+	userRepository,
+	universityProgramRepository,
 }: {
-	repository: UserRepository;
-	universityPrograms: Pick<UniversityProgramRepository, "findUniversityProgramDetail" | "findUniversityProgramByPair">;
-}) => ({
-	async getTarget(userId: string) {
-		const user = await repository.findById(userId);
-		if (!user?.targetUniversityId || !user.targetStudyProgramId) {
-			return { university: null, studyProgram: null };
-		}
-
-		return (
-			(await universityPrograms.findUniversityProgramDetail(user.targetUniversityId, user.targetStudyProgramId)) ?? {
-				university: null,
-				studyProgram: null,
+	userRepository: UserRepository;
+	universityProgramRepository: Pick<
+		UniversityProgramRepository,
+		"getUniversityProgramDetailByUniversityIdAndStudyProgramId" | "getUniversityProgramByUniversityIdAndStudyProgramId"
+	>;
+}) {
+	return {
+		async getTarget(userId: string) {
+			const user = await userRepository.getUserById(userId);
+			if (!user?.targetUniversityId || !user.targetStudyProgramId) {
+				return { university: null, studyProgram: null };
 			}
-		);
-	},
 
-	async updateTarget(userId: string, input: UpdateTargetInput) {
-		const { universityId, studyProgramId } = input;
+			return (
+				(await universityProgramRepository.getUniversityProgramDetailByUniversityIdAndStudyProgramId(
+					user.targetUniversityId,
+					user.targetStudyProgramId,
+				)) ?? {
+					university: null,
+					studyProgram: null,
+				}
+			);
+		},
 
-		const existing = await universityPrograms.findUniversityProgramByPair(universityId, studyProgramId);
-		if (!existing) {
-			throw new DomainError("BAD_REQUEST", "Kombinasi universitas dan program studi tidak valid");
-		}
+		async updateTarget(userId: string, input: UpdateTargetInput) {
+			const { universityId, studyProgramId } = input;
 
-		const updated = await repository.updateUserTarget(userId, universityId, studyProgramId);
-		if (!updated) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal menyimpan target");
+			const existing = await universityProgramRepository.getUniversityProgramByUniversityIdAndStudyProgramId(
+				universityId,
+				studyProgramId,
+			);
+			if (!existing) {
+				throw new DomainError("BAD_REQUEST", "Kombinasi universitas dan program studi tidak valid");
+			}
 
-		return updated;
-	},
+			const updated = await userRepository.updateUserTarget(userId, universityId, studyProgramId);
+			if (!updated) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal menyimpan target");
 
-	async listUsers(input: ListUsersInput) {
-		const { limit, backward, cursorDateStringId, hasCursor } = decodeDateStringIdPage(input);
-		const newestFirst = input.sort !== "terlama";
+			return updated;
+		},
 
-		const rows = await repository.listUsers({
-			limit,
-			cursorCreatedAt: cursorDateStringId,
-			isBackward: backward,
-			search: input.search,
-			role: input.role,
-			isPremium: input.isPremium,
-			newestFirst,
-			now: new Date(),
-		});
+		async getUsers(input: ListUsersInput) {
+			const { limit, backward, cursorDateStringId, hasCursor } = decodeDateStringIdPage(input);
+			const newestFirst = input.sort !== "terlama";
 
-		return buildDateStringIdCursorPage(rows, limit, backward, hasCursor);
-	},
+			const rows = await userRepository.getUsers({
+				limit,
+				cursorCreatedAt: cursorDateStringId,
+				isBackward: backward,
+				search: input.search,
+				role: input.role,
+				isPremium: input.isPremium,
+				newestFirst,
+				now: new Date(),
+			});
 
-	async findUser(userId: string) {
-		const userData = await repository.findById(userId);
-		if (!userData) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+			return buildDateStringIdCursorPage(rows, limit, backward, hasCursor);
+		},
 
-		const creditHistory = await repository.findCreditHistory(userId, 10);
+		async getUser(userId: string) {
+			const userData = await userRepository.getUserById(userId);
+			if (!userData) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
 
-		return {
-			user: userData,
-			creditHistory,
-		};
-	},
+			const creditHistory = await userRepository.getCreditHistoryByUserId(userId, 10);
 
-	async updateUser(userId: string, input: UpdateUserInput) {
-		const existingUser = await repository.findById(userId);
-		if (!existingUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+			return {
+				user: userData,
+				creditHistory,
+			};
+		},
 
-		const updateData: {
-			role?: Role;
-			premiumExpiresAt?: Date | null;
-			updatedAt: Date;
-		} = {
-			updatedAt: new Date(),
-		};
+		async updateUser(userId: string, input: UpdateUserInput) {
+			const existingUser = await userRepository.getUserById(userId);
+			if (!existingUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
 
-		if (input.role !== undefined) updateData.role = input.role;
-		if (input.premiumExpiresAt !== undefined) {
-			updateData.premiumExpiresAt = input.premiumExpiresAt ? new Date(input.premiumExpiresAt) : null;
-		}
+			const updateData: {
+				role?: Role;
+				premiumExpiresAt?: Date | null;
+				updatedAt: Date;
+			} = {
+				updatedAt: new Date(),
+			};
 
-		const updated = await repository.updateUser(userId, updateData);
-		if (!updated) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+			if (input.role !== undefined) updateData.role = input.role;
+			if (input.premiumExpiresAt !== undefined) {
+				updateData.premiumExpiresAt = input.premiumExpiresAt ? new Date(input.premiumExpiresAt) : null;
+			}
 
-		return { message: "User berhasil diperbarui" };
-	},
-});
+			const updated = await userRepository.updateUser(userId, updateData);
+			if (!updated) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+
+			return { message: "User berhasil diperbarui" };
+		},
+	};
+}
 
 export const userService = createUserService({
-	repository: createUserRepository(db),
-	universityPrograms: createUniversityProgramRepository(db),
+	userRepository: createUserRepository(db),
+	universityProgramRepository: createUniversityProgramRepository(db),
 });

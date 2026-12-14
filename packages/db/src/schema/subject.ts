@@ -36,7 +36,7 @@ export const contentItem = app.table(
 		createdAt: timestamp("created_at").notNull().defaultNow(),
 		updatedAt: timestamp("updated_at").notNull().defaultNow(),
 	},
-	(t) => [unique("unique_content_order").on(t.subjectId, t.order)],
+	(table) => [unique("unique_content_order").on(table.subjectId, table.order)],
 );
 
 /*
@@ -76,11 +76,11 @@ export const contentPracticeQuestions = app.table(
 			.references(() => question.id, { onDelete: "cascade" }),
 		order: integer().notNull().default(1),
 	},
-	(t) => [
+	(table) => [
 		// Composite primary key
-		primaryKey({ columns: [t.contentItemId, t.questionId] }),
+		primaryKey({ columns: [table.contentItemId, table.questionId] }),
 		// Ensure unique order per content
-		unique("unique_practice_questions_order").on(t.contentItemId, t.order),
+		unique("unique_practice_questions_order").on(table.contentItemId, table.order),
 	],
 );
 
@@ -104,12 +104,12 @@ export const userProgress = app.table(
 		createdAt: timestamp("created_at").notNull().defaultNow(),
 		updatedAt: timestamp("updated_at").notNull().defaultNow(),
 	},
-	(t) => [
+	(table) => [
 		// One progress record per user per content
-		unique("unique_user_content").on(t.userId, t.contentItemId),
+		unique("unique_user_content").on(table.userId, table.contentItemId),
 		// Index for queries
-		index("idx_user_progress_user").on(t.userId),
-		index("idx_user_progress_content").on(t.contentItemId),
+		index("idx_user_progress_user").on(table.userId),
+		index("idx_user_progress_content").on(table.contentItemId),
 	],
 );
 
@@ -128,7 +128,7 @@ export const recentContentView = app.table(
 			.references(() => contentItem.id, { onDelete: "cascade" }),
 		viewedAt: timestamp("viewed_at").notNull().defaultNow(),
 	},
-	(t) => [index("idx_recent_view_user_time").on(t.userId, t.viewedAt)],
+	(table) => [index("idx_recent_view_user_time").on(table.userId, table.viewedAt)],
 );
 
 /*
@@ -148,7 +148,10 @@ export const userSubjectView = app.table(
 		createdAt: timestamp("created_at").notNull().defaultNow(),
 		updatedAt: timestamp("updated_at").notNull().defaultNow(),
 	},
-	(t) => [unique("unique_user_subject").on(t.userId, t.subjectId), index("idx_user_subject_view_user").on(t.userId)],
+	(table) => [
+		unique("unique_user_subject").on(table.userId, table.subjectId),
+		index("idx_user_subject_view_user").on(table.userId),
+	],
 );
 
 /*
@@ -167,93 +170,93 @@ export const subjectRelations = defineRelationsPart(
 		user,
 		question,
 	},
-	(r) => ({
+	(relations) => ({
 		subject: {
-			contentItems: r.many.contentItem({
-				from: r.subject.id,
-				to: r.contentItem.subjectId,
+			contentItems: relations.many.contentItem({
+				from: relations.subject.id,
+				to: relations.contentItem.subjectId,
 			}),
-			userSubjectViews: r.many.userSubjectView({
-				from: r.subject.id,
-				to: r.userSubjectView.subjectId,
+			userSubjectViews: relations.many.userSubjectView({
+				from: relations.subject.id,
+				to: relations.userSubjectView.subjectId,
 			}),
 		},
 		contentItem: {
-			subject: r.one.subject({
-				from: r.contentItem.subjectId,
-				to: r.subject.id,
+			subject: relations.one.subject({
+				from: relations.contentItem.subjectId,
+				to: relations.subject.id,
 			}),
-			videoMaterial: r.one.videoMaterial({
-				from: r.contentItem.id,
-				to: r.videoMaterial.contentItemId,
+			videoMaterial: relations.one.videoMaterial({
+				from: relations.contentItem.id,
+				to: relations.videoMaterial.contentItemId,
 			}),
-			noteMaterial: r.one.noteMaterial({
-				from: r.contentItem.id,
-				to: r.noteMaterial.contentItemId,
+			noteMaterial: relations.one.noteMaterial({
+				from: relations.contentItem.id,
+				to: relations.noteMaterial.contentItemId,
 			}),
-			practiceQuestions: r.many.contentPracticeQuestions({
-				from: r.contentItem.id,
-				to: r.contentPracticeQuestions.contentItemId,
+			practiceQuestions: relations.many.contentPracticeQuestions({
+				from: relations.contentItem.id,
+				to: relations.contentPracticeQuestions.contentItemId,
 			}),
-			userProgress: r.many.userProgress({
-				from: r.contentItem.id,
-				to: r.userProgress.contentItemId,
+			userProgress: relations.many.userProgress({
+				from: relations.contentItem.id,
+				to: relations.userProgress.contentItemId,
 			}),
-			recentViews: r.many.recentContentView({
-				from: r.contentItem.id,
-				to: r.recentContentView.contentItemId,
+			recentViews: relations.many.recentContentView({
+				from: relations.contentItem.id,
+				to: relations.recentContentView.contentItemId,
 			}),
 		},
 		videoMaterial: {
-			contentItem: r.one.contentItem({
-				from: r.videoMaterial.contentItemId,
-				to: r.contentItem.id,
+			contentItem: relations.one.contentItem({
+				from: relations.videoMaterial.contentItemId,
+				to: relations.contentItem.id,
 			}),
 		},
 		noteMaterial: {
-			contentItem: r.one.contentItem({
-				from: r.noteMaterial.contentItemId,
-				to: r.contentItem.id,
+			contentItem: relations.one.contentItem({
+				from: relations.noteMaterial.contentItemId,
+				to: relations.contentItem.id,
 			}),
 		},
 		contentPracticeQuestions: {
-			contentItem: r.one.contentItem({
-				from: r.contentPracticeQuestions.contentItemId,
-				to: r.contentItem.id,
+			contentItem: relations.one.contentItem({
+				from: relations.contentPracticeQuestions.contentItemId,
+				to: relations.contentItem.id,
 			}),
-			question: r.one.question({
-				from: r.contentPracticeQuestions.questionId,
-				to: r.question.id,
+			question: relations.one.question({
+				from: relations.contentPracticeQuestions.questionId,
+				to: relations.question.id,
 			}),
 		},
 		userProgress: {
-			user: r.one.user({
-				from: r.userProgress.userId,
-				to: r.user.id,
+			user: relations.one.user({
+				from: relations.userProgress.userId,
+				to: relations.user.id,
 			}),
-			contentItem: r.one.contentItem({
-				from: r.userProgress.contentItemId,
-				to: r.contentItem.id,
+			contentItem: relations.one.contentItem({
+				from: relations.userProgress.contentItemId,
+				to: relations.contentItem.id,
 			}),
 		},
 		recentContentView: {
-			user: r.one.user({
-				from: r.recentContentView.userId,
-				to: r.user.id,
+			user: relations.one.user({
+				from: relations.recentContentView.userId,
+				to: relations.user.id,
 			}),
-			contentItem: r.one.contentItem({
-				from: r.recentContentView.contentItemId,
-				to: r.contentItem.id,
+			contentItem: relations.one.contentItem({
+				from: relations.recentContentView.contentItemId,
+				to: relations.contentItem.id,
 			}),
 		},
 		userSubjectView: {
-			user: r.one.user({
-				from: r.userSubjectView.userId,
-				to: r.user.id,
+			user: relations.one.user({
+				from: relations.userSubjectView.userId,
+				to: relations.user.id,
 			}),
-			subject: r.one.subject({
-				from: r.userSubjectView.subjectId,
-				to: r.subject.id,
+			subject: relations.one.subject({
+				from: relations.userSubjectView.subjectId,
+				to: relations.subject.id,
 			}),
 		},
 	}),

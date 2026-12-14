@@ -37,7 +37,7 @@ export function ReferralRow() {
 						aria-invalid={!!error}
 						placeholder="Masukkan kode"
 						value={code}
-						onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+						onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
 						maxLength={20}
 						autoComplete="off"
 						autoCapitalize="characters"

@@ -75,7 +75,7 @@ function RouteComponent() {
 
 	const questions = practiceQuestions.data?.questions ?? [];
 	const hasQuestions = questions.length > 0;
-	const excludeIds = questions.map((q) => q.questionId);
+	const excludeIds = questions.map((question) => question.questionId);
 
 	return (
 		<div className="flex flex-col gap-3">

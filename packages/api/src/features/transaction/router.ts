@@ -14,7 +14,7 @@ const notification = pub.transaction.notification.handler(async ({ input }) =>
 );
 
 const status = authed.transaction.status.handler(async ({ input, context }) =>
-	transactionService.status(input.orderId, context.session.user),
+	transactionService.getTransactionStatus(input.orderId, context.session.user),
 );
 
 export const transactionRouter = {

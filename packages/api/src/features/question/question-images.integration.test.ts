@@ -14,9 +14,9 @@ const options = { context: { session } };
 const endpoint = appRouter.admin.tryout.questions.listImages;
 const ids: number[] = [];
 const url = (name: string) => `https://example.com/${marker}/${name}.png`;
-const a = url("a");
-const b = url("b");
-const c = url("c");
+const firstUrl = url("a");
+const secondUrl = url("b");
+const thirdUrl = url("c");
 const image = (src: unknown) => ({ type: "image", attrs: { src } });
 const paragraph = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
 const doc = (...content: unknown[]) => ({ type: "doc", content });
@@ -49,13 +49,18 @@ const list = (input: { limit?: number; after?: string; before?: string; search?:
 
 describe.skipIf(!enabled)("question image gallery", () => {
 	beforeAll(async () => {
-		await seed(doc(paragraph("Old question"), image(a), image(a), image(b)), null, "legacy text", now);
+		await seed(
+			doc(paragraph("Old question"), image(firstUrl), image(firstUrl), image(secondUrl)),
+			null,
+			"legacy text",
+			now,
+		);
 		newestId = await seed(
 			doc(paragraph(`Unique preview ${marker}`), {
 				type: "blockquote",
-				content: [image(a)],
+				content: [image(firstUrl)],
 			}),
-			doc(image(a), image(c), image(""), image(42), { type: "image", attrs: {} }),
+			doc(image(firstUrl), image(thirdUrl), image(""), image(42), { type: "image", attrs: {} }),
 		);
 		await seed(null, null, `https://example.com/${marker}/not-an-image.png`);
 		await seed(doc(paragraph("No image"), { type: "link", attrs: { src: url("not-image") } }), null);
@@ -67,35 +72,40 @@ describe.skipIf(!enabled)("question image gallery", () => {
 
 	test("returns distinct image URLs from nested content and discussion", async () => {
 		const result = await list();
-		expect(result.items.map((item) => item.url)).toEqual([c, b, a]);
-		expect(result.items.find((item) => item.url === a)).toEqual({
-			url: a,
+		expect(result.items.map((item) => item.url)).toEqual([thirdUrl, secondUrl, firstUrl]);
+		expect(result.items.find((item) => item.url === firstUrl)).toEqual({
+			url: firstUrl,
 			questionId: newestId,
 			questionPreview: `Unique preview ${marker}`,
 			createdAt: null,
 		});
-		expect(result.items.find((item) => item.url === b)?.createdAt).toEqual(now);
+		expect(result.items.find((item) => item.url === secondUrl)?.createdAt).toEqual(now);
 		expect(result.pageInfo.hasNextPage).toBe(false);
 		expect(result.pageInfo.hasPreviousPage).toBe(false);
 	});
 
 	test("searches URLs and question preview without interpreting wildcards", async () => {
-		expect((await list({ search: `${marker.toUpperCase()}/B.PNG` })).items.map((item) => item.url)).toEqual([b]);
-		expect((await list({ search: `Unique preview ${marker}` })).items.map((item) => item.url)).toEqual([c, a]);
+		expect((await list({ search: `${marker.toUpperCase()}/B.PNG` })).items.map((item) => item.url)).toEqual([
+			secondUrl,
+		]);
+		expect((await list({ search: `Unique preview ${marker}` })).items.map((item) => item.url)).toEqual([
+			thirdUrl,
+			firstUrl,
+		]);
 		expect((await list({ search: `${marker}/_.png` })).items).toEqual([]);
 	});
 
 	test("uses forward and backward URL cursors without missing same-question images", async () => {
 		const first = await list({ limit: 1 });
-		expect(first.items.map((item) => item.url)).toEqual([c]);
+		expect(first.items.map((item) => item.url)).toEqual([thirdUrl]);
 		expect(first.pageInfo.hasNextPage).toBe(true);
 		expect(first.pageInfo.hasPreviousPage).toBe(false);
 		const next = await list({ limit: 1, after: first.pageInfo.endCursor! });
-		expect(next.items.map((item) => item.url)).toEqual([b]);
+		expect(next.items.map((item) => item.url)).toEqual([secondUrl]);
 		expect(next.pageInfo.hasNextPage).toBe(true);
 		expect(next.pageInfo.hasPreviousPage).toBe(true);
 		const last = await list({ limit: 1, after: next.pageInfo.endCursor! });
-		expect(last.items.map((item) => item.url)).toEqual([a]);
+		expect(last.items.map((item) => item.url)).toEqual([firstUrl]);
 		expect(last.pageInfo.hasNextPage).toBe(false);
 		const previous = await list({ limit: 1, before: last.pageInfo.startCursor! });
 		expect(previous).toEqual(next);

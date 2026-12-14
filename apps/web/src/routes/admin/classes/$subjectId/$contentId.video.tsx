@@ -152,7 +152,7 @@ function VideoEditorForm({
 									type="url"
 									value={field.state.value}
 									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value)}
+									onChange={(event) => field.handleChange(event.target.value)}
 									placeholder="https://www.youtube.com/watch?v=..."
 								/>
 								<FieldError errors={field.state.meta.errors} />

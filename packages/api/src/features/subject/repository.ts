@@ -89,7 +89,7 @@ export type ContentDetailRow = {
 export type PracticeQuestionLinkRow = { questionId: number; order: number };
 
 export function createSubjectRepository(client: DbClient) {
-	async function listSubjects(query: ListSubjectsQuery): Promise<SubjectListRow[]> {
+	async function getSubjects(query: ListSubjectsQuery): Promise<SubjectListRow[]> {
 		return client
 			.select({
 				id: subject.id,
@@ -145,7 +145,7 @@ export function createSubjectRepository(client: DbClient) {
 			.limit(query.limit + 1);
 	}
 
-	async function findSubjectSummary(subjectId: number): Promise<SubjectSummaryRow | undefined> {
+	async function getSubjectSummaryById(subjectId: number): Promise<SubjectSummaryRow | undefined> {
 		const [row] = await client
 			.select({
 				id: subject.id,
@@ -162,7 +162,7 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
-	async function listContentItems(query: ListContentItemsQuery): Promise<ContentListRow[]> {
+	async function getContentItems(query: ListContentItemsQuery): Promise<ContentListRow[]> {
 		return client
 			.select({
 				id: contentItem.id,
@@ -201,7 +201,7 @@ export function createSubjectRepository(client: DbClient) {
 			.limit(query.limit + 1);
 	}
 
-	async function findContentDetail(contentId: number): Promise<ContentDetailRow | undefined> {
+	async function getContentDetailById(contentId: number): Promise<ContentDetailRow | undefined> {
 		const [row] = await client
 			.select({
 				id: contentItem.id,
@@ -224,7 +224,7 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
-	async function listPracticeQuestionLinks(contentItemId: number): Promise<PracticeQuestionLinkRow[]> {
+	async function getPracticeQuestionLinksByContentId(contentItemId: number): Promise<PracticeQuestionLinkRow[]> {
 		return client
 			.select({
 				questionId: contentPracticeQuestions.questionId,
@@ -235,7 +235,7 @@ export function createSubjectRepository(client: DbClient) {
 			.orderBy(contentPracticeQuestions.order);
 	}
 
-	async function findContentRef(contentId: number): Promise<{ id: number } | undefined> {
+	async function getContentRefById(contentId: number): Promise<{ id: number } | undefined> {
 		const [row] = await client
 			.select({ id: contentItem.id })
 			.from(contentItem)
@@ -244,12 +244,12 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
-	async function findSubjectRef(subjectId: number): Promise<{ id: number } | undefined> {
+	async function getSubjectRefById(subjectId: number): Promise<{ id: number } | undefined> {
 		const [row] = await client.select({ id: subject.id }).from(subject).where(eq(subject.id, subjectId)).limit(1);
 		return row;
 	}
 
-	async function insertSubject(values: SubjectInsert): Promise<SubjectRow | undefined> {
+	async function createSubject(values: SubjectInsert): Promise<SubjectRow | undefined> {
 		const [row] = await client.insert(subject).values(values).returning();
 		return row;
 	}
@@ -264,7 +264,7 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
-	async function reorderSubjects(items: { id: number; order: number }[]): Promise<void> {
+	async function updateSubjectOrders(items: { id: number; order: number }[]): Promise<void> {
 		await reorderRows(client, {
 			table: subject,
 			idColumn: subject.id,
@@ -277,7 +277,7 @@ export function createSubjectRepository(client: DbClient) {
 		});
 	}
 
-	async function findSubjectCategory(subjectId: number): Promise<{ category: SubjectRow["category"] } | undefined> {
+	async function getSubjectCategoryById(subjectId: number): Promise<{ category: SubjectRow["category"] } | undefined> {
 		const [row] = await client
 			.select({ category: subject.category })
 			.from(subject)
@@ -287,18 +287,18 @@ export function createSubjectRepository(client: DbClient) {
 	}
 
 	return {
-		listSubjects,
-		findSubjectSummary,
-		listContentItems,
-		findContentDetail,
-		listPracticeQuestionLinks,
-		findContentRef,
-		findSubjectRef,
-		insertSubject,
+		getSubjects,
+		getSubjectSummaryById,
+		getContentItems,
+		getContentDetailById,
+		getPracticeQuestionLinksByContentId,
+		getContentRefById,
+		getSubjectRefById,
+		createSubject,
 		updateSubject,
 		deleteSubject,
-		reorderSubjects,
-		findSubjectCategory,
+		updateSubjectOrders,
+		getSubjectCategoryById,
 	};
 }
 

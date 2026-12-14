@@ -67,7 +67,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 		}),
 	);
 
-	const totalDuration = subtests.reduce((acc, s) => acc + s.duration, 0);
+	const totalDuration = subtests.reduce((acc, subtest) => acc + subtest.duration, 0);
 	const selectedSubtest = subtests.find((subtest) => subtest.id === selectedSubtestId);
 
 	if (selectedSubtest) {

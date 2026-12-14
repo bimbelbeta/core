@@ -37,13 +37,13 @@ function RouteComponent() {
 	const userIsPremium = hasActivePremium(session.data?.user?.premiumExpiresAt);
 	const userRole = session.data?.user?.role;
 
-	const { q = "", after } = Route.useSearch();
-	const searchQuery = q;
+	const { q: query = "", after } = Route.useSearch();
+	const searchQuery = query;
 
 	const navigate = Route.useNavigate();
 	const updateSearch = (updates: { q?: string; after?: string }) => {
-		const newQ = updates.q !== undefined ? updates.q : q;
-		const newAfter = updates.q !== undefined && updates.q !== q ? undefined : updates.after;
+		const newQ = updates.q !== undefined ? updates.q : query;
+		const newAfter = updates.q !== undefined && updates.q !== query ? undefined : updates.after;
 
 		navigate({
 			search: {

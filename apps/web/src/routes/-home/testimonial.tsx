@@ -36,11 +36,11 @@ function TestimonialCard({ data }: { data: typeof HOME_PAGE_CONTENT.testimonials
 
 	return (
 		<div className="grid gap-6 sm:grid-cols-2">
-			{data.map((t) => (
-				<Card key={t.id} variant="panel" className="items-start md:h-60 md:flex-row">
+			{data.map((testimonial) => (
+				<Card key={testimonial.id} variant="panel" className="items-start md:h-60 md:flex-row">
 					<Image
-						src={t.avatar ?? placeholder}
-						alt={`${t.name} avatar`}
+						src={testimonial.avatar ?? placeholder}
+						alt={`${testimonial.name} avatar`}
 						width={1000}
 						height={1000}
 						className="aspect-3/4 h-60 rounded-lg object-cover object-top md:h-full md:w-40"
@@ -49,15 +49,15 @@ function TestimonialCard({ data }: { data: typeof HOME_PAGE_CONTENT.testimonials
 					<div className="flex h-full flex-col justify-between">
 						<div className="mb-3 max-h-30 overflow-y-scroll pr-2 lg:max-h-40">
 							<Typography variant="body" tone="muted">
-								{t.desc}
+								{testimonial.desc}
 							</Typography>
 						</div>
 
 						<div className="mt-auto mb-0">
 							<Typography variant="subtitle2" as="p">
-								{t.name}
+								{testimonial.name}
 							</Typography>
-							<Typography variant="caption">{t.title}</Typography>
+							<Typography variant="caption">{testimonial.title}</Typography>
 						</div>
 					</div>
 				</Card>

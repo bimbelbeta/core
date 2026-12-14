@@ -63,7 +63,7 @@ async function readAttemptScore(attemptId: number) {
 
 async function readSubtestScores(attemptId: number) {
 	const rows = await db.select().from(tryoutSubtestAttempt).where(eq(tryoutSubtestAttempt.tryoutAttemptId, attemptId));
-	return new Map(rows.map((r) => [r.subtestId, r.score === null ? null : Number(r.score)]));
+	return new Map(rows.map((row) => [row.subtestId, row.score === null ? null : Number(row.score)]));
 }
 
 describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integration", () => {
@@ -391,8 +391,8 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 			{ id: utbkTryout!.id, includeRetakes: false },
 			adminOptions,
 		);
-		const exportedStudent = exportAfterChoiceUpdate.rows.find((r) => r.attemptId === attempt1!.id);
-		expect(exportedStudent?.subtestScores.find((s) => s.subtestId === s2!.id)).toMatchObject({
+		const exportedStudent = exportAfterChoiceUpdate.rows.find((row) => row.attemptId === attempt1!.id);
+		expect(exportedStudent?.subtestScores.find((subtestScore) => subtestScore.subtestId === s2!.id)).toMatchObject({
 			score: 1000,
 			correctCount: 1,
 			questionCount: 1,
@@ -411,8 +411,10 @@ describe.skipIf(!enabled)("TKA/UTBK scoring and automatic recalculation integrat
 			{ id: utbkTryout!.id, includeRetakes: false },
 			adminOptions,
 		);
-		const exportedStudentAfterDelete = exportAfterChoiceDelete.rows.find((r) => r.attemptId === attempt1!.id);
-		expect(exportedStudentAfterDelete?.subtestScores.find((s) => s.subtestId === s2!.id)).toMatchObject({
+		const exportedStudentAfterDelete = exportAfterChoiceDelete.rows.find((row) => row.attemptId === attempt1!.id);
+		expect(
+			exportedStudentAfterDelete?.subtestScores.find((subtestScore) => subtestScore.subtestId === s2!.id),
+		).toMatchObject({
 			score: 0,
 			correctCount: 0,
 			questionCount: 1,

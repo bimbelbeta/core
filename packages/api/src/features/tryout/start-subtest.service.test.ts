@@ -5,8 +5,8 @@ import type { TryoutScoreResult } from "./scoring";
 import type { ScoringAnswerRow } from "./scoring.repository";
 import {
 	createStartSubtestService,
-	type StartSubtestDependencies,
 	type StartSubtestRepository,
+	type StartSubtestServiceDependencies,
 } from "./start-subtest.service";
 import type { SubmitScoring } from "./submit.service";
 
@@ -59,13 +59,13 @@ type StartRows = {
 
 function makeService(rows: StartRows) {
 	const pending = rows.attempts ? [...rows.attempts] : [];
-	const repository: StartSubtestRepository & SubmitScoring = {
-		lockAttemptForUpdate: async () => {
+	const tryoutRepository: StartSubtestRepository & SubmitScoring = {
+		lockAttemptByTryoutIdAndUserIdForUpdate: async () => {
 			rows.lockedCalls = (rows.lockedCalls ?? 0) + 1;
 			return undefined;
 		},
-		findAttemptForSubtestStart: async () => (pending.length > 0 ? pending.shift() : rows.attempt),
-		insertSubtestAttempts: async (values) => {
+		getAttemptForSubtestStartByTryoutIdAndUserId: async () => (pending.length > 0 ? pending.shift() : rows.attempt),
+		createSubtestAttempts: async (values) => {
 			rows.inserted.push(...values);
 			return values.map((value, index) => ({
 				id: 6 + index,
@@ -88,29 +88,29 @@ function makeService(rows: StartRows) {
 		finishAttempt: async (id) => {
 			rows.finishedAttempts.push(id);
 		},
-		listSubtestAttemptScoreInputs: async () => [
+		getSubtestAttemptScoreInputsByAttemptId: async () => [
 			{ id: 5, subtestId: 10, scoringMap: null },
 			{ id: 6, subtestId: 11, scoringMap: null },
 		],
-		listAnswersWithSelectedChoice: async (): Promise<ScoringAnswerRow[]> => [
+		getAnswersWithSelectedChoiceByAttemptId: async (): Promise<ScoringAnswerRow[]> => [
 			{ questionId: 1, selectedChoiceId: 2, selectedChoiceIds: null, essayAnswer: null, selectedChoiceCorrect: true },
 		],
-		listSubtestQuestionsForScoring: async () => [
+		getSubtestQuestionsForScoringBySubtestIds: async () => [
 			{ subtestId: 10, questionId: 1, type: "multiple_choice", essayCorrectAnswer: null },
 			{ subtestId: 11, questionId: 2, type: "multiple_choice", essayCorrectAnswer: null },
 		],
-		listChoiceCorrectness: async () => [],
-		saveScores: async (attemptId, scores) => {
+		getChoiceCorrectnessByQuestionIds: async () => [],
+		updateAttemptScores: async (attemptId, scores) => {
 			rows.savedScores.push({ attemptId, scores });
 		},
 	};
-	const withTransaction: NonNullable<StartSubtestDependencies["withTransaction"]> = async (fn) =>
+	const withTransaction: NonNullable<StartSubtestServiceDependencies["withTransaction"]> = async (fn) =>
 		fn({
-			repository,
-			scoring: repository,
-			credit: { deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }) },
+			tryoutRepository,
+			scoringRepository: tryoutRepository,
+			creditRepository: { deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }) },
 		});
-	return createStartSubtestService({ repository, withTransaction });
+	return createStartSubtestService({ tryoutRepository, withTransaction });
 }
 
 function baseRows(overrides: Partial<StartRows> = {}): StartRows {
@@ -129,7 +129,7 @@ describe("start subtest service", () => {
 	test("locks attempt and returns an existing subtest attempt idempotently", async () => {
 		const rows = baseRows();
 		const service = makeService(rows);
-		expect(await service.start(1, 10, "user", atMinutes(20))).toEqual({ ...subtestAttempt, score: 75 });
+		expect(await service.startSubtest(1, 10, "user", atMinutes(20))).toEqual({ ...subtestAttempt, score: 75 });
 		expect(rows.lockedCalls).toBe(1);
 		expect(rows.inserted).toEqual([]);
 		expect(rows.breakUpdates).toEqual([]);
@@ -139,7 +139,7 @@ describe("start subtest service", () => {
 		const rows = baseRows({ insertedScore: 75 });
 		const service = makeService(rows);
 		const now = new Date(atMinutes(20).getTime() + 20_000);
-		const created = await service.start(1, 11, "user", now);
+		const created = await service.startSubtest(1, 11, "user", now);
 
 		expect(rows.lockedCalls).toBe(1);
 		expect(rows.inserted).toEqual([
@@ -162,7 +162,7 @@ describe("start subtest service", () => {
 	test("starts from breakEndsAt when break already elapsed", async () => {
 		const rows = baseRows();
 		const service = makeService(rows);
-		await service.start(1, 11, "user", atMinutes(25));
+		await service.startSubtest(1, 11, "user", atMinutes(25));
 
 		expect(rows.inserted).toEqual([
 			{
@@ -181,7 +181,7 @@ describe("start subtest service", () => {
 	test("finishes and scores attempt when offline time expired the target subtest too", async () => {
 		const rows = baseRows();
 		const service = makeService(rows);
-		const created = await service.start(1, 11, "user", atMinutes(120));
+		const created = await service.startSubtest(1, 11, "user", atMinutes(120));
 
 		expect(created).toMatchObject({ subtestId: 11, status: "finished", autoSubmitted: true, score: 0 });
 		expect(rows.finishedAttempts).toEqual([2]);
@@ -201,19 +201,19 @@ describe("start subtest service", () => {
 
 	test("rejects missing, revoked, missing-tryout, finished, unknown-subtest, and out-of-order starts", async () => {
 		const missing = makeService(baseRows({ attempt: undefined }));
-		await expect(missing.start(1, 10, "user", base)).rejects.toMatchObject({
+		await expect(missing.startSubtest(1, 10, "user", base)).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Anda belum memulai tryout ini",
 		});
 
 		const revoked = makeService(baseRows({ attempt: { ...attempt, isRevoked: true } }));
-		await expect(revoked.start(1, 11, "user", base)).rejects.toMatchObject({
+		await expect(revoked.startSubtest(1, 11, "user", base)).rejects.toMatchObject({
 			code: "FORBIDDEN",
 			message: "Pengerjaan telah dibatalkan",
 		});
 
 		const noTryout = makeService(baseRows({ attempt: { ...attempt, tryout: null, subtestAttempts: [] } }));
-		await expect(noTryout.start(1, 10, "user", base)).rejects.toMatchObject({
+		await expect(noTryout.startSubtest(1, 10, "user", base)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Tryout tidak ditemukan",
 		});
@@ -231,18 +231,18 @@ describe("start subtest service", () => {
 				],
 			}),
 		);
-		await expect(service.start(1, 99, "user", atMinutes(21))).rejects.toMatchObject({
+		await expect(service.startSubtest(1, 99, "user", atMinutes(21))).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Subtest tidak ditemukan",
 		});
-		await expect(service.start(1, 11, "user", atMinutes(70))).rejects.toMatchObject({
+		await expect(service.startSubtest(1, 11, "user", atMinutes(70))).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Tryout telah berakhir",
 		});
-		await expect(service.start(1, 11, "user", atMinutes(10))).rejects.toMatchObject({
+		await expect(service.startSubtest(1, 11, "user", atMinutes(10))).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Selesaikan subtest sebelumnya terlebih dahulu",
 		});
-		await expect(missing.start(1, 10, "user", base)).rejects.toBeInstanceOf(DomainError);
+		await expect(missing.startSubtest(1, 10, "user", base)).rejects.toBeInstanceOf(DomainError);
 	});
 });

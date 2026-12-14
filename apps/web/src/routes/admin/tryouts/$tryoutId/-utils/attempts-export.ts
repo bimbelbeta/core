@@ -14,7 +14,7 @@ const FORMULA_PREFIX = /^[=+\-@\t\r]/;
 const CSV_SPECIAL = /[",\n\r]/;
 
 export function buildAttemptsTable({ subtests, rows }: AttemptsExport): ExportCell[][] {
-	const orderedSubtests = [...subtests].sort((a, b) => a.order - b.order);
+	const orderedSubtests = [...subtests].sort((left, right) => left.order - right.order);
 	const header = [
 		"Peringkat",
 		"Nama",

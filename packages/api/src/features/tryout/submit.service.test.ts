@@ -56,7 +56,7 @@ type ServiceRows = {
 function makeRepository(rows: ServiceRows): SubmitRepository & SubmitScoring {
 	const pending = rows.attempts ? [...rows.attempts] : [];
 	return {
-		lockAttemptForUpdate: async () => {
+		lockAttemptByTryoutIdAndUserIdForUpdate: async () => {
 			rows.lockedCalls = (rows.lockedCalls ?? 0) + 1;
 			return rows.attempt;
 		},
@@ -65,21 +65,22 @@ function makeRepository(rows: ServiceRows): SubmitRepository & SubmitScoring {
 			rows.lockedByIdCalls.push(id);
 			return rows.attemptById ?? rows.attempt;
 		},
-		findAttemptForSubmission: async () => (pending.length > 0 ? pending.shift() : rows.attempt),
-		findAttemptForSubmissionById: async () => rows.attemptById ?? rows.attempt,
-		listSubtestAttemptScoreInputs: async () => rows.scoreInputs ?? [{ id: 5, subtestId: 1, scoringMap: null }],
-		listAnswersWithSelectedChoice: async (): Promise<ScoringAnswerRow[]> => [
+		getAttemptForSubmissionByTryoutIdAndUserId: async () => (pending.length > 0 ? pending.shift() : rows.attempt),
+		getAttemptForSubmissionById: async () => rows.attemptById ?? rows.attempt,
+		getSubtestAttemptScoreInputsByAttemptId: async () =>
+			rows.scoreInputs ?? [{ id: 5, subtestId: 1, scoringMap: null }],
+		getAnswersWithSelectedChoiceByAttemptId: async (): Promise<ScoringAnswerRow[]> => [
 			{ questionId: 11, selectedChoiceId: 21, selectedChoiceIds: null, essayAnswer: null, selectedChoiceCorrect: true },
 		],
-		listSubtestQuestionsForScoring: async () =>
+		getSubtestQuestionsForScoringBySubtestIds: async () =>
 			(rows.questionPairs ?? [{ subtestId: 1, questionId: 11 }]).map((pair) => ({
 				subtestId: pair.subtestId,
 				questionId: pair.questionId,
 				type: "multiple_choice" as const,
 				essayCorrectAnswer: null,
 			})),
-		listChoiceCorrectness: async () => [],
-		listExpiredOngoingAttemptIds: async (now: Date, limit: number) => {
+		getChoiceCorrectnessByQuestionIds: async () => [],
+		getExpiredOngoingAttemptIds: async (now: Date, limit: number) => {
 			rows.sweepQueries = rows.sweepQueries ?? [];
 			rows.sweepQueries.push({ now, limit });
 			return rows.expiredAttemptIds ?? [];
@@ -95,12 +96,12 @@ function makeRepository(rows: ServiceRows): SubmitRepository & SubmitScoring {
 			rows.finishedAttemptDetails = rows.finishedAttemptDetails ?? [];
 			rows.finishedAttemptDetails.push({ id, options });
 		},
-		saveScores: async (attemptId: number, scores: TryoutScoreResult) => {
+		updateAttemptScores: async (attemptId: number, scores: TryoutScoreResult) => {
 			rows.savedScores.push({ attemptId, scores });
 		},
-		insertSubtestAttempts: async (values: InsertedSubtestAttempt[]) => {
+		createSubtestAttempts: async (values: InsertedSubtestAttempt[]) => {
 			rows.insertedSubtestAttempts.push(...values);
-			return values.map((v, i) => ({ ...ongoingSubtestAttempt, ...v, id: 6 + i }));
+			return values.map((value, i) => ({ ...ongoingSubtestAttempt, ...value, id: 6 + i }));
 		},
 		updateAttemptBreakAndDeadline: async (attemptId: number, breakEndsAt: Date | null, deadline: Date) => {
 			rows.breakUpdates = rows.breakUpdates ?? [];
@@ -110,14 +111,17 @@ function makeRepository(rows: ServiceRows): SubmitRepository & SubmitScoring {
 }
 
 function makeService(rows: ServiceRows) {
-	const repository = makeRepository(rows);
+	const tryoutRepository = makeRepository(rows);
 	const withTransaction: SubmitServiceDependencies["withTransaction"] = async (fn) =>
 		fn({
-			repository,
-			scoring: repository,
-			credit: { deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }) },
+			tryoutRepository,
+			scoringRepository: tryoutRepository,
+			creditRepository: { deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }) },
 		});
-	return { service: createSubmitService({ repository, scoring: repository, withTransaction }), repository };
+	return {
+		service: createSubmitService({ tryoutRepository, scoringRepository: tryoutRepository, withTransaction }),
+		repository: tryoutRepository,
+	};
 }
 
 describe("tryout submission", () => {
@@ -608,7 +612,7 @@ describe("tryout submission", () => {
 		expect(await service.sweepExpiredAttempts(now)).toEqual({ finalized: 2, failedAttemptIds: [9] });
 		expect(rows.sweepQueries).toEqual([{ now, limit: 200 }]);
 		expect(rows.finishedAttempts).toEqual([8, 10]);
-		expect(rows.savedScores.map((s) => s.attemptId)).toEqual([8, 10]);
+		expect(rows.savedScores.map((savedScore) => savedScore.attemptId)).toEqual([8, 10]);
 		expect(errorLog).toHaveBeenCalledTimes(1);
 		expect(errorLog.mock.calls[0]?.[0]).toContain("9");
 

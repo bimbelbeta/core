@@ -37,7 +37,7 @@ export function TextField({ label, hint, optional, ...props }: RowProps & Contro
 				id={field.name}
 				value={field.state.value}
 				onBlur={field.handleBlur}
-				onChange={(e) => field.handleChange(e.target.value)}
+				onChange={(event) => field.handleChange(event.target.value)}
 				{...props}
 			/>
 		</FieldRow>
@@ -58,7 +58,7 @@ export function NumberField({
 				type="number"
 				value={field.state.value ?? ""}
 				onBlur={field.handleBlur}
-				onChange={(e) => field.handleChange(e.target.value === "" ? null : e.target.valueAsNumber)}
+				onChange={(event) => field.handleChange(event.target.value === "" ? null : event.target.valueAsNumber)}
 				{...props}
 			/>
 		</FieldRow>
@@ -78,7 +78,7 @@ export function TextareaField({
 				id={field.name}
 				value={field.state.value}
 				onBlur={field.handleBlur}
-				onChange={(e) => field.handleChange(e.target.value)}
+				onChange={(event) => field.handleChange(event.target.value)}
 				{...props}
 			/>
 		</FieldRow>

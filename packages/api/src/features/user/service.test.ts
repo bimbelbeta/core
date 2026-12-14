@@ -51,65 +51,79 @@ function userRow(id: string): UserRow {
 
 function fakeUniversityPrograms() {
 	return {
-		findUniversityProgramDetail: async () => undefined,
-		findUniversityProgramByPair: async () => undefined,
+		getUniversityProgramDetailByUniversityIdAndStudyProgramId: async () => undefined,
+		getUniversityProgramByUniversityIdAndStudyProgramId: async () => undefined,
 	};
 }
 
 function fakeRepository(): UserRepository {
 	return {
 		updateUserTarget: async () => undefined,
-		listUsers: async () => [],
-		findById: async () => undefined,
-		findCreditHistory: async () => [],
+		getUsers: async () => [],
+		getUserById: async () => undefined,
+		getCreditHistoryByUserId: async () => [],
 		updateUser: async () => undefined,
-		grantPremium: async () => undefined,
-		countDashboardStats: async () => undefined,
+		grantUserPremium: async () => undefined,
+		countDashboardUsers: async () => undefined,
 	};
 }
 
 describe("user service", () => {
 	test("returns null targets when the member has none", async () => {
 		const service = createUserService({
-			repository: fakeRepository(),
-			universityPrograms: fakeUniversityPrograms(),
+			userRepository: fakeRepository(),
+			universityProgramRepository: fakeUniversityPrograms(),
 		});
 		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual({ university: null, studyProgram: null });
 	});
 
 	test("returns the target pair when the repository finds it", async () => {
-		const repository = fakeRepository();
-		repository.findById = async () => ({ ...userRow(memberUser.id), targetUniversityId: 1, targetStudyProgramId: 2 });
+		const userRepository = fakeRepository();
+		userRepository.getUserById = async () => ({
+			...userRow(memberUser.id),
+			targetUniversityId: 1,
+			targetStudyProgramId: 2,
+		});
 		const service = createUserService({
-			repository,
-			universityPrograms: { ...fakeUniversityPrograms(), findUniversityProgramDetail: async () => targetRow },
+			userRepository,
+			universityProgramRepository: {
+				...fakeUniversityPrograms(),
+				getUniversityProgramDetailByUniversityIdAndStudyProgramId: async () => targetRow,
+			},
 		});
 		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual(targetRow);
 	});
 
 	test("returns null targets for a dangling target", async () => {
-		const repository = fakeRepository();
-		repository.findById = async () => ({ ...userRow(memberUser.id), targetUniversityId: 1, targetStudyProgramId: 2 });
+		const userRepository = fakeRepository();
+		userRepository.getUserById = async () => ({
+			...userRow(memberUser.id),
+			targetUniversityId: 1,
+			targetStudyProgramId: 2,
+		});
 		const service = createUserService({
-			repository,
-			universityPrograms: fakeUniversityPrograms(),
+			userRepository,
+			universityProgramRepository: fakeUniversityPrograms(),
 		});
 		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual({ university: null, studyProgram: null });
 	});
 
 	test("saves the target when the combination exists", async () => {
-		const repository = fakeRepository();
-		repository.updateUserTarget = async () => ({
+		const userRepository = fakeRepository();
+		userRepository.updateUserTarget = async () => ({
 			id: memberUser.id,
 			targetUniversityId: 1,
 			targetStudyProgramId: 2,
 		});
 		const service = createUserService({
-			repository,
-			universityPrograms: { ...fakeUniversityPrograms(), findUniversityProgramByPair: async () => ({ id: 9 }) },
+			userRepository,
+			universityProgramRepository: {
+				...fakeUniversityPrograms(),
+				getUniversityProgramByUniversityIdAndStudyProgramId: async () => ({ id: 9 }),
+			},
 		});
 		const result = await service.updateTarget(memberUser.id, { universityId: 1, studyProgramId: 2 });
 		expect(result).toEqual({ id: memberUser.id, targetUniversityId: 1, targetStudyProgramId: 2 });
@@ -117,8 +131,8 @@ describe("user service", () => {
 
 	test("rejects an invalid combination with BAD_REQUEST", async () => {
 		const service = createUserService({
-			repository: fakeRepository(),
-			universityPrograms: fakeUniversityPrograms(),
+			userRepository: fakeRepository(),
+			universityProgramRepository: fakeUniversityPrograms(),
 		});
 		const call = service.updateTarget(memberUser.id, { universityId: 1, studyProgramId: 2 });
 		await expect(call).rejects.toMatchObject({
@@ -129,18 +143,21 @@ describe("user service", () => {
 
 	test("reports INTERNAL_SERVER_ERROR when the target update writes nothing", async () => {
 		const service = createUserService({
-			repository: fakeRepository(),
-			universityPrograms: { ...fakeUniversityPrograms(), findUniversityProgramByPair: async () => ({ id: 9 }) },
+			userRepository: fakeRepository(),
+			universityProgramRepository: {
+				...fakeUniversityPrograms(),
+				getUniversityProgramByUniversityIdAndStudyProgramId: async () => ({ id: 9 }),
+			},
 		});
 		const call = service.updateTarget(memberUser.id, { universityId: 1, studyProgramId: 2 });
 		await expect(call).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR", message: "Gagal menyimpan target" });
 	});
 
 	test("builds a forward page from the listed rows", async () => {
-		const repository = fakeRepository();
-		repository.listUsers = async () => [userRow("a"), userRow("b"), userRow("c")];
-		const service = createUserService({ repository, universityPrograms: fakeUniversityPrograms() });
-		const result = await service.listUsers({ limit: 2 });
+		const userRepository = fakeRepository();
+		userRepository.getUsers = async () => [userRow("a"), userRow("b"), userRow("c")];
+		const service = createUserService({ userRepository, universityProgramRepository: fakeUniversityPrograms() });
+		const result = await service.getUsers({ limit: 2 });
 		expect(result.items.map((row) => row.id)).toEqual(["a", "b"]);
 		expect(result.pageInfo).toMatchObject({ hasNextPage: true, hasPreviousPage: false });
 		expect(result.pageInfo.startCursor).toBe(createDateStringIdCursor(new Date("2024-01-01"), "a"));
@@ -148,46 +165,46 @@ describe("user service", () => {
 	});
 
 	test("clamps the page size to 100 and defaults it to 20", async () => {
-		const repository = fakeRepository();
+		const userRepository = fakeRepository();
 		let received: ListUsersParams | undefined;
-		repository.listUsers = async (params) => {
+		userRepository.getUsers = async (params) => {
 			received = params;
 			return [];
 		};
-		const service = createUserService({ repository, universityPrograms: fakeUniversityPrograms() });
-		await service.listUsers({ limit: 500 });
+		const service = createUserService({ userRepository, universityProgramRepository: fakeUniversityPrograms() });
+		await service.getUsers({ limit: 500 });
 		expect(received?.limit).toBe(100);
-		await service.listUsers({});
+		await service.getUsers({});
 		expect(received?.limit).toBe(20);
 	});
 
 	test("builds a backward page from the listed rows", async () => {
-		const repository = fakeRepository();
-		repository.listUsers = async () => [userRow("c"), userRow("b"), userRow("a")];
-		const service = createUserService({ repository, universityPrograms: fakeUniversityPrograms() });
-		const result = await service.listUsers({ before: createDateStringIdCursor(new Date("2024-01-01"), "d"), limit: 2 });
+		const userRepository = fakeRepository();
+		userRepository.getUsers = async () => [userRow("c"), userRow("b"), userRow("a")];
+		const service = createUserService({ userRepository, universityProgramRepository: fakeUniversityPrograms() });
+		const result = await service.getUsers({ before: createDateStringIdCursor(new Date("2024-01-01"), "d"), limit: 2 });
 		expect(result.items.map((row) => row.id)).toEqual(["b", "c"]);
 		expect(result.pageInfo).toMatchObject({ hasNextPage: true, hasPreviousPage: true });
 	});
 
 	test("defaults to newest users and forwards the requested sort", async () => {
-		const repository = fakeRepository();
+		const userRepository = fakeRepository();
 		const received: ListUsersParams[] = [];
-		repository.listUsers = async (params) => {
+		userRepository.getUsers = async (params) => {
 			received.push(params);
 			return [];
 		};
-		const service = createUserService({ repository, universityPrograms: fakeUniversityPrograms() });
-		await service.listUsers({});
-		await service.listUsers({ sort: "terlama" });
+		const service = createUserService({ userRepository, universityProgramRepository: fakeUniversityPrograms() });
+		await service.getUsers({});
+		await service.getUsers({ sort: "terlama" });
 
 		expect(received.map((params) => params.newestFirst)).toEqual([true, false]);
 	});
 
 	test("finds a user with its credit history", async () => {
-		const repository = fakeRepository();
-		repository.findById = async () => userRow(memberUser.id);
-		repository.findCreditHistory = async () => [
+		const userRepository = fakeRepository();
+		userRepository.getUserById = async () => userRow(memberUser.id);
+		userRepository.getCreditHistoryByUserId = async () => [
 			{
 				id: "b4d64a2c-8ce1-4f5f-9a44-1e72a06b3cd0",
 				userId: memberUser.id,
@@ -199,8 +216,8 @@ describe("user service", () => {
 				createdAt: new Date("2024-02-01"),
 			},
 		];
-		const service = createUserService({ repository, universityPrograms: fakeUniversityPrograms() });
-		const result = await service.findUser(memberUser.id);
+		const service = createUserService({ userRepository, universityProgramRepository: fakeUniversityPrograms() });
+		const result = await service.getUser(memberUser.id);
 		expect(result.user.id).toBe(memberUser.id);
 		expect(result.creditHistory).toHaveLength(1);
 		expect(result.creditHistory[0]?.amount).toBe(1);
@@ -208,24 +225,24 @@ describe("user service", () => {
 
 	test("reports NOT_FOUND for a missing user", async () => {
 		const service = createUserService({
-			repository: fakeRepository(),
-			universityPrograms: fakeUniversityPrograms(),
+			userRepository: fakeRepository(),
+			universityProgramRepository: fakeUniversityPrograms(),
 		});
-		await expect(service.findUser("missing-user")).rejects.toMatchObject({
+		await expect(service.getUser("missing-user")).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "User tidak ditemukan",
 		});
 	});
 
 	test("updates an existing user and converts the premium expiry", async () => {
-		const repository = fakeRepository();
-		repository.findById = async () => userRow(memberUser.id);
+		const userRepository = fakeRepository();
+		userRepository.getUserById = async () => userRow(memberUser.id);
 		let written: UserUpdateValues | undefined;
-		repository.updateUser = async (_userId, values) => {
+		userRepository.updateUser = async (_userId, values) => {
 			written = values;
 			return userRow(memberUser.id);
 		};
-		const service = createUserService({ repository, universityPrograms: fakeUniversityPrograms() });
+		const service = createUserService({ userRepository, universityProgramRepository: fakeUniversityPrograms() });
 		const expiresAt = new Date("2030-01-01");
 		const result = await service.updateUser(memberUser.id, {
 			role: "admin",
@@ -238,8 +255,8 @@ describe("user service", () => {
 
 	test("reports NOT_FOUND when updating a missing user", async () => {
 		const service = createUserService({
-			repository: fakeRepository(),
-			universityPrograms: fakeUniversityPrograms(),
+			userRepository: fakeRepository(),
+			universityProgramRepository: fakeUniversityPrograms(),
 		});
 		await expect(service.updateUser("missing-user", { role: "admin" })).rejects.toMatchObject({
 			code: "NOT_FOUND",
@@ -248,9 +265,9 @@ describe("user service", () => {
 	});
 
 	test("reports NOT_FOUND when the profile update matches no row", async () => {
-		const repository = fakeRepository();
-		repository.findById = async () => userRow(memberUser.id);
-		const service = createUserService({ repository, universityPrograms: fakeUniversityPrograms() });
+		const userRepository = fakeRepository();
+		userRepository.getUserById = async () => userRow(memberUser.id);
+		const service = createUserService({ userRepository, universityProgramRepository: fakeUniversityPrograms() });
 		await expect(service.updateUser(memberUser.id, { premiumExpiresAt: null })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "User tidak ditemukan",

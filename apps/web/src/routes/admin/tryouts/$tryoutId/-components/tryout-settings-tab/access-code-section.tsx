@@ -91,7 +91,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 						<Input
 							id="access-code-label"
 							value={label}
-							onChange={(e) => setLabel(e.target.value)}
+							onChange={(event) => setLabel(event.target.value)}
 							placeholder="Contoh: Gelombang 1"
 						/>
 					</AdminFieldRow>
@@ -99,7 +99,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 						<Input
 							id="access-code-value"
 							value={code}
-							onChange={(e) => setCode(e.target.value.toUpperCase())}
+							onChange={(event) => setCode(event.target.value.toUpperCase())}
 							placeholder="Kosongkan untuk generate otomatis"
 						/>
 					</AdminFieldRow>
@@ -109,7 +109,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							type="number"
 							min={1}
 							value={maxUses}
-							onChange={(e) => setMaxUses(e.target.value)}
+							onChange={(event) => setMaxUses(event.target.value)}
 							placeholder="Tanpa batas"
 						/>
 					</AdminFieldRow>
@@ -118,7 +118,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							id="access-code-expires-at"
 							type="datetime-local"
 							value={expiresAt}
-							onChange={(e) => setExpiresAt(e.target.value)}
+							onChange={(event) => setExpiresAt(event.target.value)}
 						/>
 					</AdminFieldRow>
 					<div className="flex items-center justify-end gap-1">

@@ -33,20 +33,20 @@ export const questionChoice = app.table(
 		createdAt: timestamp("created_at").defaultNow(),
 		updatedAt: timestamp("updated_at").defaultNow(),
 	},
-	(t) => [unique("question_choice_unique").on(t.questionId, t.code)],
+	(table) => [unique("question_choice_unique").on(table.questionId, table.code)],
 );
 
-export const questionRelations = defineRelationsPart({ question, questionChoice }, (r) => ({
+export const questionRelations = defineRelationsPart({ question, questionChoice }, (relations) => ({
 	question: {
-		choices: r.many.questionChoice({
-			from: r.question.id,
-			to: r.questionChoice.questionId,
+		choices: relations.many.questionChoice({
+			from: relations.question.id,
+			to: relations.questionChoice.questionId,
 		}),
 	},
 	questionChoice: {
-		question: r.one.question({
-			from: r.questionChoice.questionId,
-			to: r.question.id,
+		question: relations.one.question({
+			from: relations.questionChoice.questionId,
+			to: relations.question.id,
 		}),
 	},
 }));

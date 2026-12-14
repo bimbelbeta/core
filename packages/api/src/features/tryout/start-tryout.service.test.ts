@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import type { AttemptInsert, AttemptRow, TryoutWithSubtests } from "./repository";
-import type { StartTryoutDependencies, StartTryoutRepository } from "./start-tryout.service";
+import type { StartTryoutRepository, StartTryoutServiceDependencies } from "./start-tryout.service";
 import { createStartTryoutService } from "./start-tryout.service";
 
 const caller: Session["user"] = {
@@ -85,18 +85,18 @@ type RepositoryRows = {
 function makeRepository(rows: RepositoryRows) {
 	const pending = rows.attempts ? [...rows.attempts] : [];
 	return {
-		findPublishedTryoutWithSubtests: async () => rows.tryout,
-		findAttempt: async () => (pending.length > 0 ? pending.shift() : rows.attempt),
-		lockAttemptForUpdate: async () => {
+		getPublishedTryoutWithSubtestsById: async () => rows.tryout,
+		getAttemptByTryoutIdAndUserId: async () => (pending.length > 0 ? pending.shift() : rows.attempt),
+		lockAttemptByTryoutIdAndUserIdForUpdate: async () => {
 			rows.lockCalls = (rows.lockCalls ?? 0) + 1;
 			return rows.hasLockedAttemptOverride ? rows.lockedAttempt : rows.attempt;
 		},
-		insertAttempt: async (values: InsertedAttempt) => {
+		createAttempt: async (values: InsertedAttempt) => {
 			rows.insertedAttempts.push(values);
 			if (rows.insertConflict) return undefined;
 			return { ...attemptRow, ...values, id: rows.insertedAttemptId ?? attemptRow.id };
 		},
-		insertSubtestAttempt: async (values: InsertedSubtestAttempt) => {
+		createSubtestAttempt: async (values: InsertedSubtestAttempt) => {
 			rows.insertedSubtestAttempts.push(values);
 			return {
 				id: 6,
@@ -114,18 +114,18 @@ function makeRepository(rows: RepositoryRows) {
 }
 
 function makeService(rows: RepositoryRows) {
-	const repository: StartTryoutRepository = makeRepository(rows);
-	const withTransaction: StartTryoutDependencies["withTransaction"] = async (fn) =>
+	const tryoutRepository: StartTryoutRepository = makeRepository(rows);
+	const withTransaction: StartTryoutServiceDependencies["withTransaction"] = async (fn) =>
 		fn({
-			repository,
-			credit: {
+			tryoutRepository,
+			creditRepository: {
 				deductCreditForTryoutAttempt: async (deduction: Deduction) => {
 					rows.deductions.push(deduction);
 					return { balanceAfter: 1 };
 				},
 			},
 		});
-	return { service: createStartTryoutService({ repository, withTransaction }), repository };
+	return { service: createStartTryoutService({ tryoutRepository, withTransaction }), repository: tryoutRepository };
 }
 
 function emptyRows(overrides: Partial<RepositoryRows> = {}): RepositoryRows {
@@ -142,24 +142,24 @@ describe("start tryout service", () => {
 	test("rejects a missing published tryout", async () => {
 		const rows = emptyRows({ tryout: undefined });
 		const { service } = makeService(rows);
-		await expect(service.start({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(service.startTryout({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Tryout tidak ditemukan",
 		});
-		await expect(service.start({ id: 1 }, caller)).rejects.toBeInstanceOf(DomainError);
+		await expect(service.startTryout({ id: 1 }, caller)).rejects.toBeInstanceOf(DomainError);
 	});
 
 	test("rejects a tryout outside its open window", async () => {
 		const notOpen = emptyRows({ tryout: { ...tryout, startsAt: new Date("2100-01-01") } });
 		const { service: notOpenService } = makeService(notOpen);
-		await expect(notOpenService.start({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(notOpenService.startTryout({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Tryout belum dimulai",
 		});
 
 		const closed = emptyRows({ tryout: { ...tryout, endsAt: new Date("2000-01-01") } });
 		const { service: closedService } = makeService(closed);
-		await expect(closedService.start({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(closedService.startTryout({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Tryout sudah selesai",
 		});
@@ -169,7 +169,7 @@ describe("start tryout service", () => {
 		const rows = emptyRows();
 		const { service } = makeService(rows);
 
-		const result = await service.start({ id: 1 }, { ...caller, tryoutCredits: 0 });
+		const result = await service.startTryout({ id: 1 }, { ...caller, tryoutCredits: 0 });
 
 		expect(result).toMatchObject({
 			id: 99,
@@ -205,7 +205,10 @@ describe("start tryout service", () => {
 		const rows = emptyRows();
 		const { service } = makeService(rows);
 
-		const result = await service.start({ id: 1, imageUrl: "proof.png", useCredit: true, accessCode: "CODE" }, caller);
+		const result = await service.startTryout(
+			{ id: 1, imageUrl: "proof.png", useCredit: true, accessCode: "CODE" },
+			caller,
+		);
 
 		expect(result).toMatchObject({
 			id: 99,
@@ -229,7 +232,7 @@ describe("start tryout service", () => {
 		const rows = emptyRows({ attempts: [existing] });
 		const { service } = makeService(rows);
 
-		expect(await service.start({ id: 1 }, caller)).toMatchObject({ id: 42, score: 700 });
+		expect(await service.startTryout({ id: 1 }, caller)).toMatchObject({ id: 42, score: 700 });
 		expect(rows.insertedAttempts).toEqual([]);
 		expect(rows.insertedSubtestAttempts).toEqual([]);
 	});
@@ -239,13 +242,13 @@ describe("start tryout service", () => {
 		const rows = emptyRows({ attempts: [revoked] });
 		const { service } = makeService(rows);
 
-		await expect(service.start({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(service.startTryout({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "FORBIDDEN",
 			message: "Pengerjaan telah dibatalkan",
 		});
 	});
 
-	test("returns the existing attempt when insertAttempt hits a concurrent conflict", async () => {
+	test("returns the existing attempt when createAttempt hits a concurrent conflict", async () => {
 		const existing: AttemptRow = { ...attemptRow, id: 55, score: 750, isRevoked: false };
 		const rows = emptyRows({
 			attempts: [undefined, existing],
@@ -253,7 +256,7 @@ describe("start tryout service", () => {
 		});
 		const { service } = makeService(rows);
 
-		const result = await service.start({ id: 1 }, caller);
+		const result = await service.startTryout({ id: 1 }, caller);
 
 		expect(result).toMatchObject({ id: 55, score: 750 });
 		expect("overallDeadline" in result).toBe(false);
@@ -268,7 +271,7 @@ describe("start tryout service", () => {
 		});
 		const { service } = makeService(rows);
 
-		await expect(service.start({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(service.startTryout({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "FORBIDDEN",
 			message: "Pengerjaan telah dibatalkan",
 		});
@@ -279,7 +282,7 @@ describe("start tryout service", () => {
 		const rows = emptyRows({ tryout: { ...tryout, subtests: [] } });
 		const { service } = makeService(rows);
 
-		await expect(service.start({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(service.startTryout({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Tryout tidak memiliki subtest",
 		});
@@ -295,7 +298,7 @@ describe("start tryout service", () => {
 		const rows = emptyRows({ tryout: { ...tryout, subtests: multiSubtests } });
 		const { service } = makeService(rows);
 
-		const result = await service.start({ id: 1 }, caller);
+		const result = await service.startTryout({ id: 1 }, caller);
 		if (!("overallDeadline" in result) || !result.overallDeadline) {
 			throw new Error("expected an overallDeadline on a new attempt");
 		}
@@ -308,7 +311,7 @@ describe("start tryout service", () => {
 		const rows = emptyRows();
 		const { service } = makeService(rows);
 
-		await expect(service.start({ id: 1, retake: true }, caller)).rejects.toMatchObject({
+		await expect(service.startTryout({ id: 1, retake: true }, caller)).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Belum ada pengerjaan tryout yang selesai untuk diulang",
 		});
@@ -321,7 +324,7 @@ describe("start tryout service", () => {
 		const rows = emptyRows({ attempt: ongoing });
 		const { service } = makeService(rows);
 
-		const result = await service.start({ id: 1, retake: true }, caller);
+		const result = await service.startTryout({ id: 1, retake: true }, caller);
 
 		expect(result).toMatchObject({ id: 42, status: "ongoing" });
 		expect("overallDeadline" in result).toBe(false);
@@ -334,7 +337,7 @@ describe("start tryout service", () => {
 		const rows = emptyRows({ attempt: finished });
 		const { service } = makeService(rows);
 
-		const result = await service.start({ id: 1, retake: false }, caller);
+		const result = await service.startTryout({ id: 1, retake: false }, caller);
 
 		expect(result).toMatchObject({ id: 42, status: "finished", score: 710 });
 		expect("overallDeadline" in result).toBe(false);
@@ -354,7 +357,7 @@ describe("start tryout service", () => {
 		const rows = emptyRows({ attempt: finished, insertedAttemptId: 100 });
 		const { service } = makeService(rows);
 
-		const result = await service.start({ id: 1, retake: true }, caller);
+		const result = await service.startTryout({ id: 1, retake: true }, caller);
 
 		expect(result).toMatchObject({
 			id: 100,
@@ -394,33 +397,37 @@ describe("start tryout service", () => {
 			hasLockedAttemptOverride: true,
 			lockedAttempt: undefined,
 		});
-		await expect(makeService(missingLocked).service.start({ id: 1, retake: true }, caller)).rejects.toMatchObject({
-			code: "BAD_REQUEST",
-			message: "Belum ada pengerjaan tryout yang selesai untuk diulang",
-		});
+		await expect(makeService(missingLocked).service.startTryout({ id: 1, retake: true }, caller)).rejects.toMatchObject(
+			{
+				code: "BAD_REQUEST",
+				message: "Belum ada pengerjaan tryout yang selesai untuk diulang",
+			},
+		);
 
 		const revokedLocked = emptyRows({
 			attempts: [finished],
 			hasLockedAttemptOverride: true,
 			lockedAttempt: { ...finished, isRevoked: true },
 		});
-		await expect(makeService(revokedLocked).service.start({ id: 1, retake: true }, caller)).rejects.toMatchObject({
-			code: "FORBIDDEN",
-			message: "Pengerjaan telah dibatalkan",
-		});
+		await expect(makeService(revokedLocked).service.startTryout({ id: 1, retake: true }, caller)).rejects.toMatchObject(
+			{
+				code: "FORBIDDEN",
+				message: "Pengerjaan telah dibatalkan",
+			},
+		);
 
 		const concurrentOngoing = emptyRows({
 			attempts: [finished],
 			hasLockedAttemptOverride: true,
 			lockedAttempt: ongoing2,
 		});
-		const resumed = await makeService(concurrentOngoing).service.start({ id: 1, retake: true }, caller);
+		const resumed = await makeService(concurrentOngoing).service.startTryout({ id: 1, retake: true }, caller);
 		expect(resumed).toMatchObject({ id: 100, attemptNumber: 2, status: "ongoing" });
 		expect("overallDeadline" in resumed).toBe(false);
 		expect(concurrentOngoing.insertedAttempts).toEqual([]);
 	});
 
-	test("returns the existing attempt when retake insertAttempt hits a concurrent conflict", async () => {
+	test("returns the existing attempt when retake createAttempt hits a concurrent conflict", async () => {
 		const finished: AttemptRow = { ...attemptRow, id: 42, attemptNumber: 1, status: "finished" };
 		const ongoing2: AttemptRow = { ...attemptRow, id: 100, attemptNumber: 2, status: "ongoing" };
 		const rows = emptyRows({
@@ -431,7 +438,7 @@ describe("start tryout service", () => {
 		});
 		const { service } = makeService(rows);
 
-		const result = await service.start({ id: 1, retake: true }, caller);
+		const result = await service.startTryout({ id: 1, retake: true }, caller);
 
 		expect(result).toMatchObject({ id: 100, attemptNumber: 2, status: "ongoing" });
 		expect("overallDeadline" in result).toBe(false);

@@ -4,27 +4,27 @@ import { contentService } from "./service";
 const admin = adminImplementer;
 
 const create = admin.admin.content.create.handler(async ({ input }) => {
-	const { contentId, createdMaterials } = await contentService.create(input);
+	const { contentId, createdMaterials } = await contentService.createContent(input);
 	return { message: "Konten berhasil dibuat", contentId, createdMaterials };
 });
 
 const update = admin.admin.content.update.handler(async ({ input }) => {
-	await contentService.update(input.id, { title: input.title, order: input.order });
+	await contentService.updateContent(input.id, { title: input.title, order: input.order });
 	return { message: "Konten berhasil diperbarui" };
 });
 
 const remove = admin.admin.content.remove.handler(async ({ input }) => {
-	await contentService.remove(input.id);
+	await contentService.removeContent(input.id);
 	return { message: "Konten berhasil dihapus" };
 });
 
 const reorder = admin.admin.content.reorder.handler(async ({ input }) => {
-	await contentService.reorder(input.subjectId, input.items);
+	await contentService.reorderContents(input.subjectId, input.items);
 	return { message: "Urutan konten berhasil diperbarui" };
 });
 
 const upsertVideo = admin.admin.content.upsertVideo.handler(async ({ input }) => {
-	const { videoId } = await contentService.upsertVideo(input.id, {
+	const { videoId } = await contentService.upsertVideoMaterial(input.id, {
 		videoUrl: input.videoUrl,
 		content: input.content,
 	});
@@ -32,17 +32,17 @@ const upsertVideo = admin.admin.content.upsertVideo.handler(async ({ input }) =>
 });
 
 const removeVideo = admin.admin.content.removeVideo.handler(async ({ input }) => {
-	await contentService.removeVideo(input.id);
+	await contentService.removeVideoMaterial(input.id);
 	return { message: "Video material berhasil dihapus" };
 });
 
 const upsertNote = admin.admin.content.upsertNote.handler(async ({ input }) => {
-	const { noteId } = await contentService.upsertNote(input.id, { content: input.content });
+	const { noteId } = await contentService.upsertNoteMaterial(input.id, { content: input.content });
 	return { message: "Catatan material berhasil disimpan", noteId };
 });
 
 const removeNote = admin.admin.content.removeNote.handler(async ({ input }) => {
-	await contentService.removeNote(input.id);
+	await contentService.removeNoteMaterial(input.id);
 	return { message: "Catatan material berhasil dihapus" };
 });
 
@@ -57,7 +57,7 @@ const clearPracticeQuestions = admin.admin.content.clearPracticeQuestions.handle
 });
 
 const listPracticeQuestions = admin.admin.content.listPracticeQuestions.handler(async ({ input }) => {
-	const { questions } = await contentService.listPracticeQuestions(input.id);
+	const { questions } = await contentService.getPracticeQuestions(input.id);
 	return { questions };
 });
 

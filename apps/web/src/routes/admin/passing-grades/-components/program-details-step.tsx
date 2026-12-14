@@ -53,7 +53,7 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack 
 					type="number"
 					placeholder="5.000.000"
 					value={tuition}
-					onChange={(e) => setTuition(e.target.value)}
+					onChange={(event) => setTuition(event.target.value)}
 				/>
 			</AdminFieldRow>
 
@@ -63,7 +63,7 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack 
 					type="number"
 					placeholder="100"
 					value={capacity}
-					onChange={(e) => setCapacity(e.target.value)}
+					onChange={(event) => setCapacity(event.target.value)}
 				/>
 			</AdminFieldRow>
 
@@ -89,7 +89,7 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack 
 					type="number"
 					placeholder="500"
 					value={averageScore}
-					onChange={(e) => setAverageScore(e.target.value)}
+					onChange={(event) => setAverageScore(event.target.value)}
 				/>
 			</AdminFieldRow>
 

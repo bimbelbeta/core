@@ -75,7 +75,7 @@ export function PasteScoresDialog({ open, onOpenChange, expectedCount, onPaste }
 				<div className="space-y-2">
 					<Textarea
 						value={text}
-						onChange={(e) => setText(e.target.value)}
+						onChange={(event) => setText(event.target.value)}
 						placeholder={"167\n333\n500\n..."}
 						rows={10}
 					/>

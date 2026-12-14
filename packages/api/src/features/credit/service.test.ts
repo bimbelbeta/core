@@ -21,49 +21,50 @@ const caller = {
 } satisfies Session["user"];
 
 const emptyRepository = {
-	findUserCreditBalance: async () => undefined,
-	listCreditPackages: async () => [],
-	findUserCreditSummary: async () => undefined,
-	listCreditHistory: async () => [],
+	getCreditBalanceByUserId: async () => undefined,
+	getCreditPackages: async () => [],
+	getCreditSummaryByUserId: async () => undefined,
+	getCreditHistoryByUserId: async () => [],
 	applyCreditAdjustment: async () => ({ newBalance: 0 }),
 	deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }),
 	grantPurchasedCredits: async () => ({ balanceAfter: 0 }),
 };
 
 function makeRepository(overrides: Partial<CreditRepository> = {}): CreditRepository {
-	const repository: CreditRepository = {
-		findUserCreditBalance: overrides.findUserCreditBalance ?? emptyRepository.findUserCreditBalance,
-		listCreditPackages: overrides.listCreditPackages ?? emptyRepository.listCreditPackages,
-		findUserCreditSummary: overrides.findUserCreditSummary ?? emptyRepository.findUserCreditSummary,
-		listCreditHistory: overrides.listCreditHistory ?? emptyRepository.listCreditHistory,
+	const creditRepository: CreditRepository = {
+		getCreditBalanceByUserId: overrides.getCreditBalanceByUserId ?? emptyRepository.getCreditBalanceByUserId,
+		getCreditPackages: overrides.getCreditPackages ?? emptyRepository.getCreditPackages,
+		getCreditSummaryByUserId: overrides.getCreditSummaryByUserId ?? emptyRepository.getCreditSummaryByUserId,
+		getCreditHistoryByUserId: overrides.getCreditHistoryByUserId ?? emptyRepository.getCreditHistoryByUserId,
 		applyCreditAdjustment: overrides.applyCreditAdjustment ?? emptyRepository.applyCreditAdjustment,
 		deductCreditForTryoutAttempt:
 			overrides.deductCreditForTryoutAttempt ?? emptyRepository.deductCreditForTryoutAttempt,
 		grantPurchasedCredits: overrides.grantPurchasedCredits ?? emptyRepository.grantPurchasedCredits,
-		transaction: async (fn) => fn(repository),
+		transaction: async (fn) => fn(creditRepository),
 		...overrides,
 	};
-	return repository;
+	return creditRepository;
 }
 
-function makeService(repository: CreditRepository) {
-	return createCreditService({ repository });
+function makeService(creditRepository: CreditRepository) {
+	return createCreditService({ creditRepository });
 }
 
 describe("credit service balance", () => {
 	test("returns the caller's stored credit balance", async () => {
 		const service = makeService(
 			makeRepository({
-				findUserCreditBalance: async (userId) => (userId === caller.id ? { tryoutCredits: 5 } : { tryoutCredits: 99 }),
+				getCreditBalanceByUserId: async (userId) =>
+					userId === caller.id ? { tryoutCredits: 5 } : { tryoutCredits: 99 },
 			}),
 		);
 
-		expect(await service.balance(caller)).toEqual({ balance: 5 });
+		expect(await service.getCreditBalance(caller)).toEqual({ balance: 5 });
 	});
 
 	test("treats a missing row as zero", async () => {
 		const noRow = makeService(makeRepository());
-		expect(await noRow.balance(caller)).toEqual({ balance: 0 });
+		expect(await noRow.getCreditBalance(caller)).toEqual({ balance: 0 });
 	});
 });
 
@@ -72,7 +73,7 @@ describe("credit service adjust", () => {
 		const service = makeService(makeRepository());
 
 		try {
-			await service.adjust({ userId: "missing", amount: 1 });
+			await service.adjustCredits({ userId: "missing", amount: 1 });
 			expect.unreachable();
 		} catch (error) {
 			expect(error).toBeInstanceOf(DomainError);
@@ -82,10 +83,10 @@ describe("credit service adjust", () => {
 	});
 
 	test("refuses an adjustment that would drop the balance below zero", async () => {
-		const service = makeService(makeRepository({ findUserCreditBalance: async () => ({ tryoutCredits: 2 }) }));
+		const service = makeService(makeRepository({ getCreditBalanceByUserId: async () => ({ tryoutCredits: 2 }) }));
 
 		try {
-			await service.adjust({ userId: "user-1", amount: -5 });
+			await service.adjustCredits({ userId: "user-1", amount: -5 });
 			expect.unreachable();
 		} catch (error) {
 			expect(error).toBeInstanceOf(DomainError);
@@ -102,13 +103,13 @@ describe("credit service adjust", () => {
 				return { newBalance: 8 };
 			},
 		});
-		const repository = makeRepository({
-			findUserCreditBalance: async () => ({ tryoutCredits: 5 }),
+		const creditRepository = makeRepository({
+			getCreditBalanceByUserId: async () => ({ tryoutCredits: 5 }),
 			transaction: async (fn) => fn(transactional),
 		});
-		const service = createCreditService({ repository });
+		const service = createCreditService({ creditRepository });
 
-		expect(await service.adjust({ userId: "user-2", amount: 3 })).toEqual({
+		expect(await service.adjustCredits({ userId: "user-2", amount: 3 })).toEqual({
 			userId: "user-2",
 			previousBalance: 5,
 			newBalance: 8,
@@ -121,7 +122,7 @@ describe("credit service adjust", () => {
 		const writes: Parameters<CreditRepository["applyCreditAdjustment"]>[0][] = [];
 		const service = makeService(
 			makeRepository({
-				findUserCreditBalance: async () => ({ tryoutCredits: 0 }),
+				getCreditBalanceByUserId: async () => ({ tryoutCredits: 0 }),
 				applyCreditAdjustment: async (params) => {
 					writes.push(params);
 					return { newBalance: 4 };
@@ -129,7 +130,7 @@ describe("credit service adjust", () => {
 			}),
 		);
 
-		expect(await service.adjust({ userId: "user-2", amount: 2, note: "Koreksi manual" })).toEqual({
+		expect(await service.adjustCredits({ userId: "user-2", amount: 2, note: "Koreksi manual" })).toEqual({
 			userId: "user-2",
 			previousBalance: 0,
 			newBalance: 4,
@@ -142,7 +143,7 @@ describe("credit service adjust", () => {
 		const writes: Parameters<CreditRepository["applyCreditAdjustment"]>[0][] = [];
 		const service = makeService(
 			makeRepository({
-				findUserCreditBalance: async () => ({ tryoutCredits: 5 }),
+				getCreditBalanceByUserId: async () => ({ tryoutCredits: 5 }),
 				applyCreditAdjustment: async (params) => {
 					writes.push(params);
 					return { newBalance: 3 };
@@ -150,7 +151,7 @@ describe("credit service adjust", () => {
 			}),
 		);
 
-		expect(await service.adjust({ userId: "user-2", amount: -2 })).toEqual({
+		expect(await service.adjustCredits({ userId: "user-2", amount: -2 })).toEqual({
 			userId: "user-2",
 			previousBalance: 5,
 			newBalance: 3,
@@ -165,7 +166,7 @@ describe("credit service find", () => {
 		const service = makeService(makeRepository());
 
 		try {
-			await service.find({ userId: "missing" });
+			await service.getUserCreditDetail({ userId: "missing" });
 			expect.unreachable();
 		} catch (error) {
 			expect(error).toBeInstanceOf(DomainError);
@@ -199,15 +200,15 @@ describe("credit service find", () => {
 		];
 		const service = makeService(
 			makeRepository({
-				findUserCreditSummary: async (userId) =>
+				getCreditSummaryByUserId: async (userId) =>
 					userId === "user-2"
 						? { id: userId, name: "Anggota", email: "anggota@example.com", tryoutCredits: 6 }
 						: undefined,
-				listCreditHistory: async (userId) => (userId === "user-2" ? history : []),
+				getCreditHistoryByUserId: async (userId) => (userId === "user-2" ? history : []),
 			}),
 		);
 
-		expect(await service.find({ userId: "user-2" })).toEqual({
+		expect(await service.getUserCreditDetail({ userId: "user-2" })).toEqual({
 			user: { id: "user-2", name: "Anggota", email: "anggota@example.com", tryoutCredits: 6 },
 			history,
 		});
@@ -226,12 +227,12 @@ describe("credit service packages", () => {
 	test("defaults to a forward page of twenty and signals the next page", async () => {
 		const service = makeService(
 			makeRepository({
-				listCreditPackages: async ({ isBackward, limit }) =>
+				getCreditPackages: async ({ isBackward, limit }) =>
 					(isBackward ? [...universe].reverse() : universe).slice(0, limit + 1),
 			}),
 		);
 
-		const page = await service.packages(undefined);
+		const page = await service.getCreditPackages(undefined);
 
 		expect(page.items).toHaveLength(20);
 		expect(page.items).toEqual(universe.slice(0, 20));
@@ -246,12 +247,12 @@ describe("credit service packages", () => {
 	test("caps oversized page requests at a hundred items", async () => {
 		const service = makeService(
 			makeRepository({
-				listCreditPackages: async ({ isBackward, limit }) =>
+				getCreditPackages: async ({ isBackward, limit }) =>
 					(isBackward ? [...universe].reverse() : universe).slice(0, limit + 1),
 			}),
 		);
 
-		const page = await service.packages({ limit: 150 });
+		const page = await service.getCreditPackages({ limit: 150 });
 
 		expect(page.items).toHaveLength(100);
 		expect(page.items).toEqual(universe.slice(0, 100));
@@ -261,12 +262,12 @@ describe("credit service packages", () => {
 	test("travels backwards from a cursor", async () => {
 		const service = makeService(
 			makeRepository({
-				listCreditPackages: async ({ isBackward, limit }) =>
+				getCreditPackages: async ({ isBackward, limit }) =>
 					(isBackward ? [...universe].reverse() : universe).slice(0, limit + 1),
 			}),
 		);
 
-		const page = await service.packages({ before: encodeCursor("p100") });
+		const page = await service.getCreditPackages({ before: encodeCursor("p100") });
 
 		expect(page.items).toEqual(universe.slice(130, 150));
 		expect(page.pageInfo).toEqual({

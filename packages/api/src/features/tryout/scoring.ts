@@ -40,7 +40,7 @@ export function scoreMultipleChoice(isCorrect: boolean | null | undefined): bool
 }
 
 export function scoreComplexChoice(selectedIds: number[], choices: Array<{ id: number; isCorrect: boolean }>): boolean {
-	const correctChoiceIds = choices.filter((c) => c.isCorrect).map((c) => c.id);
+	const correctChoiceIds = choices.filter((choice) => choice.isCorrect).map((choice) => choice.id);
 	if (correctChoiceIds.length === 0) return false;
 	const selectedIncorrectChoices = selectedIds.filter((id) => !correctChoiceIds.includes(id));
 	const allCorrectSelected = correctChoiceIds.every((id) => selectedIds.includes(id));
@@ -56,7 +56,7 @@ export function scoreEssay(userAnswer: string | null | undefined, correctAnswer:
 
 export function calcTotalScore(scores: number[], category: TryoutCategory = "utbk"): number {
 	if (scores.length === 0) return 0;
-	const average = scores.reduce((sum, s) => sum + s, 0) / scores.length;
+	const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
 	if (isTkaCategory(category)) {
 		return Math.round(average * 100) / 100;
 	}

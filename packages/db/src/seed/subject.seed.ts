@@ -253,20 +253,24 @@ export async function seedSubtest(db: NodePgDatabase) {
 		});
 
 		console.log(`Subject: ${insertedSubjects.length} created`);
-		console.log(`  - UTBK: ${insertedSubjects.filter((s) => s.category === "utbk").length}`);
-		console.log(`  - SD: ${insertedSubjects.filter((s) => s.category === "sd").length}`);
-		console.log(`  - SMP: ${insertedSubjects.filter((s) => s.category === "smp").length}`);
-		console.log(`  - SMA: ${insertedSubjects.filter((s) => s.category === "sma").length}`);
+		console.log(`  - UTBK: ${insertedSubjects.filter((subject) => subject.category === "utbk").length}`);
+		console.log(`  - SD: ${insertedSubjects.filter((subject) => subject.category === "sd").length}`);
+		console.log(`  - SMP: ${insertedSubjects.filter((subject) => subject.category === "smp").length}`);
+		console.log(`  - SMA: ${insertedSubjects.filter((subject) => subject.category === "sma").length}`);
 	});
 }
 
 const DEFAULT_VIDEO_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 
-const h = (level: number, text: string) => ({ type: "heading", attrs: { level }, content: [{ type: "text", text }] });
-const p = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
+const heading = (level: number, text: string) => ({
+	type: "heading",
+	attrs: { level },
+	content: [{ type: "text", text }],
+});
+const paragraph = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
 const ul = (items: string[]) => ({
 	type: "bulletList",
-	content: items.map((text) => ({ type: "listItem", content: [p(text)] })),
+	content: items.map((text) => ({ type: "listItem", content: [paragraph(text)] })),
 });
 const doc = (...content: Record<string, unknown>[]) => ({ type: "doc", content });
 
@@ -276,18 +280,18 @@ const CONTENT_DATA = [
 		title: "Pengantar Penalaran Deduktif",
 		order: 1,
 		noteContent: doc(
-			h(1, "Penalaran Deduktif"),
-			p(
+			heading(1, "Penalaran Deduktif"),
+			paragraph(
 				"Penalaran deduktif adalah proses penalaran yang bergerak dari pernyataan umum ke pernyataan khusus. Metode ini sering disebut sebagai pendekatan top-down.",
 			),
-			h(2, "Ciri-ciri Penalaran Deduktif"),
+			heading(2, "Ciri-ciri Penalaran Deduktif"),
 			ul([
 				"Dimulai dari prinsip atau hukum umum",
 				"Menuju kesimpulan yang lebih spesifik",
 				"Menggunakan silogisme sebagai dasar penalaran",
 			]),
-			h(2, "Contoh Penalaran Deduktif"),
-			p(
+			heading(2, "Contoh Penalaran Deduktif"),
+			paragraph(
 				"Semua manusia akan mati (premis mayor). Socrates adalah manusia (premis minor). Therefore, Socrates akan mati (kesimpulan).",
 			),
 		),
@@ -297,18 +301,18 @@ const CONTENT_DATA = [
 		title: "Penalaran Induktif",
 		order: 2,
 		noteContent: doc(
-			h(1, "Penalaran Induktif"),
-			p(
+			heading(1, "Penalaran Induktif"),
+			paragraph(
 				"Penalaran induktif adalah proses penalaran yang bergerak dari pernyataan khusus ke pernyataan umum. Metode ini sering disebut sebagai pendekatan bottom-up.",
 			),
-			h(2, "Ciri-ciri Penalaran Induktif"),
+			heading(2, "Ciri-ciri Penalaran Induktif"),
 			ul([
 				"Dimulai dari fakta-fakta khusus",
 				"Menuju kesimpulan yang bersifat umum",
 				"Kesimpulan bersifat probabilistik (tidak pasti)",
 			]),
-			h(2, "Contoh Penalaran Induktif"),
-			p(
+			heading(2, "Contoh Penalaran Induktif"),
+			paragraph(
 				"Burung elang terbang, burung pipit terbang, burung gagak terbang. Therefore, semua burung dapat terbang (kesimpulan yang tidak selalu benar).",
 			),
 		),
@@ -318,18 +322,18 @@ const CONTENT_DATA = [
 		title: "Logika dan Himpunan",
 		order: 3,
 		noteContent: doc(
-			h(1, "Logika dan Himpunan"),
-			p(
+			heading(1, "Logika dan Himpunan"),
+			paragraph(
 				"Himpunan adalah kumpulan objek yang memiliki definisi yang jelas. Dalam penalaran, himpunan digunakan untuk mengklasifikasikan dan mengorganisir informasi.",
 			),
-			h(2, "Operasi Himpunan"),
+			heading(2, "Operasi Himpunan"),
 			ul([
 				"Irisan (∩): Elemen yang dimiliki kedua himpunan",
 				"Gabungan (∪): Elemen yang dimiliki minimal satu himpunan",
 				"Komplemen (A^c): Elemen yang tidak dimiliki himpunan",
 			]),
-			h(2, "Penerapan dalam Penalaran"),
-			p(
+			heading(2, "Penerapan dalam Penalaran"),
+			paragraph(
 				"Konsep himpunan sering digunakan dalam soal penalaran untuk menguji kemampuan logika dan kemampuan membedakan kategori.",
 			),
 		),
@@ -339,11 +343,11 @@ const CONTENT_DATA = [
 		title: "Pola Bilangan dan Deret",
 		order: 4,
 		noteContent: doc(
-			h(1, "Pola Bilangan dan Deret"),
-			p(
+			heading(1, "Pola Bilangan dan Deret"),
+			paragraph(
 				"Pola bilangan adalah susunan bilangan yang mengikuti aturan tertentu. Deret adalah penjumlahan dari urutan bilangan.",
 			),
-			h(2, "Jenis-jenis Pola Bilangan"),
+			heading(2, "Jenis-jenis Pola Bilangan"),
 			ul([
 				"Pola bilangan ganjil: 1, 3, 5, 7, 9, ...",
 				"Pola bilangan genap: 2, 4, 6, 8, 10, ...",
@@ -357,9 +361,11 @@ const CONTENT_DATA = [
 		title: "Analogi Verbal",
 		order: 5,
 		noteContent: doc(
-			h(1, "Analogi Verbal"),
-			p("Analogi verbal adalah hubungan kemiripan antara dua pasang kata yang memiliki pola atau relasi yang sama."),
-			h(2, "Jenis-jenis Relasi"),
+			heading(1, "Analogi Verbal"),
+			paragraph(
+				"Analogi verbal adalah hubungan kemiripan antara dua pasang kata yang memiliki pola atau relasi yang sama.",
+			),
+			heading(2, "Jenis-jenis Relasi"),
 			ul([
 				"Sinonim: Kata yang memiliki makna sama",
 				"Antonim: Kata yang memiliki makna berlawanan",
@@ -373,9 +379,9 @@ const CONTENT_DATA = [
 		title: "Aritmatika Dasar",
 		order: 1,
 		noteContent: doc(
-			h(1, "Aritmatika Dasar"),
-			p("Aritmatika mencakup operasi dasar matematika: penjumlahan, pengurangan, perkalian, dan pembagian."),
-			h(2, "Sifat-sifat Operasi"),
+			heading(1, "Aritmatika Dasar"),
+			paragraph("Aritmatika mencakup operasi dasar matematika: penjumlahan, pengurangan, perkalian, dan pembagian."),
+			heading(2, "Sifat-sifat Operasi"),
 			ul([
 				"Komutatif: a + b = b + a",
 				"Asosiatif: (a + b) + c = a + (b + c)",
@@ -388,11 +394,11 @@ const CONTENT_DATA = [
 		title: "Perbandingan dan Proporsi",
 		order: 2,
 		noteContent: doc(
-			h(1, "Perbandingan dan Proporsi"),
-			p(
+			heading(1, "Perbandingan dan Proporsi"),
+			paragraph(
 				"Perbandingan adalah hubungan antara dua atau lebih kuantitas. Proporsi adalah pernyataan bahwa dua perbandingan adalah sama.",
 			),
-			h(2, "Jenis Perbandingan"),
+			heading(2, "Jenis Perbandingan"),
 			ul(["Perbandingan senilai: Jika x naik, y naik", "Perbandingan berbalik nilai: Jika x naik, y turun"]),
 		),
 	},
@@ -401,9 +407,9 @@ const CONTENT_DATA = [
 		title: "Statistika Dasar",
 		order: 3,
 		noteContent: doc(
-			h(1, "Statistika Dasar"),
-			p("Statistika adalah ilmu yang mempelajari pengumpulan, pengolahan, analisis, dan interpretasi data."),
-			h(2, "Ukuran Pemusatan Data"),
+			heading(1, "Statistika Dasar"),
+			paragraph("Statistika adalah ilmu yang mempelajari pengumpulan, pengolahan, analisis, dan interpretasi data."),
+			heading(2, "Ukuran Pemusatan Data"),
 			ul([
 				"Mean (rata-rata): Jumlah data dibagi banyaknya data",
 				"Median: Nilai tengah setelah data diurutkan",
@@ -416,11 +422,11 @@ const CONTENT_DATA = [
 		title: "Operasi Hitung Bilangan Bulat",
 		order: 1,
 		noteContent: doc(
-			h(1, "Operasi Hitung Bilangan Bulat"),
-			p(
+			heading(1, "Operasi Hitung Bilangan Bulat"),
+			paragraph(
 				"Bilangan bulat terdiri dari bilangan positif, negatif, dan nol. Kita dapat melakukan berbagai operasi hitung dengan bilangan bulat.",
 			),
-			h(2, "Aturan Penjumlahan dan Pengurangan"),
+			heading(2, "Aturan Penjumlahan dan Pengurangan"),
 			ul([
 				"Positif + Positif = Positif",
 				"Negatif + Negatif = Negatif",
@@ -433,11 +439,11 @@ const CONTENT_DATA = [
 		title: "Pecahan dan Desimal",
 		order: 2,
 		noteContent: doc(
-			h(1, "Pecahan dan Desimal"),
-			p(
+			heading(1, "Pecahan dan Desimal"),
+			paragraph(
 				"Pecahan adalah bilangan yang menunjukkan bagian dari keseluruhan. Desimal adalah cara lain untuk menuliskan pecahan.",
 			),
-			h(2, "Jenis-jenis Pecahan"),
+			heading(2, "Jenis-jenis Pecahan"),
 			ul([
 				"Pecahan biasa: pembilang < penyebut",
 				"Pecahan campuran: bilangan bulat + pecahan",
@@ -450,9 +456,9 @@ const CONTENT_DATA = [
 		title: "Geometri Bangun Datar",
 		order: 3,
 		noteContent: doc(
-			h(1, "Geometri Bangun Datar"),
-			p("Bangun datar adalah bangun dua dimensi yang memiliki panjang dan lebar."),
-			h(2, "Macam-macam Bangun Datar"),
+			heading(1, "Geometri Bangun Datar"),
+			paragraph("Bangun datar adalah bangun dua dimensi yang memiliki panjang dan lebar."),
+			heading(2, "Macam-macam Bangun Datar"),
 			ul([
 				"Persegi: 4 sisi sama panjang, 4 sudut siku-siku",
 				"Persegi panjang: sisi berhadapan sama panjang, 4 sudut siku-siku",
@@ -466,13 +472,13 @@ const CONTENT_DATA = [
 		title: "Aljabar dan Persamaan Linear",
 		order: 1,
 		noteContent: doc(
-			h(1, "Aljabar dan Persamaan Linear"),
-			p(
+			heading(1, "Aljabar dan Persamaan Linear"),
+			paragraph(
 				"Aljabar adalah cabang matematika yang menggunakan huruf untuk mewakili bilangan. Persamaan linear adalah persamaan dengan pangkat tertinggi 1.",
 			),
-			h(2, "Bentuk Umum Persamaan Linear"),
-			p("Persamaan linear satu variabel: ax + b = 0"),
-			p("Persamaan linear dua variabel: ax + by = c"),
+			heading(2, "Bentuk Umum Persamaan Linear"),
+			paragraph("Persamaan linear satu variabel: ax + b = 0"),
+			paragraph("Persamaan linear dua variabel: ax + by = c"),
 		),
 	},
 	{
@@ -480,13 +486,13 @@ const CONTENT_DATA = [
 		title: "Pythagoras dan Teorema Pythagoras",
 		order: 2,
 		noteContent: doc(
-			h(1, "Teorema Pythagoras"),
-			p(
+			heading(1, "Teorema Pythagoras"),
+			paragraph(
 				"Teorema Pythagoras menyatakan bahwa pada segitiga siku-siku, kuadrat sisi miring sama dengan jumlah kuadrat kedua sisi lainnya.",
 			),
-			h(2, "Rumus Pythagoras"),
-			p("c² = a² + b²"),
-			p("Di mana c adalah sisi miring (hipotenusa), a dan b adalah sisi-sisi lainnya."),
+			heading(2, "Rumus Pythagoras"),
+			paragraph("c² = a² + b²"),
+			paragraph("Di mana c adalah sisi miring (hipotenusa), a dan b adalah sisi-sisi lainnya."),
 		),
 	},
 	{
@@ -494,9 +500,9 @@ const CONTENT_DATA = [
 		title: "Fungsi dan Grafik",
 		order: 1,
 		noteContent: doc(
-			h(1, "Fungsi dan Grafik"),
-			p("Fungsi adalah relasi yang memetakan setiap anggota domain ke tepat satu anggota kodomain."),
-			h(2, "Jenis-jenis Fungsi"),
+			heading(1, "Fungsi dan Grafik"),
+			paragraph("Fungsi adalah relasi yang memetakan setiap anggota domain ke tepat satu anggota kodomain."),
+			heading(2, "Jenis-jenis Fungsi"),
 			ul([
 				"Fungsi linear: f(x) = ax + b",
 				"Fungsi kuadrat: f(x) = ax² + bx + c",
@@ -510,9 +516,11 @@ const CONTENT_DATA = [
 		title: "Trigonometri",
 		order: 2,
 		noteContent: doc(
-			h(1, "Trigonometri"),
-			p("Trigonometri adalah cabang matematika yang mempelajari hubungan antara sudut dan sisi dalam segitiga."),
-			h(2, "Perbandingan Trigonometri"),
+			heading(1, "Trigonometri"),
+			paragraph(
+				"Trigonometri adalah cabang matematika yang mempelajari hubungan antara sudut dan sisi dalam segitiga.",
+			),
+			heading(2, "Perbandingan Trigonometri"),
 			ul(["sin α = depan / miring", "cos α = samping / miring", "tan α = depan / samping"]),
 		),
 	},
@@ -521,9 +529,9 @@ const CONTENT_DATA = [
 		title: "Limit Fungsi",
 		order: 3,
 		noteContent: doc(
-			h(1, "Limit Fungsi"),
-			p("Limit adalah nilai yang didekati suatu fungsi ketika variabelnya mendekati suatu nilai tertentu."),
-			h(2, "Sifat-sifat Limit"),
+			heading(1, "Limit Fungsi"),
+			paragraph("Limit adalah nilai yang didekati suatu fungsi ketika variabelnya mendekati suatu nilai tertentu."),
+			heading(2, "Sifat-sifat Limit"),
 			ul([
 				"Limit jumlah = jumlah limit",
 				"Limit selisih = selisih limit",
@@ -537,16 +545,16 @@ const CONTENT_DATA = [
 		title: "Gerak Lurus",
 		order: 1,
 		noteContent: doc(
-			h(1, "Gerak Lurus"),
-			p("Gerak lurus adalah gerak benda pada lintasan garis lurus."),
-			h(2, "Jenis Gerak Lurus"),
+			heading(1, "Gerak Lurus"),
+			paragraph("Gerak lurus adalah gerak benda pada lintasan garis lurus."),
+			heading(2, "Jenis Gerak Lurus"),
 			ul([
 				"GLB (Gerak Lurus Beraturan): kecepatan konstan",
 				"GLBB (Gerak Lurus Berubah Beraturan): percepatan konstan",
 			]),
-			h(2, "Rumus-rumus Penting"),
-			p("v = s/t (kecepatan = jarak/waktu)"),
-			p("a = Δv/t (percepatan = perubahan kecepatan/waktu)"),
+			heading(2, "Rumus-rumus Penting"),
+			paragraph("v = s/t (kecepatan = jarak/waktu)"),
+			paragraph("a = Δv/t (percepatan = perubahan kecepatan/waktu)"),
 		),
 	},
 	{
@@ -554,9 +562,9 @@ const CONTENT_DATA = [
 		title: "Hukum Newton",
 		order: 2,
 		noteContent: doc(
-			h(1, "Hukum Newton"),
-			p("Hukum Newton menjelaskan hubungan antara gaya, massa, dan percepatan benda."),
-			h(2, "Tiga Hukum Newton"),
+			heading(1, "Hukum Newton"),
+			paragraph("Hukum Newton menjelaskan hubungan antara gaya, massa, dan percepatan benda."),
+			heading(2, "Tiga Hukum Newton"),
 			ul([
 				"Hukum I (Inersia): Benda diam tetap diam, benda bergerak tetap bergerak dengan kecepatan konstan jika tidak ada gaya luar",
 				"Hukum II: F = m × a (gaya = massa × percepatan)",
@@ -577,19 +585,19 @@ export async function clearContent(db: NodePgDatabase) {
 
 export async function seedContent(db: NodePgDatabase) {
 	const subjects = await db.select({ id: subject.id }).from(subject).orderBy(asc(subject.id));
-	const resolvedContents = CONTENT_DATA.flatMap((c) => {
-		const target = subjects[c.subjectId - 1];
-		return target ? [{ ...c, resolvedSubjectId: target.id }] : [];
+	const resolvedContents = CONTENT_DATA.flatMap((content) => {
+		const target = subjects[content.subjectId - 1];
+		return target ? [{ ...content, resolvedSubjectId: target.id }] : [];
 	});
 
 	await db.transaction(async (tx) => {
 		const insertedContents = await tx
 			.insert(contentItem)
 			.values(
-				resolvedContents.map((c) => ({
-					subjectId: c.resolvedSubjectId,
-					title: c.title,
-					order: c.order,
+				resolvedContents.map((content) => ({
+					subjectId: content.resolvedSubjectId,
+					title: content.title,
+					order: content.order,
 				})),
 			)
 			.returning({
@@ -602,7 +610,8 @@ export async function seedContent(db: NodePgDatabase) {
 
 		for (const content of insertedContents) {
 			const sourceContent = resolvedContents.find(
-				(c) => c.title === content.title && c.resolvedSubjectId === content.subjectId,
+				(resolvedContent) =>
+					resolvedContent.title === content.title && resolvedContent.resolvedSubjectId === content.subjectId,
 			);
 			if (!sourceContent) continue;
 

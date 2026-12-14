@@ -28,8 +28,8 @@ interface QuestionFixture {
 }
 
 async function createUsers(prefix: string, count: number) {
-	const users = Array.from({ length: count }, (_, idx) => {
-		const id = `${runId}-${prefix}-${idx}`;
+	const users = Array.from({ length: count }, (_, index) => {
+		const id = `${runId}-${prefix}-${index}`;
 		const session = makeSession({ id, tryoutCredits: 0 });
 		return { id, session, options: { context: { session } } };
 	});
@@ -52,34 +52,34 @@ async function createQuestions(prefix: string, count: number): Promise<QuestionF
 	const insertedQuestions = await db
 		.insert(question)
 		.values(
-			Array.from({ length: count }, (_, idx) => ({
+			Array.from({ length: count }, (_, index) => ({
 				type: "multiple_choice" as const,
-				content: `${runId}-${prefix}-q-${idx}`,
+				content: `${runId}-${prefix}-q-${index}`,
 				discussion: "Pembahasan",
 			})),
 		)
 		.returning();
 
-	for (const q of insertedQuestions) {
-		createdQuestionIds.push(q.id);
+	for (const question of insertedQuestions) {
+		createdQuestionIds.push(question.id);
 	}
 
 	const insertedChoices = await db
 		.insert(questionChoice)
 		.values(
-			insertedQuestions.flatMap((q) => [
-				{ questionId: q.id, content: "Benar", code: "A", isCorrect: true },
-				{ questionId: q.id, content: "Salah", code: "B", isCorrect: false },
+			insertedQuestions.flatMap((question) => [
+				{ questionId: question.id, content: "Benar", code: "A", isCorrect: true },
+				{ questionId: question.id, content: "Salah", code: "B", isCorrect: false },
 			]),
 		)
 		.returning();
 
-	return insertedQuestions.map((q) => {
-		const choices = insertedChoices.filter((c) => c.questionId === q.id);
-		const correct = choices.find((c) => c.isCorrect)!;
-		const wrong = choices.find((c) => !c.isCorrect)!;
+	return insertedQuestions.map((question) => {
+		const choices = insertedChoices.filter((choice) => choice.questionId === question.id);
+		const correct = choices.find((choice) => choice.isCorrect)!;
+		const wrong = choices.find((choice) => !choice.isCorrect)!;
 		return {
-			questionId: q.id,
+			questionId: question.id,
 			correctChoiceId: correct.id,
 			wrongChoiceId: wrong.id,
 		};
@@ -102,8 +102,8 @@ async function createTwoSubtestTryout(suffix: string, s1QuestionIds: number[], s
 		.returning();
 
 	const links = [
-		...s1QuestionIds.map((questionId, idx) => ({ subtestId: s1!.id, questionId, order: idx + 1 })),
-		...s2QuestionIds.map((questionId, idx) => ({ subtestId: s2!.id, questionId, order: idx + 1 })),
+		...s1QuestionIds.map((questionId, index) => ({ subtestId: s1!.id, questionId, order: index + 1 })),
+		...s2QuestionIds.map((questionId, index) => ({ subtestId: s2!.id, questionId, order: index + 1 })),
 	];
 	if (links.length > 0) {
 		await db.insert(tryoutSubtestQuestion).values(links);
@@ -134,9 +134,9 @@ describe.skipIf(!enabled)("tryout concurrency and load integration", () => {
 			Array.from({ length: 10 }, () => call(appRouter.tryout.start, { id: tryoutId }, actor!.options)),
 		);
 
-		const attemptIds = new Set(results.map((r) => r.id));
+		const attemptIds = new Set(results.map((result) => result.id));
 		expect(attemptIds.size).toBe(1);
-		expect(results.every((r) => r.attemptNumber === 1)).toBe(true);
+		expect(results.every((result) => result.attemptNumber === 1)).toBe(true);
 
 		const attemptId = results[0]!.id;
 		const attempts = await db
@@ -160,39 +160,39 @@ describe.skipIf(!enabled)("tryout concurrency and load integration", () => {
 		const questions = await createQuestions("answer-burst", 4);
 		const { tryoutId } = await createTwoSubtestTryout(
 			"answer-burst",
-			questions.map((q) => q.questionId),
+			questions.map((question) => question.questionId),
 			[],
 		);
 
 		const started = await call(appRouter.tryout.start, { id: tryoutId }, actor!.options);
 
-		const burstTasks = questions.flatMap((q, idx) => [
+		const burstTasks = questions.flatMap((question, index) => [
 			call(
 				appRouter.tryout.saveAnswer,
-				{ tryoutId, questionId: q.questionId, answerType: "choice", selectedChoiceId: q.wrongChoiceId },
+				{ tryoutId, questionId: question.questionId, answerType: "choice", selectedChoiceId: question.wrongChoiceId },
 				actor!.options,
 			),
 			call(
 				appRouter.tryout.saveAnswer,
-				{ tryoutId, questionId: q.questionId, answerType: "choice", selectedChoiceId: q.correctChoiceId },
+				{ tryoutId, questionId: question.questionId, answerType: "choice", selectedChoiceId: question.correctChoiceId },
 				actor!.options,
 			),
 			call(
 				appRouter.tryout.saveAnswer,
-				{ tryoutId, questionId: q.questionId, answerType: "choice", selectedChoiceId: q.wrongChoiceId },
+				{ tryoutId, questionId: question.questionId, answerType: "choice", selectedChoiceId: question.wrongChoiceId },
 				actor!.options,
 			),
-			...Array.from({ length: idx + 1 }, () =>
-				call(appRouter.tryout.toggleRaguRagu, { tryoutId, questionId: q.questionId }, actor!.options),
+			...Array.from({ length: index + 1 }, () =>
+				call(appRouter.tryout.toggleRaguRagu, { tryoutId, questionId: question.questionId }, actor!.options),
 			),
 		]);
 		const burstResults = await Promise.all(burstTasks);
-		expect(burstResults.every((r) => r.success)).toBe(true);
+		expect(burstResults.every((result) => result.success)).toBe(true);
 
-		const expectedChoices = questions.map((q, idx) => ({
-			questionId: q.questionId,
-			selectedChoiceId: idx % 2 === 0 ? q.correctChoiceId : q.wrongChoiceId,
-			expectedDoubtful: (idx + 1) % 2 === 1,
+		const expectedChoices = questions.map((question, index) => ({
+			questionId: question.questionId,
+			selectedChoiceId: index % 2 === 0 ? question.correctChoiceId : question.wrongChoiceId,
+			expectedDoubtful: (index + 1) % 2 === 1,
 		}));
 
 		const finalWrites = await Promise.all(
@@ -204,7 +204,7 @@ describe.skipIf(!enabled)("tryout concurrency and load integration", () => {
 				),
 			),
 		);
-		expect(finalWrites.every((r) => r.success)).toBe(true);
+		expect(finalWrites.every((result) => result.success)).toBe(true);
 
 		const persisted = await db.select().from(tryoutUserAnswer).where(eq(tryoutUserAnswer.attemptId, started.id));
 		expect(persisted).toHaveLength(questions.length);
@@ -269,8 +269,8 @@ describe.skipIf(!enabled)("tryout concurrency and load integration", () => {
 		const s2Questions = questions.slice(2, 4);
 		const { tryoutId, s1, s2 } = await createTwoSubtestTryout(
 			"lifecycle-storm",
-			s1Questions.map((q) => q.questionId),
-			s2Questions.map((q) => q.questionId),
+			s1Questions.map((question) => question.questionId),
+			s2Questions.map((question) => question.questionId),
 		);
 
 		const scorePatterns = [
@@ -280,19 +280,19 @@ describe.skipIf(!enabled)("tryout concurrency and load integration", () => {
 		] as const;
 
 		const outcomes = await Promise.all(
-			actors.map(async (actor, idx) => {
-				const pattern = scorePatterns[idx % scorePatterns.length]!;
+			actors.map(async (actor, index) => {
+				const pattern = scorePatterns[index % scorePatterns.length]!;
 				const started = await call(appRouter.tryout.start, { id: tryoutId }, actor.options);
 
-				for (let qIdx = 0; qIdx < s1Questions.length; qIdx++) {
-					const q = s1Questions[qIdx]!;
+				for (let questionIndex = 0; questionIndex < s1Questions.length; questionIndex++) {
+					const question = s1Questions[questionIndex]!;
 					await call(
 						appRouter.tryout.saveAnswer,
 						{
 							tryoutId,
-							questionId: q.questionId,
+							questionId: question.questionId,
 							answerType: "choice",
-							selectedChoiceId: qIdx < pattern.s1Correct ? q.correctChoiceId : q.wrongChoiceId,
+							selectedChoiceId: questionIndex < pattern.s1Correct ? question.correctChoiceId : question.wrongChoiceId,
 						},
 						actor.options,
 					);
@@ -303,15 +303,15 @@ describe.skipIf(!enabled)("tryout concurrency and load integration", () => {
 
 				await call(appRouter.tryout.startSubtest, { tryoutId, subtestId: s2.id }, actor.options);
 
-				for (let qIdx = 0; qIdx < s2Questions.length; qIdx++) {
-					const q = s2Questions[qIdx]!;
+				for (let questionIndex = 0; questionIndex < s2Questions.length; questionIndex++) {
+					const question = s2Questions[questionIndex]!;
 					await call(
 						appRouter.tryout.saveAnswer,
 						{
 							tryoutId,
-							questionId: q.questionId,
+							questionId: question.questionId,
 							answerType: "choice",
-							selectedChoiceId: qIdx < pattern.s2Correct ? q.correctChoiceId : q.wrongChoiceId,
+							selectedChoiceId: questionIndex < pattern.s2Correct ? question.correctChoiceId : question.wrongChoiceId,
 						},
 						actor.options,
 					);

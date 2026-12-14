@@ -2,7 +2,7 @@ import { type } from "arktype";
 import { oc } from "@/lib/contract-definition";
 
 const RedeemInputSchema = type({
-	code: type(/^[A-Za-z0-9]+$/).pipe((s) => s.toUpperCase()),
+	code: type(/^[A-Za-z0-9]+$/).pipe((code) => code.toUpperCase()),
 });
 
 const RedeemOutputSchema = type({

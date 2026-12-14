@@ -46,11 +46,11 @@ function productNotFound() {
 	return new DomainError("NOT_FOUND", "Product tidak ditemukan");
 }
 
-export function createProductService({ repository }: { repository: ProductRepository }) {
+export function createProductService({ productRepository }: { productRepository: ProductRepository }) {
 	return {
-		async listForMember(input: MemberListInput | undefined) {
+		async getProductsForMember(input: MemberListInput | undefined) {
 			const { limit, backward, cursorId, hasCursor } = decodeStringIdPage(input);
-			const rows = await repository.listForMember({
+			const rows = await productRepository.getProductsForMember({
 				limit,
 				cursorId: cursorId ?? null,
 				backward,
@@ -58,9 +58,9 @@ export function createProductService({ repository }: { repository: ProductReposi
 			return buildStringIdCursorPage(rows, limit, backward, hasCursor);
 		},
 
-		async listForAdmin(input: AdminListInput) {
+		async getProductsForAdmin(input: AdminListInput) {
 			const { limit, backward, cursorId, hasCursor } = decodeStringIdPage(input, 10);
-			const rows = await repository.listForAdmin({
+			const rows = await productRepository.getProductsForAdmin({
 				limit,
 				cursorId: cursorId ?? null,
 				backward,
@@ -71,13 +71,13 @@ export function createProductService({ repository }: { repository: ProductReposi
 			return buildStringIdCursorPage(rows, limit, backward, hasCursor);
 		},
 
-		async find(productId: string) {
-			const found = await repository.findById(productId);
+		async getProduct(productId: string) {
+			const found = await productRepository.getProductById(productId);
 			if (!found) throw productNotFound();
 			return { product: found };
 		},
 
-		async create(input: CreateProductInput) {
+		async createProduct(input: CreateProductInput) {
 			if (input.variant === "fixed_date") {
 				if (!input.fixedExpiryMonth || !input.fixedExpiryDay) {
 					throw new DomainError(
@@ -107,12 +107,12 @@ export function createProductService({ repository }: { repository: ProductReposi
 
 			const slug = input.slug?.trim() || generateSlug(input.name);
 
-			const existingSlug = await repository.findBySlug(slug);
+			const existingSlug = await productRepository.getProductBySlug(slug);
 			if (existingSlug) {
 				throw new DomainError("BAD_REQUEST", `Slug "${slug}" sudah digunakan`);
 			}
 
-			const created = await repository.create({
+			const created = await productRepository.createProduct({
 				name: input.name,
 				slug,
 				description: input.description ?? null,
@@ -135,8 +135,8 @@ export function createProductService({ repository }: { repository: ProductReposi
 			};
 		},
 
-		async update(input: UpdateProductInput) {
-			const existing = await repository.findById(input.productId);
+		async updateProduct(input: UpdateProductInput) {
+			const existing = await productRepository.getProductById(input.productId);
 
 			if (!existing) {
 				throw productNotFound();
@@ -179,7 +179,7 @@ export function createProductService({ repository }: { repository: ProductReposi
 			const nextSlug = input.slug === null ? undefined : input.slug;
 
 			if (nextSlug && nextSlug !== existing.slug) {
-				const slugConflict = await repository.findBySlug(nextSlug);
+				const slugConflict = await productRepository.getProductBySlug(nextSlug);
 				if (slugConflict) {
 					throw new DomainError("BAD_REQUEST", `Slug "${nextSlug}" sudah digunakan`);
 				}
@@ -202,7 +202,7 @@ export function createProductService({ repository }: { repository: ProductReposi
 			updateData.durationDays = effectiveVariant === "monthly" ? (input.durationDays ?? existing.durationDays) : null;
 			updateData.credits = effectiveVariant === "credits" ? (input.credits ?? existing.credits) : null;
 
-			const updated = await repository.update(input.productId, updateData);
+			const updated = await productRepository.updateProduct(input.productId, updateData);
 
 			if (!updated) {
 				throw productNotFound();
@@ -211,8 +211,8 @@ export function createProductService({ repository }: { repository: ProductReposi
 			return { message: "Product berhasil diperbarui" };
 		},
 
-		async remove(productId: string) {
-			const existing = await repository.findById(productId);
+		async removeProduct(productId: string) {
+			const existing = await productRepository.getProductById(productId);
 
 			if (!existing) {
 				throw productNotFound();
@@ -222,7 +222,7 @@ export function createProductService({ repository }: { repository: ProductReposi
 				throw new DomainError("BAD_REQUEST", "Product sudah dihapus");
 			}
 
-			const deleted = await repository.softDelete(productId);
+			const deleted = await productRepository.softDeleteProduct(productId);
 
 			if (!deleted) {
 				throw productNotFound();
@@ -231,14 +231,14 @@ export function createProductService({ repository }: { repository: ProductReposi
 			return { message: "Product berhasil dihapus" };
 		},
 
-		async restore(productId: string) {
-			const existing = await repository.findDeleted(productId);
+		async restoreProduct(productId: string) {
+			const existing = await productRepository.getDeletedProductById(productId);
 
 			if (!existing) {
 				throw new DomainError("NOT_FOUND", "Product tidak ditemukan atau belum dihapus");
 			}
 
-			const restored = await repository.restore(productId);
+			const restored = await productRepository.restoreProduct(productId);
 
 			if (!restored) {
 				throw productNotFound();
@@ -250,5 +250,5 @@ export function createProductService({ repository }: { repository: ProductReposi
 }
 
 export const productService = createProductService({
-	repository: createProductRepository(db),
+	productRepository: createProductRepository(db),
 });

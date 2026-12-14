@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { DomainError } from "@/lib/domain-error";
 import type { AccessCodeSummary, AccessCodeView } from "./access-code.repository";
 import type { TryoutChanges } from "./admin.repository";
-import { createTryoutAdminService, type CreateTryoutInput, type TryoutAdminDependencies } from "./admin.service";
+import { createTryoutAdminService, type CreateTryoutInput, type TryoutAdminServiceDependencies } from "./admin.service";
 import type {
 	AccessCodeInsert,
 	AccessCodeRow,
@@ -75,8 +75,8 @@ type AdminRows = {
 	tryoutExists?: { id: number };
 	attemptRowSubtests?: SubtestRow[];
 	subtest?: SubtestRow | undefined;
-	maxSubtestOrder?: number | null;
-	maxQuestionOrder?: number | null;
+	getMaxSubtestOrderByTryoutId?: number | null;
+	getMaxSubtestQuestionOrderBySubtestId?: number | null;
 	subtestQuestion?: Pick<TryoutSubtestQuestionRow, "subtestId" | "questionId"> | undefined;
 	subtestQuestionIds?: Array<{ questionId: number }>;
 	accessCode?: AccessCodeSummary | undefined;
@@ -86,24 +86,24 @@ type AdminRows = {
 	writes: RecordedWrites;
 };
 
-type AdminFake = TryoutAdminDependencies["admin"] &
-	TryoutAdminDependencies["accessCodes"] &
-	TryoutAdminDependencies["subtestQuestions"];
+type AdminFake = TryoutAdminServiceDependencies["tryoutAdminRepository"] &
+	TryoutAdminServiceDependencies["accessCodeRepository"] &
+	TryoutAdminServiceDependencies["subtestQuestionRepository"];
 
-function wire(fake: AdminFake): TryoutAdminDependencies {
-	return { admin: fake, accessCodes: fake, subtestQuestions: fake };
+function wire(fake: AdminFake): TryoutAdminServiceDependencies {
+	return { tryoutAdminRepository: fake, accessCodeRepository: fake, subtestQuestionRepository: fake };
 }
 
 function makeRepository(rows: AdminRows): AdminFake {
 	return {
-		insertTryout: async (values: TryoutInsert) => {
+		createTryout: async (values: TryoutInsert) => {
 			rows.writes.insertedTryouts.push(values);
 			return { ...tryoutRow, ...values, id: 42 };
 		},
-		listForAdmin: async () => [{ ...tryoutRow, subtestCount: 0, attemptCount: 0 }],
-		countForAdmin: async () => 1,
-		findTryoutById: async () => rows.tryout,
-		listSubtestsForTryout: async () =>
+		getTryoutsForAdmin: async () => [{ ...tryoutRow, subtestCount: 0, attemptCount: 0 }],
+		countTryoutsForAdmin: async () => 1,
+		getTryoutById: async () => rows.tryout,
+		getSubtestsByTryoutId: async () =>
 			rows.attemptRowSubtests?.map((row) => ({ ...row, questionCount: 0 })) ?? [{ ...subtestRow, questionCount: 0 }],
 		updateTryout: async (id: number, changes: Record<string, unknown>) => {
 			rows.writes.updatedTryouts.push({ id, changes });
@@ -113,23 +113,23 @@ function makeRepository(rows: AdminRows): AdminFake {
 			rows.writes.deletedTryouts.push(id);
 			return rows.tryout ? { ...tryoutRow, id } : undefined;
 		},
-		findTryoutId: async () =>
+		getTryoutIdById: async () =>
 			rows.tryoutExists !== undefined ? rows.tryoutExists : rows.tryout ? { id: 1 } : undefined,
-		findAccessCode: async () => rows.accessCode,
-		listAccessCodes: async () => rows.accessCodes ?? [],
-		insertAccessCode: async (values: AccessCodeInsert) => {
+		getAccessCodeByTryoutIdAndCodeHash: async () => rows.accessCode,
+		getAccessCodesByTryoutId: async () => rows.accessCodes ?? [],
+		createAccessCode: async (values: AccessCodeInsert) => {
 			rows.writes.insertedAccessCodes.push(values);
 			return { ...accessCodeRow, ...values };
 		},
 		updateAccessCodeStatus: async () => (rows.tryout ? { id: 7, isActive: false } : undefined),
-		listAttemptsWithUsers: async () => [],
-		listSubtestAttemptScores: async () => [],
-		listAttemptRanks: async () => [],
-		listExportAttempts: async () => [],
-		listExportSubtestScores: async () => [],
-		findSubtestById: async () => rows.subtest,
-		maxSubtestOrder: async () => rows.maxSubtestOrder ?? null,
-		insertSubtest: async (values: SubtestInsert) => {
+		getAttemptsWithUsersByTryoutId: async () => [],
+		getSubtestAttemptScoresByAttemptIds: async () => [],
+		getAttemptRanksByTryoutId: async () => [],
+		getExportAttemptsByTryoutId: async () => [],
+		getExportSubtestScoresByAttemptIds: async () => [],
+		getSubtestById: async () => rows.subtest,
+		getMaxSubtestOrderByTryoutId: async () => rows.getMaxSubtestOrderByTryoutId ?? null,
+		createSubtest: async (values: SubtestInsert) => {
 			rows.writes.insertedSubtests.push(values);
 			return { ...subtestRow, ...values, id: 11 };
 		},
@@ -141,17 +141,17 @@ function makeRepository(rows: AdminRows): AdminFake {
 			rows.writes.deletedSubtests.push(id);
 			return rows.subtest ? { ...subtestRow, id } : undefined;
 		},
-		listSubtestQuestions: async () => [
+		getSubtestQuestionsBySubtestId: async () => [
 			{
 				id: 5,
 				order: 1,
 				question: { id: 5, type: "multiple_choice" as const, content: "Soal", contentJson: null },
 			},
 		],
-		findSubtestQuestion: async () => rows.subtestQuestion,
-		listSubtestQuestionIds: async () => rows.subtestQuestionIds ?? [],
-		maxQuestionOrder: async () => rows.maxQuestionOrder ?? null,
-		insertSubtestQuestions: async (values: SubtestQuestionInsert[]) => {
+		getSubtestQuestionBySubtestIdAndQuestionId: async () => rows.subtestQuestion,
+		getSubtestQuestionIdsBySubtestId: async () => rows.subtestQuestionIds ?? [],
+		getMaxSubtestQuestionOrderBySubtestId: async () => rows.getMaxSubtestQuestionOrderBySubtestId ?? null,
+		createSubtestQuestions: async (values: SubtestQuestionInsert[]) => {
 			rows.writes.insertedSubtestQuestionBatches.push(values);
 		},
 		updateSubtestQuestionOrder: async (questionId: number, order: number) => {
@@ -197,7 +197,7 @@ describe("admin tryout service", () => {
 	test("creates a tryout and reports the new id", async () => {
 		const rows = baseRows();
 		const { service } = makeService(rows);
-		const created = await service.create(createInput);
+		const created = await service.createTryout(createInput);
 		expect(created).toEqual({ message: "Tryout berhasil dibuat", id: 42 });
 		expect(rows.writes.insertedTryouts).toEqual([
 			{
@@ -214,7 +214,7 @@ describe("admin tryout service", () => {
 	test("creates a tryout with a window and explicit status", async () => {
 		const rows = baseRows();
 		const { service } = makeService(rows);
-		await service.create({
+		await service.createTryout({
 			...createInput,
 			status: "published",
 			startsAt: "2025-06-01T00:00:00.000Z",
@@ -234,8 +234,8 @@ describe("admin tryout service", () => {
 	test("reports a failed create as an internal error", async () => {
 		const rows = baseRows();
 		const repository = makeRepository(rows);
-		const service = createTryoutAdminService(wire({ ...repository, insertTryout: async () => undefined }));
-		await expect(service.create(createInput)).rejects.toMatchObject({
+		const service = createTryoutAdminService(wire({ ...repository, createTryout: async () => undefined }));
+		await expect(service.createTryout(createInput)).rejects.toMatchObject({
 			code: "INTERNAL_SERVER_ERROR",
 			message: "Gagal membuat tryout",
 		});
@@ -243,22 +243,22 @@ describe("admin tryout service", () => {
 
 	test("finds a tryout with its subtests", async () => {
 		const { service } = makeService(baseRows());
-		const found = await service.find({ id: 1 });
+		const found = await service.getTryout({ id: 1 });
 		expect(found.tryout).toEqual(tryoutRow);
 		expect(found.subtests).toEqual([{ ...subtestRow, questionCount: 0 }]);
 	});
 
 	test("still reports a bad tryout id as NOT_FOUND on the admin surface", async () => {
 		const { service } = makeService(baseRows({ tryout: undefined }));
-		await expect(service.find({ id: 99 })).rejects.toMatchObject({
+		await expect(service.getTryout({ id: 99 })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Tryout tidak ditemukan",
 		});
-		await expect(service.update({ id: 99, title: "X" })).rejects.toMatchObject({
+		await expect(service.updateTryout({ id: 99, title: "X" })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Tryout tidak ditemukan",
 		});
-		await expect(service.remove({ id: 99 })).rejects.toMatchObject({
+		await expect(service.removeTryout({ id: 99 })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Tryout tidak ditemukan",
 		});
@@ -267,7 +267,7 @@ describe("admin tryout service", () => {
 	test("updates a tryout with only the provided fields", async () => {
 		const rows = baseRows();
 		const { service } = makeService(rows);
-		const updated = await service.update({ id: 1, title: "Baru", startsAt: "2025-06-01T00:00:00.000Z" });
+		const updated = await service.updateTryout({ id: 1, title: "Baru", startsAt: "2025-06-01T00:00:00.000Z" });
 		expect(updated).toEqual({ message: "Tryout berhasil diperbarui" });
 		const [write] = rows.writes.updatedTryouts;
 		if (!write) throw new Error("expected a tryout update");
@@ -280,7 +280,7 @@ describe("admin tryout service", () => {
 	test("removes a tryout", async () => {
 		const rows = baseRows();
 		const { service } = makeService(rows);
-		await expect(service.remove({ id: 1 })).resolves.toEqual({ message: "Tryout berhasil dihapus" });
+		await expect(service.removeTryout({ id: 1 })).resolves.toEqual({ message: "Tryout berhasil dihapus" });
 		expect(rows.writes.deletedTryouts).toEqual([1]);
 	});
 
@@ -314,7 +314,7 @@ describe("admin tryout service", () => {
 		const rows = baseRows();
 		rows.writes.insertedAccessCodes = [];
 		const { service } = makeService(rows, {
-			insertAccessCode: async () => undefined,
+			createAccessCode: async () => undefined,
 		});
 		await expect(service.createAccessCode({ id: 1, code: "baru", maxUses: 2 })).rejects.toMatchObject({
 			code: "INTERNAL_SERVER_ERROR",
@@ -364,7 +364,7 @@ describe("admin subtest service", () => {
 	test("finds, updates, and removes subtests with the stored messages", async () => {
 		const rows = baseRows({ subtest: subtestRow });
 		const { service } = makeService(rows);
-		expect(await service.findSubtest({ id: 10 })).toEqual(subtestRow);
+		expect(await service.getSubtest({ id: 10 })).toEqual(subtestRow);
 		await expect(service.updateSubtest({ id: 10, name: "Baru", scoringMap: null })).resolves.toEqual({
 			message: "Subtest berhasil diperbarui",
 		});
@@ -375,7 +375,7 @@ describe("admin subtest service", () => {
 
 	test("still reports a bad subtest id as NOT_FOUND", async () => {
 		const { service } = makeService(baseRows({ subtest: undefined }));
-		await expect(service.findSubtest({ id: 99 })).rejects.toMatchObject({
+		await expect(service.getSubtest({ id: 99 })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Subtest tidak ditemukan",
 		});
@@ -387,7 +387,7 @@ describe("admin subtest service", () => {
 	});
 
 	test("creates a subtest after its tryout, appending order defaults", async () => {
-		const rows = baseRows({ maxSubtestOrder: 3 });
+		const rows = baseRows({ getMaxSubtestOrderByTryoutId: 3 });
 		const { service } = makeService(rows);
 		const created = await service.createSubtest({ tryoutId: 1, name: "Subtes Baru" });
 		expect(created).toEqual({ message: "Subtest berhasil dibuat", id: 11 });
@@ -413,7 +413,7 @@ describe("admin subtest service", () => {
 describe("admin subtest question service", () => {
 	test("lists the subtest questions with tiptap content", async () => {
 		const { service } = makeService(baseRows());
-		const listed = await service.listSubtestQuestions({ subtestId: 10 });
+		const listed = await service.getSubtestQuestions({ subtestId: 10 });
 		expect(listed.questions).toEqual([
 			{
 				id: 5,
@@ -442,7 +442,7 @@ describe("admin subtest question service", () => {
 	});
 
 	test("appends a question after the current maximum order", async () => {
-		const rows = baseRows({ maxQuestionOrder: 4 });
+		const rows = baseRows({ getMaxSubtestQuestionOrderBySubtestId: 4 });
 		const { service } = makeService(rows);
 		await expect(service.addQuestionToSubtest({ subtestId: 10, questionId: 5 })).resolves.toEqual({
 			message: "Question berhasil ditambahkan ke subtest",
@@ -458,7 +458,7 @@ describe("admin subtest question service", () => {
 	});
 
 	test("bulk add skips existing questions and orders the new ones", async () => {
-		const rows = baseRows({ subtestQuestionIds: [{ questionId: 2 }], maxQuestionOrder: 2 });
+		const rows = baseRows({ subtestQuestionIds: [{ questionId: 2 }], getMaxSubtestQuestionOrderBySubtestId: 2 });
 		const { service } = makeService(rows);
 		const added = await service.bulkAddQuestionsToSubtest({ subtestId: 10, questionIds: [1, 2, 3] });
 		expect(added).toEqual({ message: "Questions berhasil ditambahkan ke subtest", addedCount: 2 });
@@ -532,39 +532,39 @@ describe("admin subtest question service", () => {
 describe("tryout admin score recalculation triggers", () => {
 	test("recalculates only when category switches across TKA and UTBK", async () => {
 		const recalculated: number[][] = [];
-		const scoring = {
-			findTryoutIdBySubtestId: async () => 1,
-			recalculateForTryouts: async (ids: number[]) => {
+		const scoringRepository = {
+			getTryoutIdBySubtestId: async () => 1,
+			recalculateTryoutScores: async (ids: number[]) => {
 				recalculated.push(ids);
 			},
 		};
 		const utbkService = createTryoutAdminService({
 			...wire(makeRepository(baseRows({ tryout: { ...tryoutRow, category: "utbk" } }))),
-			scoring,
+			scoringRepository,
 		});
-		await utbkService.update({ id: 1, title: "Renamed" });
-		await utbkService.update({ id: 1, category: "utbk" });
+		await utbkService.updateTryout({ id: 1, title: "Renamed" });
+		await utbkService.updateTryout({ id: 1, category: "utbk" });
 		expect(recalculated).toEqual([]);
 
-		await utbkService.update({ id: 1, category: "sma" });
+		await utbkService.updateTryout({ id: 1, category: "sma" });
 		expect(recalculated).toEqual([[1]]);
 
 		const tkaService = createTryoutAdminService({
 			...wire(makeRepository(baseRows({ tryout: { ...tryoutRow, category: "sd" } }))),
-			scoring,
+			scoringRepository,
 		});
-		await tkaService.update({ id: 1, category: "smp" });
+		await tkaService.updateTryout({ id: 1, category: "smp" });
 		expect(recalculated).toEqual([[1]]);
 
-		await tkaService.update({ id: 1, category: "utbk" });
+		await tkaService.updateTryout({ id: 1, category: "utbk" });
 		expect(recalculated).toEqual([[1], [1]]);
 	});
 
 	test("updateSubtest recalculates only when scoringMap changes on UTBK tryout", async () => {
 		const recalculated: number[][] = [];
-		const scoring = {
-			findTryoutIdBySubtestId: async () => 1,
-			recalculateForTryouts: async (ids: number[]) => {
+		const scoringRepository = {
+			getTryoutIdBySubtestId: async () => 1,
+			recalculateTryoutScores: async (ids: number[]) => {
 				recalculated.push(ids);
 			},
 		};
@@ -577,7 +577,7 @@ describe("tryout admin score recalculation triggers", () => {
 					}),
 				),
 			),
-			scoring,
+			scoringRepository,
 		});
 		await utbkService.updateSubtest({ id: 10, name: "Renamed" });
 		await utbkService.updateSubtest({ id: 10, scoringMap: { "1": 500 } });
@@ -595,7 +595,7 @@ describe("tryout admin score recalculation triggers", () => {
 					}),
 				),
 			),
-			scoring,
+			scoringRepository,
 		});
 		await tkaService.updateSubtest({ id: 10, scoringMap: { "1": 750 } });
 		expect(recalculated).toEqual([[1]]);
@@ -603,9 +603,9 @@ describe("tryout admin score recalculation triggers", () => {
 
 	test("triggers recalculation on removeSubtest and subtest question membership mutations", async () => {
 		const recalculated: number[][] = [];
-		const scoring = {
-			findTryoutIdBySubtestId: async () => 1,
-			recalculateForTryouts: async (ids: number[]) => {
+		const scoringRepository = {
+			getTryoutIdBySubtestId: async () => 1,
+			recalculateTryoutScores: async (ids: number[]) => {
 				recalculated.push(ids);
 			},
 		};
@@ -620,7 +620,7 @@ describe("tryout admin score recalculation triggers", () => {
 					}),
 				),
 			),
-			scoring,
+			scoringRepository,
 		});
 
 		await service.addQuestionToSubtest({ subtestId: 10, questionId: 5 });
@@ -657,7 +657,7 @@ describe("admin attempts list", () => {
 			createdAt: now,
 		};
 		const { service } = makeService(baseRows(), {
-			listAttemptsWithUsers: async () => [
+			getAttemptsWithUsersByTryoutId: async () => [
 				{
 					attempt: { ...baseAttempt, id: 101, attemptNumber: 1, status: "finished", score: 800, isRevoked: false },
 					user: baseUser,
@@ -667,14 +667,14 @@ describe("admin attempts list", () => {
 					user: baseUser,
 				},
 			],
-			listSubtestAttemptScores: async () => [{ tryoutAttemptId: 101, subtestId: 10, score: 800 }],
-			listAttemptRanks: async (tryoutId, attemptIds) => {
+			getSubtestAttemptScoresByAttemptIds: async () => [{ tryoutAttemptId: 101, subtestId: 10, score: 800 }],
+			getAttemptRanksByTryoutId: async (tryoutId, attemptIds) => {
 				rankCalls.push({ tryoutId, attemptIds });
 				return [{ attemptId: 101, rank: 3 }];
 			},
 		});
 
-		const result = await service.listAttempts({ id: 1, limit: 10 });
+		const result = await service.getAttempts({ id: 1, limit: 10 });
 
 		expect(rankCalls).toEqual([{ tryoutId: 1, attemptIds: [101, 102] }]);
 		expect(result.items.map((item) => ({ id: item.attempt.id, rank: item.attempt.rank }))).toEqual([
@@ -687,14 +687,14 @@ describe("admin attempts list", () => {
 	test("skips rank lookup when page has no attempts", async () => {
 		let rankCalled = false;
 		const { service } = makeService(baseRows(), {
-			listAttemptsWithUsers: async () => [],
-			listAttemptRanks: async () => {
+			getAttemptsWithUsersByTryoutId: async () => [],
+			getAttemptRanksByTryoutId: async () => {
 				rankCalled = true;
 				return [];
 			},
 		});
 
-		const result = await service.listAttempts({ id: 1, limit: 10 });
+		const result = await service.getAttempts({ id: 1, limit: 10 });
 
 		expect(rankCalled).toBe(false);
 		expect(result.items).toEqual([]);

@@ -23,10 +23,10 @@ const studyProgramColumns = {
 	category: studyProgram.category,
 };
 
-export function createStudyProgramRepository(db: DbClient) {
+export function createStudyProgramRepository(client: DbClient) {
 	return {
-		async listStudyPrograms(query: StudyProgramPageQuery): Promise<StudyProgramRecordRow[]> {
-			return db
+		async getStudyPrograms(query: StudyProgramPageQuery): Promise<StudyProgramRecordRow[]> {
+			return client
 				.select(studyProgramColumns)
 				.from(studyProgram)
 				.where(
@@ -44,13 +44,13 @@ export function createStudyProgramRepository(db: DbClient) {
 				.limit(query.limit + 1);
 		},
 
-		async findStudyProgram(id: number): Promise<StudyProgramRecordRow | undefined> {
-			const [row] = await db.select(studyProgramColumns).from(studyProgram).where(eq(studyProgram.id, id)).limit(1);
+		async getStudyProgramById(id: number): Promise<StudyProgramRecordRow | undefined> {
+			const [row] = await client.select(studyProgramColumns).from(studyProgram).where(eq(studyProgram.id, id)).limit(1);
 			return row;
 		},
 
-		async findStudyProgramIdBySlug(slug: string): Promise<{ id: number } | undefined> {
-			const [row] = await db
+		async getStudyProgramIdBySlug(slug: string): Promise<{ id: number } | undefined> {
+			const [row] = await client
 				.select({ id: studyProgram.id })
 				.from(studyProgram)
 				.where(eq(studyProgram.slug, slug))
@@ -64,7 +64,7 @@ export function createStudyProgramRepository(db: DbClient) {
 			description?: string;
 			category: StudyProgramCategory;
 		}): Promise<StudyProgramRecord | undefined> {
-			const [row] = await db
+			const [row] = await client
 				.insert(studyProgram)
 				.values({
 					name: data.name,
@@ -80,7 +80,7 @@ export function createStudyProgramRepository(db: DbClient) {
 			id: number,
 			patch: Partial<Pick<typeof studyProgram.$inferInsert, "name" | "slug" | "description" | "category">>,
 		): Promise<StudyProgramRecord | undefined> {
-			const [row] = await db
+			const [row] = await client
 				.update(studyProgram)
 				.set({ ...patch, updatedAt: new Date() })
 				.where(eq(studyProgram.id, id))
@@ -89,7 +89,7 @@ export function createStudyProgramRepository(db: DbClient) {
 		},
 
 		async deleteStudyProgram(id: number): Promise<StudyProgramRecord | undefined> {
-			const [row] = await db.delete(studyProgram).where(eq(studyProgram.id, id)).returning();
+			const [row] = await client.delete(studyProgram).where(eq(studyProgram.id, id)).returning();
 			return row;
 		},
 	};

@@ -123,8 +123,8 @@ function QuestionsListPage() {
 							}
 							columns={3}
 						>
-							{data?.items.map((q) => (
-								<QuestionRow key={q.id} question={q} />
+							{data?.items.map((item) => (
+								<QuestionRow key={item.id} question={item} />
 							))}
 						</AdminTableBody>
 					</AdminTable>

@@ -7,16 +7,21 @@ import type { createSubscriptionService } from "./subscription.service";
 import type { Checkout } from "./types";
 
 export type TransactionServiceDependencies = {
-	repository: Pick<TransactionRepository, "findForMember">;
+	transactionRepository: Pick<TransactionRepository, "getTransactionByOrderIdAndUserId">;
 	subscriptionService: ReturnType<typeof createSubscriptionService>;
 	notificationService: ReturnType<typeof createNotificationService>;
 	verifyNotification: (payload: MidtransNotification) => boolean;
 };
 
-export function createTransactionService(deps: TransactionServiceDependencies) {
+export function createTransactionService({
+	subscriptionService,
+	verifyNotification,
+	notificationService,
+	transactionRepository,
+}: TransactionServiceDependencies) {
 	return {
 		async subscribe(slug: string, user: Session["user"]): Promise<Checkout> {
-			const result = await deps.subscriptionService.subscribe(slug, user);
+			const result = await subscriptionService.subscribe(slug, user);
 
 			if (result.status === "ok") return result.checkout;
 			if (result.status === "not_found") throw new DomainError("NOT_FOUND", "Produk tidak ditemukan.");
@@ -28,7 +33,7 @@ export function createTransactionService(deps: TransactionServiceDependencies) {
 		async processNotification(payload: MidtransNotification, purchaseDate: Date) {
 			let verified: boolean;
 			try {
-				verified = deps.verifyNotification(payload);
+				verified = verifyNotification(payload);
 			} catch (error) {
 				console.error("payment notification verification failed", error);
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi pembayaran.");
@@ -36,7 +41,7 @@ export function createTransactionService(deps: TransactionServiceDependencies) {
 
 			if (!verified) throw new DomainError("UNAUTHORIZED", "Invalid webhook signature.");
 
-			const result = await deps.notificationService.process(payload.order_id, purchaseDate);
+			const result = await notificationService.processNotification(payload.order_id, purchaseDate);
 
 			if (result.status === "verification_failed")
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi status transaksi.");
@@ -50,8 +55,8 @@ export function createTransactionService(deps: TransactionServiceDependencies) {
 			return result;
 		},
 
-		async status(orderId: string, user: Session["user"]) {
-			const row = await deps.repository.findForMember(orderId, user.id);
+		async getTransactionStatus(orderId: string, user: Session["user"]) {
+			const row = await transactionRepository.getTransactionByOrderIdAndUserId(orderId, user.id);
 
 			if (!row) {
 				throw new DomainError("NOT_FOUND", "Transaksi tidak ditemukan");

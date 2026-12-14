@@ -197,7 +197,7 @@ export async function seedTryout(db: NodePgDatabase) {
 		}
 
 		for (const questionGroup of QUESTION_DATA) {
-			const targetSubtest = insertedSubtests.find((s) => s.name === questionGroup.subtestName);
+			const targetSubtest = insertedSubtests.find((subtest) => subtest.name === questionGroup.subtestName);
 			if (!targetSubtest) continue;
 
 			for (const questionData of questionGroup.questions) {

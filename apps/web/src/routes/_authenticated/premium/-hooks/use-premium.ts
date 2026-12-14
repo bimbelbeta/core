@@ -16,17 +16,17 @@ export function usePremium() {
 	const creditBalance = creditBalanceQuery.data?.balance ?? 0;
 
 	const sortedProducts = productsQuery.data
-		? [...productsQuery.data.items].sort((a, b) => {
-				const aIsSubscription = isSubscriptionVariant(a.variant);
-				const bIsSubscription = isSubscriptionVariant(b.variant);
+		? [...productsQuery.data.items].sort((left, right) => {
+				const aIsSubscription = isSubscriptionVariant(left.variant);
+				const bIsSubscription = isSubscriptionVariant(right.variant);
 				if (aIsSubscription && !bIsSubscription) return -1;
 				if (!aIsSubscription && bIsSubscription) return 1;
 				return 0;
 			})
 		: undefined;
 
-	const subscriptionProducts = sortedProducts?.filter((p) => isSubscriptionVariant(p.variant));
-	const productProducts = sortedProducts?.filter((p) => !isSubscriptionVariant(p.variant));
+	const subscriptionProducts = sortedProducts?.filter((product) => isSubscriptionVariant(product.variant));
+	const productProducts = sortedProducts?.filter((product) => !isSubscriptionVariant(product.variant));
 
 	return { productsQuery, subscriptionProducts, productProducts, isPremium, creditBalance, handlePurchase, isPending };
 }

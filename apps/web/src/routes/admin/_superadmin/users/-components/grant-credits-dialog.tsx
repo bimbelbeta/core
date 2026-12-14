@@ -70,7 +70,7 @@ export function GrantCreditsDialog({
 						type="number"
 						min={1}
 						value={amount}
-						onChange={(e) => setAmount(e.target.valueAsNumber)}
+						onChange={(event) => setAmount(event.target.valueAsNumber)}
 					/>
 				</AdminFieldRow>
 				<DialogFooter>

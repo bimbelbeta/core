@@ -48,17 +48,17 @@ function ChoicesEditor({
 
 	const updateChoice = (id: number, content: string, isCorrect: boolean) => {
 		onChange(
-			choices.map((c) => {
-				if (c.id === id) return { ...c, content, isCorrect };
-				if (!complex && isCorrect && c.isCorrect) return { ...c, isCorrect: false };
-				return c;
+			choices.map((choice) => {
+				if (choice.id === id) return { ...choice, content, isCorrect };
+				if (!complex && isCorrect && choice.isCorrect) return { ...choice, isCorrect: false };
+				return choice;
 			}),
 		);
 	};
 
 	const deleteChoice = (id: number) => {
-		const filtered = choices.filter((c) => c.id !== id);
-		onChange(filtered.map((c, i) => ({ ...c, code: CHOICE_CODES[i] || c.code })));
+		const filtered = choices.filter((choice) => choice.id !== id);
+		onChange(filtered.map((choice, i) => ({ ...choice, code: CHOICE_CODES[i] || choice.code })));
 	};
 
 	return (
@@ -268,10 +268,10 @@ export function QuestionForm({
 					essayCorrectAnswer: payload.essayCorrectAnswer,
 					tags: payload.tags,
 					choices: payload.hasChoices
-						? payload.choices.map((c) => ({
-								id: c.id > 0 ? c.id : undefined,
-								content: c.content,
-								isCorrect: c.isCorrect,
+						? payload.choices.map((choice) => ({
+								id: choice.id > 0 ? choice.id : undefined,
+								content: choice.content,
+								isCorrect: choice.isCorrect,
 							}))
 						: undefined,
 				});
@@ -354,7 +354,7 @@ export function QuestionForm({
 					<Input
 						id={field.name}
 						value={field.state.value}
-						onChange={(e) => field.handleChange(e.target.value)}
+						onChange={(event) => field.handleChange(event.target.value)}
 						placeholder="Masukkan kunci jawaban..."
 						maxLength={isEdit ? undefined : 15}
 						required={isEdit}

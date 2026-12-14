@@ -11,7 +11,7 @@ export type ScheduledJobSummary = {
 export async function runScheduledJobs(): Promise<ScheduledJobSummary> {
 	const now = new Date();
 	const attempts = await submitService.sweepExpiredAttempts(now);
-	const failedTransactions = await createTransactionRepository(db).failExpiredPending(now);
+	const failedTransactions = await createTransactionRepository(db).failExpiredPendingTransactions(now);
 
 	return {
 		finalizedAttempts: attempts.finalized,

@@ -240,10 +240,10 @@ function LinkPopover({ editor }: { editor: Editor }) {
 					type="url"
 					placeholder="https://..."
 					value={linkUrl}
-					onChange={(e) => setLinkUrl(e.target.value)}
-					onKeyDown={(e) => {
-						if (e.key === "Enter") {
-							e.preventDefault();
+					onChange={(event) => setLinkUrl(event.target.value)}
+					onKeyDown={(event) => {
+						if (event.key === "Enter") {
+							event.preventDefault();
 							applyLink();
 						}
 					}}
@@ -363,15 +363,15 @@ function ImagePopover({ editor }: { editor: Editor }) {
 						value={imageUrl}
 						autoFocus
 						disabled={isBusy}
-						onChange={(e) => {
-							setImageUrl(e.target.value);
+						onChange={(event) => {
+							setImageUrl(event.target.value);
 							if (imageSubmitState.status === "error") {
 								setImageSubmitState({ status: "idle" });
 							}
 						}}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								e.preventDefault();
+						onKeyDown={(event) => {
+							if (event.key === "Enter") {
+								event.preventDefault();
 								void applyImage();
 							}
 						}}
@@ -387,7 +387,7 @@ function ImagePopover({ editor }: { editor: Editor }) {
 						type="file"
 						accept="image/*"
 						className="sr-only"
-						onChange={(e) => void handleFileChange(e)}
+						onChange={(event) => void handleFileChange(event)}
 					/>
 					<Button
 						type="button"

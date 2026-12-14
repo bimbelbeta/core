@@ -53,7 +53,7 @@ export function createUserRepository(client: DbClient) {
 			return updated;
 		},
 
-		async listUsers(params: ListUsersParams) {
+		async getUsers(params: ListUsersParams) {
 			const { limit, cursorCreatedAt, isBackward, search, role, isPremium, newestFirst, now } = params;
 			const descending = newestFirst !== isBackward;
 
@@ -83,13 +83,13 @@ export function createUserRepository(client: DbClient) {
 			return rows;
 		},
 
-		async findById(userId: string) {
+		async getUserById(userId: string) {
 			const [userData] = await client.select().from(user).where(eq(user.id, userId)).limit(1);
 
 			return userData;
 		},
 
-		async findCreditHistory(userId: string, limit: number) {
+		async getCreditHistoryByUserId(userId: string, limit: number) {
 			const rows = await client
 				.select()
 				.from(creditTransaction)
@@ -106,11 +106,11 @@ export function createUserRepository(client: DbClient) {
 			return updated;
 		},
 
-		async grantPremium(userId: string, expiresAt: Date) {
+		async grantUserPremium(userId: string, expiresAt: Date) {
 			await client.update(user).set({ premiumExpiresAt: expiresAt }).where(eq(user.id, userId));
 		},
 
-		async countDashboardStats(since: Date, now: Date): Promise<DashboardUserCounts | undefined> {
+		async countDashboardUsers(since: Date, now: Date): Promise<DashboardUserCounts | undefined> {
 			const [row] = await client
 				.select({
 					total: count(),
