@@ -10,6 +10,7 @@ import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { RetakeButton } from "./-components/retake-button";
+import { useIsTryoutOpen } from "./-hooks/use-is-tryout-open";
 import { useRankingOverview } from "./-hooks/use-ranking-overview";
 
 export const Route = createFileRoute("/_authenticated/tryout/results/$attemptId")({
@@ -20,13 +21,7 @@ function RouteComponent() {
 	const { attemptId: rawAttemptId } = Route.useParams();
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
 	const { data, isPending, error } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
-	const tryoutsQuery = useQuery({
-		...orpc.tryout.list.queryOptions({ input: { limit: 100 } }),
-		enabled: data !== undefined,
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
-	const isTryoutOpen = tryoutsQuery.data?.items.find((item) => item.id === data?.tryout.id)?.isOpen;
+	const isTryoutOpen = useIsTryoutOpen(data?.tryout.id);
 
 	if (isPending) {
 		return (
