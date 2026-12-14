@@ -59,36 +59,41 @@ function makeRepository(state: ReturnType<typeof makeState>) {
 			(!filter.expired || (row.validUntil !== null && row.validUntil <= now)) &&
 			(!filter.quotaReached || (row.maxUsages !== null && row.maxUsages <= row.usageCount)));
 
-	const repository: ReferralRepository = {
-		async lockCodeByCode(code: string) {
+	const referralRepository: ReferralRepository = {
+		async lockReferralCodeByCode(code: string) {
 			return state.codes.find((row) => row.code === code);
 		},
-		async findUsage(userId: string, referralCodeId: string) {
+		async getReferralUsageByUserIdAndReferralCodeId(userId: string, referralCodeId: string) {
 			return state.usages.find((row) => row.userId === userId && row.referralCodeId === referralCodeId);
 		},
-		async findCodeByCode(code: string) {
+		async getReferralCodeByCode(code: string) {
 			return state.codes.find((row) => row.code === code);
 		},
-		async insertCode(values: typeof referralCode.$inferInsert) {
+		async createReferralCode(values: typeof referralCode.$inferInsert) {
 			const inserted = makeReferralCodeRow(values);
 			state.codes.push(inserted);
 			return inserted;
 		},
-		async updateCodeStatus(codeId: string, status: boolean) {
+		async updateReferralCodeStatus(codeId: string, status: boolean) {
 			const row = state.codes.find((entry) => entry.id === codeId);
 			if (!row) return undefined;
 			row.status = status;
 			return { id: row.id };
 		},
-		async deactivateCodes(codeIds: string[]) {
+		async deactivateReferralCodes(codeIds: string[]) {
 			for (const row of state.codes) {
 				if (codeIds.includes(row.id)) row.status = false;
 			}
 		},
-		async findCodeById(codeId: string) {
+		async getReferralCodeById(codeId: string) {
 			return state.codes.find((row) => row.id === codeId);
 		},
-		async listUsages(query: { referralCodeId: string; limit: number; cursorId?: string; isBackward: boolean }) {
+		async getReferralUsagesByReferralCodeId(query: {
+			referralCodeId: string;
+			limit: number;
+			cursorId?: string;
+			isBackward: boolean;
+		}) {
 			const sorted = state.usages
 				.filter((row) => row.referralCodeId === query.referralCodeId)
 				.map((row) => ({
@@ -109,7 +114,7 @@ function makeRepository(state: ReturnType<typeof makeState>) {
 			const ordered = query.isBackward ? scoped.slice().reverse() : scoped;
 			return ordered.slice(0, query.limit + 1);
 		},
-		async listCodes(query: {
+		async getReferralCodes(query: {
 			limit: number;
 			cursorId?: string;
 			isBackward: boolean;
@@ -129,36 +134,36 @@ function makeRepository(state: ReturnType<typeof makeState>) {
 			const ordered = query.isBackward ? scoped.slice().reverse() : scoped;
 			return ordered.slice(0, query.limit + 1);
 		},
-		async countCodes(query: { search?: string; filter?: ReferralCodeFilter }) {
+		async countReferralCodes(query: { search?: string; filter?: ReferralCodeFilter }) {
 			return state.codes
 				.filter((row) => (query.search ? row.code.toLowerCase().includes(query.search.toLowerCase()) : true))
 				.filter((row) => matchesFilter(row, query.filter, new Date())).length;
 		},
-		async recordUsage(values: ReferralUsageRow) {
+		async createReferralUsage(values: ReferralUsageRow) {
 			state.usages.push(values);
 		},
-		async incrementCodeUsageCount(codeId: string) {
+		async incrementReferralCodeUsageCount(codeId: string) {
 			const row = state.codes.find((entry) => entry.id === codeId);
 			if (row) row.usageCount += 1;
 		},
-		async findUserPremiumFields(userId: string) {
+		async getUserPremiumFieldsById(userId: string) {
 			return userId === sessionUser.id ? state.premium : undefined;
 		},
-		async grantPremium(userId: string, premiumExpiresAt: Date) {
+		async grantUserPremium(userId: string, premiumExpiresAt: Date) {
 			if (userId !== sessionUser.id) return;
 			state.premium = { premiumExpiresAt };
 		},
-		async transaction<T>(fn: (repository: ReferralRepository) => Promise<T>) {
-			return fn(repository);
+		async transaction<T>(fn: (referralRepository: ReferralRepository) => Promise<T>) {
+			return fn(referralRepository);
 		},
 	};
 
-	return repository;
+	return referralRepository;
 }
 
 function makeService(state: ReturnType<typeof makeState>) {
-	const repository = makeRepository(state);
-	return createReferralService({ repository } satisfies ReferralServiceDependencies);
+	const referralRepository = makeRepository(state);
+	return createReferralService({ referralRepository } satisfies ReferralServiceDependencies);
 }
 
 async function expectDomainError(promise: Promise<unknown>, expectedCode: string, message: string) {
@@ -178,7 +183,7 @@ describe("create", () => {
 	test("rejects a code that already exists", async () => {
 		const service = makeService(makeState());
 		await expectDomainError(
-			service.create({ premiumDays: 7, code: "PREMAAA" }, sessionUser),
+			service.createReferralCode({ premiumDays: 7, code: "PREMAAA" }, sessionUser),
 			"UNPROCESSABLE_CONTENT",
 			"Kode referal sudah digunakan. Gunakan kode lain.",
 		);
@@ -188,7 +193,7 @@ describe("create", () => {
 		const state = makeState();
 		const service = makeService(state);
 
-		const created = await service.create(
+		const created = await service.createReferralCode(
 			{ code: "PREMBARU", premiumDays: 30, maxUsages: 5, validUntil: new Date("2027-01-01") },
 			sessionUser,
 		);
@@ -207,7 +212,7 @@ describe("create", () => {
 		const state = makeState();
 		const service = makeService(state);
 
-		const created = await service.create({ premiumDays: 7 }, sessionUser);
+		const created = await service.createReferralCode({ premiumDays: 7 }, sessionUser);
 
 		expect(created?.code).toMatch(/^PREM[A-Z0-9]{6}$/);
 		expect(created?.maxUsages).toBe(null);
@@ -216,14 +221,14 @@ describe("create", () => {
 	});
 
 	test("rejects a failed insert as an internal server error", async () => {
-		const repository = {
+		const referralRepository = {
 			...makeRepository(makeState()),
-			insertCode: async () => undefined,
+			createReferralCode: async () => undefined,
 		} satisfies ReferralRepository;
-		const service = createReferralService({ repository } satisfies ReferralServiceDependencies);
+		const service = createReferralService({ referralRepository } satisfies ReferralServiceDependencies);
 
 		await expectDomainError(
-			service.create({ premiumDays: 7, code: "PREMLAIN" }, sessionUser),
+			service.createReferralCode({ premiumDays: 7, code: "PREMLAIN" }, sessionUser),
 			"INTERNAL_SERVER_ERROR",
 			"Gagal membuat kode referal.",
 		);
@@ -234,7 +239,7 @@ describe("updateStatus", () => {
 	test("rejects an unknown code id with NOT_FOUND", async () => {
 		const service = makeService(makeState());
 		await expectDomainError(
-			service.updateStatus({ codeId: "code-x", status: true }),
+			service.updateReferralCodeStatus({ codeId: "code-x", status: true }),
 			"NOT_FOUND",
 			"Kode referal tidak ditemukan.",
 		);
@@ -244,7 +249,7 @@ describe("updateStatus", () => {
 		const state = makeState({ status: false });
 		const service = makeService(state);
 
-		const result = await service.updateStatus({ codeId: "code-1", status: true });
+		const result = await service.updateReferralCodeStatus({ codeId: "code-1", status: true });
 
 		expect(result.message).toBe("Kode referal berhasil diaktifkan.");
 		expect(state.codes[0]?.status).toBe(true);
@@ -254,7 +259,7 @@ describe("updateStatus", () => {
 		const state = makeState();
 		const service = makeService(state);
 
-		const result = await service.updateStatus({ codeId: "code-1", status: false });
+		const result = await service.updateReferralCodeStatus({ codeId: "code-1", status: false });
 
 		expect(result.message).toBe("Kode referal berhasil dinonaktifkan.");
 		expect(state.codes[0]?.status).toBe(false);
@@ -265,7 +270,7 @@ describe("bulkDeactivate", () => {
 	test("rejects an empty selection", async () => {
 		const service = makeService(makeState());
 		await expectDomainError(
-			service.bulkDeactivate({ codeIds: [] }),
+			service.deactivateReferralCodes({ codeIds: [] }),
 			"UNPROCESSABLE_CONTENT",
 			"Tidak ada kode yang dipilih.",
 		);
@@ -276,7 +281,7 @@ describe("bulkDeactivate", () => {
 		state.codes.push(makeReferralCodeRow({ id: "code-2", code: "PREMBBB" }));
 		const service = makeService(state);
 
-		const result = await service.bulkDeactivate({ codeIds: ["code-1", "code-2"] });
+		const result = await service.deactivateReferralCodes({ codeIds: ["code-1", "code-2"] });
 
 		expect(result.message).toBe("2 kode referal berhasil dinonaktifkan.");
 		expect(state.codes.every((row) => !row.status)).toBe(true);
@@ -296,14 +301,18 @@ function addUsage(state: ReturnType<typeof makeState>, id: string) {
 describe("getUsages", () => {
 	test("rejects an unknown code id with NOT_FOUND", async () => {
 		const service = makeService(makeState());
-		await expectDomainError(service.getUsages({ codeId: "code-x" }), "NOT_FOUND", "Kode referal tidak ditemukan.");
+		await expectDomainError(
+			service.getReferralUsages({ codeId: "code-x" }),
+			"NOT_FOUND",
+			"Kode referal tidak ditemukan.",
+		);
 	});
 
 	test("returns the code with its claimed usages as a cursor page", async () => {
 		const state = addUsage(addUsage(makeState(), "usage-2"), "usage-1");
 		const service = makeService(state);
 
-		const result = await service.getUsages({ codeId: "code-1" });
+		const result = await service.getReferralUsages({ codeId: "code-1" });
 
 		expect(result.referralCode.code).toBe("PREMAAA");
 		expect(result.items.map((item) => item.usageId)).toEqual(["usage-1", "usage-2"]);
@@ -323,7 +332,7 @@ describe("getUsages", () => {
 		const state = addUsage(addUsage(makeState(), "usage-2"), "usage-1");
 		const service = makeService(state);
 
-		const result = await service.getUsages({ codeId: "code-1", limit: 1 });
+		const result = await service.getReferralUsages({ codeId: "code-1", limit: 1 });
 
 		expect(result.items.map((item) => item.usageId)).toEqual(["usage-1"]);
 		expect(result.pageInfo.hasNextPage).toBe(true);
@@ -334,7 +343,7 @@ describe("getUsages", () => {
 		const state = addUsage(addUsage(addUsage(makeState(), "usage-3"), "usage-2"), "usage-1");
 		const service = makeService(state);
 
-		const result = await service.getUsages({ codeId: "code-1", before: encodeCursor("usage-3"), limit: 1 });
+		const result = await service.getReferralUsages({ codeId: "code-1", before: encodeCursor("usage-3"), limit: 1 });
 
 		expect(result.items.map((item) => item.usageId)).toEqual(["usage-2"]);
 		expect(result.pageInfo.hasNextPage).toBe(true);
@@ -356,7 +365,7 @@ describe("list", () => {
 		state.codes = makeCodes(3);
 		const service = makeService(state);
 
-		const result = await service.list({});
+		const result = await service.getReferralCodes({});
 
 		expect(result.items.map((item) => item.id)).toEqual(["code-a", "code-b", "code-c"]);
 		expect(result.pageInfo).toEqual({
@@ -377,7 +386,7 @@ describe("list", () => {
 		];
 		const service = makeService(state);
 
-		const result = await service.list({ search: "aa", status: "aktif" });
+		const result = await service.getReferralCodes({ search: "aa", status: "aktif" });
 
 		expect(result.items.map((item) => item.code)).toEqual(["PREMAAA"]);
 	});
@@ -387,7 +396,7 @@ describe("list", () => {
 		state.codes = makeCodes(102);
 		const service = makeService(state);
 
-		const result = await service.list({ limit: 500 });
+		const result = await service.getReferralCodes({ limit: 500 });
 
 		expect(result.items).toHaveLength(100);
 		expect(result.pageInfo.hasNextPage).toBe(true);
@@ -398,7 +407,7 @@ describe("list", () => {
 		state.codes = makeCodes(4);
 		const service = makeService(state);
 
-		const result = await service.list({ before: encodeCursor("code-d"), limit: 2 });
+		const result = await service.getReferralCodes({ before: encodeCursor("code-d"), limit: 2 });
 
 		expect(result.items.map((item) => item.id)).toEqual(["code-b", "code-c"]);
 		expect(result.pageInfo).toEqual({
@@ -415,7 +424,7 @@ describe("redeem", () => {
 	test("rejects an unknown code with NOT_FOUND", async () => {
 		const service = makeService(makeState());
 		await expectDomainError(
-			service.redeem({ code: "TIDAKADA" }, sessionUser),
+			service.redeemReferralCode({ code: "TIDAKADA" }, sessionUser),
 			"NOT_FOUND",
 			"Kode tidak ditemukan / salah.",
 		);
@@ -424,7 +433,7 @@ describe("redeem", () => {
 	test("rejects an inactive code", async () => {
 		const service = makeService(makeState({ status: false }));
 		await expectDomainError(
-			service.redeem({ code: "PREMAAA" }, sessionUser),
+			service.redeemReferralCode({ code: "PREMAAA" }, sessionUser),
 			"UNPROCESSABLE_CONTENT",
 			"Kode tidak valid atau sudah dinonaktifkan.",
 		);
@@ -433,7 +442,7 @@ describe("redeem", () => {
 	test("rejects an expired code", async () => {
 		const service = makeService(makeState({ validUntil: new Date(Date.now() - 1) }));
 		await expectDomainError(
-			service.redeem({ code: "PREMAAA" }, sessionUser),
+			service.redeemReferralCode({ code: "PREMAAA" }, sessionUser),
 			"UNPROCESSABLE_CONTENT",
 			"Kode sudah kedaluwarsa.",
 		);
@@ -442,7 +451,7 @@ describe("redeem", () => {
 	test("rejects a code whose quota is exhausted", async () => {
 		const service = makeService(makeState({ maxUsages: 1, usageCount: 1 }));
 		await expectDomainError(
-			service.redeem({ code: "PREMAAA" }, sessionUser),
+			service.redeemReferralCode({ code: "PREMAAA" }, sessionUser),
 			"UNPROCESSABLE_CONTENT",
 			"Kuota kode sudah habis.",
 		);
@@ -458,7 +467,7 @@ describe("redeem", () => {
 		});
 		const service = makeService(state);
 		await expectDomainError(
-			service.redeem({ code: "PREMAAA" }, sessionUser),
+			service.redeemReferralCode({ code: "PREMAAA" }, sessionUser),
 			"UNPROCESSABLE_CONTENT",
 			"Anda sudah pernah menggunakan kode ini.",
 		);
@@ -469,7 +478,7 @@ describe("redeem", () => {
 		const state = makeState();
 		const service = makeService(state);
 
-		const result = await service.redeem({ code: "premaaa" }, sessionUser);
+		const result = await service.redeemReferralCode({ code: "premaaa" }, sessionUser);
 
 		expect(state.usages).toHaveLength(1);
 		expect(state.usages[0]?.userId).toBe(sessionUser.id);
@@ -494,7 +503,7 @@ describe("redeem", () => {
 		const state = makeState({ premiumDays: 7 }, { premiumExpiresAt: currentExpiry });
 		const service = makeService(state);
 
-		const result = await service.redeem({ code: "PREMAAA" }, sessionUser);
+		const result = await service.redeemReferralCode({ code: "PREMAAA" }, sessionUser);
 
 		expect(result.premiumExpiresAt.getTime()).toBe(currentExpiry.getTime() + 7 * DAY_MS);
 
