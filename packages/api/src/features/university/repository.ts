@@ -2,60 +2,79 @@ import type { StudyProgramCategory } from "@bimbelbeta/contract/common/enums";
 import type { DbClient } from "@bimbelbeta/db";
 import { programYearlyData, studyProgram, university, universityStudyProgram } from "@bimbelbeta/db/schema/university";
 import { and, asc, desc, eq, gt, ilike, lt, or, sql } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
 import { escapeLikePattern } from "@/lib/utils";
 
-export type UniversityDetailRow = {
-	id: number;
-	name: string;
-	slug: string;
-	logo: string | null;
-	description: string | null;
-	location: string | null;
-	website: string | null;
-	rank: number | null;
-};
-
-export type UniversityRecord = typeof university.$inferSelect;
-
-export type UniversityRecordRow = {
-	id: number;
-	name: string;
-	slug: string;
-	logo: string | null;
-	description: string | null;
-	location: string | null;
-	website: string | null;
-	rank: number | null;
-	isActive: boolean;
-};
-
-export type UniversityListItemRow = UniversityRecordRow & {
-	updatedAt: Date | null;
-	programCount: number;
-	scoreMin: number | null;
-	scoreMax: number | null;
-};
-
-export type UniversityPageQuery = {
+type PageQuery = {
 	limit: number;
 	cursorId: number | undefined;
 	isBackward: boolean;
-	search?: string;
-	isActive?: boolean;
 };
 
-export type UniversityCardRow = {
-	id: number;
-	name: string;
-	slug: string;
-	logo: string | null;
-	location: string | null;
-	rank: number | null;
+type UniversityPageQuery = PageQuery & { search?: string; isActive?: boolean };
+type StudyProgramPageQuery = UniversityPageQuery & { category?: StudyProgramCategory };
+type UniversityProgramPageQuery = PageQuery & { universityId?: number; studyProgramId?: number };
+
+export type UniversityProgramData = {
+	universityId: number;
+	studyProgramId: number;
+	tuition?: number;
+	capacity?: number;
+	accreditation?: string;
+	averageScore?: number;
 };
+
+const universityDetailColumns = {
+	id: university.id,
+	name: university.name,
+	slug: university.slug,
+	logo: university.logo,
+	description: university.description,
+	location: university.location,
+	website: university.website,
+	rank: university.rank,
+};
+
+const universityRecordColumns = {
+	...universityDetailColumns,
+	isActive: university.isActive,
+};
+
+const studyProgramColumns = {
+	id: studyProgram.id,
+	name: studyProgram.name,
+	slug: studyProgram.slug,
+	description: studyProgram.description,
+	category: studyProgram.category,
+};
+
+const universityProgramSelect = {
+	id: universityStudyProgram.id,
+	universityId: university.id,
+	universityName: university.name,
+	universitySlug: university.slug,
+	studyProgramId: studyProgram.id,
+	studyProgramName: studyProgram.name,
+	studyProgramCategory: studyProgram.category,
+	tuition: universityStudyProgram.tuition,
+	capacity: universityStudyProgram.capacity,
+	accreditation: universityStudyProgram.accreditation,
+	averageScore: universityStudyProgram.averageScore,
+	isActive: universityStudyProgram.isActive,
+};
+
+function idCursorWhere(column: PgColumn, query: PageQuery) {
+	if (query.cursorId === undefined) return undefined;
+	return query.isBackward ? lt(column, query.cursorId) : gt(column, query.cursorId);
+}
+
+function idOrder(column: PgColumn, isBackward: boolean) {
+	return isBackward ? desc(column) : asc(column);
+}
 
 export function createUniversityRepository(client: DbClient) {
 	return {
-		async getUniversityCards(query: UniversityPageQuery): Promise<UniversityCardRow[]> {
+		async getUniversityCards(query: UniversityPageQuery) {
 			return client
 				.select({
 					id: university.id,
@@ -68,23 +87,15 @@ export function createUniversityRepository(client: DbClient) {
 				.from(university)
 				.where(
 					and(
-						query.cursorId !== undefined
-							? query.isBackward
-								? lt(university.id, query.cursorId)
-								: gt(university.id, query.cursorId)
-							: undefined,
-						query.search && query.search.length > 0
-							? ilike(university.name, `%${escapeLikePattern(query.search)}%`)
-							: undefined,
+						idCursorWhere(university.id, query),
+						query.search ? ilike(university.name, `%${escapeLikePattern(query.search)}%`) : undefined,
 					),
 				)
-				.orderBy(query.isBackward ? desc(university.id) : asc(university.id))
+				.orderBy(idOrder(university.id, query.isBackward))
 				.limit(query.limit + 1);
 		},
 
-		async getUniversitiesForAdmin(
-			query: UniversityPageQuery,
-		): Promise<{ rows: UniversityListItemRow[]; totalCount: number }> {
+		async getUniversitiesForAdmin(query: UniversityPageQuery) {
 			const filters = and(
 				query.search ? sql`(${university.name} ILIKE ${`%${escapeLikePattern(query.search)}%`})` : undefined,
 				query.isActive !== undefined ? eq(university.isActive, query.isActive) : undefined,
@@ -93,15 +104,7 @@ export function createUniversityRepository(client: DbClient) {
 			const [rows, [totals]] = await Promise.all([
 				client
 					.select({
-						id: university.id,
-						name: university.name,
-						slug: university.slug,
-						logo: university.logo,
-						description: university.description,
-						location: university.location,
-						website: university.website,
-						rank: university.rank,
-						isActive: university.isActive,
+						...universityRecordColumns,
 						updatedAt: university.updatedAt,
 						programCount: sql<number>`count(${universityStudyProgram.id})::int`,
 						scoreMin: sql<number | null>`min(${universityStudyProgram.averageScore})::int`,
@@ -109,18 +112,9 @@ export function createUniversityRepository(client: DbClient) {
 					})
 					.from(university)
 					.leftJoin(universityStudyProgram, eq(universityStudyProgram.universityId, university.id))
-					.where(
-						and(
-							query.cursorId !== undefined
-								? query.isBackward
-									? lt(university.id, query.cursorId)
-									: gt(university.id, query.cursorId)
-								: undefined,
-							filters,
-						),
-					)
+					.where(and(idCursorWhere(university.id, query), filters))
 					.groupBy(university.id)
-					.orderBy(query.isBackward ? desc(university.id) : asc(university.id))
+					.orderBy(idOrder(university.id, query.isBackward))
 					.limit(query.limit + 1),
 				client
 					.select({ count: sql<number>`count(*)::int` })
@@ -131,44 +125,17 @@ export function createUniversityRepository(client: DbClient) {
 			return { rows, totalCount: totals?.count ?? 0 };
 		},
 
-		async getUniversityDetailById(id: number): Promise<UniversityDetailRow | undefined> {
-			const [row] = await client
-				.select({
-					id: university.id,
-					name: university.name,
-					slug: university.slug,
-					logo: university.logo,
-					description: university.description,
-					location: university.location,
-					website: university.website,
-					rank: university.rank,
-				})
-				.from(university)
-				.where(eq(university.id, id))
-				.limit(1);
+		async getUniversityDetailById(id: number) {
+			const [row] = await client.select(universityDetailColumns).from(university).where(eq(university.id, id)).limit(1);
 			return row;
 		},
 
-		async getUniversityById(id: number): Promise<UniversityRecordRow | undefined> {
-			const [row] = await client
-				.select({
-					id: university.id,
-					name: university.name,
-					slug: university.slug,
-					logo: university.logo,
-					description: university.description,
-					location: university.location,
-					website: university.website,
-					rank: university.rank,
-					isActive: university.isActive,
-				})
-				.from(university)
-				.where(eq(university.id, id))
-				.limit(1);
+		async getUniversityById(id: number) {
+			const [row] = await client.select(universityRecordColumns).from(university).where(eq(university.id, id)).limit(1);
 			return row;
 		},
 
-		async getUniversityIdBySlug(slug: string): Promise<{ id: number } | undefined> {
+		async getUniversityIdBySlug(slug: string) {
 			const [row] = await client
 				.select({ id: university.id })
 				.from(university)
@@ -185,7 +152,7 @@ export function createUniversityRepository(client: DbClient) {
 			location?: string;
 			website?: string;
 			rank?: number;
-		}): Promise<UniversityRecord | undefined> {
+		}) {
 			const [row] = await client
 				.insert(university)
 				.values({
@@ -209,7 +176,7 @@ export function createUniversityRepository(client: DbClient) {
 					"name" | "slug" | "logo" | "description" | "location" | "website" | "rank" | "isActive"
 				>
 			>,
-		): Promise<UniversityRecord | undefined> {
+		) {
 			const [row] = await client
 				.update(university)
 				.set({ ...patch, updatedAt: new Date() })
@@ -218,33 +185,32 @@ export function createUniversityRepository(client: DbClient) {
 			return row;
 		},
 
-		async deleteUniversity(id: number): Promise<UniversityRecord | undefined> {
+		async deleteUniversity(id: number) {
 			const [row] = await client.delete(university).where(eq(university.id, id)).returning();
 			return row;
 		},
-		async getStudyPrograms(query: StudyProgramPageQuery): Promise<StudyProgramRecordRow[]> {
+
+		async getStudyPrograms(query: StudyProgramPageQuery) {
 			return client
 				.select(studyProgramColumns)
 				.from(studyProgram)
 				.where(
 					and(
-						query.cursorId !== undefined
-							? query.isBackward
-								? lt(studyProgram.id, query.cursorId)
-								: gt(studyProgram.id, query.cursorId)
-							: undefined,
+						idCursorWhere(studyProgram.id, query),
 						query.search ? sql`${studyProgram.name} ILIKE ${`%${query.search}%`}` : undefined,
 						query.category ? eq(studyProgram.category, query.category) : undefined,
 					),
 				)
-				.orderBy(query.isBackward ? desc(studyProgram.id) : asc(studyProgram.id))
+				.orderBy(idOrder(studyProgram.id, query.isBackward))
 				.limit(query.limit + 1);
 		},
-		async getStudyProgramById(id: number): Promise<StudyProgramRecordRow | undefined> {
+
+		async getStudyProgramById(id: number) {
 			const [row] = await client.select(studyProgramColumns).from(studyProgram).where(eq(studyProgram.id, id)).limit(1);
 			return row;
 		},
-		async getStudyProgramIdBySlug(slug: string): Promise<{ id: number } | undefined> {
+
+		async getStudyProgramIdBySlug(slug: string) {
 			const [row] = await client
 				.select({ id: studyProgram.id })
 				.from(studyProgram)
@@ -252,12 +218,13 @@ export function createUniversityRepository(client: DbClient) {
 				.limit(1);
 			return row;
 		},
+
 		async createStudyProgram(data: {
 			name: string;
 			slug: string;
 			description?: string;
 			category: StudyProgramCategory;
-		}): Promise<StudyProgramRecord | undefined> {
+		}) {
 			const [row] = await client
 				.insert(studyProgram)
 				.values({
@@ -269,10 +236,11 @@ export function createUniversityRepository(client: DbClient) {
 				.returning();
 			return row;
 		},
+
 		async updateStudyProgram(
 			id: number,
 			patch: Partial<Pick<typeof studyProgram.$inferInsert, "name" | "slug" | "description" | "category">>,
-		): Promise<StudyProgramRecord | undefined> {
+		) {
 			const [row] = await client
 				.update(studyProgram)
 				.set({ ...patch, updatedAt: new Date() })
@@ -280,11 +248,13 @@ export function createUniversityRepository(client: DbClient) {
 				.returning();
 			return row;
 		},
-		async deleteStudyProgram(id: number): Promise<StudyProgramRecord | undefined> {
+
+		async deleteStudyProgram(id: number) {
 			const [row] = await client.delete(studyProgram).where(eq(studyProgram.id, id)).returning();
 			return row;
 		},
-		async getUniversityProgramCards(query: UniversityPageQuery): Promise<ProgramCardRow[]> {
+
+		async getUniversityProgramCards(query: UniversityPageQuery) {
 			return client
 				.select({
 					id: universityStudyProgram.id,
@@ -302,12 +272,8 @@ export function createUniversityRepository(client: DbClient) {
 				.innerJoin(studyProgram, eq(universityStudyProgram.studyProgramId, studyProgram.id))
 				.where(
 					and(
-						query.cursorId !== undefined
-							? query.isBackward
-								? lt(universityStudyProgram.id, query.cursorId)
-								: gt(universityStudyProgram.id, query.cursorId)
-							: undefined,
-						query.search && query.search.length > 0
+						idCursorWhere(universityStudyProgram.id, query),
+						query.search
 							? or(
 									ilike(university.name, `%${escapeLikePattern(query.search)}%`),
 									ilike(studyProgram.name, `%${escapeLikePattern(query.search)}%`),
@@ -315,22 +281,21 @@ export function createUniversityRepository(client: DbClient) {
 							: undefined,
 					),
 				)
-				.orderBy(query.isBackward ? desc(universityStudyProgram.id) : asc(universityStudyProgram.id))
+				.orderBy(idOrder(universityStudyProgram.id, query.isBackward))
 				.limit(query.limit + 1);
 		},
-		async getStudyProgramsByUniversityId(universityId: number): Promise<{ id: number; name: string }[]> {
+
+		async getStudyProgramsByUniversityId(universityId: number) {
 			return client
-				.select({
-					id: studyProgram.id,
-					name: studyProgram.name,
-				})
+				.select({ id: studyProgram.id, name: studyProgram.name })
 				.from(universityStudyProgram)
 				.innerJoin(studyProgram, eq(universityStudyProgram.studyProgramId, studyProgram.id))
 				.where(eq(universityStudyProgram.universityId, universityId))
 				.orderBy(studyProgram.name)
 				.limit(100);
 		},
-		async getUniversityPrograms(query: UniversityProgramPageQuery): Promise<UniversityProgramRow[]> {
+
+		async getUniversityPrograms(query: UniversityProgramPageQuery) {
 			return client
 				.select(universityProgramSelect)
 				.from(universityStudyProgram)
@@ -338,19 +303,16 @@ export function createUniversityRepository(client: DbClient) {
 				.innerJoin(studyProgram, eq(studyProgram.id, universityStudyProgram.studyProgramId))
 				.where(
 					and(
-						query.cursorId !== undefined
-							? query.isBackward
-								? lt(universityStudyProgram.id, query.cursorId)
-								: gt(universityStudyProgram.id, query.cursorId)
-							: undefined,
+						idCursorWhere(universityStudyProgram.id, query),
 						query.universityId ? eq(universityStudyProgram.universityId, query.universityId) : undefined,
 						query.studyProgramId ? eq(universityStudyProgram.studyProgramId, query.studyProgramId) : undefined,
 					),
 				)
-				.orderBy(query.isBackward ? desc(universityStudyProgram.id) : asc(universityStudyProgram.id))
+				.orderBy(idOrder(universityStudyProgram.id, query.isBackward))
 				.limit(query.limit + 1);
 		},
-		async getUniversityProgramById(id: number): Promise<UniversityProgramRow | undefined> {
+
+		async getUniversityProgramById(id: number) {
 			const [row] = await client
 				.select(universityProgramSelect)
 				.from(universityStudyProgram)
@@ -360,9 +322,8 @@ export function createUniversityRepository(client: DbClient) {
 				.limit(1);
 			return row;
 		},
-		async getUniversityProgramYearlyDataByUniversityProgramId(
-			universityStudyProgramId: number,
-		): Promise<YearlyDataRow[]> {
+
+		async getUniversityProgramYearlyDataByUniversityProgramId(universityStudyProgramId: number) {
 			return client
 				.select({
 					id: programYearlyData.id,
@@ -376,6 +337,7 @@ export function createUniversityRepository(client: DbClient) {
 				.where(eq(programYearlyData.universityStudyProgramId, universityStudyProgramId))
 				.orderBy(desc(programYearlyData.year));
 		},
+
 		async getUniversityProgramDetailByUniversityIdAndStudyProgramId(universityId: number, studyProgramId: number) {
 			const [data] = await client
 				.select({
@@ -401,10 +363,8 @@ export function createUniversityRepository(client: DbClient) {
 
 			return data;
 		},
-		async getUniversityProgramByUniversityIdAndStudyProgramId(
-			universityId: number,
-			studyProgramId: number,
-		): Promise<{ id: number } | undefined> {
+
+		async getUniversityProgramByUniversityIdAndStudyProgramId(universityId: number, studyProgramId: number) {
 			const [row] = await client
 				.select({ id: universityStudyProgram.id })
 				.from(universityStudyProgram)
@@ -417,7 +377,8 @@ export function createUniversityRepository(client: DbClient) {
 				.limit(1);
 			return row;
 		},
-		async createUniversityProgram(data: UniversityProgramData): Promise<UniversityProgramRecord | undefined> {
+
+		async createUniversityProgram(data: UniversityProgramData) {
 			const [row] = await client
 				.insert(universityStudyProgram)
 				.values({
@@ -431,10 +392,16 @@ export function createUniversityRepository(client: DbClient) {
 				.returning();
 			return row;
 		},
+
 		async updateUniversityProgram(
 			id: number,
-			patch: UniversityProgramPatch,
-		): Promise<UniversityProgramRecord | undefined> {
+			patch: Partial<
+				Pick<
+					typeof universityStudyProgram.$inferInsert,
+					"tuition" | "capacity" | "accreditation" | "averageScore" | "isActive"
+				>
+			>,
+		) {
 			const [row] = await client
 				.update(universityStudyProgram)
 				.set({ ...patch, updatedAt: new Date() })
@@ -442,37 +409,38 @@ export function createUniversityRepository(client: DbClient) {
 				.returning();
 			return row;
 		},
-		async deleteUniversityProgram(id: number): Promise<UniversityProgramRecord | undefined> {
+
+		async deleteUniversityProgram(id: number) {
 			const [row] = await client.delete(universityStudyProgram).where(eq(universityStudyProgram.id, id)).returning();
 			return row;
 		},
-		async upsertUniversityProgramYearlyData(data: UniversityYearlyDataUpsert): Promise<{ id: number } | undefined> {
+
+		async upsertUniversityProgramYearlyData(data: {
+			universityStudyProgramId: number;
+			year: number;
+			averageGrade?: number;
+			passingGrade?: number;
+			applicantCount?: number;
+			passedCount?: number;
+		}) {
+			const fields = {
+				averageGrade: data.averageGrade ?? null,
+				passingGrade: data.passingGrade ?? null,
+				applicantCount: data.applicantCount ?? null,
+				passedCount: data.passedCount ?? null,
+			};
 			const [row] = await client
 				.insert(programYearlyData)
-				.values({
-					universityStudyProgramId: data.universityStudyProgramId,
-					year: data.year,
-					averageGrade: data.averageGrade ?? null,
-					passingGrade: data.passingGrade ?? null,
-					applicantCount: data.applicantCount ?? null,
-					passedCount: data.passedCount ?? null,
-				})
+				.values({ universityStudyProgramId: data.universityStudyProgramId, year: data.year, ...fields })
 				.onConflictDoUpdate({
 					target: [programYearlyData.universityStudyProgramId, programYearlyData.year],
-					set: {
-						averageGrade: data.averageGrade ?? null,
-						passingGrade: data.passingGrade ?? null,
-						applicantCount: data.applicantCount ?? null,
-						passedCount: data.passedCount ?? null,
-						updatedAt: new Date(),
-					},
+					set: { ...fields, updatedAt: new Date() },
 				})
-				.returning({
-					id: programYearlyData.id,
-				});
+				.returning({ id: programYearlyData.id });
 			return row;
 		},
-		async deleteUniversityProgramYearlyData(ref: UniversityYearlyDataRef): Promise<{ id: number } | undefined> {
+
+		async deleteUniversityProgramYearlyData(ref: { universityStudyProgramId: number; year: number }) {
 			const [row] = await client
 				.delete(programYearlyData)
 				.where(
@@ -484,7 +452,8 @@ export function createUniversityRepository(client: DbClient) {
 				.returning({ id: programYearlyData.id });
 			return row;
 		},
-		async getUniversityProgramYearlyDataByUniversityId(universityId: number): Promise<ProgramYearlyRow[]> {
+
+		async getUniversityProgramYearlyDataByUniversityId(universityId: number) {
 			return client
 				.select({
 					programId: studyProgram.id,
@@ -509,126 +478,3 @@ export function createUniversityRepository(client: DbClient) {
 }
 
 export type UniversityRepository = ReturnType<typeof createUniversityRepository>;
-
-export type StudyProgramRecord = typeof studyProgram.$inferSelect;
-export type StudyProgramRecordRow = {
-	id: number;
-	name: string;
-	slug: string;
-	description: string | null;
-	category: StudyProgramCategory | null;
-};
-
-export type StudyProgramPageQuery = UniversityPageQuery & { category?: StudyProgramCategory };
-
-const studyProgramColumns = {
-	id: studyProgram.id,
-	name: studyProgram.name,
-	slug: studyProgram.slug,
-	description: studyProgram.description,
-	category: studyProgram.category,
-};
-
-export type UniversityProgramRecord = typeof universityStudyProgram.$inferSelect;
-
-export type UniversityProgramPatch = Partial<
-	Pick<
-		typeof universityStudyProgram.$inferInsert,
-		"tuition" | "capacity" | "accreditation" | "averageScore" | "isActive"
-	>
->;
-const universityProgramSelect = {
-	id: universityStudyProgram.id,
-	universityId: university.id,
-	universityName: university.name,
-	universitySlug: university.slug,
-	studyProgramId: studyProgram.id,
-	studyProgramName: studyProgram.name,
-	studyProgramCategory: studyProgram.category,
-	tuition: universityStudyProgram.tuition,
-	capacity: universityStudyProgram.capacity,
-	accreditation: universityStudyProgram.accreditation,
-	averageScore: universityStudyProgram.averageScore,
-	isActive: universityStudyProgram.isActive,
-};
-
-export type UniversityProgramRow = {
-	id: number;
-	universityId: number;
-	universityName: string;
-	universitySlug: string;
-	studyProgramId: number;
-	studyProgramName: string;
-	studyProgramCategory: StudyProgramCategory | null;
-	tuition: number | null;
-	capacity: number | null;
-	accreditation: string | null;
-	averageScore: number;
-	isActive: boolean;
-};
-
-export type YearlyDataRow = {
-	id: number;
-	year: number;
-	averageGrade: number | null;
-	passingGrade: number | null;
-	applicantCount: number | null;
-	passedCount: number | null;
-};
-
-export type UniversityProgramData = {
-	universityId: number;
-	studyProgramId: number;
-	tuition?: number;
-	capacity?: number;
-	accreditation?: string;
-	averageScore?: number;
-};
-
-export type UniversityYearlyDataUpsert = {
-	universityStudyProgramId: number;
-	year: number;
-	averageGrade?: number;
-	passingGrade?: number;
-	applicantCount?: number;
-	passedCount?: number;
-};
-
-export type UniversityYearlyDataRef = {
-	universityStudyProgramId: number;
-	year: number;
-};
-
-export type UniversityProgramPageQuery = {
-	limit: number;
-	cursorId: number | undefined;
-	isBackward: boolean;
-	universityId?: number;
-	studyProgramId?: number;
-};
-
-export type ProgramCardRow = {
-	id: number;
-	studyProgramId: number;
-	name: string;
-	slug: string;
-	logo: string | null;
-	studyProgram: string;
-	score: number;
-	location: string | null;
-	rank: number | null;
-};
-
-export type ProgramYearlyRow = {
-	programId: number;
-	programName: string;
-	programCategory: StudyProgramCategory | null;
-	tuition: number | null;
-	capacity: number | null;
-	accreditation: string | null;
-	year: number | null;
-	averageGrade: number | null;
-	passingGrade: number | null;
-	applicantCount: number | null;
-	passedCount: number | null;
-};

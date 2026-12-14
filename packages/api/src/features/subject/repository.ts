@@ -14,26 +14,10 @@ import { reorderRows } from "@/lib/reorder";
 import { escapeLikePattern, pickDefined } from "@/lib/utils";
 
 export type SubjectRow = typeof subject.$inferSelect;
-
 export type SubjectInsert = typeof subject.$inferInsert;
-
 export type SubjectChanges = Partial<SubjectInsert>;
 
-export type SubjectListRow = {
-	id: number;
-	name: string;
-	shortName: string;
-	description: string | null;
-	order: number;
-	category: SubjectRow["category"];
-	gradeLevel: number | null;
-	totalContent: number;
-	totalQuestions: number;
-	updatedAt: Date;
-	hasViewed: boolean;
-};
-
-export type ListSubjectsQuery = {
+type ListSubjectsQuery = {
 	limit: number;
 	cursor: { order: number; id: number } | null;
 	backward: boolean;
@@ -42,30 +26,7 @@ export type ListSubjectsQuery = {
 	userId: string;
 };
 
-export type SubjectSummaryRow = {
-	id: number;
-	name: string;
-	shortName: string;
-	description: string | null;
-	order: number;
-	category: SubjectRow["category"];
-	gradeLevel: number | null;
-};
-
-export type ContentListRow = {
-	id: number;
-	title: string;
-	order: number;
-	hasVideo: boolean;
-	hasNote: boolean;
-	hasPracticeQuestions: boolean;
-	videoCompleted: boolean | null;
-	noteCompleted: boolean | null;
-	practiceQuestionsCompleted: boolean | null;
-	lastViewedAt: Date | null;
-};
-
-export type ListContentItemsQuery = {
+type ListContentItemsQuery = {
 	subjectId: number;
 	limit: number;
 	cursorId: number | null;
@@ -74,23 +35,8 @@ export type ListContentItemsQuery = {
 	userId: string;
 };
 
-export type ContentDetailRow = {
-	id: number;
-	title: string;
-	order: number;
-	subjectId: number;
-	subtestOrder: number;
-	videoId: number | null;
-	videoUrl: string | null;
-	videoContent: unknown;
-	noteId: number | null;
-	noteContent: unknown;
-};
-
-export type PracticeQuestionLinkRow = { questionId: number; order: number };
-
 export function createSubjectRepository(client: DbClient) {
-	async function getSubjects(query: ListSubjectsQuery): Promise<SubjectListRow[]> {
+	async function getSubjects(query: ListSubjectsQuery) {
 		return client
 			.select({
 				id: subject.id,
@@ -146,7 +92,7 @@ export function createSubjectRepository(client: DbClient) {
 			.limit(query.limit + 1);
 	}
 
-	async function getSubjectSummaryById(subjectId: number): Promise<SubjectSummaryRow | undefined> {
+	async function getSubjectSummaryById(subjectId: number) {
 		const [row] = await client
 			.select({
 				id: subject.id,
@@ -163,7 +109,7 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
-	async function getContentItems(query: ListContentItemsQuery): Promise<ContentListRow[]> {
+	async function getContentItems(query: ListContentItemsQuery) {
 		return client
 			.select({
 				id: contentItem.id,
@@ -202,7 +148,7 @@ export function createSubjectRepository(client: DbClient) {
 			.limit(query.limit + 1);
 	}
 
-	async function getContentDetailById(contentId: number): Promise<ContentDetailRow | undefined> {
+	async function getContentDetailById(contentId: number) {
 		const [row] = await client
 			.select({
 				id: contentItem.id,
@@ -225,7 +171,7 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
-	async function getPracticeQuestionLinksByContentId(contentItemId: number): Promise<PracticeQuestionLinkRow[]> {
+	async function getPracticeQuestionLinksByContentId(contentItemId: number) {
 		return client
 			.select({
 				questionId: contentPracticeQuestions.questionId,

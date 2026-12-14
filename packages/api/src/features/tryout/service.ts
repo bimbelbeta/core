@@ -18,6 +18,7 @@ import {
 	calcTotalScore,
 	calcTryoutMaxScore,
 	computeOverallDeadline,
+	countCorrectAnswers,
 	flattenReviewQuestions,
 	flattenTryoutQuestions,
 	generateAccessCode,
@@ -29,9 +30,6 @@ import {
 	planSubmitSubtest,
 	pushToGroup,
 	reconcileTimeline,
-	scoreComplexChoice,
-	scoreEssay,
-	scoreMultipleChoice,
 	type SubtestScoreResult,
 	type TimelineMutation,
 	toTimelineInput,
@@ -185,32 +183,8 @@ async function calculateScores(
 			continue;
 		}
 
-		let correctCount = 0;
 		const totalCount = subtestQuestionIds.length;
-
-		for (const questionId of subtestQuestionIds) {
-			const userAnswer = answerMap.get(questionId);
-			const questionData = questionMap.get(questionId);
-			if (!userAnswer || !questionData) {
-				continue;
-			}
-
-			if (questionData.type === "multiple_choice") {
-				if (scoreMultipleChoice(userAnswer.selectedChoiceCorrect)) {
-					correctCount++;
-				}
-			} else if (questionData.type === "multiple_choice_complex") {
-				const selectedIds = userAnswer.selectedChoiceIds ?? [];
-				const choices = choicesByQuestion.get(questionId) ?? [];
-				if (scoreComplexChoice(selectedIds, choices)) {
-					correctCount++;
-				}
-			} else if (questionData.type === "essay") {
-				if (scoreEssay(userAnswer.essayAnswer, questionData.essayCorrectAnswer)) {
-					correctCount++;
-				}
-			}
-		}
+		const correctCount = countCorrectAnswers(subtestQuestionIds, answerMap, questionMap, choicesByQuestion);
 
 		const score = getScoreFromMap(subtestAttempt.scoringMap, correctCount, totalCount, category);
 		subtestScoreBySubtestId.set(subtestAttempt.subtestId, score);

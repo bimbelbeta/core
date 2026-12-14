@@ -621,3 +621,38 @@ export function pushToGroup<K, V>(map: Map<K, V[]>, key: K, value: V) {
 	if (list) list.push(value);
 	else map.set(key, [value]);
 }
+
+export type ScoringQuestion = {
+	type: QuestionType;
+	essayCorrectAnswer: string | null;
+};
+
+export type ScoringAnswer = {
+	selectedChoiceCorrect: boolean | null;
+	selectedChoiceIds: number[] | null;
+	essayAnswer: string | null;
+};
+
+export function countCorrectAnswers(
+	questionIds: number[],
+	answersByQuestionId: Map<number, ScoringAnswer> | undefined,
+	questionsById: Map<number, ScoringQuestion>,
+	choicesByQuestionId: Map<number, Array<{ id: number; isCorrect: boolean }>>,
+): number {
+	let correctCount = 0;
+	for (const questionId of questionIds) {
+		const userAnswer = answersByQuestionId?.get(questionId);
+		const questionData = questionsById.get(questionId);
+		if (!userAnswer || !questionData) continue;
+
+		if (questionData.type === "multiple_choice") {
+			if (scoreMultipleChoice(userAnswer.selectedChoiceCorrect)) correctCount++;
+		} else if (questionData.type === "multiple_choice_complex") {
+			const choices = choicesByQuestionId.get(questionId) ?? [];
+			if (scoreComplexChoice(userAnswer.selectedChoiceIds ?? [], choices)) correctCount++;
+		} else if (questionData.type === "essay") {
+			if (scoreEssay(userAnswer.essayAnswer, questionData.essayCorrectAnswer)) correctCount++;
+		}
+	}
+	return correctCount;
+}

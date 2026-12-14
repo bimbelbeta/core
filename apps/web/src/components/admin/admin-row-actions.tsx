@@ -9,6 +9,7 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
+	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,18 +49,23 @@ export function AdminRowDeleteItem({ children, onSelect }: { children: React.Rea
 export function AdminDeleteConfirm({
 	open,
 	onOpenChange,
+	trigger,
 	title,
 	description,
+	confirmLabel = "Hapus",
 	onConfirm,
 }: {
-	open: boolean;
-	onOpenChange: (open: boolean) => void;
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
+	trigger?: React.ReactElement;
 	title: string;
 	description: React.ReactNode;
+	confirmLabel?: string;
 	onConfirm: () => Promise<unknown>;
 }) {
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
+			{trigger && <AlertDialogTrigger render={trigger} />}
 			<AlertDialogContent onClick={(event) => event.stopPropagation()}>
 				<AlertDialogHeader>
 					<AlertDialogTitle>{title}</AlertDialogTitle>
@@ -68,7 +74,7 @@ export function AdminDeleteConfirm({
 				<AlertDialogFooter>
 					<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
 					<AlertDialogAction size="xs" variant="destructive" action={onConfirm}>
-						Hapus
+						{confirmLabel}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

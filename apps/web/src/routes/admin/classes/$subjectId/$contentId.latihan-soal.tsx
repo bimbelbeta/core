@@ -2,6 +2,7 @@ import { Plus } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
+import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import Loader from "@/components/shared/loader";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,6 @@ import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
 import { LinkedQuestionsList } from "../-components/linked-questions-list";
-import { QuestionPickerDialog } from "../-components/question-picker-dialog";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/latihan-soal")({
 	staticData: { breadcrumb: "Latihan Soal" },
@@ -35,6 +35,22 @@ function RouteComponent() {
 	const practiceQuestions = useQuery(
 		orpc.admin.content.listPracticeQuestions.queryOptions({
 			input: { id: contentId },
+		}),
+	);
+
+	const addMutation = useMutation(
+		orpc.admin.content.addPracticeQuestions.mutationOptions({
+			onSuccess: (result) => {
+				toast.success(result.message);
+				queryClient.invalidateQueries({
+					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
+				});
+				queryClient.invalidateQueries({ queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }) });
+				handlePickerSuccess();
+			},
+			onError: (err) => {
+				toast.error(err.message);
+			},
 		}),
 	);
 
@@ -109,12 +125,16 @@ function RouteComponent() {
 				</div>
 			)}
 
-			<QuestionPickerDialog
+			<AdminQuestionPickerDialog
 				open={pickerOpen}
 				onOpenChange={setPickerOpen}
-				onSuccess={handlePickerSuccess}
-				contentId={contentId}
+				title="Tambah Latihan Soal"
+				description="Klik soal untuk langsung menambahkannya ke konten ini. Dialog tetap terbuka agar soal berikutnya bisa ditambahkan."
+				attachedIds={excludeIds}
 				excludeIds={excludeIds}
+				isAttaching={addMutation.isPending}
+				onAttach={(questionId) => addMutation.mutateAsync({ id: contentId, questionIds: [questionId] })}
+				attachedLabel={(questionId) => `Soal #${questionId} sudah ada di konten ini`}
 			/>
 		</div>
 	);

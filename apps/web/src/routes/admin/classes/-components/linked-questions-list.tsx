@@ -2,18 +2,8 @@ import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { Trash } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
@@ -87,40 +77,23 @@ function LinkedQuestionItem({
 				</div>
 			</div>
 
-			<AlertDialog>
-				<AlertDialogTrigger
-					render={
-						<Button
-							isPending={removeMutation.isPending}
-							variant="ghost-destructive"
-							size="icon-xs"
-							aria-label={`Hapus soal ${question.questionId} dari paket`}
-							className="shrink-0"
-							disabled={removeMutation.isPending}
-						/>
-					}
-				>
-					<Trash className="size-4" />
-				</AlertDialogTrigger>
-				<AlertDialogContent>
-					<AlertDialogHeader>
-						<AlertDialogTitle>Hapus Soal?</AlertDialogTitle>
-						<AlertDialogDescription>
-							Apakah Anda yakin ingin menghapus soal ini dari konten? Soal tidak akan dihapus dari bank soal.
-						</AlertDialogDescription>
-					</AlertDialogHeader>
-					<AlertDialogFooter>
-						<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-						<AlertDialogAction
-							size="xs"
-							variant="destructive"
-							action={() => removeMutation.mutateAsync({ id: contentId, questionId: question.questionId })}
-						>
-							Hapus
-						</AlertDialogAction>
-					</AlertDialogFooter>
-				</AlertDialogContent>
-			</AlertDialog>
+			<AdminDeleteConfirm
+				trigger={
+					<Button
+						isPending={removeMutation.isPending}
+						variant="ghost-destructive"
+						size="icon-xs"
+						aria-label={`Hapus soal ${question.questionId} dari paket`}
+						className="shrink-0"
+						disabled={removeMutation.isPending}
+					>
+						<Trash className="size-4" />
+					</Button>
+				}
+				title="Hapus Soal?"
+				description="Apakah Anda yakin ingin menghapus soal ini dari konten? Soal tidak akan dihapus dari bank soal."
+				onConfirm={() => removeMutation.mutateAsync({ id: contentId, questionId: question.questionId })}
+			/>
 		</div>
 	);
 }
