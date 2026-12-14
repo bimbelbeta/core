@@ -1,12 +1,11 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
-import { createCreditRepository, type CreditRepository } from "@/features/credit/repository";
+import type { CreditRepository } from "@/features/credit/repository";
 import { createProductRepository, type ProductRepository } from "@/features/product/repository";
-import { createUserRepository, type UserRepository } from "@/features/user/repository";
+import type { UserRepository } from "@/features/user/repository";
 import { DomainError } from "@/lib/domain-error";
 import {
-	calculatePurchaseBenefits,
 	type Checkout,
 	type PaymentEvent,
 	type PaymentProvider,
@@ -17,7 +16,7 @@ import {
 	type TransactionWithProduct,
 } from "./domain";
 import { midtransProvider } from "./providers/midtrans";
-import { createTransactionRepository, type TransactionRepository } from "./repository";
+import { createTransactionRepository, runInTransaction, type TransactionRepository } from "./repository";
 
 export interface ProcessSuccessfulTransactionOpts {
 	transactionRepository: Pick<TransactionRepository, "claimTransactionByOrderId">;
@@ -161,7 +160,7 @@ export function createTransactionService<TNotification>({
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi status transaksi.");
 			}
 
-			const outcome = resolveNotificationOutcome(event, existingTransaction, purchaseDate, calculatePurchaseBenefits);
+			const outcome = resolveNotificationOutcome(event, existingTransaction, purchaseDate);
 
 			if (outcome.action === "already_processed" || outcome.action === "user_deleted") {
 				return { status: outcome.action } as const;
@@ -229,12 +228,12 @@ export const transactionService = createTransactionService({
 	paymentProvider,
 	returnUrl: `${process.env.CORS_ORIGIN || "http://localhost:3000"}/premium`,
 	process: (options) =>
-		db.transaction((tx) =>
+		runInTransaction(({ transactionRepository, userRepository, creditRepository }) =>
 			processSuccessfulTransaction({
 				...options,
-				transactionRepository: createTransactionRepository(tx),
-				userRepository: createUserRepository(tx),
-				creditRepository: createCreditRepository(tx),
+				transactionRepository,
+				userRepository,
+				creditRepository,
 			}),
 		),
 });

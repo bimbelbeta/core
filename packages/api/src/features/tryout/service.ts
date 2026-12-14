@@ -34,13 +34,11 @@ import {
 	scoreMultipleChoice,
 	type SubtestScoreResult,
 	type TimelineMutation,
-	type TimelinePhase,
 	toTimelineInput,
 	type TryoutScoreResult,
 } from "./domain";
 import {
 	type AnswerFields,
-	type AttemptWithSubtestAttempts,
 	createTryoutRepository,
 	runInTransaction,
 	type SubtestAttemptInsert,
@@ -240,39 +238,36 @@ async function calculateScores(
 
 const EXPIRED_ATTEMPT_BATCH = 200;
 
+function isTryoutOpen(tryout: { status: TryoutStatus; startsAt: Date | null; endsAt: Date | null }, now = new Date()) {
+	return tryout.status === "published" && availabilityOf(tryout, now) === "open";
+}
+
 export type TryoutServiceDependencies = {
 	tryoutRepository: TryoutRepository;
 	withTransaction?: <T>(fn: (tx: TryoutTransaction) => Promise<T>) => Promise<T>;
-	reconcileFindAttempt?: (
-		tryoutId: number,
-		userId: string,
-		now: Date,
-	) => Promise<{ attempt: AttemptWithSubtestAttempts | undefined; phase: TimelinePhase }>;
 };
 
 export function createTryoutService({
 	tryoutRepository,
 	withTransaction = runInTransaction,
-	reconcileFindAttempt: reconcileFindAttemptOverride,
 }: TryoutServiceDependencies) {
 	async function closeAndScoreAttempt(
-		tx: Pick<TryoutTransaction, "tryoutRepository">,
+		tryoutRepository: TryoutRepository,
 		attemptId: number,
 		completedAt?: Date,
 		options?: AttemptScoringContext & { autoSubmitted?: boolean },
 	) {
-		await tx.tryoutRepository.finishAttempt(attemptId, { completedAt, autoSubmitted: options?.autoSubmitted ?? true });
-		const scores = await calculateScores(tx.tryoutRepository, attemptId, {
+		await tryoutRepository.finishAttempt(attemptId, { completedAt, autoSubmitted: options?.autoSubmitted ?? true });
+		const scores = await calculateScores(tryoutRepository, attemptId, {
 			category: options?.category,
 			tryoutSubtestIds: options?.tryoutSubtestIds,
 		});
-		await tx.tryoutRepository.updateAttemptScores(attemptId, scores);
+		await tryoutRepository.updateAttemptScores(attemptId, scores);
 		return scores;
 	}
 
 	async function finalizeAttempt(attemptId: number, now = new Date()): Promise<void> {
-		await withTransaction(async (tx) => {
-			const { tryoutRepository } = tx;
+		await withTransaction(async ({ tryoutRepository }) => {
 			await tryoutRepository.lockAttemptByIdForUpdate(attemptId);
 			const attempt = await tryoutRepository.getAttemptForSubmissionById(attemptId);
 			if (attempt?.status === "finished") return;
@@ -282,7 +277,7 @@ export function createTryoutService({
 					missing.map(({ kind: _k, ...subtestAttempt }) => ({ tryoutAttemptId: attemptId, ...subtestAttempt })),
 				);
 			}
-			await closeAndScoreAttempt(tx, attemptId, now, {
+			await closeAndScoreAttempt(tryoutRepository, attemptId, now, {
 				autoSubmitted: true,
 				category: attempt?.tryout?.category,
 				tryoutSubtestIds: attempt?.tryout?.subtests.map((subtest) => subtest.id),
@@ -290,17 +285,12 @@ export function createTryoutService({
 		});
 	}
 
-	async function finalizeExpiredAttempt(attemptId: number): Promise<void> {
-		await withErrorFallback("Gagal menyimpan skor tryout.", () => finalizeAttempt(attemptId));
-	}
-
 	async function applyTimelineMutations(
-		tx: Pick<TryoutTransaction, "tryoutRepository">,
+		tryoutRepository: TryoutRepository,
 		attemptId: number,
 		mutations: TimelineMutation[],
 		scoringContext?: AttemptScoringContext,
 	) {
-		const { tryoutRepository } = tx;
 		const inserts: SubtestAttemptInsert[] = [];
 		for (const mutation of mutations) {
 			if (mutation.kind === "finish_subtest") {
@@ -320,7 +310,7 @@ export function createTryoutService({
 				await tryoutRepository.updateAttemptBreakAndDeadline(attemptId, mutation.breakEndsAt, mutation.overallDeadline);
 			if (mutation.kind === "finish_attempt") {
 				scores = await withErrorFallback("Gagal menyimpan skor tryout.", () =>
-					closeAndScoreAttempt(tx, attemptId, mutation.completedAt, {
+					closeAndScoreAttempt(tryoutRepository, attemptId, mutation.completedAt, {
 						autoSubmitted: true,
 						category: scoringContext?.category,
 						tryoutSubtestIds: scoringContext?.tryoutSubtestIds,
@@ -333,8 +323,7 @@ export function createTryoutService({
 
 	async function reconcileFindAttempt(tryoutId: number, userId: string, now = new Date()) {
 		return withErrorFallback("Gagal memproses batas waktu subtest.", () =>
-			withTransaction(async (tx) => {
-				const { tryoutRepository } = tx;
+			withTransaction(async ({ tryoutRepository }) => {
 				await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(tryoutId, userId);
 				const attempt = await tryoutRepository.getAttemptForSubmissionByTryoutIdAndUserId(tryoutId, userId);
 				if (!attempt || attempt.isRevoked || !attempt.tryout) {
@@ -344,7 +333,7 @@ export function createTryoutService({
 				const reconciled = reconcileTimeline(toTimelineInput(attempt, attempt.tryout.subtests), now);
 				if (reconciled.mutations.length === 0) return { attempt, phase: reconciled.phase };
 
-				await applyTimelineMutations(tx, attempt.id, reconciled.mutations, {
+				await applyTimelineMutations(tryoutRepository, attempt.id, reconciled.mutations, {
 					category: attempt.tryout.category,
 					tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
 				});
@@ -355,8 +344,6 @@ export function createTryoutService({
 			}),
 		);
 	}
-
-	const reconcileAttempt = reconcileFindAttemptOverride ?? reconcileFindAttempt;
 
 	async function requireActiveSubtest(tryoutId: number, userId: string) {
 		const attempt = await tryoutRepository.getOngoingAttemptByTryoutIdAndUserId(tryoutId, userId);
@@ -389,11 +376,6 @@ export function createTryoutService({
 	}
 
 	return {
-		applyTimelineMutations,
-		finalizeExpiredAttempt,
-		reconcileFindAttempt,
-		requireActiveSubtest,
-
 		async createTryout(input: CreateTryoutInput) {
 			const created = await tryoutRepository.createTryout({
 				title: input.title,
@@ -918,7 +900,7 @@ export function createTryoutService({
 			const now = new Date();
 			const initialReconciled = reconcileTimeline(toTimelineInput(initialAttempt, tryoutData.subtests), now);
 			const reconciled =
-				initialReconciled.mutations.length > 0 ? await reconcileAttempt(input.id, caller.id, now) : null;
+				initialReconciled.mutations.length > 0 ? await reconcileFindAttempt(input.id, caller.id, now) : null;
 			const attempt = reconciled ? reconciled.attempt : initialAttempt;
 			if (!attempt || attempt.isRevoked) {
 				throw new DomainError("UNAUTHORIZED", "Gagal menemukan pengerjaan tryout.");
@@ -1039,11 +1021,10 @@ export function createTryoutService({
 			);
 
 			const { status, startsAt, endsAt, ...tryoutInfo } = attempt.tryout;
-			const isOpen = status === "published" && availabilityOf({ startsAt, endsAt }, new Date()) === "open";
 
 			return {
 				...attempt,
-				tryout: { ...tryoutInfo, isOpen },
+				tryout: { ...tryoutInfo, isOpen: isTryoutOpen({ status, startsAt, endsAt }) },
 				isRetake: attempt.attemptNumber > 1,
 				maxScore: calcTryoutMaxScore(scoringInputs, attempt.tryout.category),
 				subtestAttempts: attempt.subtestAttempts.map((sa) => {
@@ -1142,7 +1123,7 @@ export function createTryoutService({
 							id: attempt.tryout.id,
 							title: attempt.tryout.title,
 							category: attempt.tryout.category,
-							isOpen: attempt.tryout.status === "published" && availabilityOf(attempt.tryout, new Date()) === "open",
+							isOpen: isTryoutOpen(attempt.tryout),
 						}
 					: { id: 0, title: "", category: "utbk" as const, isOpen: false },
 				attemptNumber: attempt.attemptNumber,
@@ -1172,7 +1153,7 @@ export function createTryoutService({
 				input.retake &&
 				existingAttempt.deadline <= now
 			) {
-				await reconcileAttempt(input.id, caller.id, now);
+				await reconcileFindAttempt(input.id, caller.id, now);
 				existingAttempt = await tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id);
 			}
 			if (!existingAttempt) {
@@ -1265,8 +1246,7 @@ export function createTryoutService({
 
 		async startSubtest(tryoutId: number, subtestId: number, userId: string, now = new Date()) {
 			return withErrorFallback("Gagal memulai subtest.", () =>
-				withTransaction(async (tx) => {
-					const { tryoutRepository } = tx;
+				withTransaction(async ({ tryoutRepository }) => {
 					await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(tryoutId, userId);
 					const attempt = await tryoutRepository.getAttemptForSubtestStartByTryoutIdAndUserId(tryoutId, userId);
 					if (!attempt) throw new DomainError("BAD_REQUEST", "Anda belum memulai tryout ini");
@@ -1284,10 +1264,15 @@ export function createTryoutService({
 						throw new DomainError(code, message);
 					}
 
-					const { insertedSubtests, scores } = await applyTimelineMutations(tx, attempt.id, plan.mutations, {
-						category: attempt.tryout.category,
-						tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
-					});
+					const { insertedSubtests, scores } = await applyTimelineMutations(
+						tryoutRepository,
+						attempt.id,
+						plan.mutations,
+						{
+							category: attempt.tryout.category,
+							tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
+						},
+					);
 					const created = insertedSubtests.find((row) => row.subtestId === subtestId);
 					if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memulai subtest");
 
@@ -1338,8 +1323,7 @@ export function createTryoutService({
 
 		async submitSubtest(input: { tryoutId: number; subtestId: number }, userId: string, now = new Date()) {
 			return withErrorFallback("Gagal menyimpan progres subtest.", () =>
-				withTransaction(async (tx) => {
-					const { tryoutRepository } = tx;
+				withTransaction(async ({ tryoutRepository }) => {
 					await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(input.tryoutId, userId);
 					const attempt = await tryoutRepository.getAttemptForSubmissionByTryoutIdAndUserId(input.tryoutId, userId);
 					if (!attempt) throw new DomainError("BAD_REQUEST", "Gagal menemukan pengerjaan tryout.");
@@ -1351,7 +1335,7 @@ export function createTryoutService({
 
 					const applied =
 						plan.mutations.length > 0
-							? await applyTimelineMutations(tx, attempt.id, plan.mutations, {
+							? await applyTimelineMutations(tryoutRepository, attempt.id, plan.mutations, {
 									category: attempt.tryout.category,
 									tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
 								})
@@ -1378,8 +1362,7 @@ export function createTryoutService({
 
 		async submitTryout(input: { tryoutId: number }, userId: string, now = new Date()) {
 			return withErrorFallback("Gagal menyimpan skor tryout.", () =>
-				withTransaction(async (tx) => {
-					const { tryoutRepository } = tx;
+				withTransaction(async ({ tryoutRepository }) => {
 					await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(input.tryoutId, userId);
 					const attempt = await tryoutRepository.getAttemptForSubmissionByTryoutIdAndUserId(input.tryoutId, userId);
 					if (!attempt) throw new DomainError("BAD_REQUEST", "Gagal menemukan pengerjaan tryout.");
@@ -1399,7 +1382,7 @@ export function createTryoutService({
 						);
 					}
 
-					const scores = await closeAndScoreAttempt(tx, attempt.id, now, {
+					const scores = await closeAndScoreAttempt(tryoutRepository, attempt.id, now, {
 						autoSubmitted: false,
 						category: attempt.tryout?.category,
 						tryoutSubtestIds: attempt.tryout?.subtests.map((subtest) => subtest.id),

@@ -1,6 +1,8 @@
-import type { DbClient } from "@bimbelbeta/db";
+import { db, type DbClient } from "@bimbelbeta/db";
 import { product, transaction } from "@bimbelbeta/db/schema/transaction";
 import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";
+import { createCreditRepository, type CreditRepository } from "@/features/credit/repository";
+import { createUserRepository, type UserRepository } from "@/features/user/repository";
 import type { PaymentStatusUpdate, Settlement, TransactionWithProduct } from "./domain";
 
 export type TransactionRow = typeof transaction.$inferSelect;
@@ -110,3 +112,18 @@ export function createTransactionRepository(client: DbClient) {
 }
 
 export type TransactionRepository = ReturnType<typeof createTransactionRepository>;
+
+export type TransactionScope = {
+	transactionRepository: TransactionRepository;
+	userRepository: UserRepository;
+	creditRepository: CreditRepository;
+};
+
+export const runInTransaction = <T>(fn: (transaction: TransactionScope) => Promise<T>): Promise<T> =>
+	db.transaction((tx) =>
+		fn({
+			transactionRepository: createTransactionRepository(tx),
+			userRepository: createUserRepository(tx),
+			creditRepository: createCreditRepository(tx),
+		}),
+	);

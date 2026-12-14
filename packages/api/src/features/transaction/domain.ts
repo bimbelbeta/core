@@ -135,10 +135,7 @@ export function calculateMonthlyExpiry(purchaseDate: Date, durationDays: number)
 	return expiry;
 }
 
-export function calculatePurchaseBenefits(
-	existingTransaction: TransactionWithProduct,
-	purchaseDate: Date,
-): PurchaseBenefits {
+function calculatePurchaseBenefits(existingTransaction: TransactionWithProduct, purchaseDate: Date): PurchaseBenefits {
 	const variant = existingTransaction.prodVariant;
 	let premiumExpiry: Date | null = null;
 
@@ -188,7 +185,6 @@ export function resolveNotificationOutcome(
 	event: PaymentEvent,
 	existingTransaction: TransactionWithProduct,
 	purchaseDate: Date,
-	calcBenefits: (tx: TransactionWithProduct, date: Date) => PurchaseBenefits,
 ): NotificationOutcome {
 	if (existingTransaction.tx.paidAt) {
 		return { action: "already_processed" };
@@ -204,7 +200,7 @@ export function resolveNotificationOutcome(
 		if (!userId) {
 			return { action: "user_deleted" };
 		}
-		const benefits = calcBenefits(existingTransaction, purchaseDate);
+		const benefits = calculatePurchaseBenefits(existingTransaction, purchaseDate);
 		return { action: "process_success", userId, benefits };
 	}
 

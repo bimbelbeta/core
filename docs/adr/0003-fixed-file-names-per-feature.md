@@ -10,9 +10,9 @@ ADR 0001 sliced the API into feature folders, but the larger features then split
 
 ## Rules
 
-- A feature folder contains only `router.ts`, `admin-router.ts`, `service.ts`, `repository.ts`, `domain.ts`, their tests (`service.test.ts`, `domain.test.ts`, `integration.test.ts`), `*.oracle.ts` files, and a `providers/` folder.
-- A feature follows the tables it owns in `packages/db/src/schema`. Several factories may share one file (`createTryoutRepository`, `createScoringRepository`); they are sections of the feature, not files.
-- `domain.ts` holds types, constants, and pure functions. It never imports the database, oRPC, or a service, so unit tests and oracles load it without a database. Business rules that need I/O stay in `service.ts`.
+- A feature folder contains only `router.ts`, `admin-router.ts`, `service.ts`, `repository.ts`, `domain.ts`, `integration.test.ts`, `*.oracle.ts` files, and a `providers/` folder.
+- A feature follows the tables it owns in `packages/db/src/schema`, with one repository factory (`create<Feature>Repository`) and one service factory (`create<Feature>Service`) per feature.
+- `domain.ts` holds types, constants, and pure functions. It never imports the database, oRPC, or a service, so oracles load it without a database. Business rules that need I/O stay in `service.ts`.
 - Transaction helpers (`runInTransaction`) live in `repository.ts`; the wired singletons that used to sit in `composition.ts` live at the bottom of `service.ts`.
 - External vendors live in `providers/<vendor>.ts`, each implementing a port declared in `domain.ts` (`PaymentProvider`). Services depend on the port, never on a vendor's types, and `service.ts` picks the vendor in one place.
 - Oracle files keep one law block each and are named after the law they own (`scoring.oracle.ts`, `timeline.oracle.ts`), because the law block is the file's opening comment.
