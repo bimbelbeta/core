@@ -27,7 +27,6 @@ describe.skipIf(!enabled)("username login", () => {
 		const { user } = await signUp("andi", name("Andi"));
 
 		expect(user.username).toBe(name("andi"));
-		expect(user.displayUsername).toBe(name("Andi"));
 		const signedIn = await signInWithUsername(name("Andi"));
 		expect(signedIn?.user.id).toBe(user.id);
 	});

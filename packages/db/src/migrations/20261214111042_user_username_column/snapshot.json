@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "7f07bb72-1e4a-4dc5-8413-651870a7de4c",
+  "id": "d38759c7-d78d-45ad-8b83-6cf1aee227ca",
   "prevIds": [
     "f76e8579-6134-4716-9b6b-5b3ea21e2a6f"
   ],
@@ -49,24 +49,6 @@
       ]
     },
     {
-      "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "app",
-        "user",
-        "display_username"
-      ],
-      "writes": [
-        "s|col|app.user.display_username",
-        "n|col|app.user.display_username",
-        "e|col|app.user.display_username"
-      ],
-      "reads": [
-        "n|tbl|app.user",
-        "n|sch|app"
-      ]
-    },
-    {
       "statementType": "add_unique",
       "statementTarget": [
         "table",
@@ -94,22 +76,6 @@
         "schema": "app",
         "table": "user",
         "name": "username",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "app",
-        "table": "user",
-        "name": "display_username",
         "type": "text",
         "typeSchema": null,
         "notNull": false,

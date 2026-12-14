@@ -36,7 +36,6 @@ function userRow(id: string): UserRow {
 		id,
 		name: `Member ${id}`,
 		username: null,
-		displayUsername: null,
 		email: `${id}@example.com`,
 		emailVerified: true,
 		image: null,

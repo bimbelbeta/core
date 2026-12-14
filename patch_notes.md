@@ -12,11 +12,11 @@ Separate the login handle from the display name. `user.name` was both, so userna
 
 ### Action Required for Developers / Admins
 
-None. Migration `20261214103035_user_username_column` runs on server start. It drops the unique constraint on `name`, adds `username` (unique) and `display_username`, and backfills them from `name` where the name is 3–30 letters, digits or spaces. When several names differ only by case, the one already in lowercase (the only one that could log in before) keeps the username, then the oldest. Members left without a username sign in by email or Google.
+None. Migration `20261214111042_user_username_column` runs on server start. It drops the unique constraint on `name`, adds a unique `username` column, and backfills it with the lowercased, trimmed name where that name is 3–30 letters, digits or spaces. When several names collide, the one stored exactly in lowercase (the only one that could log in by username before) keeps the username, then the oldest. Members left without a username sign in by email or Google; the login page tells them so when a username sign-in fails.
 
 ### Code Changes & Logic
 
-- **Schema**: `username` and `display_username` columns; `name` is a plain display name again. This supersedes the "Direct Login with Name and Password" section below.
+- **Schema**: a `username` column; `name` is a plain display name again, and the plugin's `displayUsername` field is turned off because `name` already serves as the display name. This supersedes the "Direct Login with Name and Password" section below.
 - **Sign-up**: a `databaseHooks.user.create.before` hook in `packages/auth` sets `username` to the lowercased name when the name is a valid, unused username. Registration never fails because of the name; otherwise the member gets no username.
 
 ---

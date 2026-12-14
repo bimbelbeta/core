@@ -74,6 +74,7 @@ export const auth = betterAuth({
 	},
 	plugins: [
 		username({
+			displayUsername: false,
 			usernameValidator: (value) => usernameFormat.allows(value.trim()),
 		}),
 	],
@@ -90,15 +91,15 @@ export const auth = betterAuth({
 			create: {
 				before: async (newUser, context) => {
 					if (typeof newUser.username === "string" || !context) return;
-					const displayUsername = newUser.name.trim();
-					if (!usernameFormat.allows(displayUsername)) return;
-					const username = displayUsername.toLowerCase();
+					const name = newUser.name.trim();
+					if (!usernameFormat.allows(name)) return;
+					const username = name.toLowerCase();
 					const taken = await context.context.adapter.findOne({
 						model: "user",
 						where: [{ field: "username", value: username }],
 					});
 					if (taken) return;
-					return { data: { ...newUser, username, displayUsername } };
+					return { data: { ...newUser, username } };
 				},
 			},
 		},
