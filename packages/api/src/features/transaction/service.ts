@@ -16,7 +16,7 @@ import {
 	settlementColumns,
 	type TransactionWithProduct,
 } from "./domain";
-import { type MidtransNotification, midtransProvider } from "./providers/midtrans";
+import { midtransProvider } from "./providers/midtrans";
 import { createTransactionRepository, type TransactionRepository } from "./repository";
 
 export interface ProcessSuccessfulTransactionOpts {
@@ -236,19 +236,19 @@ export function createNotificationService({
 	};
 }
 
-export type TransactionServiceDependencies = {
+export type TransactionServiceDependencies<TNotification> = {
 	transactionRepository: Pick<TransactionRepository, "getTransactionByOrderIdAndUserId">;
 	subscriptionService: ReturnType<typeof createSubscriptionService>;
 	notificationService: ReturnType<typeof createNotificationService>;
-	verifyNotification: (payload: MidtransNotification) => boolean;
+	paymentProvider: Pick<PaymentProvider<TNotification>, "verifyNotification" | "getNotificationOrderId">;
 };
 
-export function createTransactionService({
+export function createTransactionService<TNotification>({
 	subscriptionService,
-	verifyNotification,
+	paymentProvider,
 	notificationService,
 	transactionRepository,
-}: TransactionServiceDependencies) {
+}: TransactionServiceDependencies<TNotification>) {
 	return {
 		async subscribe(slug: string, user: Session["user"]): Promise<Checkout> {
 			const result = await subscriptionService.subscribe(slug, user);
@@ -260,10 +260,10 @@ export function createTransactionService({
 			throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memproses pembayaran. Silahkan coba lagi.");
 		},
 
-		async processNotification(payload: MidtransNotification, purchaseDate: Date) {
+		async processNotification(payload: TNotification, purchaseDate: Date) {
 			let verified: boolean;
 			try {
-				verified = verifyNotification(payload);
+				verified = paymentProvider.verifyNotification(payload);
 			} catch (error) {
 				console.error("payment notification verification failed", error);
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi pembayaran.");
@@ -271,7 +271,10 @@ export function createTransactionService({
 
 			if (!verified) throw new DomainError("UNAUTHORIZED", "Invalid webhook signature.");
 
-			const result = await notificationService.processNotification(payload.order_id, purchaseDate);
+			const result = await notificationService.processNotification(
+				paymentProvider.getNotificationOrderId(payload),
+				purchaseDate,
+			);
 
 			if (result.status === "verification_failed")
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi status transaksi.");
@@ -302,21 +305,23 @@ export function createTransactionService({
 	};
 }
 
+const paymentProvider = midtransProvider;
+
 export const transactionRepository = createTransactionRepository(db);
 
 export const subscriptionService = createSubscriptionService({
 	productRepository: createProductRepository(db),
 	transactionRepository,
-	providerName: midtransProvider.name,
+	providerName: paymentProvider.name,
 	createCheckout: (input) =>
-		midtransProvider.createCheckout({
+		paymentProvider.createCheckout({
 			...input,
 			returnUrl: `${process.env.CORS_ORIGIN || "http://localhost:3000"}/premium`,
 		}),
 });
 
 export const notificationService = createNotificationService({
-	fetchStatus: midtransProvider.fetchStatus,
+	fetchStatus: paymentProvider.fetchStatus,
 	getTransactionWithProductByOrderId: transactionRepository.getTransactionWithProductByOrderId,
 	updateTransactionStatus: transactionRepository.updateTransactionStatus,
 	process: (options) =>
@@ -334,5 +339,5 @@ export const transactionService = createTransactionService({
 	transactionRepository,
 	subscriptionService,
 	notificationService,
-	verifyNotification: midtransProvider.verifyNotification,
+	paymentProvider,
 });

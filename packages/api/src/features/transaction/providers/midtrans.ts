@@ -161,6 +161,10 @@ async function createCheckout(input: CheckoutInput): Promise<Checkout> {
 	return { provider: "midtrans", token: created.token, redirectUrl: created.redirect_url };
 }
 
+function getNotificationOrderId(payload: MidtransNotification): string {
+	return payload.order_id;
+}
+
 function verifyNotification(payload: MidtransNotification): boolean {
 	return signatureMatches({
 		orderId: payload.order_id,
@@ -250,5 +254,6 @@ export const midtransProvider: PaymentProvider<MidtransNotification> = {
 	name: "midtrans",
 	createCheckout,
 	verifyNotification,
+	getNotificationOrderId,
 	fetchStatus,
 };

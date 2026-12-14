@@ -2,7 +2,6 @@ import { describe, expect, mock, spyOn, test } from "bun:test";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { PaymentError, type PaymentEvent, type Settlement, type TransactionWithProduct } from "./domain";
-import type { MidtransNotification } from "./providers/midtrans";
 import type { TransactionRow } from "./repository";
 import {
 	createNotificationService,
@@ -418,12 +417,7 @@ describe("transaction", () => {
 		targetStudyProgramId: null,
 	};
 	const checkout = { provider: "midtrans", token: "token", redirectUrl: "https://pay.example.com" };
-	const payload: MidtransNotification = {
-		order_id: "order-1",
-		status_code: "200",
-		gross_amount: "10000",
-		signature_key: "signature",
-	};
+	const payload = { orderId: "order-1" };
 	const purchaseDate = new Date("2025-01-15T10:00:00Z");
 
 	function transactionRow(overrides: Partial<TransactionRow> = {}): TransactionRow {
@@ -456,6 +450,10 @@ describe("transaction", () => {
 			processNotification: mock(async (): Promise<NotificationResult> => ({ status: "ok" })),
 		};
 		const verifyNotification = mock((): boolean => true);
+		const paymentProvider = {
+			verifyNotification,
+			getNotificationOrderId: (notification: typeof payload) => notification.orderId,
+		};
 		const transactionRepository = {
 			getTransactionByOrderIdAndUserId: mock(async (): Promise<TransactionRow | undefined> => transactionRow()),
 		};
@@ -463,7 +461,7 @@ describe("transaction", () => {
 			transactionRepository,
 			subscriptionService,
 			notificationService,
-			verifyNotification,
+			paymentProvider,
 		});
 		return { subscriptionService, notificationService, verifyNotification, transactionRepository, service };
 	}
@@ -583,7 +581,7 @@ describe("transaction", () => {
 			const { notificationService, service } = setup();
 
 			await expect(service.processNotification(payload, purchaseDate)).resolves.toEqual({ status: "ok" });
-			expect(notificationService.processNotification).toHaveBeenCalledWith(payload.order_id, purchaseDate);
+			expect(notificationService.processNotification).toHaveBeenCalledWith(payload.orderId, purchaseDate);
 		});
 
 		test("processNotification returns the benign outcomes as they are", async () => {

@@ -114,6 +114,7 @@ export type PaymentProvider<TNotification> = {
 	name: string;
 	createCheckout(input: CheckoutInput): Promise<Checkout>;
 	verifyNotification(payload: TNotification): boolean;
+	getNotificationOrderId(payload: TNotification): string;
 	fetchStatus(orderId: string): Promise<PaymentEvent>;
 };
 
