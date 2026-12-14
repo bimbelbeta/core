@@ -36,30 +36,110 @@ import type {
 	TryoutChanges,
 	TryoutInsert,
 	TryoutPreviewRow,
+	TryoutRepository,
 	TryoutRow,
 	TryoutSubtestQuestionRow,
+	TryoutTransaction,
 	TryoutWithSubtests,
 	UserFinishedAttemptSummary,
 	UserRankingRow,
 } from "./repository";
-import {
-	createActiveSubtestService,
-	createStartSubtestService,
-	createStartTryoutService,
-	createSubmitService,
-	createTryoutAdminService,
-	type CreateTryoutInput,
-	createTryoutReadService,
-	type StartSubtestRepository,
-	type StartSubtestServiceDependencies,
-	type StartTryoutRepository,
-	type StartTryoutServiceDependencies,
-	type SubmitRepository,
-	type SubmitScoring,
-	type SubmitServiceDependencies,
-	type TryoutAdminServiceDependencies,
-	type TryoutReadServiceDependencies,
-} from "./service";
+import { type CreateTryoutInput, createTryoutService, type TryoutServiceDependencies } from "./service";
+
+function notStubbed(method: string): never {
+	throw new Error(`tryoutRepository.${method} is not stubbed`);
+}
+
+function createFakeTryoutRepository(overrides: Partial<TryoutRepository> = {}): TryoutRepository {
+	return {
+		getTryoutById: async () => notStubbed("getTryoutById"),
+		getPublishedTryoutWithSubtestsById: async () => notStubbed("getPublishedTryoutWithSubtestsById"),
+		getPublishedTryoutPreviewById: async () => notStubbed("getPublishedTryoutPreviewById"),
+		getTryoutsForMember: async () => notStubbed("getTryoutsForMember"),
+		getActiveAttemptsByUserId: async () => notStubbed("getActiveAttemptsByUserId"),
+		getFeaturedTryoutByUserId: async () => notStubbed("getFeaturedTryoutByUserId"),
+		getAttemptHistoryByUserId: async () => notStubbed("getAttemptHistoryByUserId"),
+		getFinishedAttemptResultByIdAndUserId: async () => notStubbed("getFinishedAttemptResultByIdAndUserId"),
+		getFinishedAttemptsByTryoutIdAndUserId: async () => notStubbed("getFinishedAttemptsByTryoutIdAndUserId"),
+		getAttemptForReviewByIdAndUserId: async () => notStubbed("getAttemptForReviewByIdAndUserId"),
+		getSubtestNameById: async () => notStubbed("getSubtestNameById"),
+		getActiveSubtestQuestionsBySubtestIdAndAttemptId: async () =>
+			notStubbed("getActiveSubtestQuestionsBySubtestIdAndAttemptId"),
+		getReviewSubtestQuestionsBySubtestIdAndAttemptId: async () =>
+			notStubbed("getReviewSubtestQuestionsBySubtestIdAndAttemptId"),
+		lockAttemptByIdForUpdate: async () => notStubbed("lockAttemptByIdForUpdate"),
+		lockAttemptByTryoutIdAndUserIdForUpdate: async () => notStubbed("lockAttemptByTryoutIdAndUserIdForUpdate"),
+		getAttemptByTryoutIdAndUserId: async () => notStubbed("getAttemptByTryoutIdAndUserId"),
+		getAttemptWithSubtestAttemptsByTryoutIdAndUserId: async () =>
+			notStubbed("getAttemptWithSubtestAttemptsByTryoutIdAndUserId"),
+		getOngoingAttemptByTryoutIdAndUserId: async () => notStubbed("getOngoingAttemptByTryoutIdAndUserId"),
+		isQuestionInSubtest: async () => notStubbed("isQuestionInSubtest"),
+		getAttemptForSubmissionByTryoutIdAndUserId: async () => notStubbed("getAttemptForSubmissionByTryoutIdAndUserId"),
+		getAttemptForSubmissionById: async () => notStubbed("getAttemptForSubmissionById"),
+		getAttemptForSubtestStartByTryoutIdAndUserId: async () =>
+			notStubbed("getAttemptForSubtestStartByTryoutIdAndUserId"),
+		createAttempt: async () => notStubbed("createAttempt"),
+		createSubtestAttempt: async () => notStubbed("createSubtestAttempt"),
+		createSubtestAttempts: async () => notStubbed("createSubtestAttempts"),
+		updateAttemptBreakAndDeadline: async () => notStubbed("updateAttemptBreakAndDeadline"),
+		upsertAnswer: async () => notStubbed("upsertAnswer"),
+		toggleAnswerDoubtful: async () => notStubbed("toggleAnswerDoubtful"),
+		getExpiredOngoingAttemptIds: async () => notStubbed("getExpiredOngoingAttemptIds"),
+		finishSubtestAttempt: async () => notStubbed("finishSubtestAttempt"),
+		finishAttempt: async () => notStubbed("finishAttempt"),
+		getRankingsByTryoutId: async () => notStubbed("getRankingsByTryoutId"),
+		getRankingByTryoutIdAndUserId: async () => notStubbed("getRankingByTryoutIdAndUserId"),
+		getSubtestsByTryoutId: async () => notStubbed("getSubtestsByTryoutId"),
+		getTryoutIdById: async () => notStubbed("getTryoutIdById"),
+		createTryout: async () => notStubbed("createTryout"),
+		getTryoutsForAdmin: async () => notStubbed("getTryoutsForAdmin"),
+		countTryoutsForAdmin: async () => notStubbed("countTryoutsForAdmin"),
+		updateTryout: async () => notStubbed("updateTryout"),
+		deleteTryout: async () => notStubbed("deleteTryout"),
+		getAttemptsWithUsersByTryoutId: async () => notStubbed("getAttemptsWithUsersByTryoutId"),
+		getSubtestAttemptScoresByAttemptIds: async () => notStubbed("getSubtestAttemptScoresByAttemptIds"),
+		getAttemptRanksByTryoutId: async () => notStubbed("getAttemptRanksByTryoutId"),
+		getExportAttemptsByTryoutId: async () => notStubbed("getExportAttemptsByTryoutId"),
+		getSubtestById: async () => notStubbed("getSubtestById"),
+		getMaxSubtestOrderByTryoutId: async () => notStubbed("getMaxSubtestOrderByTryoutId"),
+		createSubtest: async () => notStubbed("createSubtest"),
+		updateSubtest: async () => notStubbed("updateSubtest"),
+		deleteSubtest: async () => notStubbed("deleteSubtest"),
+		getRecentTryoutsWithCounts: async () => notStubbed("getRecentTryoutsWithCounts"),
+		getSubtestAttemptScoreInputsByAttemptId: async () => notStubbed("getSubtestAttemptScoreInputsByAttemptId"),
+		getSubtestScoringInputsByTryoutIds: async () => notStubbed("getSubtestScoringInputsByTryoutIds"),
+		getAnswersWithSelectedChoiceByAttemptId: async () => notStubbed("getAnswersWithSelectedChoiceByAttemptId"),
+		getSubtestQuestionsForScoringBySubtestIds: async () => notStubbed("getSubtestQuestionsForScoringBySubtestIds"),
+		getChoiceCorrectnessByQuestionIds: async () => notStubbed("getChoiceCorrectnessByQuestionIds"),
+		updateAttemptScores: async () => notStubbed("updateAttemptScores"),
+		getExportSubtestScoresByAttemptIds: async () => notStubbed("getExportSubtestScoresByAttemptIds"),
+		getAffectedTryoutIdsByQuestionId: async () => notStubbed("getAffectedTryoutIdsByQuestionId"),
+		getAffectedTryoutIdsByChoiceId: async () => notStubbed("getAffectedTryoutIdsByChoiceId"),
+		getTryoutIdBySubtestId: async () => notStubbed("getTryoutIdBySubtestId"),
+		recalculateTryoutScores: async () => notStubbed("recalculateTryoutScores"),
+		getAccessCodeByTryoutIdAndCodeHash: async () => notStubbed("getAccessCodeByTryoutIdAndCodeHash"),
+		getAccessCodesByTryoutId: async () => notStubbed("getAccessCodesByTryoutId"),
+		createAccessCode: async () => notStubbed("createAccessCode"),
+		updateAccessCodeStatus: async () => notStubbed("updateAccessCodeStatus"),
+		getSubtestQuestionsBySubtestId: async () => notStubbed("getSubtestQuestionsBySubtestId"),
+		getSubtestQuestionBySubtestIdAndQuestionId: async () => notStubbed("getSubtestQuestionBySubtestIdAndQuestionId"),
+		getSubtestQuestionIdsBySubtestId: async () => notStubbed("getSubtestQuestionIdsBySubtestId"),
+		getMaxSubtestQuestionOrderBySubtestId: async () => notStubbed("getMaxSubtestQuestionOrderBySubtestId"),
+		createSubtestQuestions: async () => notStubbed("createSubtestQuestions"),
+		updateSubtestQuestionOrder: async () => notStubbed("updateSubtestQuestionOrder"),
+		deleteSubtestQuestions: async () => notStubbed("deleteSubtestQuestions"),
+		...overrides,
+	};
+}
+
+function makeTestTransaction(
+	tryoutRepository: TryoutRepository,
+	creditRepository: TryoutTransaction["creditRepository"] = {
+		deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }),
+	},
+): NonNullable<TryoutServiceDependencies["withTransaction"]> {
+	return (fn) => fn({ tryoutRepository, creditRepository });
+}
 
 describe("admin", () => {
 	const subtestQuestionRow: TryoutSubtestQuestionRow = {
@@ -134,16 +214,8 @@ describe("admin", () => {
 		writes: RecordedWrites;
 	};
 
-	type AdminFake = TryoutAdminServiceDependencies["tryoutAdminRepository"] &
-		TryoutAdminServiceDependencies["accessCodeRepository"] &
-		TryoutAdminServiceDependencies["subtestQuestionRepository"];
-
-	function wire(fake: AdminFake): TryoutAdminServiceDependencies {
-		return { tryoutAdminRepository: fake, accessCodeRepository: fake, subtestQuestionRepository: fake };
-	}
-
-	function makeRepository(rows: AdminRows): AdminFake {
-		return {
+	function makeRepository(rows: AdminRows, overrides: Partial<TryoutRepository> = {}): TryoutRepository {
+		return createFakeTryoutRepository({
 			createTryout: async (values: TryoutInsert) => {
 				rows.writes.insertedTryouts.push(values);
 				return { ...tryoutRow, ...values, id: 42 };
@@ -210,11 +282,18 @@ describe("admin", () => {
 				rows.writes.deletedSubtestQuestions.push({ subtestId, questionIds });
 				return rows.removedSubtestQuestions ?? [];
 			},
-		};
+			getTryoutIdBySubtestId: async () => undefined,
+			recalculateTryoutScores: async () => {},
+			...overrides,
+		});
 	}
 
-	function makeService(rows: AdminRows, overrides: Partial<AdminFake> = {}) {
-		return { service: createTryoutAdminService(wire({ ...makeRepository(rows), ...overrides })), rows };
+	function makeService(rows: AdminRows, overrides: Partial<TryoutRepository> = {}) {
+		const tryoutRepository = makeRepository(rows, overrides);
+		return {
+			service: createTryoutService({ tryoutRepository, withTransaction: makeTestTransaction(tryoutRepository) }),
+			rows,
+		};
 	}
 
 	function baseRows(overrides: Partial<AdminRows> = {}): AdminRows {
@@ -280,9 +359,7 @@ describe("admin", () => {
 		});
 
 		test("reports a failed create as an internal error", async () => {
-			const rows = baseRows();
-			const repository = makeRepository(rows);
-			const service = createTryoutAdminService(wire({ ...repository, createTryout: async () => undefined }));
+			const { service } = makeService(baseRows(), { createTryout: async () => undefined });
 			await expect(service.createTryout(createInput)).rejects.toMatchObject({
 				code: "INTERNAL_SERVER_ERROR",
 				message: "Gagal membuat tryout",
@@ -291,14 +368,14 @@ describe("admin", () => {
 
 		test("finds a tryout with its subtests", async () => {
 			const { service } = makeService(baseRows());
-			const found = await service.getTryout({ id: 1 });
+			const found = await service.getTryoutForAdmin({ id: 1 });
 			expect(found.tryout).toEqual(tryoutRow);
 			expect(found.subtests).toEqual([{ ...subtestRow, questionCount: 0 }]);
 		});
 
 		test("still reports a bad tryout id as NOT_FOUND on the admin surface", async () => {
 			const { service } = makeService(baseRows({ tryout: undefined }));
-			await expect(service.getTryout({ id: 99 })).rejects.toMatchObject({
+			await expect(service.getTryoutForAdmin({ id: 99 })).rejects.toMatchObject({
 				code: "NOT_FOUND",
 				message: "Tryout tidak ditemukan",
 			});
@@ -580,16 +657,16 @@ describe("admin", () => {
 	describe("tryout admin score recalculation triggers", () => {
 		test("recalculates only when category switches across TKA and UTBK", async () => {
 			const recalculated: number[][] = [];
-			const scoringRepository = {
+			const scoringOverrides: Partial<TryoutRepository> = {
 				getTryoutIdBySubtestId: async () => 1,
 				recalculateTryoutScores: async (ids: number[]) => {
 					recalculated.push(ids);
 				},
 			};
-			const utbkService = createTryoutAdminService({
-				...wire(makeRepository(baseRows({ tryout: { ...tryoutRow, category: "utbk" } }))),
-				scoringRepository,
-			});
+			const { service: utbkService } = makeService(
+				baseRows({ tryout: { ...tryoutRow, category: "utbk" } }),
+				scoringOverrides,
+			);
 			await utbkService.updateTryout({ id: 1, title: "Renamed" });
 			await utbkService.updateTryout({ id: 1, category: "utbk" });
 			expect(recalculated).toEqual([]);
@@ -597,10 +674,10 @@ describe("admin", () => {
 			await utbkService.updateTryout({ id: 1, category: "sma" });
 			expect(recalculated).toEqual([[1]]);
 
-			const tkaService = createTryoutAdminService({
-				...wire(makeRepository(baseRows({ tryout: { ...tryoutRow, category: "sd" } }))),
-				scoringRepository,
-			});
+			const { service: tkaService } = makeService(
+				baseRows({ tryout: { ...tryoutRow, category: "sd" } }),
+				scoringOverrides,
+			);
 			await tkaService.updateTryout({ id: 1, category: "smp" });
 			expect(recalculated).toEqual([[1]]);
 
@@ -610,23 +687,19 @@ describe("admin", () => {
 
 		test("updateSubtest recalculates only when scoringMap changes on UTBK tryout", async () => {
 			const recalculated: number[][] = [];
-			const scoringRepository = {
+			const scoringOverrides: Partial<TryoutRepository> = {
 				getTryoutIdBySubtestId: async () => 1,
 				recalculateTryoutScores: async (ids: number[]) => {
 					recalculated.push(ids);
 				},
 			};
-			const utbkService = createTryoutAdminService({
-				...wire(
-					makeRepository(
-						baseRows({
-							tryout: { ...tryoutRow, category: "utbk" },
-							subtest: { ...subtestRow, scoringMap: { "1": 500 } },
-						}),
-					),
-				),
-				scoringRepository,
-			});
+			const { service: utbkService } = makeService(
+				baseRows({
+					tryout: { ...tryoutRow, category: "utbk" },
+					subtest: { ...subtestRow, scoringMap: { "1": 500 } },
+				}),
+				scoringOverrides,
+			);
 			await utbkService.updateSubtest({ id: 10, name: "Renamed" });
 			await utbkService.updateSubtest({ id: 10, scoringMap: { "1": 500 } });
 			expect(recalculated).toEqual([]);
@@ -634,42 +707,33 @@ describe("admin", () => {
 			await utbkService.updateSubtest({ id: 10, scoringMap: { "1": 750 } });
 			expect(recalculated).toEqual([[1]]);
 
-			const tkaService = createTryoutAdminService({
-				...wire(
-					makeRepository(
-						baseRows({
-							tryout: { ...tryoutRow, category: "sma" },
-							subtest: { ...subtestRow, scoringMap: { "1": 500 } },
-						}),
-					),
-				),
-				scoringRepository,
-			});
+			const { service: tkaService } = makeService(
+				baseRows({
+					tryout: { ...tryoutRow, category: "sma" },
+					subtest: { ...subtestRow, scoringMap: { "1": 500 } },
+				}),
+				scoringOverrides,
+			);
 			await tkaService.updateSubtest({ id: 10, scoringMap: { "1": 750 } });
 			expect(recalculated).toEqual([[1]]);
 		});
 
 		test("triggers recalculation on removeSubtest and subtest question membership mutations", async () => {
 			const recalculated: number[][] = [];
-			const scoringRepository = {
-				getTryoutIdBySubtestId: async () => 1,
-				recalculateTryoutScores: async (ids: number[]) => {
-					recalculated.push(ids);
+			const { service } = makeService(
+				baseRows({
+					subtest: subtestRow,
+					subtestQuestion: undefined,
+					subtestQuestionIds: [],
+					removedSubtestQuestions: [subtestQuestionRow],
+				}),
+				{
+					getTryoutIdBySubtestId: async () => 1,
+					recalculateTryoutScores: async (ids: number[]) => {
+						recalculated.push(ids);
+					},
 				},
-			};
-			const service = createTryoutAdminService({
-				...wire(
-					makeRepository(
-						baseRows({
-							subtest: subtestRow,
-							subtestQuestion: undefined,
-							subtestQuestionIds: [],
-							removedSubtestQuestions: [subtestQuestionRow],
-						}),
-					),
-				),
-				scoringRepository,
-			});
+			);
 
 			await service.addQuestionToSubtest({ subtestId: 10, questionId: 5 });
 			await service.bulkAddQuestionsToSubtest({ subtestId: 10, questionIds: [6, 7] });
@@ -814,11 +878,11 @@ describe("read", () => {
 		reconcileResult?: { attempt: AttemptWithSubtestAttempts | undefined; phase: TimelinePhase };
 	};
 
-	function makeRepository(overrides: ReadRepositoryOverrides) {
+	function makeRepository(overrides: ReadRepositoryOverrides): TryoutRepository {
 		const pendingTryouts = overrides.tryouts ? [...overrides.tryouts] : [];
 		const pendingAttempts = overrides.attempts ? [...overrides.attempts] : [];
 		const pendingRows = overrides.subtestQuestionRows ? [...overrides.subtestQuestionRows] : [];
-		return {
+		return createFakeTryoutRepository({
 			getTryoutById: async () => overrides.tryoutById,
 			getPublishedTryoutWithSubtestsById: async () =>
 				pendingTryouts.length > 0 ? pendingTryouts.shift() : overrides.tryout,
@@ -841,17 +905,16 @@ describe("read", () => {
 				return overrides.rankingRows ?? [];
 			},
 			getRankingByTryoutIdAndUserId: async () => overrides.userRanking,
-		};
+			getSubtestScoringInputsByTryoutIds: async () => overrides.scoringInputs ?? [],
+			getExportSubtestScoresByAttemptIds: async () => overrides.exportSubtestScores ?? [],
+		});
 	}
 
 	function makeService(overrides: ReadRepositoryOverrides) {
 		const tryoutRepository = makeRepository(overrides);
-		const dependencies: TryoutReadServiceDependencies = {
+		const dependencies: TryoutServiceDependencies = {
 			tryoutRepository,
-			scoringRepository: {
-				getSubtestScoringInputsByTryoutIds: async () => overrides.scoringInputs ?? [],
-				getExportSubtestScoresByAttemptIds: async () => overrides.exportSubtestScores ?? [],
-			},
+			withTransaction: makeTestTransaction(tryoutRepository),
 			reconcileFindAttempt: async (tryoutId: number, userId: string) => {
 				overrides.reconciled = overrides.reconciled ?? [];
 				overrides.reconciled.push({ tryoutId, userId });
@@ -863,7 +926,7 @@ describe("read", () => {
 				);
 			},
 		};
-		return { service: createTryoutReadService(dependencies), repository: tryoutRepository };
+		return { service: createTryoutService(dependencies), repository: tryoutRepository };
 	}
 
 	function baseOverrides(): ReadRepositoryOverrides {
@@ -1249,38 +1312,15 @@ describe("read", () => {
 				},
 			];
 			const listCalls: MemberListQuery[] = [];
-			const tryoutRepository = {
-				getTryoutById: async () => undefined,
-				getPublishedTryoutWithSubtestsById: async () => undefined,
-				getPublishedTryoutPreviewById: async () => undefined,
-				getAttemptByTryoutIdAndUserId: async () => undefined,
-				getAttemptWithSubtestAttemptsByTryoutIdAndUserId: async () => undefined,
+			const tryoutRepository = createFakeTryoutRepository({
 				getTryoutsForMember: async (query: MemberListQuery) => {
 					listCalls.push(query);
 					return rows;
 				},
-				getActiveAttemptsByUserId: async () => [],
-				getFeaturedTryoutByUserId: async () => undefined,
-				getAttemptHistoryByUserId: async () => [],
-				getFinishedAttemptsByTryoutIdAndUserId: async () => [],
-				getFinishedAttemptResultByIdAndUserId: async () => undefined,
-				getAttemptForReviewByIdAndUserId: async () => undefined,
-				getSubtestNameById: async () => undefined,
-				getActiveSubtestQuestionsBySubtestIdAndAttemptId: async () => [],
-				getReviewSubtestQuestionsBySubtestIdAndAttemptId: async () => [],
-				getRankingsByTryoutId: async () => [],
-				getRankingByTryoutIdAndUserId: async () => undefined,
-			};
-			const service = createTryoutReadService({
+			});
+			const service = createTryoutService({
 				tryoutRepository,
-				scoringRepository: {
-					getSubtestScoringInputsByTryoutIds: async () => [],
-					getExportSubtestScoresByAttemptIds: async () => [],
-				},
-				reconcileFindAttempt: async () => ({
-					attempt: undefined,
-					phase: { phase: "finished", autoSubmittedSubtestId: null },
-				}),
+				withTransaction: makeTestTransaction(tryoutRepository),
 			});
 
 			const listed = await service.getTryouts({ limit: 20, after: createDateIdCursor(rows[0]!.startsAt, 1) }, caller);
@@ -2041,9 +2081,9 @@ describe("start tryout", () => {
 		deductions: Deduction[];
 	};
 
-	function makeRepository(rows: RepositoryRows) {
+	function makeRepository(rows: RepositoryRows): TryoutRepository {
 		const pending = rows.attempts ? [...rows.attempts] : [];
-		return {
+		return createFakeTryoutRepository({
 			getPublishedTryoutWithSubtestsById: async () => rows.tryout,
 			getAttemptByTryoutIdAndUserId: async () => (pending.length > 0 ? pending.shift() : rows.attempt),
 			lockAttemptByTryoutIdAndUserIdForUpdate: async () => {
@@ -2069,22 +2109,18 @@ describe("start tryout", () => {
 					autoSubmitted: false,
 				};
 			},
-		};
+		});
 	}
 
 	function makeService(rows: RepositoryRows) {
-		const tryoutRepository: StartTryoutRepository = makeRepository(rows);
-		const withTransaction: StartTryoutServiceDependencies["withTransaction"] = async (fn) =>
-			fn({
-				tryoutRepository,
-				creditRepository: {
-					deductCreditForTryoutAttempt: async (deduction: Deduction) => {
-						rows.deductions.push(deduction);
-						return { balanceAfter: 1 };
-					},
-				},
-			});
-		return { service: createStartTryoutService({ tryoutRepository, withTransaction }), repository: tryoutRepository };
+		const tryoutRepository = makeRepository(rows);
+		const withTransaction = makeTestTransaction(tryoutRepository, {
+			deductCreditForTryoutAttempt: async (deduction: Deduction) => {
+				rows.deductions.push(deduction);
+				return { balanceAfter: 1 };
+			},
+		});
+		return { service: createTryoutService({ tryoutRepository, withTransaction }), repository: tryoutRepository };
 	}
 
 	function emptyRows(overrides: Partial<RepositoryRows> = {}): RepositoryRows {
@@ -2456,7 +2492,7 @@ describe("start subtest", () => {
 
 	function makeService(rows: StartRows) {
 		const pending = rows.attempts ? [...rows.attempts] : [];
-		const tryoutRepository: StartSubtestRepository & SubmitScoring = {
+		const tryoutRepository = createFakeTryoutRepository({
 			lockAttemptByTryoutIdAndUserIdForUpdate: async () => {
 				rows.lockedCalls = (rows.lockedCalls ?? 0) + 1;
 				return undefined;
@@ -2500,14 +2536,8 @@ describe("start subtest", () => {
 			updateAttemptScores: async (attemptId, scores) => {
 				rows.savedScores.push({ attemptId, scores });
 			},
-		};
-		const withTransaction: NonNullable<StartSubtestServiceDependencies["withTransaction"]> = async (fn) =>
-			fn({
-				tryoutRepository,
-				scoringRepository: tryoutRepository,
-				creditRepository: { deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }) },
-			});
-		return createStartSubtestService({ tryoutRepository, withTransaction });
+		});
+		return createTryoutService({ tryoutRepository, withTransaction: makeTestTransaction(tryoutRepository) });
 	}
 
 	function baseRows(overrides: Partial<StartRows> = {}): StartRows {
@@ -2654,7 +2684,7 @@ describe("active subtest", () => {
 		toggles: Array<{ attemptId: number; questionId: number }>;
 		validQuestionIds?: number[];
 	}) {
-		return {
+		return createFakeTryoutRepository({
 			getOngoingAttemptByTryoutIdAndUserId: async () => rows.attempt,
 			isQuestionInSubtest: async (_subtestId: number, questionId: number) =>
 				rows.validQuestionIds ? rows.validQuestionIds.includes(questionId) : true,
@@ -2664,7 +2694,7 @@ describe("active subtest", () => {
 			toggleAnswerDoubtful: async (attemptId: number, questionId: number) => {
 				rows.toggles.push({ attemptId, questionId });
 			},
-		};
+		});
 	}
 
 	function sessionWith(
@@ -2685,54 +2715,54 @@ describe("active subtest", () => {
 				answers: [],
 				toggles: [],
 			});
-			const service = createActiveSubtestService({ tryoutRepository });
-			expect(await service.require(1, "user-1")).toEqual({ attemptId: 42, subtestId: 1 });
+			const service = createTryoutService({ tryoutRepository });
+			expect(await service.requireActiveSubtest(1, "user-1")).toEqual({ attemptId: 42, subtestId: 1 });
 		});
 
 		test("rejects missing attempts and missing active subtests", async () => {
-			const missing = createActiveSubtestService({ tryoutRepository: makeRepository({ answers: [], toggles: [] }) });
-			const finished = createActiveSubtestService({
+			const missing = createTryoutService({ tryoutRepository: makeRepository({ answers: [], toggles: [] }) });
+			const finished = createTryoutService({
 				tryoutRepository: makeRepository({
 					attempt: sessionWith([{ status: "finished", deadline: new Date(0) }]),
 					answers: [],
 					toggles: [],
 				}),
 			});
-			await expect(missing.require(1, "user-1")).rejects.toMatchObject({
+			await expect(missing.requireActiveSubtest(1, "user-1")).rejects.toMatchObject({
 				code: "BAD_REQUEST",
 				message: "Tidak ada pengerjaan yang aktif",
 			});
-			await expect(finished.require(1, "user-1")).rejects.toMatchObject({
+			await expect(finished.requireActiveSubtest(1, "user-1")).rejects.toMatchObject({
 				code: "BAD_REQUEST",
 				message: "Tidak ada subtest yang aktif",
 			});
 		});
 
 		test("rejects an expired subtest and permits a future deadline", async () => {
-			const expired = createActiveSubtestService({
+			const expired = createTryoutService({
 				tryoutRepository: makeRepository({
 					attempt: sessionWith([{ status: "ongoing", deadline: new Date(0) }]),
 					answers: [],
 					toggles: [],
 				}),
 			});
-			const future = createActiveSubtestService({
+			const future = createTryoutService({
 				tryoutRepository: makeRepository({
 					attempt: sessionWith([{ status: "ongoing", deadline: new Date("2100-01-01") }]),
 					answers: [],
 					toggles: [],
 				}),
 			});
-			await expect(expired.require(1, "user-1")).rejects.toMatchObject({
+			await expect(expired.requireActiveSubtest(1, "user-1")).rejects.toMatchObject({
 				code: "BAD_REQUEST",
 				message: "Batas waktu subtest telah habis",
 			});
-			expect(await future.require(1, "user-1")).toEqual({ attemptId: 42, subtestId: 1 });
+			expect(await future.requireActiveSubtest(1, "user-1")).toEqual({ attemptId: 42, subtestId: 1 });
 		});
 
 		test("reports expected failures as DomainError", async () => {
-			const service = createActiveSubtestService({ tryoutRepository: makeRepository({ answers: [], toggles: [] }) });
-			await expect(service.require(1, "user-1")).rejects.toBeInstanceOf(DomainError);
+			const service = createTryoutService({ tryoutRepository: makeRepository({ answers: [], toggles: [] }) });
+			await expect(service.requireActiveSubtest(1, "user-1")).rejects.toBeInstanceOf(DomainError);
 		});
 
 		test("saves the answer field matching the answer type against the active attempt", async () => {
@@ -2742,7 +2772,7 @@ describe("active subtest", () => {
 				answers,
 				toggles: [],
 			});
-			const service = createActiveSubtestService({ tryoutRepository });
+			const service = createTryoutService({ tryoutRepository });
 
 			await expect(
 				service.saveAnswer({ tryoutId: 1, questionId: 5, answerType: "choice", selectedChoiceId: 3 }, "user-1"),
@@ -2775,7 +2805,7 @@ describe("active subtest", () => {
 
 		test("does not write an answer when the session is rejected", async () => {
 			const answers: RecordedAnswer[] = [];
-			const service = createActiveSubtestService({ tryoutRepository: makeRepository({ answers, toggles: [] }) });
+			const service = createTryoutService({ tryoutRepository: makeRepository({ answers, toggles: [] }) });
 			await expect(
 				service.saveAnswer({ tryoutId: 1, questionId: 5, answerType: "choice", selectedChoiceId: 3 }, "user-1"),
 			).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Tidak ada pengerjaan yang aktif" });
@@ -2789,7 +2819,7 @@ describe("active subtest", () => {
 				answers: [],
 				toggles,
 			});
-			const service = createActiveSubtestService({ tryoutRepository });
+			const service = createTryoutService({ tryoutRepository });
 
 			await expect(service.toggleRaguRagu({ tryoutId: 1, questionId: 5 }, "user-1")).resolves.toEqual({
 				success: true,
@@ -2799,7 +2829,7 @@ describe("active subtest", () => {
 
 		test("does not toggle when the session is rejected", async () => {
 			const toggles: Array<{ attemptId: number; questionId: number }> = [];
-			const service = createActiveSubtestService({ tryoutRepository: makeRepository({ answers: [], toggles }) });
+			const service = createTryoutService({ tryoutRepository: makeRepository({ answers: [], toggles }) });
 			await expect(service.toggleRaguRagu({ tryoutId: 1, questionId: 5 }, "user-1")).rejects.toMatchObject({
 				code: "BAD_REQUEST",
 				message: "Tidak ada pengerjaan yang aktif",
@@ -2810,7 +2840,7 @@ describe("active subtest", () => {
 		test("rejects saveAnswer and toggleRaguRagu when question does not belong to the active subtest", async () => {
 			const answers: RecordedAnswer[] = [];
 			const toggles: Array<{ attemptId: number; questionId: number }> = [];
-			const service = createActiveSubtestService({
+			const service = createTryoutService({
 				tryoutRepository: makeRepository({
 					attempt: sessionWith([{ subtestId: 10, status: "ongoing", deadline: new Date("2100-01-01") }]),
 					answers,
@@ -2837,7 +2867,7 @@ describe("active subtest", () => {
 			const exactDeadline = new Date("2026-06-01T12:00:00.000Z");
 			const answers: RecordedAnswer[] = [];
 			const toggles: Array<{ attemptId: number; questionId: number }> = [];
-			const service = createActiveSubtestService({
+			const service = createTryoutService({
 				tryoutRepository: makeRepository({
 					attempt: sessionWith([{ status: "ongoing", deadline: exactDeadline }]),
 					answers,
@@ -2847,7 +2877,7 @@ describe("active subtest", () => {
 
 			setSystemTime(exactDeadline);
 			try {
-				await expect(service.require(1, "user-1")).rejects.toMatchObject({
+				await expect(service.requireActiveSubtest(1, "user-1")).rejects.toMatchObject({
 					code: "BAD_REQUEST",
 					message: "Batas waktu subtest telah habis",
 				});
@@ -2871,7 +2901,7 @@ describe("active subtest", () => {
 			try {
 				const duringBreakAnswers: RecordedAnswer[] = [];
 				const duringBreakToggles: Array<{ attemptId: number; questionId: number }> = [];
-				const duringBreak = createActiveSubtestService({
+				const duringBreak = createTryoutService({
 					tryoutRepository: makeRepository({
 						attempt: sessionWith(
 							[{ status: "finished", deadline: new Date(now.getTime() - 10_000) }],
@@ -2891,7 +2921,7 @@ describe("active subtest", () => {
 				expect(duringBreakAnswers).toEqual([]);
 				expect(duringBreakToggles).toEqual([]);
 
-				const expiredBreak = createActiveSubtestService({
+				const expiredBreak = createTryoutService({
 					tryoutRepository: makeRepository({
 						attempt: sessionWith(
 							[{ status: "finished", deadline: new Date(now.getTime() - 70_000) }],
@@ -2901,7 +2931,7 @@ describe("active subtest", () => {
 						toggles: [],
 					}),
 				});
-				await expect(expiredBreak.require(1, "user-1")).rejects.toMatchObject({
+				await expect(expiredBreak.requireActiveSubtest(1, "user-1")).rejects.toMatchObject({
 					code: "BAD_REQUEST",
 					message: "Subtes belum dimulai",
 				});
@@ -2955,9 +2985,9 @@ describe("submit", () => {
 		questionPairs?: Array<{ subtestId: number; questionId: number }>;
 	};
 
-	function makeRepository(rows: ServiceRows): SubmitRepository & SubmitScoring {
+	function makeRepository(rows: ServiceRows): TryoutRepository {
 		const pending = rows.attempts ? [...rows.attempts] : [];
-		return {
+		return createFakeTryoutRepository({
 			lockAttemptByTryoutIdAndUserIdForUpdate: async () => {
 				rows.lockedCalls = (rows.lockedCalls ?? 0) + 1;
 				return rows.attempt;
@@ -3015,19 +3045,13 @@ describe("submit", () => {
 				rows.breakUpdates = rows.breakUpdates ?? [];
 				rows.breakUpdates.push({ attemptId, breakEndsAt, deadline });
 			},
-		};
+		});
 	}
 
 	function makeService(rows: ServiceRows) {
 		const tryoutRepository = makeRepository(rows);
-		const withTransaction: SubmitServiceDependencies["withTransaction"] = async (fn) =>
-			fn({
-				tryoutRepository,
-				scoringRepository: tryoutRepository,
-				creditRepository: { deductCreditForTryoutAttempt: async () => ({ balanceAfter: 0 }) },
-			});
 		return {
-			service: createSubmitService({ tryoutRepository, scoringRepository: tryoutRepository, withTransaction }),
+			service: createTryoutService({ tryoutRepository, withTransaction: makeTestTransaction(tryoutRepository) }),
 			repository: tryoutRepository,
 		};
 	}

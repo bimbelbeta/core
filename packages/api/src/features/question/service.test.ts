@@ -752,7 +752,7 @@ describe("question service updateChoice and removeChoice", () => {
 describe("question service score recalculation triggers", () => {
 	test("skips recalculation on text-only update and triggers on answer key or type change", async () => {
 		const recalculated: number[][] = [];
-		const scoringRepository = {
+		const tryoutRepository = {
 			getAffectedTryoutIdsByQuestionId: async () => [10, 20],
 			getAffectedTryoutIdsByChoiceId: async () => [10],
 			recalculateTryoutScores: async (ids: number[]) => {
@@ -770,7 +770,7 @@ describe("question service score recalculation triggers", () => {
 			updateChoice: async (id, data) => makeChoiceRow({ id, ...data }),
 			deleteChoices: async () => {},
 		});
-		const service = createQuestionService({ questionRepository, scoringRepository });
+		const service = createQuestionService({ questionRepository, tryoutRepository });
 
 		await service.updateQuestion({
 			id: 7,
@@ -797,7 +797,7 @@ describe("question service score recalculation triggers", () => {
 
 	test("skips recalculation on updateChoice when isCorrect is unchanged and triggers when flipped", async () => {
 		const recalculated: number[][] = [];
-		const scoringRepository = {
+		const tryoutRepository = {
 			getAffectedTryoutIdsByQuestionId: async () => [15],
 			getAffectedTryoutIdsByChoiceId: async () => [15],
 			recalculateTryoutScores: async (ids: number[]) => {
@@ -809,7 +809,7 @@ describe("question service score recalculation triggers", () => {
 			getQuestionById: async () => makeQuestionRow({ id: 7, type: "multiple_choice_complex" }),
 			updateChoice: async (id, data) => makeChoiceRow({ id, questionId: 7, ...data }),
 		});
-		const service = createQuestionService({ questionRepository, scoringRepository });
+		const service = createQuestionService({ questionRepository, tryoutRepository });
 
 		await service.updateChoice({ id: 11, content: "Text only" });
 		await service.updateChoice({ id: 11, isCorrect: false });
@@ -821,7 +821,7 @@ describe("question service score recalculation triggers", () => {
 
 	test("captures affected tryouts before delete on remove and removeChoice", async () => {
 		const order: string[] = [];
-		const scoringRepository = {
+		const tryoutRepository = {
 			getAffectedTryoutIdsByQuestionId: async () => {
 				order.push("find-q");
 				return [30];
@@ -844,7 +844,7 @@ describe("question service score recalculation triggers", () => {
 				return makeChoiceRow({ id });
 			},
 		});
-		const service = createQuestionService({ questionRepository, scoringRepository });
+		const service = createQuestionService({ questionRepository, tryoutRepository });
 
 		await service.removeQuestion({ id: 7 });
 		await service.removeChoice({ id: 11 });

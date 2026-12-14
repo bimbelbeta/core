@@ -39,38 +39,14 @@ import {
 	type TryoutScoreResult,
 } from "./domain";
 import {
-	type AccessCodeRepository,
 	type AnswerFields,
 	type AttemptWithSubtestAttempts,
-	createAccessCodeRepository,
-	createScoringRepository,
-	createSubtestQuestionRepository,
-	createTryoutAdminRepository,
 	createTryoutRepository,
-	runAdminTransaction,
 	runInTransaction,
-	type ScoringRepository,
 	type SubtestAttemptInsert,
-	type SubtestQuestionRepository,
-	type TryoutAdminRepository,
-	type TryoutAdminTransaction,
 	type TryoutRepository,
 	type TryoutTransaction,
 } from "./repository";
-
-export type AdminScoringRepository = Pick<ScoringRepository, "getTryoutIdBySubtestId" | "recalculateTryoutScores">;
-
-export type TryoutAdminServiceDependencies = {
-	tryoutAdminRepository: Omit<TryoutAdminRepository, "getRecentTryoutsWithCounts">;
-	accessCodeRepository: AccessCodeRepository;
-	subtestQuestionRepository: SubtestQuestionRepository;
-	scoringRepository?: AdminScoringRepository;
-	withTransaction?: <T>(
-		fn: (
-			tx: TryoutAdminTransaction<Omit<TryoutAdminRepository, "getRecentTryoutsWithCounts">, SubtestQuestionRepository>,
-		) => Promise<T>,
-	) => Promise<T>;
-};
 
 export type CreateTryoutInput = {
 	title: string;
@@ -135,21 +111,291 @@ export type BySubtestInput = { subtestId: number };
 export type AddQuestionInput = { subtestId: number; questionId: number; order?: number };
 export type BulkQuestionsInput = { subtestId: number; questionIds: number[] };
 
-const noopAdminScoring: AdminScoringRepository = {
-	getTryoutIdBySubtestId: async () => undefined,
-	recalculateTryoutScores: async () => {},
+export type StartTryoutInput = {
+	id: number;
+	imageUrl?: string;
+	useCredit?: boolean;
+	accessCode?: string;
+	retake?: boolean;
 };
 
-export function createTryoutAdminService({
-	tryoutAdminRepository,
-	accessCodeRepository,
-	subtestQuestionRepository,
-	scoringRepository = noopAdminScoring,
-	withTransaction = (fn) => fn({ tryoutAdminRepository, subtestQuestionRepository, scoringRepository }),
-}: TryoutAdminServiceDependencies) {
+const INVALID_START_ERRORS = {
+	subtest_not_found: ["NOT_FOUND", "Subtest tidak ditemukan"],
+	attempt_finished: ["BAD_REQUEST", "Tryout telah berakhir"],
+	prerequisite_not_finished: ["BAD_REQUEST", "Selesaikan subtest sebelumnya terlebih dahulu"],
+} as const;
+
+export type SaveAnswerInput =
+	| { tryoutId: number; questionId: number; answerType: "choice"; selectedChoiceId: number }
+	| { tryoutId: number; questionId: number; answerType: "complex"; selectedChoiceIds: number[] }
+	| { tryoutId: number; questionId: number; answerType: "essay"; essayAnswer: string };
+
+type AttemptScoringContext = {
+	category?: TryoutCategory;
+	tryoutSubtestIds?: number[];
+};
+
+async function calculateScores(
+	tryoutRepository: TryoutRepository,
+	attemptId: number,
+	context?: AttemptScoringContext,
+): Promise<TryoutScoreResult> {
+	const category = context?.category ?? "utbk";
+	const [subtestAttempts, userAnswers] = await Promise.all([
+		tryoutRepository.getSubtestAttemptScoreInputsByAttemptId(attemptId),
+		tryoutRepository.getAnswersWithSelectedChoiceByAttemptId(attemptId),
+	]);
+	const allSubtestIds = Array.from(
+		new Set([...subtestAttempts.map((sa) => sa.subtestId), ...(context?.tryoutSubtestIds ?? [])]),
+	);
+	if (allSubtestIds.length === 0) {
+		return { subtests: [], totalScore: 0 };
+	}
+
+	const answerMap = new Map(userAnswers.map((answer) => [answer.questionId, answer]));
+	const joinedQuestions = await tryoutRepository.getSubtestQuestionsForScoringBySubtestIds(allSubtestIds);
+	const questionsBySubtest = new Map<number, number[]>();
+	const questionMap = new Map<number, { id: number; type: QuestionType; essayCorrectAnswer: string | null }>();
+	const complexQuestionIds: number[] = [];
+
+	for (const row of joinedQuestions) {
+		pushToGroup(questionsBySubtest, row.subtestId, row.questionId);
+		if (!questionMap.has(row.questionId)) {
+			questionMap.set(row.questionId, {
+				id: row.questionId,
+				type: row.type,
+				essayCorrectAnswer: row.essayCorrectAnswer,
+			});
+			if (row.type === "multiple_choice_complex") {
+				complexQuestionIds.push(row.questionId);
+			}
+		}
+	}
+	const allComplexChoices =
+		complexQuestionIds.length > 0 ? await tryoutRepository.getChoiceCorrectnessByQuestionIds(complexQuestionIds) : [];
+	const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
+	for (const choice of allComplexChoices) {
+		pushToGroup(choicesByQuestion, choice.questionId, { id: choice.id, isCorrect: choice.isCorrect });
+	}
+
+	const subtestScores: SubtestScoreResult[] = [];
+	const subtestScoreBySubtestId = new Map<number, number>();
+
+	for (const subtestAttempt of subtestAttempts) {
+		const subtestQuestionIds = questionsBySubtest.get(subtestAttempt.subtestId) ?? [];
+		if (subtestQuestionIds.length === 0) {
+			continue;
+		}
+
+		let correctCount = 0;
+		const totalCount = subtestQuestionIds.length;
+
+		for (const questionId of subtestQuestionIds) {
+			const userAnswer = answerMap.get(questionId);
+			const questionData = questionMap.get(questionId);
+			if (!userAnswer || !questionData) {
+				continue;
+			}
+
+			if (questionData.type === "multiple_choice") {
+				if (scoreMultipleChoice(userAnswer.selectedChoiceCorrect)) {
+					correctCount++;
+				}
+			} else if (questionData.type === "multiple_choice_complex") {
+				const selectedIds = userAnswer.selectedChoiceIds ?? [];
+				const choices = choicesByQuestion.get(questionId) ?? [];
+				if (scoreComplexChoice(selectedIds, choices)) {
+					correctCount++;
+				}
+			} else if (questionData.type === "essay") {
+				if (scoreEssay(userAnswer.essayAnswer, questionData.essayCorrectAnswer)) {
+					correctCount++;
+				}
+			}
+		}
+
+		const score = getScoreFromMap(subtestAttempt.scoringMap, correctCount, totalCount, category);
+		subtestScoreBySubtestId.set(subtestAttempt.subtestId, score);
+		subtestScores.push({
+			subtestAttemptId: subtestAttempt.id,
+			subtestId: subtestAttempt.subtestId,
+			score,
+			correct: correctCount,
+			total: totalCount,
+		});
+	}
+
+	const scoresForTotal: number[] = [];
+	for (const subtestId of allSubtestIds) {
+		const subtestQuestionIds = questionsBySubtest.get(subtestId) ?? [];
+		if (subtestQuestionIds.length === 0) {
+			continue;
+		}
+		scoresForTotal.push(subtestScoreBySubtestId.get(subtestId) ?? 0);
+	}
+
+	const totalScore = calcTotalScore(scoresForTotal, category);
+	return { subtests: subtestScores, totalScore };
+}
+
+const EXPIRED_ATTEMPT_BATCH = 200;
+
+export type TryoutServiceDependencies = {
+	tryoutRepository: TryoutRepository;
+	withTransaction?: <T>(fn: (tx: TryoutTransaction) => Promise<T>) => Promise<T>;
+	reconcileFindAttempt?: (
+		tryoutId: number,
+		userId: string,
+		now: Date,
+	) => Promise<{ attempt: AttemptWithSubtestAttempts | undefined; phase: TimelinePhase }>;
+};
+
+export function createTryoutService({
+	tryoutRepository,
+	withTransaction = runInTransaction,
+	reconcileFindAttempt: reconcileFindAttemptOverride,
+}: TryoutServiceDependencies) {
+	async function closeAndScoreAttempt(
+		tx: Pick<TryoutTransaction, "tryoutRepository">,
+		attemptId: number,
+		completedAt?: Date,
+		options?: AttemptScoringContext & { autoSubmitted?: boolean },
+	) {
+		await tx.tryoutRepository.finishAttempt(attemptId, { completedAt, autoSubmitted: options?.autoSubmitted ?? true });
+		const scores = await calculateScores(tx.tryoutRepository, attemptId, {
+			category: options?.category,
+			tryoutSubtestIds: options?.tryoutSubtestIds,
+		});
+		await tx.tryoutRepository.updateAttemptScores(attemptId, scores);
+		return scores;
+	}
+
+	async function finalizeAttempt(attemptId: number, now = new Date()): Promise<void> {
+		await withTransaction(async (tx) => {
+			const { tryoutRepository } = tx;
+			await tryoutRepository.lockAttemptByIdForUpdate(attemptId);
+			const attempt = await tryoutRepository.getAttemptForSubmissionById(attemptId);
+			if (attempt?.status === "finished") return;
+			if (attempt?.tryout) {
+				const missing = planMissingSubtestsForFinalization(toTimelineInput(attempt, attempt.tryout.subtests), now);
+				await tryoutRepository.createSubtestAttempts(
+					missing.map(({ kind: _k, ...subtestAttempt }) => ({ tryoutAttemptId: attemptId, ...subtestAttempt })),
+				);
+			}
+			await closeAndScoreAttempt(tx, attemptId, now, {
+				autoSubmitted: true,
+				category: attempt?.tryout?.category,
+				tryoutSubtestIds: attempt?.tryout?.subtests.map((subtest) => subtest.id),
+			});
+		});
+	}
+
+	async function finalizeExpiredAttempt(attemptId: number): Promise<void> {
+		await withErrorFallback("Gagal menyimpan skor tryout.", () => finalizeAttempt(attemptId));
+	}
+
+	async function applyTimelineMutations(
+		tx: Pick<TryoutTransaction, "tryoutRepository">,
+		attemptId: number,
+		mutations: TimelineMutation[],
+		scoringContext?: AttemptScoringContext,
+	) {
+		const { tryoutRepository } = tx;
+		const inserts: SubtestAttemptInsert[] = [];
+		for (const mutation of mutations) {
+			if (mutation.kind === "finish_subtest") {
+				await tryoutRepository.finishSubtestAttempt(mutation.subtestAttemptId, {
+					completedAt: mutation.completedAt,
+					autoSubmitted: mutation.autoSubmitted,
+				});
+			} else if (mutation.kind === "insert_subtest") {
+				const { kind: _kind, ...values } = mutation;
+				inserts.push({ tryoutAttemptId: attemptId, ...values });
+			}
+		}
+		const insertedSubtests = await tryoutRepository.createSubtestAttempts(inserts);
+		let scores: TryoutScoreResult | null = null;
+		for (const mutation of mutations) {
+			if (mutation.kind === "set_break")
+				await tryoutRepository.updateAttemptBreakAndDeadline(attemptId, mutation.breakEndsAt, mutation.overallDeadline);
+			if (mutation.kind === "finish_attempt") {
+				scores = await withErrorFallback("Gagal menyimpan skor tryout.", () =>
+					closeAndScoreAttempt(tx, attemptId, mutation.completedAt, {
+						autoSubmitted: true,
+						category: scoringContext?.category,
+						tryoutSubtestIds: scoringContext?.tryoutSubtestIds,
+					}),
+				);
+			}
+		}
+		return { insertedSubtests, scores };
+	}
+
+	async function reconcileFindAttempt(tryoutId: number, userId: string, now = new Date()) {
+		return withErrorFallback("Gagal memproses batas waktu subtest.", () =>
+			withTransaction(async (tx) => {
+				const { tryoutRepository } = tx;
+				await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(tryoutId, userId);
+				const attempt = await tryoutRepository.getAttemptForSubmissionByTryoutIdAndUserId(tryoutId, userId);
+				if (!attempt || attempt.isRevoked || !attempt.tryout) {
+					return { attempt, phase: { phase: "finished" as const, autoSubmittedSubtestId: null } };
+				}
+
+				const reconciled = reconcileTimeline(toTimelineInput(attempt, attempt.tryout.subtests), now);
+				if (reconciled.mutations.length === 0) return { attempt, phase: reconciled.phase };
+
+				await applyTimelineMutations(tx, attempt.id, reconciled.mutations, {
+					category: attempt.tryout.category,
+					tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
+				});
+				return {
+					attempt: (await tryoutRepository.getAttemptForSubmissionByTryoutIdAndUserId(tryoutId, userId)) ?? attempt,
+					phase: reconciled.phase,
+				};
+			}),
+		);
+	}
+
+	const reconcileAttempt = reconcileFindAttemptOverride ?? reconcileFindAttempt;
+
+	async function requireActiveSubtest(tryoutId: number, userId: string) {
+		const attempt = await tryoutRepository.getOngoingAttemptByTryoutIdAndUserId(tryoutId, userId);
+		if (!attempt) throw new DomainError("BAD_REQUEST", "Tidak ada pengerjaan yang aktif");
+
+		const now = new Date();
+		if (attempt.breakEndsAt && attempt.breakEndsAt > now) throw new DomainError("BAD_REQUEST", "Subtes belum dimulai");
+
+		const subtest = attempt.subtestAttempts.find((item) => item.status === "ongoing");
+		if (!subtest) {
+			throw new DomainError(
+				"BAD_REQUEST",
+				attempt.breakEndsAt !== null ? "Subtes belum dimulai" : "Tidak ada subtest yang aktif",
+			);
+		}
+		if (subtest.deadline && subtest.deadline <= now) {
+			throw new DomainError("BAD_REQUEST", "Batas waktu subtest telah habis");
+		}
+
+		return { attemptId: attempt.id, subtestId: subtest.subtestId };
+	}
+
+	async function requireQuestionInActiveSubtest(tryoutId: number, questionId: number, userId: string) {
+		const { attemptId, subtestId } = await requireActiveSubtest(tryoutId, userId);
+		const belongs = await tryoutRepository.isQuestionInSubtest(subtestId, questionId);
+		if (!belongs) {
+			throw new DomainError("BAD_REQUEST", "Soal tidak termasuk dalam subtes yang sedang aktif");
+		}
+		return attemptId;
+	}
+
 	return {
+		applyTimelineMutations,
+		finalizeExpiredAttempt,
+		reconcileFindAttempt,
+		requireActiveSubtest,
+
 		async createTryout(input: CreateTryoutInput) {
-			const created = await tryoutAdminRepository.createTryout({
+			const created = await tryoutRepository.createTryout({
 				title: input.title,
 				description: input.description ?? null,
 				category: input.category,
@@ -161,12 +407,12 @@ export function createTryoutAdminService({
 			return { message: "Tryout berhasil dibuat", id: created.id };
 		},
 
-		async getTryouts(input: ListTryoutInput) {
+		async getTryoutsForAdmin(input: ListTryoutInput) {
 			const { limit, backward: isBackward, cursorId, hasCursor } = decodeIdPage(input, 10);
 			const newestFirst = input.sort !== "terlama";
 
 			const [rows, totalCount] = await Promise.all([
-				tryoutAdminRepository.getTryoutsForAdmin({
+				tryoutRepository.getTryoutsForAdmin({
 					limit,
 					backward: isBackward,
 					cursorId,
@@ -175,7 +421,7 @@ export function createTryoutAdminService({
 					status: input.status,
 					newestFirst,
 				}),
-				tryoutAdminRepository.countTryoutsForAdmin({
+				tryoutRepository.countTryoutsForAdmin({
 					search: input.search,
 					category: input.category,
 					status: input.status,
@@ -187,11 +433,11 @@ export function createTryoutAdminService({
 			return { items, pageInfo: { ...pageInfo, totalCount } };
 		},
 
-		async getTryout(input: { id: number }) {
-			const tryoutData = await tryoutAdminRepository.getTryoutById(input.id);
+		async getTryoutForAdmin(input: { id: number }) {
+			const tryoutData = await tryoutRepository.getTryoutById(input.id);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
-			const subtestsData = await tryoutAdminRepository.getSubtestsByTryoutId(input.id);
+			const subtestsData = await tryoutRepository.getSubtestsByTryoutId(input.id);
 
 			return {
 				tryout: tryoutData,
@@ -212,15 +458,15 @@ export function createTryoutAdminService({
 				updatedAt: new Date(),
 			};
 
-			await withTransaction(async ({ tryoutAdminRepository: txAdmin, scoringRepository: txScoring }) => {
-				const existing = await txAdmin.getTryoutById(input.id);
+			await withTransaction(async ({ tryoutRepository }) => {
+				const existing = await tryoutRepository.getTryoutById(input.id);
 				if (!existing) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
-				const updated = await txAdmin.updateTryout(input.id, updateData);
+				const updated = await tryoutRepository.updateTryout(input.id, updateData);
 				if (!updated) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 				if (input.category !== undefined && isTkaCategory(existing.category) !== isTkaCategory(input.category)) {
-					await txScoring.recalculateTryoutScores([input.id]);
+					await tryoutRepository.recalculateTryoutScores([input.id]);
 				}
 			});
 
@@ -228,17 +474,17 @@ export function createTryoutAdminService({
 		},
 
 		async removeTryout(input: { id: number }) {
-			const removed = await tryoutAdminRepository.deleteTryout(input.id);
+			const removed = await tryoutRepository.deleteTryout(input.id);
 			if (!removed) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 			return { message: "Tryout berhasil dihapus" };
 		},
 
 		async getAccessCodes(input: ListAccessCodeInput) {
-			return await accessCodeRepository.getAccessCodesByTryoutId(input.id);
+			return await tryoutRepository.getAccessCodesByTryoutId(input.id);
 		},
 
 		async createAccessCode(input: CreateAccessCodeInput) {
-			const existingTryout = await tryoutAdminRepository.getTryoutIdById(input.id);
+			const existingTryout = await tryoutRepository.getTryoutIdById(input.id);
 			if (!existingTryout) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 			if (input.maxUses !== undefined && input.maxUses <= 0) {
@@ -248,10 +494,10 @@ export function createTryoutAdminService({
 			const plainCode = (input.code?.trim() || generateAccessCode()).toUpperCase();
 			const codeHash = hashAccessCode(plainCode);
 
-			const duplicate = await accessCodeRepository.getAccessCodeByTryoutIdAndCodeHash(input.id, codeHash);
+			const duplicate = await tryoutRepository.getAccessCodeByTryoutIdAndCodeHash(input.id, codeHash);
 			if (duplicate) throw new DomainError("BAD_REQUEST", "Kode akses sudah ada untuk tryout ini");
 
-			const created = await accessCodeRepository.createAccessCode({
+			const created = await tryoutRepository.createAccessCode({
 				tryoutId: input.id,
 				codeHash,
 				codePreview: plainCode,
@@ -268,7 +514,7 @@ export function createTryoutAdminService({
 		},
 
 		async updateAccessCodeStatus(input: UpdateAccessCodeStatusInput) {
-			const updated = await accessCodeRepository.updateAccessCodeStatus(input.id, input.accessCodeId, input.isActive);
+			const updated = await tryoutRepository.updateAccessCodeStatus(input.id, input.accessCodeId, input.isActive);
 			if (!updated) throw new DomainError("NOT_FOUND", "Kode akses tidak ditemukan");
 			return updated;
 		},
@@ -276,7 +522,7 @@ export function createTryoutAdminService({
 		async getAttempts(input: PaginatedByTryoutInput) {
 			const { limit, backward: isBackward, cursorId, hasCursor } = decodeIdPage(input, 10);
 
-			const rows = await tryoutAdminRepository.getAttemptsWithUsersByTryoutId(input.id, {
+			const rows = await tryoutRepository.getAttemptsWithUsersByTryoutId(input.id, {
 				limit,
 				backward: isBackward,
 				cursorId,
@@ -295,8 +541,8 @@ export function createTryoutAdminService({
 
 			if (attemptIds.length > 0) {
 				const [subtestAttempts, attemptRanks] = await Promise.all([
-					tryoutAdminRepository.getSubtestAttemptScoresByAttemptIds(attemptIds),
-					tryoutAdminRepository.getAttemptRanksByTryoutId(input.id, attemptIds),
+					tryoutRepository.getSubtestAttemptScoresByAttemptIds(attemptIds),
+					tryoutRepository.getAttemptRanksByTryoutId(input.id, attemptIds),
 				]);
 				for (const subtestAttempt of subtestAttempts) {
 					const attempts = subtestAttemptsByAttemptId.get(subtestAttempt.tryoutAttemptId) ?? [];
@@ -324,16 +570,16 @@ export function createTryoutAdminService({
 		},
 
 		async exportAttempts(input: { id: number; includeRetakes?: boolean }) {
-			const tryoutData = await tryoutAdminRepository.getTryoutById(input.id);
+			const tryoutData = await tryoutRepository.getTryoutById(input.id);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 			const [subtests, attempts] = await Promise.all([
-				tryoutAdminRepository.getSubtestsByTryoutId(input.id),
-				tryoutAdminRepository.getExportAttemptsByTryoutId(input.id, input.includeRetakes ?? false),
+				tryoutRepository.getSubtestsByTryoutId(input.id),
+				tryoutRepository.getExportAttemptsByTryoutId(input.id, input.includeRetakes ?? false),
 			]);
 			const scores =
 				attempts.length > 0
-					? await tryoutAdminRepository.getExportSubtestScoresByAttemptIds(attempts.map((attempt) => attempt.id))
+					? await tryoutRepository.getExportSubtestScoresByAttemptIds(attempts.map((attempt) => attempt.id))
 					: [];
 			const scoresByAttemptId = new Map<number, (typeof scores)[number][]>();
 
@@ -374,19 +620,19 @@ export function createTryoutAdminService({
 		},
 
 		async getSubtest(input: { id: number }) {
-			const subtest = await tryoutAdminRepository.getSubtestById(input.id);
+			const subtest = await tryoutRepository.getSubtestById(input.id);
 			if (!subtest) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
 			return subtest;
 		},
 
 		async createSubtest(input: CreateSubtestInput) {
-			const tryoutExists = await tryoutAdminRepository.getTryoutIdById(input.tryoutId);
+			const tryoutExists = await tryoutRepository.getTryoutIdById(input.tryoutId);
 			if (!tryoutExists) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
-			const maxOrder = await tryoutAdminRepository.getMaxSubtestOrderByTryoutId(input.tryoutId);
+			const maxOrder = await tryoutRepository.getMaxSubtestOrderByTryoutId(input.tryoutId);
 			const nextOrder = (maxOrder ?? 0) + 1;
 
-			const created = await tryoutAdminRepository.createSubtest({
+			const created = await tryoutRepository.createSubtest({
 				tryoutId: input.tryoutId,
 				name: input.name,
 				description: input.description ?? null,
@@ -414,17 +660,17 @@ export function createTryoutAdminService({
 				updatedAt: new Date(),
 			};
 
-			await withTransaction(async ({ tryoutAdminRepository: txAdmin, scoringRepository: txScoring }) => {
-				const existing = await txAdmin.getSubtestById(input.id);
+			await withTransaction(async ({ tryoutRepository }) => {
+				const existing = await tryoutRepository.getSubtestById(input.id);
 				if (!existing) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
 
-				const updated = await txAdmin.updateSubtest(input.id, updateData);
+				const updated = await tryoutRepository.updateSubtest(input.id, updateData);
 				if (!updated) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
 
 				if (input.scoringMap !== undefined && !areScoringMapsEqual(existing.scoringMap, input.scoringMap)) {
-					const parentTryout = await txAdmin.getTryoutById(existing.tryoutId);
+					const parentTryout = await tryoutRepository.getTryoutById(existing.tryoutId);
 					if (parentTryout && !isTkaCategory(parentTryout.category)) {
-						await txScoring.recalculateTryoutScores([existing.tryoutId]);
+						await tryoutRepository.recalculateTryoutScores([existing.tryoutId]);
 					}
 				}
 			});
@@ -433,19 +679,19 @@ export function createTryoutAdminService({
 		},
 
 		async removeSubtest(input: { id: number }) {
-			await withTransaction(async ({ tryoutAdminRepository: txAdmin, scoringRepository: txScoring }) => {
-				const tryoutId = await txScoring.getTryoutIdBySubtestId(input.id);
-				const removed = await txAdmin.deleteSubtest(input.id);
+			await withTransaction(async ({ tryoutRepository }) => {
+				const tryoutId = await tryoutRepository.getTryoutIdBySubtestId(input.id);
+				const removed = await tryoutRepository.deleteSubtest(input.id);
 				if (!removed) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
 
 				const affectedTryoutId = tryoutId ?? removed.tryoutId;
-				await txScoring.recalculateTryoutScores([affectedTryoutId]);
+				await tryoutRepository.recalculateTryoutScores([affectedTryoutId]);
 			});
 			return { message: "Subtest berhasil dihapus" };
 		},
 
 		async getSubtestQuestions(input: BySubtestInput) {
-			const questionsData = await subtestQuestionRepository.getSubtestQuestionsBySubtestId(input.subtestId);
+			const questionsData = await tryoutRepository.getSubtestQuestionsBySubtestId(input.subtestId);
 			return {
 				questions: questionsData.map((question) => ({
 					...question,
@@ -458,26 +704,26 @@ export function createTryoutAdminService({
 		},
 
 		async addQuestionToSubtest(input: AddQuestionInput) {
-			await withTransaction(async ({ subtestQuestionRepository: txSubtestQuestions, scoringRepository: txScoring }) => {
+			await withTransaction(async ({ tryoutRepository }) => {
 				let nextOrder = input.order;
 				if (nextOrder === undefined) {
-					const maxOrder = await txSubtestQuestions.getMaxSubtestQuestionOrderBySubtestId(input.subtestId);
+					const maxOrder = await tryoutRepository.getMaxSubtestQuestionOrderBySubtestId(input.subtestId);
 					nextOrder = (maxOrder ?? 0) + 1;
 				}
 
-				const existing = await txSubtestQuestions.getSubtestQuestionBySubtestIdAndQuestionId(
+				const existing = await tryoutRepository.getSubtestQuestionBySubtestIdAndQuestionId(
 					input.subtestId,
 					input.questionId,
 				);
 				if (existing) throw new DomainError("BAD_REQUEST", "Question sudah ada di subtest ini");
 
-				const tryoutId = await txScoring.getTryoutIdBySubtestId(input.subtestId);
-				await txSubtestQuestions.createSubtestQuestions([
+				const tryoutId = await tryoutRepository.getTryoutIdBySubtestId(input.subtestId);
+				await tryoutRepository.createSubtestQuestions([
 					{ subtestId: input.subtestId, questionId: input.questionId, order: nextOrder },
 				]);
 
 				if (tryoutId !== undefined) {
-					await txScoring.recalculateTryoutScores([tryoutId]);
+					await tryoutRepository.recalculateTryoutScores([tryoutId]);
 				}
 			});
 
@@ -489,35 +735,33 @@ export function createTryoutAdminService({
 				throw new DomainError("BAD_REQUEST", "Question IDs tidak boleh kosong");
 			}
 
-			const addedCount = await withTransaction(
-				async ({ subtestQuestionRepository: txSubtestQuestions, scoringRepository: txScoring }) => {
-					const existingQuestions = await txSubtestQuestions.getSubtestQuestionIdsBySubtestId(input.subtestId);
-					const existingIds = existingQuestions.map((question) => question.questionId);
-					const newQuestionIds = input.questionIds.filter((id) => !existingIds.includes(id));
+			const addedCount = await withTransaction(async ({ tryoutRepository }) => {
+				const existingQuestions = await tryoutRepository.getSubtestQuestionIdsBySubtestId(input.subtestId);
+				const existingIds = existingQuestions.map((question) => question.questionId);
+				const newQuestionIds = input.questionIds.filter((id) => !existingIds.includes(id));
 
-					if (newQuestionIds.length === 0) {
-						throw new DomainError("BAD_REQUEST", "Semua question sudah ada di subtest ini");
-					}
+				if (newQuestionIds.length === 0) {
+					throw new DomainError("BAD_REQUEST", "Semua question sudah ada di subtest ini");
+				}
 
-					const maxOrder = await txSubtestQuestions.getMaxSubtestQuestionOrderBySubtestId(input.subtestId);
-					const startOrder = (maxOrder ?? 0) + 1;
-					const tryoutId = await txScoring.getTryoutIdBySubtestId(input.subtestId);
+				const maxOrder = await tryoutRepository.getMaxSubtestQuestionOrderBySubtestId(input.subtestId);
+				const startOrder = (maxOrder ?? 0) + 1;
+				const tryoutId = await tryoutRepository.getTryoutIdBySubtestId(input.subtestId);
 
-					await txSubtestQuestions.createSubtestQuestions(
-						newQuestionIds.map((questionId, index) => ({
-							subtestId: input.subtestId,
-							questionId,
-							order: startOrder + index,
-						})),
-					);
+				await tryoutRepository.createSubtestQuestions(
+					newQuestionIds.map((questionId, index) => ({
+						subtestId: input.subtestId,
+						questionId,
+						order: startOrder + index,
+					})),
+				);
 
-					if (tryoutId !== undefined) {
-						await txScoring.recalculateTryoutScores([tryoutId]);
-					}
+				if (tryoutId !== undefined) {
+					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+				}
 
-					return newQuestionIds.length;
-				},
-			);
+				return newQuestionIds.length;
+			});
 
 			return {
 				message: "Questions berhasil ditambahkan ke subtest",
@@ -530,16 +774,14 @@ export function createTryoutAdminService({
 				throw new DomainError("BAD_REQUEST", "Question IDs tidak boleh kosong");
 			}
 
-			const removedCount = await withTransaction(
-				async ({ subtestQuestionRepository: txSubtestQuestions, scoringRepository: txScoring }) => {
-					const tryoutId = await txScoring.getTryoutIdBySubtestId(input.subtestId);
-					const removed = await txSubtestQuestions.deleteSubtestQuestions(input.subtestId, input.questionIds);
-					if (removed.length > 0 && tryoutId !== undefined) {
-						await txScoring.recalculateTryoutScores([tryoutId]);
-					}
-					return removed.length;
-				},
-			);
+			const removedCount = await withTransaction(async ({ tryoutRepository }) => {
+				const tryoutId = await tryoutRepository.getTryoutIdBySubtestId(input.subtestId);
+				const removed = await tryoutRepository.deleteSubtestQuestions(input.subtestId, input.questionIds);
+				if (removed.length > 0 && tryoutId !== undefined) {
+					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+				}
+				return removed.length;
+			});
 
 			return {
 				message: "Questions berhasil dihapus dari subtest",
@@ -548,73 +790,23 @@ export function createTryoutAdminService({
 		},
 
 		async updateSubtestQuestionOrder(input: { id: number; order: number }) {
-			const updated = await subtestQuestionRepository.updateSubtestQuestionOrder(input.id, input.order);
+			const updated = await tryoutRepository.updateSubtestQuestionOrder(input.id, input.order);
 			if (updated.length === 0) throw new DomainError("NOT_FOUND", "Question di subtest tidak ditemukan");
 			return { message: "Urutan question berhasil diperbarui" };
 		},
 
 		async removeQuestionFromSubtest(input: { subtestId: number; questionId: number }) {
-			await withTransaction(async ({ subtestQuestionRepository: txSubtestQuestions, scoringRepository: txScoring }) => {
-				const tryoutId = await txScoring.getTryoutIdBySubtestId(input.subtestId);
-				const removed = await txSubtestQuestions.deleteSubtestQuestions(input.subtestId, [input.questionId]);
+			await withTransaction(async ({ tryoutRepository }) => {
+				const tryoutId = await tryoutRepository.getTryoutIdBySubtestId(input.subtestId);
+				const removed = await tryoutRepository.deleteSubtestQuestions(input.subtestId, [input.questionId]);
 				if (removed.length === 0) throw new DomainError("NOT_FOUND", "Question di subtest tidak ditemukan");
 				if (tryoutId !== undefined) {
-					await txScoring.recalculateTryoutScores([tryoutId]);
+					await tryoutRepository.recalculateTryoutScores([tryoutId]);
 				}
 			});
 			return { message: "Question berhasil dihapus dari subtest" };
 		},
-	};
-}
 
-export const tryoutAdminService = createTryoutAdminService({
-	tryoutAdminRepository: createTryoutAdminRepository(db),
-	accessCodeRepository: createAccessCodeRepository(db),
-	subtestQuestionRepository: createSubtestQuestionRepository(db),
-	scoringRepository: createScoringRepository(db),
-	withTransaction: runAdminTransaction,
-});
-
-export type ReadRepository = Pick<
-	TryoutRepository,
-	| "getTryoutById"
-	| "getPublishedTryoutWithSubtestsById"
-	| "getPublishedTryoutPreviewById"
-	| "getAttemptByTryoutIdAndUserId"
-	| "getAttemptWithSubtestAttemptsByTryoutIdAndUserId"
-	| "getTryoutsForMember"
-	| "getActiveAttemptsByUserId"
-	| "getFeaturedTryoutByUserId"
-	| "getAttemptHistoryByUserId"
-	| "getFinishedAttemptResultByIdAndUserId"
-	| "getFinishedAttemptsByTryoutIdAndUserId"
-	| "getAttemptForReviewByIdAndUserId"
-	| "getSubtestNameById"
-	| "getActiveSubtestQuestionsBySubtestIdAndAttemptId"
-	| "getReviewSubtestQuestionsBySubtestIdAndAttemptId"
-	| "getRankingsByTryoutId"
-	| "getRankingByTryoutIdAndUserId"
->;
-
-export type TryoutReadServiceDependencies = {
-	tryoutRepository: ReadRepository;
-	scoringRepository: Pick<
-		ScoringRepository,
-		"getSubtestScoringInputsByTryoutIds" | "getExportSubtestScoresByAttemptIds"
-	>;
-	reconcileFindAttempt: (
-		tryoutId: number,
-		userId: string,
-		now: Date,
-	) => Promise<{ attempt: AttemptWithSubtestAttempts | undefined; phase: TimelinePhase }>;
-};
-
-export function createTryoutReadService({
-	tryoutRepository,
-	reconcileFindAttempt,
-	scoringRepository,
-}: TryoutReadServiceDependencies) {
-	return {
 		async getTryouts(
 			input:
 				| {
@@ -726,7 +918,7 @@ export function createTryoutReadService({
 			const now = new Date();
 			const initialReconciled = reconcileTimeline(toTimelineInput(initialAttempt, tryoutData.subtests), now);
 			const reconciled =
-				initialReconciled.mutations.length > 0 ? await reconcileFindAttempt(input.id, caller.id, now) : null;
+				initialReconciled.mutations.length > 0 ? await reconcileAttempt(input.id, caller.id, now) : null;
 			const attempt = reconciled ? reconciled.attempt : initialAttempt;
 			if (!attempt || attempt.isRevoked) {
 				throw new DomainError("UNAUTHORIZED", "Gagal menemukan pengerjaan tryout.");
@@ -815,7 +1007,7 @@ export function createTryoutReadService({
 		async getAttemptHistory(caller: Session["user"]) {
 			const attempts = await tryoutRepository.getAttemptHistoryByUserId(caller.id);
 			if (attempts.length === 0) return [];
-			const scoringInputs = await scoringRepository.getSubtestScoringInputsByTryoutIds(
+			const scoringInputs = await tryoutRepository.getSubtestScoringInputsByTryoutIds(
 				attempts.map((attempt) => attempt.tryout.id),
 			);
 			const inputsByTryout = new Map<number, typeof scoringInputs>();
@@ -835,8 +1027,8 @@ export function createTryoutReadService({
 			if (!attempt) throw new DomainError("NOT_FOUND", "Gagal menemukan pengerjaan tryout.");
 
 			const [scoringInputs, subtestScoreRows, userAttempts] = await Promise.all([
-				scoringRepository.getSubtestScoringInputsByTryoutIds([attempt.tryout.id]),
-				scoringRepository.getExportSubtestScoresByAttemptIds([attempt.id]),
+				tryoutRepository.getSubtestScoringInputsByTryoutIds([attempt.tryout.id]),
+				tryoutRepository.getExportSubtestScoresByAttemptIds([attempt.id]),
 				tryoutRepository.getFinishedAttemptsByTryoutIdAndUserId(attempt.tryout.id, caller.id),
 			]);
 			const countsBySubtestId = new Map(
@@ -948,46 +1140,7 @@ export function createTryoutReadService({
 				questions,
 			};
 		},
-	};
-}
 
-export const tryoutReadService = createTryoutReadService({
-	tryoutRepository: createTryoutRepository(db),
-	scoringRepository: createScoringRepository(db),
-	reconcileFindAttempt: (tryoutId, userId, now) => submitService.reconcileFindAttempt(tryoutId, userId, now),
-});
-
-export type StartTryoutRepository = Pick<
-	TryoutRepository,
-	| "getPublishedTryoutWithSubtestsById"
-	| "getAttemptByTryoutIdAndUserId"
-	| "lockAttemptByTryoutIdAndUserIdForUpdate"
-	| "createAttempt"
-	| "createSubtestAttempt"
->;
-
-export type StartTryoutServiceDependencies = {
-	tryoutRepository: StartTryoutRepository;
-	withTransaction: <T>(
-		fn: (tx: Omit<TryoutTransaction<StartTryoutRepository>, "scoringRepository">) => Promise<T>,
-	) => Promise<T>;
-	reconcileFindAttempt?: (tryoutId: number, userId: string, now: Date) => Promise<unknown>;
-};
-
-export type StartTryoutInput = {
-	id: number;
-	imageUrl?: string;
-	useCredit?: boolean;
-	accessCode?: string;
-	retake?: boolean;
-};
-
-export function createStartTryoutService({
-	tryoutRepository,
-	reconcileFindAttempt,
-	withTransaction,
-}: StartTryoutServiceDependencies) {
-	return {
 		async startTryout(input: StartTryoutInput, caller: Session["user"]) {
 			const [tryoutData, initialAttempt] = await Promise.all([
 				tryoutRepository.getPublishedTryoutWithSubtestsById(input.id),
@@ -1006,10 +1159,9 @@ export function createStartTryoutService({
 				!existingAttempt.isRevoked &&
 				existingAttempt.status === "ongoing" &&
 				input.retake &&
-				existingAttempt.deadline <= now &&
-				reconcileFindAttempt
+				existingAttempt.deadline <= now
 			) {
-				await reconcileFindAttempt(input.id, caller.id, now);
+				await reconcileAttempt(input.id, caller.id, now);
 				existingAttempt = await tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id);
 			}
 			if (!existingAttempt) {
@@ -1099,36 +1251,7 @@ export function createStartTryoutService({
 				overallDeadline,
 			};
 		},
-	};
-}
 
-export const startTryoutService = createStartTryoutService({
-	tryoutRepository: createTryoutRepository(db),
-	withTransaction: runInTransaction,
-	reconcileFindAttempt: (tryoutId, userId, now) => submitService.reconcileFindAttempt(tryoutId, userId, now),
-});
-
-export type StartSubtestRepository = Pick<
-	TryoutRepository,
-	"lockAttemptByTryoutIdAndUserIdForUpdate" | "getAttemptForSubtestStartByTryoutIdAndUserId"
-> &
-	TimelineMutationRepository;
-
-export type StartSubtestServiceDependencies = {
-	tryoutRepository?: StartSubtestRepository;
-	withTransaction?: <T>(fn: (tx: TryoutTransaction<StartSubtestRepository, SubmitScoring>) => Promise<T>) => Promise<T>;
-};
-
-const INVALID_START_ERRORS = {
-	subtest_not_found: ["NOT_FOUND", "Subtest tidak ditemukan"],
-	attempt_finished: ["BAD_REQUEST", "Tryout telah berakhir"],
-	prerequisite_not_finished: ["BAD_REQUEST", "Selesaikan subtest sebelumnya terlebih dahulu"],
-} as const;
-
-export function createStartSubtestService({
-	withTransaction = runInTransaction,
-}: StartSubtestServiceDependencies = {}) {
-	return {
 		async startSubtest(tryoutId: number, subtestId: number, userId: string, now = new Date()) {
 			return withErrorFallback("Gagal memulai subtest.", () =>
 				withTransaction(async (tx) => {
@@ -1150,15 +1273,10 @@ export function createStartSubtestService({
 						throw new DomainError(code, message);
 					}
 
-					const { insertedSubtests, scores } = await submitService.applyTimelineMutations(
-						tx,
-						attempt.id,
-						plan.mutations,
-						{
-							category: attempt.tryout.category,
-							tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
-						},
-					);
+					const { insertedSubtests, scores } = await applyTimelineMutations(tx, attempt.id, plan.mutations, {
+						category: attempt.tryout.category,
+						tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
+					});
 					const created = insertedSubtests.find((row) => row.subtestId === subtestId);
 					if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memulai subtest");
 
@@ -1167,54 +1285,6 @@ export function createStartSubtestService({
 				}),
 			);
 		},
-	};
-}
-
-export const startSubtestService = createStartSubtestService({ withTransaction: runInTransaction });
-
-export type ActiveSubtestRepository = Pick<
-	TryoutRepository,
-	"getOngoingAttemptByTryoutIdAndUserId" | "isQuestionInSubtest" | "upsertAnswer" | "toggleAnswerDoubtful"
->;
-
-export type SaveAnswerInput =
-	| { tryoutId: number; questionId: number; answerType: "choice"; selectedChoiceId: number }
-	| { tryoutId: number; questionId: number; answerType: "complex"; selectedChoiceIds: number[] }
-	| { tryoutId: number; questionId: number; answerType: "essay"; essayAnswer: string };
-
-export function createActiveSubtestService({ tryoutRepository }: { tryoutRepository: ActiveSubtestRepository }) {
-	async function require(tryoutId: number, userId: string) {
-		const attempt = await tryoutRepository.getOngoingAttemptByTryoutIdAndUserId(tryoutId, userId);
-		if (!attempt) throw new DomainError("BAD_REQUEST", "Tidak ada pengerjaan yang aktif");
-
-		const now = new Date();
-		if (attempt.breakEndsAt && attempt.breakEndsAt > now) throw new DomainError("BAD_REQUEST", "Subtes belum dimulai");
-
-		const subtest = attempt.subtestAttempts.find((item) => item.status === "ongoing");
-		if (!subtest) {
-			throw new DomainError(
-				"BAD_REQUEST",
-				attempt.breakEndsAt !== null ? "Subtes belum dimulai" : "Tidak ada subtest yang aktif",
-			);
-		}
-		if (subtest.deadline && subtest.deadline <= now) {
-			throw new DomainError("BAD_REQUEST", "Batas waktu subtest telah habis");
-		}
-
-		return { attemptId: attempt.id, subtestId: subtest.subtestId };
-	}
-
-	async function requireQuestionInActiveSubtest(tryoutId: number, questionId: number, userId: string) {
-		const { attemptId, subtestId } = await require(tryoutId, userId);
-		const belongs = await tryoutRepository.isQuestionInSubtest(subtestId, questionId);
-		if (!belongs) {
-			throw new DomainError("BAD_REQUEST", "Soal tidak termasuk dalam subtes yang sedang aktif");
-		}
-		return attemptId;
-	}
-
-	return {
-		require,
 
 		async saveAnswer(input: SaveAnswerInput, userId: string) {
 			const attemptId = await requireQuestionInActiveSubtest(input.tryoutId, input.questionId, userId);
@@ -1235,266 +1305,6 @@ export function createActiveSubtestService({ tryoutRepository }: { tryoutReposit
 				tryoutRepository.toggleAnswerDoubtful(attemptId, input.questionId),
 			);
 			return { success: true as const };
-		},
-	};
-}
-
-export const activeSubtestService = createActiveSubtestService({
-	tryoutRepository: createTryoutRepository(db),
-});
-
-export type SubmitRepository = Pick<
-	TryoutRepository,
-	| "lockAttemptByTryoutIdAndUserIdForUpdate"
-	| "lockAttemptByIdForUpdate"
-	| "getAttemptForSubmissionByTryoutIdAndUserId"
-	| "getAttemptForSubmissionById"
-	| "getExpiredOngoingAttemptIds"
-	| "finishSubtestAttempt"
-	| "finishAttempt"
-	| "createSubtestAttempts"
-	| "updateAttemptBreakAndDeadline"
->;
-
-export type TimelineMutationRepository = Omit<
-	SubmitRepository,
-	| "lockAttemptByTryoutIdAndUserIdForUpdate"
-	| "lockAttemptByIdForUpdate"
-	| "getAttemptForSubmissionByTryoutIdAndUserId"
-	| "getAttemptForSubmissionById"
-	| "getExpiredOngoingAttemptIds"
->;
-
-export type SubmitScoring = Pick<
-	ScoringRepository,
-	| "getSubtestAttemptScoreInputsByAttemptId"
-	| "getAnswersWithSelectedChoiceByAttemptId"
-	| "getSubtestQuestionsForScoringBySubtestIds"
-	| "getChoiceCorrectnessByQuestionIds"
-	| "updateAttemptScores"
->;
-
-export type TimelineWriters = { tryoutRepository: TimelineMutationRepository; scoringRepository: SubmitScoring };
-export type SubmitServiceDependencies = {
-	tryoutRepository: SubmitRepository;
-	scoringRepository: SubmitScoring;
-	withTransaction: <T>(fn: (tx: TryoutTransaction<SubmitRepository, SubmitScoring>) => Promise<T>) => Promise<T>;
-};
-
-type AttemptScoringContext = {
-	category?: TryoutCategory;
-	tryoutSubtestIds?: number[];
-};
-
-async function calculateScores(
-	scoringRepository: SubmitScoring,
-	attemptId: number,
-	context?: AttemptScoringContext,
-): Promise<TryoutScoreResult> {
-	const category = context?.category ?? "utbk";
-	const [subtestAttempts, userAnswers] = await Promise.all([
-		scoringRepository.getSubtestAttemptScoreInputsByAttemptId(attemptId),
-		scoringRepository.getAnswersWithSelectedChoiceByAttemptId(attemptId),
-	]);
-	const allSubtestIds = Array.from(
-		new Set([...subtestAttempts.map((sa) => sa.subtestId), ...(context?.tryoutSubtestIds ?? [])]),
-	);
-	if (allSubtestIds.length === 0) {
-		return { subtests: [], totalScore: 0 };
-	}
-
-	const answerMap = new Map(userAnswers.map((answer) => [answer.questionId, answer]));
-	const joinedQuestions = await scoringRepository.getSubtestQuestionsForScoringBySubtestIds(allSubtestIds);
-	const questionsBySubtest = new Map<number, number[]>();
-	const questionMap = new Map<number, { id: number; type: QuestionType; essayCorrectAnswer: string | null }>();
-	const complexQuestionIds: number[] = [];
-
-	for (const row of joinedQuestions) {
-		pushToGroup(questionsBySubtest, row.subtestId, row.questionId);
-		if (!questionMap.has(row.questionId)) {
-			questionMap.set(row.questionId, {
-				id: row.questionId,
-				type: row.type,
-				essayCorrectAnswer: row.essayCorrectAnswer,
-			});
-			if (row.type === "multiple_choice_complex") {
-				complexQuestionIds.push(row.questionId);
-			}
-		}
-	}
-	const allComplexChoices =
-		complexQuestionIds.length > 0 ? await scoringRepository.getChoiceCorrectnessByQuestionIds(complexQuestionIds) : [];
-	const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
-	for (const choice of allComplexChoices) {
-		pushToGroup(choicesByQuestion, choice.questionId, { id: choice.id, isCorrect: choice.isCorrect });
-	}
-
-	const subtestScores: SubtestScoreResult[] = [];
-	const subtestScoreBySubtestId = new Map<number, number>();
-
-	for (const subtestAttempt of subtestAttempts) {
-		const subtestQuestionIds = questionsBySubtest.get(subtestAttempt.subtestId) ?? [];
-		if (subtestQuestionIds.length === 0) {
-			continue;
-		}
-
-		let correctCount = 0;
-		const totalCount = subtestQuestionIds.length;
-
-		for (const questionId of subtestQuestionIds) {
-			const userAnswer = answerMap.get(questionId);
-			const questionData = questionMap.get(questionId);
-			if (!userAnswer || !questionData) {
-				continue;
-			}
-
-			if (questionData.type === "multiple_choice") {
-				if (scoreMultipleChoice(userAnswer.selectedChoiceCorrect)) {
-					correctCount++;
-				}
-			} else if (questionData.type === "multiple_choice_complex") {
-				const selectedIds = userAnswer.selectedChoiceIds ?? [];
-				const choices = choicesByQuestion.get(questionId) ?? [];
-				if (scoreComplexChoice(selectedIds, choices)) {
-					correctCount++;
-				}
-			} else if (questionData.type === "essay") {
-				if (scoreEssay(userAnswer.essayAnswer, questionData.essayCorrectAnswer)) {
-					correctCount++;
-				}
-			}
-		}
-
-		const score = getScoreFromMap(subtestAttempt.scoringMap, correctCount, totalCount, category);
-		subtestScoreBySubtestId.set(subtestAttempt.subtestId, score);
-		subtestScores.push({
-			subtestAttemptId: subtestAttempt.id,
-			subtestId: subtestAttempt.subtestId,
-			score,
-			correct: correctCount,
-			total: totalCount,
-		});
-	}
-
-	const scoresForTotal: number[] = [];
-	for (const subtestId of allSubtestIds) {
-		const subtestQuestionIds = questionsBySubtest.get(subtestId) ?? [];
-		if (subtestQuestionIds.length === 0) {
-			continue;
-		}
-		scoresForTotal.push(subtestScoreBySubtestId.get(subtestId) ?? 0);
-	}
-
-	const totalScore = calcTotalScore(scoresForTotal, category);
-	return { subtests: subtestScores, totalScore };
-}
-
-const EXPIRED_ATTEMPT_BATCH = 200;
-
-export function createSubmitService({ tryoutRepository, withTransaction }: SubmitServiceDependencies) {
-	async function closeAndScoreAttempt(
-		tx: TimelineWriters,
-		attemptId: number,
-		completedAt?: Date,
-		options?: AttemptScoringContext & { autoSubmitted?: boolean },
-	) {
-		await tx.tryoutRepository.finishAttempt(attemptId, { completedAt, autoSubmitted: options?.autoSubmitted ?? true });
-		const scores = await calculateScores(tx.scoringRepository, attemptId, {
-			category: options?.category,
-			tryoutSubtestIds: options?.tryoutSubtestIds,
-		});
-		await tx.scoringRepository.updateAttemptScores(attemptId, scores);
-		return scores;
-	}
-
-	async function finalizeAttempt(attemptId: number, now = new Date()): Promise<void> {
-		await withTransaction(async (tx) => {
-			const { tryoutRepository } = tx;
-			await tryoutRepository.lockAttemptByIdForUpdate(attemptId);
-			const attempt = await tryoutRepository.getAttemptForSubmissionById(attemptId);
-			if (attempt?.status === "finished") return;
-			if (attempt?.tryout) {
-				const missing = planMissingSubtestsForFinalization(toTimelineInput(attempt, attempt.tryout.subtests), now);
-				await tryoutRepository.createSubtestAttempts(
-					missing.map(({ kind: _k, ...subtestAttempt }) => ({ tryoutAttemptId: attemptId, ...subtestAttempt })),
-				);
-			}
-			await closeAndScoreAttempt(tx, attemptId, now, {
-				autoSubmitted: true,
-				category: attempt?.tryout?.category,
-				tryoutSubtestIds: attempt?.tryout?.subtests.map((s) => s.id),
-			});
-		});
-	}
-
-	async function finalizeExpiredAttempt(attemptId: number): Promise<void> {
-		await withErrorFallback("Gagal menyimpan skor tryout.", () => finalizeAttempt(attemptId));
-	}
-
-	async function applyTimelineMutations(
-		tx: TimelineWriters,
-		attemptId: number,
-		mutations: TimelineMutation[],
-		scoringContext?: AttemptScoringContext,
-	) {
-		const { tryoutRepository } = tx;
-		const inserts: SubtestAttemptInsert[] = [];
-		for (const mutation of mutations) {
-			if (mutation.kind === "finish_subtest") {
-				await tryoutRepository.finishSubtestAttempt(mutation.subtestAttemptId, {
-					completedAt: mutation.completedAt,
-					autoSubmitted: mutation.autoSubmitted,
-				});
-			} else if (mutation.kind === "insert_subtest") {
-				const { kind: _kind, ...values } = mutation;
-				inserts.push({ tryoutAttemptId: attemptId, ...values });
-			}
-		}
-		const insertedSubtests = await tryoutRepository.createSubtestAttempts(inserts);
-		let scores: TryoutScoreResult | null = null;
-		for (const mutation of mutations) {
-			if (mutation.kind === "set_break")
-				await tryoutRepository.updateAttemptBreakAndDeadline(attemptId, mutation.breakEndsAt, mutation.overallDeadline);
-			if (mutation.kind === "finish_attempt") {
-				scores = await withErrorFallback("Gagal menyimpan skor tryout.", () =>
-					closeAndScoreAttempt(tx, attemptId, mutation.completedAt, {
-						autoSubmitted: true,
-						category: scoringContext?.category,
-						tryoutSubtestIds: scoringContext?.tryoutSubtestIds,
-					}),
-				);
-			}
-		}
-		return { insertedSubtests, scores };
-	}
-
-	return {
-		applyTimelineMutations,
-		finalizeExpiredAttempt,
-
-		async reconcileFindAttempt(tryoutId: number, userId: string, now = new Date()) {
-			return withErrorFallback("Gagal memproses batas waktu subtest.", () =>
-				withTransaction(async (tx) => {
-					const { tryoutRepository } = tx;
-					await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(tryoutId, userId);
-					const attempt = await tryoutRepository.getAttemptForSubmissionByTryoutIdAndUserId(tryoutId, userId);
-					if (!attempt || attempt.isRevoked || !attempt.tryout) {
-						return { attempt, phase: { phase: "finished" as const, autoSubmittedSubtestId: null } };
-					}
-
-					const reconciled = reconcileTimeline(toTimelineInput(attempt, attempt.tryout.subtests), now);
-					if (reconciled.mutations.length === 0) return { attempt, phase: reconciled.phase };
-
-					await applyTimelineMutations(tx, attempt.id, reconciled.mutations, {
-						category: attempt.tryout.category,
-						tryoutSubtestIds: attempt.tryout.subtests.map((subtest) => subtest.id),
-					});
-					return {
-						attempt: (await tryoutRepository.getAttemptForSubmissionByTryoutIdAndUserId(tryoutId, userId)) ?? attempt,
-						phase: reconciled.phase,
-					};
-				}),
-			);
 		},
 
 		async sweepExpiredAttempts(now = new Date()): Promise<{ finalized: number; failedAttemptIds: number[] }> {
@@ -1591,8 +1401,7 @@ export function createSubmitService({ tryoutRepository, withTransaction }: Submi
 	};
 }
 
-export const submitService = createSubmitService({
+export const tryoutService = createTryoutService({
 	tryoutRepository: createTryoutRepository(db),
-	scoringRepository: createScoringRepository(db),
 	withTransaction: runInTransaction,
 });

@@ -242,6 +242,123 @@ function userAnswerForAttempt(attemptId: number) {
 	return and(eq(tryoutUserAnswer.questionId, question.id), eq(tryoutUserAnswer.attemptId, attemptId));
 }
 
+export type TryoutChanges = Partial<TryoutInsert>;
+
+export type SubtestChanges = Partial<SubtestInsert>;
+
+export type TryoutStatus = TryoutRow["status"];
+
+export type AdminAttemptItem = {
+	attempt: AttemptRow;
+	user: { id: string; name: string; email: string; image: string | null; createdAt: Date };
+};
+
+export type SubtestScorePair = {
+	tryoutAttemptId: number;
+	subtestId: number;
+	score: number | null;
+};
+
+export type AttemptRankRow = {
+	attemptId: number;
+	rank: number;
+};
+
+export type ExportAttemptRow = Pick<
+	AttemptRow,
+	"id" | "attemptNumber" | "status" | "startedAt" | "completedAt" | "score"
+> & {
+	rank: number | null;
+	userId: string;
+	userName: string;
+	userEmail: string;
+	targetUniversityName: string | null;
+	targetStudyProgramName: string | null;
+};
+
+export type AdminListQuery = {
+	limit: number;
+	backward: boolean;
+	cursorId?: number;
+	search?: string;
+	category?: TryoutRow["category"];
+	status?: TryoutStatus;
+	newestFirst: boolean;
+};
+
+type AdminFilters = { search?: string; category?: TryoutRow["category"]; status?: TryoutStatus };
+
+function adminFilters({ search, category, status }: AdminFilters) {
+	return and(
+		search ? ilike(tryout.title, `%${escapeLikePattern(search)}%`) : undefined,
+		category ? eq(tryout.category, category) : undefined,
+		status ? eq(tryout.status, status) : undefined,
+	);
+}
+
+const subtestCountColumn =
+	sql<number>`(select count(*) from ${tryoutSubtest} where ${tryoutSubtest.tryoutId} = ${tryout.id})`.mapWith(Number);
+
+const attemptCountColumn =
+	sql<number>`(select count(*) from ${tryoutAttempt} where ${tryoutAttempt.tryoutId} = ${tryout.id})`.mapWith(Number);
+
+const BATCH_UPDATE_CHUNK_SIZE = 500;
+
+export type ScoringAnswerRow = {
+	questionId: number;
+	selectedChoiceId: number | null;
+	selectedChoiceIds: number[] | null;
+	essayAnswer: string | null;
+	selectedChoiceCorrect: boolean | null;
+};
+
+export type SubtestScoringInput = SubtestMaxScoreInput & { tryoutId: number };
+
+export type ExportSubtestScoreRow = {
+	tryoutAttemptId: number;
+	subtestId: number;
+	score: number | null;
+	correctCount: number;
+	questionCount: number;
+};
+
+export type SubtestQuestionForScoring = {
+	subtestId: number;
+	questionId: number;
+	type: QuestionType;
+	essayCorrectAnswer: string | null;
+};
+
+export type AccessCodeSummary = Pick<AccessCodeRow, "id" | "isActive" | "expiresAt" | "maxUses" | "usedCount">;
+
+export type AccessCodeView = Pick<
+	AccessCodeRow,
+	"id" | "codePreview" | "label" | "isActive" | "expiresAt" | "maxUses" | "usedCount" | "createdAt" | "updatedAt"
+>;
+
+const accessCodeViewColumns = {
+	id: tryoutAccessCode.id,
+	codePreview: tryoutAccessCode.codePreview,
+	label: tryoutAccessCode.label,
+	isActive: tryoutAccessCode.isActive,
+	expiresAt: tryoutAccessCode.expiresAt,
+	maxUses: tryoutAccessCode.maxUses,
+	usedCount: tryoutAccessCode.usedCount,
+	createdAt: tryoutAccessCode.createdAt,
+	updatedAt: tryoutAccessCode.updatedAt,
+};
+
+export type AdminSubtestQuestion = {
+	id: number;
+	order: number | null;
+	question: {
+		id: number;
+		type: QuestionType;
+		content: string;
+		contentJson: unknown;
+	};
+};
+
 export function createTryoutRepository(client: DbClient) {
 	async function getPublishedTryoutWithSubtestsById(id: number): Promise<TryoutWithSubtests | undefined> {
 		const row = await client.query.tryout.findFirst({
@@ -843,112 +960,6 @@ export function createTryoutRepository(client: DbClient) {
 		return { ...row, score: row.score };
 	}
 
-	return {
-		getTryoutById,
-		getPublishedTryoutWithSubtestsById,
-		getPublishedTryoutPreviewById,
-		getTryoutsForMember,
-		getActiveAttemptsByUserId,
-		getFeaturedTryoutByUserId,
-		getAttemptHistoryByUserId,
-		getFinishedAttemptResultByIdAndUserId,
-		getFinishedAttemptsByTryoutIdAndUserId,
-		getAttemptForReviewByIdAndUserId,
-		getSubtestNameById,
-		getActiveSubtestQuestionsBySubtestIdAndAttemptId,
-		getReviewSubtestQuestionsBySubtestIdAndAttemptId,
-		lockAttemptByIdForUpdate,
-		lockAttemptByTryoutIdAndUserIdForUpdate,
-		getAttemptByTryoutIdAndUserId,
-		getAttemptWithSubtestAttemptsByTryoutIdAndUserId,
-		getOngoingAttemptByTryoutIdAndUserId,
-		isQuestionInSubtest,
-		getAttemptForSubmissionByTryoutIdAndUserId,
-		getAttemptForSubmissionById,
-		getAttemptForSubtestStartByTryoutIdAndUserId,
-		createAttempt,
-		createSubtestAttempt,
-		createSubtestAttempts,
-		updateAttemptBreakAndDeadline,
-		upsertAnswer,
-		toggleAnswerDoubtful,
-		getExpiredOngoingAttemptIds,
-		finishSubtestAttempt,
-		finishAttempt,
-		getRankingsByTryoutId,
-		getRankingByTryoutIdAndUserId,
-	};
-}
-
-export type TryoutRepository = ReturnType<typeof createTryoutRepository>;
-
-export type TryoutTransaction<Repository = TryoutRepository, Scoring = ScoringRepository> = {
-	tryoutRepository: Repository;
-	scoringRepository: Scoring;
-	creditRepository: Pick<CreditRepository, "deductCreditForTryoutAttempt">;
-};
-
-export type TryoutChanges = Partial<TryoutInsert>;
-
-export type SubtestChanges = Partial<SubtestInsert>;
-
-export type TryoutStatus = TryoutRow["status"];
-
-export type AdminAttemptItem = {
-	attempt: AttemptRow;
-	user: { id: string; name: string; email: string; image: string | null; createdAt: Date };
-};
-
-export type SubtestScorePair = {
-	tryoutAttemptId: number;
-	subtestId: number;
-	score: number | null;
-};
-
-export type AttemptRankRow = {
-	attemptId: number;
-	rank: number;
-};
-
-export type ExportAttemptRow = Pick<
-	AttemptRow,
-	"id" | "attemptNumber" | "status" | "startedAt" | "completedAt" | "score"
-> & {
-	rank: number | null;
-	userId: string;
-	userName: string;
-	userEmail: string;
-	targetUniversityName: string | null;
-	targetStudyProgramName: string | null;
-};
-
-export type AdminListQuery = {
-	limit: number;
-	backward: boolean;
-	cursorId?: number;
-	search?: string;
-	category?: TryoutRow["category"];
-	status?: TryoutStatus;
-	newestFirst: boolean;
-};
-
-type AdminFilters = { search?: string; category?: TryoutRow["category"]; status?: TryoutStatus };
-
-function adminFilters({ search, category, status }: AdminFilters) {
-	return and(
-		search ? ilike(tryout.title, `%${escapeLikePattern(search)}%`) : undefined,
-		category ? eq(tryout.category, category) : undefined,
-		status ? eq(tryout.status, status) : undefined,
-	);
-}
-
-const subtestCountColumn =
-	sql<number>`(select count(*) from ${tryoutSubtest} where ${tryoutSubtest.tryoutId} = ${tryout.id})`.mapWith(Number);
-
-const attemptCountColumn =
-	sql<number>`(select count(*) from ${tryoutAttempt} where ${tryoutAttempt.tryoutId} = ${tryout.id})`.mapWith(Number);
-
-export function createTryoutAdminRepository(client: DbClient) {
 	async function createTryout(values: TryoutInsert): Promise<TryoutRow | undefined> {
 		const [row] = await client.insert(tryout).values(values).returning();
 		return row;
@@ -1096,8 +1107,6 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.orderBy(asc(tryoutAttempt.attemptNumber), asc(tryoutAttempt.id));
 	}
 
-	const { getExportSubtestScoresByAttemptIds } = createScoringRepository(client);
-
 	async function getSubtestById(id: number): Promise<SubtestRow | undefined> {
 		const [row] = await client.select().from(tryoutSubtest).where(eq(tryoutSubtest.id, id)).limit(1);
 		return row;
@@ -1152,11 +1161,6 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.limit(limit);
 	}
 
-	async function getTryoutById(id: number): Promise<TryoutRow | undefined> {
-		const [row] = await client.select().from(tryout).where(eq(tryout.id, id)).limit(1);
-		return row;
-	}
-
 	async function getTryoutIdById(id: number): Promise<Pick<TryoutRow, "id"> | undefined> {
 		const [row] = await client.select({ id: tryout.id }).from(tryout).where(eq(tryout.id, id)).limit(1);
 		return row;
@@ -1174,59 +1178,6 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.orderBy(tryoutSubtest.order);
 	}
 
-	return {
-		getSubtestsByTryoutId,
-		getTryoutIdById,
-		getTryoutById,
-		createTryout,
-		getTryoutsForAdmin,
-		countTryoutsForAdmin,
-		updateTryout,
-		deleteTryout,
-		getAttemptsWithUsersByTryoutId,
-		getSubtestAttemptScoresByAttemptIds,
-		getAttemptRanksByTryoutId,
-		getExportAttemptsByTryoutId,
-		getExportSubtestScoresByAttemptIds,
-		getSubtestById,
-		getMaxSubtestOrderByTryoutId,
-		createSubtest,
-		updateSubtest,
-		deleteSubtest,
-		getRecentTryoutsWithCounts,
-	};
-}
-
-export type TryoutAdminRepository = ReturnType<typeof createTryoutAdminRepository>;
-
-const BATCH_UPDATE_CHUNK_SIZE = 500;
-
-export type ScoringAnswerRow = {
-	questionId: number;
-	selectedChoiceId: number | null;
-	selectedChoiceIds: number[] | null;
-	essayAnswer: string | null;
-	selectedChoiceCorrect: boolean | null;
-};
-
-export type SubtestScoringInput = SubtestMaxScoreInput & { tryoutId: number };
-
-export type ExportSubtestScoreRow = {
-	tryoutAttemptId: number;
-	subtestId: number;
-	score: number | null;
-	correctCount: number;
-	questionCount: number;
-};
-
-export type SubtestQuestionForScoring = {
-	subtestId: number;
-	questionId: number;
-	type: QuestionType;
-	essayCorrectAnswer: string | null;
-};
-
-export function createScoringRepository(client: DbClient) {
 	async function getSubtestAttemptScoreInputsByAttemptId(
 		attemptId: number,
 	): Promise<Array<Pick<SubtestAttemptRow, "id" | "subtestId"> & { scoringMap: SubtestRow["scoringMap"] }>> {
@@ -1644,43 +1595,6 @@ export function createScoringRepository(client: DbClient) {
 		}
 	}
 
-	return {
-		getSubtestAttemptScoreInputsByAttemptId,
-		getSubtestScoringInputsByTryoutIds,
-		getAnswersWithSelectedChoiceByAttemptId,
-		getSubtestQuestionsForScoringBySubtestIds,
-		getChoiceCorrectnessByQuestionIds,
-		updateAttemptScores,
-		getExportSubtestScoresByAttemptIds,
-		getAffectedTryoutIdsByQuestionId,
-		getAffectedTryoutIdsByChoiceId,
-		getTryoutIdBySubtestId,
-		recalculateTryoutScores,
-	};
-}
-
-export type ScoringRepository = ReturnType<typeof createScoringRepository>;
-
-export type AccessCodeSummary = Pick<AccessCodeRow, "id" | "isActive" | "expiresAt" | "maxUses" | "usedCount">;
-
-export type AccessCodeView = Pick<
-	AccessCodeRow,
-	"id" | "codePreview" | "label" | "isActive" | "expiresAt" | "maxUses" | "usedCount" | "createdAt" | "updatedAt"
->;
-
-const accessCodeViewColumns = {
-	id: tryoutAccessCode.id,
-	codePreview: tryoutAccessCode.codePreview,
-	label: tryoutAccessCode.label,
-	isActive: tryoutAccessCode.isActive,
-	expiresAt: tryoutAccessCode.expiresAt,
-	maxUses: tryoutAccessCode.maxUses,
-	usedCount: tryoutAccessCode.usedCount,
-	createdAt: tryoutAccessCode.createdAt,
-	updatedAt: tryoutAccessCode.updatedAt,
-};
-
-export function createAccessCodeRepository(client: DbClient) {
 	async function getAccessCodeByTryoutIdAndCodeHash(
 		tryoutId: number,
 		codeHash: string,
@@ -1725,28 +1639,6 @@ export function createAccessCodeRepository(client: DbClient) {
 		return row;
 	}
 
-	return {
-		getAccessCodeByTryoutIdAndCodeHash,
-		getAccessCodesByTryoutId,
-		createAccessCode,
-		updateAccessCodeStatus,
-	};
-}
-
-export type AccessCodeRepository = ReturnType<typeof createAccessCodeRepository>;
-
-export type AdminSubtestQuestion = {
-	id: number;
-	order: number | null;
-	question: {
-		id: number;
-		type: QuestionType;
-		content: string;
-		contentJson: unknown;
-	};
-};
-
-export function createSubtestQuestionRepository(client: DbClient) {
 	async function getSubtestQuestionsBySubtestId(subtestId: number): Promise<AdminSubtestQuestion[]> {
 		return client
 			.select({
@@ -1814,6 +1706,71 @@ export function createSubtestQuestionRepository(client: DbClient) {
 	}
 
 	return {
+		getTryoutById,
+		getPublishedTryoutWithSubtestsById,
+		getPublishedTryoutPreviewById,
+		getTryoutsForMember,
+		getActiveAttemptsByUserId,
+		getFeaturedTryoutByUserId,
+		getAttemptHistoryByUserId,
+		getFinishedAttemptResultByIdAndUserId,
+		getFinishedAttemptsByTryoutIdAndUserId,
+		getAttemptForReviewByIdAndUserId,
+		getSubtestNameById,
+		getActiveSubtestQuestionsBySubtestIdAndAttemptId,
+		getReviewSubtestQuestionsBySubtestIdAndAttemptId,
+		lockAttemptByIdForUpdate,
+		lockAttemptByTryoutIdAndUserIdForUpdate,
+		getAttemptByTryoutIdAndUserId,
+		getAttemptWithSubtestAttemptsByTryoutIdAndUserId,
+		getOngoingAttemptByTryoutIdAndUserId,
+		isQuestionInSubtest,
+		getAttemptForSubmissionByTryoutIdAndUserId,
+		getAttemptForSubmissionById,
+		getAttemptForSubtestStartByTryoutIdAndUserId,
+		createAttempt,
+		createSubtestAttempt,
+		createSubtestAttempts,
+		updateAttemptBreakAndDeadline,
+		upsertAnswer,
+		toggleAnswerDoubtful,
+		getExpiredOngoingAttemptIds,
+		finishSubtestAttempt,
+		finishAttempt,
+		getRankingsByTryoutId,
+		getRankingByTryoutIdAndUserId,
+		getSubtestsByTryoutId,
+		getTryoutIdById,
+		createTryout,
+		getTryoutsForAdmin,
+		countTryoutsForAdmin,
+		updateTryout,
+		deleteTryout,
+		getAttemptsWithUsersByTryoutId,
+		getSubtestAttemptScoresByAttemptIds,
+		getAttemptRanksByTryoutId,
+		getExportAttemptsByTryoutId,
+		getSubtestById,
+		getMaxSubtestOrderByTryoutId,
+		createSubtest,
+		updateSubtest,
+		deleteSubtest,
+		getRecentTryoutsWithCounts,
+		getSubtestAttemptScoreInputsByAttemptId,
+		getSubtestScoringInputsByTryoutIds,
+		getAnswersWithSelectedChoiceByAttemptId,
+		getSubtestQuestionsForScoringBySubtestIds,
+		getChoiceCorrectnessByQuestionIds,
+		updateAttemptScores,
+		getExportSubtestScoresByAttemptIds,
+		getAffectedTryoutIdsByQuestionId,
+		getAffectedTryoutIdsByChoiceId,
+		getTryoutIdBySubtestId,
+		recalculateTryoutScores,
+		getAccessCodeByTryoutIdAndCodeHash,
+		getAccessCodesByTryoutId,
+		createAccessCode,
+		updateAccessCodeStatus,
 		getSubtestQuestionsBySubtestId,
 		getSubtestQuestionBySubtestIdAndQuestionId,
 		getSubtestQuestionIdsBySubtestId,
@@ -1824,31 +1781,17 @@ export function createSubtestQuestionRepository(client: DbClient) {
 	};
 }
 
-export type SubtestQuestionRepository = ReturnType<typeof createSubtestQuestionRepository>;
+export type TryoutRepository = ReturnType<typeof createTryoutRepository>;
+
+export type TryoutTransaction<Repository = TryoutRepository> = {
+	tryoutRepository: Repository;
+	creditRepository: Pick<CreditRepository, "deductCreditForTryoutAttempt">;
+};
 
 export const runInTransaction = <T>(fn: (transaction: TryoutTransaction) => Promise<T>): Promise<T> =>
 	db.transaction((tx) =>
 		fn({
 			tryoutRepository: createTryoutRepository(tx),
-			scoringRepository: createScoringRepository(tx),
 			creditRepository: createCreditRepository(tx),
-		}),
-	);
-
-export type TryoutAdminTransaction<
-	AdminRepository = Omit<TryoutAdminRepository, "getRecentTryoutsWithCounts">,
-	SubtestQuestions = SubtestQuestionRepository,
-> = {
-	tryoutAdminRepository: AdminRepository;
-	subtestQuestionRepository: SubtestQuestions;
-	scoringRepository: Pick<ScoringRepository, "getTryoutIdBySubtestId" | "recalculateTryoutScores">;
-};
-
-export const runAdminTransaction = <T>(fn: (transaction: TryoutAdminTransaction) => Promise<T>): Promise<T> =>
-	db.transaction((tx) =>
-		fn({
-			tryoutAdminRepository: createTryoutAdminRepository(tx),
-			subtestQuestionRepository: createSubtestQuestionRepository(tx),
-			scoringRepository: createScoringRepository(tx),
 		}),
 	);

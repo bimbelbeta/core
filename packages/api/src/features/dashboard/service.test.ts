@@ -6,7 +6,7 @@ function makeDependencies(overrides: Partial<DashboardServiceDependencies> = {})
 		userRepository: { countDashboardUsers: async () => undefined },
 		questionRepository: { countQuestions: async () => ({ total: 0, essay: 0 }) },
 		transactionRepository: { sumSuccessfulTransactionGrossSince: async () => undefined },
-		tryoutAdminRepository: { getRecentTryoutsWithCounts: async () => [] },
+		tryoutRepository: { getRecentTryoutsWithCounts: async () => [] },
 		...overrides,
 	};
 }

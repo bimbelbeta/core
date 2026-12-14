@@ -1,14 +1,14 @@
 import { db } from "@bimbelbeta/db";
 import { createQuestionRepository, type QuestionRepository } from "@/features/question/repository";
 import { createTransactionRepository, type TransactionRepository } from "@/features/transaction/repository";
-import { createTryoutAdminRepository, type TryoutAdminRepository } from "@/features/tryout/repository";
+import { createTryoutRepository, type TryoutRepository } from "@/features/tryout/repository";
 import { createUserRepository, type UserRepository } from "@/features/user/repository";
 
 export type DashboardServiceDependencies = {
 	userRepository: Pick<UserRepository, "countDashboardUsers">;
 	questionRepository: Pick<QuestionRepository, "countQuestions">;
 	transactionRepository: Pick<TransactionRepository, "sumSuccessfulTransactionGrossSince">;
-	tryoutAdminRepository: Pick<TryoutAdminRepository, "getRecentTryoutsWithCounts">;
+	tryoutRepository: Pick<TryoutRepository, "getRecentTryoutsWithCounts">;
 };
 
 function monthStart(now: Date, monthOffset: number) {
@@ -19,7 +19,7 @@ export function createDashboardService({
 	userRepository,
 	questionRepository,
 	transactionRepository,
-	tryoutAdminRepository,
+	tryoutRepository,
 }: DashboardServiceDependencies) {
 	return {
 		async getDashboardStats() {
@@ -32,7 +32,7 @@ export function createDashboardService({
 				questionRepository.countQuestions(),
 				transactionRepository.sumSuccessfulTransactionGrossSince(currentMonthStart),
 				transactionRepository.sumSuccessfulTransactionGrossSince(lastMonthStart, currentMonthStart),
-				tryoutAdminRepository.getRecentTryoutsWithCounts(6),
+				tryoutRepository.getRecentTryoutsWithCounts(6),
 			]);
 
 			const totalUsers = userCounts?.total ?? 0;
@@ -62,5 +62,5 @@ export const dashboardService = createDashboardService({
 	userRepository: createUserRepository(db),
 	questionRepository: createQuestionRepository(db),
 	transactionRepository: createTransactionRepository(db),
-	tryoutAdminRepository: createTryoutAdminRepository(db),
+	tryoutRepository: createTryoutRepository(db),
 });
