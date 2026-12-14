@@ -37,6 +37,8 @@ describe.skipIf(!enabled)("username login", () => {
 
 		expect(second.user.name).toBe(name("budi santoso"));
 		expect(second.user.username).toBeNull();
+		const secondByEmail = await auth.api.signInEmail({ body: { email: email("budi-2"), password } });
+		expect(secondByEmail.user.id).toBe(second.user.id);
 		const signedIn = await signInWithUsername(name("Budi Santoso"));
 		expect(signedIn?.user.id).toBe(first.user.id);
 	});

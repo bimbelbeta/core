@@ -90,7 +90,7 @@ export const auth = betterAuth({
 		user: {
 			create: {
 				before: async (newUser, context) => {
-					if (typeof newUser.username === "string" || !context) return;
+					if (typeof newUser.username === "string" || context?.path !== "/sign-up/email") return;
 					const name = newUser.name.trim();
 					if (!usernameFormat.allows(name)) return;
 					const username = name.toLowerCase();

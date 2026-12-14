@@ -12,12 +12,12 @@ Separate the login handle from the display name. `user.name` was both, so userna
 
 ### Action Required for Developers / Admins
 
-None. Migration `20261214111042_user_username_column` runs on server start. It drops the unique constraint on `name`, adds a unique `username` column, and backfills it with the lowercased, trimmed name where that name is 3–30 letters, digits or spaces. When several names collide, the one stored exactly in lowercase (the only one that could log in by username before) keeps the username, then the oldest. Members left without a username sign in by email or Google; the login page tells them so when a username sign-in fails.
+None. Migration `20261214111042_user_username_column` runs on server start. It drops the unique constraint on `name`, adds a unique `username` column, and backfills it with the lowercased, trimmed name for members with a password account, where that name is 3–30 letters, digits or spaces. Google-only members get no username, since they have no password to sign in with. When several names collide, the one stored exactly in lowercase (the only one that could log in by username before) keeps the username, then the oldest. Members left without a username sign in by email or Google; the login page tells them so when a username sign-in fails.
 
 ### Code Changes & Logic
 
 - **Schema**: a `username` column; `name` is a plain display name again, and the plugin's `displayUsername` field is turned off because `name` already serves as the display name. This supersedes the "Direct Login with Name and Password" section below.
-- **Sign-up**: a `databaseHooks.user.create.before` hook in `packages/auth` sets `username` to the lowercased name when the name is a valid, unused username. Registration never fails because of the name; otherwise the member gets no username.
+- **Sign-up**: a `databaseHooks.user.create.before` hook in `packages/auth` sets `username` to the lowercased name on email/password sign-up when the name is a valid, unused username. Google sign-ups get no username. A name that is invalid or taken just means no username; registration still succeeds. The one exception is two sign-ups with the same name at the same instant: the second fails on the unique constraint and succeeds on retry, without a username.
 
 ---
 
