@@ -3,7 +3,7 @@ import { productService } from "./service";
 
 const authed = authedImplementer;
 
-const list = authed.product.list.handler(async ({ input }) => productService.listForMember(input));
+const list = authed.product.list.handler(async ({ input }) => productService.getProductsForMember(input));
 
 export const productRouter = {
 	list,

@@ -42,15 +42,15 @@ function memberRow(overrides: Partial<ForMemberRow> = {}): ForMemberRow {
 
 function makeRepository(overrides: Partial<ProductRepository> = {}): ProductRepository {
 	return {
-		listForMember: async () => [],
-		listForAdmin: async () => [],
-		findById: async () => undefined,
-		findBySlug: async () => undefined,
-		findDeleted: async () => undefined,
-		create: async () => undefined,
-		update: async () => undefined,
-		softDelete: async () => undefined,
-		restore: async () => undefined,
+		getProductsForMember: async () => [],
+		getProductsForAdmin: async () => [],
+		getProductById: async () => undefined,
+		getProductBySlug: async () => undefined,
+		getDeletedProductById: async () => undefined,
+		createProduct: async () => undefined,
+		updateProduct: async () => undefined,
+		softDeleteProduct: async () => undefined,
+		restoreProduct: async () => undefined,
 		...overrides,
 	};
 }
@@ -65,9 +65,9 @@ const createInput = {
 
 describe("product service", () => {
 	test("create reports an empty insert as a server error", async () => {
-		const service = createProductService({ repository: makeRepository() });
+		const service = createProductService({ productRepository: makeRepository() });
 
-		await expect(service.create(createInput)).rejects.toMatchObject({
+		await expect(service.createProduct(createInput)).rejects.toMatchObject({
 			code: "INTERNAL_SERVER_ERROR",
 			message: "Gagal membuat product",
 		});
@@ -76,33 +76,37 @@ describe("product service", () => {
 	test("create requires expiry fields for a fixed_date variant", async () => {
 		const inserted: ProductInsert[] = [];
 		const service = createProductService({
-			repository: makeRepository({
-				create: async (values) => {
+			productRepository: makeRepository({
+				createProduct: async (values) => {
 					inserted.push(values);
 					return productRow();
 				},
 			}),
 		});
 
-		await expect(service.create({ ...createInput, variant: "fixed_date", fixedExpiryDay: 31 })).rejects.toMatchObject({
-			code: "BAD_REQUEST",
-			message: "fixedExpiryMonth dan fixedExpiryDay wajib diisi untuk variant fixed_date",
-		});
-
-		await expect(service.create({ ...createInput, variant: "fixed_date", fixedExpiryMonth: 5 })).rejects.toMatchObject({
+		await expect(
+			service.createProduct({ ...createInput, variant: "fixed_date", fixedExpiryDay: 31 }),
+		).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "fixedExpiryMonth dan fixedExpiryDay wajib diisi untuk variant fixed_date",
 		});
 
 		await expect(
-			service.create({ ...createInput, variant: "fixed_date", fixedExpiryMonth: 13, fixedExpiryDay: 15 }),
+			service.createProduct({ ...createInput, variant: "fixed_date", fixedExpiryMonth: 5 }),
+		).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+			message: "fixedExpiryMonth dan fixedExpiryDay wajib diisi untuk variant fixed_date",
+		});
+
+		await expect(
+			service.createProduct({ ...createInput, variant: "fixed_date", fixedExpiryMonth: 13, fixedExpiryDay: 15 }),
 		).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "fixedExpiryMonth harus antara 1 dan 12",
 		});
 
 		await expect(
-			service.create({ ...createInput, variant: "fixed_date", fixedExpiryMonth: 5, fixedExpiryDay: 32 }),
+			service.createProduct({ ...createInput, variant: "fixed_date", fixedExpiryMonth: 5, fixedExpiryDay: 32 }),
 		).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "fixedExpiryDay harus antara 1 dan 31",
@@ -112,23 +116,23 @@ describe("product service", () => {
 	});
 
 	test("create requires a duration for a monthly variant", async () => {
-		const service = createProductService({ repository: makeRepository() });
+		const service = createProductService({ productRepository: makeRepository() });
 
-		await expect(service.create({ ...createInput, variant: "monthly" })).rejects.toMatchObject({
+		await expect(service.createProduct({ ...createInput, variant: "monthly" })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "durationDays wajib diisi untuk variant monthly",
 		});
 
-		await expect(service.create({ ...createInput, variant: "monthly", durationDays: 0 })).rejects.toMatchObject({
+		await expect(service.createProduct({ ...createInput, variant: "monthly", durationDays: 0 })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "durationDays wajib diisi untuk variant monthly",
 		});
 	});
 
 	test("create requires a positive credit amount for a credits variant", async () => {
-		const service = createProductService({ repository: makeRepository() });
+		const service = createProductService({ productRepository: makeRepository() });
 
-		await expect(service.create({ ...createInput, credits: undefined })).rejects.toMatchObject({
+		await expect(service.createProduct({ ...createInput, credits: undefined })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "credits wajib diisi untuk variant credits",
 		});
@@ -137,21 +141,21 @@ describe("product service", () => {
 	test("create refuses a slug that is already taken", async () => {
 		const inserted: ProductInsert[] = [];
 		const service = createProductService({
-			repository: makeRepository({
-				findBySlug: async () => productRow({ slug: "paket-premium" }),
-				create: async (values) => {
+			productRepository: makeRepository({
+				getProductBySlug: async () => productRow({ slug: "paket-premium" }),
+				createProduct: async (values) => {
 					inserted.push(values);
 					return productRow();
 				},
 			}),
 		});
 
-		await expect(service.create({ ...createInput, slug: "  paket-premium  " })).rejects.toMatchObject({
+		await expect(service.createProduct({ ...createInput, slug: "  paket-premium  " })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: 'Slug "paket-premium" sudah digunakan',
 		});
 
-		await expect(service.create({ ...createInput, slug: "existing" })).rejects.toMatchObject({
+		await expect(service.createProduct({ ...createInput, slug: "existing" })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: 'Slug "existing" sudah digunakan',
 		});
@@ -162,15 +166,15 @@ describe("product service", () => {
 	test("create writes a slug derived from the name when none is given", async () => {
 		const inserted: ProductInsert[] = [];
 		const service = createProductService({
-			repository: makeRepository({
-				create: async (values) => {
+			productRepository: makeRepository({
+				createProduct: async (values) => {
 					inserted.push(values);
 					return productRow();
 				},
 			}),
 		});
 
-		const result = await service.create({ ...createInput, name: "Paket UTBK 2025", slug: "  " });
+		const result = await service.createProduct({ ...createInput, name: "Paket UTBK 2025", slug: "  " });
 
 		expect(result.message).toBe("Product berhasil dibuat");
 		expect(result.id).toBe("prod-1");
@@ -184,15 +188,15 @@ describe("product service", () => {
 	test("create keeps only the variant-relevant fields", async () => {
 		const inserted: ProductInsert[] = [];
 		const service = createProductService({
-			repository: makeRepository({
-				create: async (values) => {
+			productRepository: makeRepository({
+				createProduct: async (values) => {
 					inserted.push(values);
 					return productRow();
 				},
 			}),
 		});
 
-		await service.create({
+		await service.createProduct({
 			...createInput,
 			variant: "fixed_date",
 			fixedExpiryMonth: 5,
@@ -208,9 +212,9 @@ describe("product service", () => {
 	});
 
 	test("find reports a missing product as not found", async () => {
-		const service = createProductService({ repository: makeRepository() });
+		const service = createProductService({ productRepository: makeRepository() });
 
-		await expect(service.find("missing")).rejects.toMatchObject({
+		await expect(service.getProduct("missing")).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Product tidak ditemukan",
 		});
@@ -218,31 +222,31 @@ describe("product service", () => {
 
 	test("find returns the stored product", async () => {
 		const service = createProductService({
-			repository: makeRepository({
-				findById: async () => productRow({ description: "Deskripsi" }),
+			productRepository: makeRepository({
+				getProductById: async () => productRow({ description: "Deskripsi" }),
 			}),
 		});
 
-		await expect(service.find("prod-1")).resolves.toMatchObject({
+		await expect(service.getProduct("prod-1")).resolves.toMatchObject({
 			product: { id: "prod-1", description: "Deskripsi" },
 		});
 	});
 
 	test("update refuses an unknown or deleted product", async () => {
-		const service = createProductService({ repository: makeRepository() });
+		const service = createProductService({ productRepository: makeRepository() });
 
-		await expect(service.update({ productId: "missing", name: "Baru" })).rejects.toMatchObject({
+		await expect(service.updateProduct({ productId: "missing", name: "Baru" })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Product tidak ditemukan",
 		});
 
 		const deleted = createProductService({
-			repository: makeRepository({
-				findById: async () => productRow({ deletedAt: new Date("2025-02-02T00:00:00Z") }),
+			productRepository: makeRepository({
+				getProductById: async () => productRow({ deletedAt: new Date("2025-02-02T00:00:00Z") }),
 			}),
 		});
 
-		await expect(deleted.update({ productId: "prod-1", name: "Baru" })).rejects.toMatchObject({
+		await expect(deleted.updateProduct({ productId: "prod-1", name: "Baru" })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Tidak dapat mengupdate product yang sudah dihapus. Gunakan restore terlebih dahulu.",
 		});
@@ -251,22 +255,22 @@ describe("product service", () => {
 	test("update keeps the new slug unique and unchanged when null", async () => {
 		const saved: { productId: string; changes: ProductChanges }[] = [];
 		const service = createProductService({
-			repository: makeRepository({
-				findById: async () => productRow(),
-				findBySlug: async (slug) => (slug === "dipakai" ? productRow({ slug: "dipakai" }) : undefined),
-				update: async (productId, changes) => {
+			productRepository: makeRepository({
+				getProductById: async () => productRow(),
+				getProductBySlug: async (slug) => (slug === "dipakai" ? productRow({ slug: "dipakai" }) : undefined),
+				updateProduct: async (productId, changes) => {
 					saved.push({ productId, changes });
 					return productRow(changes);
 				},
 			}),
 		});
 
-		await expect(service.update({ productId: "prod-1", slug: "dipakai" })).rejects.toMatchObject({
+		await expect(service.updateProduct({ productId: "prod-1", slug: "dipakai" })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: 'Slug "dipakai" sudah digunakan',
 		});
 
-		await service.update({ productId: "prod-1", slug: null });
+		await service.updateProduct({ productId: "prod-1", slug: null });
 
 		expect(saved).toHaveLength(1);
 		expect(saved[0]?.changes.slug).toBeUndefined();
@@ -274,12 +278,12 @@ describe("product service", () => {
 
 	test("update revalidates variant rules against the stored product", async () => {
 		const service = createProductService({
-			repository: makeRepository({
-				findById: async () => productRow({ variant: "monthly", durationDays: null }),
+			productRepository: makeRepository({
+				getProductById: async () => productRow({ variant: "monthly", durationDays: null }),
 			}),
 		});
 
-		await expect(service.update({ productId: "prod-1" })).rejects.toMatchObject({
+		await expect(service.updateProduct({ productId: "prod-1" })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "durationDays wajib diisi untuk variant monthly",
 		});
@@ -288,16 +292,16 @@ describe("product service", () => {
 	test("update switches a product to credits and clears the other variant fields", async () => {
 		const saved: { productId: string; changes: ProductChanges }[] = [];
 		const service = createProductService({
-			repository: makeRepository({
-				findById: async () => productRow({ variant: "fixed_date", fixedExpiryMonth: 5, fixedExpiryDay: 31 }),
-				update: async (productId, changes) => {
+			productRepository: makeRepository({
+				getProductById: async () => productRow({ variant: "fixed_date", fixedExpiryMonth: 5, fixedExpiryDay: 31 }),
+				updateProduct: async (productId, changes) => {
 					saved.push({ productId, changes });
 					return productRow(changes);
 				},
 			}),
 		});
 
-		await service.update({ productId: "prod-1", variant: "credits", credits: 50 });
+		await service.updateProduct({ productId: "prod-1", variant: "credits", credits: 50 });
 
 		expect(saved[0]?.changes).toMatchObject({
 			variant: "credits",
@@ -311,33 +315,33 @@ describe("product service", () => {
 
 	test("update reports a lost write race as not found", async () => {
 		const service = createProductService({
-			repository: makeRepository({
-				findById: async () => productRow(),
-				update: async () => undefined,
+			productRepository: makeRepository({
+				getProductById: async () => productRow(),
+				updateProduct: async () => undefined,
 			}),
 		});
 
-		await expect(service.update({ productId: "prod-1", name: "Baru" })).rejects.toMatchObject({
+		await expect(service.updateProduct({ productId: "prod-1", name: "Baru" })).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Product tidak ditemukan",
 		});
 	});
 
 	test("remove refuses an unknown or already deleted product", async () => {
-		const service = createProductService({ repository: makeRepository() });
+		const service = createProductService({ productRepository: makeRepository() });
 
-		await expect(service.remove("missing")).rejects.toMatchObject({
+		await expect(service.removeProduct("missing")).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Product tidak ditemukan",
 		});
 
 		const deleted = createProductService({
-			repository: makeRepository({
-				findById: async () => productRow({ deletedAt: new Date() }),
+			productRepository: makeRepository({
+				getProductById: async () => productRow({ deletedAt: new Date() }),
 			}),
 		});
 
-		await expect(deleted.remove("prod-1")).rejects.toMatchObject({
+		await expect(deleted.removeProduct("prod-1")).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Product sudah dihapus",
 		});
@@ -346,58 +350,58 @@ describe("product service", () => {
 	test("remove soft-deletes and reports the outcome", async () => {
 		const removed: string[] = [];
 		const service = createProductService({
-			repository: makeRepository({
-				findById: async () => productRow(),
-				softDelete: async (productId) => {
+			productRepository: makeRepository({
+				getProductById: async () => productRow(),
+				softDeleteProduct: async (productId) => {
 					removed.push(productId);
 					return productRow({ deletedAt: new Date() });
 				},
 			}),
 		});
 
-		await expect(service.remove("prod-1")).resolves.toMatchObject({
+		await expect(service.removeProduct("prod-1")).resolves.toMatchObject({
 			message: "Product berhasil dihapus",
 		});
 		expect(removed).toEqual(["prod-1"]);
 	});
 
 	test("restore only revives a deleted product", async () => {
-		const service = createProductService({ repository: makeRepository() });
+		const service = createProductService({ productRepository: makeRepository() });
 
-		await expect(service.restore("prod-1")).rejects.toMatchObject({
+		await expect(service.restoreProduct("prod-1")).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Product tidak ditemukan atau belum dihapus",
 		});
 
 		const revived: string[] = [];
 		const restoring = createProductService({
-			repository: makeRepository({
-				findDeleted: async () => productRow({ deletedAt: new Date() }),
-				restore: async (productId) => {
+			productRepository: makeRepository({
+				getDeletedProductById: async () => productRow({ deletedAt: new Date() }),
+				restoreProduct: async (productId) => {
 					revived.push(productId);
 					return productRow();
 				},
 			}),
 		});
 
-		await expect(restoring.restore("prod-1")).resolves.toMatchObject({
+		await expect(restoring.restoreProduct("prod-1")).resolves.toMatchObject({
 			message: "Product berhasil dipulihkan",
 		});
 		expect(revived).toEqual(["prod-1"]);
 	});
 
-	test("listForMember caps the page size and builds cursor metadata", async () => {
+	test("getProductsForMember caps the page size and builds cursor metadata", async () => {
 		const pages: { limit: number; cursorId: string | null; backward: boolean }[] = [];
 		const service = createProductService({
-			repository: makeRepository({
-				listForMember: async (options) => {
+			productRepository: makeRepository({
+				getProductsForMember: async (options) => {
 					pages.push(options);
 					return [memberRow({ id: "prod-9" })];
 				},
 			}),
 		});
 
-		const result = await service.listForMember(undefined);
+		const result = await service.getProductsForMember(undefined);
 
 		expect(pages[0]).toEqual({ limit: 20, cursorId: null, backward: false });
 		expect(result.pageInfo).toEqual({
@@ -407,12 +411,12 @@ describe("product service", () => {
 			endCursor: "cHJvZC05",
 		});
 
-		await service.listForMember({ limit: 500, before: "cHJvZC05" });
+		await service.getProductsForMember({ limit: 500, before: "cHJvZC05" });
 
 		expect(pages[1]).toEqual({ limit: 100, cursorId: "prod-9", backward: true });
 	});
 
-	test("listForAdmin forwards filters and caps the page size", async () => {
+	test("getProductsForAdmin forwards filters and caps the page size", async () => {
 		const pages: {
 			limit: number;
 			cursorId: string | null;
@@ -422,15 +426,15 @@ describe("product service", () => {
 			includeDeleted: boolean;
 		}[] = [];
 		const service = createProductService({
-			repository: makeRepository({
-				listForAdmin: async (options) => {
+			productRepository: makeRepository({
+				getProductsForAdmin: async (options) => {
 					pages.push(options);
 					return [productRow()];
 				},
 			}),
 		});
 
-		await service.listForAdmin({ search: "paket", includeDeleted: true });
+		await service.getProductsForAdmin({ search: "paket", includeDeleted: true });
 
 		expect(pages[0]).toEqual({
 			limit: 10,
@@ -440,7 +444,7 @@ describe("product service", () => {
 			includeDeleted: true,
 		});
 
-		await service.listForAdmin({ limit: 350, variant: "monthly" });
+		await service.getProductsForAdmin({ limit: 350, variant: "monthly" });
 
 		expect(pages[1]).toMatchObject({ limit: 100, variant: "monthly" });
 	});

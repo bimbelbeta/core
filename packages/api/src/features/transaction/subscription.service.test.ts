@@ -56,7 +56,7 @@ const checkout = { provider: "midtrans", token: "token", redirectUrl: "url" };
 function setup() {
 	const deps = {
 		productRepository: {
-			findBySlug: mock(async (): Promise<typeof plan | undefined> => plan),
+			getProductBySlug: mock(async (): Promise<typeof plan | undefined> => plan),
 		},
 		repository: {
 			createTransaction: mock(async (): Promise<typeof transaction | undefined> => transaction),
@@ -80,7 +80,7 @@ describe("subscription service", () => {
 
 	test("rejects missing products and existing premium memberships", async () => {
 		const { deps, service } = setup();
-		deps.productRepository.findBySlug.mockResolvedValueOnce(undefined);
+		deps.productRepository.getProductBySlug.mockResolvedValueOnce(undefined);
 		expect(await service.subscribe("missing", user)).toEqual({ status: "not_found" });
 		expect(await service.subscribe("premium", { ...user, premiumExpiresAt: new Date("2100-01-01") })).toEqual({
 			status: "already_premium",

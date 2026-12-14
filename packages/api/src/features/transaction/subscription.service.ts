@@ -7,7 +7,7 @@ import type { PaymentProvider } from "./types";
 const PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export type SubscriptionServiceDependencies = {
-	productRepository: Pick<ProductRepository, "findBySlug">;
+	productRepository: Pick<ProductRepository, "getProductBySlug">;
 	repository: Pick<TransactionRepository, "createTransaction">;
 	createCheckout: PaymentProvider<unknown>["createCheckout"];
 	providerName: string;
@@ -30,7 +30,7 @@ export const createSubscriptionService = (deps: SubscriptionServiceDependencies)
 	 * @returns `ok` with the checkout, `not_found`, `already_premium`, or `payment_failed`.
 	 */
 	async subscribe(slug: string, user: Session["user"]) {
-		const plan = await deps.productRepository.findBySlug(slug);
+		const plan = await deps.productRepository.getProductBySlug(slug);
 		if (!plan) return { status: "not_found" } as const;
 
 		if ((plan.variant === "fixed_date" || plan.variant === "monthly") && hasActivePremium(user.premiumExpiresAt)) {

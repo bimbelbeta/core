@@ -32,7 +32,7 @@ export type ForAdminOptions = {
 };
 
 export function createProductRepository(client: DbClient) {
-	async function listForMember({ limit, cursorId, backward }: ForMemberOptions): Promise<ForMemberRow[]> {
+	async function getProductsForMember({ limit, cursorId, backward }: ForMemberOptions): Promise<ForMemberRow[]> {
 		return client
 			.select({
 				id: product.id,
@@ -53,7 +53,7 @@ export function createProductRepository(client: DbClient) {
 			.limit(limit + 1);
 	}
 
-	async function listForAdmin({ limit, cursorId, backward, search, variant, includeDeleted }: ForAdminOptions) {
+	async function getProductsForAdmin({ limit, cursorId, backward, search, variant, includeDeleted }: ForAdminOptions) {
 		return client
 			.select()
 			.from(product)
@@ -69,17 +69,17 @@ export function createProductRepository(client: DbClient) {
 			.limit(limit + 1);
 	}
 
-	async function findById(productId: string): Promise<ProductRow | undefined> {
+	async function getProductById(productId: string): Promise<ProductRow | undefined> {
 		const [row] = await client.select().from(product).where(eq(product.id, productId)).limit(1);
 		return row;
 	}
 
-	async function findBySlug(slug: string): Promise<ProductRow | undefined> {
+	async function getProductBySlug(slug: string): Promise<ProductRow | undefined> {
 		const [row] = await client.select().from(product).where(eq(product.slug, slug)).limit(1);
 		return row;
 	}
 
-	async function findDeleted(productId: string): Promise<ProductRow | undefined> {
+	async function getDeletedProductById(productId: string): Promise<ProductRow | undefined> {
 		const [row] = await client
 			.select()
 			.from(product)
@@ -88,17 +88,17 @@ export function createProductRepository(client: DbClient) {
 		return row;
 	}
 
-	async function create(values: ProductInsert): Promise<ProductRow | undefined> {
+	async function createProduct(values: ProductInsert): Promise<ProductRow | undefined> {
 		const [row] = await client.insert(product).values(values).returning();
 		return row;
 	}
 
-	async function update(productId: string, changes: ProductChanges): Promise<ProductRow | undefined> {
+	async function updateProduct(productId: string, changes: ProductChanges): Promise<ProductRow | undefined> {
 		const [row] = await client.update(product).set(changes).where(eq(product.id, productId)).returning();
 		return row;
 	}
 
-	async function softDelete(productId: string): Promise<ProductRow | undefined> {
+	async function softDeleteProduct(productId: string): Promise<ProductRow | undefined> {
 		const [row] = await client
 			.update(product)
 			.set({ deletedAt: new Date() })
@@ -107,12 +107,22 @@ export function createProductRepository(client: DbClient) {
 		return row;
 	}
 
-	async function restore(productId: string): Promise<ProductRow | undefined> {
+	async function restoreProduct(productId: string): Promise<ProductRow | undefined> {
 		const [row] = await client.update(product).set({ deletedAt: null }).where(eq(product.id, productId)).returning();
 		return row;
 	}
 
-	return { listForMember, listForAdmin, findById, findBySlug, findDeleted, create, update, softDelete, restore };
+	return {
+		getProductsForMember,
+		getProductsForAdmin,
+		getProductById,
+		getProductBySlug,
+		getDeletedProductById,
+		createProduct,
+		updateProduct,
+		softDeleteProduct,
+		restoreProduct,
+	};
 }
 
 export type ProductRepository = ReturnType<typeof createProductRepository>;
