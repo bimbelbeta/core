@@ -58,8 +58,8 @@ function choiceRow(id: number, questionId: number, code: string) {
 }
 
 function setup() {
-	const repository = {
-		findContentById: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
+	const contentRepository = {
+		getContentById: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
 		createContentWithMaterials: mock(
 			async (): Promise<{ contentId: number; videoId: number | undefined; noteId: number | undefined }> => ({
 				contentId: 1,
@@ -69,20 +69,22 @@ function setup() {
 		),
 		updateContent: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
 		deleteContent: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
-		reorderContents: mock(async (_subjectId: number, _items: { id: number; order: number }[]) => {}),
+		updateContentOrders: mock(async (_subjectId: number, _items: { id: number; order: number }[]) => {}),
 		upsertVideoMaterial: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
-		deleteVideoForContent: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
+		deleteVideoMaterialByContentId: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
 		upsertNoteMaterial: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
-		deleteNoteForContent: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
-		findPracticeQuestions: mock(async () => [practiceQuestion(7, 1), practiceQuestion(8, 2)]),
-		findChoicesByQuestionIds: mock(async () => [choiceRow(701, 7, "B"), choiceRow(702, 7, "A")]),
-		findPracticeQuestionLinks: mock(async () => [{ questionId: 5, order: 2 }]),
-		insertPracticeQuestions: mock(async () => {}),
-		deletePracticeQuestions: mock(async () => {}),
-		updatePracticeQuestionOrders: mock(async () => {}),
-		removePracticeQuestion: mock(async (): Promise<{ questionId: number } | undefined> => ({ questionId: 1 })),
+		deleteNoteMaterialByContentId: mock(async (): Promise<{ id: number } | undefined> => ({ id: 1 })),
+		getPracticeQuestionsByContentId: mock(async () => [practiceQuestion(7, 1), practiceQuestion(8, 2)]),
+		getChoicesByQuestionIds: mock(async () => [choiceRow(701, 7, "B"), choiceRow(702, 7, "A")]),
+		getPracticeQuestionLinksByContentId: mock(async () => [{ questionId: 5, order: 2 }]),
+		createPracticeQuestionLinks: mock(async () => {}),
+		deletePracticeQuestionLinksByContentId: mock(async () => {}),
+		updatePracticeQuestionLinkOrders: mock(async () => {}),
+		deletePracticeQuestionLinkAndReorder: mock(async (): Promise<{ questionId: number } | undefined> => ({
+			questionId: 1,
+		})),
 	};
-	return { repository, service: createContentService({ repository }) };
+	return { contentRepository, service: createContentService({ contentRepository }) };
 }
 
 async function expectDomainError(promise: Promise<unknown>, code: string, message: string) {
@@ -97,29 +99,29 @@ async function expectDomainError(promise: Promise<unknown>, code: string, messag
 
 describe("content service", () => {
 	test("rejects content without any material", async () => {
-		const { repository, service } = setup();
+		const { contentRepository, service } = setup();
 		const input = { subjectId: 1, title: "Konten", order: 1 };
 		await expectDomainError(
-			service.create(input),
+			service.createContent(input),
 			"BAD_REQUEST",
 			"Konten harus memiliki minimal salah satu: video, catatan, atau latihan soal",
 		);
 		await expectDomainError(
-			service.create({ ...input, practiceQuestionIds: [] }),
+			service.createContent({ ...input, practiceQuestionIds: [] }),
 			"BAD_REQUEST",
 			"Konten harus memiliki minimal salah satu: video, catatan, atau latihan soal",
 		);
-		expect(repository.createContentWithMaterials).not.toHaveBeenCalled();
+		expect(contentRepository.createContentWithMaterials).not.toHaveBeenCalled();
 	});
 
 	test("creates content and reports the ids of its materials", async () => {
-		const { repository, service } = setup();
-		repository.createContentWithMaterials
+		const { contentRepository, service } = setup();
+		contentRepository.createContentWithMaterials
 			.mockResolvedValueOnce({ contentId: 5, videoId: undefined, noteId: 22 })
 			.mockResolvedValueOnce({ contentId: 6, videoId: 33, noteId: undefined });
-		const result = await service.create({ subjectId: 1, title: "Konten", order: 1, note: { content: {} } });
+		const result = await service.createContent({ subjectId: 1, title: "Konten", order: 1, note: { content: {} } });
 		expect(result).toEqual({ contentId: 5, createdMaterials: { note: 22 } });
-		const videoOnly = await service.create({
+		const videoOnly = await service.createContent({
 			subjectId: 1,
 			title: "Konten",
 			order: 2,
@@ -129,9 +131,9 @@ describe("content service", () => {
 	});
 
 	test("counts practice questions written with the content", async () => {
-		const { repository, service } = setup();
-		repository.createContentWithMaterials.mockResolvedValueOnce({ contentId: 5, videoId: 11, noteId: 22 });
-		const result = await service.create({
+		const { contentRepository, service } = setup();
+		contentRepository.createContentWithMaterials.mockResolvedValueOnce({ contentId: 5, videoId: 11, noteId: 22 });
+		const result = await service.createContent({
 			subjectId: 1,
 			title: "Konten",
 			order: 1,
@@ -146,65 +148,65 @@ describe("content service", () => {
 	});
 
 	test("reports a missing content on update", async () => {
-		const { repository, service } = setup();
-		repository.updateContent.mockResolvedValueOnce(undefined);
-		await expectDomainError(service.update(999, { title: "Judul" }), "NOT_FOUND", "Konten tidak ditemukan");
+		const { contentRepository, service } = setup();
+		contentRepository.updateContent.mockResolvedValueOnce(undefined);
+		await expectDomainError(service.updateContent(999, { title: "Judul" }), "NOT_FOUND", "Konten tidak ditemukan");
 	});
 
 	test("updates the content with the requested changes", async () => {
-		const { repository, service } = setup();
-		await service.update(5, { title: "Judul baru", order: 9 });
-		expect(repository.updateContent).toHaveBeenCalledWith(5, { title: "Judul baru", order: 9 });
+		const { contentRepository, service } = setup();
+		await service.updateContent(5, { title: "Judul baru", order: 9 });
+		expect(contentRepository.updateContent).toHaveBeenCalledWith(5, { title: "Judul baru", order: 9 });
 	});
 
 	test("reports a missing content on remove", async () => {
-		const { repository, service } = setup();
-		repository.deleteContent.mockResolvedValueOnce(undefined);
-		await expectDomainError(service.remove(999), "NOT_FOUND", "Konten tidak ditemukan");
+		const { contentRepository, service } = setup();
+		contentRepository.deleteContent.mockResolvedValueOnce(undefined);
+		await expectDomainError(service.removeContent(999), "NOT_FOUND", "Konten tidak ditemukan");
 	});
 
 	test("removes the content by its id", async () => {
-		const { repository, service } = setup();
-		await service.remove(5);
-		expect(repository.deleteContent).toHaveBeenCalledWith(5);
+		const { contentRepository, service } = setup();
+		await service.removeContent(5);
+		expect(contentRepository.deleteContent).toHaveBeenCalledWith(5);
 	});
 
 	test("reorders contents inside their subject", async () => {
-		const { repository, service } = setup();
+		const { contentRepository, service } = setup();
 		const items = [
 			{ id: 1, order: 2 },
 			{ id: 2, order: 1 },
 		];
-		await service.reorder(3, items);
-		expect(repository.reorderContents).toHaveBeenCalledWith(3, items);
+		await service.reorderContents(3, items);
+		expect(contentRepository.updateContentOrders).toHaveBeenCalledWith(3, items);
 	});
 
 	test("rejects an empty video url before anything is fetched", async () => {
-		const { repository, service } = setup();
+		const { contentRepository, service } = setup();
 		await expectDomainError(
-			service.upsertVideo(1, { videoUrl: "", content: {} }),
+			service.upsertVideoMaterial(1, { videoUrl: "", content: {} }),
 			"BAD_REQUEST",
 			"Video URL wajib diisi",
 		);
-		expect(repository.findContentById).not.toHaveBeenCalled();
+		expect(contentRepository.getContentById).not.toHaveBeenCalled();
 	});
 
 	test("reports a missing content when saving a video", async () => {
-		const { repository, service } = setup();
-		repository.findContentById.mockResolvedValueOnce(undefined);
+		const { contentRepository, service } = setup();
+		contentRepository.getContentById.mockResolvedValueOnce(undefined);
 		await expectDomainError(
-			service.upsertVideo(1, { videoUrl: "https://youtu.be/x", content: {} }),
+			service.upsertVideoMaterial(1, { videoUrl: "https://youtu.be/x", content: {} }),
 			"NOT_FOUND",
 			"Konten tidak ditemukan",
 		);
-		expect(repository.upsertVideoMaterial).not.toHaveBeenCalled();
+		expect(contentRepository.upsertVideoMaterial).not.toHaveBeenCalled();
 	});
 
 	test("saves a video material and returns its id", async () => {
-		const { repository, service } = setup();
-		const result = await service.upsertVideo(1, { videoUrl: "https://youtu.be/x", content: questionJsonDoc });
+		const { contentRepository, service } = setup();
+		const result = await service.upsertVideoMaterial(1, { videoUrl: "https://youtu.be/x", content: questionJsonDoc });
 		expect(result).toEqual({ videoId: 1 });
-		expect(repository.upsertVideoMaterial).toHaveBeenCalledWith({
+		expect(contentRepository.upsertVideoMaterial).toHaveBeenCalledWith({
 			contentItemId: 1,
 			videoUrl: "https://youtu.be/x",
 			content: questionJsonDoc,
@@ -212,93 +214,93 @@ describe("content service", () => {
 	});
 
 	test("reports a failed video material write", async () => {
-		const { repository, service } = setup();
-		repository.upsertVideoMaterial.mockResolvedValueOnce(undefined);
+		const { contentRepository, service } = setup();
+		contentRepository.upsertVideoMaterial.mockResolvedValueOnce(undefined);
 		await expectDomainError(
-			service.upsertVideo(1, { videoUrl: "https://youtu.be/x", content: {} }),
+			service.upsertVideoMaterial(1, { videoUrl: "https://youtu.be/x", content: {} }),
 			"INTERNAL_SERVER_ERROR",
 			"Gagal membuat video material",
 		);
 	});
 
 	test("reports a missing video material on remove", async () => {
-		const { repository, service } = setup();
-		repository.deleteVideoForContent.mockResolvedValueOnce(undefined);
-		await expectDomainError(service.removeVideo(999), "NOT_FOUND", "Video material tidak ditemukan");
+		const { contentRepository, service } = setup();
+		contentRepository.deleteVideoMaterialByContentId.mockResolvedValueOnce(undefined);
+		await expectDomainError(service.removeVideoMaterial(999), "NOT_FOUND", "Video material tidak ditemukan");
 	});
 
 	test("removes the video material of a content", async () => {
-		const { repository, service } = setup();
-		await service.removeVideo(5);
-		expect(repository.deleteVideoForContent).toHaveBeenCalledWith(5);
+		const { contentRepository, service } = setup();
+		await service.removeVideoMaterial(5);
+		expect(contentRepository.deleteVideoMaterialByContentId).toHaveBeenCalledWith(5);
 	});
 
 	test("reports a missing content or a failed write when saving a note", async () => {
-		const { repository, service } = setup();
-		repository.findContentById.mockResolvedValueOnce(undefined);
-		await expectDomainError(service.upsertNote(1, { content: {} }), "NOT_FOUND", "Konten tidak ditemukan");
-		repository.upsertNoteMaterial.mockResolvedValueOnce(undefined);
+		const { contentRepository, service } = setup();
+		contentRepository.getContentById.mockResolvedValueOnce(undefined);
+		await expectDomainError(service.upsertNoteMaterial(1, { content: {} }), "NOT_FOUND", "Konten tidak ditemukan");
+		contentRepository.upsertNoteMaterial.mockResolvedValueOnce(undefined);
 		await expectDomainError(
-			service.upsertNote(1, { content: {} }),
+			service.upsertNoteMaterial(1, { content: {} }),
 			"INTERNAL_SERVER_ERROR",
 			"Gagal membuat catatan material",
 		);
 	});
 
 	test("saves a note material and returns its id", async () => {
-		const { repository, service } = setup();
-		const result = await service.upsertNote(1, { content: questionJsonDoc });
+		const { contentRepository, service } = setup();
+		const result = await service.upsertNoteMaterial(1, { content: questionJsonDoc });
 		expect(result).toEqual({ noteId: 1 });
-		expect(repository.upsertNoteMaterial).toHaveBeenCalledWith({ contentItemId: 1, content: questionJsonDoc });
+		expect(contentRepository.upsertNoteMaterial).toHaveBeenCalledWith({ contentItemId: 1, content: questionJsonDoc });
 	});
 
 	test("reports a missing note material on remove", async () => {
-		const { repository, service } = setup();
-		repository.deleteNoteForContent.mockResolvedValueOnce(undefined);
-		await expectDomainError(service.removeNote(999), "NOT_FOUND", "Catatan tidak ditemukan");
+		const { contentRepository, service } = setup();
+		contentRepository.deleteNoteMaterialByContentId.mockResolvedValueOnce(undefined);
+		await expectDomainError(service.removeNoteMaterial(999), "NOT_FOUND", "Catatan tidak ditemukan");
 	});
 
 	test("replaces the linked questions in the given order", async () => {
-		const { repository, service } = setup();
+		const { contentRepository, service } = setup();
 		await service.setPracticeQuestions(1, [5, 6]);
-		expect(repository.deletePracticeQuestions).toHaveBeenCalledWith(1);
-		expect(repository.insertPracticeQuestions).toHaveBeenCalledWith([
+		expect(contentRepository.deletePracticeQuestionLinksByContentId).toHaveBeenCalledWith(1);
+		expect(contentRepository.createPracticeQuestionLinks).toHaveBeenCalledWith([
 			{ contentItemId: 1, questionId: 5, order: 1 },
 			{ contentItemId: 1, questionId: 6, order: 2 },
 		]);
 	});
 
 	test("only clears the links when no question ids are given", async () => {
-		const { repository, service } = setup();
+		const { contentRepository, service } = setup();
 		await service.setPracticeQuestions(1, []);
-		expect(repository.deletePracticeQuestions).toHaveBeenCalledWith(1);
-		expect(repository.insertPracticeQuestions).not.toHaveBeenCalled();
+		expect(contentRepository.deletePracticeQuestionLinksByContentId).toHaveBeenCalledWith(1);
+		expect(contentRepository.createPracticeQuestionLinks).not.toHaveBeenCalled();
 	});
 
 	test("clears all linked questions of a content", async () => {
-		const { repository, service } = setup();
+		const { contentRepository, service } = setup();
 		await service.clearPracticeQuestions(1);
-		expect(repository.deletePracticeQuestions).toHaveBeenCalledWith(1);
+		expect(contentRepository.deletePracticeQuestionLinksByContentId).toHaveBeenCalledWith(1);
 	});
 
 	test("reports a missing content when listing practice questions", async () => {
-		const { repository, service } = setup();
-		repository.findContentById.mockResolvedValueOnce(undefined);
-		await expectDomainError(service.listPracticeQuestions(999), "NOT_FOUND", "Konten tidak ditemukan");
+		const { contentRepository, service } = setup();
+		contentRepository.getContentById.mockResolvedValueOnce(undefined);
+		await expectDomainError(service.getPracticeQuestions(999), "NOT_FOUND", "Konten tidak ditemukan");
 	});
 
 	test("lists questions in link order with grouped choices and tiptap documents", async () => {
-		const { repository, service } = setup();
-		repository.findPracticeQuestions.mockResolvedValueOnce([
+		const { contentRepository, service } = setup();
+		contentRepository.getPracticeQuestionsByContentId.mockResolvedValueOnce([
 			{ ...practiceQuestion(7, 1), contentJson: questionJsonDoc, content: "{legacy}", tags: ["aljabar"] },
 			{ ...practiceQuestion(8, 2), discussionJson: discussionJsonDoc, discussion: "{legacy}" },
 		]);
-		repository.findChoicesByQuestionIds.mockResolvedValueOnce([
+		contentRepository.getChoicesByQuestionIds.mockResolvedValueOnce([
 			choiceRow(701, 7, "B"),
 			choiceRow(702, 7, "A"),
 			choiceRow(703, 8, "A"),
 		]);
-		const result = await service.listPracticeQuestions(1);
+		const result = await service.getPracticeQuestions(1);
 		expect(result).toEqual({
 			questions: [
 				{
@@ -324,62 +326,62 @@ describe("content service", () => {
 	});
 
 	test("returns no questions and skips fetching choices when none are linked", async () => {
-		const { repository, service } = setup();
-		repository.findPracticeQuestions.mockResolvedValueOnce([]);
-		expect(await service.listPracticeQuestions(1)).toEqual({ questions: [] });
-		expect(repository.findChoicesByQuestionIds).not.toHaveBeenCalled();
+		const { contentRepository, service } = setup();
+		contentRepository.getPracticeQuestionsByContentId.mockResolvedValueOnce([]);
+		expect(await service.getPracticeQuestions(1)).toEqual({ questions: [] });
+		expect(contentRepository.getChoicesByQuestionIds).not.toHaveBeenCalled();
 	});
 
 	test("reports a missing question link on remove", async () => {
-		const { repository, service } = setup();
-		repository.removePracticeQuestion.mockResolvedValueOnce(undefined);
+		const { contentRepository, service } = setup();
+		contentRepository.deletePracticeQuestionLinkAndReorder.mockResolvedValueOnce(undefined);
 		await expectDomainError(service.removePracticeQuestion(1, 9), "NOT_FOUND", "Soal di konten ini tidak ditemukan");
 	});
 
 	test("removes a linked question", async () => {
-		const { repository, service } = setup();
+		const { contentRepository, service } = setup();
 		await service.removePracticeQuestion(1, 9);
-		expect(repository.removePracticeQuestion).toHaveBeenCalledWith(1, 9);
+		expect(contentRepository.deletePracticeQuestionLinkAndReorder).toHaveBeenCalledWith(1, 9);
 	});
 
 	test("reports a missing content when reordering practice questions", async () => {
-		const { repository, service } = setup();
-		repository.findContentById.mockResolvedValueOnce(undefined);
+		const { contentRepository, service } = setup();
+		contentRepository.getContentById.mockResolvedValueOnce(undefined);
 		await expectDomainError(service.reorderPracticeQuestions(999, [5, 6]), "NOT_FOUND", "Konten tidak ditemukan");
-		expect(repository.updatePracticeQuestionOrders).not.toHaveBeenCalled();
+		expect(contentRepository.updatePracticeQuestionLinkOrders).not.toHaveBeenCalled();
 	});
 
 	test("renumbers the given practice questions sequentially", async () => {
-		const { repository, service } = setup();
+		const { contentRepository, service } = setup();
 		await service.reorderPracticeQuestions(1, [5, 6]);
-		expect(repository.updatePracticeQuestionOrders).toHaveBeenCalledWith(1, [
+		expect(contentRepository.updatePracticeQuestionLinkOrders).toHaveBeenCalledWith(1, [
 			{ questionId: 5, order: 1 },
 			{ questionId: 6, order: 2 },
 		]);
 	});
 
 	test("reports a missing content when adding practice questions", async () => {
-		const { repository, service } = setup();
-		repository.findContentById.mockResolvedValueOnce(undefined);
+		const { contentRepository, service } = setup();
+		contentRepository.getContentById.mockResolvedValueOnce(undefined);
 		await expectDomainError(service.addPracticeQuestions(999, [5]), "NOT_FOUND", "Konten tidak ditemukan");
-		expect(repository.insertPracticeQuestions).not.toHaveBeenCalled();
+		expect(contentRepository.createPracticeQuestionLinks).not.toHaveBeenCalled();
 	});
 
 	test("adds nothing when every question is already linked", async () => {
-		const { repository, service } = setup();
-		repository.findPracticeQuestionLinks.mockResolvedValueOnce([{ questionId: 5, order: 2 }]);
+		const { contentRepository, service } = setup();
+		contentRepository.getPracticeQuestionLinksByContentId.mockResolvedValueOnce([{ questionId: 5, order: 2 }]);
 		expect(await service.addPracticeQuestions(1, [5, 5])).toEqual({ addedCount: 0 });
-		expect(repository.insertPracticeQuestions).not.toHaveBeenCalled();
+		expect(contentRepository.createPracticeQuestionLinks).not.toHaveBeenCalled();
 	});
 
 	test("appends new questions after the highest existing order", async () => {
-		const { repository, service } = setup();
-		repository.findPracticeQuestionLinks.mockResolvedValueOnce([
+		const { contentRepository, service } = setup();
+		contentRepository.getPracticeQuestionLinksByContentId.mockResolvedValueOnce([
 			{ questionId: 5, order: 2 },
 			{ questionId: 6, order: 3 },
 		]);
 		expect(await service.addPracticeQuestions(1, [5, 7, 8])).toEqual({ addedCount: 2 });
-		expect(repository.insertPracticeQuestions).toHaveBeenCalledWith([
+		expect(contentRepository.createPracticeQuestionLinks).toHaveBeenCalledWith([
 			{ contentItemId: 1, questionId: 7, order: 4 },
 			{ contentItemId: 1, questionId: 8, order: 5 },
 		]);

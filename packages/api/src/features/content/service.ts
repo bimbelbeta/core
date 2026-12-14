@@ -5,24 +5,24 @@ import type { ContentRepository, CreateContentInput } from "./repository";
 import { createContentRepository } from "./repository";
 
 type ContentServiceDependencies = {
-	repository: Pick<
+	contentRepository: Pick<
 		ContentRepository,
 		| "createContentWithMaterials"
 		| "updateContent"
 		| "deleteContent"
-		| "reorderContents"
+		| "updateContentOrders"
 		| "upsertVideoMaterial"
-		| "deleteVideoForContent"
+		| "deleteVideoMaterialByContentId"
 		| "upsertNoteMaterial"
-		| "deleteNoteForContent"
-		| "findContentById"
-		| "findPracticeQuestions"
-		| "findChoicesByQuestionIds"
-		| "findPracticeQuestionLinks"
-		| "insertPracticeQuestions"
-		| "deletePracticeQuestions"
-		| "updatePracticeQuestionOrders"
-		| "removePracticeQuestion"
+		| "deleteNoteMaterialByContentId"
+		| "getContentById"
+		| "getPracticeQuestionsByContentId"
+		| "getChoicesByQuestionIds"
+		| "getPracticeQuestionLinksByContentId"
+		| "createPracticeQuestionLinks"
+		| "deletePracticeQuestionLinksByContentId"
+		| "updatePracticeQuestionLinkOrders"
+		| "deletePracticeQuestionLinkAndReorder"
 	>;
 };
 
@@ -30,18 +30,16 @@ function hasMaterials(input: CreateContentInput): boolean {
 	return !!input.video || !!input.note || (input.practiceQuestionIds?.length ?? 0) > 0;
 }
 
-export function createContentService(deps: ContentServiceDependencies) {
-	const repository = deps.repository;
-
+export function createContentService({ contentRepository }: ContentServiceDependencies) {
 	return {
-		async create(input: CreateContentInput) {
+		async createContent(input: CreateContentInput) {
 			if (!hasMaterials(input)) {
 				throw new DomainError(
 					"BAD_REQUEST",
 					"Konten harus memiliki minimal salah satu: video, catatan, atau latihan soal",
 				);
 			}
-			const { contentId, videoId, noteId } = await repository.createContentWithMaterials(input);
+			const { contentId, videoId, noteId } = await contentRepository.createContentWithMaterials(input);
 			const createdMaterials: { video?: number; note?: number; practiceQuestions?: number } = {};
 			if (input.video) createdMaterials.video = videoId;
 			if (input.note) createdMaterials.note = noteId;
@@ -51,25 +49,25 @@ export function createContentService(deps: ContentServiceDependencies) {
 			return { contentId, createdMaterials };
 		},
 
-		async update(id: number, changes: { title?: string; order?: number }) {
-			const updated = await repository.updateContent(id, changes);
+		async updateContent(id: number, changes: { title?: string; order?: number }) {
+			const updated = await contentRepository.updateContent(id, changes);
 			if (!updated) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
 		},
 
-		async remove(id: number) {
-			const removed = await repository.deleteContent(id);
+		async removeContent(id: number) {
+			const removed = await contentRepository.deleteContent(id);
 			if (!removed) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
 		},
 
-		async reorder(subjectId: number, items: { id: number; order: number }[]) {
-			await repository.reorderContents(subjectId, items);
+		async reorderContents(subjectId: number, items: { id: number; order: number }[]) {
+			await contentRepository.updateContentOrders(subjectId, items);
 		},
 
-		async upsertVideo(contentItemId: number, video: { videoUrl: string; content: Record<string, unknown> }) {
+		async upsertVideoMaterial(contentItemId: number, video: { videoUrl: string; content: Record<string, unknown> }) {
 			if (!video.videoUrl) throw new DomainError("BAD_REQUEST", "Video URL wajib diisi");
-			const content = await repository.findContentById(contentItemId);
+			const content = await contentRepository.getContentById(contentItemId);
 			if (!content) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
-			const saved = await repository.upsertVideoMaterial({
+			const saved = await contentRepository.upsertVideoMaterial({
 				contentItemId,
 				videoUrl: video.videoUrl,
 				content: video.content,
@@ -78,43 +76,43 @@ export function createContentService(deps: ContentServiceDependencies) {
 			return { videoId: saved.id };
 		},
 
-		async removeVideo(contentItemId: number) {
-			const removed = await repository.deleteVideoForContent(contentItemId);
+		async removeVideoMaterial(contentItemId: number) {
+			const removed = await contentRepository.deleteVideoMaterialByContentId(contentItemId);
 			if (!removed) throw new DomainError("NOT_FOUND", "Video material tidak ditemukan");
 		},
 
-		async upsertNote(contentItemId: number, note: { content: Record<string, unknown> }) {
-			const content = await repository.findContentById(contentItemId);
+		async upsertNoteMaterial(contentItemId: number, note: { content: Record<string, unknown> }) {
+			const content = await contentRepository.getContentById(contentItemId);
 			if (!content) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
-			const saved = await repository.upsertNoteMaterial({ contentItemId, content: note.content });
+			const saved = await contentRepository.upsertNoteMaterial({ contentItemId, content: note.content });
 			if (!saved) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat catatan material");
 			return { noteId: saved.id };
 		},
 
-		async removeNote(contentItemId: number) {
-			const removed = await repository.deleteNoteForContent(contentItemId);
+		async removeNoteMaterial(contentItemId: number) {
+			const removed = await contentRepository.deleteNoteMaterialByContentId(contentItemId);
 			if (!removed) throw new DomainError("NOT_FOUND", "Catatan tidak ditemukan");
 		},
 
 		async setPracticeQuestions(contentItemId: number, questionIds: number[]) {
-			await repository.deletePracticeQuestions(contentItemId);
+			await contentRepository.deletePracticeQuestionLinksByContentId(contentItemId);
 			if (questionIds.length > 0) {
-				await repository.insertPracticeQuestions(
+				await contentRepository.createPracticeQuestionLinks(
 					questionIds.map((questionId, index) => ({ contentItemId, questionId, order: index + 1 })),
 				);
 			}
 		},
 
 		async clearPracticeQuestions(contentItemId: number) {
-			await repository.deletePracticeQuestions(contentItemId);
+			await contentRepository.deletePracticeQuestionLinksByContentId(contentItemId);
 		},
 
-		async listPracticeQuestions(contentItemId: number) {
-			const content = await repository.findContentById(contentItemId);
+		async getPracticeQuestions(contentItemId: number) {
+			const content = await contentRepository.getContentById(contentItemId);
 			if (!content) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
-			const linkedQuestions = await repository.findPracticeQuestions(contentItemId);
+			const linkedQuestions = await contentRepository.getPracticeQuestionsByContentId(contentItemId);
 			const questionIds = linkedQuestions.map((question) => question.questionId);
-			const allChoices = questionIds.length > 0 ? await repository.findChoicesByQuestionIds(questionIds) : [];
+			const allChoices = questionIds.length > 0 ? await contentRepository.getChoicesByQuestionIds(questionIds) : [];
 			const choicesByQuestionId: Record<number, (typeof allChoices)[number][]> = {};
 			for (const choice of allChoices) {
 				choicesByQuestionId[choice.questionId] = [...(choicesByQuestionId[choice.questionId] ?? []), choice];
@@ -133,28 +131,28 @@ export function createContentService(deps: ContentServiceDependencies) {
 		},
 
 		async removePracticeQuestion(contentItemId: number, questionId: number) {
-			const removed = await repository.removePracticeQuestion(contentItemId, questionId);
+			const removed = await contentRepository.deletePracticeQuestionLinkAndReorder(contentItemId, questionId);
 			if (!removed) throw new DomainError("NOT_FOUND", "Soal di konten ini tidak ditemukan");
 		},
 
 		async reorderPracticeQuestions(contentItemId: number, questionIds: number[]) {
-			const content = await repository.findContentById(contentItemId);
+			const content = await contentRepository.getContentById(contentItemId);
 			if (!content) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
-			await repository.updatePracticeQuestionOrders(
+			await contentRepository.updatePracticeQuestionLinkOrders(
 				contentItemId,
 				questionIds.map((questionId, index) => ({ questionId, order: index + 1 })),
 			);
 		},
 
 		async addPracticeQuestions(contentItemId: number, questionIds: number[]) {
-			const content = await repository.findContentById(contentItemId);
+			const content = await contentRepository.getContentById(contentItemId);
 			if (!content) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
-			const existing = await repository.findPracticeQuestionLinks(contentItemId);
+			const existing = await contentRepository.getPracticeQuestionLinksByContentId(contentItemId);
 			const existingIds = new Set(existing.map((link) => link.questionId));
 			const maxOrder = existing.length > 0 ? Math.max(...existing.map((link) => link.order)) : 0;
 			const newQuestionIds = questionIds.filter((questionId) => !existingIds.has(questionId));
 			if (newQuestionIds.length === 0) return { addedCount: 0 };
-			await repository.insertPracticeQuestions(
+			await contentRepository.createPracticeQuestionLinks(
 				newQuestionIds.map((questionId, index) => ({
 					contentItemId,
 					questionId,
@@ -166,4 +164,4 @@ export function createContentService(deps: ContentServiceDependencies) {
 	};
 }
 
-export const contentService = createContentService({ repository: createContentRepository(db) });
+export const contentService = createContentService({ contentRepository: createContentRepository(db) });
