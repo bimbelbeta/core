@@ -101,9 +101,15 @@ export const $getSession = createIsomorphicFn()
 	})
 	.server(async (_: RouterAppContext["queryClient"]) => {
 		const headers = getRequestHeaders();
+		const cookie = headers.get("cookie");
+		if (!cookie) {
+			return {
+				session: null,
+			};
+		}
 
 		const headersToForward = {
-			cookie: headers.get("cookie") || "",
+			cookie,
 			"user-agent": headers.get("user-agent"),
 		};
 
