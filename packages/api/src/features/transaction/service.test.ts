@@ -4,8 +4,6 @@ import { DomainError } from "@/lib/domain-error";
 import { PaymentError, type PaymentEvent, type Settlement, type TransactionWithProduct } from "./domain";
 import type { TransactionRow } from "./repository";
 import {
-	createNotificationService,
-	createSubscriptionService,
 	createTransactionService,
 	processSuccessfulTransaction,
 	type ProcessSuccessfulTransactionOpts,
@@ -134,9 +132,10 @@ describe("processSuccessfulTransaction", () => {
 	});
 });
 
-describe("subscription", () => {
+describe("transaction service", () => {
 	const now = new Date();
-	const user = {
+	const purchaseDate = new Date("2025-01-15T10:00:00Z");
+	const sessionUser: Session["user"] = {
 		id: "user-1",
 		name: "User",
 		email: "user@example.com",
@@ -144,7 +143,7 @@ describe("subscription", () => {
 		image: null,
 		createdAt: now,
 		updatedAt: now,
-		role: "user" as const,
+		role: "user",
 		premiumExpiresAt: null,
 		tryoutCredits: 0,
 		targetUniversityId: null,
@@ -163,262 +162,11 @@ describe("subscription", () => {
 		durationDays: 30,
 		credits: null,
 		createdAt: null,
-		updatedAt: new Date(),
-		deletedAt: null,
-	};
-	const transaction = {
-		id: "order-1",
-		userId: user.id,
-		productId: plan.id,
-		grossAmount: plan.price,
-		status: "pending" as const,
-		failureCode: null,
-		failureDetail: null,
-		provider: "midtrans",
-		providerTransactionId: null,
-		amountPaid: null,
-		paymentMethod: null,
-		expiresAt: null,
-		paidAt: null,
-		orderedAt: null,
-		createdAt: new Date(),
-		updatedAt: new Date(),
-	};
-	const checkout = { provider: "midtrans", token: "token", redirectUrl: "url" };
-
-	function setup() {
-		const dependencies = {
-			productRepository: {
-				getProductBySlug: mock(async (): Promise<typeof plan | undefined> => plan),
-			},
-			transactionRepository: {
-				createTransaction: mock(async (): Promise<typeof transaction | undefined> => transaction),
-			},
-			createCheckout: mock(async () => checkout),
-			providerName: "midtrans",
-		};
-		return { dependencies, service: createSubscriptionService(dependencies) };
-	}
-
-	describe("subscription service", () => {
-		test("records the transaction before requesting checkout", async () => {
-			const { dependencies, service } = setup();
-			dependencies.createCheckout.mockImplementation(async () => {
-				expect(dependencies.transactionRepository.createTransaction).toHaveBeenCalledTimes(1);
-				return checkout;
-			});
-			expect(await service.subscribe("premium", user)).toEqual({ status: "ok", checkout });
-			expect(dependencies.transactionRepository.createTransaction).toHaveBeenCalledTimes(1);
-		});
-
-		test("rejects missing products and existing premium memberships", async () => {
-			const { dependencies, service } = setup();
-			dependencies.productRepository.getProductBySlug.mockResolvedValueOnce(undefined);
-			expect(await service.subscribe("missing", user)).toEqual({ status: "not_found" });
-			expect(await service.subscribe("premium", { ...user, premiumExpiresAt: new Date("2100-01-01") })).toEqual({
-				status: "already_premium",
-			});
-			expect(dependencies.transactionRepository.createTransaction).not.toHaveBeenCalled();
-		});
-
-		test("propagates a failed transaction write without requesting checkout", async () => {
-			const { dependencies, service } = setup();
-			dependencies.transactionRepository.createTransaction.mockRejectedValueOnce(new Error("insert failed"));
-			await expect(service.subscribe("premium", user)).rejects.toThrow("insert failed");
-			expect(dependencies.createCheckout).not.toHaveBeenCalled();
-		});
-
-		test("reports a failed checkout and logs the provider error", async () => {
-			const { dependencies, service } = setup();
-			const failure = new PaymentError("PROVIDER_REJECTED", "rejected");
-			dependencies.createCheckout.mockRejectedValueOnce(failure);
-			const log = spyOn(console, "error").mockImplementation(() => {});
-			try {
-				expect(await service.subscribe("premium", user)).toEqual({ status: "payment_failed" });
-				expect(log).toHaveBeenCalledWith("payment checkout failed", failure);
-			} finally {
-				log.mockRestore();
-			}
-		});
-	});
-});
-
-describe("payment notification", () => {
-	const date = new Date("2025-01-15T10:00:00Z");
-	const transaction: TransactionWithProduct = {
-		prodSlug: "credits",
-		prodVariant: "credits",
-		prodFixedExpiryMonth: null,
-		prodFixedExpiryDay: null,
-		prodDurationDays: null,
-		prodCredits: 5,
-		tx: {
-			id: "order-1",
-			userId: "user-1",
-			productId: "product-1",
-			grossAmount: "10000",
-			status: "pending",
-			failureCode: null,
-			failureDetail: null,
-			provider: "midtrans",
-			providerTransactionId: null,
-			amountPaid: null,
-			paymentMethod: null,
-			expiresAt: null,
-			paidAt: null,
-			orderedAt: date,
-			createdAt: date,
-			updatedAt: date,
-		},
-	};
-
-	function setup() {
-		const dependencies = {
-			fetchStatus: mock(async (): Promise<PaymentEvent> => ({ status: "pending" })),
-			getTransactionWithProductByOrderId: mock(async (): Promise<TransactionWithProduct | undefined> => transaction),
-			updateTransactionStatus: mock(async (_orderId: string, _update: { status: "pending" | "failed" }) => {}),
-			process: mock(async (): Promise<boolean> => true),
-		};
-		return { dependencies, service: createNotificationService(dependencies) };
-	}
-
-	describe("notification service", () => {
-		test("updates pending transactions", async () => {
-			const { dependencies, service } = setup();
-			expect(await service.processNotification("order-1", date)).toEqual({ status: "ok" });
-			expect(dependencies.updateTransactionStatus).toHaveBeenCalledWith("order-1", {
-				status: "pending",
-				failure: undefined,
-				detail: undefined,
-				providerTransactionId: null,
-				amountPaid: null,
-				paymentMethod: null,
-			});
-		});
-
-		test("applies benefits once for a paid transaction", async () => {
-			const { dependencies, service } = setup();
-			dependencies.fetchStatus.mockResolvedValue({ status: "paid" });
-			expect(await service.processNotification("order-1", date)).toEqual({ status: "ok" });
-			expect(dependencies.process).toHaveBeenCalledTimes(1);
-		});
-
-		test("reports already_processed when the payment was claimed elsewhere", async () => {
-			const { dependencies, service } = setup();
-			dependencies.fetchStatus.mockResolvedValue({ status: "paid" });
-			dependencies.process.mockResolvedValue(false);
-			expect(await service.processNotification("order-1", date)).toEqual({ status: "already_processed" });
-		});
-
-		test("reports a failed benefit write and keeps a trace", async () => {
-			const { dependencies, service } = setup();
-			dependencies.fetchStatus.mockResolvedValue({ status: "paid" });
-			dependencies.process.mockRejectedValue(new Error("processing failed"));
-			const log = spyOn(console, "error").mockImplementation(() => {});
-			try {
-				expect(await service.processNotification("order-1", date)).toEqual({ status: "processing_failed" });
-				expect(log).toHaveBeenCalled();
-			} finally {
-				log.mockRestore();
-			}
-		});
-
-		test("returns not_found for unknown transactions without calling the provider", async () => {
-			const { dependencies, service } = setup();
-			dependencies.getTransactionWithProductByOrderId.mockResolvedValueOnce(undefined);
-			expect(await service.processNotification("missing", date)).toEqual({ status: "not_found" });
-			expect(dependencies.fetchStatus).not.toHaveBeenCalled();
-			expect(dependencies.updateTransactionStatus).not.toHaveBeenCalled();
-		});
-
-		test("reports a failed status fetch and logs the provider error", async () => {
-			const { dependencies, service } = setup();
-			const failure = new PaymentError("PROVIDER_UNAVAILABLE", "down");
-			dependencies.fetchStatus.mockRejectedValue(failure);
-			const log = spyOn(console, "error").mockImplementation(() => {});
-			try {
-				expect(await service.processNotification("order-1", date)).toEqual({ status: "verification_failed" });
-				expect(log).toHaveBeenCalledWith("payment status fetch failed", failure);
-			} finally {
-				log.mockRestore();
-			}
-		});
-
-		test("records the failure reason when a payment fails", async () => {
-			const { dependencies, service } = setup();
-			dependencies.fetchStatus.mockResolvedValue({
-				status: "failed",
-				failure: "insufficient_balance",
-				detail: "Saldo tidak cukup",
-			});
-			expect(await service.processNotification("order-1", date)).toEqual({ status: "ok" });
-			expect(dependencies.updateTransactionStatus).toHaveBeenCalledWith("order-1", {
-				status: "failed",
-				failure: "insufficient_balance",
-				detail: "Saldo tidak cukup",
-				providerTransactionId: null,
-				amountPaid: null,
-				paymentMethod: null,
-			});
-		});
-
-		test("stores what the provider reported as settled", async () => {
-			const { dependencies, service } = setup();
-			dependencies.fetchStatus.mockResolvedValue({
-				status: "failed",
-				failure: "card_declined",
-				paymentMethod: "qris",
-				amountPaid: "10000.00",
-				providerTransactionId: "midtrans-123",
-			});
-			expect(await service.processNotification("order-1", date)).toEqual({ status: "ok" });
-			expect(dependencies.updateTransactionStatus).toHaveBeenCalledWith(
-				"order-1",
-				expect.objectContaining({
-					paymentMethod: "qris",
-					amountPaid: "10000.00",
-					providerTransactionId: "midtrans-123",
-				}),
-			);
-		});
-
-		test("refuses a payment whose amount does not match the order", async () => {
-			const { dependencies, service } = setup();
-			dependencies.fetchStatus.mockResolvedValue({ status: "paid", amountPaid: "1.00" });
-			expect(await service.processNotification("order-1", date)).toEqual({ status: "amount_mismatch" });
-			expect(dependencies.process).not.toHaveBeenCalled();
-		});
-
-		test("reports a failed status update", async () => {
-			const { dependencies, service } = setup();
-			dependencies.updateTransactionStatus.mockRejectedValue(new Error("update failed"));
-			expect(await service.processNotification("order-1", date)).toEqual({ status: "update_failed" });
-		});
-	});
-});
-
-describe("transaction", () => {
-	type SubscriptionResult = Awaited<ReturnType<ReturnType<typeof createSubscriptionService>["subscribe"]>>;
-	type NotificationResult = Awaited<ReturnType<ReturnType<typeof createNotificationService>["processNotification"]>>;
-
-	const now = new Date();
-	const sessionUser: Session["user"] = {
-		id: "user-1",
-		name: "User",
-		email: "user@example.com",
-		emailVerified: false,
-		image: null,
-		createdAt: now,
 		updatedAt: now,
-		role: "user",
-		premiumExpiresAt: null,
-		tryoutCredits: 0,
-		targetUniversityId: null,
-		targetStudyProgramId: null,
+		deletedAt: null,
 	};
 	const checkout = { provider: "midtrans", token: "token", redirectUrl: "https://pay.example.com" };
 	const payload = { orderId: "order-1" };
-	const purchaseDate = new Date("2025-01-15T10:00:00Z");
 
 	function transactionRow(overrides: Partial<TransactionRow> = {}): TransactionRow {
 		return {
@@ -442,84 +190,122 @@ describe("transaction", () => {
 		};
 	}
 
-	function setup() {
-		const subscriptionService = {
-			subscribe: mock(async (): Promise<SubscriptionResult> => ({ status: "ok", checkout })),
+	function transactionWithProduct(overrides: Partial<TransactionWithProduct> = {}): TransactionWithProduct {
+		return {
+			prodSlug: "credits",
+			prodVariant: "credits",
+			prodFixedExpiryMonth: null,
+			prodFixedExpiryDay: null,
+			prodDurationDays: null,
+			prodCredits: 5,
+			tx: transactionRow({
+				orderedAt: purchaseDate,
+				createdAt: purchaseDate,
+				updatedAt: purchaseDate,
+				expiresAt: null,
+			}),
+			...overrides,
 		};
-		const notificationService = {
-			processNotification: mock(async (): Promise<NotificationResult> => ({ status: "ok" })),
-		};
-		const verifyNotification = mock((): boolean => true);
-		const paymentProvider = {
-			verifyNotification,
-			getNotificationOrderId: (notification: typeof payload) => notification.orderId,
-		};
-		const transactionRepository = {
-			getTransactionByOrderIdAndUserId: mock(async (): Promise<TransactionRow | undefined> => transactionRow()),
-		};
-		const service = createTransactionService({
-			transactionRepository,
-			subscriptionService,
-			notificationService,
-			paymentProvider,
-		});
-		return { subscriptionService, notificationService, verifyNotification, transactionRepository, service };
 	}
 
-	describe("transaction service", () => {
-		test("subscribe returns the checkout and passes the caller through", async () => {
-			const { subscriptionService, service } = setup();
+	function setup() {
+		const productRepository = {
+			getProductBySlug: mock(async (): Promise<typeof plan | undefined> => plan),
+		};
+		const transactionRepository = {
+			createTransaction: mock(async (): Promise<TransactionRow | undefined> => transactionRow()),
+			getTransactionByOrderIdAndUserId: mock(async (): Promise<TransactionRow | undefined> => transactionRow()),
+			getTransactionWithProductByOrderId: mock(async (): Promise<TransactionWithProduct | undefined> =>
+				transactionWithProduct(),
+			),
+			updateTransactionStatus: mock(async (_orderId: string, _update: { status: "pending" | "failed" }) => {}),
+		};
+		const paymentProvider = {
+			name: "midtrans",
+			createCheckout: mock(async () => checkout),
+			verifyNotification: mock((): boolean => true),
+			getNotificationOrderId: (notification: typeof payload) => notification.orderId,
+			fetchStatus: mock(async (): Promise<PaymentEvent> => ({ status: "pending" })),
+		};
+		const process = mock(async (): Promise<boolean> => true);
+		const service = createTransactionService({
+			transactionRepository,
+			productRepository,
+			paymentProvider,
+			returnUrl: "http://localhost:3000/premium",
+			process,
+		});
+		return { productRepository, transactionRepository, paymentProvider, process, service };
+	}
 
-			const result = await service.subscribe("premium", sessionUser);
+	describe("subscribe", () => {
+		test("records the transaction before requesting checkout", async () => {
+			const { transactionRepository, paymentProvider, service } = setup();
+			paymentProvider.createCheckout.mockImplementation(async () => {
+				expect(transactionRepository.createTransaction).toHaveBeenCalledTimes(1);
+				return checkout;
+			});
 
-			expect(result).toEqual(checkout);
-			expect(subscriptionService.subscribe).toHaveBeenCalledWith("premium", sessionUser);
+			expect(await service.subscribe("premium", sessionUser)).toEqual(checkout);
+			expect(transactionRepository.createTransaction).toHaveBeenCalledTimes(1);
 		});
 
-		test("subscribe reports a missing product as not found", async () => {
-			const { subscriptionService, service } = setup();
-			subscriptionService.subscribe.mockResolvedValueOnce({ status: "not_found" });
+		test("rejects missing products and existing premium memberships", async () => {
+			const { productRepository, transactionRepository, service } = setup();
+			productRepository.getProductBySlug.mockResolvedValueOnce(undefined);
 
 			await expect(service.subscribe("missing", sessionUser)).rejects.toMatchObject({
 				code: "NOT_FOUND",
 				message: "Produk tidak ditemukan.",
 			});
-		});
-
-		test("subscribe refuses a premium member as unprocessable content", async () => {
-			const { subscriptionService, service } = setup();
-			subscriptionService.subscribe.mockResolvedValueOnce({ status: "already_premium" });
 
 			const error = await service
 				.subscribe("premium", { ...sessionUser, premiumExpiresAt: new Date("2100-01-01") })
-				.catch((error: unknown) => error);
+				.catch((caught: unknown) => caught);
 
 			expect(error).toBeInstanceOf(DomainError);
 			expect(error).toMatchObject({ code: "UNPROCESSABLE_CONTENT", message: "Kamu sudah menjadi member premium." });
+			expect(transactionRepository.createTransaction).not.toHaveBeenCalled();
 		});
 
-		test("subscribe reports a gateway failure as a server error", async () => {
-			const { subscriptionService, service } = setup();
-			subscriptionService.subscribe.mockResolvedValueOnce({ status: "payment_failed" });
+		test("propagates a failed transaction write without requesting checkout", async () => {
+			const { transactionRepository, paymentProvider, service } = setup();
+			transactionRepository.createTransaction.mockRejectedValueOnce(new Error("insert failed"));
 
-			await expect(service.subscribe("premium", sessionUser)).rejects.toMatchObject({
-				code: "INTERNAL_SERVER_ERROR",
-				message: "Gagal memproses pembayaran. Silahkan coba lagi.",
-			});
+			await expect(service.subscribe("premium", sessionUser)).rejects.toThrow("insert failed");
+			expect(paymentProvider.createCheckout).not.toHaveBeenCalled();
 		});
 
-		test("status reports a missing order as not found", async () => {
+		test("reports a failed checkout as a server error and logs the provider error", async () => {
+			const { paymentProvider, service } = setup();
+			const failure = new PaymentError("PROVIDER_REJECTED", "rejected");
+			paymentProvider.createCheckout.mockRejectedValueOnce(failure);
+			const log = spyOn(console, "error").mockImplementation(() => {});
+			try {
+				await expect(service.subscribe("premium", sessionUser)).rejects.toMatchObject({
+					code: "INTERNAL_SERVER_ERROR",
+					message: "Gagal memproses pembayaran. Silahkan coba lagi.",
+				});
+				expect(log).toHaveBeenCalledWith("payment checkout failed", failure);
+			} finally {
+				log.mockRestore();
+			}
+		});
+	});
+
+	describe("getTransactionStatus", () => {
+		test("reports a missing order as not found", async () => {
 			const { transactionRepository, service } = setup();
 			transactionRepository.getTransactionByOrderIdAndUserId.mockResolvedValueOnce(undefined);
 
-			const error = await service.getTransactionStatus("order-1", sessionUser).catch((error: unknown) => error);
+			const error = await service.getTransactionStatus("order-1", sessionUser).catch((caught: unknown) => caught);
 
 			expect(error).toBeInstanceOf(DomainError);
 			expect(error).toMatchObject({ code: "NOT_FOUND", message: "Transaksi tidak ditemukan" });
 			expect(transactionRepository.getTransactionByOrderIdAndUserId).toHaveBeenCalledWith("order-1", sessionUser.id);
 		});
 
-		test("status maps the stored row onto the response", async () => {
+		test("maps the stored row onto the response", async () => {
 			const { transactionRepository, service } = setup();
 			transactionRepository.getTransactionByOrderIdAndUserId.mockResolvedValueOnce(
 				transactionRow({
@@ -548,21 +334,23 @@ describe("transaction", () => {
 				paidAt: null,
 			});
 		});
+	});
 
-		test("processNotification verifies the signature before anything else", async () => {
-			const { notificationService, service, verifyNotification } = setup();
-			verifyNotification.mockReturnValueOnce(false);
+	describe("processNotification", () => {
+		test("verifies the signature before anything else", async () => {
+			const { transactionRepository, paymentProvider, service } = setup();
+			paymentProvider.verifyNotification.mockReturnValueOnce(false);
 
 			await expect(service.processNotification(payload, purchaseDate)).rejects.toMatchObject({
 				code: "UNAUTHORIZED",
 				message: "Invalid webhook signature.",
 			});
-			expect(verifyNotification).toHaveBeenCalledWith(payload);
-			expect(notificationService.processNotification).not.toHaveBeenCalled();
+			expect(paymentProvider.verifyNotification).toHaveBeenCalledWith(payload);
+			expect(transactionRepository.getTransactionWithProductByOrderId).not.toHaveBeenCalled();
 
 			const failure = new Error("no server key");
 			const log = spyOn(console, "error").mockImplementation(() => {});
-			verifyNotification.mockImplementationOnce(() => {
+			paymentProvider.verifyNotification.mockImplementationOnce(() => {
 				throw failure;
 			});
 			try {
@@ -574,39 +362,149 @@ describe("transaction", () => {
 			} finally {
 				log.mockRestore();
 			}
-			expect(notificationService.processNotification).not.toHaveBeenCalled();
+			expect(transactionRepository.getTransactionWithProductByOrderId).not.toHaveBeenCalled();
 		});
 
-		test("processNotification passes the order and purchase date through", async () => {
-			const { notificationService, service } = setup();
-
-			await expect(service.processNotification(payload, purchaseDate)).resolves.toEqual({ status: "ok" });
-			expect(notificationService.processNotification).toHaveBeenCalledWith(payload.orderId, purchaseDate);
+		test("updates pending transactions", async () => {
+			const { transactionRepository, service } = setup();
+			expect(await service.processNotification(payload, purchaseDate)).toEqual({ status: "ok" });
+			expect(transactionRepository.updateTransactionStatus).toHaveBeenCalledWith("order-1", {
+				status: "pending",
+				failure: undefined,
+				detail: undefined,
+				providerTransactionId: null,
+				amountPaid: null,
+				paymentMethod: null,
+			});
 		});
 
-		test("processNotification returns the benign outcomes as they are", async () => {
-			const { notificationService, service } = setup();
+		test("applies benefits once for a paid transaction", async () => {
+			const { paymentProvider, process, service } = setup();
+			paymentProvider.fetchStatus.mockResolvedValue({ status: "paid" });
+			expect(await service.processNotification(payload, purchaseDate)).toEqual({ status: "ok" });
+			expect(process).toHaveBeenCalledTimes(1);
+		});
 
-			for (const status of ["not_found", "already_processed", "user_deleted"] as const) {
-				notificationService.processNotification.mockResolvedValueOnce({ status });
-				await expect(service.processNotification(payload, purchaseDate)).resolves.toEqual({ status });
+		test("reports already_processed when the payment was claimed elsewhere", async () => {
+			const { paymentProvider, process, service } = setup();
+			paymentProvider.fetchStatus.mockResolvedValue({ status: "paid" });
+			process.mockResolvedValue(false);
+			expect(await service.processNotification(payload, purchaseDate)).toEqual({ status: "already_processed" });
+		});
+
+		test("returns user_deleted when the transaction owner no longer exists", async () => {
+			const { transactionRepository, paymentProvider, service } = setup();
+			transactionRepository.getTransactionWithProductByOrderId.mockResolvedValueOnce(
+				transactionWithProduct({ tx: transactionRow({ userId: null }) }),
+			);
+			paymentProvider.fetchStatus.mockResolvedValue({ status: "paid" });
+			expect(await service.processNotification(payload, purchaseDate)).toEqual({ status: "user_deleted" });
+		});
+
+		test("reports a failed benefit write as a server error and keeps a trace", async () => {
+			const { paymentProvider, process, service } = setup();
+			paymentProvider.fetchStatus.mockResolvedValue({ status: "paid" });
+			process.mockRejectedValue(new Error("processing failed"));
+			const log = spyOn(console, "error").mockImplementation(() => {});
+			try {
+				await expect(service.processNotification(payload, purchaseDate)).rejects.toMatchObject({
+					code: "INTERNAL_SERVER_ERROR",
+					message: "Gagal memproses transaksi.",
+				});
+				expect(log).toHaveBeenCalled();
+			} finally {
+				log.mockRestore();
 			}
 		});
 
-		test("processNotification reports provider failures as server errors", async () => {
-			const { notificationService, service } = setup();
+		test("returns not_found for unknown transactions without calling the provider", async () => {
+			const { transactionRepository, paymentProvider, service } = setup();
+			transactionRepository.getTransactionWithProductByOrderId.mockResolvedValueOnce(undefined);
+			expect(await service.processNotification({ orderId: "missing" }, purchaseDate)).toEqual({ status: "not_found" });
+			expect(paymentProvider.fetchStatus).not.toHaveBeenCalled();
+			expect(transactionRepository.updateTransactionStatus).not.toHaveBeenCalled();
+		});
 
-			for (const [status, message] of [
-				["verification_failed", "Gagal memverifikasi status transaksi."],
-				["processing_failed", "Gagal memproses transaksi."],
-				["update_failed", "Gagal memperbarui status transaksi."],
-				["amount_mismatch", "Nominal pembayaran tidak sesuai."],
-			] as const) {
-				notificationService.processNotification.mockResolvedValueOnce({ status });
+		test("reports a failed status fetch as a server error and logs the provider error", async () => {
+			const { paymentProvider, service } = setup();
+			const failure = new PaymentError("PROVIDER_UNAVAILABLE", "down");
+			paymentProvider.fetchStatus.mockRejectedValue(failure);
+			const log = spyOn(console, "error").mockImplementation(() => {});
+			try {
 				await expect(service.processNotification(payload, purchaseDate)).rejects.toMatchObject({
 					code: "INTERNAL_SERVER_ERROR",
-					message,
+					message: "Gagal memverifikasi status transaksi.",
 				});
+				expect(log).toHaveBeenCalledWith("payment status fetch failed", failure);
+			} finally {
+				log.mockRestore();
+			}
+		});
+
+		test("records the failure reason when a payment fails", async () => {
+			const { transactionRepository, paymentProvider, service } = setup();
+			paymentProvider.fetchStatus.mockResolvedValue({
+				status: "failed",
+				failure: "insufficient_balance",
+				detail: "Saldo tidak cukup",
+			});
+			expect(await service.processNotification(payload, purchaseDate)).toEqual({ status: "ok" });
+			expect(transactionRepository.updateTransactionStatus).toHaveBeenCalledWith("order-1", {
+				status: "failed",
+				failure: "insufficient_balance",
+				detail: "Saldo tidak cukup",
+				providerTransactionId: null,
+				amountPaid: null,
+				paymentMethod: null,
+			});
+		});
+
+		test("stores what the provider reported as settled", async () => {
+			const { transactionRepository, paymentProvider, service } = setup();
+			paymentProvider.fetchStatus.mockResolvedValue({
+				status: "failed",
+				failure: "card_declined",
+				paymentMethod: "qris",
+				amountPaid: "10000.00",
+				providerTransactionId: "midtrans-123",
+			});
+			expect(await service.processNotification(payload, purchaseDate)).toEqual({ status: "ok" });
+			expect(transactionRepository.updateTransactionStatus).toHaveBeenCalledWith(
+				"order-1",
+				expect.objectContaining({
+					paymentMethod: "qris",
+					amountPaid: "10000.00",
+					providerTransactionId: "midtrans-123",
+				}),
+			);
+		});
+
+		test("refuses a payment whose amount does not match the order", async () => {
+			const { paymentProvider, process, service } = setup();
+			paymentProvider.fetchStatus.mockResolvedValue({ status: "paid", amountPaid: "1.00" });
+			const log = spyOn(console, "error").mockImplementation(() => {});
+			try {
+				await expect(service.processNotification(payload, purchaseDate)).rejects.toMatchObject({
+					code: "INTERNAL_SERVER_ERROR",
+					message: "Nominal pembayaran tidak sesuai.",
+				});
+			} finally {
+				log.mockRestore();
+			}
+			expect(process).not.toHaveBeenCalled();
+		});
+
+		test("reports a failed status update as a server error", async () => {
+			const { transactionRepository, service } = setup();
+			transactionRepository.updateTransactionStatus.mockRejectedValue(new Error("update failed"));
+			const log = spyOn(console, "error").mockImplementation(() => {});
+			try {
+				await expect(service.processNotification(payload, purchaseDate)).rejects.toMatchObject({
+					code: "INTERNAL_SERVER_ERROR",
+					message: "Gagal memperbarui status transaksi.",
+				});
+			} finally {
+				log.mockRestore();
 			}
 		});
 	});
