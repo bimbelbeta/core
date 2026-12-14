@@ -1,10 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-	canAccessContent,
-	isFirstContent,
-	isFirstSubject,
-	isSubjectPremium,
-} from "@bimbelbeta/contract/common/feature-flags";
+import { canAccessContent, isFirstContent, isFirstSubject, isSubjectPremium } from "./feature-flags";
 
 describe("canAccessContent", () => {
 	test("allows all content when premiumContentGate is disabled", () => {

@@ -7,9 +7,15 @@ import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import { buildIdCursorPage, buildOrderIdCursorPage, decodeIdPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
-import { createSubjectRepository, type SubjectChanges, type SubjectRepository, type SubjectRow } from "./repository";
-import { createSubjectTrackingRepository, type SubjectTrackingRepository } from "./tracking.repository";
-import { validateGradeLevel } from "./utils";
+import { validateGradeLevel } from "./domain";
+import {
+	createSubjectRepository,
+	createSubjectTrackingRepository,
+	type SubjectChanges,
+	type SubjectRepository,
+	type SubjectRow,
+	type SubjectTrackingRepository,
+} from "./repository";
 
 export type MemberListInput = {
 	category?: SubjectRow["category"];

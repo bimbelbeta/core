@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { validateGradeLevel } from "./utils";
+import { validateGradeLevel } from "./domain";
 
 describe("validateGradeLevel", () => {
 	describe("sd", () => {

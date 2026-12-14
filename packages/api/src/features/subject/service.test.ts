@@ -2,9 +2,16 @@ import { describe, expect, test } from "bun:test";
 import type { Session } from "@/context";
 import type { ChoiceRow, QuestionRepository, QuestionRow } from "@/features/question/repository";
 import { DomainError } from "@/lib/domain-error";
-import type { ContentDetailRow, SubjectChanges, SubjectInsert, SubjectRepository, SubjectRow } from "./repository";
+import type {
+	ContentDetailRow,
+	SubjectChanges,
+	SubjectInsert,
+	SubjectRepository,
+	SubjectRow,
+	SubjectTrackingRepository,
+	UpsertProgressInput,
+} from "./repository";
 import { createSubjectService } from "./service";
-import type { SubjectTrackingRepository, UpsertProgressInput } from "./tracking.repository";
 
 const now = new Date("2025-01-01T00:00:00.000Z");
 
