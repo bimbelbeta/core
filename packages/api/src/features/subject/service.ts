@@ -124,7 +124,7 @@ export function createSubjectService({
 			const links = await subjectRepository.getPracticeQuestionLinksByContentId(input.contentId);
 			const questionsById = new Map(
 				(links.length > 0
-					? await questionRepository.listQuestionsWithChoices(links.map((link) => link.questionId))
+					? await questionRepository.getQuestionsWithChoicesByIds(links.map((link) => link.questionId))
 					: []
 				).map((entry) => [entry.question.id, entry]),
 			);

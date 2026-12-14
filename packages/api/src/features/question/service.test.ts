@@ -45,27 +45,27 @@ function makeRepository(overrides: Partial<QuestionRepository> = {}): QuestionRe
 		throw new Error("Metode repositori tidak terpakai dalam pengujian ini");
 	};
 
-	const repository: QuestionRepository = {
-		listQuestions: unused,
-		listImages: unused,
+	const questionRepository: QuestionRepository = {
+		getQuestions: unused,
+		getQuestionImages: unused,
 		countQuestions: unused,
-		findQuestion: unused,
-		findChoice: unused,
-		listChoices: unused,
-		listQuestionsWithChoices: unused,
-		insertQuestion: unused,
-		insertChoices: unused,
+		getQuestionById: unused,
+		getChoiceById: unused,
+		getChoicesByQuestionId: unused,
+		getQuestionsWithChoicesByIds: unused,
+		createQuestion: unused,
+		createChoices: unused,
 		updateQuestion: unused,
 		deleteQuestion: unused,
-		insertChoice: unused,
+		createChoice: unused,
 		updateChoice: unused,
 		deleteChoice: unused,
 		deleteChoices: unused,
-		transaction: async (fn) => fn(repository),
+		transaction: async (fn) => fn(questionRepository),
 		...overrides,
 	};
 
-	return repository;
+	return questionRepository;
 }
 
 function makeRecordingRepository() {
@@ -73,26 +73,26 @@ function makeRecordingRepository() {
 		questions: QuestionInsertData[];
 		choiceRows: ChoiceInsertData[];
 	} = { questions: [], choiceRows: [] };
-	const repository = makeRepository({
-		insertQuestion: async (data) => {
+	const questionRepository = makeRepository({
+		createQuestion: async (data) => {
 			writes.questions.push(data);
 			return { ...questionRow, ...data, id: 42 };
 		},
-		insertChoices: async (rows) => {
+		createChoices: async (rows) => {
 			writes.choiceRows.push(...rows);
 		},
 	});
-	return { repository, writes };
+	return { questionRepository, writes };
 }
 
 describe("question service create", () => {
 	test("rejects a single-answer multiple choice with fewer than two choices", async () => {
-		const { repository, writes } = makeRecordingRepository();
+		const { questionRepository, writes } = makeRecordingRepository();
 		const base = { type: "multiple_choice" as const, content: "Soal", discussion: "Pembahasan" };
 
 		for (const input of [base, { ...base, choices: [{ content: "Pilihan", isCorrect: true }] }]) {
 			try {
-				await createQuestionService({ repository }).create(input);
+				await createQuestionService({ questionRepository }).createQuestion(input);
 				expect.unreachable();
 			} catch (error) {
 				expect(error).toBeInstanceOf(DomainError);
@@ -106,7 +106,7 @@ describe("question service create", () => {
 	});
 
 	test("rejects a single-answer multiple choice without exactly one correct answer", async () => {
-		const { repository } = makeRecordingRepository();
+		const { questionRepository } = makeRecordingRepository();
 
 		for (const choices of [
 			[
@@ -119,7 +119,7 @@ describe("question service create", () => {
 			],
 		]) {
 			try {
-				await createQuestionService({ repository }).create({
+				await createQuestionService({ questionRepository }).createQuestion({
 					type: "multiple_choice",
 					content: "Soal",
 					discussion: "Pembahasan",
@@ -135,10 +135,10 @@ describe("question service create", () => {
 	});
 
 	test("rejects a complex multiple choice with fewer than two choices", async () => {
-		const { repository } = makeRecordingRepository();
+		const { questionRepository } = makeRecordingRepository();
 
 		try {
-			await createQuestionService({ repository }).create({
+			await createQuestionService({ questionRepository }).createQuestion({
 				type: "multiple_choice_complex",
 				content: "Soal",
 				discussion: "Pembahasan",
@@ -152,10 +152,10 @@ describe("question service create", () => {
 	});
 
 	test("rejects a complex multiple choice with zero correct choices", async () => {
-		const { repository } = makeRecordingRepository();
+		const { questionRepository } = makeRecordingRepository();
 
 		await expect(
-			createQuestionService({ repository }).create({
+			createQuestionService({ questionRepository }).createQuestion({
 				type: "multiple_choice_complex",
 				content: "Soal",
 				discussion: "Pembahasan",
@@ -171,9 +171,9 @@ describe("question service create", () => {
 	});
 
 	test("creates a question with normalized content and choices coded by position", async () => {
-		const { repository, writes } = makeRecordingRepository();
+		const { questionRepository, writes } = makeRecordingRepository();
 
-		const created = await createQuestionService({ repository }).create({
+		const created = await createQuestionService({ questionRepository }).createQuestion({
 			type: "multiple_choice",
 			content: "Soal",
 			discussion: { type: "doc", content: [] },
@@ -203,9 +203,9 @@ describe("question service create", () => {
 	});
 
 	test("creates an essay without any choices and default tags", async () => {
-		const { repository, writes } = makeRecordingRepository();
+		const { questionRepository, writes } = makeRecordingRepository();
 
-		const created = await createQuestionService({ repository }).create({
+		const created = await createQuestionService({ questionRepository }).createQuestion({
 			type: "essay",
 			content: "Soal",
 			discussion: "Pembahasan",
@@ -230,14 +230,14 @@ describe("question service create", () => {
 describe("question service list", () => {
 	test("lists a page of questions with normalized content", async () => {
 		const queries: ListQuestionsQuery[] = [];
-		const repository = makeRepository({
-			listQuestions: async (query) => {
+		const questionRepository = makeRepository({
+			getQuestions: async (query) => {
 				queries.push(query);
 				return [makeQuestionRow({ id: 9 }), makeQuestionRow({ id: 8 }), makeQuestionRow({ id: 7 })];
 			},
 		});
 
-		const page = await createQuestionService({ repository }).list({});
+		const page = await createQuestionService({ questionRepository }).getQuestions({});
 
 		expect(queries).toEqual([{ limit: 10, backward: false, cursorId: undefined }]);
 		expect(page.items.map((item) => item.id)).toEqual([9, 8, 7]);
@@ -259,14 +259,17 @@ describe("question service list", () => {
 
 	test("returns the page before a cursor in descending order", async () => {
 		const queries: ListQuestionsQuery[] = [];
-		const repository = makeRepository({
-			listQuestions: async (query) => {
+		const questionRepository = makeRepository({
+			getQuestions: async (query) => {
 				queries.push(query);
 				return [makeQuestionRow({ id: 6 }), makeQuestionRow({ id: 7 }), makeQuestionRow({ id: 8 })];
 			},
 		});
 
-		const page = await createQuestionService({ repository }).list({ limit: 2, before: createIdCursor(5) });
+		const page = await createQuestionService({ questionRepository }).getQuestions({
+			limit: 2,
+			before: createIdCursor(5),
+		});
 
 		expect(queries).toEqual([{ limit: 2, backward: true, cursorId: 5 }]);
 		expect(page.items.map((item) => item.id)).toEqual([7, 6]);
@@ -291,13 +294,13 @@ describe("question service update", () => {
 			updatedChoices: { id: number; data: ChoiceUpdateData }[];
 			insertedChoices: ChoiceInsertData[];
 		} = { questions: [], deletedChoiceIds: [], updatedChoices: [], insertedChoices: [] };
-		const repository = makeRepository({
-			findQuestion: async (id) => (questionExists ? makeQuestionRow({ id }) : undefined),
+		const questionRepository = makeRepository({
+			getQuestionById: async (id) => (questionExists ? makeQuestionRow({ id }) : undefined),
 			updateQuestion: async (id, data) => {
 				writes.questions.push({ id, data });
 				return makeQuestionRow({ ...data, id });
 			},
-			listChoices: async () => existingChoices,
+			getChoicesByQuestionId: async () => existingChoices,
 			deleteChoices: async (ids) => {
 				writes.deletedChoiceIds.push(...ids);
 			},
@@ -305,19 +308,23 @@ describe("question service update", () => {
 				writes.updatedChoices.push({ id, data });
 				return makeChoiceRow({ ...data, id });
 			},
-			insertChoice: async (data) => {
+			createChoice: async (data) => {
 				writes.insertedChoices.push(data);
 				return makeChoiceRow({ ...data, id: 99 });
 			},
 		});
-		return { repository, writes };
+		return { questionRepository, writes };
 	}
 
 	test("reports a missing question as a NOT_FOUND domain error without touching choices", async () => {
-		const { repository, writes } = makeUpdateRepository([makeChoiceRow({ id: 1 })], false);
+		const { questionRepository, writes } = makeUpdateRepository([makeChoiceRow({ id: 1 })], false);
 
 		try {
-			await createQuestionService({ repository }).update({ id: 7, content: "Soal baru", discussion: "Pembahasan" });
+			await createQuestionService({ questionRepository }).updateQuestion({
+				id: 7,
+				content: "Soal baru",
+				discussion: "Pembahasan",
+			});
 			expect.unreachable();
 		} catch (error) {
 			expect(error).toBeInstanceOf(DomainError);
@@ -338,9 +345,9 @@ describe("question service update", () => {
 			makeChoiceRow({ id: 3, code: "C", content: "Pilihan C", isCorrect: false }),
 			makeChoiceRow({ id: 7, code: "G", content: "Wortel", isCorrect: true }),
 		];
-		const { repository, writes } = makeUpdateRepository(existing);
+		const { questionRepository, writes } = makeUpdateRepository(existing);
 
-		await createQuestionService({ repository }).update({
+		await createQuestionService({ questionRepository }).updateQuestion({
 			id: 7,
 			content: "Soal baru",
 			discussion: { type: "doc", content: [] },
@@ -386,10 +393,10 @@ describe("question service update", () => {
 		const existing = ["A", "B", "C", "D", "E", "F", "G"].map((code, index) =>
 			makeChoiceRow({ id: index + 1, code, content: "Pilihan", isCorrect: false }),
 		);
-		const { repository, writes } = makeUpdateRepository(existing);
+		const { questionRepository, writes } = makeUpdateRepository(existing);
 
 		await expect(
-			createQuestionService({ repository }).update({
+			createQuestionService({ questionRepository }).updateQuestion({
 				id: 7,
 				content: "Soal baru",
 				discussion: "Pembahasan",
@@ -415,9 +422,9 @@ describe("question service update", () => {
 			makeChoiceRow({ id: 1, code: "A", content: "Pilihan A", isCorrect: true }),
 			makeChoiceRow({ id: 2, code: "B", content: "Pilihan B", isCorrect: false }),
 		];
-		const { repository, writes } = makeUpdateRepository(existing);
+		const { questionRepository, writes } = makeUpdateRepository(existing);
 
-		await createQuestionService({ repository }).update({
+		await createQuestionService({ questionRepository }).updateQuestion({
 			id: 7,
 			content: "Soal baru",
 			discussion: "Pembahasan",
@@ -436,9 +443,9 @@ describe("question service update", () => {
 
 	test("switches a choice question to essay and removes every choice", async () => {
 		const existing = [makeChoiceRow({ id: 1 }), makeChoiceRow({ id: 2, code: "B" })];
-		const { repository, writes } = makeUpdateRepository(existing);
+		const { questionRepository, writes } = makeUpdateRepository(existing);
 
-		await createQuestionService({ repository }).update({
+		await createQuestionService({ questionRepository }).updateQuestion({
 			id: 7,
 			type: "essay",
 			content: "Soal essay",
@@ -466,10 +473,11 @@ describe("question service update", () => {
 	});
 
 	test("switches an essay to multiple choice and clears the essay answer", async () => {
-		const { repository, writes } = makeUpdateRepository([]);
-		repository.findQuestion = async (id) => makeQuestionRow({ id, type: "essay", essayCorrectAnswer: "Jawaban lama" });
+		const { questionRepository, writes } = makeUpdateRepository([]);
+		questionRepository.getQuestionById = async (id) =>
+			makeQuestionRow({ id, type: "essay", essayCorrectAnswer: "Jawaban lama" });
 
-		await createQuestionService({ repository }).update({
+		await createQuestionService({ questionRepository }).updateQuestion({
 			id: 7,
 			type: "multiple_choice",
 			content: "Soal pilihan",
@@ -503,9 +511,9 @@ describe("question service update", () => {
 			makeChoiceRow({ id: 1, code: "A", isCorrect: true }),
 			makeChoiceRow({ id: 2, code: "B", isCorrect: false }),
 		];
-		const { repository, writes } = makeUpdateRepository(existing);
+		const { questionRepository, writes } = makeUpdateRepository(existing);
 
-		await createQuestionService({ repository }).update({
+		await createQuestionService({ questionRepository }).updateQuestion({
 			id: 7,
 			type: "multiple_choice_complex",
 			content: "Soal kompleks",
@@ -527,11 +535,11 @@ describe("question service update", () => {
 	});
 
 	test("rejects an invalid target type before writing data", async () => {
-		const { repository, writes } = makeUpdateRepository([]);
-		repository.findQuestion = async (id) => makeQuestionRow({ id, type: "essay" });
+		const { questionRepository, writes } = makeUpdateRepository([]);
+		questionRepository.getQuestionById = async (id) => makeQuestionRow({ id, type: "essay" });
 
 		await expect(
-			createQuestionService({ repository }).update({
+			createQuestionService({ questionRepository }).updateQuestion({
 				id: 7,
 				type: "multiple_choice",
 				content: "Soal pilihan",
@@ -550,12 +558,12 @@ describe("question service update", () => {
 
 describe("question service find", () => {
 	test("returns the question with normalized content and its choices", async () => {
-		const repository = makeRepository({
-			findQuestion: async () => questionRow,
-			listChoices: async () => [choiceRow],
+		const questionRepository = makeRepository({
+			getQuestionById: async () => questionRow,
+			getChoicesByQuestionId: async () => [choiceRow],
 		});
 
-		const found = await createQuestionService({ repository }).find({ id: 7 });
+		const found = await createQuestionService({ questionRepository }).getQuestion({ id: 7 });
 
 		expect(found).toEqual({
 			question: {
@@ -574,12 +582,12 @@ describe("question service find", () => {
 	});
 
 	test("reports a missing question as a NOT_FOUND domain error", async () => {
-		const repository = makeRepository({
-			findQuestion: async () => undefined,
+		const questionRepository = makeRepository({
+			getQuestionById: async () => undefined,
 		});
 
 		try {
-			await createQuestionService({ repository }).find({ id: 7 });
+			await createQuestionService({ questionRepository }).getQuestion({ id: 7 });
 			expect.unreachable();
 		} catch (error) {
 			expect(error).toBeInstanceOf(DomainError);
@@ -592,25 +600,25 @@ describe("question service find", () => {
 describe("question service remove", () => {
 	test("deletes an existing question", async () => {
 		const deletedIds: number[] = [];
-		const repository = makeRepository({
+		const questionRepository = makeRepository({
 			deleteQuestion: async (id) => {
 				deletedIds.push(id);
 				return makeQuestionRow({ id });
 			},
 		});
 
-		await createQuestionService({ repository }).remove({ id: 7 });
+		await createQuestionService({ questionRepository }).removeQuestion({ id: 7 });
 
 		expect(deletedIds).toEqual([7]);
 	});
 
 	test("reports a missing question as a NOT_FOUND domain error", async () => {
-		const repository = makeRepository({
+		const questionRepository = makeRepository({
 			deleteQuestion: async () => undefined,
 		});
 
 		try {
-			await createQuestionService({ repository }).remove({ id: 7 });
+			await createQuestionService({ questionRepository }).removeQuestion({ id: 7 });
 			expect.unreachable();
 		} catch (error) {
 			expect(error).toBeInstanceOf(DomainError);
@@ -623,23 +631,23 @@ describe("question service remove", () => {
 describe("question service createChoice", () => {
 	function makeCreateChoiceRepository(existing: ChoiceRow[]) {
 		const writes: { inserted: ChoiceInsertData[] } = { inserted: [] };
-		const repository = makeRepository({
-			listChoices: async () => existing,
-			insertChoice: async (data) => {
+		const questionRepository = makeRepository({
+			getChoicesByQuestionId: async () => existing,
+			createChoice: async (data) => {
 				writes.inserted.push(data);
 				return makeChoiceRow({ ...data, id: 99 });
 			},
 		});
-		return { repository, writes };
+		return { questionRepository, writes };
 	}
 
 	test("allocates the first free choice code", async () => {
-		const { repository, writes } = makeCreateChoiceRepository([
+		const { questionRepository, writes } = makeCreateChoiceRepository([
 			makeChoiceRow({ id: 1, code: "A" }),
 			makeChoiceRow({ id: 2, code: "B" }),
 		]);
 
-		const created = await createQuestionService({ repository }).createChoice({
+		const created = await createQuestionService({ questionRepository }).createChoice({
 			questionId: 7,
 			content: "Brokol",
 			isCorrect: true,
@@ -651,10 +659,10 @@ describe("question service createChoice", () => {
 
 	test("rejects a choice once every code is taken", async () => {
 		const existing = ["A", "B", "C", "D", "E", "F", "G"].map((code, index) => makeChoiceRow({ id: index + 1, code }));
-		const { repository, writes } = makeCreateChoiceRepository(existing);
+		const { questionRepository, writes } = makeCreateChoiceRepository(existing);
 
 		try {
-			await createQuestionService({ repository }).createChoice({
+			await createQuestionService({ questionRepository }).createChoice({
 				questionId: 7,
 				content: "Kelebihan",
 				isCorrect: true,
@@ -673,29 +681,29 @@ describe("question service createChoice", () => {
 describe("question service updateChoice and removeChoice", () => {
 	test("updates only the fields the caller provides", async () => {
 		const updates: { id: number; data: ChoiceUpdateData }[] = [];
-		const repository = makeRepository({
-			findChoice: async (id) => makeChoiceRow({ id }),
+		const questionRepository = makeRepository({
+			getChoiceById: async (id) => makeChoiceRow({ id }),
 			updateChoice: async (id, data) => {
 				updates.push({ id, data });
 				return makeChoiceRow({ id, ...data });
 			},
 		});
 
-		await createQuestionService({ repository }).updateChoice({ id: 5, content: "Baru" });
+		await createQuestionService({ questionRepository }).updateChoice({ id: 5, content: "Baru" });
 
 		expect(updates).toEqual([{ id: 5, data: { content: "Baru" } }]);
 	});
 
 	test("reports a missing choice as a NOT_FOUND domain error", async () => {
-		const repository = makeRepository({
-			findChoice: async () => undefined,
+		const questionRepository = makeRepository({
+			getChoiceById: async () => undefined,
 			updateChoice: async () => undefined,
 			deleteChoice: async () => undefined,
 		});
 
 		for (const callable of [
-			() => createQuestionService({ repository }).updateChoice({ id: 5, content: "Baru" }),
-			() => createQuestionService({ repository }).removeChoice({ id: 5 }),
+			() => createQuestionService({ questionRepository }).updateChoice({ id: 5, content: "Baru" }),
+			() => createQuestionService({ questionRepository }).removeChoice({ id: 5 }),
 		]) {
 			try {
 				await callable();
@@ -710,41 +718,41 @@ describe("question service updateChoice and removeChoice", () => {
 
 	test("deletes an existing choice", async () => {
 		const deletedIds: number[] = [];
-		const repository = makeRepository({
+		const questionRepository = makeRepository({
 			deleteChoice: async (id) => {
 				deletedIds.push(id);
 				return makeChoiceRow({ id });
 			},
 		});
 
-		await createQuestionService({ repository }).removeChoice({ id: 5 });
+		await createQuestionService({ questionRepository }).removeChoice({ id: 5 });
 
 		expect(deletedIds).toEqual([5]);
 	});
 
 	test("rejects updateChoice that breaks single-correct invariant on multiple_choice", async () => {
-		const repository = makeRepository({
-			findChoice: async () => makeChoiceRow({ id: 1, questionId: 7, isCorrect: true }),
-			findQuestion: async () => makeQuestionRow({ id: 7, type: "multiple_choice" }),
-			listChoices: async () => [
+		const questionRepository = makeRepository({
+			getChoiceById: async () => makeChoiceRow({ id: 1, questionId: 7, isCorrect: true }),
+			getQuestionById: async () => makeQuestionRow({ id: 7, type: "multiple_choice" }),
+			getChoicesByQuestionId: async () => [
 				makeChoiceRow({ id: 1, questionId: 7, code: "A", isCorrect: true }),
 				makeChoiceRow({ id: 2, questionId: 7, code: "B", isCorrect: false }),
 			],
 		});
 
-		await expect(createQuestionService({ repository }).updateChoice({ id: 1, isCorrect: false })).rejects.toMatchObject(
-			{
-				code: "BAD_REQUEST",
-				message: "Multiple choice harus memiliki tepat 1 pilihan yang benar",
-			},
-		);
+		await expect(
+			createQuestionService({ questionRepository }).updateChoice({ id: 1, isCorrect: false }),
+		).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+			message: "Multiple choice harus memiliki tepat 1 pilihan yang benar",
+		});
 	});
 });
 
 describe("question service score recalculation triggers", () => {
 	test("skips recalculation on text-only update and triggers on answer key or type change", async () => {
 		const recalculated: number[][] = [];
-		const scoring = {
+		const scoringRepository = {
 			findAffectedTryoutIdsByQuestionId: async () => [10, 20],
 			findAffectedTryoutIdsByChoiceId: async () => [10],
 			recalculateForTryouts: async (ids: number[]) => {
@@ -755,16 +763,16 @@ describe("question service score recalculation triggers", () => {
 			makeChoiceRow({ id: 11, code: "A", content: "A", isCorrect: true }),
 			makeChoiceRow({ id: 12, code: "B", content: "B", isCorrect: false }),
 		];
-		const repository = makeRepository({
-			findQuestion: async () => makeQuestionRow({ id: 7, type: "multiple_choice" }),
-			listChoices: async () => existingChoices,
+		const questionRepository = makeRepository({
+			getQuestionById: async () => makeQuestionRow({ id: 7, type: "multiple_choice" }),
+			getChoicesByQuestionId: async () => existingChoices,
 			updateQuestion: async (_id, data) => makeQuestionRow(data),
 			updateChoice: async (id, data) => makeChoiceRow({ id, ...data }),
 			deleteChoices: async () => {},
 		});
-		const service = createQuestionService({ repository, scoring });
+		const service = createQuestionService({ questionRepository, scoringRepository });
 
-		await service.update({
+		await service.updateQuestion({
 			id: 7,
 			content: "Edited text only",
 			discussion: "Edited discussion",
@@ -775,7 +783,7 @@ describe("question service score recalculation triggers", () => {
 		});
 		expect(recalculated).toEqual([]);
 
-		await service.update({
+		await service.updateQuestion({
 			id: 7,
 			content: "Edited key",
 			discussion: "Edited discussion",
@@ -789,19 +797,19 @@ describe("question service score recalculation triggers", () => {
 
 	test("skips recalculation on updateChoice when isCorrect is unchanged and triggers when flipped", async () => {
 		const recalculated: number[][] = [];
-		const scoring = {
+		const scoringRepository = {
 			findAffectedTryoutIdsByQuestionId: async () => [15],
 			findAffectedTryoutIdsByChoiceId: async () => [15],
 			recalculateForTryouts: async (ids: number[]) => {
 				recalculated.push(ids);
 			},
 		};
-		const repository = makeRepository({
-			findChoice: async (id) => makeChoiceRow({ id, questionId: 7, isCorrect: false }),
-			findQuestion: async () => makeQuestionRow({ id: 7, type: "multiple_choice_complex" }),
+		const questionRepository = makeRepository({
+			getChoiceById: async (id) => makeChoiceRow({ id, questionId: 7, isCorrect: false }),
+			getQuestionById: async () => makeQuestionRow({ id: 7, type: "multiple_choice_complex" }),
 			updateChoice: async (id, data) => makeChoiceRow({ id, questionId: 7, ...data }),
 		});
-		const service = createQuestionService({ repository, scoring });
+		const service = createQuestionService({ questionRepository, scoringRepository });
 
 		await service.updateChoice({ id: 11, content: "Text only" });
 		await service.updateChoice({ id: 11, isCorrect: false });
@@ -813,7 +821,7 @@ describe("question service score recalculation triggers", () => {
 
 	test("captures affected tryouts before delete on remove and removeChoice", async () => {
 		const order: string[] = [];
-		const scoring = {
+		const scoringRepository = {
 			findAffectedTryoutIdsByQuestionId: async () => {
 				order.push("find-q");
 				return [30];
@@ -826,7 +834,7 @@ describe("question service score recalculation triggers", () => {
 				order.push(`recalc:${ids.join(",")}`);
 			},
 		};
-		const repository = makeRepository({
+		const questionRepository = makeRepository({
 			deleteQuestion: async (id) => {
 				order.push("delete-q");
 				return makeQuestionRow({ id });
@@ -836,9 +844,9 @@ describe("question service score recalculation triggers", () => {
 				return makeChoiceRow({ id });
 			},
 		});
-		const service = createQuestionService({ repository, scoring });
+		const service = createQuestionService({ questionRepository, scoringRepository });
 
-		await service.remove({ id: 7 });
+		await service.removeQuestion({ id: 7 });
 		await service.removeChoice({ id: 11 });
 
 		expect(order).toEqual(["find-q", "delete-q", "recalc:30", "find-c", "delete-c", "recalc:40"]);

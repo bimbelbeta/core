@@ -124,16 +124,16 @@ function makeQuestionRepository(overrides: Partial<QuestionRepository> = {}): Qu
 	};
 
 	const questionRepository: QuestionRepository = {
-		listQuestions: unused,
-		listImages: unused,
+		getQuestions: unused,
+		getQuestionImages: unused,
 		countQuestions: unused,
-		findQuestion: unused,
-		findChoice: unused,
-		listChoices: unused,
-		listQuestionsWithChoices: unused,
-		insertQuestion: unused,
-		insertChoices: unused,
-		insertChoice: unused,
+		getQuestionById: unused,
+		getChoiceById: unused,
+		getChoicesByQuestionId: unused,
+		getQuestionsWithChoicesByIds: unused,
+		createQuestion: unused,
+		createChoices: unused,
+		createChoice: unused,
 		updateQuestion: unused,
 		updateChoice: unused,
 		deleteQuestion: unused,
@@ -279,7 +279,7 @@ describe("subject service findContent", () => {
 				],
 			}),
 			makeQuestionRepository({
-				listQuestionsWithChoices: async (ids) =>
+				getQuestionsWithChoicesByIds: async (ids) =>
 					ids
 						.map((id) =>
 							id === 31

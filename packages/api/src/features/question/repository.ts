@@ -35,22 +35,22 @@ export type ListImagesQuery = {
 };
 
 export type QuestionRepository = {
-	listImages: (query: ListImagesQuery) => Promise<QuestionImageRow[]>;
-	listQuestions: (query: ListQuestionsQuery) => Promise<QuestionRow[]>;
+	getQuestionImages: (query: ListImagesQuery) => Promise<QuestionImageRow[]>;
+	getQuestions: (query: ListQuestionsQuery) => Promise<QuestionRow[]>;
 	countQuestions: () => Promise<{ total: number; essay: number }>;
-	findQuestion: (id: number) => Promise<QuestionRow | undefined>;
-	findChoice: (id: number) => Promise<ChoiceRow | undefined>;
-	listChoices: (questionId: number) => Promise<ChoiceRow[]>;
-	listQuestionsWithChoices: (questionIds: number[]) => Promise<{ question: QuestionRow; choices: ChoiceRow[] }[]>;
-	insertQuestion: (data: QuestionInsertData) => Promise<QuestionRow | undefined>;
-	insertChoices: (rows: ChoiceInsertData[]) => Promise<void>;
-	insertChoice: (data: ChoiceInsertData) => Promise<ChoiceRow | undefined>;
+	getQuestionById: (id: number) => Promise<QuestionRow | undefined>;
+	getChoiceById: (id: number) => Promise<ChoiceRow | undefined>;
+	getChoicesByQuestionId: (questionId: number) => Promise<ChoiceRow[]>;
+	getQuestionsWithChoicesByIds: (questionIds: number[]) => Promise<{ question: QuestionRow; choices: ChoiceRow[] }[]>;
+	createQuestion: (data: QuestionInsertData) => Promise<QuestionRow | undefined>;
+	createChoices: (rows: ChoiceInsertData[]) => Promise<void>;
+	createChoice: (data: ChoiceInsertData) => Promise<ChoiceRow | undefined>;
 	updateQuestion: (id: number, data: QuestionUpdateData) => Promise<QuestionRow | undefined>;
 	updateChoice: (id: number, data: ChoiceUpdateData) => Promise<ChoiceRow | undefined>;
 	deleteQuestion: (id: number) => Promise<QuestionRow | undefined>;
 	deleteChoice: (id: number) => Promise<ChoiceRow | undefined>;
 	deleteChoices: (ids: number[]) => Promise<void>;
-	transaction: <T>(fn: (repository: QuestionRepository) => Promise<T>) => Promise<T>;
+	transaction: <T>(fn: (questionRepository: QuestionRepository) => Promise<T>) => Promise<T>;
 };
 
 export function createQuestionRepository(client: DbClient): QuestionRepository {
@@ -65,7 +65,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 			return { total: row?.total ?? 0, essay: row?.essay ?? 0 };
 		},
 
-		async listQuestions(query: ListQuestionsQuery): Promise<QuestionRow[]> {
+		async getQuestions(query: ListQuestionsQuery): Promise<QuestionRow[]> {
 			return await client
 				.select()
 				.from(question)
@@ -98,7 +98,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 				.limit(query.limit + 1);
 		},
 
-		async listImages(query: ListImagesQuery): Promise<QuestionImageRow[]> {
+		async getQuestionImages(query: ListImagesQuery): Promise<QuestionImageRow[]> {
 			const search = query.search?.replace(/[!%_]/g, "!$&");
 			const searchCondition = search
 				? sql`(gallery.url ILIKE ${`%${search}%`} ESCAPE '!' OR gallery.preview ILIKE ${`%${search}%`} ESCAPE '!')`
@@ -174,17 +174,17 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 				.limit(query.limit + 1);
 		},
 
-		async findQuestion(id: number): Promise<QuestionRow | undefined> {
+		async getQuestionById(id: number): Promise<QuestionRow | undefined> {
 			const [row] = await client.select().from(question).where(eq(question.id, id)).limit(1);
 			return row;
 		},
 
-		async findChoice(id: number): Promise<ChoiceRow | undefined> {
+		async getChoiceById(id: number): Promise<ChoiceRow | undefined> {
 			const [row] = await client.select().from(questionChoice).where(eq(questionChoice.id, id)).limit(1);
 			return row;
 		},
 
-		async listChoices(questionId: number): Promise<ChoiceRow[]> {
+		async getChoicesByQuestionId(questionId: number): Promise<ChoiceRow[]> {
 			return await client
 				.select()
 				.from(questionChoice)
@@ -192,7 +192,9 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 				.orderBy(questionChoice.code);
 		},
 
-		async listQuestionsWithChoices(questionIds: number[]): Promise<{ question: QuestionRow; choices: ChoiceRow[] }[]> {
+		async getQuestionsWithChoicesByIds(
+			questionIds: number[],
+		): Promise<{ question: QuestionRow; choices: ChoiceRow[] }[]> {
 			if (questionIds.length === 0) return [];
 
 			const rows = await client
@@ -212,16 +214,16 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 			return [...byId.values()];
 		},
 
-		async insertQuestion(data: QuestionInsertData): Promise<QuestionRow | undefined> {
+		async createQuestion(data: QuestionInsertData): Promise<QuestionRow | undefined> {
 			const [row] = await client.insert(question).values(data).returning();
 			return row;
 		},
 
-		async insertChoices(rows: ChoiceInsertData[]): Promise<void> {
+		async createChoices(rows: ChoiceInsertData[]): Promise<void> {
 			await client.insert(questionChoice).values(rows);
 		},
 
-		async insertChoice(data: ChoiceInsertData): Promise<ChoiceRow | undefined> {
+		async createChoice(data: ChoiceInsertData): Promise<ChoiceRow | undefined> {
 			const [row] = await client.insert(questionChoice).values(data).returning();
 			return row;
 		},
@@ -250,7 +252,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 			await client.delete(questionChoice).where(inArray(questionChoice.id, ids));
 		},
 
-		async transaction<T>(fn: (repository: QuestionRepository) => Promise<T>): Promise<T> {
+		async transaction<T>(fn: (questionRepository: QuestionRepository) => Promise<T>): Promise<T> {
 			return await client.transaction((tx) => fn(createQuestionRepository(tx)));
 		},
 	};
