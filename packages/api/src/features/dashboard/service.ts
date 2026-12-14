@@ -8,7 +8,7 @@ export type DashboardDependencies = {
 	users: Pick<UserRepository, "countDashboardUsers">;
 	questions: Pick<QuestionRepository, "countQuestions">;
 	transactions: Pick<TransactionRepository, "sumSuccessfulTransactionGrossSince">;
-	tryouts: Pick<TryoutAdminRepository, "listRecentWithCounts">;
+	tryouts: Pick<TryoutAdminRepository, "getRecentTryoutsWithCounts">;
 };
 
 function monthStart(now: Date, monthOffset: number) {
@@ -27,7 +27,7 @@ export function createDashboardService({ users, questions, transactions, tryouts
 				questions.countQuestions(),
 				transactions.sumSuccessfulTransactionGrossSince(currentMonthStart),
 				transactions.sumSuccessfulTransactionGrossSince(lastMonthStart, currentMonthStart),
-				tryouts.listRecentWithCounts(6),
+				tryouts.getRecentTryoutsWithCounts(6),
 			]);
 
 			const totalUsers = userCounts?.total ?? 0;

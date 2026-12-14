@@ -176,9 +176,9 @@ function didChoicesAffectScoring(
 }
 
 const noopQuestionScoring: QuestionScoringRepository = {
-	findAffectedTryoutIdsByQuestionId: async () => [],
-	findAffectedTryoutIdsByChoiceId: async () => [],
-	recalculateForTryouts: async () => {},
+	getAffectedTryoutIdsByQuestionId: async () => [],
+	getAffectedTryoutIdsByChoiceId: async () => [],
+	recalculateTryoutScores: async () => {},
 };
 
 export type QuestionServiceDependencies = {
@@ -291,17 +291,17 @@ export function createQuestionService({
 					type === "essay" && (existing.essayCorrectAnswer ?? null) !== (essayCorrectAnswer ?? null);
 				const choicesChanged = type !== "essay" && didChoicesAffectScoring(input.choices, existingChoices);
 				if (isTypeChange || essayKeyChanged || choicesChanged) {
-					const tryoutIds = await scoringRepository.findAffectedTryoutIdsByQuestionId(input.id);
-					if (tryoutIds.length > 0) await scoringRepository.recalculateForTryouts(tryoutIds);
+					const tryoutIds = await scoringRepository.getAffectedTryoutIdsByQuestionId(input.id);
+					if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
 				}
 			});
 		},
 		async removeQuestion(input: { id: number }) {
 			await withTransaction(async ({ questionRepository, scoringRepository }) => {
-				const tryoutIds = await scoringRepository.findAffectedTryoutIdsByQuestionId(input.id);
+				const tryoutIds = await scoringRepository.getAffectedTryoutIdsByQuestionId(input.id);
 				const removed = await questionRepository.deleteQuestion(input.id);
 				if (!removed) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
-				if (tryoutIds.length > 0) await scoringRepository.recalculateForTryouts(tryoutIds);
+				if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
 			});
 		},
 		async getQuestionImages(input: { limit?: number; after?: string; before?: string; search?: string }) {
@@ -338,8 +338,8 @@ export function createQuestionService({
 					isCorrect: input.isCorrect,
 				});
 				if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat choice");
-				const tryoutIds = await scoringRepository.findAffectedTryoutIdsByQuestionId(input.questionId);
-				if (tryoutIds.length > 0) await scoringRepository.recalculateForTryouts(tryoutIds);
+				const tryoutIds = await scoringRepository.getAffectedTryoutIdsByQuestionId(input.questionId);
+				if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
 				return { id: created.id };
 			});
 		},
@@ -370,17 +370,17 @@ export function createQuestionService({
 				const updated = await questionRepository.updateChoice(input.id, updateData);
 				if (!updated) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
 				if (input.isCorrect !== undefined && input.isCorrect !== existing.isCorrect) {
-					const tryoutIds = await scoringRepository.findAffectedTryoutIdsByQuestionId(existing.questionId);
-					if (tryoutIds.length > 0) await scoringRepository.recalculateForTryouts(tryoutIds);
+					const tryoutIds = await scoringRepository.getAffectedTryoutIdsByQuestionId(existing.questionId);
+					if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
 				}
 			});
 		},
 		async removeChoice(input: { id: number }) {
 			await withTransaction(async ({ questionRepository, scoringRepository }) => {
-				const tryoutIds = await scoringRepository.findAffectedTryoutIdsByChoiceId(input.id);
+				const tryoutIds = await scoringRepository.getAffectedTryoutIdsByChoiceId(input.id);
 				const removed = await questionRepository.deleteChoice(input.id);
 				if (!removed) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
-				if (tryoutIds.length > 0) await scoringRepository.recalculateForTryouts(tryoutIds);
+				if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
 			});
 		},
 		async getQuestion(input: { id: number }) {

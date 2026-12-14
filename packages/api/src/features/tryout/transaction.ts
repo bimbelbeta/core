@@ -6,28 +6,28 @@ import { createScoringRepository, type ScoringRepository } from "./scoring.repos
 import { createSubtestQuestionRepository, type SubtestQuestionRepository } from "./subtest-question.repository";
 
 export const runInTransaction = <T>(fn: (transaction: TryoutTransaction) => Promise<T>): Promise<T> =>
-	db.transaction((trx) =>
+	db.transaction((tx) =>
 		fn({
-			repository: createTryoutRepository(trx),
-			scoring: createScoringRepository(trx),
-			credit: createCreditRepository(trx),
+			tryoutRepository: createTryoutRepository(tx),
+			scoringRepository: createScoringRepository(tx),
+			creditRepository: createCreditRepository(tx),
 		}),
 	);
 
 export type TryoutAdminTransaction<
-	AdminRepository = Omit<TryoutAdminRepository, "listRecentWithCounts">,
+	AdminRepository = Omit<TryoutAdminRepository, "getRecentTryoutsWithCounts">,
 	SubtestQuestions = SubtestQuestionRepository,
 > = {
-	admin: AdminRepository;
-	subtestQuestions: SubtestQuestions;
-	scoring: Pick<ScoringRepository, "findTryoutIdBySubtestId" | "recalculateForTryouts">;
+	tryoutAdminRepository: AdminRepository;
+	subtestQuestionRepository: SubtestQuestions;
+	scoringRepository: Pick<ScoringRepository, "getTryoutIdBySubtestId" | "recalculateTryoutScores">;
 };
 
 export const runAdminTransaction = <T>(fn: (transaction: TryoutAdminTransaction) => Promise<T>): Promise<T> =>
-	db.transaction((trx) =>
+	db.transaction((tx) =>
 		fn({
-			admin: createTryoutAdminRepository(trx),
-			subtestQuestions: createSubtestQuestionRepository(trx),
-			scoring: createScoringRepository(trx),
+			tryoutAdminRepository: createTryoutAdminRepository(tx),
+			subtestQuestionRepository: createSubtestQuestionRepository(tx),
+			scoringRepository: createScoringRepository(tx),
 		}),
 	);

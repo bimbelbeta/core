@@ -12,7 +12,7 @@ function makeRepository(rows: {
 	validQuestionIds?: number[];
 }) {
 	return {
-		findOngoingAttemptForSession: async () => rows.attempt,
+		getOngoingAttemptByTryoutIdAndUserId: async () => rows.attempt,
 		isQuestionInSubtest: async (_subtestId: number, questionId: number) =>
 			rows.validQuestionIds ? rows.validQuestionIds.includes(questionId) : true,
 		upsertAnswer: async (attemptId: number, questionId: number, fields: AnswerFields) => {
@@ -37,19 +37,19 @@ function sessionWith(
 
 describe("active subtest service", () => {
 	test("returns the user's active attempt", async () => {
-		const repository = makeRepository({
+		const tryoutRepository = makeRepository({
 			attempt: sessionWith([{ status: "ongoing", deadline: new Date("2100-01-01") }]),
 			answers: [],
 			toggles: [],
 		});
-		const service = createActiveSubtestService({ repository });
+		const service = createActiveSubtestService({ tryoutRepository });
 		expect(await service.require(1, "user-1")).toEqual({ attemptId: 42, subtestId: 1 });
 	});
 
 	test("rejects missing attempts and missing active subtests", async () => {
-		const missing = createActiveSubtestService({ repository: makeRepository({ answers: [], toggles: [] }) });
+		const missing = createActiveSubtestService({ tryoutRepository: makeRepository({ answers: [], toggles: [] }) });
 		const finished = createActiveSubtestService({
-			repository: makeRepository({
+			tryoutRepository: makeRepository({
 				attempt: sessionWith([{ status: "finished", deadline: new Date(0) }]),
 				answers: [],
 				toggles: [],
@@ -67,14 +67,14 @@ describe("active subtest service", () => {
 
 	test("rejects an expired subtest and permits a future deadline", async () => {
 		const expired = createActiveSubtestService({
-			repository: makeRepository({
+			tryoutRepository: makeRepository({
 				attempt: sessionWith([{ status: "ongoing", deadline: new Date(0) }]),
 				answers: [],
 				toggles: [],
 			}),
 		});
 		const future = createActiveSubtestService({
-			repository: makeRepository({
+			tryoutRepository: makeRepository({
 				attempt: sessionWith([{ status: "ongoing", deadline: new Date("2100-01-01") }]),
 				answers: [],
 				toggles: [],
@@ -88,18 +88,18 @@ describe("active subtest service", () => {
 	});
 
 	test("reports expected failures as DomainError", async () => {
-		const service = createActiveSubtestService({ repository: makeRepository({ answers: [], toggles: [] }) });
+		const service = createActiveSubtestService({ tryoutRepository: makeRepository({ answers: [], toggles: [] }) });
 		await expect(service.require(1, "user-1")).rejects.toBeInstanceOf(DomainError);
 	});
 
 	test("saves the answer field matching the answer type against the active attempt", async () => {
 		const answers: RecordedAnswer[] = [];
-		const repository = makeRepository({
+		const tryoutRepository = makeRepository({
 			attempt: sessionWith([{ status: "ongoing", deadline: new Date("2100-01-01") }]),
 			answers,
 			toggles: [],
 		});
-		const service = createActiveSubtestService({ repository });
+		const service = createActiveSubtestService({ tryoutRepository });
 
 		await expect(
 			service.saveAnswer({ tryoutId: 1, questionId: 5, answerType: "choice", selectedChoiceId: 3 }, "user-1"),
@@ -132,7 +132,7 @@ describe("active subtest service", () => {
 
 	test("does not write an answer when the session is rejected", async () => {
 		const answers: RecordedAnswer[] = [];
-		const service = createActiveSubtestService({ repository: makeRepository({ answers, toggles: [] }) });
+		const service = createActiveSubtestService({ tryoutRepository: makeRepository({ answers, toggles: [] }) });
 		await expect(
 			service.saveAnswer({ tryoutId: 1, questionId: 5, answerType: "choice", selectedChoiceId: 3 }, "user-1"),
 		).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Tidak ada pengerjaan yang aktif" });
@@ -141,12 +141,12 @@ describe("active subtest service", () => {
 
 	test("toggles the ragu-ragu flag on the active attempt", async () => {
 		const toggles: Array<{ attemptId: number; questionId: number }> = [];
-		const repository = makeRepository({
+		const tryoutRepository = makeRepository({
 			attempt: sessionWith([{ status: "ongoing", deadline: new Date("2100-01-01") }]),
 			answers: [],
 			toggles,
 		});
-		const service = createActiveSubtestService({ repository });
+		const service = createActiveSubtestService({ tryoutRepository });
 
 		await expect(service.toggleRaguRagu({ tryoutId: 1, questionId: 5 }, "user-1")).resolves.toEqual({ success: true });
 		expect(toggles).toEqual([{ attemptId: 42, questionId: 5 }]);
@@ -154,7 +154,7 @@ describe("active subtest service", () => {
 
 	test("does not toggle when the session is rejected", async () => {
 		const toggles: Array<{ attemptId: number; questionId: number }> = [];
-		const service = createActiveSubtestService({ repository: makeRepository({ answers: [], toggles }) });
+		const service = createActiveSubtestService({ tryoutRepository: makeRepository({ answers: [], toggles }) });
 		await expect(service.toggleRaguRagu({ tryoutId: 1, questionId: 5 }, "user-1")).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Tidak ada pengerjaan yang aktif",
@@ -166,7 +166,7 @@ describe("active subtest service", () => {
 		const answers: RecordedAnswer[] = [];
 		const toggles: Array<{ attemptId: number; questionId: number }> = [];
 		const service = createActiveSubtestService({
-			repository: makeRepository({
+			tryoutRepository: makeRepository({
 				attempt: sessionWith([{ subtestId: 10, status: "ongoing", deadline: new Date("2100-01-01") }]),
 				answers,
 				toggles,
@@ -193,7 +193,7 @@ describe("active subtest service", () => {
 		const answers: RecordedAnswer[] = [];
 		const toggles: Array<{ attemptId: number; questionId: number }> = [];
 		const service = createActiveSubtestService({
-			repository: makeRepository({
+			tryoutRepository: makeRepository({
 				attempt: sessionWith([{ status: "ongoing", deadline: exactDeadline }]),
 				answers,
 				toggles,
@@ -227,7 +227,7 @@ describe("active subtest service", () => {
 			const duringBreakAnswers: RecordedAnswer[] = [];
 			const duringBreakToggles: Array<{ attemptId: number; questionId: number }> = [];
 			const duringBreak = createActiveSubtestService({
-				repository: makeRepository({
+				tryoutRepository: makeRepository({
 					attempt: sessionWith(
 						[{ status: "finished", deadline: new Date(now.getTime() - 10_000) }],
 						new Date(now.getTime() + 50_000),
@@ -247,7 +247,7 @@ describe("active subtest service", () => {
 			expect(duringBreakToggles).toEqual([]);
 
 			const expiredBreak = createActiveSubtestService({
-				repository: makeRepository({
+				tryoutRepository: makeRepository({
 					attempt: sessionWith(
 						[{ status: "finished", deadline: new Date(now.getTime() - 70_000) }],
 						new Date(now.getTime() - 10_000),

@@ -10,12 +10,18 @@ import { runInTransaction } from "./transaction";
 
 export type StartTryoutRepository = Pick<
 	TryoutRepository,
-	"findPublishedTryoutWithSubtests" | "findAttempt" | "lockAttemptForUpdate" | "insertAttempt" | "insertSubtestAttempt"
+	| "getPublishedTryoutWithSubtestsById"
+	| "getAttemptByTryoutIdAndUserId"
+	| "lockAttemptByTryoutIdAndUserIdForUpdate"
+	| "createAttempt"
+	| "createSubtestAttempt"
 >;
 
-export type StartTryoutDependencies = {
-	repository: StartTryoutRepository;
-	withTransaction: <T>(fn: (tx: Omit<TryoutTransaction<StartTryoutRepository>, "scoring">) => Promise<T>) => Promise<T>;
+export type StartTryoutServiceDependencies = {
+	tryoutRepository: StartTryoutRepository;
+	withTransaction: <T>(
+		fn: (tx: Omit<TryoutTransaction<StartTryoutRepository>, "scoringRepository">) => Promise<T>,
+	) => Promise<T>;
 	reconcileFindAttempt?: (tryoutId: number, userId: string, now: Date) => Promise<unknown>;
 };
 
@@ -27,14 +33,16 @@ export type StartTryoutInput = {
 	retake?: boolean;
 };
 
-export function createStartTryoutService(deps: StartTryoutDependencies) {
-	const { repository } = deps;
-
+export function createStartTryoutService({
+	tryoutRepository,
+	reconcileFindAttempt,
+	withTransaction,
+}: StartTryoutServiceDependencies) {
 	return {
-		async start(input: StartTryoutInput, caller: Session["user"]) {
+		async startTryout(input: StartTryoutInput, caller: Session["user"]) {
 			const [tryoutData, initialAttempt] = await Promise.all([
-				repository.findPublishedTryoutWithSubtests(input.id),
-				repository.findAttempt(input.id, caller.id),
+				tryoutRepository.getPublishedTryoutWithSubtestsById(input.id),
+				tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id),
 			]);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
@@ -50,10 +58,10 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 				existingAttempt.status === "ongoing" &&
 				input.retake &&
 				existingAttempt.deadline <= now &&
-				deps.reconcileFindAttempt
+				reconcileFindAttempt
 			) {
-				await deps.reconcileFindAttempt(input.id, caller.id, now);
-				existingAttempt = await repository.findAttempt(input.id, caller.id);
+				await reconcileFindAttempt(input.id, caller.id, now);
+				existingAttempt = await tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id);
 			}
 			if (!existingAttempt) {
 				if (input.retake) {
@@ -84,10 +92,10 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 				})),
 			);
 
-			const result = await deps.withTransaction(async ({ repository: repo }) => {
+			const result = await withTransaction(async ({ tryoutRepository }) => {
 				let attemptNumber = 1;
 				if (input.retake) {
-					const locked = await repo.lockAttemptForUpdate(input.id, caller.id);
+					const locked = await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(input.id, caller.id);
 					if (!locked) {
 						throw new DomainError("BAD_REQUEST", "Belum ada pengerjaan tryout yang selesai untuk diulang");
 					}
@@ -100,7 +108,7 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 					attemptNumber = locked.attemptNumber + 1;
 				}
 
-				const newAttempt = await repo.insertAttempt({
+				const newAttempt = await tryoutRepository.createAttempt({
 					tryoutId: input.id,
 					userId: caller.id,
 					attemptNumber,
@@ -111,7 +119,7 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 					accessCodeId: null,
 				});
 				if (!newAttempt) {
-					const existing = await repo.findAttempt(input.id, caller.id);
+					const existing = await tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id);
 					if (!existing) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memulai tryout");
 					if (existing.isRevoked) {
 						throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
@@ -120,7 +128,7 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 				}
 
 				const firstSubtest = tryoutData.subtests[0]!;
-				await repo.insertSubtestAttempt({
+				await tryoutRepository.createSubtestAttempt({
 					tryoutAttemptId: newAttempt.id,
 					subtestId: firstSubtest.id,
 					deadline: new Date(now.getTime() + firstSubtest.duration * 60_000),
@@ -146,7 +154,7 @@ export function createStartTryoutService(deps: StartTryoutDependencies) {
 }
 
 export const startTryoutService = createStartTryoutService({
-	repository: createTryoutRepository(db),
+	tryoutRepository: createTryoutRepository(db),
 	withTransaction: runInTransaction,
 	reconcileFindAttempt: (tryoutId, userId, now) => submitService.reconcileFindAttempt(tryoutId, userId, now),
 });

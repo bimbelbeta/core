@@ -17,7 +17,7 @@ export type AdminSubtestQuestion = {
 };
 
 export function createSubtestQuestionRepository(client: DbClient) {
-	async function listSubtestQuestions(subtestId: number): Promise<AdminSubtestQuestion[]> {
+	async function getSubtestQuestionsBySubtestId(subtestId: number): Promise<AdminSubtestQuestion[]> {
 		return client
 			.select({
 				id: tryoutSubtestQuestion.questionId,
@@ -35,7 +35,7 @@ export function createSubtestQuestionRepository(client: DbClient) {
 			.orderBy(tryoutSubtestQuestion.order);
 	}
 
-	async function findSubtestQuestion(
+	async function getSubtestQuestionBySubtestIdAndQuestionId(
 		subtestId: number,
 		questionId: number,
 	): Promise<Pick<TryoutSubtestQuestionRow, "subtestId" | "questionId"> | undefined> {
@@ -47,14 +47,14 @@ export function createSubtestQuestionRepository(client: DbClient) {
 		return row;
 	}
 
-	async function listSubtestQuestionIds(subtestId: number): Promise<Array<{ questionId: number }>> {
+	async function getSubtestQuestionIdsBySubtestId(subtestId: number): Promise<Array<{ questionId: number }>> {
 		return client
 			.select({ questionId: tryoutSubtestQuestion.questionId })
 			.from(tryoutSubtestQuestion)
 			.where(eq(tryoutSubtestQuestion.subtestId, subtestId));
 	}
 
-	async function maxQuestionOrder(subtestId: number): Promise<number | null> {
+	async function getMaxSubtestQuestionOrderBySubtestId(subtestId: number): Promise<number | null> {
 		const [row] = await client
 			.select({ maxOrder: sql<number | null>`max(${tryoutSubtestQuestion.order})` })
 			.from(tryoutSubtestQuestion)
@@ -62,7 +62,7 @@ export function createSubtestQuestionRepository(client: DbClient) {
 		return row?.maxOrder ?? null;
 	}
 
-	async function insertSubtestQuestions(values: SubtestQuestionInsert[]): Promise<void> {
+	async function createSubtestQuestions(values: SubtestQuestionInsert[]): Promise<void> {
 		await client.insert(tryoutSubtestQuestion).values(values);
 	}
 
@@ -84,11 +84,11 @@ export function createSubtestQuestionRepository(client: DbClient) {
 	}
 
 	return {
-		listSubtestQuestions,
-		findSubtestQuestion,
-		listSubtestQuestionIds,
-		maxQuestionOrder,
-		insertSubtestQuestions,
+		getSubtestQuestionsBySubtestId,
+		getSubtestQuestionBySubtestIdAndQuestionId,
+		getSubtestQuestionIdsBySubtestId,
+		getMaxSubtestQuestionOrderBySubtestId,
+		createSubtestQuestions,
 		updateSubtestQuestionOrder,
 		deleteSubtestQuestions,
 	};

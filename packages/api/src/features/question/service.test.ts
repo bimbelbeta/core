@@ -753,9 +753,9 @@ describe("question service score recalculation triggers", () => {
 	test("skips recalculation on text-only update and triggers on answer key or type change", async () => {
 		const recalculated: number[][] = [];
 		const scoringRepository = {
-			findAffectedTryoutIdsByQuestionId: async () => [10, 20],
-			findAffectedTryoutIdsByChoiceId: async () => [10],
-			recalculateForTryouts: async (ids: number[]) => {
+			getAffectedTryoutIdsByQuestionId: async () => [10, 20],
+			getAffectedTryoutIdsByChoiceId: async () => [10],
+			recalculateTryoutScores: async (ids: number[]) => {
 				recalculated.push(ids);
 			},
 		};
@@ -798,9 +798,9 @@ describe("question service score recalculation triggers", () => {
 	test("skips recalculation on updateChoice when isCorrect is unchanged and triggers when flipped", async () => {
 		const recalculated: number[][] = [];
 		const scoringRepository = {
-			findAffectedTryoutIdsByQuestionId: async () => [15],
-			findAffectedTryoutIdsByChoiceId: async () => [15],
-			recalculateForTryouts: async (ids: number[]) => {
+			getAffectedTryoutIdsByQuestionId: async () => [15],
+			getAffectedTryoutIdsByChoiceId: async () => [15],
+			recalculateTryoutScores: async (ids: number[]) => {
 				recalculated.push(ids);
 			},
 		};
@@ -822,15 +822,15 @@ describe("question service score recalculation triggers", () => {
 	test("captures affected tryouts before delete on remove and removeChoice", async () => {
 		const order: string[] = [];
 		const scoringRepository = {
-			findAffectedTryoutIdsByQuestionId: async () => {
+			getAffectedTryoutIdsByQuestionId: async () => {
 				order.push("find-q");
 				return [30];
 			},
-			findAffectedTryoutIdsByChoiceId: async () => {
+			getAffectedTryoutIdsByChoiceId: async () => {
 				order.push("find-c");
 				return [40];
 			},
-			recalculateForTryouts: async (ids: number[]) => {
+			recalculateTryoutScores: async (ids: number[]) => {
 				order.push(`recalc:${ids.join(",")}`);
 			},
 		};

@@ -83,12 +83,12 @@ const attemptCountColumn =
 	sql<number>`(select count(*) from ${tryoutAttempt} where ${tryoutAttempt.tryoutId} = ${tryout.id})`.mapWith(Number);
 
 export function createTryoutAdminRepository(client: DbClient) {
-	async function insertTryout(values: TryoutInsert): Promise<TryoutRow | undefined> {
+	async function createTryout(values: TryoutInsert): Promise<TryoutRow | undefined> {
 		const [row] = await client.insert(tryout).values(values).returning();
 		return row;
 	}
 
-	async function listForAdmin({
+	async function getTryoutsForAdmin({
 		limit,
 		backward,
 		cursorId,
@@ -111,7 +111,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.limit(limit + 1);
 	}
 
-	async function countForAdmin(filters: AdminFilters): Promise<number> {
+	async function countTryoutsForAdmin(filters: AdminFilters): Promise<number> {
 		const [row] = await client
 			.select({ count: sql<number>`count(*)::int` })
 			.from(tryout)
@@ -129,7 +129,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 		return row;
 	}
 
-	async function listAttemptsWithUsers(
+	async function getAttemptsWithUsersByTryoutId(
 		tryoutId: number,
 		{ limit, backward, cursorId }: { limit: number; backward: boolean; cursorId?: number },
 	): Promise<AdminAttemptItem[]> {
@@ -160,7 +160,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.limit(limit + 1);
 	}
 
-	async function listSubtestAttemptScores(tryoutAttemptIds: number[]): Promise<SubtestScorePair[]> {
+	async function getSubtestAttemptScoresByAttemptIds(tryoutAttemptIds: number[]): Promise<SubtestScorePair[]> {
 		return client
 			.select({
 				tryoutAttemptId: tryoutSubtestAttempt.tryoutAttemptId,
@@ -172,7 +172,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.orderBy(asc(tryoutSubtestAttempt.subtestId));
 	}
 
-	async function listAttemptRanks(tryoutId: number, attemptIds: number[]): Promise<AttemptRankRow[]> {
+	async function getAttemptRanksByTryoutId(tryoutId: number, attemptIds: number[]): Promise<AttemptRankRow[]> {
 		if (attemptIds.length === 0) return [];
 		const ranked = client.$with("ranked").as(
 			client
@@ -194,7 +194,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.where(inArray(ranked.attemptId, attemptIds));
 	}
 
-	async function listExportAttempts(tryoutId: number, includeRetakes: boolean): Promise<ExportAttemptRow[]> {
+	async function getExportAttemptsByTryoutId(tryoutId: number, includeRetakes: boolean): Promise<ExportAttemptRow[]> {
 		const eligibleForRank = sql`
 			${tryoutAttempt.attemptNumber} = 1
 			and ${tryoutAttempt.status} = 'finished'
@@ -230,14 +230,14 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.orderBy(asc(tryoutAttempt.attemptNumber), asc(tryoutAttempt.id));
 	}
 
-	const { listExportSubtestScores } = createScoringRepository(client);
+	const { getExportSubtestScoresByAttemptIds } = createScoringRepository(client);
 
-	async function findSubtestById(id: number): Promise<SubtestRow | undefined> {
+	async function getSubtestById(id: number): Promise<SubtestRow | undefined> {
 		const [row] = await client.select().from(tryoutSubtest).where(eq(tryoutSubtest.id, id)).limit(1);
 		return row;
 	}
 
-	async function maxSubtestOrder(tryoutId: number): Promise<number | null> {
+	async function getMaxSubtestOrderByTryoutId(tryoutId: number): Promise<number | null> {
 		const [row] = await client
 			.select({ maxOrder: sql<number | null>`max(${tryoutSubtest.order})` })
 			.from(tryoutSubtest)
@@ -245,7 +245,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 		return row?.maxOrder ?? null;
 	}
 
-	async function insertSubtest(values: SubtestInsert): Promise<SubtestRow | undefined> {
+	async function createSubtest(values: SubtestInsert): Promise<SubtestRow | undefined> {
 		const [row] = await client.insert(tryoutSubtest).values(values).returning();
 		return row;
 	}
@@ -260,7 +260,7 @@ export function createTryoutAdminRepository(client: DbClient) {
 		return row;
 	}
 
-	async function listRecentWithCounts(limit: number): Promise<
+	async function getRecentTryoutsWithCounts(limit: number): Promise<
 		{
 			id: number;
 			title: string;
@@ -286,17 +286,17 @@ export function createTryoutAdminRepository(client: DbClient) {
 			.limit(limit);
 	}
 
-	async function findTryoutById(id: number): Promise<TryoutRow | undefined> {
+	async function getTryoutById(id: number): Promise<TryoutRow | undefined> {
 		const [row] = await client.select().from(tryout).where(eq(tryout.id, id)).limit(1);
 		return row;
 	}
 
-	async function findTryoutId(id: number): Promise<Pick<TryoutRow, "id"> | undefined> {
+	async function getTryoutIdById(id: number): Promise<Pick<TryoutRow, "id"> | undefined> {
 		const [row] = await client.select({ id: tryout.id }).from(tryout).where(eq(tryout.id, id)).limit(1);
 		return row;
 	}
 
-	async function listSubtestsForTryout(tryoutId: number): Promise<(SubtestRow & { questionCount: number })[]> {
+	async function getSubtestsByTryoutId(tryoutId: number): Promise<(SubtestRow & { questionCount: number })[]> {
 		const questionCount =
 			sql<number>`(select count(*) from ${tryoutSubtestQuestion} where ${tryoutSubtestQuestion.subtestId} = ${tryoutSubtest.id})`.mapWith(
 				Number,
@@ -309,25 +309,25 @@ export function createTryoutAdminRepository(client: DbClient) {
 	}
 
 	return {
-		listSubtestsForTryout,
-		findTryoutId,
-		findTryoutById,
-		insertTryout,
-		listForAdmin,
-		countForAdmin,
+		getSubtestsByTryoutId,
+		getTryoutIdById,
+		getTryoutById,
+		createTryout,
+		getTryoutsForAdmin,
+		countTryoutsForAdmin,
 		updateTryout,
 		deleteTryout,
-		listAttemptsWithUsers,
-		listSubtestAttemptScores,
-		listAttemptRanks,
-		listExportAttempts,
-		listExportSubtestScores,
-		findSubtestById,
-		maxSubtestOrder,
-		insertSubtest,
+		getAttemptsWithUsersByTryoutId,
+		getSubtestAttemptScoresByAttemptIds,
+		getAttemptRanksByTryoutId,
+		getExportAttemptsByTryoutId,
+		getExportSubtestScoresByAttemptIds,
+		getSubtestById,
+		getMaxSubtestOrderByTryoutId,
+		createSubtest,
 		updateSubtest,
 		deleteSubtest,
-		listRecentWithCounts,
+		getRecentTryoutsWithCounts,
 	};
 }
 

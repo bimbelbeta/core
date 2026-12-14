@@ -4,11 +4,14 @@ import { type SubmitScoring, submitService, type TimelineMutationRepository, toT
 import { planStartSubtest } from "./timeline";
 import { runInTransaction } from "./transaction";
 
-export type StartSubtestRepository = Pick<TryoutRepository, "lockAttemptForUpdate" | "findAttemptForSubtestStart"> &
+export type StartSubtestRepository = Pick<
+	TryoutRepository,
+	"lockAttemptByTryoutIdAndUserIdForUpdate" | "getAttemptForSubtestStartByTryoutIdAndUserId"
+> &
 	TimelineMutationRepository;
 
-export type StartSubtestDependencies = {
-	repository?: StartSubtestRepository;
+export type StartSubtestServiceDependencies = {
+	tryoutRepository?: StartSubtestRepository;
 	withTransaction?: <T>(fn: (tx: TryoutTransaction<StartSubtestRepository, SubmitScoring>) => Promise<T>) => Promise<T>;
 };
 
@@ -18,14 +21,16 @@ const INVALID_START_ERRORS = {
 	prerequisite_not_finished: ["BAD_REQUEST", "Selesaikan subtest sebelumnya terlebih dahulu"],
 } as const;
 
-export function createStartSubtestService({ withTransaction = runInTransaction }: StartSubtestDependencies = {}) {
+export function createStartSubtestService({
+	withTransaction = runInTransaction,
+}: StartSubtestServiceDependencies = {}) {
 	return {
-		async start(tryoutId: number, subtestId: number, userId: string, now = new Date()) {
+		async startSubtest(tryoutId: number, subtestId: number, userId: string, now = new Date()) {
 			return withErrorFallback("Gagal memulai subtest.", () =>
 				withTransaction(async (tx) => {
-					const repo = tx.repository;
-					await repo.lockAttemptForUpdate(tryoutId, userId);
-					const attempt = await repo.findAttemptForSubtestStart(tryoutId, userId);
+					const { tryoutRepository } = tx;
+					await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(tryoutId, userId);
+					const attempt = await tryoutRepository.getAttemptForSubtestStartByTryoutIdAndUserId(tryoutId, userId);
 					if (!attempt) throw new DomainError("BAD_REQUEST", "Anda belum memulai tryout ini");
 					if (attempt.isRevoked) throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
 					if (!attempt.tryout) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");

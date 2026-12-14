@@ -6,7 +6,7 @@ function makeDependencies(overrides: Partial<DashboardDependencies> = {}): Dashb
 		users: { countDashboardUsers: async () => undefined },
 		questions: { countQuestions: async () => ({ total: 0, essay: 0 }) },
 		transactions: { sumSuccessfulTransactionGrossSince: async () => undefined },
-		tryouts: { listRecentWithCounts: async () => [] },
+		tryouts: { getRecentTryoutsWithCounts: async () => [] },
 		...overrides,
 	};
 }

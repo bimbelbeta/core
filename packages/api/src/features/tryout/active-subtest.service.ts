@@ -4,7 +4,7 @@ import { type AnswerFields, createTryoutRepository, type TryoutRepository } from
 
 export type ActiveSubtestRepository = Pick<
 	TryoutRepository,
-	"findOngoingAttemptForSession" | "isQuestionInSubtest" | "upsertAnswer" | "toggleAnswerDoubtful"
+	"getOngoingAttemptByTryoutIdAndUserId" | "isQuestionInSubtest" | "upsertAnswer" | "toggleAnswerDoubtful"
 >;
 
 export type SaveAnswerInput =
@@ -12,9 +12,9 @@ export type SaveAnswerInput =
 	| { tryoutId: number; questionId: number; answerType: "complex"; selectedChoiceIds: number[] }
 	| { tryoutId: number; questionId: number; answerType: "essay"; essayAnswer: string };
 
-export function createActiveSubtestService({ repository }: { repository: ActiveSubtestRepository }) {
+export function createActiveSubtestService({ tryoutRepository }: { tryoutRepository: ActiveSubtestRepository }) {
 	async function require(tryoutId: number, userId: string) {
-		const attempt = await repository.findOngoingAttemptForSession(tryoutId, userId);
+		const attempt = await tryoutRepository.getOngoingAttemptByTryoutIdAndUserId(tryoutId, userId);
 		if (!attempt) throw new DomainError("BAD_REQUEST", "Tidak ada pengerjaan yang aktif");
 
 		const now = new Date();
@@ -36,7 +36,7 @@ export function createActiveSubtestService({ repository }: { repository: ActiveS
 
 	async function requireQuestionInActiveSubtest(tryoutId: number, questionId: number, userId: string) {
 		const { attemptId, subtestId } = await require(tryoutId, userId);
-		const belongs = await repository.isQuestionInSubtest(subtestId, questionId);
+		const belongs = await tryoutRepository.isQuestionInSubtest(subtestId, questionId);
 		if (!belongs) {
 			throw new DomainError("BAD_REQUEST", "Soal tidak termasuk dalam subtes yang sedang aktif");
 		}
@@ -54,7 +54,7 @@ export function createActiveSubtestService({ repository }: { repository: ActiveS
 				essayAnswer: input.answerType === "essay" ? input.essayAnswer : null,
 			};
 			await withErrorFallback("Gagal menyimpan jawaban.", () =>
-				repository.upsertAnswer(attemptId, input.questionId, answerFields),
+				tryoutRepository.upsertAnswer(attemptId, input.questionId, answerFields),
 			);
 			return { success: true as const };
 		},
@@ -62,7 +62,7 @@ export function createActiveSubtestService({ repository }: { repository: ActiveS
 		async toggleRaguRagu(input: { tryoutId: number; questionId: number }, userId: string) {
 			const attemptId = await requireQuestionInActiveSubtest(input.tryoutId, input.questionId, userId);
 			await withErrorFallback("Gagal menyimpan status ragu-ragu.", () =>
-				repository.toggleAnswerDoubtful(attemptId, input.questionId),
+				tryoutRepository.toggleAnswerDoubtful(attemptId, input.questionId),
 			);
 			return { success: true as const };
 		},
@@ -70,5 +70,5 @@ export function createActiveSubtestService({ repository }: { repository: ActiveS
 }
 
 export const activeSubtestService = createActiveSubtestService({
-	repository: createTryoutRepository(db),
+	tryoutRepository: createTryoutRepository(db),
 });

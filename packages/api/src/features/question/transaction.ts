@@ -4,7 +4,7 @@ import { createQuestionRepository, type QuestionRepository } from "./repository"
 
 export type QuestionScoringRepository = Pick<
 	ScoringRepository,
-	"findAffectedTryoutIdsByQuestionId" | "findAffectedTryoutIdsByChoiceId" | "recalculateForTryouts"
+	"getAffectedTryoutIdsByQuestionId" | "getAffectedTryoutIdsByChoiceId" | "recalculateTryoutScores"
 >;
 
 export type QuestionTransaction = {

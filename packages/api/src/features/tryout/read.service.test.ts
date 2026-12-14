@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { createDateIdCursor, createRankingCursor } from "@/lib/pagination/cursor";
 import { makeAttemptRow, makeSubtest, makeSubtestAttempt, makeTryout, makeUser } from "@/test-fixtures";
 import type { SubtestQuestionRow } from "./question-utils";
-import type { ReadServiceDependencies } from "./read.service";
+import type { TryoutReadServiceDependencies } from "./read.service";
 import { createTryoutReadService } from "./read.service";
 import type {
 	ActiveAttemptRow,
@@ -90,38 +90,38 @@ function makeRepository(overrides: ReadRepositoryOverrides) {
 	const pendingAttempts = overrides.attempts ? [...overrides.attempts] : [];
 	const pendingRows = overrides.subtestQuestionRows ? [...overrides.subtestQuestionRows] : [];
 	return {
-		findTryoutById: async () => overrides.tryoutById,
-		findPublishedTryoutWithSubtests: async () =>
+		getTryoutById: async () => overrides.tryoutById,
+		getPublishedTryoutWithSubtestsById: async () =>
 			pendingTryouts.length > 0 ? pendingTryouts.shift() : overrides.tryout,
-		findPublishedTryoutPreview: async () => overrides.preview,
-		findAttempt: async () => overrides.rawAttempt,
-		findAttemptWithSubtestAttempts: async () =>
+		getPublishedTryoutPreviewById: async () => overrides.preview,
+		getAttemptByTryoutIdAndUserId: async () => overrides.rawAttempt,
+		getAttemptWithSubtestAttemptsByTryoutIdAndUserId: async () =>
 			pendingAttempts.length > 0 ? pendingAttempts.shift() : overrides.attempt,
-		listForMember: async (): Promise<MemberTryoutListItem[]> => [],
-		listActiveAttempts: async (): Promise<ActiveAttemptRow[]> => overrides.activeAttempts ?? [],
-		findFeatured: async () => overrides.featured,
-		listHistory: async () => overrides.history ?? [],
-		listUserFinishedAttemptsForTryout: async () => overrides.userFinishedAttempts ?? [],
-		findFinishedAttemptResult: async () => overrides.result,
-		findAttemptForReview: async () => overrides.reviewAttempt,
-		findSubtestName: async () => overrides.subtestName,
-		listActiveSubtestQuestionRows: async () => pendingRows.shift() ?? questionRows,
-		listReviewSubtestQuestionRows: async () => pendingRows.shift() ?? questionRows,
-		listRanking: async (query: RankingListQuery) => {
+		getTryoutsForMember: async (): Promise<MemberTryoutListItem[]> => [],
+		getActiveAttemptsByUserId: async (): Promise<ActiveAttemptRow[]> => overrides.activeAttempts ?? [],
+		getFeaturedTryoutByUserId: async () => overrides.featured,
+		getAttemptHistoryByUserId: async () => overrides.history ?? [],
+		getFinishedAttemptsByTryoutIdAndUserId: async () => overrides.userFinishedAttempts ?? [],
+		getFinishedAttemptResultByIdAndUserId: async () => overrides.result,
+		getAttemptForReviewByIdAndUserId: async () => overrides.reviewAttempt,
+		getSubtestNameById: async () => overrides.subtestName,
+		getActiveSubtestQuestionsBySubtestIdAndAttemptId: async () => pendingRows.shift() ?? questionRows,
+		getReviewSubtestQuestionsBySubtestIdAndAttemptId: async () => pendingRows.shift() ?? questionRows,
+		getRankingsByTryoutId: async (query: RankingListQuery) => {
 			overrides.rankingQueries?.push(query);
 			return overrides.rankingRows ?? [];
 		},
-		findUserRanking: async () => overrides.userRanking,
+		getRankingByTryoutIdAndUserId: async () => overrides.userRanking,
 	};
 }
 
 function makeService(overrides: ReadRepositoryOverrides) {
-	const repository = makeRepository(overrides);
-	const deps: ReadServiceDependencies = {
-		repository,
-		scoring: {
-			listSubtestScoringInputs: async () => overrides.scoringInputs ?? [],
-			listExportSubtestScores: async () => overrides.exportSubtestScores ?? [],
+	const tryoutRepository = makeRepository(overrides);
+	const dependencies: TryoutReadServiceDependencies = {
+		tryoutRepository,
+		scoringRepository: {
+			getSubtestScoringInputsByTryoutIds: async () => overrides.scoringInputs ?? [],
+			getExportSubtestScoresByAttemptIds: async () => overrides.exportSubtestScores ?? [],
 		},
 		reconcileFindAttempt: async (tryoutId: number, userId: string) => {
 			overrides.reconciled = overrides.reconciled ?? [];
@@ -134,7 +134,7 @@ function makeService(overrides: ReadRepositoryOverrides) {
 			);
 		},
 	};
-	return { service: createTryoutReadService(deps), repository };
+	return { service: createTryoutReadService(dependencies), repository: tryoutRepository };
 }
 
 function baseOverrides(): ReadRepositoryOverrides {
@@ -144,7 +144,7 @@ function baseOverrides(): ReadRepositoryOverrides {
 describe("tryout find (resume)", () => {
 	test("rejects a tryout that is not published", async () => {
 		const { service } = makeService({ ...baseOverrides(), tryout: undefined });
-		await expect(service.find({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(service.getTryout({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Tryout tidak ditemukan.",
 		});
@@ -152,7 +152,7 @@ describe("tryout find (resume)", () => {
 
 	test("rejects a caller without an attempt or with a revoked attempt", async () => {
 		const missing = makeService({ ...baseOverrides(), tryout, attempt: undefined });
-		await expect(missing.service.find({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(missing.service.getTryout({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "UNAUTHORIZED",
 			message: "Gagal menemukan pengerjaan tryout.",
 		});
@@ -161,7 +161,7 @@ describe("tryout find (resume)", () => {
 			tryout,
 			attempt: { ...attempt, isRevoked: true },
 		});
-		await expect(revoked.service.find({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(revoked.service.getTryout({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "UNAUTHORIZED",
 			message: "Gagal menemukan pengerjaan tryout.",
 		});
@@ -173,7 +173,7 @@ describe("tryout find (resume)", () => {
 			tryout,
 			attempt: { ...attempt, status: "finished" as const, completedAt: new Date(), score: 700 },
 		});
-		const found = await service.find({ id: 1 }, caller);
+		const found = await service.getTryout({ id: 1 }, caller);
 		expect(found).toMatchObject({
 			id: 1,
 			currentSubtest: null,
@@ -213,7 +213,7 @@ describe("tryout find (resume)", () => {
 				phase: { phase: "finished", autoSubmittedSubtestId: 11 },
 			},
 		};
-		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		const found = await makeService(overrides).service.getTryout({ id: 1 }, caller);
 		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
 		expect(found).toMatchObject({
 			currentSubtest: null,
@@ -232,7 +232,7 @@ describe("tryout find (resume)", () => {
 			tryout,
 			attempt: { ...attempt, subtestAttempts: [subtestAttemptFinished, subtestAttemptOngoing] },
 		});
-		const found = await service.find({ id: 1 }, caller);
+		const found = await service.getTryout({ id: 1 }, caller);
 		expect(found).toMatchObject({
 			totalSubtests: 2,
 			completedSubtests: 1,
@@ -271,7 +271,7 @@ describe("tryout find (resume)", () => {
 			...manualOverrides,
 			tryout,
 			attempt: { ...attempt, deadline: breakOverallDeadline, breakEndsAt, subtestAttempts: [subtestAttemptFinished] },
-		}).service.find({ id: 1 }, caller);
+		}).service.getTryout({ id: 1 }, caller);
 		expect(manualOverrides.reconciled).toBeUndefined();
 		expect(manualFound.currentSubtest).toMatchObject({
 			id: 11,
@@ -292,7 +292,7 @@ describe("tryout find (resume)", () => {
 				breakEndsAt,
 				subtestAttempts: [{ ...subtestAttemptFinished, autoSubmitted: true }],
 			},
-		}).service.find({ id: 1 }, caller);
+		}).service.getTryout({ id: 1 }, caller);
 		expect(timeoutOverrides.reconciled).toBeUndefined();
 		expect(timeoutFound.breakDeadline).toEqual(breakEndsAt);
 		expect(timeoutFound.autoSubmittedSubtestId).toBe(10);
@@ -309,7 +309,7 @@ describe("tryout find (resume)", () => {
 				phase: { phase: "finished", autoSubmittedSubtestId: null },
 			},
 		};
-		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		const found = await makeService(overrides).service.getTryout({ id: 1 }, caller);
 		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
 		expect(found.currentSubtest).toBeNull();
 		expect(found.completedSubtests).toBe(2);
@@ -321,7 +321,7 @@ describe("tryout find (resume)", () => {
 			...activeOverrides,
 			tryout,
 			attempt: { ...attempt, subtestAttempts: [subtestAttemptFinished, subtestAttemptOngoing] },
-		}).service.find({ id: 1 }, caller);
+		}).service.getTryout({ id: 1 }, caller);
 		expect(activeOverrides.reconciled).toBeUndefined();
 		expect(activeResult.autoSubmittedSubtestId).toBeNull();
 
@@ -330,7 +330,7 @@ describe("tryout find (resume)", () => {
 			...finishedOverrides,
 			tryout,
 			attempt: { ...attempt, status: "finished", completedAt: new Date(), score: 750 },
-		}).service.find({ id: 1 }, caller);
+		}).service.getTryout({ id: 1 }, caller);
 		expect(finishedOverrides.reconciled).toBeUndefined();
 		expect(finishedResult.autoSubmittedSubtestId).toBeNull();
 	});
@@ -352,7 +352,7 @@ describe("tryout find (resume)", () => {
 				phase: { phase: "break", nextSubtestId: 11, breakEndsAt, autoSubmittedSubtestId: 10 },
 			},
 		};
-		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		const found = await makeService(overrides).service.getTryout({ id: 1 }, caller);
 		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
 		expect(found.autoSubmittedSubtestId).toBe(10);
 		expect(found.breakDeadline).toEqual(breakEndsAt);
@@ -385,7 +385,7 @@ describe("tryout find (resume)", () => {
 				phase: { phase: "ongoing_subtest", subtestId: 11, startedAt, deadline: openedSecond.deadline },
 			},
 		};
-		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		const found = await makeService(overrides).service.getTryout({ id: 1 }, caller);
 		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
 		expect(found.autoSubmittedSubtestId).toBeNull();
 		expect(found.breakDeadline).toBeNull();
@@ -413,7 +413,7 @@ describe("tryout find (resume)", () => {
 				phase: { phase: "finished", autoSubmittedSubtestId: 11 },
 			},
 		};
-		const found = await makeService(overrides).service.find({ id: 1 }, caller);
+		const found = await makeService(overrides).service.getTryout({ id: 1 }, caller);
 		expect(overrides.reconciled).toEqual([{ tryoutId: 1, userId: "user-1" }]);
 		expect(found.attempt.status).toBe("finished");
 		expect(found.attempt.score).toBe(900);
@@ -425,7 +425,7 @@ describe("tryout find (resume)", () => {
 describe("featured tryout", () => {
 	test("rejects a member with no published tryout", async () => {
 		const { service } = makeService({ ...baseOverrides(), featured: undefined });
-		await expect(service.featured(caller)).rejects.toMatchObject({
+		await expect(service.getFeaturedTryout(caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Gagal menemukan paket Tryout!",
 		});
@@ -447,7 +447,7 @@ describe("featured tryout", () => {
 				completedAt: null,
 			},
 		});
-		expect(await service.featured(caller)).toMatchObject({ id: 1, status: "not_started" });
+		expect(await service.getFeaturedTryout(caller)).toMatchObject({ id: 1, status: "not_started" });
 
 		const { service: ongoing } = makeService({
 			...baseOverrides(),
@@ -464,7 +464,7 @@ describe("featured tryout", () => {
 				completedAt: null,
 			},
 		});
-		expect(await ongoing.featured(caller)).toMatchObject({ status: "ongoing" });
+		expect(await ongoing.getFeaturedTryout(caller)).toMatchObject({ status: "ongoing" });
 	});
 });
 
@@ -518,33 +518,33 @@ describe("tryout list", () => {
 			},
 		];
 		const listCalls: MemberListQuery[] = [];
-		const repository = {
-			findTryoutById: async () => undefined,
-			findPublishedTryoutWithSubtests: async () => undefined,
-			findPublishedTryoutPreview: async () => undefined,
-			findAttempt: async () => undefined,
-			findAttemptWithSubtestAttempts: async () => undefined,
-			listForMember: async (query: MemberListQuery) => {
+		const tryoutRepository = {
+			getTryoutById: async () => undefined,
+			getPublishedTryoutWithSubtestsById: async () => undefined,
+			getPublishedTryoutPreviewById: async () => undefined,
+			getAttemptByTryoutIdAndUserId: async () => undefined,
+			getAttemptWithSubtestAttemptsByTryoutIdAndUserId: async () => undefined,
+			getTryoutsForMember: async (query: MemberListQuery) => {
 				listCalls.push(query);
 				return rows;
 			},
-			listActiveAttempts: async () => [],
-			findFeatured: async () => undefined,
-			listHistory: async () => [],
-			listUserFinishedAttemptsForTryout: async () => [],
-			findFinishedAttemptResult: async () => undefined,
-			findAttemptForReview: async () => undefined,
-			findSubtestName: async () => undefined,
-			listActiveSubtestQuestionRows: async () => [],
-			listReviewSubtestQuestionRows: async () => [],
-			listRanking: async () => [],
-			findUserRanking: async () => undefined,
+			getActiveAttemptsByUserId: async () => [],
+			getFeaturedTryoutByUserId: async () => undefined,
+			getAttemptHistoryByUserId: async () => [],
+			getFinishedAttemptsByTryoutIdAndUserId: async () => [],
+			getFinishedAttemptResultByIdAndUserId: async () => undefined,
+			getAttemptForReviewByIdAndUserId: async () => undefined,
+			getSubtestNameById: async () => undefined,
+			getActiveSubtestQuestionsBySubtestIdAndAttemptId: async () => [],
+			getReviewSubtestQuestionsBySubtestIdAndAttemptId: async () => [],
+			getRankingsByTryoutId: async () => [],
+			getRankingByTryoutIdAndUserId: async () => undefined,
 		};
 		const service = createTryoutReadService({
-			repository,
-			scoring: {
-				listSubtestScoringInputs: async () => [],
-				listExportSubtestScores: async () => [],
+			tryoutRepository,
+			scoringRepository: {
+				getSubtestScoringInputsByTryoutIds: async () => [],
+				getExportSubtestScoresByAttemptIds: async () => [],
 			},
 			reconcileFindAttempt: async () => ({
 				attempt: undefined,
@@ -552,7 +552,7 @@ describe("tryout list", () => {
 			}),
 		});
 
-		const listed = await service.list({ limit: 20, after: createDateIdCursor(rows[0]!.startsAt, 1) }, caller);
+		const listed = await service.getTryouts({ limit: 20, after: createDateIdCursor(rows[0]!.startsAt, 1) }, caller);
 
 		expect(listed.items.map((item) => [item.id, item.isOpen])).toEqual([
 			[1, true],
@@ -567,7 +567,7 @@ describe("tryout list", () => {
 			endCursor: createDateIdCursor(rows[3]!.startsAt, 4),
 		});
 
-		await service.list({ level: "tka", category: "smp" }, caller);
+		await service.getTryouts({ level: "tka", category: "smp" }, caller);
 		expect(listCalls[1]).toMatchObject({
 			userId: caller.id,
 			level: "tka",
@@ -653,7 +653,7 @@ describe("active tryouts", () => {
 		];
 		const { service } = makeService({ ...baseOverrides(), activeAttempts });
 
-		const result = await service.active(caller);
+		const result = await service.getActiveAttempts(caller);
 
 		expect(result).toEqual([
 			{
@@ -708,7 +708,7 @@ describe("history and result", () => {
 			tryout: { id: 1, title: "Tryout", category: "utbk" },
 		};
 		const { service } = makeService({ ...baseOverrides(), history: [historyRow] });
-		const items = await service.history(caller);
+		const items = await service.getAttemptHistory(caller);
 		expect(items).toEqual([
 			{
 				id: 8,
@@ -741,13 +741,13 @@ describe("history and result", () => {
 				{ tryoutId: 2, scoringMap: null, questionCount: 5 },
 			],
 		});
-		const items = await service.history(caller);
+		const items = await service.getAttemptHistory(caller);
 		expect(items.map((item) => item.maxScore)).toEqual([800]);
 	});
 
 	test("rejects a result that is not the caller's finished attempt", async () => {
 		const { service } = makeService({ ...baseOverrides(), result: undefined });
-		await expect(service.result({ attemptId: 99 }, caller)).rejects.toMatchObject({
+		await expect(service.getAttemptResult({ attemptId: 99 }, caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Gagal menemukan pengerjaan tryout.",
 		});
@@ -784,7 +784,7 @@ describe("history and result", () => {
 				{ id: 9, attemptNumber: 2, score: 850, status: "finished", completedAt },
 			],
 		});
-		const found = await service.result({ attemptId: 8 }, caller);
+		const found = await service.getAttemptResult({ attemptId: 8 }, caller);
 		expect(found.score).toBe(700);
 		expect(found.maxScore).toBe(800);
 		expect(found.subtestAttempts).toEqual([
@@ -842,11 +842,11 @@ describe("history and result", () => {
 			scoringInputs: [{ tryoutId: 1, scoringMap: { "3": 900 }, questionCount: 3 }],
 			exportSubtestScores: [{ tryoutAttemptId: 8, subtestId: 10, score: 66.67, correctCount: 2, questionCount: 3 }],
 		});
-		const history = await service.history(caller);
+		const history = await service.getAttemptHistory(caller);
 		expect(history[0]?.maxScore).toBe(100);
 		expect(history[0]?.score).toBe(66.67);
 
-		const found = await service.result({ attemptId: 8 }, caller);
+		const found = await service.getAttemptResult({ attemptId: 8 }, caller);
 		expect(found.maxScore).toBe(100);
 		expect(found.score).toBe(66.67);
 		expect(found.subtestAttempts[0]).toMatchObject({ score: 66.67, correctCount: 2, questionCount: 3 });
@@ -885,7 +885,7 @@ describe("history and result", () => {
 			scoringInputs: [{ tryoutId: 1, scoringMap: { "10": 900 }, questionCount: 10 }],
 		});
 
-		const found = await service.result({ attemptId: 9 }, caller);
+		const found = await service.getAttemptResult({ attemptId: 9 }, caller);
 
 		expect(found.attemptNumber).toBe(2);
 		expect(found.isRetake).toBe(true);
@@ -896,7 +896,7 @@ describe("history and result", () => {
 describe("subtest review", () => {
 	test("rejects an attempt the caller does not own", async () => {
 		const { service } = makeService({ ...baseOverrides(), reviewAttempt: undefined });
-		await expect(service.review({ attemptId: 8, subtestId: 10 }, caller)).rejects.toMatchObject({
+		await expect(service.getAttemptReview({ attemptId: 8, subtestId: 10 }, caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Gagal menemukan pengerjaan tryout.",
 		});
@@ -911,7 +911,7 @@ describe("subtest review", () => {
 				subtestAttempts: [subtestAttemptOngoing],
 			},
 		});
-		await expect(service.review({ attemptId: 8, subtestId: 11 }, caller)).rejects.toMatchObject({
+		await expect(service.getAttemptReview({ attemptId: 8, subtestId: 11 }, caller)).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 			message: "Subtest belum selesai atau tidak ditemukan.",
 		});
@@ -947,7 +947,7 @@ describe("subtest review", () => {
 			subtestName: { name: "First" },
 			subtestQuestionRows: [[...questionRows, ...essayRows]],
 		});
-		const result = await free.service.review({ attemptId: 8, subtestId: 10 }, caller);
+		const result = await free.service.getAttemptReview({ attemptId: 8, subtestId: 10 }, caller);
 		expect(result.questions[0]?.discussion).toEqual({
 			type: "doc",
 			content: [{ type: "paragraph", content: [{ type: "text", text: "Pembahasan" }] }],
@@ -975,7 +975,7 @@ describe("subtest review", () => {
 			subtestQuestionRows: [questionRows],
 		});
 
-		const result = await service.review({ attemptId: 9, subtestId: 10 }, caller);
+		const result = await service.getAttemptReview({ attemptId: 9, subtestId: 10 }, caller);
 
 		expect(result.attemptNumber).toBe(2);
 		expect(result.isRetake).toBe(true);
@@ -991,7 +991,7 @@ describe("subtest review", () => {
 			},
 			subtestName: undefined,
 		});
-		await expect(service.review({ attemptId: 8, subtestId: 10 }, caller)).rejects.toMatchObject({
+		await expect(service.getAttemptReview({ attemptId: 8, subtestId: 10 }, caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Subtest tidak ditemukan",
 		});
@@ -1001,7 +1001,7 @@ describe("subtest review", () => {
 describe("tryout ranking", () => {
 	test("rejects missing and draft tryouts", async () => {
 		const missing = makeService({ ...baseOverrides(), tryoutById: undefined });
-		await expect(missing.service.ranking({ id: 99 }, caller)).rejects.toMatchObject({
+		await expect(missing.service.getRankings({ id: 99 }, caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Tryout tidak ditemukan",
 		});
@@ -1010,7 +1010,7 @@ describe("tryout ranking", () => {
 			...baseOverrides(),
 			tryoutById: { ...tryout, status: "draft" },
 		});
-		await expect(draft.service.ranking({ id: 1 }, caller)).rejects.toMatchObject({
+		await expect(draft.service.getRankings({ id: 1 }, caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Tryout tidak ditemukan",
 		});
@@ -1063,7 +1063,7 @@ describe("tryout ranking", () => {
 			},
 		});
 
-		const result = await service.ranking({ id: 1, limit: 2, search: "  budi  ", universityId: 5 }, caller);
+		const result = await service.getRankings({ id: 1, limit: 2, search: "  budi  ", universityId: 5 }, caller);
 
 		expect(rankingQueries).toEqual([
 			{
@@ -1117,7 +1117,7 @@ describe("tryout ranking", () => {
 			userRanking: undefined,
 		});
 
-		const result = await service.ranking({ id: 1, search: "   " }, caller);
+		const result = await service.getRankings({ id: 1, search: "   " }, caller);
 
 		expect(rankingQueries).toEqual([]);
 		expect(result.myRank).toBeNull();
@@ -1142,7 +1142,7 @@ describe("tryout preview", () => {
 
 	test("rejects a draft, archived, or missing tryout with NOT_FOUND", async () => {
 		const { service } = makeService({ ...baseOverrides(), preview: undefined });
-		await expect(service.preview({ id: 999 }, caller)).rejects.toMatchObject({
+		await expect(service.getTryoutPreview({ id: 999 }, caller)).rejects.toMatchObject({
 			code: "NOT_FOUND",
 			message: "Tryout tidak ditemukan.",
 		});
@@ -1154,7 +1154,7 @@ describe("tryout preview", () => {
 			preview: basePreview,
 			rawAttempt: undefined,
 		});
-		const result = await service.preview({ id: 1 }, caller);
+		const result = await service.getTryoutPreview({ id: 1 }, caller);
 		expect(result).toEqual({
 			...basePreview,
 			isOpen: true,
@@ -1170,13 +1170,13 @@ describe("tryout preview", () => {
 			...baseOverrides(),
 			preview: { ...basePreview, startsAt: new Date(now + 60_000), endsAt: null },
 		});
-		expect((await upcoming.preview({ id: 1 }, caller)).isOpen).toBe(false);
+		expect((await upcoming.getTryoutPreview({ id: 1 }, caller)).isOpen).toBe(false);
 
 		const { service: expired } = makeService({
 			...baseOverrides(),
 			preview: { ...basePreview, startsAt: null, endsAt: new Date(now - 60_000) },
 		});
-		expect((await expired.preview({ id: 1 }, caller)).isOpen).toBe(false);
+		expect((await expired.getTryoutPreview({ id: 1 }, caller)).isOpen).toBe(false);
 
 		const { service: openWindow } = makeService({
 			...baseOverrides(),
@@ -1186,7 +1186,7 @@ describe("tryout preview", () => {
 				endsAt: new Date(now + 60_000),
 			},
 		});
-		expect((await openWindow.preview({ id: 1 }, caller)).isOpen).toBe(true);
+		expect((await openWindow.getTryoutPreview({ id: 1 }, caller)).isOpen).toBe(true);
 	});
 
 	test("includes prior attempt metadata and hides revoked attempts", async () => {
@@ -1196,7 +1196,7 @@ describe("tryout preview", () => {
 			preview: basePreview,
 			rawAttempt: existing,
 		});
-		const result = await service.preview({ id: 1 }, caller);
+		const result = await service.getTryoutPreview({ id: 1 }, caller);
 		expect(result).toMatchObject({
 			id: 1,
 			isOpen: true,
@@ -1211,7 +1211,7 @@ describe("tryout preview", () => {
 			preview: basePreview,
 			rawAttempt: finished,
 		});
-		expect(await finishedService.preview({ id: 1 }, caller)).toMatchObject({
+		expect(await finishedService.getTryoutPreview({ id: 1 }, caller)).toMatchObject({
 			attemptId: 43,
 			attemptNumber: 1,
 			attemptStatus: "finished",
@@ -1223,7 +1223,7 @@ describe("tryout preview", () => {
 			preview: basePreview,
 			rawAttempt: revoked,
 		});
-		expect(await revokedService.preview({ id: 1 }, caller)).toMatchObject({
+		expect(await revokedService.getTryoutPreview({ id: 1 }, caller)).toMatchObject({
 			attemptId: null,
 			attemptNumber: null,
 			attemptStatus: null,
