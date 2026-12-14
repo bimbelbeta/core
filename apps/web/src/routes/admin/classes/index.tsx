@@ -60,14 +60,14 @@ function RouteComponent() {
 	const userRole = session?.user?.role;
 	const isAdmin = userRole === ROLES.ADMIN || userRole === ROLES.SUPER_ADMIN;
 
-	const { q = "", category } = Route.useSearch();
-	const searchQuery = q;
+	const { q: query = "", category } = Route.useSearch();
+	const searchQuery = query;
 	const activeFilter: SubjectFilter = category ?? "all";
 	const hasFilters = Boolean(searchQuery || category);
 
 	const navigate = Route.useNavigate();
 	const updateSearch = (updates: { q?: string; category?: SubjectCategory }) => {
-		navigate({ search: buildSubjectSearchUpdates({ q, category }, updates) });
+		navigate({ search: buildSubjectSearchUpdates({ q: query, category }, updates) });
 	};
 
 	const subjectsQuery = useSubjectListQuery(activeFilter, searchQuery);

@@ -48,41 +48,41 @@ export async function seedUatUsers(db: NodePgDatabase) {
 		.limit(4);
 
 	for (let i = 0; i < UAT_USERS.length; i++) {
-		const u = UAT_USERS[i];
-		if (!u) continue;
-		const target = u.role === "user" ? programs[i % Math.max(programs.length, 1)] : undefined;
+		const uatUser = UAT_USERS[i];
+		if (!uatUser) continue;
+		const target = uatUser.role === "user" ? programs[i % Math.max(programs.length, 1)] : undefined;
 
 		await db
 			.insert(user)
 			.values({
-				id: u.id,
-				name: u.name,
-				email: u.email,
+				id: uatUser.id,
+				name: uatUser.name,
+				email: uatUser.email,
 				emailVerified: true,
-				role: u.role,
+				role: uatUser.role,
 				targetUniversityId: target?.universityId ?? null,
 				targetStudyProgramId: target?.studyProgramId ?? null,
 			})
 			.onConflictDoUpdate({
 				target: user.id,
 				set: {
-					name: u.name,
-					email: u.email,
+					name: uatUser.name,
+					email: uatUser.email,
 					emailVerified: true,
-					role: u.role,
+					role: uatUser.role,
 					targetUniversityId: target?.universityId ?? null,
 					targetStudyProgramId: target?.studyProgramId ?? null,
 				},
 			});
 
-		const accountId = `${u.id}-credential`;
+		const accountId = `${uatUser.id}-credential`;
 		await db
 			.insert(account)
 			.values({
 				id: accountId,
-				accountId: u.id,
+				accountId: uatUser.id,
 				providerId: "credential",
-				userId: u.id,
+				userId: uatUser.id,
 				password: passwordHash,
 			})
 			.onConflictDoUpdate({
@@ -93,7 +93,7 @@ export async function seedUatUsers(db: NodePgDatabase) {
 }
 
 export async function clearUatUsers(db: NodePgDatabase) {
-	for (const u of UAT_USERS) {
-		await db.delete(user).where(eq(user.id, u.id));
+	for (const uatUser of UAT_USERS) {
+		await db.delete(user).where(eq(user.id, uatUser.id));
 	}
 }

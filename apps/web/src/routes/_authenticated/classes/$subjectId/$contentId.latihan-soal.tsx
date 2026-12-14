@@ -57,18 +57,18 @@ function RouteComponent() {
 			<hr />
 
 			{Array.isArray(practiceQuestions?.questions) && practiceQuestions.questions.length > 0 ? (
-				practiceQuestions.questions.map((q, idx) => (
+				practiceQuestions.questions.map((practiceQuestion, index) => (
 					<PracticeQuestion
-						key={q.questionId}
-						questionNumber={idx + 1}
+						key={practiceQuestion.questionId}
+						questionNumber={index + 1}
 						totalQuestions={practiceQuestions.questions.length}
-						answerTitle={q.type === "essay" ? "Kunci Jawaban" : "Jawaban"}
-						question={<TiptapRenderer className="mt-4" content={q.question} />}
+						answerTitle={practiceQuestion.type === "essay" ? "Kunci Jawaban" : "Jawaban"}
+						question={<TiptapRenderer className="mt-4" content={practiceQuestion.question} />}
 						answer={
 							<div className="space-y-3">
-								{q.answers && q.answers.length > 0 && (
+								{practiceQuestion.answers && practiceQuestion.answers.length > 0 && (
 									<div className="space-y-2">
-										{q.answers.map((answer) => (
+										{practiceQuestion.answers.map((answer) => (
 											<Typography key={answer.id} tone={answer.isCorrect ? "success" : "muted"}>
 												<span className={answer.isCorrect ? "font-semibold" : undefined}>
 													{answer.code}. {answer.content}
@@ -78,17 +78,19 @@ function RouteComponent() {
 										))}
 									</div>
 								)}
-								{(!q.answers || q.answers.length === 0) && q.type === "essay" && q.essayCorrectAnswer && (
-									<Typography>
-										Kunci jawaban: <span className="font-semibold">{q.essayCorrectAnswer}</span>
-									</Typography>
-								)}
-								{Boolean(q.discussion) && (
+								{(!practiceQuestion.answers || practiceQuestion.answers.length === 0) &&
+									practiceQuestion.type === "essay" &&
+									practiceQuestion.essayCorrectAnswer && (
+										<Typography>
+											Kunci jawaban: <span className="font-semibold">{practiceQuestion.essayCorrectAnswer}</span>
+										</Typography>
+									)}
+								{Boolean(practiceQuestion.discussion) && (
 									<div className="mt-3 border-t border-neutral-200 pt-3">
 										<Typography weight="medium" variant="body" as="p" className="mb-1">
 											Pembahasan:
 										</Typography>
-										<TiptapRenderer content={q.discussion} />
+										<TiptapRenderer content={practiceQuestion.discussion} />
 									</div>
 								)}
 							</div>

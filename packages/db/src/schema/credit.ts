@@ -26,29 +26,32 @@ export const creditTransaction = app.table(
 		note: text(), // Optional note (e.g., "Admin grant", "Manual adjustment")
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 	},
-	(t) => [
-		index("idx_credit_transaction_user_id").on(t.userId),
-		check("credit_transaction_grant_or_consumption", sql`${t.transactionId} IS NULL OR ${t.tryoutAttemptId} IS NULL`),
-		check("credit_transaction_grant_adds", sql`${t.transactionId} IS NULL OR ${t.amount} > 0`),
-		check("credit_transaction_consumption_deducts", sql`${t.tryoutAttemptId} IS NULL OR ${t.amount} < 0`),
+	(table) => [
+		index("idx_credit_transaction_user_id").on(table.userId),
+		check(
+			"credit_transaction_grant_or_consumption",
+			sql`${table.transactionId} IS NULL OR ${table.tryoutAttemptId} IS NULL`,
+		),
+		check("credit_transaction_grant_adds", sql`${table.transactionId} IS NULL OR ${table.amount} > 0`),
+		check("credit_transaction_consumption_deducts", sql`${table.tryoutAttemptId} IS NULL OR ${table.amount} < 0`),
 	],
 );
 
 export const creditTransactionRelations = defineRelationsPart(
 	{ creditTransaction, user, transaction, tryoutAttempt },
-	(r) => ({
+	(relations) => ({
 		creditTransaction: {
-			user: r.one.user({
-				from: r.creditTransaction.userId,
-				to: r.user.id,
+			user: relations.one.user({
+				from: relations.creditTransaction.userId,
+				to: relations.user.id,
 			}),
-			transaction: r.one.transaction({
-				from: r.creditTransaction.transactionId,
-				to: r.transaction.id,
+			transaction: relations.one.transaction({
+				from: relations.creditTransaction.transactionId,
+				to: relations.transaction.id,
 			}),
-			tryoutAttempt: r.one.tryoutAttempt({
-				from: r.creditTransaction.tryoutAttemptId,
-				to: r.tryoutAttempt.id,
+			tryoutAttempt: relations.one.tryoutAttempt({
+				from: relations.creditTransaction.tryoutAttemptId,
+				to: relations.tryoutAttempt.id,
 			}),
 		},
 	}),

@@ -31,8 +31,8 @@ export function useReferral() {
 		redeemMutation.reset();
 	};
 
-	const handleSubmit = (e: FormEvent) => {
-		e.preventDefault();
+	const handleSubmit = (event: FormEvent) => {
+		event.preventDefault();
 		const trimmed = code.trim();
 		if (!trimmed) return;
 		if (!/^[A-Za-z0-9]+$/.test(trimmed)) {

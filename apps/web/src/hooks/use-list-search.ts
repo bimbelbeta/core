@@ -10,15 +10,15 @@ export function listSearchParams(filters: Record<string, unknown>, limit: number
 	};
 }
 
-export function useListSearch<F extends Record<string, unknown>>(
+export function useListSearch<Filters extends Record<string, unknown>>(
 	navigate: NavigateFn,
-	filters: F,
+	filters: Filters,
 	limit: number,
 	pageInfo: PageInfo,
 ) {
 	const baseParams = listSearchParams(filters, limit);
 
-	const setFilter = <K extends keyof F & string>(key: K, value: F[K] | undefined) =>
+	const setFilter = <K extends keyof Filters & string>(key: K, value: Filters[K] | undefined) =>
 		navigate({ search: listSearchParams({ ...filters, [key]: value }, limit) });
 
 	const reset = () => navigate({ search: { limit } });

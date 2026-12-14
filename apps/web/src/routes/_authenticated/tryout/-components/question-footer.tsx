@@ -47,7 +47,7 @@ export function QuestionFooter() {
 	const questions = data?.currentSubtest?.questions ?? [];
 	const subtestId = data?.currentSubtest?.id;
 	const subtests = data?.subtests ?? [];
-	const currentSubtestIndex = subtests.findIndex((s) => s.id === subtestId);
+	const currentSubtestIndex = subtests.findIndex((subtest) => subtest.id === subtestId);
 	const nextSubtest = subtests[currentSubtestIndex + 1];
 	const isLastQuestion = currentQuestionIndex === questions.length - 1;
 

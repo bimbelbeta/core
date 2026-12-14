@@ -15,20 +15,20 @@ const CONTENT_LINKS = [
 	{
 		key: "video",
 		label: "Video",
-		enabled: (i: ContentListItem) => i.hasVideo,
-		completed: (i: ContentListItem) => i.videoCompleted,
+		enabled: (item: ContentListItem) => item.hasVideo,
+		completed: (item: ContentListItem) => item.videoCompleted,
 	},
 	{
 		key: "notes",
 		label: "Catatan",
-		enabled: (i: ContentListItem) => i.hasNote,
-		completed: (i: ContentListItem) => i.noteCompleted,
+		enabled: (item: ContentListItem) => item.hasNote,
+		completed: (item: ContentListItem) => item.noteCompleted,
 	},
 	{
 		key: "latihan-soal",
 		label: "Latihan Soal",
-		enabled: (i: ContentListItem) => i.hasPracticeQuestions,
-		completed: (i: ContentListItem) => i.practiceQuestionsCompleted,
+		enabled: (item: ContentListItem) => item.hasPracticeQuestions,
+		completed: (item: ContentListItem) => item.practiceQuestionsCompleted,
 	},
 ] as const;
 

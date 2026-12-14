@@ -25,7 +25,7 @@ export function ChoiceEditItem({ choice, onUpdate, onDelete }: ChoiceEditItemPro
 			<div className="flex min-w-0 flex-1 flex-col gap-2">
 				<Input
 					value={choice.content}
-					onChange={(e: ChangeEvent<HTMLInputElement>) => onUpdate(e.target.value, choice.isCorrect)}
+					onChange={(event: ChangeEvent<HTMLInputElement>) => onUpdate(event.target.value, choice.isCorrect)}
 					placeholder="Isi pilihan jawaban..."
 					aria-label={`Pilihan ${choice.code}`}
 				/>

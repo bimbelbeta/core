@@ -76,7 +76,7 @@ export function AttachQuestionsDialog({
 						</InputGroupAddon>
 						<InputGroupInput
 							value={search}
-							onChange={(e) => setSearch(e.target.value)}
+							onChange={(event) => setSearch(event.target.value)}
 							placeholder="Ketik untuk mencari soal..."
 						/>
 					</InputGroup>

@@ -77,10 +77,10 @@ function ProgramPricingCard({
 			</div>
 
 			<ul className="mb-6 grid flex-1 grid-cols-1 xl:grid-cols-2">
-				{features.map((f) => (
-					<li key={f} className="flex items-start gap-2">
+				{features.map((feature) => (
+					<li key={feature} className="flex items-start gap-2">
 						<CheckIcon size={16} weight="bold" className="mt-1 shrink-0" />
-						<span>{f}</span>
+						<span>{feature}</span>
 					</li>
 				))}
 			</ul>
@@ -113,10 +113,10 @@ function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 			</div>
 
 			<ul className="space-y-1">
-				{features.map((f) => (
-					<li key={f} className="flex items-start gap-2 text-sm">
+				{features.map((feature) => (
+					<li key={feature} className="flex items-start gap-2 text-sm">
 						<CheckIcon size={12} weight="bold" className="mt-1 shrink-0" />
-						<span>{f}</span>
+						<span>{feature}</span>
 					</li>
 				))}
 			</ul>

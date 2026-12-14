@@ -21,7 +21,7 @@ function renderGroup(disabled?: string) {
 				},
 				"aria-label": "Kategori kelas",
 			},
-			VALUES.map((v) => createElement(ToggleGroupItem, { key: v, value: v, disabled: v === disabled }, v)),
+			VALUES.map((value) => createElement(ToggleGroupItem, { key: value, value, disabled: value === disabled }, value)),
 		),
 	);
 	return changes;

@@ -38,13 +38,12 @@ function RouteComponent() {
 	const userRole = session?.user?.role;
 	const isAdmin = userRole === ROLES.ADMIN;
 
-	const { q = "", category } = Route.useSearch();
-	const searchQuery = q;
+	const { q: searchQuery = "", category } = Route.useSearch();
 	const activeFilter: SubjectFilter = category ?? "all";
 
 	const navigate = Route.useNavigate();
 	const updateSearch = (updates: { q?: string; category?: SubjectCategory }) => {
-		navigate({ search: buildSubjectSearchUpdates({ q, category }, updates) });
+		navigate({ search: buildSubjectSearchUpdates({ q: searchQuery, category }, updates) });
 	};
 
 	const subjectsQuery = useSubjectListQuery(activeFilter, searchQuery);
@@ -59,7 +58,7 @@ function RouteComponent() {
 					onChange={(category) => updateSearch({ category: category === "all" ? undefined : category })}
 				/>
 				<div className="w-full sm:w-62.5">
-					<SearchInput value={searchQuery} onChange={(q) => updateSearch({ q })} placeholder="Cari" />
+					<SearchInput value={searchQuery} onChange={(query) => updateSearch({ q: query })} placeholder="Cari" />
 				</div>
 			</div>
 

@@ -73,7 +73,7 @@ function ContentTitleForm({ defaultTitle, onSubmit }: ContentTitleFormProps) {
 								name={field.name}
 								value={field.state.value}
 								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
+								onChange={(event) => field.handleChange(event.target.value)}
 								placeholder="Masukkan judul konten"
 							/>
 							<FieldError errors={field.state.meta.errors} />

@@ -102,7 +102,7 @@ export function SubtestQuestionsTable({
 										>
 											<TrashIcon className="text-destructive size-4" />
 										</Button>
-										<AlertDialogContent onClick={(e) => e.stopPropagation()}>
+										<AlertDialogContent onClick={(event) => event.stopPropagation()}>
 											<AlertDialogHeader>
 												<AlertDialogTitle>Hapus soal dari subtest</AlertDialogTitle>
 												<AlertDialogDescription>

@@ -225,7 +225,7 @@ async function seedFinishedAttempt(
 
 	const totalScore =
 		subtestScores.length > 0
-			? Math.round((subtestScores.reduce((sum, s) => sum + s, 0) / subtestScores.length) * 100) / 100
+			? Math.round((subtestScores.reduce((sum, score) => sum + score, 0) / subtestScores.length) * 100) / 100
 			: 0;
 
 	const [attemptRow] = await tx
@@ -255,22 +255,30 @@ async function seedFinishedAttempt(
 		});
 
 		for (let i = 0; i < plan.subtest.questions.length; i++) {
-			const q = plan.subtest.questions[i];
-			if (!q) continue;
+			const question = plan.subtest.questions[i];
+			if (!question) continue;
 			const ok = i < plan.correctCount;
 			await tx.insert(tryoutUserAnswer).values(
-				q.type === "essay"
-					? { attemptId: attemptRow.id, questionId: q.id, essayAnswer: ok ? (q.essayCorrectAnswer ?? "0") : "999" }
-					: q.type === "multiple_choice_complex"
+				question.type === "essay"
+					? {
+							attemptId: attemptRow.id,
+							questionId: question.id,
+							essayAnswer: ok ? (question.essayCorrectAnswer ?? "0") : "999",
+						}
+					: question.type === "multiple_choice_complex"
 						? {
 								attemptId: attemptRow.id,
-								questionId: q.id,
-								selectedChoiceIds: ok ? q.correctChoiceIds : q.wrongChoiceId !== null ? [q.wrongChoiceId] : [],
+								questionId: question.id,
+								selectedChoiceIds: ok
+									? question.correctChoiceIds
+									: question.wrongChoiceId !== null
+										? [question.wrongChoiceId]
+										: [],
 							}
 						: {
 								attemptId: attemptRow.id,
-								questionId: q.id,
-								selectedChoiceId: ok ? (q.correctChoiceIds[0] ?? null) : q.wrongChoiceId,
+								questionId: question.id,
+								selectedChoiceId: ok ? (question.correctChoiceIds[0] ?? null) : question.wrongChoiceId,
 							},
 			);
 		}

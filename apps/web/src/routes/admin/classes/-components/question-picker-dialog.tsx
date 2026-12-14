@@ -21,11 +21,11 @@ import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } fr
 type CategoryFilter = "all" | SubjectCategory;
 type TypeFilter = "all" | QuestionType;
 
-function isCategoryFilter(v: string): v is CategoryFilter {
-	return v === "all" || SubjectCategorySchema.allows(v);
+function isCategoryFilter(value: string): value is CategoryFilter {
+	return value === "all" || SubjectCategorySchema.allows(value);
 }
 
-const isTypeFilter = (v: string): v is TypeFilter => v === "all" || QuestionTypeSchema.allows(v);
+const isTypeFilter = (value: string): value is TypeFilter => value === "all" || QuestionTypeSchema.allows(value);
 
 interface QuestionPickerDialogProps {
 	open: boolean;
@@ -117,15 +117,15 @@ export function QuestionPickerDialog({
 								</InputGroupAddon>
 								<InputGroupInput
 									value={search}
-									onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+									onChange={(event: React.ChangeEvent<HTMLInputElement>) => setSearch(event.target.value)}
 									placeholder="Cari soal..."
 								/>
 							</InputGroup>
 						</div>
 						<Select
 							value={categoryFilter}
-							onValueChange={(v) => {
-								if (isCategoryFilter(v)) setCategoryFilter(v);
+							onValueChange={(value) => {
+								if (isCategoryFilter(value)) setCategoryFilter(value);
 							}}
 						>
 							<SelectTrigger className="w-28">
@@ -142,8 +142,8 @@ export function QuestionPickerDialog({
 						</Select>
 						<Select
 							value={typeFilter}
-							onValueChange={(v) => {
-								if (isTypeFilter(v)) setTypeFilter(v);
+							onValueChange={(value) => {
+								if (isTypeFilter(value)) setTypeFilter(value);
 							}}
 						>
 							<SelectTrigger className="w-36">

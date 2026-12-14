@@ -49,7 +49,7 @@ describe("SearchInput", () => {
 	test("a prop-driven value change cancels the pending debounce", async () => {
 		const calls: string[] = [];
 		const view = (value: string) =>
-			createElement(SearchInput, { value, onChange: (v: string) => calls.push(v), debounceMs: 30 });
+			createElement(SearchInput, { value, onChange: (value: string) => calls.push(value), debounceMs: 30 });
 		const { rerender } = render(view("abc"));
 		const input = document.querySelector("input");
 		if (!input) throw new Error("no input");

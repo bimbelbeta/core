@@ -48,7 +48,7 @@ export const LastClasses = () => {
 				Kelas terakhirmu
 			</Typography>
 			<div className="space-y-6">
-				{data.map((view, idx) => (
+				{data.map((view, index) => (
 					<LastContentViewedCard
 						key={view.contentId}
 						subjectId={view.subjectId}
@@ -59,7 +59,7 @@ export const LastClasses = () => {
 							hasNote: Boolean(view.hasNote),
 							hasPracticeQuestions: Boolean(view.hasPracticeQuestions),
 						}}
-						index={idx}
+						index={index}
 						shortName={view.subjectShortName}
 					/>
 				))}

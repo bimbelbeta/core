@@ -156,7 +156,7 @@ export function ScoringMapEditor({
 									min="0"
 									max="1000"
 									value={scores[key] ?? ""}
-									onChange={(e) => handleScoreChange(key, e.target.value)}
+									onChange={(event) => handleScoreChange(key, event.target.value)}
 									placeholder={String(linearScore(num))}
 									aria-label={`Skor untuk ${num} jawaban benar`}
 									className="h-8"
