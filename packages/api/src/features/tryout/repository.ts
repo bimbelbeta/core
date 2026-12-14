@@ -199,6 +199,24 @@ function memberCursorFilter(cursor: { date: Date | null; id: number }, backward:
 	);
 }
 
+const subtestQuestionWithAnswerColumns = {
+	questionId: question.id,
+	questionContent: question.content,
+	questionContentJson: question.contentJson,
+	questionType: question.type,
+	choiceId: questionChoice.id,
+	choiceContent: questionChoice.content,
+	choiceCode: questionChoice.code,
+	userSelectedChoiceId: tryoutUserAnswer.selectedChoiceId,
+	userSelectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
+	userEssayAnswer: tryoutUserAnswer.essayAnswer,
+	userIsDoubtful: tryoutUserAnswer.isDoubtful,
+};
+
+function userAnswerForAttempt(attemptId: number) {
+	return and(eq(tryoutUserAnswer.questionId, question.id), eq(tryoutUserAnswer.attemptId, attemptId));
+}
+
 export function createTryoutRepository(client: DbClient) {
 	async function getPublishedTryoutWithSubtestsById(id: number): Promise<TryoutWithSubtests | undefined> {
 		const row = await client.query.tryout.findFirst({
@@ -431,26 +449,11 @@ export function createTryoutRepository(client: DbClient) {
 		attemptId: number,
 	): Promise<ActiveSubtestQuestionRow[]> {
 		return client
-			.select({
-				questionId: question.id,
-				questionContent: question.content,
-				questionContentJson: question.contentJson,
-				questionType: question.type,
-				choiceId: questionChoice.id,
-				choiceContent: questionChoice.content,
-				choiceCode: questionChoice.code,
-				userSelectedChoiceId: tryoutUserAnswer.selectedChoiceId,
-				userSelectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
-				userEssayAnswer: tryoutUserAnswer.essayAnswer,
-				userIsDoubtful: tryoutUserAnswer.isDoubtful,
-			})
+			.select(subtestQuestionWithAnswerColumns)
 			.from(tryoutSubtestQuestion)
 			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
 			.leftJoin(questionChoice, eq(questionChoice.questionId, question.id))
-			.leftJoin(
-				tryoutUserAnswer,
-				and(eq(tryoutUserAnswer.questionId, question.id), eq(tryoutUserAnswer.attemptId, attemptId)),
-			)
+			.leftJoin(tryoutUserAnswer, userAnswerForAttempt(attemptId))
 			.where(eq(tryoutSubtestQuestion.subtestId, subtestId))
 			.orderBy(tryoutSubtestQuestion.order);
 	}
@@ -461,29 +464,16 @@ export function createTryoutRepository(client: DbClient) {
 	): Promise<SubtestQuestionRow[]> {
 		return client
 			.select({
-				questionId: question.id,
-				questionContent: question.content,
-				questionContentJson: question.contentJson,
-				questionType: question.type,
+				...subtestQuestionWithAnswerColumns,
 				essayCorrectAnswer: question.essayCorrectAnswer,
 				discussion: question.discussion,
 				discussionJson: question.discussionJson,
-				choiceId: questionChoice.id,
-				choiceContent: questionChoice.content,
-				choiceCode: questionChoice.code,
 				isCorrectChoice: questionChoice.isCorrect,
-				userSelectedChoiceId: tryoutUserAnswer.selectedChoiceId,
-				userSelectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
-				userEssayAnswer: tryoutUserAnswer.essayAnswer,
-				userIsDoubtful: tryoutUserAnswer.isDoubtful,
 			})
 			.from(tryoutSubtestQuestion)
 			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
 			.leftJoin(questionChoice, eq(questionChoice.questionId, question.id))
-			.leftJoin(
-				tryoutUserAnswer,
-				and(eq(tryoutUserAnswer.questionId, question.id), eq(tryoutUserAnswer.attemptId, attemptId)),
-			)
+			.leftJoin(tryoutUserAnswer, userAnswerForAttempt(attemptId))
 			.where(eq(tryoutSubtestQuestion.subtestId, subtestId))
 			.orderBy(tryoutSubtestQuestion.order);
 	}
