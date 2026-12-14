@@ -19,6 +19,13 @@ function assertDisplayName(name: string | undefined) {
 	throw new APIError("BAD_REQUEST", { message: "Nama maksimal 100 karakter dan tidak boleh mengandung < atau >." });
 }
 
+const imageFormat = type("string <= 2048");
+
+function assertImage(image: string | null | undefined) {
+	if (!image || imageFormat.allows(image)) return;
+	throw new APIError("BAD_REQUEST", { message: "Tautan foto profil maksimal 2048 karakter." });
+}
+
 export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: "pg",
@@ -98,6 +105,7 @@ export const auth = betterAuth({
 			create: {
 				before: async (newUser, context) => {
 					assertDisplayName(newUser.name);
+					assertImage(newUser.image);
 					if (typeof newUser.username === "string" || context?.path !== "/sign-up/email") return;
 					const name = newUser.name.trim();
 					if (!usernameFormat.allows(name)) return;
@@ -113,6 +121,7 @@ export const auth = betterAuth({
 			update: {
 				before: async (changes) => {
 					assertDisplayName(changes.name);
+					assertImage(changes.image);
 				},
 			},
 		},

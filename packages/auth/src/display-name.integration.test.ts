@@ -10,9 +10,9 @@ const password = "Password123!";
 const email = (label: string) => `${label}-${marker}@display-name-test.example`;
 const markup = '<a href="https://evil.example">Klik di sini</a>';
 
-async function signUp(label: string, name: string) {
+async function signUp(label: string, name: string, image?: string) {
 	const { headers, response } = await auth.api.signUpEmail({
-		body: { email: email(label), password, name },
+		body: { email: email(label), password, name, image },
 		returnHeaders: true,
 	});
 	const cookie = headers
@@ -35,6 +35,10 @@ describe.skipIf(!enabled)("display name", () => {
 		await expect(signUp("long", "a".repeat(101))).rejects.toThrow("Nama maksimal 100 karakter");
 	});
 
+	test("sign-up rejects control characters in the name", async () => {
+		await expect(signUp("control", "Bad\u0007Name")).rejects.toThrow("tidak boleh mengandung < atau >");
+	});
+
 	test("sign-up keeps ordinary punctuation in a name", async () => {
 		const { user } = await signUp("siti", "Siti Nur'aini, S.Pd.");
 
@@ -50,5 +54,15 @@ describe.skipIf(!enabled)("display name", () => {
 		await auth.api.updateUser({ body: { name: "Rina Wati" }, headers });
 		const [row] = (await db.$client.query(`select name from app."user" where id = $1`, [user.id])).rows;
 		expect(row?.name).toBe("Rina Wati");
+	});
+
+	test("sign-up and rename reject an image URL longer than 2048 characters", async () => {
+		const longImage = `https://example.com/${"a".repeat(2048)}`;
+		await expect(signUp("long-image", "Rina", longImage)).rejects.toThrow("Tautan foto profil maksimal 2048 karakter.");
+
+		const { headers } = await signUp("image", "Rina", "https://example.com/rina.png");
+		await expect(auth.api.updateUser({ body: { image: longImage }, headers })).rejects.toThrow(
+			"Tautan foto profil maksimal 2048 karakter.",
+		);
 	});
 });
