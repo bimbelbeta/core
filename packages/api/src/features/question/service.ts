@@ -1,5 +1,5 @@
 import { db } from "@bimbelbeta/db";
-import { createScoringRepository } from "@/features/tryout/scoring.repository";
+import { createScoringRepository } from "@/features/tryout/repository";
 import { normalizeQuestionContent, readTiptapContent } from "@/lib/content-utils";
 import { DomainError } from "@/lib/domain-error";
 import {

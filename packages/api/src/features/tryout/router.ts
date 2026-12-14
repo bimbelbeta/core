@@ -1,9 +1,11 @@
 import { authedImplementer } from "@/lib/router-definition";
-import { activeSubtestService } from "./active-subtest.service";
-import { tryoutReadService } from "./read.service";
-import { startSubtestService } from "./start-subtest.service";
-import { startTryoutService } from "./start-tryout.service";
-import { submitService } from "./submit.service";
+import {
+	activeSubtestService,
+	startSubtestService,
+	startTryoutService,
+	submitService,
+	tryoutReadService,
+} from "./service";
 
 const authed = authedImplementer;
 

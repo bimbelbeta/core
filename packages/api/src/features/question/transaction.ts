@@ -1,5 +1,5 @@
 import { db } from "@bimbelbeta/db";
-import { createScoringRepository, type ScoringRepository } from "@/features/tryout/scoring.repository";
+import { createScoringRepository, type ScoringRepository } from "@/features/tryout/repository";
 import { createQuestionRepository, type QuestionRepository } from "./repository";
 
 export type QuestionScoringRepository = Pick<

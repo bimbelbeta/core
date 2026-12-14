@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ProcessSuccessfulTransactionOpts } from "./processor";
-import { processSuccessfulTransaction } from "./processor";
+import { processSuccessfulTransaction, type ProcessSuccessfulTransactionOpts } from "./processor";
 import type { Settlement } from "./types";
 
 const PROD_SLUG = "premium-30d";

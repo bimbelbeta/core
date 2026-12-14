@@ -1,6 +1,6 @@
 import { db } from "@bimbelbeta/db";
 import { createTransactionRepository } from "@/features/transaction/repository";
-import { submitService } from "@/features/tryout/submit.service";
+import { submitService } from "@/features/tryout/service";
 
 export type ScheduledJobSummary = {
 	finalizedAttempts: number;

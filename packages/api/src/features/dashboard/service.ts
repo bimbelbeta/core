@@ -1,7 +1,7 @@
 import { db } from "@bimbelbeta/db";
 import { createQuestionRepository, type QuestionRepository } from "@/features/question/repository";
 import { createTransactionRepository, type TransactionRepository } from "@/features/transaction/repository";
-import { createTryoutAdminRepository, type TryoutAdminRepository } from "@/features/tryout/admin.repository";
+import { createTryoutAdminRepository, type TryoutAdminRepository } from "@/features/tryout/repository";
 import { createUserRepository, type UserRepository } from "@/features/user/repository";
 
 export type DashboardServiceDependencies = {

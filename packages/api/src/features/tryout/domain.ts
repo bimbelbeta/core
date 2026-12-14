@@ -1,3 +1,85 @@
+import { createHash, randomBytes } from "node:crypto";
+import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
+import { readTiptapContent } from "@/lib/content-utils";
+import type { ReviewQuestion, TryoutQuestion } from "@/types/question";
+
+export interface SubtestScoreResult {
+	subtestAttemptId: number;
+	subtestId: number;
+	score: number;
+	correct: number;
+	total: number;
+}
+
+export interface TryoutScoreResult {
+	subtests: SubtestScoreResult[];
+	totalScore: number;
+}
+
+export function isTkaCategory(category: TryoutCategory): boolean {
+	return category === "sd" || category === "smp" || category === "sma";
+}
+
+export function getScoreFromMap(
+	scoringMap: Record<string, number> | null | undefined,
+	correctCount: number,
+	totalCount: number,
+	category: TryoutCategory = "utbk",
+): number {
+	if (isTkaCategory(category)) {
+		if (totalCount === 0) return 0;
+		return Math.round((correctCount / totalCount) * 100 * 100) / 100;
+	}
+	const mappedScore = scoringMap?.[correctCount.toString()];
+	if (mappedScore !== undefined) {
+		return mappedScore;
+	}
+	if (totalCount === 0) return 0;
+	return Math.round((correctCount / totalCount) * 1000);
+}
+
+export function scoreMultipleChoice(isCorrect: boolean | null | undefined): boolean {
+	return !!isCorrect;
+}
+
+export function scoreComplexChoice(selectedIds: number[], choices: Array<{ id: number; isCorrect: boolean }>): boolean {
+	const correctChoiceIds = choices.filter((choice) => choice.isCorrect).map((choice) => choice.id);
+	if (correctChoiceIds.length === 0) return false;
+	const selectedIncorrectChoices = selectedIds.filter((id) => !correctChoiceIds.includes(id));
+	const allCorrectSelected = correctChoiceIds.every((id) => selectedIds.includes(id));
+	const noIncorrectSelected = selectedIncorrectChoices.length === 0;
+	return allCorrectSelected && noIncorrectSelected;
+}
+
+export function scoreEssay(userAnswer: string | null | undefined, correctAnswer: string | null | undefined): boolean {
+	const userEssay = userAnswer?.trim().toLowerCase() ?? "";
+	const correctEssay = correctAnswer?.trim().toLowerCase() ?? "";
+	return userEssay.length > 0 && userEssay === correctEssay;
+}
+
+export function calcTotalScore(scores: number[], category: TryoutCategory = "utbk"): number {
+	if (scores.length === 0) return 0;
+	const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+	if (isTkaCategory(category)) {
+		return Math.round(average * 100) / 100;
+	}
+	return Math.round(average);
+}
+
+export interface SubtestMaxScoreInput {
+	scoringMap: Record<string, number> | null | undefined;
+	questionCount: number;
+}
+
+export function calcTryoutMaxScore(subtests: SubtestMaxScoreInput[], category: TryoutCategory = "utbk"): number {
+	const activeSubtests = subtests.filter((subtest) => subtest.questionCount > 0);
+	if (activeSubtests.length === 0) return 0;
+	if (isTkaCategory(category)) return 100;
+	return calcTotalScore(
+		activeSubtests.map((subtest) => getScoreFromMap(subtest.scoringMap, subtest.questionCount, subtest.questionCount)),
+	);
+}
+
 export type SubtestSchedule = { id: number; order: number; durationMinutes: number };
 
 export type PersistedSubtestAttempt = {
@@ -410,4 +492,100 @@ export function planMissingSubtestsForFinalization(input: AttemptTimelineInput, 
 	}
 
 	return mutations;
+}
+
+export const hashAccessCode = (code: string) => {
+	return createHash("sha256").update(code).digest("hex");
+};
+
+export const generateAccessCode = () => {
+	return randomBytes(6).toString("base64url").toUpperCase();
+};
+
+export function availabilityOf(window: { startsAt: Date | null; endsAt: Date | null }, now: Date) {
+	if (window.startsAt && window.startsAt > now) return "upcoming";
+	if (window.endsAt && window.endsAt < now) return "expired";
+	return "open";
+}
+
+export type ActiveSubtestQuestionRow = {
+	questionId: number;
+	questionContent: string;
+	questionContentJson: unknown;
+	questionType: QuestionType;
+	choiceId: number | null;
+	choiceContent: string | null;
+	choiceCode: string | null;
+	userSelectedChoiceId: number | null;
+	userSelectedChoiceIds: number[] | null;
+	userEssayAnswer: string | null;
+	userIsDoubtful: boolean | null;
+};
+
+export type SubtestQuestionRow = ActiveSubtestQuestionRow & {
+	essayCorrectAnswer?: string | null;
+	discussion: string;
+	discussionJson: unknown;
+	isCorrectChoice: boolean | null;
+};
+
+function buildBaseQuestion(row: ActiveSubtestQuestionRow) {
+	return {
+		id: row.questionId,
+		content: readTiptapContent(row.questionContentJson, row.questionContent),
+		type: row.questionType,
+		userAnswer: {
+			selectedChoiceId: row.userSelectedChoiceId,
+			selectedChoiceIds: row.userSelectedChoiceIds,
+			essayAnswer: row.userEssayAnswer,
+			isDoubtful: row.userIsDoubtful ?? false,
+		},
+	};
+}
+
+function groupSubtestQuestions<
+	TRow extends ActiveSubtestQuestionRow,
+	TQuestion extends { choices: TChoice[] },
+	TChoice,
+>(rows: TRow[], createQuestion: (row: TRow) => TQuestion, createChoice: (row: TRow) => TChoice): TQuestion[] {
+	const map = new Map<number, TQuestion>();
+	for (const row of rows) {
+		if (!map.has(row.questionId)) {
+			map.set(row.questionId, createQuestion(row));
+		}
+		if (row.choiceId) {
+			map.get(row.questionId)?.choices.push(createChoice(row));
+		}
+	}
+	return Array.from(map.values());
+}
+
+export function flattenTryoutQuestions(rows: ActiveSubtestQuestionRow[]): TryoutQuestion[] {
+	return groupSubtestQuestions(
+		rows,
+		(row) => ({ ...buildBaseQuestion(row), choices: [] }),
+		(row) => ({
+			id: row.choiceId!,
+			content: row.choiceContent!,
+			code: row.choiceCode!,
+		}),
+	);
+}
+
+export function flattenReviewQuestions(rows: SubtestQuestionRow[]): ReviewQuestion[] {
+	return groupSubtestQuestions(
+		rows,
+		(row) => ({
+			...buildBaseQuestion(row),
+			discussion: readTiptapContent(row.discussionJson, row.discussion),
+			essayCorrectAnswer: row.essayCorrectAnswer ?? null,
+			choices: [],
+		}),
+		(row) => ({
+			id: row.choiceId!,
+			content: row.choiceContent!,
+			code: row.choiceCode!,
+			isCorrect: row.isCorrectChoice ?? false,
+		}),
+	);
 }

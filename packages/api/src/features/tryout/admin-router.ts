@@ -1,5 +1,5 @@
 import { adminImplementer } from "@/lib/router-definition";
-import { tryoutAdminService } from "./admin.service";
+import { tryoutAdminService } from "./service";
 
 const admin = adminImplementer;
 
