@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 import { useState } from "react";
+import { refreshSession } from "@/lib/get-user";
 import { orpc } from "@/lib/orpc";
 
 export function useReferral() {
@@ -18,8 +19,7 @@ export function useReferral() {
 				setSuccess(res);
 				setCelebrate(true);
 				setCodeState("");
-				void queryClient.invalidateQueries({ queryKey: ["auth", "getSession"] });
-				void router.invalidate();
+				void refreshSession(queryClient).then(() => router.invalidate());
 			},
 		}),
 	);

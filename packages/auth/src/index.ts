@@ -130,7 +130,8 @@ export const auth = betterAuth({
 		expiresIn: 60 * 60 * 24 * 14,
 		updateAge: 60 * 60 * 24,
 		cookieCache: {
-			enabled: false,
+			enabled: true,
+			maxAge: 60 * 5,
 		},
 	},
 	secret: process.env.BETTER_AUTH_SECRET,

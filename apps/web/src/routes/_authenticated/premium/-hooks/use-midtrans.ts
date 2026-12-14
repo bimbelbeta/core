@@ -2,6 +2,7 @@ import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "@/components/ui/toast";
+import { refreshSession } from "@/lib/get-user";
 import { orpc } from "@/lib/orpc";
 
 export function useMidtrans() {
@@ -34,6 +35,7 @@ export function useMidtrans() {
 				onSuccess: () => {
 					toast.success("Pembayaran berhasil!");
 					queryClient.invalidateQueries({ queryKey: orpc.transaction.status.key() });
+					void refreshSession(queryClient);
 				},
 				onPending: () => {
 					toast.info("Menunggu pembayaran...");

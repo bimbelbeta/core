@@ -8,11 +8,12 @@ export type CreateContextOptions = {
 };
 
 export async function createContext({ context }: CreateContextOptions) {
-	return {
-		session: await auth.api.getSession({
-			headers: context.req.raw.headers,
-		}),
-	};
+	const { headers, response } = await auth.api.getSession({
+		headers: context.req.raw.headers,
+		returnHeaders: true,
+	});
+	for (const cookie of headers.getSetCookie()) context.header("set-cookie", cookie, { append: true });
+	return { session: response };
 }
 
 export type Context = {
