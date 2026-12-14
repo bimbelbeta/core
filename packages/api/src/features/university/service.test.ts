@@ -3,11 +3,9 @@ import { createIdCursor } from "@/lib/pagination/cursor";
 import type {
 	ProgramYearlyRow,
 	StudyProgramRecord,
-	StudyProgramRepository,
 	UniversityDetailRow,
 	UniversityListItemRow,
 	UniversityProgramRecord,
-	UniversityProgramRepository,
 	UniversityProgramRow,
 	UniversityRecord,
 	UniversityRecordRow,
@@ -19,14 +17,11 @@ import { createUniversityService } from "./service";
 type Stub<Implementation> = Implementation extends (...args: infer Args) => infer Return
 	? Mock<(...args: Args) => Return>
 	: never;
-type Repositories = UniversityRepository & StudyProgramRepository & UniversityProgramRepository;
-type FakeRepository = { [Method in keyof Repositories]: Stub<Repositories[Method]> };
+type FakeRepository = { [Method in keyof UniversityRepository]: Stub<UniversityRepository[Method]> };
 
 const makeService = (repository: FakeRepository) =>
 	createUniversityService({
 		universityRepository: repository,
-		studyProgramRepository: repository,
-		universityProgramRepository: repository,
 	});
 
 function createFakeRepository(): FakeRepository {
