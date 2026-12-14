@@ -176,20 +176,18 @@ async function runBenchmark() {
 			])
 			.returning();
 
-		await db
-			.insert(tryoutSubtestQuestion)
-			.values([
-				...s1Questions.map((question, index) => ({
-					subtestId: s1!.id,
-					questionId: question.questionId,
-					order: index + 1,
-				})),
-				...s2Questions.map((question, index) => ({
-					subtestId: s2!.id,
-					questionId: question.questionId,
-					order: index + 1,
-				})),
-			]);
+		await db.insert(tryoutSubtestQuestion).values([
+			...s1Questions.map((question, index) => ({
+				subtestId: s1!.id,
+				questionId: question.questionId,
+				order: index + 1,
+			})),
+			...s2Questions.map((question, index) => ({
+				subtestId: s2!.id,
+				questionId: question.questionId,
+				order: index + 1,
+			})),
+		]);
 
 		poolSamples.push(await readPoolActivity());
 		sampler = setInterval(() => {

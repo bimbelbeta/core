@@ -4,9 +4,9 @@ import { creditTransaction } from "@bimbelbeta/db/schema/credit";
 import { product } from "@bimbelbeta/db/schema/transaction";
 import { and, asc, desc, eq, gt, isNotNull, lt, sql } from "drizzle-orm";
 
-export const createCreditRepository = (db: DbClient) => {
-	async function transaction<T>(fn: (repository: CreditRepository) => Promise<T>): Promise<T> {
-		return await db.transaction((tx) => fn(createCreditRepository(tx)));
+export function createCreditRepository(client: DbClient) {
+	async function transaction<T>(fn: (creditRepository: CreditRepository) => Promise<T>): Promise<T> {
+		return await client.transaction((tx) => fn(createCreditRepository(tx)));
 	}
 
 	async function recordCreditChange(entry: {
@@ -16,19 +16,19 @@ export const createCreditRepository = (db: DbClient) => {
 		tryoutAttemptId?: number;
 		transactionId?: string;
 	}) {
-		const [updated] = await db
+		const [updated] = await client
 			.update(user)
 			.set({ tryoutCredits: sql`${user.tryoutCredits} + ${entry.amount}` })
 			.where(eq(user.id, entry.userId))
 			.returning({ tryoutCredits: user.tryoutCredits });
 		if (!updated) return undefined;
-		await db.insert(creditTransaction).values({ ...entry, balanceAfter: updated.tryoutCredits });
+		await client.insert(creditTransaction).values({ ...entry, balanceAfter: updated.tryoutCredits });
 		return updated.tryoutCredits;
 	}
 
 	return {
-		async findUserCreditBalance(userId: string) {
-			const [row] = await db
+		async getCreditBalanceByUserId(userId: string) {
+			const [row] = await client
 				.select({ tryoutCredits: user.tryoutCredits })
 				.from(user)
 				.where(eq(user.id, userId))
@@ -36,7 +36,7 @@ export const createCreditRepository = (db: DbClient) => {
 			return row;
 		},
 
-		async listCreditPackages({
+		async getCreditPackages({
 			cursorId,
 			isBackward,
 			limit,
@@ -45,7 +45,7 @@ export const createCreditRepository = (db: DbClient) => {
 			isBackward: boolean;
 			limit: number;
 		}) {
-			return db
+			return client
 				.select({
 					id: product.id,
 					name: product.name,
@@ -65,8 +65,8 @@ export const createCreditRepository = (db: DbClient) => {
 				.limit(limit + 1);
 		},
 
-		async findUserCreditSummary(userId: string) {
-			const [row] = await db
+		async getCreditSummaryByUserId(userId: string) {
+			const [row] = await client
 				.select({
 					id: user.id,
 					name: user.name,
@@ -79,8 +79,8 @@ export const createCreditRepository = (db: DbClient) => {
 			return row;
 		},
 
-		async listCreditHistory(userId: string) {
-			return db
+		async getCreditHistoryByUserId(userId: string) {
+			return client
 				.select()
 				.from(creditTransaction)
 				.where(eq(creditTransaction.userId, userId))
@@ -105,6 +105,6 @@ export const createCreditRepository = (db: DbClient) => {
 
 		transaction,
 	};
-};
+}
 
 export type CreditRepository = ReturnType<typeof createCreditRepository>;
