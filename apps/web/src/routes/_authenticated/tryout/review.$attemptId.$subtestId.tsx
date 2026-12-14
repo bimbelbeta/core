@@ -11,7 +11,6 @@ import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 import { QuestionReviewItem } from "./-components/question-review-item";
 import { RetakeButton } from "./-components/retake-button";
-import { useIsTryoutOpen } from "./-hooks/use-is-tryout-open";
 
 export const Route = createFileRoute("/_authenticated/tryout/review/$attemptId/$subtestId")({
 	component: RouteComponent,
@@ -22,7 +21,6 @@ function RouteComponent() {
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
 	const subtestId = parseRouteParamToNumber(rawSubtestId);
 	const { data, isPending, error } = useQuery(orpc.tryout.review.queryOptions({ input: { attemptId, subtestId } }));
-	const isTryoutOpen = useIsTryoutOpen(data?.tryout.id);
 
 	if (isPending) {
 		return (
@@ -52,7 +50,7 @@ function RouteComponent() {
 						<ArrowLeftIcon className="size-5" />
 						Kembali
 					</Button>
-					<RetakeButton tryoutId={data.tryout.id} disabled={isTryoutOpen === false} withIcon />
+					<RetakeButton tryoutId={data.tryout.id} disabled={!data.tryout.isOpen} withIcon />
 				</div>
 				<div className="text-neutral-1000 flex flex-col">
 					<p className="text-xs sm:text-xl sm:leading-7.5 sm:font-bold">

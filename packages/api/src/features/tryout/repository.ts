@@ -140,13 +140,23 @@ export type ResultRow = {
 		title: string;
 		category: TryoutRow["category"];
 		passingGrade: number;
+		status: TryoutRow["status"];
+		startsAt: Date | null;
+		endsAt: Date | null;
 		subtests: Array<Pick<SubtestRow, "id" | "name" | "duration">>;
 	};
 	subtestAttempts: Array<Pick<SubtestAttemptRow, "id" | "subtestId" | "status" | "completedAt" | "score">>;
 };
 
 export type ReviewAttemptRow = Pick<AttemptRow, "id" | "attemptNumber"> & {
-	tryout?: { id: number; title: string; category: TryoutRow["category"] } | null;
+	tryout?: {
+		id: number;
+		title: string;
+		category: TryoutRow["category"];
+		status: TryoutRow["status"];
+		startsAt: Date | null;
+		endsAt: Date | null;
+	} | null;
 	subtestAttempts: SubtestAttemptRow[];
 };
 
@@ -546,7 +556,15 @@ export function createTryoutRepository(client: DbClient) {
 			where: { id: { eq: attemptId }, userId: { eq: userId }, status: { eq: "finished" }, isRevoked: { eq: false } },
 			with: {
 				tryout: {
-					columns: { id: true, title: true, category: true, passingGrade: true },
+					columns: {
+						id: true,
+						title: true,
+						category: true,
+						passingGrade: true,
+						status: true,
+						startsAt: true,
+						endsAt: true,
+					},
 					with: {
 						subtests: {
 							orderBy: (subtests, { asc }) => [asc(subtests.order)],
@@ -572,7 +590,7 @@ export function createTryoutRepository(client: DbClient) {
 			where: { id: { eq: attemptId }, userId: { eq: userId } },
 			with: {
 				subtestAttempts: true,
-				tryout: { columns: { id: true, title: true, category: true } },
+				tryout: { columns: { id: true, title: true, category: true, status: true, startsAt: true, endsAt: true } },
 			},
 		});
 	}

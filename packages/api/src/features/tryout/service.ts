@@ -1038,8 +1038,12 @@ export function createTryoutService({
 				]),
 			);
 
+			const { status, startsAt, endsAt, ...tryoutInfo } = attempt.tryout;
+			const isOpen = status === "published" && availabilityOf({ startsAt, endsAt }, new Date()) === "open";
+
 			return {
 				...attempt,
+				tryout: { ...tryoutInfo, isOpen },
 				isRetake: attempt.attemptNumber > 1,
 				maxScore: calcTryoutMaxScore(scoringInputs, attempt.tryout.category),
 				subtestAttempts: attempt.subtestAttempts.map((sa) => {
@@ -1133,7 +1137,14 @@ export function createTryoutService({
 			const questions = flattenReviewQuestions(rows);
 
 			return {
-				tryout: attempt.tryout ?? { id: 0, title: "", category: "utbk" as const },
+				tryout: attempt.tryout
+					? {
+							id: attempt.tryout.id,
+							title: attempt.tryout.title,
+							category: attempt.tryout.category,
+							isOpen: attempt.tryout.status === "published" && availabilityOf(attempt.tryout, new Date()) === "open",
+						}
+					: { id: 0, title: "", category: "utbk" as const, isOpen: false },
 				attemptNumber: attempt.attemptNumber,
 				isRetake: attempt.attemptNumber > 1,
 				subtest: subtestData,

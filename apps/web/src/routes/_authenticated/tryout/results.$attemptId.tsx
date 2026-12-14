@@ -10,7 +10,6 @@ import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { RetakeButton } from "./-components/retake-button";
-import { useIsTryoutOpen } from "./-hooks/use-is-tryout-open";
 import { useRankingOverview } from "./-hooks/use-ranking-overview";
 
 export const Route = createFileRoute("/_authenticated/tryout/results/$attemptId")({
@@ -21,7 +20,6 @@ function RouteComponent() {
 	const { attemptId: rawAttemptId } = Route.useParams();
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
 	const { data, isPending, error } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
-	const isTryoutOpen = useIsTryoutOpen(data?.tryout.id);
 
 	if (isPending) {
 		return (
@@ -73,12 +71,7 @@ function RouteComponent() {
 					</Typography>
 					<div className="flex flex-wrap items-center gap-2 sm:gap-3">
 						<AttemptSelector attemptId={attemptId} />
-						<RetakeButton
-							tryoutId={data.tryout.id}
-							disabled={isTryoutOpen === false}
-							withIcon
-							className="max-sm:flex-1"
-						/>
+						<RetakeButton tryoutId={data.tryout.id} disabled={!data.tryout.isOpen} withIcon className="max-sm:flex-1" />
 					</div>
 				</div>
 				{data.isRetake && (

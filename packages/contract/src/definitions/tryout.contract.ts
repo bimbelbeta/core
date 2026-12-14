@@ -270,6 +270,7 @@ export const tryoutContract = {
 					title: "string",
 					category: TryoutCategorySchema,
 					passingGrade: "number",
+					isOpen: "boolean",
 					subtests: type(
 						{
 							id: "number",
@@ -348,6 +349,7 @@ export const tryoutContract = {
 					id: "number",
 					title: "string",
 					category: TryoutCategorySchema,
+					isOpen: "boolean",
 				},
 				attemptNumber: "number",
 				isRetake: "boolean",
