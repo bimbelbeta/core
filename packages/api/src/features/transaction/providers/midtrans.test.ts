@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, spyOn, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { Snap } from "midtrans-client";
-import { PaymentError } from "../errors";
+import { PaymentError } from "../domain";
 import { midtransProvider, signatureMatches, toFailureCode, toPaymentStatus } from "./midtrans";
 
 const SERVER_KEY = "test-server-key-abc123";

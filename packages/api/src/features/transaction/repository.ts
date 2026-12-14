@@ -1,8 +1,7 @@
 import type { DbClient } from "@bimbelbeta/db";
 import { product, transaction } from "@bimbelbeta/db/schema/transaction";
 import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";
-import type { PaymentStatusUpdate } from "./failures";
-import type { Settlement, TransactionWithProduct } from "./types";
+import type { PaymentStatusUpdate, Settlement, TransactionWithProduct } from "./domain";
 
 export type TransactionRow = typeof transaction.$inferSelect;
 export type TransactionInsert = typeof transaction.$inferInsert;
