@@ -13,6 +13,7 @@ import {
 } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
 import {
+	areScoringMapsEqual,
 	availabilityOf,
 	calcTotalScore,
 	calcTryoutMaxScore,
@@ -26,6 +27,7 @@ import {
 	planMissingSubtestsForFinalization,
 	planStartSubtest,
 	planSubmitSubtest,
+	pushToGroup,
 	reconcileTimeline,
 	scoreComplexChoice,
 	scoreEssay,
@@ -33,6 +35,7 @@ import {
 	type SubtestScoreResult,
 	type TimelineMutation,
 	type TimelinePhase,
+	toTimelineInput,
 	type TryoutScoreResult,
 } from "./domain";
 import {
@@ -47,7 +50,6 @@ import {
 	runAdminTransaction,
 	runInTransaction,
 	type ScoringRepository,
-	type SubmissionAttempt,
 	type SubtestAttemptInsert,
 	type SubtestQuestionRepository,
 	type TryoutAdminRepository,
@@ -137,18 +139,6 @@ const noopAdminScoring: AdminScoringRepository = {
 	getTryoutIdBySubtestId: async () => undefined,
 	recalculateTryoutScores: async () => {},
 };
-
-function areScoringMapsEqual(
-	left: Record<string, number> | null | undefined,
-	right: Record<string, number> | null | undefined,
-) {
-	if (!left && !right) return true;
-	if (!left || !right) return false;
-	const aKeys = Object.keys(left);
-	const bKeys = Object.keys(right);
-	if (aKeys.length !== bKeys.length) return false;
-	return aKeys.every((key) => left[key] === right[key]);
-}
 
 export function createTryoutAdminService({
 	tryoutAdminRepository,
@@ -1285,20 +1275,6 @@ export type SubmitScoring = Pick<
 >;
 
 export type TimelineWriters = { tryoutRepository: TimelineMutationRepository; scoringRepository: SubmitScoring };
-
-export function toTimelineInput(
-	attempt: Pick<SubmissionAttempt, "status" | "deadline" | "breakEndsAt" | "subtestAttempts">,
-	subtests: NonNullable<SubmissionAttempt["tryout"]>["subtests"],
-) {
-	return {
-		attemptStatus: attempt.status,
-		attemptDeadline: attempt.deadline,
-		breakEndsAt: attempt.breakEndsAt ?? null,
-		subtests: subtests.map((subtest) => ({ id: subtest.id, order: subtest.order, durationMinutes: subtest.duration })),
-		subtestAttempts: attempt.subtestAttempts,
-	};
-}
-
 export type SubmitServiceDependencies = {
 	tryoutRepository: SubmitRepository;
 	scoringRepository: SubmitScoring;
@@ -1309,12 +1285,6 @@ type AttemptScoringContext = {
 	category?: TryoutCategory;
 	tryoutSubtestIds?: number[];
 };
-
-function pushToGroup<K, V>(map: Map<K, V[]>, key: K, value: V) {
-	const list = map.get(key);
-	if (list) list.push(value);
-	else map.set(key, [value]);
-}
 
 async function calculateScores(
 	scoringRepository: SubmitScoring,

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
 import { readTiptapContent } from "@/lib/content-utils";
 import type { ReviewQuestion, TryoutQuestion } from "@/types/question";
+import type { SubmissionAttempt } from "./repository";
 
 export interface SubtestScoreResult {
 	subtestAttemptId: number;
@@ -588,4 +589,35 @@ export function flattenReviewQuestions(rows: SubtestQuestionRow[]): ReviewQuesti
 			isCorrect: row.isCorrectChoice ?? false,
 		}),
 	);
+}
+
+export function areScoringMapsEqual(
+	left: Record<string, number> | null | undefined,
+	right: Record<string, number> | null | undefined,
+) {
+	if (!left && !right) return true;
+	if (!left || !right) return false;
+	const aKeys = Object.keys(left);
+	const bKeys = Object.keys(right);
+	if (aKeys.length !== bKeys.length) return false;
+	return aKeys.every((key) => left[key] === right[key]);
+}
+
+export function toTimelineInput(
+	attempt: Pick<SubmissionAttempt, "status" | "deadline" | "breakEndsAt" | "subtestAttempts">,
+	subtests: NonNullable<SubmissionAttempt["tryout"]>["subtests"],
+) {
+	return {
+		attemptStatus: attempt.status,
+		attemptDeadline: attempt.deadline,
+		breakEndsAt: attempt.breakEndsAt ?? null,
+		subtests: subtests.map((subtest) => ({ id: subtest.id, order: subtest.order, durationMinutes: subtest.duration })),
+		subtestAttempts: attempt.subtestAttempts,
+	};
+}
+
+export function pushToGroup<K, V>(map: Map<K, V[]>, key: K, value: V) {
+	const list = map.get(key);
+	if (list) list.push(value);
+	else map.set(key, [value]);
 }

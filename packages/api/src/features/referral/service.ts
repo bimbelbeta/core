@@ -3,17 +3,12 @@ import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { buildStringIdCursorPage, decodeStringIdPage } from "@/lib/pagination/cursor";
+import { generateReferralCode } from "./domain";
 import { createReferralRepository, type ReferralRepository } from "./repository";
 
 export type ReferralServiceDependencies = {
 	referralRepository: ReferralRepository;
 };
-
-function generateReferralCode(): string {
-	const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-	const randomPart = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-	return `PREM${randomPart}`;
-}
 
 export function createReferralService({ referralRepository }: ReferralServiceDependencies) {
 	return {
