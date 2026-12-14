@@ -78,9 +78,9 @@ export type UpsertYearlyDataServiceInput = {
 };
 
 export type UniversityServiceDependencies = {
-	universities: UniversityRepository;
-	studyPrograms: StudyProgramRepository;
-	universityPrograms: UniversityProgramRepository;
+	universityRepository: UniversityRepository;
+	studyProgramRepository: StudyProgramRepository;
+	universityProgramRepository: UniversityProgramRepository;
 };
 
 function assertSlugFree(owner: { id: number } | undefined, slug: string, id?: number) {
@@ -88,18 +88,18 @@ function assertSlugFree(owner: { id: number } | undefined, slug: string, id?: nu
 }
 
 export function createUniversityService({
-	universities,
-	studyPrograms,
-	universityPrograms,
+	universityRepository,
+	studyProgramRepository,
+	universityProgramRepository,
 }: UniversityServiceDependencies) {
 	return {
-		async findUniversity(input: { id: number }) {
-			const university = await universities.findUniversityDetail(input.id);
+		async getUniversityDetail(input: { id: number }) {
+			const university = await universityRepository.getUniversityDetailById(input.id);
 			if (!university) {
 				throw new DomainError("NOT_FOUND", "Universitas tidak ditemukan");
 			}
 
-			const programRows = await universityPrograms.listProgramYearlyRowsByUniversity(input.id);
+			const programRows = await universityProgramRepository.getUniversityProgramYearlyDataByUniversityId(input.id);
 
 			const programsMap = new Map<
 				number,
@@ -172,8 +172,8 @@ export function createUniversityService({
 			};
 		},
 
-		async findAdminUniversity(input: { id: number }) {
-			const record = await universities.findUniversity(input.id);
+		async getUniversityForAdmin(input: { id: number }) {
+			const record = await universityRepository.getUniversityById(input.id);
 			if (!record) {
 				throw new DomainError("NOT_FOUND", "Universitas tidak ditemukan");
 			}
@@ -181,8 +181,8 @@ export function createUniversityService({
 		},
 
 		async createUniversity(input: CreateUniversityServiceInput) {
-			assertSlugFree(await universities.findUniversityIdBySlug(input.slug), input.slug);
-			const created = await universities.createUniversity(input);
+			assertSlugFree(await universityRepository.getUniversityIdBySlug(input.slug), input.slug);
+			const created = await universityRepository.createUniversity(input);
 			if (!created) {
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat universitas");
 			}
@@ -191,8 +191,8 @@ export function createUniversityService({
 
 		async updateUniversity(input: UpdateUniversityServiceInput) {
 			const { id, ...fields } = input;
-			if (fields.slug) assertSlugFree(await universities.findUniversityIdBySlug(fields.slug), fields.slug, id);
-			const updated = await universities.updateUniversity(id, pickDefined(fields));
+			if (fields.slug) assertSlugFree(await universityRepository.getUniversityIdBySlug(fields.slug), fields.slug, id);
+			const updated = await universityRepository.updateUniversity(id, pickDefined(fields));
 			if (!updated) {
 				throw new DomainError("NOT_FOUND", "Universitas tidak ditemukan");
 			}
@@ -200,15 +200,15 @@ export function createUniversityService({
 		},
 
 		async deleteUniversity(input: { id: number }) {
-			const deleted = await universities.deleteUniversity(input.id);
+			const deleted = await universityRepository.deleteUniversity(input.id);
 			if (!deleted) {
 				throw new DomainError("NOT_FOUND", "Universitas tidak ditemukan");
 			}
 			return { message: "Universitas berhasil dihapus" };
 		},
 
-		async findStudyProgram(input: { id: number }) {
-			const record = await studyPrograms.findStudyProgram(input.id);
+		async getStudyProgram(input: { id: number }) {
+			const record = await studyProgramRepository.getStudyProgramById(input.id);
 			if (!record) {
 				throw new DomainError("NOT_FOUND", "Program studi tidak ditemukan");
 			}
@@ -216,8 +216,8 @@ export function createUniversityService({
 		},
 
 		async createStudyProgram(input: CreateStudyProgramServiceInput) {
-			assertSlugFree(await studyPrograms.findStudyProgramIdBySlug(input.slug), input.slug);
-			const created = await studyPrograms.createStudyProgram(input);
+			assertSlugFree(await studyProgramRepository.getStudyProgramIdBySlug(input.slug), input.slug);
+			const created = await studyProgramRepository.createStudyProgram(input);
 			if (!created) {
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat program studi");
 			}
@@ -226,8 +226,9 @@ export function createUniversityService({
 
 		async updateStudyProgram(input: UpdateStudyProgramServiceInput) {
 			const { id, ...fields } = input;
-			if (fields.slug) assertSlugFree(await studyPrograms.findStudyProgramIdBySlug(fields.slug), fields.slug, id);
-			const updated = await studyPrograms.updateStudyProgram(id, pickDefined(fields));
+			if (fields.slug)
+				assertSlugFree(await studyProgramRepository.getStudyProgramIdBySlug(fields.slug), fields.slug, id);
+			const updated = await studyProgramRepository.updateStudyProgram(id, pickDefined(fields));
 			if (!updated) {
 				throw new DomainError("NOT_FOUND", "Program studi tidak ditemukan");
 			}
@@ -235,20 +236,22 @@ export function createUniversityService({
 		},
 
 		async deleteStudyProgram(input: { id: number }) {
-			const deleted = await studyPrograms.deleteStudyProgram(input.id);
+			const deleted = await studyProgramRepository.deleteStudyProgram(input.id);
 			if (!deleted) {
 				throw new DomainError("NOT_FOUND", "Program studi tidak ditemukan");
 			}
 			return { message: "Program studi berhasil dihapus" };
 		},
 
-		async findUniversityProgram(input: { id: number }) {
-			const link = await universityPrograms.findUniversityProgram(input.id);
+		async getUniversityProgram(input: { id: number }) {
+			const link = await universityProgramRepository.getUniversityProgramById(input.id);
 			if (!link) {
 				throw new DomainError("NOT_FOUND", "Program universitas tidak ditemukan");
 			}
 
-			const yearlyData = await universityPrograms.listUniversityProgramYearlyData(input.id);
+			const yearlyData = await universityProgramRepository.getUniversityProgramYearlyDataByUniversityProgramId(
+				input.id,
+			);
 
 			return {
 				id: link.id,
@@ -268,12 +271,15 @@ export function createUniversityService({
 		},
 
 		async createUniversityProgram(input: UniversityProgramData) {
-			const existing = await universityPrograms.findUniversityProgramByPair(input.universityId, input.studyProgramId);
+			const existing = await universityProgramRepository.getUniversityProgramByUniversityIdAndStudyProgramId(
+				input.universityId,
+				input.studyProgramId,
+			);
 			if (existing) {
 				throw new DomainError("BAD_REQUEST", "Program universitas sudah ada");
 			}
 
-			const created = await universityPrograms.createUniversityProgram(input);
+			const created = await universityProgramRepository.createUniversityProgram(input);
 			if (!created) {
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat program universitas");
 			}
@@ -282,7 +288,7 @@ export function createUniversityService({
 
 		async updateUniversityProgram(input: UpdateUniversityProgramServiceInput) {
 			const { id, ...fields } = input;
-			const updated = await universityPrograms.updateUniversityProgram(id, pickDefined(fields));
+			const updated = await universityProgramRepository.updateUniversityProgram(id, pickDefined(fields));
 			if (!updated) {
 				throw new DomainError("NOT_FOUND", "Program universitas tidak ditemukan");
 			}
@@ -290,15 +296,15 @@ export function createUniversityService({
 		},
 
 		async deleteUniversityProgram(input: { id: number }) {
-			const deleted = await universityPrograms.deleteUniversityProgram(input.id);
+			const deleted = await universityProgramRepository.deleteUniversityProgram(input.id);
 			if (!deleted) {
 				throw new DomainError("NOT_FOUND", "Program universitas tidak ditemukan");
 			}
 			return { message: "Program universitas berhasil dihapus" };
 		},
 
-		async upsertYearlyData(input: UpsertYearlyDataServiceInput) {
-			const stored = await universityPrograms.upsertYearlyData({
+		async upsertUniversityProgramYearlyData(input: UpsertYearlyDataServiceInput) {
+			const stored = await universityProgramRepository.upsertUniversityProgramYearlyData({
 				universityStudyProgramId: input.id,
 				year: input.year,
 				averageGrade: input.averageGrade,
@@ -312,8 +318,8 @@ export function createUniversityService({
 			return { message: "Data tahunan berhasil disimpan", id: stored.id };
 		},
 
-		async removeYearlyData(input: { id: number; year: number }) {
-			const deleted = await universityPrograms.removeYearlyData({
+		async deleteUniversityProgramYearlyData(input: { id: number; year: number }) {
+			const deleted = await universityProgramRepository.deleteUniversityProgramYearlyData({
 				universityStudyProgramId: input.id,
 				year: input.year,
 			});
@@ -323,26 +329,31 @@ export function createUniversityService({
 			return { message: "Data tahunan berhasil dihapus" };
 		},
 
-		async listUniversities(input: PageServiceInput & { search?: string }) {
+		async getUniversityCards(input: PageServiceInput & { search?: string }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const rows = await universities.listUniversityCards({ limit, cursorId, isBackward, search: input.search });
+			const rows = await universityRepository.getUniversityCards({ limit, cursorId, isBackward, search: input.search });
 			return buildIdCursorPage(rows, limit, isBackward, hasCursor);
 		},
 
-		async listPrograms(input: PageServiceInput & { search?: string }) {
+		async getUniversityProgramCards(input: PageServiceInput & { search?: string }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const rows = await universityPrograms.listProgramCards({ limit, cursorId, isBackward, search: input.search });
+			const rows = await universityProgramRepository.getUniversityProgramCards({
+				limit,
+				cursorId,
+				isBackward,
+				search: input.search,
+			});
 			return buildIdCursorPage(rows, limit, isBackward, hasCursor);
 		},
 
-		async listProgramsByUniversity(input: { universityId: number }) {
-			const items = await universityPrograms.listStudyProgramsByUniversity(input.universityId);
+		async getStudyProgramsByUniversityId(input: { universityId: number }) {
+			const items = await universityProgramRepository.getStudyProgramsByUniversityId(input.universityId);
 			return { items };
 		},
 
-		async listAdminUniversities(input: PageServiceInput & { search?: string; isActive?: boolean }) {
+		async getUniversitiesForAdmin(input: PageServiceInput & { search?: string; isActive?: boolean }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const { rows, totalCount } = await universities.listAdminUniversities({
+			const { rows, totalCount } = await universityRepository.getUniversitiesForAdmin({
 				limit,
 				cursorId,
 				isBackward,
@@ -353,9 +364,9 @@ export function createUniversityService({
 			return { items, pageInfo: { ...pageInfo, totalCount } };
 		},
 
-		async listStudyPrograms(input: PageServiceInput & { search?: string; category?: StudyProgramCategory }) {
+		async getStudyPrograms(input: PageServiceInput & { search?: string; category?: StudyProgramCategory }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const rows = await studyPrograms.listStudyPrograms({
+			const rows = await studyProgramRepository.getStudyPrograms({
 				limit,
 				cursorId,
 				isBackward,
@@ -365,9 +376,9 @@ export function createUniversityService({
 			return buildIdCursorPage(rows, limit, isBackward, hasCursor);
 		},
 
-		async listUniversityPrograms(input: PageServiceInput & { universityId?: number; studyProgramId?: number }) {
+		async getUniversityPrograms(input: PageServiceInput & { universityId?: number; studyProgramId?: number }) {
 			const { limit, isBackward, cursorId, hasCursor } = parseIdPage(input);
-			const rows = await universityPrograms.listUniversityPrograms({
+			const rows = await universityProgramRepository.getUniversityPrograms({
 				limit,
 				cursorId,
 				isBackward,
@@ -394,7 +405,7 @@ export function createUniversityService({
 }
 
 export const universityService = createUniversityService({
-	universities: createUniversityRepository(db),
-	studyPrograms: createStudyProgramRepository(db),
-	universityPrograms: createUniversityProgramRepository(db),
+	universityRepository: createUniversityRepository(db),
+	studyProgramRepository: createStudyProgramRepository(db),
+	universityProgramRepository: createUniversityProgramRepository(db),
 });

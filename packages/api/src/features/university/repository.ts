@@ -52,10 +52,10 @@ export type UniversityCardRow = {
 	rank: number | null;
 };
 
-export function createUniversityRepository(db: DbClient) {
+export function createUniversityRepository(client: DbClient) {
 	return {
-		async listUniversityCards(query: UniversityPageQuery): Promise<UniversityCardRow[]> {
-			return db
+		async getUniversityCards(query: UniversityPageQuery): Promise<UniversityCardRow[]> {
+			return client
 				.select({
 					id: university.id,
 					name: university.name,
@@ -81,7 +81,7 @@ export function createUniversityRepository(db: DbClient) {
 				.limit(query.limit + 1);
 		},
 
-		async listAdminUniversities(
+		async getUniversitiesForAdmin(
 			query: UniversityPageQuery,
 		): Promise<{ rows: UniversityListItemRow[]; totalCount: number }> {
 			const filters = and(
@@ -90,7 +90,7 @@ export function createUniversityRepository(db: DbClient) {
 			);
 
 			const [rows, [totals]] = await Promise.all([
-				db
+				client
 					.select({
 						id: university.id,
 						name: university.name,
@@ -121,7 +121,7 @@ export function createUniversityRepository(db: DbClient) {
 					.groupBy(university.id)
 					.orderBy(query.isBackward ? desc(university.id) : asc(university.id))
 					.limit(query.limit + 1),
-				db
+				client
 					.select({ count: sql<number>`count(*)::int` })
 					.from(university)
 					.where(filters),
@@ -130,8 +130,8 @@ export function createUniversityRepository(db: DbClient) {
 			return { rows, totalCount: totals?.count ?? 0 };
 		},
 
-		async findUniversityDetail(id: number): Promise<UniversityDetailRow | undefined> {
-			const [row] = await db
+		async getUniversityDetailById(id: number): Promise<UniversityDetailRow | undefined> {
+			const [row] = await client
 				.select({
 					id: university.id,
 					name: university.name,
@@ -148,8 +148,8 @@ export function createUniversityRepository(db: DbClient) {
 			return row;
 		},
 
-		async findUniversity(id: number): Promise<UniversityRecordRow | undefined> {
-			const [row] = await db
+		async getUniversityById(id: number): Promise<UniversityRecordRow | undefined> {
+			const [row] = await client
 				.select({
 					id: university.id,
 					name: university.name,
@@ -167,8 +167,12 @@ export function createUniversityRepository(db: DbClient) {
 			return row;
 		},
 
-		async findUniversityIdBySlug(slug: string): Promise<{ id: number } | undefined> {
-			const [row] = await db.select({ id: university.id }).from(university).where(eq(university.slug, slug)).limit(1);
+		async getUniversityIdBySlug(slug: string): Promise<{ id: number } | undefined> {
+			const [row] = await client
+				.select({ id: university.id })
+				.from(university)
+				.where(eq(university.slug, slug))
+				.limit(1);
 			return row;
 		},
 
@@ -181,7 +185,7 @@ export function createUniversityRepository(db: DbClient) {
 			website?: string;
 			rank?: number;
 		}): Promise<UniversityRecord | undefined> {
-			const [row] = await db
+			const [row] = await client
 				.insert(university)
 				.values({
 					name: data.name,
@@ -205,7 +209,7 @@ export function createUniversityRepository(db: DbClient) {
 				>
 			>,
 		): Promise<UniversityRecord | undefined> {
-			const [row] = await db
+			const [row] = await client
 				.update(university)
 				.set({ ...patch, updatedAt: new Date() })
 				.where(eq(university.id, id))
@@ -214,7 +218,7 @@ export function createUniversityRepository(db: DbClient) {
 		},
 
 		async deleteUniversity(id: number): Promise<UniversityRecord | undefined> {
-			const [row] = await db.delete(university).where(eq(university.id, id)).returning();
+			const [row] = await client.delete(university).where(eq(university.id, id)).returning();
 			return row;
 		},
 	};

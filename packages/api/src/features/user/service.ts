@@ -35,7 +35,7 @@ export function createUserService({
 	userRepository: UserRepository;
 	universityProgramRepository: Pick<
 		UniversityProgramRepository,
-		"findUniversityProgramDetail" | "findUniversityProgramByPair"
+		"getUniversityProgramDetailByUniversityIdAndStudyProgramId" | "getUniversityProgramByUniversityIdAndStudyProgramId"
 	>;
 }) {
 	return {
@@ -46,7 +46,7 @@ export function createUserService({
 			}
 
 			return (
-				(await universityProgramRepository.findUniversityProgramDetail(
+				(await universityProgramRepository.getUniversityProgramDetailByUniversityIdAndStudyProgramId(
 					user.targetUniversityId,
 					user.targetStudyProgramId,
 				)) ?? {
@@ -59,7 +59,10 @@ export function createUserService({
 		async updateTarget(userId: string, input: UpdateTargetInput) {
 			const { universityId, studyProgramId } = input;
 
-			const existing = await universityProgramRepository.findUniversityProgramByPair(universityId, studyProgramId);
+			const existing = await universityProgramRepository.getUniversityProgramByUniversityIdAndStudyProgramId(
+				universityId,
+				studyProgramId,
+			);
 			if (!existing) {
 				throw new DomainError("BAD_REQUEST", "Kombinasi universitas dan program studi tidak valid");
 			}

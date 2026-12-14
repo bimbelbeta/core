@@ -109,10 +109,10 @@ export type ProgramYearlyRow = {
 	passedCount: number | null;
 };
 
-export function createUniversityProgramRepository(db: DbClient) {
+export function createUniversityProgramRepository(client: DbClient) {
 	return {
-		async listProgramCards(query: UniversityPageQuery): Promise<ProgramCardRow[]> {
-			return db
+		async getUniversityProgramCards(query: UniversityPageQuery): Promise<ProgramCardRow[]> {
+			return client
 				.select({
 					id: universityStudyProgram.id,
 					studyProgramId: studyProgram.id,
@@ -146,8 +146,8 @@ export function createUniversityProgramRepository(db: DbClient) {
 				.limit(query.limit + 1);
 		},
 
-		async listStudyProgramsByUniversity(universityId: number): Promise<{ id: number; name: string }[]> {
-			return db
+		async getStudyProgramsByUniversityId(universityId: number): Promise<{ id: number; name: string }[]> {
+			return client
 				.select({
 					id: studyProgram.id,
 					name: studyProgram.name,
@@ -159,8 +159,8 @@ export function createUniversityProgramRepository(db: DbClient) {
 				.limit(100);
 		},
 
-		async listUniversityPrograms(query: UniversityProgramPageQuery): Promise<UniversityProgramRow[]> {
-			return db
+		async getUniversityPrograms(query: UniversityProgramPageQuery): Promise<UniversityProgramRow[]> {
+			return client
 				.select(universityProgramSelect)
 				.from(universityStudyProgram)
 				.innerJoin(university, eq(university.id, universityStudyProgram.universityId))
@@ -180,8 +180,8 @@ export function createUniversityProgramRepository(db: DbClient) {
 				.limit(query.limit + 1);
 		},
 
-		async findUniversityProgram(id: number): Promise<UniversityProgramRow | undefined> {
-			const [row] = await db
+		async getUniversityProgramById(id: number): Promise<UniversityProgramRow | undefined> {
+			const [row] = await client
 				.select(universityProgramSelect)
 				.from(universityStudyProgram)
 				.innerJoin(university, eq(university.id, universityStudyProgram.universityId))
@@ -191,8 +191,10 @@ export function createUniversityProgramRepository(db: DbClient) {
 			return row;
 		},
 
-		async listUniversityProgramYearlyData(universityStudyProgramId: number): Promise<YearlyDataRow[]> {
-			return db
+		async getUniversityProgramYearlyDataByUniversityProgramId(
+			universityStudyProgramId: number,
+		): Promise<YearlyDataRow[]> {
+			return client
 				.select({
 					id: programYearlyData.id,
 					year: programYearlyData.year,
@@ -206,8 +208,8 @@ export function createUniversityProgramRepository(db: DbClient) {
 				.orderBy(desc(programYearlyData.year));
 		},
 
-		async findUniversityProgramDetail(universityId: number, studyProgramId: number) {
-			const [data] = await db
+		async getUniversityProgramDetailByUniversityIdAndStudyProgramId(universityId: number, studyProgramId: number) {
+			const [data] = await client
 				.select({
 					university: {
 						id: university.id,
@@ -232,11 +234,11 @@ export function createUniversityProgramRepository(db: DbClient) {
 			return data;
 		},
 
-		async findUniversityProgramByPair(
+		async getUniversityProgramByUniversityIdAndStudyProgramId(
 			universityId: number,
 			studyProgramId: number,
 		): Promise<{ id: number } | undefined> {
-			const [row] = await db
+			const [row] = await client
 				.select({ id: universityStudyProgram.id })
 				.from(universityStudyProgram)
 				.where(
@@ -250,7 +252,7 @@ export function createUniversityProgramRepository(db: DbClient) {
 		},
 
 		async createUniversityProgram(data: UniversityProgramData): Promise<UniversityProgramRecord | undefined> {
-			const [row] = await db
+			const [row] = await client
 				.insert(universityStudyProgram)
 				.values({
 					universityId: data.universityId,
@@ -268,7 +270,7 @@ export function createUniversityProgramRepository(db: DbClient) {
 			id: number,
 			patch: UniversityProgramPatch,
 		): Promise<UniversityProgramRecord | undefined> {
-			const [row] = await db
+			const [row] = await client
 				.update(universityStudyProgram)
 				.set({ ...patch, updatedAt: new Date() })
 				.where(eq(universityStudyProgram.id, id))
@@ -277,12 +279,12 @@ export function createUniversityProgramRepository(db: DbClient) {
 		},
 
 		async deleteUniversityProgram(id: number): Promise<UniversityProgramRecord | undefined> {
-			const [row] = await db.delete(universityStudyProgram).where(eq(universityStudyProgram.id, id)).returning();
+			const [row] = await client.delete(universityStudyProgram).where(eq(universityStudyProgram.id, id)).returning();
 			return row;
 		},
 
-		async upsertYearlyData(data: UniversityYearlyDataUpsert): Promise<{ id: number } | undefined> {
-			const [row] = await db
+		async upsertUniversityProgramYearlyData(data: UniversityYearlyDataUpsert): Promise<{ id: number } | undefined> {
+			const [row] = await client
 				.insert(programYearlyData)
 				.values({
 					universityStudyProgramId: data.universityStudyProgramId,
@@ -308,8 +310,8 @@ export function createUniversityProgramRepository(db: DbClient) {
 			return row;
 		},
 
-		async removeYearlyData(ref: UniversityYearlyDataRef): Promise<{ id: number } | undefined> {
-			const [row] = await db
+		async deleteUniversityProgramYearlyData(ref: UniversityYearlyDataRef): Promise<{ id: number } | undefined> {
+			const [row] = await client
 				.delete(programYearlyData)
 				.where(
 					and(
@@ -321,8 +323,8 @@ export function createUniversityProgramRepository(db: DbClient) {
 			return row;
 		},
 
-		async listProgramYearlyRowsByUniversity(universityId: number): Promise<ProgramYearlyRow[]> {
-			return db
+		async getUniversityProgramYearlyDataByUniversityId(universityId: number): Promise<ProgramYearlyRow[]> {
+			return client
 				.select({
 					programId: studyProgram.id,
 					programName: studyProgram.name,

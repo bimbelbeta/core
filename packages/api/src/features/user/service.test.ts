@@ -51,8 +51,8 @@ function userRow(id: string): UserRow {
 
 function fakeUniversityPrograms() {
 	return {
-		findUniversityProgramDetail: async () => undefined,
-		findUniversityProgramByPair: async () => undefined,
+		getUniversityProgramDetailByUniversityIdAndStudyProgramId: async () => undefined,
+		getUniversityProgramByUniversityIdAndStudyProgramId: async () => undefined,
 	};
 }
 
@@ -87,7 +87,10 @@ describe("user service", () => {
 		});
 		const service = createUserService({
 			userRepository,
-			universityProgramRepository: { ...fakeUniversityPrograms(), findUniversityProgramDetail: async () => targetRow },
+			universityProgramRepository: {
+				...fakeUniversityPrograms(),
+				getUniversityProgramDetailByUniversityIdAndStudyProgramId: async () => targetRow,
+			},
 		});
 		const result = await service.getTarget(memberUser.id);
 		expect(result).toEqual(targetRow);
@@ -119,7 +122,7 @@ describe("user service", () => {
 			userRepository,
 			universityProgramRepository: {
 				...fakeUniversityPrograms(),
-				findUniversityProgramByPair: async () => ({ id: 9 }),
+				getUniversityProgramByUniversityIdAndStudyProgramId: async () => ({ id: 9 }),
 			},
 		});
 		const result = await service.updateTarget(memberUser.id, { universityId: 1, studyProgramId: 2 });
@@ -143,7 +146,7 @@ describe("user service", () => {
 			userRepository: fakeRepository(),
 			universityProgramRepository: {
 				...fakeUniversityPrograms(),
-				findUniversityProgramByPair: async () => ({ id: 9 }),
+				getUniversityProgramByUniversityIdAndStudyProgramId: async () => ({ id: 9 }),
 			},
 		});
 		const call = service.updateTarget(memberUser.id, { universityId: 1, studyProgramId: 2 });

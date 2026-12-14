@@ -24,37 +24,41 @@ type Repositories = UniversityRepository & StudyProgramRepository & UniversityPr
 type FakeRepository = { [Method in keyof Repositories]: Stub<Repositories[Method]> };
 
 const makeService = (repository: FakeRepository) =>
-	createUniversityService({ universities: repository, studyPrograms: repository, universityPrograms: repository });
+	createUniversityService({
+		universityRepository: repository,
+		studyProgramRepository: repository,
+		universityProgramRepository: repository,
+	});
 
 function createFakeRepository(): FakeRepository {
 	return {
-		findUniversityDetail: mock(async () => undefined),
-		findUniversityProgramDetail: mock(async () => undefined),
-		listProgramYearlyRowsByUniversity: mock(async () => []),
-		findUniversity: mock(async () => undefined),
-		findUniversityIdBySlug: mock(async () => undefined),
-		findStudyProgramIdBySlug: mock(async () => undefined),
+		getUniversityDetailById: mock(async () => undefined),
+		getUniversityProgramDetailByUniversityIdAndStudyProgramId: mock(async () => undefined),
+		getUniversityProgramYearlyDataByUniversityId: mock(async () => []),
+		getUniversityById: mock(async () => undefined),
+		getUniversityIdBySlug: mock(async () => undefined),
+		getStudyProgramIdBySlug: mock(async () => undefined),
 		createUniversity: mock(async () => undefined),
 		updateUniversity: mock(async () => undefined),
 		deleteUniversity: mock(async () => undefined),
-		findStudyProgram: mock(async () => undefined),
+		getStudyProgramById: mock(async () => undefined),
 		createStudyProgram: mock(async () => undefined),
 		updateStudyProgram: mock(async () => undefined),
 		deleteStudyProgram: mock(async () => undefined),
-		findUniversityProgram: mock(async () => undefined),
-		listUniversityProgramYearlyData: mock(async () => []),
-		findUniversityProgramByPair: mock(async () => undefined),
+		getUniversityProgramById: mock(async () => undefined),
+		getUniversityProgramYearlyDataByUniversityProgramId: mock(async () => []),
+		getUniversityProgramByUniversityIdAndStudyProgramId: mock(async () => undefined),
 		createUniversityProgram: mock(async () => undefined),
 		updateUniversityProgram: mock(async () => undefined),
 		deleteUniversityProgram: mock(async () => undefined),
-		upsertYearlyData: mock(async () => undefined),
-		removeYearlyData: mock(async () => undefined),
-		listUniversityCards: mock(async () => []),
-		listProgramCards: mock(async () => []),
-		listStudyProgramsByUniversity: mock(async () => []),
-		listAdminUniversities: mock(async () => ({ rows: [universityListItemRow], totalCount: 1 })),
-		listStudyPrograms: mock(async () => []),
-		listUniversityPrograms: mock(async () => []),
+		upsertUniversityProgramYearlyData: mock(async () => undefined),
+		deleteUniversityProgramYearlyData: mock(async () => undefined),
+		getUniversityCards: mock(async () => []),
+		getUniversityProgramCards: mock(async () => []),
+		getStudyProgramsByUniversityId: mock(async () => []),
+		getUniversitiesForAdmin: mock(async () => ({ rows: [universityListItemRow], totalCount: 1 })),
+		getStudyPrograms: mock(async () => []),
+		getUniversityPrograms: mock(async () => []),
 	};
 }
 
@@ -140,7 +144,7 @@ const yearlyData: YearlyDataRow = {
 };
 
 describe("university service", () => {
-	test("findUniversity returns the university with its study programs grouped by year", async () => {
+	test("getUniversityById returns the university with its study programs grouped by year", async () => {
 		const universityRow: UniversityDetailRow = {
 			id: 11,
 			name: "Universitas Indonesia",
@@ -193,11 +197,11 @@ describe("university service", () => {
 			},
 		];
 		const repository = createFakeRepository();
-		repository.findUniversityDetail.mockResolvedValue(universityRow);
-		repository.listProgramYearlyRowsByUniversity.mockResolvedValue(programRows);
+		repository.getUniversityDetailById.mockResolvedValue(universityRow);
+		repository.getUniversityProgramYearlyDataByUniversityId.mockResolvedValue(programRows);
 		const service = makeService(repository);
 
-		expect(await service.findUniversity({ id: 11 })).toEqual({
+		expect(await service.getUniversityDetail({ id: 11 })).toEqual({
 			university: {
 				id: 11,
 				name: "Universitas Indonesia",
@@ -232,38 +236,38 @@ describe("university service", () => {
 				},
 			],
 		});
-		expect(repository.findUniversityDetail).toHaveBeenCalledWith(11);
-		expect(repository.listProgramYearlyRowsByUniversity).toHaveBeenCalledWith(11);
+		expect(repository.getUniversityDetailById).toHaveBeenCalledWith(11);
+		expect(repository.getUniversityProgramYearlyDataByUniversityId).toHaveBeenCalledWith(11);
 	});
 
-	test("findUniversity throws a domain NOT_FOUND error when the university is missing", async () => {
+	test("getUniversityById throws a domain NOT_FOUND error when the university is missing", async () => {
 		const repository = createFakeRepository();
-		repository.findUniversityDetail.mockResolvedValue(undefined);
+		repository.getUniversityDetailById.mockResolvedValue(undefined);
 		const service = makeService(repository);
 
-		await expect(service.findUniversity({ id: 999 })).rejects.toMatchObject({
+		await expect(service.getUniversityDetail({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
 			code: "NOT_FOUND",
 			message: "Universitas tidak ditemukan",
 		});
-		expect(repository.listProgramYearlyRowsByUniversity).not.toHaveBeenCalled();
+		expect(repository.getUniversityProgramYearlyDataByUniversityId).not.toHaveBeenCalled();
 	});
 });
 
 describe("admin university management service", () => {
 	test("findAdminUniversity returns the university record", async () => {
 		const repository = createFakeRepository();
-		repository.findUniversity.mockResolvedValue(universityRecordRow);
+		repository.getUniversityById.mockResolvedValue(universityRecordRow);
 		const service = makeService(repository);
 
-		expect(await service.findAdminUniversity({ id: 3 })).toEqual(universityRecordRow);
+		expect(await service.getUniversityForAdmin({ id: 3 })).toEqual(universityRecordRow);
 	});
 
 	test("findAdminUniversity throws a domain NOT_FOUND error when the university is missing", async () => {
 		const repository = createFakeRepository();
 		const service = makeService(repository);
 
-		await expect(service.findAdminUniversity({ id: 999 })).rejects.toMatchObject({
+		await expect(service.getUniversityForAdmin({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
 			code: "NOT_FOUND",
 			message: "Universitas tidak ditemukan",
@@ -338,11 +342,11 @@ describe("admin university management service", () => {
 });
 
 describe("admin study program management service", () => {
-	test("findStudyProgram throws a domain NOT_FOUND error when the program is missing", async () => {
+	test("getStudyProgramById throws a domain NOT_FOUND error when the program is missing", async () => {
 		const repository = createFakeRepository();
 		const service = makeService(repository);
 
-		await expect(service.findStudyProgram({ id: 999 })).rejects.toMatchObject({
+		await expect(service.getStudyProgram({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
 			code: "NOT_FOUND",
 			message: "Program studi tidak ditemukan",
@@ -394,13 +398,13 @@ describe("admin study program management service", () => {
 });
 
 describe("admin university program service", () => {
-	test("findUniversityProgram merges the program link with its yearly data", async () => {
+	test("getUniversityProgramById merges the program link with its yearly data", async () => {
 		const repository = createFakeRepository();
-		repository.findUniversityProgram.mockResolvedValue(universityProgramRow);
-		repository.listUniversityProgramYearlyData.mockResolvedValue([yearlyData]);
+		repository.getUniversityProgramById.mockResolvedValue(universityProgramRow);
+		repository.getUniversityProgramYearlyDataByUniversityProgramId.mockResolvedValue([yearlyData]);
 		const service = makeService(repository);
 
-		expect(await service.findUniversityProgram({ id: 9 })).toEqual({
+		expect(await service.getUniversityProgram({ id: 9 })).toEqual({
 			id: 9,
 			university: { id: 3, name: "Universitas Gadjah Mada", slug: "ugm" },
 			studyProgram: { id: 7, name: "Kedokteran", category: "SAINTEK" },
@@ -411,24 +415,24 @@ describe("admin university program service", () => {
 			isActive: true,
 			yearlyData: [yearlyData],
 		});
-		expect(repository.listUniversityProgramYearlyData).toHaveBeenCalledWith(9);
+		expect(repository.getUniversityProgramYearlyDataByUniversityProgramId).toHaveBeenCalledWith(9);
 	});
 
-	test("findUniversityProgram throws a domain NOT_FOUND error when the program link is missing", async () => {
+	test("getUniversityProgramById throws a domain NOT_FOUND error when the program link is missing", async () => {
 		const repository = createFakeRepository();
 		const service = makeService(repository);
 
-		await expect(service.findUniversityProgram({ id: 999 })).rejects.toMatchObject({
+		await expect(service.getUniversityProgram({ id: 999 })).rejects.toMatchObject({
 			name: "DomainError",
 			code: "NOT_FOUND",
 			message: "Program universitas tidak ditemukan",
 		});
-		expect(repository.listUniversityProgramYearlyData).not.toHaveBeenCalled();
+		expect(repository.getUniversityProgramYearlyDataByUniversityProgramId).not.toHaveBeenCalled();
 	});
 
 	test("createUniversityProgram rejects a duplicate pair with BAD_REQUEST", async () => {
 		const repository = createFakeRepository();
-		repository.findUniversityProgramByPair.mockResolvedValue({ id: 9 });
+		repository.getUniversityProgramByUniversityIdAndStudyProgramId.mockResolvedValue({ id: 9 });
 		const service = makeService(repository);
 		const input = { universityId: 3, studyProgramId: 7 };
 
@@ -450,7 +454,7 @@ describe("admin university program service", () => {
 			message: "Program universitas berhasil dibuat",
 			id: 9,
 		});
-		expect(repository.findUniversityProgramByPair).toHaveBeenCalledWith(3, 7);
+		expect(repository.getUniversityProgramByUniversityIdAndStudyProgramId).toHaveBeenCalledWith(3, 7);
 		expect(repository.createUniversityProgram).toHaveBeenCalledWith(input);
 	});
 
@@ -507,16 +511,16 @@ describe("admin university program service", () => {
 });
 
 describe("yearly data service", () => {
-	test("upsertYearlyData maps the program id and returns the stored id", async () => {
+	test("upsertUniversityProgramYearlyData maps the program id and returns the stored id", async () => {
 		const repository = createFakeRepository();
-		repository.upsertYearlyData.mockResolvedValue({ id: 13 });
+		repository.upsertUniversityProgramYearlyData.mockResolvedValue({ id: 13 });
 		const service = makeService(repository);
 
-		expect(await service.upsertYearlyData({ id: 9, year: 2024, averageGrade: 640 })).toEqual({
+		expect(await service.upsertUniversityProgramYearlyData({ id: 9, year: 2024, averageGrade: 640 })).toEqual({
 			message: "Data tahunan berhasil disimpan",
 			id: 13,
 		});
-		expect(repository.upsertYearlyData).toHaveBeenCalledWith({
+		expect(repository.upsertUniversityProgramYearlyData).toHaveBeenCalledWith({
 			universityStudyProgramId: 9,
 			year: 2024,
 			averageGrade: 640,
@@ -526,35 +530,38 @@ describe("yearly data service", () => {
 		});
 	});
 
-	test("upsertYearlyData throws a domain INTERNAL_SERVER_ERROR error when no row comes back", async () => {
+	test("upsertUniversityProgramYearlyData throws a domain INTERNAL_SERVER_ERROR error when no row comes back", async () => {
 		const repository = createFakeRepository();
 		const service = makeService(repository);
 
-		await expect(service.upsertYearlyData({ id: 9, year: 2024 })).rejects.toMatchObject({
+		await expect(service.upsertUniversityProgramYearlyData({ id: 9, year: 2024 })).rejects.toMatchObject({
 			name: "DomainError",
 			code: "INTERNAL_SERVER_ERROR",
 			message: "Gagal membuat data tahunan",
 		});
 	});
 
-	test("removeYearlyData throws a domain NOT_FOUND error when nothing matched", async () => {
+	test("deleteUniversityProgramYearlyData throws a domain NOT_FOUND error when nothing matched", async () => {
 		const repository = createFakeRepository();
 		const service = makeService(repository);
 
-		await expect(service.removeYearlyData({ id: 9, year: 2024 })).rejects.toMatchObject({
+		await expect(service.deleteUniversityProgramYearlyData({ id: 9, year: 2024 })).rejects.toMatchObject({
 			name: "DomainError",
 			code: "NOT_FOUND",
 			message: "Data tahunan tidak ditemukan",
 		});
-		expect(repository.removeYearlyData).toHaveBeenCalledWith({ universityStudyProgramId: 9, year: 2024 });
+		expect(repository.deleteUniversityProgramYearlyData).toHaveBeenCalledWith({
+			universityStudyProgramId: 9,
+			year: 2024,
+		});
 	});
 
-	test("removeYearlyData confirms the removal", async () => {
+	test("deleteUniversityProgramYearlyData confirms the removal", async () => {
 		const repository = createFakeRepository();
-		repository.removeYearlyData.mockResolvedValue({ id: 13 });
+		repository.deleteUniversityProgramYearlyData.mockResolvedValue({ id: 13 });
 		const service = makeService(repository);
 
-		expect(await service.removeYearlyData({ id: 9, year: 2024 })).toEqual({
+		expect(await service.deleteUniversityProgramYearlyData({ id: 9, year: 2024 })).toEqual({
 			message: "Data tahunan berhasil dihapus",
 		});
 	});
@@ -563,14 +570,14 @@ describe("yearly data service", () => {
 describe("university browsing pagination", () => {
 	test("listUniversities builds the page from one row past the limit", async () => {
 		const repository = createFakeRepository();
-		repository.listUniversityCards.mockResolvedValue([
+		repository.getUniversityCards.mockResolvedValue([
 			{ id: 20, name: "Universitas A", slug: "a", logo: null, location: "Depok", rank: 20 },
 			{ id: 21, name: "Universitas B", slug: "b", logo: null, location: "Bandung", rank: 21 },
 			{ id: 22, name: "Universitas C", slug: "c", logo: null, location: "Surabaya", rank: 22 },
 		]);
 		const service = makeService(repository);
 
-		const page = await service.listUniversities({ limit: 2, search: "univers" });
+		const page = await service.getUniversityCards({ limit: 2, search: "univers" });
 		expect(page.items).toEqual([
 			{ id: 20, name: "Universitas A", slug: "a", logo: null, location: "Depok", rank: 20 },
 			{ id: 21, name: "Universitas B", slug: "b", logo: null, location: "Bandung", rank: 21 },
@@ -581,7 +588,7 @@ describe("university browsing pagination", () => {
 			startCursor: createIdCursor(20),
 			endCursor: createIdCursor(21),
 		});
-		expect(repository.listUniversityCards).toHaveBeenCalledWith({
+		expect(repository.getUniversityCards).toHaveBeenCalledWith({
 			limit: 2,
 			cursorId: undefined,
 			isBackward: false,
@@ -593,15 +600,15 @@ describe("university browsing pagination", () => {
 		const repository = createFakeRepository();
 		const service = makeService(repository);
 
-		await service.listUniversities({});
-		await service.listUniversities({ limit: 500, after: createIdCursor(41) });
-		expect(repository.listUniversityCards).toHaveBeenNthCalledWith(1, {
+		await service.getUniversityCards({});
+		await service.getUniversityCards({ limit: 500, after: createIdCursor(41) });
+		expect(repository.getUniversityCards).toHaveBeenNthCalledWith(1, {
 			limit: 20,
 			cursorId: undefined,
 			isBackward: false,
 			search: undefined,
 		});
-		expect(repository.listUniversityCards).toHaveBeenNthCalledWith(2, {
+		expect(repository.getUniversityCards).toHaveBeenNthCalledWith(2, {
 			limit: 100,
 			cursorId: 41,
 			isBackward: false,
@@ -613,9 +620,9 @@ describe("university browsing pagination", () => {
 		const repository = createFakeRepository();
 		const service = makeService(repository);
 
-		const page = await service.listPrograms({ before: createIdCursor(5) });
+		const page = await service.getUniversityProgramCards({ before: createIdCursor(5) });
 		expect(page.items).toEqual([]);
-		expect(repository.listProgramCards).toHaveBeenCalledWith({
+		expect(repository.getUniversityProgramCards).toHaveBeenCalledWith({
 			limit: 20,
 			cursorId: 5,
 			isBackward: true,
@@ -625,12 +632,12 @@ describe("university browsing pagination", () => {
 });
 
 describe("admin university program list", () => {
-	test("listUniversityPrograms maps rows into the nested response shape", async () => {
+	test("getUniversityPrograms maps rows into the nested response shape", async () => {
 		const repository = createFakeRepository();
-		repository.listUniversityPrograms.mockResolvedValue([universityProgramRow]);
+		repository.getUniversityPrograms.mockResolvedValue([universityProgramRow]);
 		const service = makeService(repository);
 
-		const page = await service.listUniversityPrograms({ universityId: 3 });
+		const page = await service.getUniversityPrograms({ universityId: 3 });
 		expect(page.items).toEqual([
 			{
 				id: 9,
@@ -649,7 +656,7 @@ describe("admin university program list", () => {
 			startCursor: createIdCursor(9),
 			endCursor: createIdCursor(9),
 		});
-		expect(repository.listUniversityPrograms).toHaveBeenCalledWith({
+		expect(repository.getUniversityPrograms).toHaveBeenCalledWith({
 			limit: 20,
 			cursorId: undefined,
 			isBackward: false,
