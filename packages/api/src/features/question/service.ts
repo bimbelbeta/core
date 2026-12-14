@@ -1,5 +1,5 @@
 import { db } from "@bimbelbeta/db";
-import { createScoringRepository } from "@/features/tryout/scoring.repository";
+import { createTryoutRepository } from "@/features/tryout/repository";
 import { normalizeQuestionContent, readTiptapContent } from "@/lib/content-utils";
 import { DomainError } from "@/lib/domain-error";
 import {
@@ -9,10 +9,23 @@ import {
 	decodeStringIdPage,
 	encodeCursor,
 } from "@/lib/pagination/cursor";
-import { type ChoiceRow, createQuestionRepository, type QuestionRepository, type QuestionRow } from "./repository";
-import { type QuestionScoringRepository, type QuestionTransaction, runQuestionTransaction } from "./transaction";
+import {
+	CHOICE_CODES,
+	didChoicesAffectScoring,
+	hasInvalidChoiceIds,
+	QUESTION_VALIDATION_MESSAGES,
+	validateQuestion,
+} from "./domain";
+import {
+	type ChoiceRow,
+	createQuestionRepository,
+	type QuestionRepository,
+	type QuestionRow,
+	type QuestionTransaction,
+	type QuestionTryoutRepository,
+	runQuestionTransaction,
+} from "./repository";
 
-const CHOICE_CODES = ["A", "B", "C", "D", "E", "F", "G"] as const;
 type ListQuestionsInput = {
 	limit?: number;
 	before?: string;
@@ -34,57 +47,6 @@ type CreateQuestionInput = {
 		isCorrect: boolean;
 	}[];
 };
-type QuestionValidation =
-	| {
-			status: "too_few_choices";
-	  }
-	| {
-			status: "too_many_choices";
-	  }
-	| {
-			status: "incorrect_choice_count";
-	  }
-	| {
-			status: "too_few_complex_choices";
-	  }
-	| {
-			status: "complex_no_correct_choice";
-	  }
-	| {
-			status: "essay_has_choices";
-	  };
-const QUESTION_VALIDATION_MESSAGES: Record<QuestionValidation["status"], string> = {
-	too_few_choices: "Multiple choice harus memiliki minimal 2 pilihan",
-	too_many_choices: "Maksimal 7 pilihan jawaban",
-	incorrect_choice_count: "Multiple choice harus memiliki tepat 1 pilihan yang benar",
-	too_few_complex_choices: "Pilihan majemuk kompleks harus memiliki minimal 2 pilihan",
-	complex_no_correct_choice: "Pilihan ganda kompleks harus memiliki minimal satu jawaban benar",
-	essay_has_choices: "Soal essay tidak boleh memiliki pilihan jawaban",
-};
-function validateQuestion(input: {
-	type: QuestionRow["type"];
-	choices?: {
-		isCorrect: boolean;
-	}[];
-}): QuestionValidation | null {
-	const { choices } = input;
-	if (input.type === "multiple_choice") {
-		if (!choices || choices.length < 2) return { status: "too_few_choices" };
-		if (choices.length > CHOICE_CODES.length) return { status: "too_many_choices" };
-		if (choices.filter((choice) => choice.isCorrect).length !== 1) {
-			return { status: "incorrect_choice_count" };
-		}
-	}
-	if (input.type === "multiple_choice_complex") {
-		if (!choices || choices.length < 2) return { status: "too_few_complex_choices" };
-		if (choices.length > CHOICE_CODES.length) return { status: "too_many_choices" };
-		if (choices.filter((choice) => choice.isCorrect).length < 1) {
-			return { status: "complex_no_correct_choice" };
-		}
-	}
-	if (input.type === "essay" && choices && choices.length > 0) return { status: "essay_has_choices" };
-	return null;
-}
 type UpdateQuestionInput = {
 	id: number;
 	type?: QuestionRow["type"];
@@ -136,46 +98,8 @@ async function reconcileChoices(
 		}
 	}
 }
-function hasInvalidChoiceIds(
-	choices: {
-		id?: number;
-		content: string;
-		isCorrect: boolean;
-	}[],
-	existingChoices: ChoiceRow[],
-) {
-	const existingIds = new Set(existingChoices.map((choice) => choice.id));
-	const receivedIds = new Set<number>();
-	return choices.some((choice) => {
-		if (choice.id === undefined || choice.id <= 0) return false;
-		if (receivedIds.has(choice.id) || !existingIds.has(choice.id)) return true;
-		receivedIds.add(choice.id);
-		return false;
-	});
-}
-function didChoicesAffectScoring(
-	incomingChoices:
-		| {
-				id?: number;
-				content: string;
-				isCorrect: boolean;
-		  }[]
-		| undefined,
-	existingChoices: ChoiceRow[],
-) {
-	if (incomingChoices === undefined) return false;
-	const existingById = new Map(existingChoices.map((choice) => [choice.id, choice]));
-	const incomingIds = new Set(
-		incomingChoices.flatMap((choice) => (choice.id !== undefined && choice.id > 0 ? [choice.id] : [])),
-	);
-	if (existingChoices.some((choice) => !incomingIds.has(choice.id))) return true;
-	return incomingChoices.some((choice) => {
-		if (choice.id === undefined || choice.id <= 0) return true;
-		return existingById.get(choice.id)?.isCorrect !== choice.isCorrect;
-	});
-}
 
-const noopQuestionScoring: QuestionScoringRepository = {
+const noopQuestionTryoutRepository: QuestionTryoutRepository = {
 	getAffectedTryoutIdsByQuestionId: async () => [],
 	getAffectedTryoutIdsByChoiceId: async () => [],
 	recalculateTryoutScores: async () => {},
@@ -183,15 +107,15 @@ const noopQuestionScoring: QuestionScoringRepository = {
 
 export type QuestionServiceDependencies = {
 	questionRepository: QuestionRepository;
-	scoringRepository?: QuestionScoringRepository;
+	tryoutRepository?: QuestionTryoutRepository;
 	withTransaction?: <T>(fn: (tx: QuestionTransaction) => Promise<T>) => Promise<T>;
 };
 
 export function createQuestionService({
 	questionRepository,
-	scoringRepository = noopQuestionScoring,
+	tryoutRepository = noopQuestionTryoutRepository,
 	withTransaction = (fn) =>
-		questionRepository.transaction((questionRepository) => fn({ questionRepository, scoringRepository })),
+		questionRepository.transaction((questionRepository) => fn({ questionRepository, tryoutRepository })),
 }: QuestionServiceDependencies) {
 	return {
 		async createQuestion(input: CreateQuestionInput) {
@@ -246,7 +170,7 @@ export function createQuestionService({
 		},
 		async updateQuestion(input: UpdateQuestionInput) {
 			const content = normalizeQuestionContent(input);
-			await withTransaction(async ({ questionRepository, scoringRepository }) => {
+			await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const existing = await questionRepository.getQuestionById(input.id);
 				if (!existing) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
 				const type = input.type ?? existing.type;
@@ -291,17 +215,17 @@ export function createQuestionService({
 					type === "essay" && (existing.essayCorrectAnswer ?? null) !== (essayCorrectAnswer ?? null);
 				const choicesChanged = type !== "essay" && didChoicesAffectScoring(input.choices, existingChoices);
 				if (isTypeChange || essayKeyChanged || choicesChanged) {
-					const tryoutIds = await scoringRepository.getAffectedTryoutIdsByQuestionId(input.id);
-					if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
+					const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(input.id);
+					if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
 				}
 			});
 		},
 		async removeQuestion(input: { id: number }) {
-			await withTransaction(async ({ questionRepository, scoringRepository }) => {
-				const tryoutIds = await scoringRepository.getAffectedTryoutIdsByQuestionId(input.id);
+			await withTransaction(async ({ questionRepository, tryoutRepository }) => {
+				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(input.id);
 				const removed = await questionRepository.deleteQuestion(input.id);
 				if (!removed) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
-				if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
+				if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
 			});
 		},
 		async getQuestionImages(input: { limit?: number; after?: string; before?: string; search?: string }) {
@@ -325,7 +249,7 @@ export function createQuestionService({
 			return buildStringIdCursorPage(rows, limit, backward, hasCursor, "url");
 		},
 		async createChoice(input: { questionId: number; content: string; isCorrect: boolean }) {
-			return await withTransaction(async ({ questionRepository, scoringRepository }) => {
+			return await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const usedCodes = (await questionRepository.getChoicesByQuestionId(input.questionId)).map(
 					(choice) => choice.code,
 				);
@@ -338,13 +262,13 @@ export function createQuestionService({
 					isCorrect: input.isCorrect,
 				});
 				if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat choice");
-				const tryoutIds = await scoringRepository.getAffectedTryoutIdsByQuestionId(input.questionId);
-				if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
+				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(input.questionId);
+				if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
 				return { id: created.id };
 			});
 		},
 		async updateChoice(input: { id: number; content?: string; isCorrect?: boolean }) {
-			await withTransaction(async ({ questionRepository, scoringRepository }) => {
+			await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const existing = await questionRepository.getChoiceById(input.id);
 				if (!existing) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
 				const updateData: {
@@ -370,17 +294,17 @@ export function createQuestionService({
 				const updated = await questionRepository.updateChoice(input.id, updateData);
 				if (!updated) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
 				if (input.isCorrect !== undefined && input.isCorrect !== existing.isCorrect) {
-					const tryoutIds = await scoringRepository.getAffectedTryoutIdsByQuestionId(existing.questionId);
-					if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
+					const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(existing.questionId);
+					if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
 				}
 			});
 		},
 		async removeChoice(input: { id: number }) {
-			await withTransaction(async ({ questionRepository, scoringRepository }) => {
-				const tryoutIds = await scoringRepository.getAffectedTryoutIdsByChoiceId(input.id);
+			await withTransaction(async ({ questionRepository, tryoutRepository }) => {
+				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByChoiceId(input.id);
 				const removed = await questionRepository.deleteChoice(input.id);
 				if (!removed) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
-				if (tryoutIds.length > 0) await scoringRepository.recalculateTryoutScores(tryoutIds);
+				if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
 			});
 		},
 		async getQuestion(input: { id: number }) {
@@ -403,6 +327,6 @@ export function createQuestionService({
 }
 export const questionService = createQuestionService({
 	questionRepository: createQuestionRepository(db),
-	scoringRepository: createScoringRepository(db),
+	tryoutRepository: createTryoutRepository(db),
 	withTransaction: runQuestionTransaction,
 });

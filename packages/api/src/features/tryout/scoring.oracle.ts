@@ -1,12 +1,12 @@
 /**
  * This oracle owns tryout question and subtest scoring promises, checked on the
  * boolean correctness and integer scores returned by each scoring function. It
- * owns `src/features/tryout/scoring.ts#getScoreFromMap`,
- * `src/features/tryout/scoring.ts#scoreMultipleChoice`,
- * `src/features/tryout/scoring.ts#scoreComplexChoice`,
- * `src/features/tryout/scoring.ts#scoreEssay`,
- * `src/features/tryout/scoring.ts#calcTotalScore`, and
- * `src/features/tryout/scoring.ts#calcTryoutMaxScore`.
+ * owns `src/features/tryout/domain.ts#getScoreFromMap`,
+ * `src/features/tryout/domain.ts#scoreMultipleChoice`,
+ * `src/features/tryout/domain.ts#scoreComplexChoice`,
+ * `src/features/tryout/domain.ts#scoreEssay`,
+ * `src/features/tryout/domain.ts#calcTotalScore`, and
+ * `src/features/tryout/domain.ts#calcTryoutMaxScore`.
  *
  * ```ts
  * getScoreFromMap(map, 3, 5)           // → map["3"] if present, else round((3/5)*1000)
@@ -70,7 +70,7 @@ import {
 	scoreEssay,
 	scoreMultipleChoice,
 	type SubtestMaxScoreInput,
-} from "./scoring";
+} from "./domain";
 
 function findObservation(observations: ReadonlyArray<Observation>, checkpoint: string) {
 	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;
@@ -127,7 +127,7 @@ const scoreMapHistoryArb: fc.Arbitrary<ScoreMapHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/map-precedence-and-linear-fallback",
-	owns: ["src/features/tryout/scoring.ts#getScoreFromMap"],
+	owns: ["src/features/tryout/domain.ts#getScoreFromMap"],
 	law: {
 		statement:
 			"For every scoringMap and counts 0 <= correctCount <= totalCount, getScoreFromMap returns scoringMap[String(correctCount)] when defined, 0 when totalCount === 0 and unmapped, and Math.round((correctCount / totalCount) * 1000) otherwise.",
@@ -227,7 +227,7 @@ oracleProperty({
 
 oracleProperty({
 	id: "scoring/multiple-choice-truthiness",
-	owns: ["src/features/tryout/scoring.ts#scoreMultipleChoice"],
+	owns: ["src/features/tryout/domain.ts#scoreMultipleChoice"],
 	law: {
 		statement:
 			"For every isCorrect in boolean | null | undefined, scoreMultipleChoice(isCorrect) is true iff isCorrect === true.",
@@ -274,7 +274,7 @@ const complexChoiceHistoryArb: fc.Arbitrary<ComplexChoiceHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/complex-choice-exact-set",
-	owns: ["src/features/tryout/scoring.ts#scoreComplexChoice"],
+	owns: ["src/features/tryout/domain.ts#scoreComplexChoice"],
 	law: {
 		statement:
 			"For every selectedIds and choices, scoreComplexChoice(selectedIds, choices) is true iff at least one choice has isCorrect === true and the unique set of selectedIds equals the set of correct choice IDs.",
@@ -384,7 +384,7 @@ const essayHistoryArb: fc.Arbitrary<EssayHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/essay-trimmed-case-insensitive",
-	owns: ["src/features/tryout/scoring.ts#scoreEssay"],
+	owns: ["src/features/tryout/domain.ts#scoreEssay"],
 	law: {
 		statement:
 			"For every userAnswer and correctAnswer, scoreEssay(userAnswer, correctAnswer) is true iff both are non-empty after trim() and equal after toLowerCase(), and is symmetric in both arguments.",
@@ -498,7 +498,7 @@ const totalScoreHistoryArb: fc.Arbitrary<TotalScoreHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/total-score-rounded-mean",
-	owns: ["src/features/tryout/scoring.ts#calcTotalScore"],
+	owns: ["src/features/tryout/domain.ts#calcTotalScore"],
 	law: {
 		statement:
 			"For every array of finite scores S, calcTotalScore(S) is 0 when empty, else Math.round(sum(S) / S.length), invariant to permutation and bounded by [min(S), max(S)].",
@@ -588,7 +588,7 @@ const maxScoreHistoryArb: fc.Arbitrary<MaxScoreHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/tryout-max-score",
-	owns: ["src/features/tryout/scoring.ts#calcTryoutMaxScore"],
+	owns: ["src/features/tryout/domain.ts#calcTryoutMaxScore"],
 	law: {
 		statement:
 			"For every list of subtests, calcTryoutMaxScore(subtests) averages getScoreFromMap(s.scoringMap, s.questionCount, s.questionCount) over subtests with questionCount > 0.",
@@ -690,7 +690,7 @@ const tkaSubtestScoreHistoryArb: fc.Arbitrary<TkaSubtestScoreHistory> = fc.recor
 
 oracleProperty({
 	id: "scoring/tka-subtest-ratio-ignores-map",
-	owns: ["src/features/tryout/scoring.ts#getScoreFromMap", "src/features/tryout/scoring.ts#isTkaCategory"],
+	owns: ["src/features/tryout/domain.ts#getScoreFromMap", "src/features/tryout/domain.ts#isTkaCategory"],
 	law: {
 		statement:
 			"For every TKA category (sd, smp, sma), scoringMap, and counts 0 <= correctCount <= totalCount, getScoreFromMap ignores scoringMap and returns 0 when totalCount === 0, else Math.round((correctCount / totalCount) * 10000) / 100.",
@@ -796,7 +796,7 @@ const tkaTotalAndMaxHistoryArb: fc.Arbitrary<TkaTotalAndMaxHistory> = fc.record(
 
 oracleProperty({
 	id: "scoring/tka-total-and-max-score",
-	owns: ["src/features/tryout/scoring.ts#calcTotalScore", "src/features/tryout/scoring.ts#calcTryoutMaxScore"],
+	owns: ["src/features/tryout/domain.ts#calcTotalScore", "src/features/tryout/domain.ts#calcTryoutMaxScore"],
 	law: {
 		statement:
 			"For every TKA category (sd, smp, sma), calcTotalScore returns 0 when empty else the two-decimal rounded mean, and calcTryoutMaxScore returns 0 when no subtest has questions else 100.",

@@ -17,7 +17,7 @@ import {
 import { call, ORPCError } from "@orpc/server";
 import { eq } from "drizzle-orm";
 import { Snap } from "midtrans-client";
-import { transactionRepository } from "@/features/transaction/composition";
+import { transactionRepository } from "@/features/transaction/service";
 import { DomainError } from "@/lib/domain-error";
 import { baseImplementer } from "@/lib/router-definition/base";
 import { appRouter } from "@/routers";

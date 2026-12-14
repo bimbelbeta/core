@@ -1,6 +1,7 @@
-import type { DbClient } from "@bimbelbeta/db";
+import { db, type DbClient } from "@bimbelbeta/db";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import { and, asc, count, desc, eq, gt, inArray, like, lt, sql } from "drizzle-orm";
+import { createTryoutRepository, type TryoutRepository } from "@/features/tryout/repository";
 
 export type QuestionRow = typeof question.$inferSelect;
 export type ChoiceRow = typeof questionChoice.$inferSelect;
@@ -257,3 +258,21 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 		},
 	};
 }
+
+export type QuestionTryoutRepository = Pick<
+	TryoutRepository,
+	"getAffectedTryoutIdsByQuestionId" | "getAffectedTryoutIdsByChoiceId" | "recalculateTryoutScores"
+>;
+
+export type QuestionTransaction = {
+	questionRepository: QuestionRepository;
+	tryoutRepository: QuestionTryoutRepository;
+};
+
+export const runQuestionTransaction = <T>(fn: (transaction: QuestionTransaction) => Promise<T>): Promise<T> =>
+	db.transaction((tx) =>
+		fn({
+			questionRepository: createQuestionRepository(tx),
+			tryoutRepository: createTryoutRepository(tx),
+		}),
+	);

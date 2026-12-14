@@ -1,18 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
+import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import Loader from "@/components/shared/loader";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Typography } from "@/components/ui/typography";
@@ -36,21 +26,17 @@ export function AdminContentDeleteDialog({
 	onConfirm,
 }: AdminContentDeleteDialogProps) {
 	return (
-		<AlertDialog>
-			<AlertDialogTrigger render={<Button variant="destructive" size="xs" />}>{triggerLabel}</AlertDialogTrigger>
-			<AlertDialogContent>
-				<AlertDialogHeader>
-					<AlertDialogTitle>{title}</AlertDialogTitle>
-					<AlertDialogDescription>{description}</AlertDialogDescription>
-				</AlertDialogHeader>
-				<AlertDialogFooter>
-					<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-					<AlertDialogAction size="xs" variant="destructive" action={onConfirm}>
-						{confirmLabel}
-					</AlertDialogAction>
-				</AlertDialogFooter>
-			</AlertDialogContent>
-		</AlertDialog>
+		<AdminDeleteConfirm
+			trigger={
+				<Button variant="destructive" size="xs">
+					{triggerLabel}
+				</Button>
+			}
+			title={title}
+			description={description}
+			confirmLabel={confirmLabel}
+			onConfirm={onConfirm}
+		/>
 	);
 }
 

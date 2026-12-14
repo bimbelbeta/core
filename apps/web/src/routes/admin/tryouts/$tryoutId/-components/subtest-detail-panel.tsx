@@ -2,13 +2,13 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminBackLink } from "@/components/admin/admin-page";
+import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
-import { AttachQuestionsDialog } from "../../-components/attach-questions-dialog";
 import { ScoringMapEditor } from "../../-components/scoring-map-editor";
 import { SubtestQuestionsTable } from "../../-components/subtest-questions-table";
 
@@ -37,6 +37,19 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 	const subtestQuery = useQuery(
 		orpc.admin.tryout.subtest.find.queryOptions({
 			input: { id: subtestId },
+		}),
+	);
+
+	const attachMutation = useMutation(
+		orpc.admin.tryout.questionsBulk.bulkAddQuestionsToSubtest.mutationOptions({
+			onSuccess: (result) => {
+				toast.success(`${result.addedCount} soal ditambahkan ke subtest`);
+				questionsQuery.refetch();
+				onUpdate();
+			},
+			onError: (err) => {
+				toast.error(err.message);
+			},
 		}),
 	);
 
@@ -124,15 +137,15 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 				</Tabs>
 			)}
 
-			<AttachQuestionsDialog
+			<AdminQuestionPickerDialog
 				open={isAttachOpen}
 				onOpenChange={setIsAttachOpen}
-				onSuccess={() => {
-					questionsQuery.refetch();
-					onUpdate();
-				}}
-				subtestId={subtestId}
+				title="Tambah soal"
+				description="Klik soal untuk langsung menambahkannya ke subtest. Dialog tetap terbuka agar soal berikutnya bisa ditambahkan."
 				attachedIds={questions.map((item) => item.question.id)}
+				isAttaching={attachMutation.isPending}
+				onAttach={(questionId) => attachMutation.mutateAsync({ subtestId, questionIds: [questionId] })}
+				attachedLabel={(questionId) => `Soal #${questionId} sudah ada di subtest`}
 			/>
 		</div>
 	);

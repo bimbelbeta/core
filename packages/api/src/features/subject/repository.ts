@@ -3,6 +3,7 @@ import {
 	contentItem,
 	contentPracticeQuestions,
 	noteMaterial,
+	recentContentView,
 	subject,
 	userProgress,
 	userSubjectView,
@@ -10,29 +11,13 @@ import {
 } from "@bimbelbeta/db/schema/subject";
 import { and, asc, desc, eq, gt, ilike, inArray, lt, or, sql } from "drizzle-orm";
 import { reorderRows } from "@/lib/reorder";
-import { escapeLikePattern } from "@/lib/utils";
+import { escapeLikePattern, pickDefined } from "@/lib/utils";
 
 export type SubjectRow = typeof subject.$inferSelect;
-
 export type SubjectInsert = typeof subject.$inferInsert;
-
 export type SubjectChanges = Partial<SubjectInsert>;
 
-export type SubjectListRow = {
-	id: number;
-	name: string;
-	shortName: string;
-	description: string | null;
-	order: number;
-	category: SubjectRow["category"];
-	gradeLevel: number | null;
-	totalContent: number;
-	totalQuestions: number;
-	updatedAt: Date;
-	hasViewed: boolean;
-};
-
-export type ListSubjectsQuery = {
+type ListSubjectsQuery = {
 	limit: number;
 	cursor: { order: number; id: number } | null;
 	backward: boolean;
@@ -41,30 +26,7 @@ export type ListSubjectsQuery = {
 	userId: string;
 };
 
-export type SubjectSummaryRow = {
-	id: number;
-	name: string;
-	shortName: string;
-	description: string | null;
-	order: number;
-	category: SubjectRow["category"];
-	gradeLevel: number | null;
-};
-
-export type ContentListRow = {
-	id: number;
-	title: string;
-	order: number;
-	hasVideo: boolean;
-	hasNote: boolean;
-	hasPracticeQuestions: boolean;
-	videoCompleted: boolean | null;
-	noteCompleted: boolean | null;
-	practiceQuestionsCompleted: boolean | null;
-	lastViewedAt: Date | null;
-};
-
-export type ListContentItemsQuery = {
+type ListContentItemsQuery = {
 	subjectId: number;
 	limit: number;
 	cursorId: number | null;
@@ -73,23 +35,8 @@ export type ListContentItemsQuery = {
 	userId: string;
 };
 
-export type ContentDetailRow = {
-	id: number;
-	title: string;
-	order: number;
-	subjectId: number;
-	subtestOrder: number;
-	videoId: number | null;
-	videoUrl: string | null;
-	videoContent: unknown;
-	noteId: number | null;
-	noteContent: unknown;
-};
-
-export type PracticeQuestionLinkRow = { questionId: number; order: number };
-
 export function createSubjectRepository(client: DbClient) {
-	async function getSubjects(query: ListSubjectsQuery): Promise<SubjectListRow[]> {
+	async function getSubjects(query: ListSubjectsQuery) {
 		return client
 			.select({
 				id: subject.id,
@@ -145,7 +92,7 @@ export function createSubjectRepository(client: DbClient) {
 			.limit(query.limit + 1);
 	}
 
-	async function getSubjectSummaryById(subjectId: number): Promise<SubjectSummaryRow | undefined> {
+	async function getSubjectSummaryById(subjectId: number) {
 		const [row] = await client
 			.select({
 				id: subject.id,
@@ -162,7 +109,7 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
-	async function getContentItems(query: ListContentItemsQuery): Promise<ContentListRow[]> {
+	async function getContentItems(query: ListContentItemsQuery) {
 		return client
 			.select({
 				id: contentItem.id,
@@ -201,7 +148,7 @@ export function createSubjectRepository(client: DbClient) {
 			.limit(query.limit + 1);
 	}
 
-	async function getContentDetailById(contentId: number): Promise<ContentDetailRow | undefined> {
+	async function getContentDetailById(contentId: number) {
 		const [row] = await client
 			.select({
 				id: contentItem.id,
@@ -224,7 +171,7 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
-	async function getPracticeQuestionLinksByContentId(contentItemId: number): Promise<PracticeQuestionLinkRow[]> {
+	async function getPracticeQuestionLinksByContentId(contentItemId: number) {
 		return client
 			.select({
 				questionId: contentPracticeQuestions.questionId,
@@ -286,6 +233,110 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
+	async function getRecentViewsByUserId(userId: string): Promise<RecentViewRow[]> {
+		return client
+			.select({
+				viewedAt: recentContentView.viewedAt,
+				contentId: contentItem.id,
+				contentTitle: contentItem.title,
+				subjectId: subject.id,
+				subjectName: subject.name,
+				subjectShortName: subject.shortName,
+				hasVideo: sql<boolean>`${videoMaterial.id} IS NOT NULL`,
+				hasNote: sql<boolean>`${noteMaterial.id} IS NOT NULL`,
+				hasPracticeQuestions: sql<boolean>`EXISTS(
+					SELECT 1 FROM ${contentPracticeQuestions}
+					WHERE ${contentPracticeQuestions.contentItemId} = ${contentItem.id}
+				)`,
+			})
+			.from(recentContentView)
+			.innerJoin(contentItem, eq(contentItem.id, recentContentView.contentItemId))
+			.innerJoin(subject, eq(subject.id, contentItem.subjectId))
+			.leftJoin(videoMaterial, eq(videoMaterial.contentItemId, contentItem.id))
+			.leftJoin(noteMaterial, eq(noteMaterial.contentItemId, contentItem.id))
+			.where(eq(recentContentView.userId, userId))
+			.orderBy(desc(recentContentView.viewedAt))
+			.limit(5);
+	}
+
+	async function deleteRecentView(input: { userId: string; contentId: number }): Promise<void> {
+		await client
+			.delete(recentContentView)
+			.where(and(eq(recentContentView.userId, input.userId), eq(recentContentView.contentItemId, input.contentId)));
+	}
+
+	async function createRecentView(input: { userId: string; contentId: number }): Promise<void> {
+		await client.insert(recentContentView).values({
+			userId: input.userId,
+			contentItemId: input.contentId,
+		});
+	}
+
+	async function getOverflowRecentViewsByUserId(userId: string): Promise<{ id: number }[]> {
+		return client
+			.select({ id: recentContentView.id })
+			.from(recentContentView)
+			.where(eq(recentContentView.userId, userId))
+			.orderBy(desc(recentContentView.viewedAt))
+			.offset(5);
+	}
+
+	async function deleteRecentViews(ids: number[]): Promise<void> {
+		await client.delete(recentContentView).where(inArray(recentContentView.id, ids));
+	}
+
+	async function upsertSubjectView(input: { userId: string; subjectId: number }): Promise<void> {
+		await client
+			.insert(userSubjectView)
+			.values({
+				userId: input.userId,
+				subjectId: input.subjectId,
+			})
+			.onConflictDoUpdate({
+				target: [userSubjectView.userId, userSubjectView.subjectId],
+				set: { viewedAt: new Date(), updatedAt: new Date() },
+			});
+	}
+
+	async function upsertContentProgress(input: UpsertProgressInput): Promise<void> {
+		const now = new Date();
+		const updateData = {
+			...pickDefined({
+				videoCompleted: input.videoCompleted,
+				noteCompleted: input.noteCompleted,
+				practiceQuestionsCompleted: input.practiceQuestionsCompleted,
+			}),
+			lastViewedAt: now,
+			updatedAt: now,
+		};
+
+		await client
+			.insert(userProgress)
+			.values({
+				userId: input.userId,
+				contentItemId: input.contentItemId,
+				...updateData,
+			})
+			.onConflictDoUpdate({
+				target: [userProgress.userId, userProgress.contentItemId],
+				set: updateData,
+			});
+	}
+
+	async function countCompletedMaterialsByUserId(userId: string): Promise<{ materialsCompleted: number } | undefined> {
+		const [row] = await client
+			.select({
+				materialsCompleted: sql<number>`COUNT(DISTINCT CASE WHEN ${userProgress.videoCompleted} = true OR ${userProgress.noteCompleted} = true OR ${userProgress.practiceQuestionsCompleted} = true THEN ${userProgress.contentItemId} END)`,
+			})
+			.from(userProgress)
+			.where(eq(userProgress.userId, userId));
+		return row;
+	}
+
+	async function transaction<T>(fn: (subjectRepository: SubjectRepository) => Promise<T>): Promise<T> {
+		return await client.transaction((tx) => fn(createSubjectRepository(tx)));
+	}
+
 	return {
 		getSubjects,
 		getSubjectSummaryById,
@@ -299,7 +350,36 @@ export function createSubjectRepository(client: DbClient) {
 		deleteSubject,
 		updateSubjectOrders,
 		getSubjectCategoryById,
+		getRecentViewsByUserId,
+		deleteRecentView,
+		createRecentView,
+		getOverflowRecentViewsByUserId,
+		deleteRecentViews,
+		upsertSubjectView,
+		upsertContentProgress,
+		countCompletedMaterialsByUserId,
+		transaction,
 	};
 }
 
 export type SubjectRepository = ReturnType<typeof createSubjectRepository>;
+
+export type RecentViewRow = {
+	viewedAt: Date;
+	contentId: number;
+	contentTitle: string;
+	subjectId: number;
+	subjectName: string;
+	subjectShortName: string;
+	hasVideo: boolean;
+	hasNote: boolean;
+	hasPracticeQuestions: boolean;
+};
+
+export type UpsertProgressInput = {
+	userId: string;
+	contentItemId: number;
+	videoCompleted?: boolean;
+	noteCompleted?: boolean;
+	practiceQuestionsCompleted?: boolean;
+};

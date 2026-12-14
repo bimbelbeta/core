@@ -5,7 +5,7 @@ import { authClient, type Session } from "./auth-client";
 
 const SESSION_RETRY_DELAYS_MS = [300, 700] as const;
 
-export type SessionRequestOptions = Parameters<typeof authClient.getSession>[0];
+type SessionRequestOptions = Parameters<typeof authClient.getSession>[0];
 
 function getErrorStatus(cause: unknown): number | undefined {
 	if (typeof cause !== "object" || cause === null) {
@@ -33,7 +33,7 @@ function getErrorStatus(cause: unknown): number | undefined {
 	return undefined;
 }
 
-export class SessionLookupError extends Error {
+class SessionLookupError extends Error {
 	readonly retryable: boolean;
 	readonly originalError: unknown;
 
@@ -49,9 +49,9 @@ export class SessionLookupError extends Error {
 	}
 }
 
-export type SessionFetcher = (options?: SessionRequestOptions) => Promise<{ data?: Session | null; error?: unknown }>;
+type SessionFetcher = (options?: SessionRequestOptions) => Promise<{ data?: Session | null; error?: unknown }>;
 
-export async function fetchSessionWithRetry(
+async function fetchSessionWithRetry(
 	options?: SessionRequestOptions,
 	delays: readonly number[] = SESSION_RETRY_DELAYS_MS,
 	fetcher: SessionFetcher = authClient.getSession,

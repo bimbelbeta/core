@@ -5,7 +5,6 @@ import {
 	SubjectCategorySchema,
 } from "@bimbelbeta/contract/common/enums";
 import { CheckCircleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
@@ -13,41 +12,45 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Item } from "@/components/ui/item";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "@/components/ui/toast";
+import { Spinner } from "@/components/ui/spinner";
 import { useInfiniteQuestions } from "@/hooks/use-infinite-scroll";
-import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 
 type CategoryFilter = "all" | SubjectCategory;
 type TypeFilter = "all" | QuestionType;
 
-function isCategoryFilter(value: string): value is CategoryFilter {
-	return value === "all" || SubjectCategorySchema.allows(value);
-}
+const isCategoryFilter = (value: string): value is CategoryFilter =>
+	value === "all" || SubjectCategorySchema.allows(value);
 
 const isTypeFilter = (value: string): value is TypeFilter => value === "all" || QuestionTypeSchema.allows(value);
 
-interface QuestionPickerDialogProps {
+interface AdminQuestionPickerDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSuccess: () => void;
-	contentId: number;
-	excludeIds: number[];
+	title: string;
+	description: string;
+	attachedIds: number[];
+	excludeIds?: number[];
+	isAttaching: boolean;
+	onAttach: (questionId: number) => Promise<unknown>;
+	attachedLabel: (questionId: number) => string;
 }
 
-export function QuestionPickerDialog({
+export function AdminQuestionPickerDialog({
 	open,
 	onOpenChange,
-	onSuccess,
-	contentId,
+	title,
+	description,
+	attachedIds,
 	excludeIds,
-}: QuestionPickerDialogProps) {
+	isAttaching,
+	onAttach,
+	attachedLabel,
+}: AdminQuestionPickerDialogProps) {
 	const [search, setSearch] = useState("");
 	const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
 	const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
 	const [addedIds, setAddedIds] = useState<number[]>([]);
-
-	const queryClient = useQueryClient();
 
 	const { questions, isPending, isFetchingNextPage, scrollRef, handleScroll } = useInfiniteQuestions({
 		search,
@@ -56,56 +59,32 @@ export function QuestionPickerDialog({
 		excludeIds,
 	});
 
-	const addMutation = useMutation(
-		orpc.admin.content.addPracticeQuestions.mutationOptions({
-			onSuccess: (result, variables) => {
-				toast.success(result.message);
-				setAddedIds((prev) => [...prev, ...variables.questionIds]);
-				queryClient.invalidateQueries({
-					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({
-						input: { id: contentId },
-					}),
-				});
-				queryClient.invalidateQueries({
-					queryKey: orpc.subject.findContent.queryKey({
-						input: { contentId },
-					}),
-				});
-				onSuccess();
-			},
-			onError: (err) => {
-				toast.error(err.message);
-			},
-		}),
-	);
-
-	const handleAttach = (questionId: number) => {
-		if (addMutation.isPending) return;
-		addMutation.mutate({ id: contentId, questionIds: [questionId] });
+	const handleAttach = async (questionId: number) => {
+		if (isAttaching) return;
+		try {
+			await onAttach(questionId);
+			setAddedIds((prev) => [...prev, questionId]);
+		} catch {}
 	};
 
-	const handleOpenChange = (newOpen: boolean) => {
-		if (!newOpen) {
+	const handleOpenChange = (nextOpen: boolean) => {
+		if (!nextOpen) {
 			setSearch("");
 			setCategoryFilter("all");
 			setTypeFilter("all");
 			setAddedIds([]);
 		}
-		onOpenChange(newOpen);
+		onOpenChange(nextOpen);
 	};
 
-	const excludeIdSet = new Set(excludeIds);
-	const addedIdSet = new Set(addedIds);
+	const attachedIdSet = new Set([...attachedIds, ...addedIds]);
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent size="lg" className="flex flex-col">
 				<DialogHeader className="shrink-0">
-					<DialogTitle>Tambah Latihan Soal</DialogTitle>
-					<DialogDescription>
-						Klik soal untuk langsung menambahkannya ke konten ini. Dialog tetap terbuka agar soal berikutnya bisa
-						ditambahkan.
-					</DialogDescription>
+					<DialogTitle>{title}</DialogTitle>
+					<DialogDescription>{description}</DialogDescription>
 				</DialogHeader>
 
 				<div className="flex flex-1 flex-col gap-4 overflow-hidden">
@@ -117,7 +96,7 @@ export function QuestionPickerDialog({
 								</InputGroupAddon>
 								<InputGroupInput
 									value={search}
-									onChange={(event: React.ChangeEvent<HTMLInputElement>) => setSearch(event.target.value)}
+									onChange={(event) => setSearch(event.target.value)}
 									placeholder="Cari soal..."
 								/>
 							</InputGroup>
@@ -160,22 +139,22 @@ export function QuestionPickerDialog({
 						</Select>
 					</div>
 
-					<div ref={scrollRef} onScroll={handleScroll} className="flex-1 overflow-y-auto">
+					<div ref={scrollRef} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto">
 						{isPending ? (
-							<div className="text-muted-foreground flex animate-pulse items-center justify-center py-8">
-								Memuat soal...
+							<div className="text-muted-foreground flex items-center justify-center py-8">
+								<Spinner />
 							</div>
 						) : questions.length === 0 ? (
 							<div className="text-muted-foreground flex flex-col items-center justify-center py-8">
 								<p>Tidak ada soal ditemukan</p>
-								{excludeIds.length > 0 && (
+								{excludeIds && excludeIds.length > 0 && (
 									<p className="text-meta mt-1">({excludeIds.length} soal sudah ditambahkan)</p>
 								)}
 							</div>
 						) : (
 							<div className="space-y-2">
 								{questions.map((question) => {
-									const isAttached = excludeIdSet.has(question.id) || addedIdSet.has(question.id);
+									const isAttached = attachedIdSet.has(question.id);
 									return (
 										<Item
 											key={question.id}
@@ -187,11 +166,9 @@ export function QuestionPickerDialog({
 										>
 											<button
 												type="button"
-												disabled={isAttached || addMutation.isPending}
+												disabled={isAttached || isAttaching}
 												onClick={() => handleAttach(question.id)}
-												aria-label={
-													isAttached ? `Soal #${question.id} sudah ada di konten ini` : `Tambah soal #${question.id}`
-												}
+												aria-label={isAttached ? attachedLabel(question.id) : `Tambah soal #${question.id}`}
 												className="flex min-w-0 flex-1 items-start gap-3 text-left disabled:cursor-default"
 											>
 												<div className="min-w-0 flex-1 space-y-1">
@@ -202,6 +179,7 @@ export function QuestionPickerDialog({
 														<Badge variant={QUESTION_TYPE_BADGE[question.type]}>
 															{QUESTION_TYPE_LABELS[question.type]}
 														</Badge>
+														<span className="text-muted-foreground text-meta font-mono">#{question.id}</span>
 														{question.tags?.slice(0, 3).map((tag) => (
 															<Badge key={tag} variant="secondary">
 																{tag}

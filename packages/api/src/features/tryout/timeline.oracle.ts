@@ -2,10 +2,10 @@
  * This oracle owns the tryout timeline engine's scheduling, reconciliation,
  * break-skipping, and timeout-submission promises, checked on the returned
  * deadlines, phases, and applied attempt states. It owns
- * `src/features/tryout/timeline.ts#computeOverallDeadline`,
- * `src/features/tryout/timeline.ts#reconcileTimeline`,
- * `src/features/tryout/timeline.ts#planStartSubtest`, and
- * `src/features/tryout/timeline.ts#planSubmitSubtest`.
+ * `src/features/tryout/domain.ts#computeOverallDeadline`,
+ * `src/features/tryout/domain.ts#reconcileTimeline`,
+ * `src/features/tryout/domain.ts#planStartSubtest`, and
+ * `src/features/tryout/domain.ts#planSubmitSubtest`.
  *
  * ```ts
  * computeOverallDeadline(t0, [15m, 15m])       // → t0 + 31m (durations + n-1 breaks)
@@ -94,7 +94,7 @@ import {
 	reconcileTimeline,
 	type SubtestSchedule,
 	type TimelineMutation,
-} from "./timeline";
+} from "./domain";
 
 const BREAK_MS = 60_000;
 const MINUTE_MS = 60_000;
@@ -349,7 +349,7 @@ const multiSubtestHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
 
 oracleProperty({
 	id: "timeline/overall-deadline-arithmetic",
-	owns: ["src/features/tryout/timeline.ts#computeOverallDeadline"],
+	owns: ["src/features/tryout/domain.ts#computeOverallDeadline"],
 	law: {
 		statement:
 			"For every finite from date and every list of remaining subtests S with positive durations, computeOverallDeadline(from, S) equals from + sum(durationMinutes) * 60_000 + max(0, S.length - 1) * 60_000.",
@@ -430,7 +430,7 @@ oracleProperty({
 
 oracleProperty({
 	id: "timeline/reconcile-idempotency",
-	owns: ["src/features/tryout/timeline.ts#reconcileTimeline"],
+	owns: ["src/features/tryout/domain.ts#reconcileTimeline"],
 	law: {
 		statement:
 			"For every valid ongoing or finished attempt state s and timestamp now, applying reconcileTimeline(s, now).mutations produces a state s' where reconcileTimeline(s', now).mutations is empty.",
@@ -685,7 +685,7 @@ oracleProperty({
 
 oracleProperty({
 	id: "timeline/reconcile-path-independence",
-	owns: ["src/features/tryout/timeline.ts#reconcileTimeline"],
+	owns: ["src/features/tryout/domain.ts#reconcileTimeline"],
 	law: {
 		statement:
 			"For every valid attempt state s and monotonic timestamps t1 <= t2, reconciling s directly at t2 produces the same persisted state as reconciling at t1, applying its mutations, and reconciling at t2.",
@@ -790,7 +790,7 @@ oracleProperty({
 
 oracleProperty({
 	id: "timeline/order-and-break-schedule",
-	owns: ["src/features/tryout/timeline.ts#reconcileTimeline"],
+	owns: ["src/features/tryout/domain.ts#reconcileTimeline"],
 	law: {
 		statement:
 			"For every attempt with subtests in any input array order, subtests run strictly in (order, id) ascending order, each non-final completion opens a 60-second break, and each opened subtest has deadline = startedAt + durationMinutes * 60_000.",
@@ -891,7 +891,7 @@ oracleProperty({
 
 oracleProperty({
 	id: "timeline/timeout-submit-equals-reconcile",
-	owns: ["src/features/tryout/timeline.ts#planSubmitSubtest"],
+	owns: ["src/features/tryout/domain.ts#planSubmitSubtest"],
 	law: {
 		statement:
 			"For every ongoing subtest with now >= deadline, planSubmitSubtest(s, ongoing.subtestId, now) yields the same resulting state as reconcileTimeline(s, now) with autoCompletedByTimer: true.",
@@ -1072,7 +1072,7 @@ oracleProperty({
 
 oracleProperty({
 	id: "timeline/skip-break-shrinks-deadline",
-	owns: ["src/features/tryout/timeline.ts#planStartSubtest"],
+	owns: ["src/features/tryout/domain.ts#planStartSubtest"],
 	law: {
 		statement:
 			"For every attempt in a break with now < breakEndsAt, planStartSubtest(s, nextSubtestId, now) starts nextSubtestId at now for its full duration, clears breakEndsAt, and sets overallDeadline to computeOverallDeadline(now, remaining).",
@@ -1221,10 +1221,10 @@ oracleProperty({
 oracleProperty({
 	id: "timeline/no-throw-on-valid-input",
 	owns: [
-		"src/features/tryout/timeline.ts#computeOverallDeadline",
-		"src/features/tryout/timeline.ts#reconcileTimeline",
-		"src/features/tryout/timeline.ts#planStartSubtest",
-		"src/features/tryout/timeline.ts#planSubmitSubtest",
+		"src/features/tryout/domain.ts#computeOverallDeadline",
+		"src/features/tryout/domain.ts#reconcileTimeline",
+		"src/features/tryout/domain.ts#planStartSubtest",
+		"src/features/tryout/domain.ts#planSubmitSubtest",
 	],
 	law: {
 		statement:
@@ -1312,7 +1312,7 @@ const submitRetryHistoryArb: fc.Arbitrary<SubmitRetryHistory> = fc.record({
 
 oracleProperty({
 	id: "timeline/submit-retry-idempotency-and-expiry",
-	owns: ["src/features/tryout/timeline.ts#planSubmitSubtest"],
+	owns: ["src/features/tryout/domain.ts#planSubmitSubtest"],
 	work: { ratio: 1.4 },
 	law: {
 		statement:
@@ -1502,7 +1502,7 @@ const startGuardHistoryArb: fc.Arbitrary<StartGuardHistory> = fc.record({
 
 oracleProperty({
 	id: "timeline/start-subtest-idempotency-and-expiry",
-	owns: ["src/features/tryout/timeline.ts#planStartSubtest"],
+	owns: ["src/features/tryout/domain.ts#planStartSubtest"],
 	law: {
 		statement:
 			"For every planStartSubtest call, unknown subtests return subtest_not_found, finished attempts return attempt_finished even for previously persisted subtests, out-of-order starts return prerequisite_not_finished, unexpired ongoing rows return existing with zero mutations, expired ongoing rows are rejected rather than returned as stale ongoing, and starting the next subtest after breakEndsAt starts it at breakEndsAt.",
@@ -1668,7 +1668,7 @@ const invalidSubmitHistoryArb: fc.Arbitrary<InvalidSubmitHistory> = fc.record({
 
 oracleProperty({
 	id: "timeline/submit-invalid-rejection",
-	owns: ["src/features/tryout/timeline.ts#planSubmitSubtest"],
+	owns: ["src/features/tryout/domain.ts#planSubmitSubtest"],
 	law: {
 		statement:
 			"For every planSubmitSubtest call targeting an unknown subtest, a not_started row, or an ongoing row on an already-finished attempt, planSubmitSubtest returns { kind: 'invalid' }.",

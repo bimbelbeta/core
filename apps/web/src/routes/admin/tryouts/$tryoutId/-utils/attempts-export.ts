@@ -50,7 +50,7 @@ export function buildAttemptsTable({ subtests, rows }: AttemptsExport): ExportCe
 	return [header, ...body];
 }
 
-export function sanitizeCell(cell: ExportCell) {
+function sanitizeCell(cell: ExportCell) {
 	return typeof cell === "string" && FORMULA_PREFIX.test(cell) ? `'${cell}` : cell;
 }
 

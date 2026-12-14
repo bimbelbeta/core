@@ -1,9 +1,6 @@
 import type { Role } from "@bimbelbeta/contract/common/roles";
 import { db } from "@bimbelbeta/db";
-import {
-	createUniversityProgramRepository,
-	type UniversityProgramRepository,
-} from "@/features/university/university-program.repository";
+import { createUniversityRepository, type UniversityRepository } from "@/features/university/repository";
 import { DomainError } from "@/lib/domain-error";
 import { buildDateStringIdCursorPage, decodeDateStringIdPage } from "@/lib/pagination/cursor";
 import { createUserRepository, type UserRepository } from "./repository";
@@ -30,11 +27,11 @@ type UpdateUserInput = {
 
 export function createUserService({
 	userRepository,
-	universityProgramRepository,
+	universityRepository,
 }: {
 	userRepository: UserRepository;
-	universityProgramRepository: Pick<
-		UniversityProgramRepository,
+	universityRepository: Pick<
+		UniversityRepository,
 		"getUniversityProgramDetailByUniversityIdAndStudyProgramId" | "getUniversityProgramByUniversityIdAndStudyProgramId"
 	>;
 }) {
@@ -46,7 +43,7 @@ export function createUserService({
 			}
 
 			return (
-				(await universityProgramRepository.getUniversityProgramDetailByUniversityIdAndStudyProgramId(
+				(await universityRepository.getUniversityProgramDetailByUniversityIdAndStudyProgramId(
 					user.targetUniversityId,
 					user.targetStudyProgramId,
 				)) ?? {
@@ -59,7 +56,7 @@ export function createUserService({
 		async updateTarget(userId: string, input: UpdateTargetInput) {
 			const { universityId, studyProgramId } = input;
 
-			const existing = await universityProgramRepository.getUniversityProgramByUniversityIdAndStudyProgramId(
+			const existing = await universityRepository.getUniversityProgramByUniversityIdAndStudyProgramId(
 				universityId,
 				studyProgramId,
 			);
@@ -130,5 +127,5 @@ export function createUserService({
 
 export const userService = createUserService({
 	userRepository: createUserRepository(db),
-	universityProgramRepository: createUniversityProgramRepository(db),
+	universityRepository: createUniversityRepository(db),
 });

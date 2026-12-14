@@ -11,8 +11,7 @@
 		"build": "tsdown",
 		"check-types": "tsc --noEmit",
 		"test": "bun test src",
-		"test:oracles": "vitest run --config vitest.oracle.config.ts",
-		"bench:tryout": "bun run src/scripts/load-concurrency-benchmark.ts"
+		"test:oracles": "vitest run --config vitest.oracle.config.ts"
 	},
 	"devDependencies": {
 		"@bimbelbeta/config": "workspace:*",
@@ -28,7 +27,6 @@
 		"@bimbelbeta/db": "workspace:*",
 		"@orpc/arktype": "catalog:",
 		"@orpc/experimental-ratelimit": "catalog:",
-		"@orpc/openapi": "catalog:",
 		"@orpc/server": "catalog:",
 		"arktype": "catalog:",
 		"drizzle-orm": "catalog:",

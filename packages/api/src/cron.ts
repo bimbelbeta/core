@@ -1,6 +1,6 @@
 import { db } from "@bimbelbeta/db";
 import { createTransactionRepository } from "@/features/transaction/repository";
-import { submitService } from "@/features/tryout/submit.service";
+import { tryoutService } from "@/features/tryout/service";
 
 export type ScheduledJobSummary = {
 	finalizedAttempts: number;
@@ -10,7 +10,7 @@ export type ScheduledJobSummary = {
 
 export async function runScheduledJobs(): Promise<ScheduledJobSummary> {
 	const now = new Date();
-	const attempts = await submitService.sweepExpiredAttempts(now);
+	const attempts = await tryoutService.sweepExpiredAttempts(now);
 	const failedTransactions = await createTransactionRepository(db).failExpiredPendingTransactions(now);
 
 	return {
