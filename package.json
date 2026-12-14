@@ -8,7 +8,7 @@
 			"packages/*"
 		],
 		"catalog": {
-			"hono": "^5.0.0",
+			"hono": "^5.0.1",
 			"@orpc/server": "^1.17.3",
 			"@orpc/openapi": "^1.17.3",
 			"@orpc/arktype": "^1.17.3",
@@ -19,8 +19,8 @@
 			"arktype": "^2.2.10",
 			"typescript": "^7.0.2",
 			"midtrans-client": "^1.4.3",
-			"vite": "^8.4.1",
-			"tsdown": "^0.23.8",
+			"vite": "^8.4.2",
+			"tsdown": "^0.23.10",
 			"@orpc/client": "^1.17.3",
 			"@orpc/contract": "^1.17.3"
 		}
@@ -56,11 +56,11 @@
 	},
 	"devDependencies": {
 		"@shadcn/lint": "^0.2.5",
-		"@tanstack/oracles": "^0.0.1",
+		"@tanstack/oracles": "^0.0.7",
 		"@types/bun": "^1.4.5",
 		"fast-check": "^4",
 		"jscpd": "^5.4.3",
-		"knip": "^6.53.0",
+		"knip": "^6.55.0",
 		"oxlint": "^1.97.0",
 		"shadcn": "^4.24.1",
 		"turbo": "^2.11.14",
