@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { createDashboardService, type DashboardDependencies } from "./service";
+import { createDashboardService, type DashboardServiceDependencies } from "./service";
 
-function makeDependencies(overrides: Partial<DashboardDependencies> = {}): DashboardDependencies {
+function makeDependencies(overrides: Partial<DashboardServiceDependencies> = {}): DashboardServiceDependencies {
 	return {
-		users: { countDashboardUsers: async () => undefined },
-		questions: { countQuestions: async () => ({ total: 0, essay: 0 }) },
-		transactions: { sumSuccessfulTransactionGrossSince: async () => undefined },
-		tryouts: { getRecentTryoutsWithCounts: async () => [] },
+		userRepository: { countDashboardUsers: async () => undefined },
+		questionRepository: { countQuestions: async () => ({ total: 0, essay: 0 }) },
+		transactionRepository: { sumSuccessfulTransactionGrossSince: async () => undefined },
+		tryoutAdminRepository: { getRecentTryoutsWithCounts: async () => [] },
 		...overrides,
 	};
 }
@@ -18,13 +18,13 @@ describe("dashboard service", () => {
 		const now = new Date();
 		const service = createDashboardService(
 			makeDependencies({
-				users: {
+				userRepository: {
 					countDashboardUsers: async (since) => {
 						userCountsSince.push(since);
 						return undefined;
 					},
 				},
-				transactions: {
+				transactionRepository: {
 					sumSuccessfulTransactionGrossSince: async (since) => {
 						revenueSince.push(since);
 						return undefined;
@@ -33,7 +33,7 @@ describe("dashboard service", () => {
 			}),
 		);
 
-		const stats = await service.stats();
+		const stats = await service.getDashboardStats();
 
 		const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 		const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -55,9 +55,9 @@ describe("dashboard service", () => {
 		const revenueCalls: Date[] = [];
 		const service = createDashboardService(
 			makeDependencies({
-				users: { countDashboardUsers: async () => ({ total: 150, premium: 50, createdSince: 100 }) },
-				questions: { countQuestions: async () => ({ total: 12, essay: 4 }) },
-				transactions: {
+				userRepository: { countDashboardUsers: async () => ({ total: 150, premium: 50, createdSince: 100 }) },
+				questionRepository: { countQuestions: async () => ({ total: 12, essay: 4 }) },
+				transactionRepository: {
 					sumSuccessfulTransactionGrossSince: async () => {
 						revenueCalls.push(new Date());
 						return { total: revenueCalls.length === 1 ? 150000 : 100000 };
@@ -66,7 +66,7 @@ describe("dashboard service", () => {
 			}),
 		);
 
-		const stats = await service.stats();
+		const stats = await service.getDashboardStats();
 
 		expect(stats).toEqual({
 			totalUsers: 150,

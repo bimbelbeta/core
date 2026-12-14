@@ -255,14 +255,12 @@ describe.skipIf(!enabled)("tryout timer and auto-finish integration", () => {
 				deadline: new Date(findS1Deadline.getTime() + 31 * 60_000),
 			})
 			.returning();
-		await db
-			.insert(tryoutSubtestAttempt)
-			.values({
-				tryoutAttemptId: getAttemptByTryoutIdAndUserId!.id,
-				subtestId: fs1.id,
-				startedAt,
-				deadline: findS1Deadline,
-			});
+		await db.insert(tryoutSubtestAttempt).values({
+			tryoutAttemptId: getAttemptByTryoutIdAndUserId!.id,
+			subtestId: fs1.id,
+			startedAt,
+			deadline: findS1Deadline,
+		});
 
 		const firstFind = await call(appRouter.tryout.find, { id: findOnlyId }, options);
 		expect(firstFind.autoSubmittedSubtestId).toBe(fs1.id);
