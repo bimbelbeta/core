@@ -33,7 +33,7 @@ export type UpsertProgressInput = {
 };
 
 export function createSubjectTrackingRepository(client: DbClient) {
-	async function listRecentViews(userId: string): Promise<RecentViewRow[]> {
+	async function getRecentViewsByUserId(userId: string): Promise<RecentViewRow[]> {
 		return client
 			.select({
 				viewedAt: recentContentView.viewedAt,
@@ -65,14 +65,14 @@ export function createSubjectTrackingRepository(client: DbClient) {
 			.where(and(eq(recentContentView.userId, input.userId), eq(recentContentView.contentItemId, input.contentId)));
 	}
 
-	async function insertRecentView(input: { userId: string; contentId: number }): Promise<void> {
+	async function createRecentView(input: { userId: string; contentId: number }): Promise<void> {
 		await client.insert(recentContentView).values({
 			userId: input.userId,
 			contentItemId: input.contentId,
 		});
 	}
 
-	async function listRecentViewOverflow(userId: string): Promise<{ id: number }[]> {
+	async function getOverflowRecentViewsByUserId(userId: string): Promise<{ id: number }[]> {
 		return client
 			.select({ id: recentContentView.id })
 			.from(recentContentView)
@@ -98,7 +98,7 @@ export function createSubjectTrackingRepository(client: DbClient) {
 			});
 	}
 
-	async function upsertProgress(input: UpsertProgressInput): Promise<void> {
+	async function upsertContentProgress(input: UpsertProgressInput): Promise<void> {
 		const now = new Date();
 		const updateData = {
 			...pickDefined({
@@ -123,7 +123,7 @@ export function createSubjectTrackingRepository(client: DbClient) {
 			});
 	}
 
-	async function countCompletedMaterials(userId: string): Promise<{ materialsCompleted: number } | undefined> {
+	async function countCompletedMaterialsByUserId(userId: string): Promise<{ materialsCompleted: number } | undefined> {
 		const [row] = await client
 			.select({
 				materialsCompleted: sql<number>`COUNT(DISTINCT CASE WHEN ${userProgress.videoCompleted} = true OR ${userProgress.noteCompleted} = true OR ${userProgress.practiceQuestionsCompleted} = true THEN ${userProgress.contentItemId} END)`,
@@ -133,19 +133,19 @@ export function createSubjectTrackingRepository(client: DbClient) {
 		return row;
 	}
 
-	async function transaction<T>(fn: (repository: SubjectTrackingRepository) => Promise<T>): Promise<T> {
+	async function transaction<T>(fn: (subjectTrackingRepository: SubjectTrackingRepository) => Promise<T>): Promise<T> {
 		return await client.transaction((tx) => fn(createSubjectTrackingRepository(tx)));
 	}
 
 	return {
-		listRecentViews,
+		getRecentViewsByUserId,
 		deleteRecentView,
-		insertRecentView,
-		listRecentViewOverflow,
+		createRecentView,
+		getOverflowRecentViewsByUserId,
 		deleteRecentViews,
 		upsertSubjectView,
-		upsertProgress,
-		countCompletedMaterials,
+		upsertContentProgress,
+		countCompletedMaterialsByUserId,
 		transaction,
 	};
 }

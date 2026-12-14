@@ -57,31 +57,31 @@ function makeRepository(overrides: Partial<SubjectFake> = {}): SubjectFake {
 	const unused = async () => {
 		throw new Error("Metode repositori tidak terpakai dalam pengujian ini");
 	};
-	const repository: SubjectFake = {
-		listSubjects: unused,
-		findSubjectSummary: unused,
-		listContentItems: unused,
-		findContentDetail: unused,
-		listPracticeQuestionLinks: unused,
-		findContentRef: unused,
-		findSubjectRef: unused,
-		listRecentViews: unused,
+	const subjectRepository: SubjectFake = {
+		getSubjects: unused,
+		getSubjectSummaryById: unused,
+		getContentItems: unused,
+		getContentDetailById: unused,
+		getPracticeQuestionLinksByContentId: unused,
+		getContentRefById: unused,
+		getSubjectRefById: unused,
+		getRecentViewsByUserId: unused,
 		deleteRecentView: unused,
-		insertRecentView: unused,
-		listRecentViewOverflow: unused,
+		createRecentView: unused,
+		getOverflowRecentViewsByUserId: unused,
 		deleteRecentViews: unused,
 		upsertSubjectView: unused,
-		upsertProgress: unused,
-		countCompletedMaterials: unused,
-		insertSubject: unused,
+		upsertContentProgress: unused,
+		countCompletedMaterialsByUserId: unused,
+		createSubject: unused,
 		updateSubject: unused,
 		deleteSubject: unused,
-		reorderSubjects: unused,
-		findSubjectCategory: unused,
-		transaction: async (fn) => fn(repository),
+		updateSubjectOrders: unused,
+		getSubjectCategoryById: unused,
+		transaction: async (fn) => fn(subjectRepository),
 		...overrides,
 	};
-	return repository;
+	return subjectRepository;
 }
 
 const questionRow: QuestionRow = {
@@ -123,7 +123,7 @@ function makeQuestionRepository(overrides: Partial<QuestionRepository> = {}): Qu
 		throw new Error("Metode repositori tidak terpakai dalam pengujian ini");
 	};
 
-	const repository: QuestionRepository = {
+	const questionRepository: QuestionRepository = {
 		listQuestions: unused,
 		listImages: unused,
 		countQuestions: unused,
@@ -139,15 +139,18 @@ function makeQuestionRepository(overrides: Partial<QuestionRepository> = {}): Qu
 		deleteQuestion: unused,
 		deleteChoice: unused,
 		deleteChoices: unused,
-		transaction: async (fn) => fn(repository),
+		transaction: async (fn) => fn(questionRepository),
 		...overrides,
 	};
 
-	return repository;
+	return questionRepository;
 }
 
-function makeService(repository: SubjectFake, questionRepository: QuestionRepository = makeQuestionRepository()) {
-	return createSubjectService({ repository, tracking: repository, questionRepository });
+function makeService(
+	subjectRepository: SubjectFake,
+	questionRepository: QuestionRepository = makeQuestionRepository(),
+) {
+	return createSubjectService({ subjectRepository, subjectTrackingRepository: subjectRepository, questionRepository });
 }
 
 async function expectDomainError(promise: Promise<unknown>, code: string, message: string) {
@@ -163,8 +166,8 @@ async function expectDomainError(promise: Promise<unknown>, code: string, messag
 
 describe("subject service listContent", () => {
 	test("throws NOT_FOUND when the subject is missing", async () => {
-		const service = makeService(makeRepository({ findSubjectSummary: async () => undefined }));
-		await expectDomainError(service.listContent({ subjectId: 4 }, caller), "NOT_FOUND", "Subject tidak ditemukan");
+		const service = makeService(makeRepository({ getSubjectSummaryById: async () => undefined }));
+		await expectDomainError(service.getContentItems({ subjectId: 4 }, caller), "NOT_FOUND", "Subject tidak ditemukan");
 	});
 
 	test("returns the subject and the cursor page built from repository rows", async () => {
@@ -184,7 +187,7 @@ describe("subject service listContent", () => {
 		];
 		const service = makeService(
 			makeRepository({
-				findSubjectSummary: async () => ({
+				getSubjectSummaryById: async () => ({
 					id: 4,
 					name: "Matematika",
 					shortName: "MTK",
@@ -193,11 +196,11 @@ describe("subject service listContent", () => {
 					category: "utbk",
 					gradeLevel: null,
 				}),
-				listContentItems: async () => rows,
+				getContentItems: async () => rows,
 			}),
 		);
 
-		const result = await service.listContent({ subjectId: 4 }, caller);
+		const result = await service.getContentItems({ subjectId: 4 }, caller);
 		expect(result.subject).toEqual({
 			id: 4,
 			name: "Matematika",
@@ -215,19 +218,19 @@ describe("subject service listContent", () => {
 
 describe("subject service findContent", () => {
 	test("throws NOT_FOUND when the content is missing", async () => {
-		const service = makeService(makeRepository({ findContentDetail: async () => undefined }));
-		await expectDomainError(service.findContent({ contentId: 12 }, caller), "NOT_FOUND", "Konten tidak ditemukan");
+		const service = makeService(makeRepository({ getContentDetailById: async () => undefined }));
+		await expectDomainError(service.getContentDetail({ contentId: 12 }, caller), "NOT_FOUND", "Konten tidak ditemukan");
 	});
 
 	test("serves video and note content to a non-premium caller", async () => {
 		const service = makeService(
 			makeRepository({
-				findContentDetail: async () => detailRow,
-				listPracticeQuestionLinks: async () => [],
+				getContentDetailById: async () => detailRow,
+				getPracticeQuestionLinksByContentId: async () => [],
 			}),
 			makeQuestionRepository(),
 		);
-		const result = await service.findContent({ contentId: 12 }, caller);
+		const result = await service.getContentDetail({ contentId: 12 }, caller);
 		expect(result.video).toEqual({
 			id: 55,
 			videoUrl: "https://youtu.be/contoh",
@@ -239,12 +242,12 @@ describe("subject service findContent", () => {
 	test("serves content to a premium caller", async () => {
 		const service = makeService(
 			makeRepository({
-				findContentDetail: async () => detailRow,
-				listPracticeQuestionLinks: async () => [],
+				getContentDetailById: async () => detailRow,
+				getPracticeQuestionLinksByContentId: async () => [],
 			}),
 			makeQuestionRepository(),
 		);
-		const result = await service.findContent({ contentId: 12 }, premiumCaller);
+		const result = await service.getContentDetail({ contentId: 12 }, premiumCaller);
 		expect(result.id).toBe(12);
 		expect(result.practiceQuestions).toBe(null);
 		expect(result.video).toEqual({
@@ -257,20 +260,20 @@ describe("subject service findContent", () => {
 	test("serves content to an admin caller", async () => {
 		const service = makeService(
 			makeRepository({
-				findContentDetail: async () => detailRow,
-				listPracticeQuestionLinks: async () => [],
+				getContentDetailById: async () => detailRow,
+				getPracticeQuestionLinksByContentId: async () => [],
 			}),
 			makeQuestionRepository(),
 		);
-		const result = await service.findContent({ contentId: 12 }, adminCaller);
+		const result = await service.getContentDetail({ contentId: 12 }, adminCaller);
 		expect(result.note).toEqual({ id: 7, content: { type: "doc", content: [] } });
 	});
 
 	test("assembles practice questions with their choices in order", async () => {
 		const service = makeService(
 			makeRepository({
-				findContentDetail: async () => detailRow,
-				listPracticeQuestionLinks: async () => [
+				getContentDetailById: async () => detailRow,
+				getPracticeQuestionLinksByContentId: async () => [
 					{ questionId: 31, order: 2 },
 					{ questionId: 32, order: 1 },
 				],
@@ -295,7 +298,7 @@ describe("subject service findContent", () => {
 			}),
 		);
 
-		const result = await service.findContent({ contentId: 12 }, caller);
+		const result = await service.getContentDetail({ contentId: 12 }, caller);
 		expect(result.practiceQuestions?.questions).toEqual([
 			{
 				questionId: 32,
@@ -330,8 +333,8 @@ describe("subject service findContent", () => {
 
 describe("subject service trackView", () => {
 	test("throws NOT_FOUND when the content is missing", async () => {
-		const service = makeService(makeRepository({ findContentRef: async () => undefined }));
-		await expectDomainError(service.trackView({ contentId: 12 }, caller), "NOT_FOUND", "Konten tidak ditemukan");
+		const service = makeService(makeRepository({ getContentRefById: async () => undefined }));
+		await expectDomainError(service.trackContentView({ contentId: 12 }, caller), "NOT_FOUND", "Konten tidak ditemukan");
 	});
 
 	test("re-records the view and trims beyond the five most recent", async () => {
@@ -340,21 +343,21 @@ describe("subject service trackView", () => {
 			inserts: 0,
 			overflowDeleted: [],
 		};
-		const repository = makeRepository({
-			findContentRef: async () => ({ id: 12 }),
+		const subjectRepository = makeRepository({
+			getContentRefById: async () => ({ id: 12 }),
 			deleteRecentView: async (input) => {
 				calls.deletes.push(input);
 			},
-			insertRecentView: async () => {
+			createRecentView: async () => {
 				calls.inserts += 1;
 			},
-			listRecentViewOverflow: async () => [{ id: 61 }, { id: 62 }],
+			getOverflowRecentViewsByUserId: async () => [{ id: 61 }, { id: 62 }],
 			deleteRecentViews: async (ids) => {
 				calls.overflowDeleted.push(...ids);
 			},
 		});
 
-		expect(await makeService(repository).trackView({ contentId: 12 }, caller)).toEqual({
+		expect(await makeService(subjectRepository).trackContentView({ contentId: 12 }, caller)).toEqual({
 			message: "Berhasil mencatat aktivitas",
 		});
 		expect(calls.deletes).toEqual([{ userId: caller.id, contentId: 12 }]);
@@ -365,7 +368,7 @@ describe("subject service trackView", () => {
 
 describe("subject service trackSubjectView", () => {
 	test("throws NOT_FOUND when the subject is missing", async () => {
-		const service = makeService(makeRepository({ findSubjectRef: async () => undefined }));
+		const service = makeService(makeRepository({ getSubjectRefById: async () => undefined }));
 		await expectDomainError(service.trackSubjectView({ subjectId: 4 }, caller), "NOT_FOUND", "Subject tidak ditemukan");
 	});
 
@@ -373,7 +376,7 @@ describe("subject service trackSubjectView", () => {
 		const upserts: { userId: string; subjectId: number }[] = [];
 		const service = makeService(
 			makeRepository({
-				findSubjectRef: async () => ({ id: 4 }),
+				getSubjectRefById: async () => ({ id: 4 }),
 				upsertSubjectView: async (input) => {
 					upserts.push(input);
 				},
@@ -389,9 +392,9 @@ describe("subject service trackSubjectView", () => {
 
 describe("subject service updateProgress", () => {
 	test("throws NOT_FOUND when the content is missing", async () => {
-		const service = makeService(makeRepository({ findContentRef: async () => undefined }));
+		const service = makeService(makeRepository({ getContentRefById: async () => undefined }));
 		await expectDomainError(
-			service.updateProgress({ contentId: 12, videoCompleted: true }, caller),
+			service.updateContentProgress({ contentId: 12, videoCompleted: true }, caller),
 			"NOT_FOUND",
 			"Konten tidak ditemukan",
 		);
@@ -400,15 +403,15 @@ describe("subject service updateProgress", () => {
 	test("translates a failed write into INTERNAL_SERVER_ERROR", async () => {
 		const service = makeService(
 			makeRepository({
-				findContentRef: async () => ({ id: 12 }),
-				upsertProgress: async () => {
+				getContentRefById: async () => ({ id: 12 }),
+				upsertContentProgress: async () => {
 					throw new Error("write failed");
 				},
 			}),
 		);
 
 		await expectDomainError(
-			service.updateProgress({ contentId: 12, videoCompleted: true }, caller),
+			service.updateContentProgress({ contentId: 12, videoCompleted: true }, caller),
 			"INTERNAL_SERVER_ERROR",
 			"Gagal menyimpan progres.",
 		);
@@ -418,14 +421,16 @@ describe("subject service updateProgress", () => {
 		const upserts: UpsertProgressInput[] = [];
 		const service = makeService(
 			makeRepository({
-				findContentRef: async () => ({ id: 12 }),
-				upsertProgress: async (input) => {
+				getContentRefById: async () => ({ id: 12 }),
+				upsertContentProgress: async (input) => {
 					upserts.push(input);
 				},
 			}),
 		);
 
-		expect(await service.updateProgress({ contentId: 12, videoCompleted: true, noteCompleted: true }, caller)).toEqual({
+		expect(
+			await service.updateContentProgress({ contentId: 12, videoCompleted: true, noteCompleted: true }, caller),
+		).toEqual({
 			message: "Progress berhasil disimpan",
 		});
 		expect(upserts).toEqual([{ userId: caller.id, contentItemId: 12, videoCompleted: true, noteCompleted: true }]);
@@ -434,13 +439,15 @@ describe("subject service updateProgress", () => {
 
 describe("subject service stats", () => {
 	test("returns the number of materials the caller completed", async () => {
-		const service = makeService(makeRepository({ countCompletedMaterials: async () => ({ materialsCompleted: 7 }) }));
-		expect(await service.stats(caller)).toEqual({ materialsCompleted: 7 });
+		const service = makeService(
+			makeRepository({ countCompletedMaterialsByUserId: async () => ({ materialsCompleted: 7 }) }),
+		);
+		expect(await service.getProgressStats(caller)).toEqual({ materialsCompleted: 7 });
 	});
 
 	test("returns zero when the repository has no row", async () => {
-		const service = makeService(makeRepository({ countCompletedMaterials: async () => undefined }));
-		expect(await service.stats(caller)).toEqual({ materialsCompleted: 0 });
+		const service = makeService(makeRepository({ countCompletedMaterialsByUserId: async () => undefined }));
+		expect(await service.getProgressStats(caller)).toEqual({ materialsCompleted: 0 });
 	});
 });
 
@@ -448,7 +455,7 @@ describe("subject service admin create", () => {
 	test("rejects a utbk subject with a gradeLevel", async () => {
 		const service = makeService(makeRepository());
 		await expectDomainError(
-			service.create({ name: "Kelas", shortName: "K", category: "utbk", gradeLevel: 10 }),
+			service.createSubject({ name: "Kelas", shortName: "K", category: "utbk", gradeLevel: 10 }),
 			"BAD_REQUEST",
 			"UTBK tidak boleh memiliki gradeLevel",
 		);
@@ -458,14 +465,14 @@ describe("subject service admin create", () => {
 		const inserts: SubjectInsert[] = [];
 		const service = makeService(
 			makeRepository({
-				insertSubject: async (values) => {
+				createSubject: async (values) => {
 					inserts.push(values);
 					return { ...subjectRow, ...values };
 				},
 			}),
 		);
 
-		expect(await service.create({ name: "Kelas Baru", shortName: "KB" })).toEqual({
+		expect(await service.createSubject({ name: "Kelas Baru", shortName: "KB" })).toEqual({
 			message: "Kelas berhasil dibuat",
 			id: subjectRow.id,
 		});
@@ -484,16 +491,16 @@ describe("subject service admin create", () => {
 	test("rejects a grade level outside the category range", async () => {
 		const service = makeService(makeRepository());
 		await expectDomainError(
-			service.create({ name: "Kelas", shortName: "K", category: "sd", gradeLevel: 7 }),
+			service.createSubject({ name: "Kelas", shortName: "K", category: "sd", gradeLevel: 7 }),
 			"BAD_REQUEST",
 			"GradeLevel harus antara 1 dan 6 untuk kategori SD",
 		);
 	});
 
 	test("reports an insert that returns no row as an internal error", async () => {
-		const service = makeService(makeRepository({ insertSubject: async () => undefined }));
+		const service = makeService(makeRepository({ createSubject: async () => undefined }));
 		await expectDomainError(
-			service.create({ name: "Kelas", shortName: "K" }),
+			service.createSubject({ name: "Kelas", shortName: "K" }),
 			"INTERNAL_SERVER_ERROR",
 			"Gagal membuat kelas",
 		);
@@ -502,9 +509,9 @@ describe("subject service admin create", () => {
 
 describe("subject service admin update", () => {
 	test("rejects a grade level outside the resolved category range", async () => {
-		const service = makeService(makeRepository({ findSubjectCategory: async () => ({ category: "sma" }) }));
+		const service = makeService(makeRepository({ getSubjectCategoryById: async () => ({ category: "sma" }) }));
 		await expectDomainError(
-			service.update({ id: 4, gradeLevel: 9 }),
+			service.updateSubject({ id: 4, gradeLevel: 9 }),
 			"BAD_REQUEST",
 			"GradeLevel harus antara 10 dan 12 untuk kategori SMA",
 		);
@@ -514,7 +521,7 @@ describe("subject service admin update", () => {
 		const changes: SubjectChanges[] = [];
 		const service = makeService(
 			makeRepository({
-				findSubjectCategory: async () => undefined,
+				getSubjectCategoryById: async () => undefined,
 				updateSubject: async (_id, data) => {
 					changes.push(data);
 					return subjectRow;
@@ -522,13 +529,13 @@ describe("subject service admin update", () => {
 			}),
 		);
 
-		expect(await service.update({ id: 4, gradeLevel: null })).toEqual({ message: "Kelas berhasil diperbarui" });
+		expect(await service.updateSubject({ id: 4, gradeLevel: null })).toEqual({ message: "Kelas berhasil diperbarui" });
 		expect(changes[0]?.gradeLevel).toBe(null);
 	});
 
 	test("throws NOT_FOUND when the update matches no row", async () => {
 		const service = makeService(makeRepository({ updateSubject: async () => undefined }));
-		await expectDomainError(service.update({ id: 4 }), "NOT_FOUND", "Kelas tidak ditemukan");
+		await expectDomainError(service.updateSubject({ id: 4 }), "NOT_FOUND", "Kelas tidak ditemukan");
 	});
 
 	test("forwards only the provided fields to the repository", async () => {
@@ -542,7 +549,7 @@ describe("subject service admin update", () => {
 			}),
 		);
 
-		await service.update({ id: 4, name: "Matematika Dasar", order: 5 });
+		await service.updateSubject({ id: 4, name: "Matematika Dasar", order: 5 });
 		expect(changes[0]).toEqual({ name: "Matematika Dasar", order: 5, updatedAt: expect.any(Date) });
 	});
 });
@@ -550,7 +557,7 @@ describe("subject service admin update", () => {
 describe("subject service admin remove", () => {
 	test("throws NOT_FOUND when the delete matches no row", async () => {
 		const service = makeService(makeRepository({ deleteSubject: async () => undefined }));
-		await expectDomainError(service.remove({ id: 4 }), "NOT_FOUND", "Kelas tidak ditemukan");
+		await expectDomainError(service.removeSubject({ id: 4 }), "NOT_FOUND", "Kelas tidak ditemukan");
 	});
 
 	test("deletes the subject and confirms it", async () => {
@@ -564,7 +571,7 @@ describe("subject service admin remove", () => {
 			}),
 		);
 
-		expect(await service.remove({ id: 4 })).toEqual({ message: "Kelas berhasil dihapus" });
+		expect(await service.removeSubject({ id: 4 })).toEqual({ message: "Kelas berhasil dihapus" });
 		expect(deleted).toEqual([4]);
 	});
 });
@@ -574,7 +581,7 @@ describe("subject service admin reorder", () => {
 		const reordered: { id: number; order: number }[][] = [];
 		const service = makeService(
 			makeRepository({
-				reorderSubjects: async (items) => {
+				updateSubjectOrders: async (items) => {
 					reordered.push(items);
 				},
 			}),
@@ -584,7 +591,7 @@ describe("subject service admin reorder", () => {
 			{ id: 4, order: 1 },
 			{ id: 5, order: 2 },
 		];
-		expect(await service.reorder({ items })).toEqual({ message: "Urutan kelas berhasil diperbarui" });
+		expect(await service.reorderSubjects({ items })).toEqual({ message: "Urutan kelas berhasil diperbarui" });
 		expect(reordered).toEqual([items]);
 	});
 });
