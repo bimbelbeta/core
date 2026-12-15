@@ -28,7 +28,7 @@ import {
 	planSubmitSubtest,
 	pushToGroup,
 	reconcileTimeline,
-	scoreAttempt as scoreAttemptDomain,
+	scoreAttempt,
 	type TimelineMutation,
 	toTimelineInput,
 	type TryoutScoreResult,
@@ -137,7 +137,10 @@ async function calculateScores(
 	const category = context?.category ?? "utbk";
 	const subtestAttempts = await tryoutRepository.getSubtestAttemptScoreInputsByAttemptId(attemptId);
 	const allSubtestIds = Array.from(
-		new Set([...subtestAttempts.map((sa) => sa.subtestId), ...(context?.tryoutSubtestIds ?? [])]),
+		new Set([
+			...subtestAttempts.map((subtestAttempt) => subtestAttempt.subtestId),
+			...(context?.tryoutSubtestIds ?? []),
+		]),
 	);
 	if (allSubtestIds.length === 0) {
 		return { subtests: [], totalScore: 0 };
@@ -158,7 +161,9 @@ async function calculateScores(
 		}
 	}
 
-	const subtestAttemptBySubtestId = new Map(subtestAttempts.map((sa) => [sa.subtestId, sa]));
+	const subtestAttemptBySubtestId = new Map(
+		subtestAttempts.map((subtestAttempt) => [subtestAttempt.subtestId, subtestAttempt]),
+	);
 	const subtests = allSubtestIds.map((subtestId) => {
 		const subtestAttempt = subtestAttemptBySubtestId.get(subtestId);
 		return {
@@ -168,7 +173,7 @@ async function calculateScores(
 		};
 	});
 
-	return scoreAttemptDomain({
+	return scoreAttempt({
 		category,
 		subtests,
 		questionsBySubtest,
@@ -178,7 +183,8 @@ async function calculateScores(
 	});
 }
 
-async function recalculateTryoutScores(tryoutRepository: TryoutRepository, tryoutIds: number[]): Promise<void> {
+async function recalculateTryoutScores(tryoutRepository: TryoutRepository, tryoutIds: number[]) {
+	if (tryoutIds.length === 0) return;
 	const data = await tryoutRepository.getRecalculationScoringDataByTryoutIds(tryoutIds);
 	if (!data) return;
 	const { subtestUpdates, attemptUpdates } = computeRecalculatedScores(data);
@@ -228,7 +234,11 @@ export function createTryoutService({
 	tryoutRepository,
 	withTransaction = runInTransaction,
 }: TryoutServiceDependencies) {
-	async function scoreAttempt(tryoutRepository: TryoutRepository, attemptId: number, context?: AttemptScoringContext) {
+	async function calculateAndSaveScores(
+		tryoutRepository: TryoutRepository,
+		attemptId: number,
+		context?: AttemptScoringContext,
+	) {
 		const scores = await calculateScores(tryoutRepository, attemptId, context);
 		await tryoutRepository.updateAttemptScores(attemptId, scores);
 		return scores;
@@ -248,7 +258,7 @@ export function createTryoutService({
 					: [],
 				finishedAttempt: { completedAt: now, autoSubmitted: true },
 			});
-			await scoreAttempt(tryoutRepository, attemptId, {
+			await calculateAndSaveScores(tryoutRepository, attemptId, {
 				category: attempt?.tryout?.category,
 				tryoutSubtestIds: attempt?.tryout?.subtests.map((subtest) => subtest.id),
 			});
@@ -267,7 +277,7 @@ export function createTryoutService({
 		}
 		return withErrorFallback("Gagal menyimpan skor tryout.", async () => {
 			const insertedSubtests = await tryoutRepository.applyTimelineWrites(attemptId, writes);
-			return { insertedSubtests, scores: await scoreAttempt(tryoutRepository, attemptId, scoringContext) };
+			return { insertedSubtests, scores: await calculateAndSaveScores(tryoutRepository, attemptId, scoringContext) };
 		});
 	}
 
@@ -1312,7 +1322,7 @@ export function createTryoutService({
 						finishedAttempt: { completedAt: now, autoSubmitted: false },
 					});
 
-					const scores = await scoreAttempt(tryoutRepository, attempt.id, {
+					const scores = await calculateAndSaveScores(tryoutRepository, attempt.id, {
 						category: attempt.tryout?.category,
 						tryoutSubtestIds: attempt.tryout?.subtests.map((subtest) => subtest.id),
 					});
