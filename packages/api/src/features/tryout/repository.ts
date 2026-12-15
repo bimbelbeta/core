@@ -14,7 +14,6 @@ import { studyProgram, university } from "@bimbelbeta/db/schema/university";
 import {
 	and,
 	asc,
-	count,
 	desc,
 	eq,
 	getTableColumns,
@@ -24,8 +23,11 @@ import {
 	isNotNull,
 	isNull,
 	lt,
+	not,
 	or,
+	type SQL,
 	sql,
+	type WithSubquery,
 } from "drizzle-orm";
 import { createCreditRepository, type CreditRepository } from "@/features/credit/repository";
 import type { RankingCursor } from "@/lib/pagination/cursor";
@@ -51,11 +53,32 @@ type AttemptInsert = typeof tryoutAttempt.$inferInsert;
 export type SubtestAttemptInsert = typeof tryoutSubtestAttempt.$inferInsert;
 type AccessCodeInsert = typeof tryoutAccessCode.$inferInsert;
 type SubtestQuestionInsert = typeof tryoutSubtestQuestion.$inferInsert;
-type TryoutWithSubtests = TryoutRow & { subtests: Array<SubtestRow & { questionCount?: number }> };
+type TryoutWithSubtests = TryoutRow & { subtests: SubtestRow[] };
+
+export type PublishedTryout = TryoutRow & { subtests: Array<SubtestRow & { questionCount: number }> };
 
 export type SubmissionAttempt = AttemptRow & {
 	tryout: TryoutWithSubtests | null;
 	subtestAttempts: SubtestAttemptRow[];
+};
+
+export type ActiveAnswerTarget = { tryoutId: number; userId: string; questionId: number; now: Date };
+
+export type ActiveAnswerWrite = { kind: "answer"; fields: AnswerFields } | { kind: "toggleDoubtful" };
+
+export type ActiveAnswerScope = {
+	hasBreak: boolean;
+	breakActive: boolean;
+	subtestId: number | null;
+	deadlinePassed: boolean | null;
+	questionInSubtest: boolean | null;
+};
+
+export type TimelineWrites = {
+	finishedSubtests: Array<{ id: number; completedAt: Date; autoSubmitted: boolean }>;
+	insertedSubtests: Array<Omit<SubtestAttemptInsert, "tryoutAttemptId">>;
+	breakAndDeadline: { breakEndsAt: Date | null; deadline: Date } | null;
+	finishedAttempt: { completedAt: Date; autoSubmitted: boolean } | null;
 };
 
 export type AnswerFields = {
@@ -166,65 +189,53 @@ const accessCodeViewColumns = {
 };
 
 export function createTryoutRepository(client: DbClient) {
-	async function getPublishedTryoutWithSubtestsById(id: number): Promise<TryoutWithSubtests | undefined> {
-		const row = await client.query.tryout.findFirst({
+	async function getPublishedTryoutWithSubtestsById(id: number): Promise<PublishedTryout | undefined> {
+		return client.query.tryout.findFirst({
 			where: { id: { eq: id }, status: { eq: "published" } },
-			with: { subtests: { orderBy: (subtests, { asc }) => [asc(subtests.order)] } },
+			with: {
+				subtests: {
+					orderBy: (subtests, { asc }) => [asc(subtests.order)],
+					extras: {
+						questionCount: (subtests) =>
+							sql<number>`(select count(*)::int from ${tryoutSubtestQuestion} where ${tryoutSubtestQuestion.subtestId} = ${subtests.id})`,
+					},
+				},
+			},
 		});
-		if (!row) return undefined;
-		const subtestIds = row.subtests.map((subtest) => subtest.id);
-		if (subtestIds.length === 0) return row;
-
-		const countRows = await client
-			.select({
-				subtestId: tryoutSubtestQuestion.subtestId,
-				questionCount: count(),
-			})
-			.from(tryoutSubtestQuestion)
-			.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds))
-			.groupBy(tryoutSubtestQuestion.subtestId);
-
-		const countBySubtest = new Map(countRows.map((entry) => [entry.subtestId, entry.questionCount]));
-		return {
-			...row,
-			subtests: row.subtests.map((subtest) => ({
-				...subtest,
-				questionCount: countBySubtest.get(subtest.id) ?? 0,
-			})),
-		};
 	}
 
 	async function getPublishedTryoutPreviewById(id: number) {
-		const [tryoutRow] = await client
-			.select({
-				id: tryout.id,
-				title: tryout.title,
-				description: tryout.description,
-				category: tryout.category,
-				passingGrade: tryout.passingGrade,
-				startsAt: tryout.startsAt,
-				endsAt: tryout.endsAt,
-			})
-			.from(tryout)
-			.where(and(eq(tryout.id, id), eq(tryout.status, "published")))
-			.limit(1);
+		const [[tryoutRow], subtests] = await Promise.all([
+			client
+				.select({
+					id: tryout.id,
+					title: tryout.title,
+					description: tryout.description,
+					category: tryout.category,
+					passingGrade: tryout.passingGrade,
+					startsAt: tryout.startsAt,
+					endsAt: tryout.endsAt,
+				})
+				.from(tryout)
+				.where(and(eq(tryout.id, id), eq(tryout.status, "published")))
+				.limit(1),
+			client
+				.select({
+					id: tryoutSubtest.id,
+					name: tryoutSubtest.name,
+					description: tryoutSubtest.description,
+					duration: tryoutSubtest.duration,
+					order: tryoutSubtest.order,
+					questionCount: sql<number>`count(${tryoutSubtestQuestion.questionId})`.mapWith(Number),
+				})
+				.from(tryoutSubtest)
+				.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtest.id))
+				.where(eq(tryoutSubtest.tryoutId, id))
+				.groupBy(tryoutSubtest.id)
+				.orderBy(asc(tryoutSubtest.order)),
+		]);
 
 		if (!tryoutRow) return undefined;
-
-		const subtests = await client
-			.select({
-				id: tryoutSubtest.id,
-				name: tryoutSubtest.name,
-				description: tryoutSubtest.description,
-				duration: tryoutSubtest.duration,
-				order: tryoutSubtest.order,
-				questionCount: sql<number>`count(${tryoutSubtestQuestion.questionId})`.mapWith(Number),
-			})
-			.from(tryoutSubtest)
-			.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtest.id))
-			.where(eq(tryoutSubtest.tryoutId, tryoutRow.id))
-			.groupBy(tryoutSubtest.id)
-			.orderBy(asc(tryoutSubtest.order));
 
 		return { ...tryoutRow, subtests };
 	}
@@ -458,34 +469,6 @@ export function createTryoutRepository(client: DbClient) {
 		});
 	}
 
-	async function getOngoingAttemptByTryoutIdAndUserId(tryoutId: number, userId: string) {
-		return client.query.tryoutAttempt.findFirst({
-			columns: { id: true, breakEndsAt: true },
-			where: {
-				tryoutId: { eq: tryoutId },
-				userId: { eq: userId },
-				status: { eq: "ongoing" },
-				isRevoked: { eq: false },
-			},
-			orderBy: { attemptNumber: "desc" },
-			with: {
-				subtestAttempts: {
-					where: { status: { eq: "ongoing" } },
-					columns: { subtestId: true, status: true, deadline: true },
-				},
-			},
-		});
-	}
-
-	async function isQuestionInSubtest(subtestId: number, questionId: number): Promise<boolean> {
-		const [row] = await client
-			.select({ questionId: tryoutSubtestQuestion.questionId })
-			.from(tryoutSubtestQuestion)
-			.where(and(eq(tryoutSubtestQuestion.subtestId, subtestId), eq(tryoutSubtestQuestion.questionId, questionId)))
-			.limit(1);
-		return row !== undefined;
-	}
-
 	async function getAttemptForSubmissionByTryoutIdAndUserId(
 		tryoutId: number,
 		userId: string,
@@ -546,51 +529,246 @@ export function createTryoutRepository(client: DbClient) {
 		});
 	}
 
-	async function createAttempt(values: AttemptInsert): Promise<AttemptRow | undefined> {
-		const [row] = await client
-			.insert(tryoutAttempt)
-			.values(values)
-			.onConflictDoNothing({ target: [tryoutAttempt.userId, tryoutAttempt.tryoutId, tryoutAttempt.attemptNumber] })
-			.returning();
+	async function createAttemptWithFirstSubtest(
+		values: AttemptInsert,
+		firstSubtest: Pick<SubtestAttemptInsert, "subtestId" | "deadline">,
+	): Promise<AttemptRow | undefined> {
+		const inserted = client.$with("inserted_attempt").as(
+			client
+				.insert(tryoutAttempt)
+				.values(values)
+				.onConflictDoNothing({ target: [tryoutAttempt.userId, tryoutAttempt.tryoutId, tryoutAttempt.attemptNumber] })
+				.returning(),
+		);
+		const firstSubtestAttempt = client.$with("first_subtest_attempt").as(
+			client
+				.insert(tryoutSubtestAttempt)
+				.select(
+					client
+						.select({
+							tryoutAttemptId: inserted.id,
+							subtestId: sql<number>`${firstSubtest.subtestId}::integer`.as("subtest_id"),
+							deadline: sql<Date>`${sql.param(firstSubtest.deadline, tryoutSubtestAttempt.deadline)}::timestamp`.as(
+								"deadline",
+							),
+						})
+						.from(inserted),
+				)
+				.returning({ id: tryoutSubtestAttempt.id }),
+		);
+		const [row] = await client.with(inserted, firstSubtestAttempt).select().from(inserted);
 		return row;
 	}
 
-	async function createSubtestAttempt(values: SubtestAttemptInsert): Promise<SubtestAttemptRow | undefined> {
-		const [row] = await client.insert(tryoutSubtestAttempt).values(values).returning();
+	async function applyTimelineWrites(attemptId: number, writes: TimelineWrites): Promise<SubtestAttemptRow[]> {
+		const { finishedSubtests, insertedSubtests, breakAndDeadline, finishedAttempt } = writes;
+		const finishedSubtestIds = finishedSubtests.map((subtest) => subtest.id);
+		const writeCtes: WithSubquery[] = [];
+
+		if (finishedSubtests.length > 0) {
+			const caseById = (value: (subtest: (typeof finishedSubtests)[number]) => SQL) =>
+				sql`case ${tryoutSubtestAttempt.id} ${sql.join(
+					finishedSubtests.map((subtest) => sql`when ${subtest.id} then ${value(subtest)}`),
+					sql` `,
+				)} end`;
+			writeCtes.push(
+				client.$with("finished_subtests").as(
+					client
+						.update(tryoutSubtestAttempt)
+						.set({
+							status: "finished",
+							completedAt: caseById(
+								(subtest) => sql`${sql.param(subtest.completedAt, tryoutSubtestAttempt.completedAt)}::timestamp`,
+							),
+							autoSubmitted: caseById((subtest) => sql`${subtest.autoSubmitted}::boolean`),
+						})
+						.where(inArray(tryoutSubtestAttempt.id, finishedSubtestIds))
+						.returning({ id: tryoutSubtestAttempt.id }),
+				),
+			);
+		}
+
+		if (breakAndDeadline || finishedAttempt) {
+			writeCtes.push(
+				client.$with("updated_attempt").as(
+					client
+						.update(tryoutAttempt)
+						.set({
+							...(breakAndDeadline && {
+								breakEndsAt: breakAndDeadline.breakEndsAt,
+								deadline: breakAndDeadline.deadline,
+							}),
+							...(finishedAttempt && {
+								completedAt: finishedAttempt.completedAt,
+								status: "finished" as const,
+								breakEndsAt: null,
+							}),
+						})
+						.where(eq(tryoutAttempt.id, attemptId))
+						.returning({ id: tryoutAttempt.id }),
+				),
+			);
+		}
+
+		if (finishedAttempt) {
+			writeCtes.push(
+				client.$with("closed_subtests").as(
+					client
+						.update(tryoutSubtestAttempt)
+						.set({
+							status: "finished",
+							completedAt: finishedAttempt.completedAt,
+							autoSubmitted: finishedAttempt.autoSubmitted,
+						})
+						.where(
+							and(
+								eq(tryoutSubtestAttempt.tryoutAttemptId, attemptId),
+								eq(tryoutSubtestAttempt.status, "ongoing"),
+								finishedSubtestIds.length > 0 ? not(inArray(tryoutSubtestAttempt.id, finishedSubtestIds)) : undefined,
+							),
+						)
+						.returning({ id: tryoutSubtestAttempt.id }),
+				),
+			);
+		}
+
+		if (insertedSubtests.length > 0) {
+			const inserted = client.$with("inserted_subtests").as(
+				client
+					.insert(tryoutSubtestAttempt)
+					.values(insertedSubtests.map((subtest) => ({ ...subtest, tryoutAttemptId: attemptId })))
+					.returning(),
+			);
+			return client
+				.with(...writeCtes, inserted)
+				.select()
+				.from(inserted);
+		}
+
+		if (writeCtes.length > 0) {
+			await client
+				.with(...writeCtes)
+				.select({ applied: sql`1` })
+				.from(sql`(select 1) as applied`);
+		}
+		return [];
+	}
+
+	function activeAnswerWriteQuery(kind: ActiveAnswerWrite["kind"]) {
+		const now = sql.placeholder("now");
+		const questionId = sql.placeholder("questionId");
+		const attempt = client.$with("active_attempt").as(
+			client
+				.select({
+					id: tryoutAttempt.id,
+					hasBreak: sql<boolean>`${isNotNull(tryoutAttempt.breakEndsAt)}`.as("has_break"),
+					breakActive: sql<boolean>`coalesce(${tryoutAttempt.breakEndsAt} > ${now}::timestamp, false)`.as(
+						"break_active",
+					),
+				})
+				.from(tryoutAttempt)
+				.where(
+					and(
+						eq(tryoutAttempt.tryoutId, sql.placeholder("tryoutId")),
+						eq(tryoutAttempt.userId, sql.placeholder("userId")),
+						eq(tryoutAttempt.status, "ongoing"),
+						eq(tryoutAttempt.isRevoked, false),
+					),
+				)
+				.orderBy(desc(tryoutAttempt.attemptNumber))
+				.limit(1),
+		);
+		const subtest = client.$with("active_subtest").as(
+			client
+				.select({
+					subtestId: tryoutSubtestAttempt.subtestId,
+					deadlinePassed: sql<boolean>`${tryoutSubtestAttempt.deadline} <= ${now}::timestamp`.as("deadline_passed"),
+					questionInSubtest: sql<boolean>`exists (
+						select 1 from ${tryoutSubtestQuestion}
+						where ${tryoutSubtestQuestion.subtestId} = ${tryoutSubtestAttempt.subtestId}
+						and ${tryoutSubtestQuestion.questionId} = ${questionId}::integer
+					)`.as("question_in_subtest"),
+				})
+				.from(tryoutSubtestAttempt)
+				.innerJoin(attempt, eq(tryoutSubtestAttempt.tryoutAttemptId, attempt.id))
+				.where(eq(tryoutSubtestAttempt.status, "ongoing"))
+				.limit(1),
+		);
+		const writable = client
+			.select({ attemptId: attempt.id, questionId: sql<number>`${questionId}::integer`.as("question_id") })
+			.from(attempt)
+			.innerJoin(subtest, and(not(attempt.breakActive), not(subtest.deadlinePassed), sql`${subtest.questionInSubtest}`))
+			.as("writable");
+		const written = client.$with("written_answer").as(
+			kind === "answer"
+				? client
+						.insert(tryoutUserAnswer)
+						.select(
+							client
+								.select({
+									attemptId: writable.attemptId,
+									questionId: writable.questionId,
+									selectedChoiceId: sql`${sql.placeholder("selectedChoiceId")}::integer`.as("selected_choice_id"),
+									selectedChoiceIds: sql`${sql.placeholder("selectedChoiceIds")}::integer[]`.as("selected_choice_ids"),
+									essayAnswer: sql`${sql.placeholder("essayAnswer")}::text`.as("essay_answer"),
+								})
+								.from(writable),
+						)
+						.onConflictDoUpdate({
+							target: [tryoutUserAnswer.attemptId, tryoutUserAnswer.questionId],
+							set: {
+								selectedChoiceId: sql`excluded.selected_choice_id`,
+								selectedChoiceIds: sql`excluded.selected_choice_ids`,
+								essayAnswer: sql`excluded.essay_answer`,
+							},
+						})
+						.returning({ attemptId: tryoutUserAnswer.attemptId })
+				: client
+						.insert(tryoutUserAnswer)
+						.select(
+							client
+								.select({
+									attemptId: writable.attemptId,
+									questionId: writable.questionId,
+									isDoubtful: sql<boolean>`true`.as("is_doubtful"),
+								})
+								.from(writable),
+						)
+						.onConflictDoUpdate({
+							target: [tryoutUserAnswer.attemptId, tryoutUserAnswer.questionId],
+							set: { isDoubtful: sql`not ${tryoutUserAnswer.isDoubtful}` },
+						})
+						.returning({ attemptId: tryoutUserAnswer.attemptId }),
+		);
+		return client
+			.with(attempt, subtest, written)
+			.select({
+				hasBreak: attempt.hasBreak,
+				breakActive: attempt.breakActive,
+				subtestId: subtest.subtestId,
+				deadlinePassed: subtest.deadlinePassed,
+				questionInSubtest: subtest.questionInSubtest,
+			})
+			.from(attempt)
+			.leftJoin(subtest, sql`true`)
+			.prepare(`tryout_active_answer_${kind}`);
+	}
+
+	let activeAnswerWrites: Record<ActiveAnswerWrite["kind"], ReturnType<typeof activeAnswerWriteQuery>> | undefined;
+
+	async function writeAnswerInActiveSubtest(
+		{ tryoutId, userId, questionId, now }: ActiveAnswerTarget,
+		write: ActiveAnswerWrite,
+	): Promise<ActiveAnswerScope | undefined> {
+		activeAnswerWrites ??= {
+			answer: activeAnswerWriteQuery("answer"),
+			toggleDoubtful: activeAnswerWriteQuery("toggleDoubtful"),
+		};
+		const params = { tryoutId, userId, questionId, now: tryoutAttempt.deadline.mapToDriverValue(now) };
+		const [row] = await activeAnswerWrites[write.kind].execute(
+			write.kind === "answer" ? { ...params, ...write.fields } : params,
+		);
 		return row;
-	}
-
-	async function createSubtestAttempts(values: SubtestAttemptInsert[]): Promise<SubtestAttemptRow[]> {
-		if (values.length === 0) return [];
-		return client.insert(tryoutSubtestAttempt).values(values).returning();
-	}
-
-	async function updateAttemptBreakAndDeadline(
-		attemptId: number,
-		breakEndsAt: Date | null,
-		deadline: Date,
-	): Promise<void> {
-		await client.update(tryoutAttempt).set({ breakEndsAt, deadline }).where(eq(tryoutAttempt.id, attemptId));
-	}
-
-	async function upsertAnswer(attemptId: number, questionId: number, fields: AnswerFields): Promise<void> {
-		await client
-			.insert(tryoutUserAnswer)
-			.values({ attemptId, questionId, ...fields })
-			.onConflictDoUpdate({
-				target: [tryoutUserAnswer.attemptId, tryoutUserAnswer.questionId],
-				set: fields,
-			});
-	}
-
-	async function toggleAnswerDoubtful(attemptId: number, questionId: number): Promise<void> {
-		await client
-			.insert(tryoutUserAnswer)
-			.values({ attemptId, questionId, isDoubtful: true })
-			.onConflictDoUpdate({
-				target: [tryoutUserAnswer.attemptId, tryoutUserAnswer.questionId],
-				set: { isDoubtful: sql`NOT ${tryoutUserAnswer.isDoubtful}` },
-			});
 	}
 
 	async function getExpiredOngoingAttemptIds(now: Date, limit: number): Promise<number[]> {
@@ -601,29 +779,6 @@ export function createTryoutRepository(client: DbClient) {
 			.orderBy(asc(tryoutAttempt.deadline))
 			.limit(limit);
 		return rows.map((row) => row.id);
-	}
-
-	async function finishSubtestAttempt(id: number, options?: { completedAt?: Date; autoSubmitted?: boolean }) {
-		await client
-			.update(tryoutSubtestAttempt)
-			.set({
-				status: "finished",
-				completedAt: options?.completedAt ?? new Date(),
-				autoSubmitted: options?.autoSubmitted ?? false,
-			})
-			.where(eq(tryoutSubtestAttempt.id, id));
-	}
-
-	async function finishAttempt(id: number, options?: { completedAt?: Date; autoSubmitted?: boolean }) {
-		const completedAt = options?.completedAt ?? new Date();
-		await client
-			.update(tryoutAttempt)
-			.set({ completedAt, status: "finished", breakEndsAt: null })
-			.where(and(eq(tryoutAttempt.id, id), eq(tryoutAttempt.status, "ongoing")));
-		await client
-			.update(tryoutSubtestAttempt)
-			.set({ status: "finished", completedAt, autoSubmitted: options?.autoSubmitted ?? false })
-			.where(and(eq(tryoutSubtestAttempt.tryoutAttemptId, id), eq(tryoutSubtestAttempt.status, "ongoing")));
 	}
 
 	async function getTryoutById(id: number): Promise<TryoutRow | undefined> {
@@ -989,21 +1144,7 @@ export function createTryoutRepository(client: DbClient) {
 			.groupBy(tryoutSubtest.id, tryoutSubtest.tryoutId, tryoutSubtest.scoringMap);
 	}
 
-	async function getAnswersWithSelectedChoiceByAttemptId(attemptId: number) {
-		return client
-			.select({
-				questionId: tryoutUserAnswer.questionId,
-				selectedChoiceId: tryoutUserAnswer.selectedChoiceId,
-				selectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
-				essayAnswer: tryoutUserAnswer.essayAnswer,
-				selectedChoiceCorrect: questionChoice.isCorrect,
-			})
-			.from(tryoutUserAnswer)
-			.leftJoin(questionChoice, eq(questionChoice.id, tryoutUserAnswer.selectedChoiceId))
-			.where(eq(tryoutUserAnswer.attemptId, attemptId));
-	}
-
-	async function getSubtestQuestionsForScoringBySubtestIds(subtestIds: number[]) {
+	async function getSubtestQuestionsForScoringBySubtestIdsAndAttemptId(subtestIds: number[], attemptId: number) {
 		if (subtestIds.length === 0) return [];
 		return client
 			.select({
@@ -1011,38 +1152,64 @@ export function createTryoutRepository(client: DbClient) {
 				questionId: tryoutSubtestQuestion.questionId,
 				type: question.type,
 				essayCorrectAnswer: question.essayCorrectAnswer,
+				selectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
+				essayAnswer: tryoutUserAnswer.essayAnswer,
+				selectedChoiceCorrect: questionChoice.isCorrect,
+				complexChoices: sql<Array<{ id: number; isCorrect: boolean }> | null>`case
+					when ${question.type} = 'multiple_choice_complex' then (
+						select coalesce(json_agg(json_build_object('id', choice.id, 'isCorrect', choice.is_correct)), '[]'::json)
+						from ${questionChoice} as choice
+						where choice.question_id = ${question.id}
+					)
+				end`,
 			})
 			.from(tryoutSubtestQuestion)
 			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
+			.leftJoin(
+				tryoutUserAnswer,
+				and(
+					eq(tryoutUserAnswer.attemptId, attemptId),
+					eq(tryoutUserAnswer.questionId, tryoutSubtestQuestion.questionId),
+				),
+			)
+			.leftJoin(questionChoice, eq(questionChoice.id, tryoutUserAnswer.selectedChoiceId))
 			.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds));
 	}
 
-	async function getChoiceCorrectnessByQuestionIds(
-		questionIds: number[],
-	): Promise<Array<{ questionId: number; id: number; isCorrect: boolean }>> {
-		if (questionIds.length === 0) return [];
-		return client
-			.select({ questionId: questionChoice.questionId, id: questionChoice.id, isCorrect: questionChoice.isCorrect })
-			.from(questionChoice)
-			.where(inArray(questionChoice.questionId, questionIds));
-	}
-
 	async function updateAttemptScores(attemptId: number, scores: TryoutScoreResult): Promise<void> {
-		if (scores.subtests.length > 0) {
-			const caseExpr = sql.join(
-				scores.subtests.map(
-					(subtestScore) =>
-						sql`WHEN ${tryoutSubtestAttempt.id} = ${subtestScore.subtestAttemptId} THEN ${subtestScore.score}::numeric`,
-				),
-				sql` `,
+		const attemptScore = client
+			.$with("attempt_score")
+			.as(
+				client
+					.update(tryoutAttempt)
+					.set({ score: scores.totalScore })
+					.where(eq(tryoutAttempt.id, attemptId))
+					.returning({ id: tryoutAttempt.id }),
 			);
-			const ids = scores.subtests.map((subtestScore) => subtestScore.subtestAttemptId);
-			await client
+		if (scores.subtests.length === 0) {
+			await client.with(attemptScore).select({ id: attemptScore.id }).from(attemptScore);
+			return;
+		}
+		const caseExpr = sql.join(
+			scores.subtests.map(
+				(subtestScore) =>
+					sql`WHEN ${tryoutSubtestAttempt.id} = ${subtestScore.subtestAttemptId} THEN ${subtestScore.score}::numeric`,
+			),
+			sql` `,
+		);
+		const subtestScores = client.$with("subtest_scores").as(
+			client
 				.update(tryoutSubtestAttempt)
 				.set({ score: sql`CASE ${caseExpr} END` })
-				.where(inArray(tryoutSubtestAttempt.id, ids));
-		}
-		await client.update(tryoutAttempt).set({ score: scores.totalScore }).where(eq(tryoutAttempt.id, attemptId));
+				.where(
+					inArray(
+						tryoutSubtestAttempt.id,
+						scores.subtests.map((subtestScore) => subtestScore.subtestAttemptId),
+					),
+				)
+				.returning({ id: tryoutSubtestAttempt.id }),
+		);
+		await client.with(subtestScores, attemptScore).select({ id: attemptScore.id }).from(attemptScore);
 	}
 
 	async function getExportSubtestScoresByAttemptIds(tryoutAttemptIds: number[]) {
@@ -1475,20 +1642,13 @@ export function createTryoutRepository(client: DbClient) {
 		lockAttemptByTryoutIdAndUserIdForUpdate,
 		getAttemptByTryoutIdAndUserId,
 		getAttemptWithSubtestAttemptsByTryoutIdAndUserId,
-		getOngoingAttemptByTryoutIdAndUserId,
-		isQuestionInSubtest,
 		getAttemptForSubmissionByTryoutIdAndUserId,
 		getAttemptForSubmissionById,
 		getAttemptForSubtestStartByTryoutIdAndUserId,
-		createAttempt,
-		createSubtestAttempt,
-		createSubtestAttempts,
-		updateAttemptBreakAndDeadline,
-		upsertAnswer,
-		toggleAnswerDoubtful,
+		createAttemptWithFirstSubtest,
+		applyTimelineWrites,
+		writeAnswerInActiveSubtest,
 		getExpiredOngoingAttemptIds,
-		finishSubtestAttempt,
-		finishAttempt,
 		getRankingsByTryoutId,
 		getRankingByTryoutIdAndUserId,
 		getSubtestsByTryoutId,
@@ -1510,9 +1670,7 @@ export function createTryoutRepository(client: DbClient) {
 		getRecentTryoutsWithCounts,
 		getSubtestAttemptScoreInputsByAttemptId,
 		getSubtestScoringInputsByTryoutIds,
-		getAnswersWithSelectedChoiceByAttemptId,
-		getSubtestQuestionsForScoringBySubtestIds,
-		getChoiceCorrectnessByQuestionIds,
+		getSubtestQuestionsForScoringBySubtestIdsAndAttemptId,
 		updateAttemptScores,
 		getExportSubtestScoresByAttemptIds,
 		getAffectedTryoutIdsByQuestionId,

@@ -1224,6 +1224,77 @@ describe("timer", () => {
 			).toHaveLength(0);
 		});
 
+		test("rejects saveAnswer and toggleRaguRagu for a question outside the ongoing subtest with zero mutations", async () => {
+			const { tryoutId } = await setupTwoSubtestTryout("foreign-question", true);
+			const started = await call(appRouter.tryout.start, { id: tryoutId }, options);
+
+			await expect(
+				call(
+					appRouter.tryout.saveAnswer,
+					{ tryoutId, questionId, answerType: "choice", selectedChoiceId: correctChoiceId },
+					options,
+				),
+			).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Soal tidak termasuk dalam subtes yang sedang aktif" });
+			await expect(call(appRouter.tryout.toggleRaguRagu, { tryoutId, questionId }, options)).rejects.toMatchObject({
+				code: "BAD_REQUEST",
+				message: "Soal tidak termasuk dalam subtes yang sedang aktif",
+			});
+
+			expect(await db.select().from(tryoutUserAnswer).where(eq(tryoutUserAnswer.attemptId, started.id))).toHaveLength(
+				0,
+			);
+		});
+
+		test("rejects saveAnswer and toggleRaguRagu while a break is active even with an ongoing subtest", async () => {
+			const { tryoutId, s1 } = await setupTwoSubtestTryout("break-guard");
+			const now = Date.now();
+			const [attemptRow] = await db
+				.insert(tryoutAttempt)
+				.values({ userId: id, tryoutId, deadline: new Date(now + 3_600_000), breakEndsAt: new Date(now + 60_000) })
+				.returning();
+			await db
+				.insert(tryoutSubtestAttempt)
+				.values({ tryoutAttemptId: attemptRow!.id, subtestId: s1.id, deadline: new Date(now + 1_800_000) });
+
+			await expect(
+				call(
+					appRouter.tryout.saveAnswer,
+					{ tryoutId, questionId, answerType: "choice", selectedChoiceId: correctChoiceId },
+					options,
+				),
+			).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Subtes belum dimulai" });
+			await expect(call(appRouter.tryout.toggleRaguRagu, { tryoutId, questionId }, options)).rejects.toMatchObject({
+				code: "BAD_REQUEST",
+				message: "Subtes belum dimulai",
+			});
+
+			expect(
+				await db.select().from(tryoutUserAnswer).where(eq(tryoutUserAnswer.attemptId, attemptRow!.id)),
+			).toHaveLength(0);
+		});
+
+		test("start opens the first subtest with its own duration and find reports question counts", async () => {
+			const { tryoutId, s1, s2 } = await setupTwoSubtestTryout("start-first-subtest");
+			const started = await call(appRouter.tryout.start, { id: tryoutId }, options);
+			if (!("overallDeadline" in started) || !started.overallDeadline) {
+				throw new Error("expected an overallDeadline on a new attempt");
+			}
+
+			const [firstSubtestAttempt] = await db
+				.select()
+				.from(tryoutSubtestAttempt)
+				.where(eq(tryoutSubtestAttempt.tryoutAttemptId, started.id));
+			expect(firstSubtestAttempt).toMatchObject({ subtestId: s1.id, status: "ongoing" });
+			expect(started.overallDeadline.getTime() - firstSubtestAttempt!.deadline.getTime()).toBe((30 + 1) * 60_000);
+
+			const found = await call(appRouter.tryout.find, { id: tryoutId }, options);
+			expect(found.subtests.map((subtest) => [subtest.id, subtest.questionCount])).toEqual([
+				[s1.id, 1],
+				[s2.id, 0],
+			]);
+			expect(found.currentSubtest?.deadline?.getTime()).toBe(firstSubtestAttempt!.deadline.getTime());
+		});
+
 		test("runScheduledJobs cron sweep marks expired ongoing subtests auto_submitted=true", async () => {
 			const { tryoutId, s1 } = await setupTwoSubtestTryout("cron-sweep");
 			const expiredAt = new Date(Date.now() - 60_000);
@@ -1560,6 +1631,105 @@ describe("break", () => {
 			expect(rows).toHaveLength(2);
 			const [savedAttempt] = await db.select().from(tryoutAttempt).where(eq(tryoutAttempt.id, attemptRow!.id));
 			expect(savedAttempt?.breakEndsAt).toBeNull();
+		});
+
+		test("submitTryout during a break finishes the attempt, clears the break, and closes the unstarted subtest", async () => {
+			const { tryoutId, subtests } = await setupScoredTryout("submit-during-break", [30, 30]);
+			const [s1, s2] = [subtests[0]!, subtests[1]!];
+			const q1 = createdQuestionIds[0]!;
+
+			const started = await call(appRouter.tryout.start, { id: tryoutId }, options);
+			await call(
+				appRouter.tryout.saveAnswer,
+				{ tryoutId, questionId: q1, answerType: "choice", selectedChoiceId: questionCorrectChoiceId.get(q1)! },
+				options,
+			);
+			await call(appRouter.tryout.submitSubtest, { tryoutId, subtestId: s1.id }, options);
+
+			expect(await call(appRouter.tryout.submitTryout, { tryoutId }, options)).toEqual({ success: true, score: 500 });
+
+			const [savedAttempt] = await db.select().from(tryoutAttempt).where(eq(tryoutAttempt.id, started.id));
+			expect(savedAttempt).toMatchObject({ status: "finished", breakEndsAt: null, score: 500 });
+			const subtestRows = await db
+				.select()
+				.from(tryoutSubtestAttempt)
+				.where(eq(tryoutSubtestAttempt.tryoutAttemptId, started.id));
+			expect(subtestRows.find((row) => row.subtestId === s1.id)).toMatchObject({ status: "finished", score: 1000 });
+			expect(subtestRows.find((row) => row.subtestId === s2.id)).toMatchObject({
+				status: "finished",
+				autoSubmitted: false,
+				score: 0,
+			});
+		});
+
+		test("scores complex-choice answers on submit, requiring every correct choice and no wrong one", async () => {
+			const complexQuestions = await db
+				.insert(question)
+				.values(
+					[1, 2].map((num) => ({
+						type: "multiple_choice_complex" as const,
+						content: `${id} soal kompleks ${num}`,
+						discussion: "Pembahasan",
+					})),
+				)
+				.returning();
+			createdQuestionIds.push(...complexQuestions.map((row) => row.id));
+			const choices = await db
+				.insert(questionChoice)
+				.values(
+					complexQuestions.flatMap((row) => [
+						{ questionId: row.id, content: "Benar 1", code: "A", isCorrect: true },
+						{ questionId: row.id, content: "Benar 2", code: "B", isCorrect: true },
+						{ questionId: row.id, content: "Salah", code: "C", isCorrect: false },
+					]),
+				)
+				.returning();
+			const choiceId = (questionId: number, code: string) =>
+				choices.find((choice) => choice.questionId === questionId && choice.code === code)!.id;
+
+			const [createdTryout] = await db
+				.insert(tryout)
+				.values({ title: `${id}-complex`, status: "published", category: "utbk" })
+				.returning();
+			createdTryoutIds.push(createdTryout!.id);
+			const [subtest] = await db
+				.insert(tryoutSubtest)
+				.values({ tryoutId: createdTryout!.id, name: "Kompleks", duration: 30, order: 1 })
+				.returning();
+			await db
+				.insert(tryoutSubtestQuestion)
+				.values(
+					complexQuestions.map((row, index) => ({ subtestId: subtest!.id, questionId: row.id, order: index + 1 })),
+				);
+
+			const [allCorrect, missingOne] = [complexQuestions[0]!.id, complexQuestions[1]!.id];
+			const tryoutId = createdTryout!.id;
+			await call(appRouter.tryout.start, { id: tryoutId }, options);
+			await call(
+				appRouter.tryout.saveAnswer,
+				{
+					tryoutId,
+					questionId: allCorrect,
+					answerType: "complex",
+					selectedChoiceIds: [choiceId(allCorrect, "A"), choiceId(allCorrect, "B")],
+				},
+				options,
+			);
+			await call(
+				appRouter.tryout.saveAnswer,
+				{
+					tryoutId,
+					questionId: missingOne,
+					answerType: "complex",
+					selectedChoiceIds: [choiceId(missingOne, "A")],
+				},
+				options,
+			);
+
+			expect(await call(appRouter.tryout.submitSubtest, { tryoutId, subtestId: subtest!.id }, options)).toMatchObject({
+				tryoutCompleted: true,
+				score: 500,
+			});
 		});
 
 		test("runScheduledJobs cron sweep inserts missing unstarted subtests before averaging scores", async () => {
