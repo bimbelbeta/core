@@ -21,7 +21,7 @@ This repo uses a single-context layout. See `docs/agents/domain.md`.
 - Custom hooks for reusable logic in `hooks/`
 - Don't clear `.turbo` or cache dirs
 - Read server data directly in each component with `useQuery` (TanStack Query caches it; no duplicate requests) and shared UI state with Zustand — pass only route params or local UI props, never `useQuery` data or fields derived from it (`data.id`, `data.deadline`, etc.)
-- NEVER add comments — code self-documenting
+- Keep code self-documenting — avoid routine comments; brief TL;DR comments are allowed for complex functions that humans need quick context for
 - **CRITICAL**: Run `bun build:packages` after API route changes (packages/api/src/features/*) — regenerates type defs for web/server apps
 - Run `bun lint:fix` and `bun check-types` when done
 

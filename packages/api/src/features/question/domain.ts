@@ -1,4 +1,4 @@
-import type { ChoiceRow, QuestionRow } from "./repository";
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 
 export const CHOICE_CODES = ["A", "B", "C", "D", "E", "F", "G"] as const;
 
@@ -32,7 +32,7 @@ export const QUESTION_VALIDATION_MESSAGES: Record<QuestionValidation["status"], 
 };
 
 export function validateQuestion(input: {
-	type: QuestionRow["type"];
+	type: QuestionType;
 	choices?: {
 		isCorrect: boolean;
 	}[];
@@ -62,7 +62,7 @@ export function hasInvalidChoiceIds(
 		content: string;
 		isCorrect: boolean;
 	}[],
-	existingChoices: ChoiceRow[],
+	existingChoices: Array<{ id: number; isCorrect: boolean }>,
 ) {
 	const existingIds = new Set(existingChoices.map((choice) => choice.id));
 	const receivedIds = new Set<number>();
@@ -82,7 +82,7 @@ export function didChoicesAffectScoring(
 				isCorrect: boolean;
 		  }[]
 		| undefined,
-	existingChoices: ChoiceRow[],
+	existingChoices: Array<{ id: number; isCorrect: boolean }>,
 ) {
 	if (incomingChoices === undefined) return false;
 	const existingById = new Map(existingChoices.map((choice) => [choice.id, choice]));

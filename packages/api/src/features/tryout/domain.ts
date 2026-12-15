@@ -2,7 +2,6 @@ import { createHash, randomBytes } from "node:crypto";
 import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
 import { readTiptapContent } from "@/lib/content-utils";
 import type { ReviewQuestion, TryoutQuestion } from "@/types/question";
-import type { SubmissionAttempt } from "./repository";
 
 export interface SubtestScoreResult {
 	subtestAttemptId: number;
@@ -604,8 +603,13 @@ export function areScoringMapsEqual(
 }
 
 export function toTimelineInput(
-	attempt: Pick<SubmissionAttempt, "status" | "deadline" | "breakEndsAt" | "subtestAttempts">,
-	subtests: NonNullable<SubmissionAttempt["tryout"]>["subtests"],
+	attempt: {
+		status: "not_started" | "ongoing" | "finished";
+		deadline: Date;
+		breakEndsAt: Date | null;
+		subtestAttempts: PersistedSubtestAttempt[];
+	},
+	subtests: Array<{ id: number; order: number; duration: number }>,
 ) {
 	return {
 		attemptStatus: attempt.status,
@@ -737,6 +741,74 @@ export function scoreAttempt({
 	};
 }
 
+export type ExportSubtestScoreData = {
+	subtestAttempts: Array<{ tryoutAttemptId: number; subtestId: number; score: number | null }>;
+	subtestQuestions: Array<{
+		subtestId: number;
+		questionId: number;
+		type: QuestionType;
+		essayCorrectAnswer: string | null;
+	}>;
+	userAnswers: Array<{
+		attemptId: number;
+		questionId: number;
+		selectedChoiceIds: number[] | null;
+		essayAnswer: string | null;
+		selectedChoiceCorrect: boolean | null;
+	}>;
+	complexChoices: Array<{ questionId: number; id: number; isCorrect: boolean }>;
+};
+
+function indexChoicesAndAnswers(
+	complexChoices: Array<{ questionId: number; id: number; isCorrect: boolean }>,
+	userAnswers: Array<ScoringAnswer & { attemptId: number; questionId: number }>,
+) {
+	const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
+	for (const choice of complexChoices) {
+		pushToGroup(choicesByQuestion, choice.questionId, { id: choice.id, isCorrect: choice.isCorrect });
+	}
+	const answersByAttempt = new Map<number, Map<number, ScoringAnswer>>();
+	for (const answer of userAnswers) {
+		let byQuestion = answersByAttempt.get(answer.attemptId);
+		if (!byQuestion) {
+			byQuestion = new Map();
+			answersByAttempt.set(answer.attemptId, byQuestion);
+		}
+		byQuestion.set(answer.questionId, answer);
+	}
+	return { choicesByQuestion, answersByAttempt };
+}
+
+export function computeExportSubtestScores(data: ExportSubtestScoreData) {
+	const questionsBySubtest = new Map<number, number[]>();
+	const questionById = new Map<number, ScoringQuestion>();
+	for (const row of data.subtestQuestions) {
+		pushToGroup(questionsBySubtest, row.subtestId, row.questionId);
+		if (!questionById.has(row.questionId)) {
+			questionById.set(row.questionId, { type: row.type, essayCorrectAnswer: row.essayCorrectAnswer });
+		}
+	}
+
+	const { choicesByQuestion, answersByAttempt } = indexChoicesAndAnswers(data.complexChoices, data.userAnswers);
+
+	return data.subtestAttempts.map((subtestAttempt) => {
+		const questionIds = questionsBySubtest.get(subtestAttempt.subtestId) ?? [];
+		const correctCount = countCorrectAnswers(
+			questionIds,
+			answersByAttempt.get(subtestAttempt.tryoutAttemptId),
+			questionById,
+			choicesByQuestion,
+		);
+		return {
+			tryoutAttemptId: subtestAttempt.tryoutAttemptId,
+			subtestId: subtestAttempt.subtestId,
+			score: subtestAttempt.score,
+			correctCount,
+			questionCount: questionIds.length,
+		};
+	});
+}
+
 export function computeRecalculatedScores(data: RecalculationScoringData): {
 	subtestUpdates: Array<{ id: number; score: number }>;
 	attemptUpdates: Array<{ id: number; score: number }>;
@@ -747,19 +819,7 @@ export function computeRecalculatedScores(data: RecalculationScoringData): {
 		pushToGroup(questionsBySubtest, row.subtestId, row.questionId);
 	}
 	const questionById = new Map(data.questions.map((row) => [row.id, row]));
-	const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
-	for (const choice of data.complexChoices) {
-		pushToGroup(choicesByQuestion, choice.questionId, { id: choice.id, isCorrect: choice.isCorrect });
-	}
-	const answersByAttempt = new Map<number, Map<number, ScoringAnswer>>();
-	for (const answer of data.userAnswers) {
-		let byQuestion = answersByAttempt.get(answer.attemptId);
-		if (!byQuestion) {
-			byQuestion = new Map();
-			answersByAttempt.set(answer.attemptId, byQuestion);
-		}
-		byQuestion.set(answer.questionId, answer);
-	}
+	const { choicesByQuestion, answersByAttempt } = indexChoicesAndAnswers(data.complexChoices, data.userAnswers);
 	const subtestsByTryout = new Map<number, typeof data.subtests>();
 	for (const subtest of data.subtests) {
 		pushToGroup(subtestsByTryout, subtest.tryoutId, subtest);

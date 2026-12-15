@@ -13,6 +13,7 @@ import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
 import { useDebounceValue } from "@/hooks/use-debounce-value";
+import { isRecord } from "@/lib/content-text";
 import { orpc } from "@/lib/orpc";
 import { extractYouTubeId } from "@/lib/youtube";
 import {
@@ -98,7 +99,7 @@ function VideoEditorForm({
 	const form = useAppForm({
 		defaultValues: {
 			videoUrl: initialVideo?.videoUrl || "",
-			content: (initialVideo?.content as Record<string, unknown>) || {},
+			content: isRecord(initialVideo?.content) ? initialVideo.content : {},
 		},
 		onSubmit: async ({ value }) => {
 			saveMutation.mutate({

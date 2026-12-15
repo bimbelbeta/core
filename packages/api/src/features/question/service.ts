@@ -79,18 +79,20 @@ async function reconcileChoices(
 	const usedCodes = new Set(
 		existingChoices.filter((choice) => incomingIds.has(choice.id)).map((choice) => choice.code),
 	);
+	const toUpdate: Array<{ id: number; content: string; isCorrect: boolean }> = [];
+	const toCreate: Array<{ questionId: number; code: string; content: string; isCorrect: boolean }> = [];
 	for (const choice of choices) {
 		if (choice.id !== undefined && choice.id > 0) {
 			const existing = existingChoices.find((item) => item.id === choice.id);
 			if (existing && (existing.content !== choice.content || existing.isCorrect !== choice.isCorrect)) {
-				await questionRepository.updateChoice(choice.id, { content: choice.content, isCorrect: choice.isCorrect });
+				toUpdate.push({ id: choice.id, content: choice.content, isCorrect: choice.isCorrect });
 			}
 			continue;
 		}
 		const nextCode = CHOICE_CODES.find((code) => !usedCodes.has(code));
 		if (nextCode) {
 			usedCodes.add(nextCode);
-			await questionRepository.createChoice({
+			toCreate.push({
 				questionId,
 				code: nextCode,
 				content: choice.content,
@@ -98,6 +100,8 @@ async function reconcileChoices(
 			});
 		}
 	}
+	if (toUpdate.length > 0) await questionRepository.updateChoices(toUpdate);
+	if (toCreate.length > 0) await questionRepository.createChoices(toCreate);
 }
 
 const noopQuestionTryoutRepository: QuestionTryoutRepository = {

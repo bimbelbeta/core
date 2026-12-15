@@ -34,6 +34,7 @@ import type { RankingCursor } from "@/lib/pagination/cursor";
 import { escapeLikePattern } from "@/lib/utils";
 import {
 	type ActiveSubtestQuestionRow,
+	type ExportSubtestScoreData,
 	type RecalculationScoringData,
 	type SubtestQuestionRow,
 	type TryoutScoreResult,
@@ -1209,80 +1210,74 @@ export function createTryoutRepository(client: DbClient) {
 		await client.with(subtestScores, attemptScore).select({ id: attemptScore.id }).from(attemptScore);
 	}
 
-	async function getExportSubtestScoresByAttemptIds(tryoutAttemptIds: number[]) {
-		if (tryoutAttemptIds.length === 0) return [];
-		const isCorrect = sql<boolean>`
-			case
-				when ${question.type} = 'multiple_choice' then exists (
-					select 1
-					from ${questionChoice}
-					where ${questionChoice.id} = ${tryoutUserAnswer.selectedChoiceId}
-					and ${questionChoice.isCorrect}
-				)
-				when ${question.type} = 'multiple_choice_complex' then
-					${tryoutUserAnswer.selectedChoiceIds} is not null
-					and exists (
-						select 1
-						from ${questionChoice}
-						where ${questionChoice.questionId} = ${question.id}
-						and ${questionChoice.isCorrect}
-					)
-					and not exists (
-						select 1
-						from ${questionChoice}
-						where ${questionChoice.questionId} = ${question.id}
-						and (
-							(${questionChoice.isCorrect} and not (${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds})))
-							or (not ${questionChoice.isCorrect} and ${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds}))
-						)
-					)
-					and not exists (
-						select 1
-						from unnest(${tryoutUserAnswer.selectedChoiceIds}) as selected_id
-						where not exists (
-							select 1
-							from ${questionChoice}
-							where ${questionChoice.questionId} = ${question.id}
-							and ${questionChoice.id} = selected_id
-						)
-					)
-				when ${question.type} = 'essay' then
-					${tryoutUserAnswer.essayAnswer} is not null
-					and ${question.essayCorrectAnswer} is not null
-					and btrim(${tryoutUserAnswer.essayAnswer}) <> ''
-					and btrim(${question.essayCorrectAnswer}) <> ''
-					and lower(btrim(${tryoutUserAnswer.essayAnswer})) = lower(btrim(${question.essayCorrectAnswer}))
-				else false
-			end
-		`;
+	async function getExportSubtestScoreDataByAttemptIds(tryoutAttemptIds: number[]): Promise<ExportSubtestScoreData> {
+		if (tryoutAttemptIds.length === 0) {
+			return { subtestAttempts: [], subtestQuestions: [], userAnswers: [], complexChoices: [] };
+		}
 
-		return client
+		const subtestAttempts = await client
 			.select({
 				tryoutAttemptId: tryoutSubtestAttempt.tryoutAttemptId,
 				subtestId: tryoutSubtestAttempt.subtestId,
 				score: tryoutSubtestAttempt.score,
-				correctCount: sql<number>`count(*) filter (where ${isCorrect})`.mapWith(Number),
-				questionCount: sql<number>`count(${question.id})`.mapWith(Number),
 			})
 			.from(tryoutSubtestAttempt)
 			.innerJoin(tryoutSubtest, eq(tryoutSubtest.id, tryoutSubtestAttempt.subtestId))
-			.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtestAttempt.subtestId))
-			.leftJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
-			.leftJoin(
-				tryoutUserAnswer,
-				and(
-					eq(tryoutUserAnswer.attemptId, tryoutSubtestAttempt.tryoutAttemptId),
-					eq(tryoutUserAnswer.questionId, tryoutSubtestQuestion.questionId),
-				),
-			)
 			.where(inArray(tryoutSubtestAttempt.tryoutAttemptId, tryoutAttemptIds))
-			.groupBy(
-				tryoutSubtestAttempt.tryoutAttemptId,
-				tryoutSubtestAttempt.subtestId,
-				tryoutSubtestAttempt.score,
-				tryoutSubtest.order,
-			)
 			.orderBy(asc(tryoutSubtestAttempt.tryoutAttemptId), asc(tryoutSubtest.order));
+
+		const subtestIds = Array.from(new Set(subtestAttempts.map((row) => row.subtestId)));
+		if (subtestIds.length === 0) {
+			return { subtestAttempts, subtestQuestions: [], userAnswers: [], complexChoices: [] };
+		}
+
+		const subtestQuestions = await client
+			.select({
+				subtestId: tryoutSubtestQuestion.subtestId,
+				questionId: tryoutSubtestQuestion.questionId,
+				type: question.type,
+				essayCorrectAnswer: question.essayCorrectAnswer,
+			})
+			.from(tryoutSubtestQuestion)
+			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
+			.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds));
+
+		const questionIds = Array.from(new Set(subtestQuestions.map((row) => row.questionId)));
+		if (questionIds.length === 0) {
+			return { subtestAttempts, subtestQuestions, userAnswers: [], complexChoices: [] };
+		}
+
+		const complexQuestionIds = Array.from(
+			new Set(subtestQuestions.filter((row) => row.type === "multiple_choice_complex").map((row) => row.questionId)),
+		);
+
+		const [userAnswers, complexChoices] = await Promise.all([
+			client
+				.select({
+					attemptId: tryoutUserAnswer.attemptId,
+					questionId: tryoutUserAnswer.questionId,
+					selectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
+					essayAnswer: tryoutUserAnswer.essayAnswer,
+					selectedChoiceCorrect: questionChoice.isCorrect,
+				})
+				.from(tryoutUserAnswer)
+				.leftJoin(questionChoice, eq(questionChoice.id, tryoutUserAnswer.selectedChoiceId))
+				.where(
+					and(inArray(tryoutUserAnswer.attemptId, tryoutAttemptIds), inArray(tryoutUserAnswer.questionId, questionIds)),
+				),
+			complexQuestionIds.length > 0
+				? client
+						.select({
+							questionId: questionChoice.questionId,
+							id: questionChoice.id,
+							isCorrect: questionChoice.isCorrect,
+						})
+						.from(questionChoice)
+						.where(inArray(questionChoice.questionId, complexQuestionIds))
+				: [],
+		]);
+
+		return { subtestAttempts, subtestQuestions, userAnswers, complexChoices };
 	}
 
 	async function getAffectedTryoutIdsByQuestionId(questionId: number): Promise<number[]> {
@@ -1610,7 +1605,7 @@ export function createTryoutRepository(client: DbClient) {
 		getSubtestScoringInputsByTryoutIds,
 		getSubtestQuestionsForScoringBySubtestIdsAndAttemptId,
 		updateAttemptScores,
-		getExportSubtestScoresByAttemptIds,
+		getExportSubtestScoreDataByAttemptIds,
 		getAffectedTryoutIdsByQuestionId,
 		getAffectedTryoutIdsByChoiceId,
 		getTryoutIdBySubtestId,

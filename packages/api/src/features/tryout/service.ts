@@ -16,6 +16,7 @@ import {
 	areScoringMapsEqual,
 	availabilityOf,
 	calcTryoutMaxScore,
+	computeExportSubtestScores,
 	computeOverallDeadline,
 	computeRecalculatedScores,
 	flattenReviewQuestions,
@@ -189,6 +190,11 @@ async function recalculateTryoutScores(tryoutRepository: TryoutRepository, tryou
 	if (!data) return;
 	const { subtestUpdates, attemptUpdates } = computeRecalculatedScores(data);
 	await tryoutRepository.updateBatchAttemptScores(subtestUpdates, attemptUpdates);
+}
+
+async function getExportSubtestScores(tryoutRepository: TryoutRepository, attemptIds: number[]) {
+	const data = await tryoutRepository.getExportSubtestScoreDataByAttemptIds(attemptIds);
+	return computeExportSubtestScores(data);
 }
 
 const NO_TIMELINE_WRITES: TimelineWrites = {
@@ -512,7 +518,10 @@ export function createTryoutService({
 			]);
 			const scores =
 				attempts.length > 0
-					? await tryoutRepository.getExportSubtestScoresByAttemptIds(attempts.map((attempt) => attempt.id))
+					? await getExportSubtestScores(
+							tryoutRepository,
+							attempts.map((attempt) => attempt.id),
+						)
 					: [];
 			const scoresByAttemptId = new Map<number, (typeof scores)[number][]>();
 
@@ -955,7 +964,7 @@ export function createTryoutService({
 
 			const [scoringInputs, subtestScoreRows, userAttempts] = await Promise.all([
 				tryoutRepository.getSubtestScoringInputsByTryoutIds([attempt.tryout.id]),
-				tryoutRepository.getExportSubtestScoresByAttemptIds([attempt.id]),
+				getExportSubtestScores(tryoutRepository, [attempt.id]),
 				tryoutRepository.getFinishedAttemptsByTryoutIdAndUserId(attempt.tryout.id, caller.id),
 			]);
 			const countsBySubtestId = new Map(

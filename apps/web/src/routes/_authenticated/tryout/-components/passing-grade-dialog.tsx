@@ -10,6 +10,8 @@ export function PassingGradeTable() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const scrollRef = useRef<HTMLDivElement>(null);
 
+	const initialPageParam = (): string | undefined => undefined;
+
 	const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
 		orpc.university.listPrograms.infiniteOptions({
 			input: (pageParam) => ({
@@ -18,7 +20,7 @@ export function PassingGradeTable() {
 				search: searchQuery || undefined,
 			}),
 			getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
-			initialPageParam: undefined as string | undefined,
+			initialPageParam: initialPageParam(),
 		}),
 	);
 
