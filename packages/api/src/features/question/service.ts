@@ -1,4 +1,5 @@
 import { db } from "@bimbelbeta/db";
+import { computeRecalculatedScores } from "@/features/tryout/domain";
 import { createTryoutRepository } from "@/features/tryout/repository";
 import { normalizeQuestionContent, readTiptapContent } from "@/lib/content-utils";
 import { DomainError } from "@/lib/domain-error";
@@ -102,8 +103,17 @@ async function reconcileChoices(
 const noopQuestionTryoutRepository: QuestionTryoutRepository = {
 	getAffectedTryoutIdsByQuestionId: async () => [],
 	getAffectedTryoutIdsByChoiceId: async () => [],
-	recalculateTryoutScores: async () => {},
+	getRecalculationScoringDataByTryoutIds: async () => undefined,
+	updateBatchAttemptScores: async () => {},
 };
+
+async function recalculateTryoutScores(tryoutRepository: QuestionTryoutRepository, tryoutIds: number[]) {
+	if (tryoutIds.length === 0) return;
+	const data = await tryoutRepository.getRecalculationScoringDataByTryoutIds(tryoutIds);
+	if (!data) return;
+	const { subtestUpdates, attemptUpdates } = computeRecalculatedScores(data);
+	await tryoutRepository.updateBatchAttemptScores(subtestUpdates, attemptUpdates);
+}
 
 export type QuestionServiceDependencies = {
 	questionRepository: QuestionRepository;
@@ -216,7 +226,7 @@ export function createQuestionService({
 				const choicesChanged = type !== "essay" && didChoicesAffectScoring(input.choices, existingChoices);
 				if (isTypeChange || essayKeyChanged || choicesChanged) {
 					const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(input.id);
-					if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
+					await recalculateTryoutScores(tryoutRepository, tryoutIds);
 				}
 			});
 		},
@@ -225,7 +235,7 @@ export function createQuestionService({
 				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(input.id);
 				const removed = await questionRepository.deleteQuestion(input.id);
 				if (!removed) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
-				if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
+				await recalculateTryoutScores(tryoutRepository, tryoutIds);
 			});
 		},
 		async getQuestionImages(input: { limit?: number; after?: string; before?: string; search?: string }) {
@@ -263,7 +273,7 @@ export function createQuestionService({
 				});
 				if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat choice");
 				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(input.questionId);
-				if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
+				await recalculateTryoutScores(tryoutRepository, tryoutIds);
 				return { id: created.id };
 			});
 		},
@@ -295,7 +305,7 @@ export function createQuestionService({
 				if (!updated) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
 				if (input.isCorrect !== undefined && input.isCorrect !== existing.isCorrect) {
 					const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(existing.questionId);
-					if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
+					await recalculateTryoutScores(tryoutRepository, tryoutIds);
 				}
 			});
 		},
@@ -304,7 +314,7 @@ export function createQuestionService({
 				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByChoiceId(input.id);
 				const removed = await questionRepository.deleteChoice(input.id);
 				if (!removed) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
-				if (tryoutIds.length > 0) await tryoutRepository.recalculateTryoutScores(tryoutIds);
+				await recalculateTryoutScores(tryoutRepository, tryoutIds);
 			});
 		},
 		async getQuestion(input: { id: number }) {

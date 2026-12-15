@@ -261,7 +261,10 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 
 export type QuestionTryoutRepository = Pick<
 	TryoutRepository,
-	"getAffectedTryoutIdsByQuestionId" | "getAffectedTryoutIdsByChoiceId" | "recalculateTryoutScores"
+	| "getAffectedTryoutIdsByQuestionId"
+	| "getAffectedTryoutIdsByChoiceId"
+	| "getRecalculationScoringDataByTryoutIds"
+	| "updateBatchAttemptScores"
 >;
 
 export type QuestionTransaction = {

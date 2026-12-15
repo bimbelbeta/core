@@ -15,14 +15,12 @@ import { pickDefined } from "@/lib/utils";
 import {
 	areScoringMapsEqual,
 	availabilityOf,
-	calcTotalScore,
 	calcTryoutMaxScore,
 	computeOverallDeadline,
-	countCorrectAnswers,
+	computeRecalculatedScores,
 	flattenReviewQuestions,
 	flattenTryoutQuestions,
 	generateAccessCode,
-	getScoreFromMap,
 	hashAccessCode,
 	isTkaCategory,
 	planMissingSubtestsForFinalization,
@@ -30,7 +28,7 @@ import {
 	planSubmitSubtest,
 	pushToGroup,
 	reconcileTimeline,
-	type SubtestScoreResult,
+	scoreAttempt as scoreAttemptDomain,
 	type TimelineMutation,
 	toTimelineInput,
 	type TryoutScoreResult,
@@ -160,40 +158,31 @@ async function calculateScores(
 		}
 	}
 
-	const subtestScores: SubtestScoreResult[] = [];
-	const subtestScoreBySubtestId = new Map<number, number>();
+	const subtestAttemptBySubtestId = new Map(subtestAttempts.map((sa) => [sa.subtestId, sa]));
+	const subtests = allSubtestIds.map((subtestId) => {
+		const subtestAttempt = subtestAttemptBySubtestId.get(subtestId);
+		return {
+			subtestId,
+			subtestAttemptId: subtestAttempt?.id,
+			scoringMap: subtestAttempt?.scoringMap,
+		};
+	});
 
-	for (const subtestAttempt of subtestAttempts) {
-		const subtestQuestionIds = questionsBySubtest.get(subtestAttempt.subtestId) ?? [];
-		if (subtestQuestionIds.length === 0) {
-			continue;
-		}
+	return scoreAttemptDomain({
+		category,
+		subtests,
+		questionsBySubtest,
+		questionById: questionMap,
+		choicesByQuestion,
+		answerByQuestion: questionMap,
+	});
+}
 
-		const totalCount = subtestQuestionIds.length;
-		const correctCount = countCorrectAnswers(subtestQuestionIds, questionMap, questionMap, choicesByQuestion);
-
-		const score = getScoreFromMap(subtestAttempt.scoringMap, correctCount, totalCount, category);
-		subtestScoreBySubtestId.set(subtestAttempt.subtestId, score);
-		subtestScores.push({
-			subtestAttemptId: subtestAttempt.id,
-			subtestId: subtestAttempt.subtestId,
-			score,
-			correct: correctCount,
-			total: totalCount,
-		});
-	}
-
-	const scoresForTotal: number[] = [];
-	for (const subtestId of allSubtestIds) {
-		const subtestQuestionIds = questionsBySubtest.get(subtestId) ?? [];
-		if (subtestQuestionIds.length === 0) {
-			continue;
-		}
-		scoresForTotal.push(subtestScoreBySubtestId.get(subtestId) ?? 0);
-	}
-
-	const totalScore = calcTotalScore(scoresForTotal, category);
-	return { subtests: subtestScores, totalScore };
+async function recalculateTryoutScores(tryoutRepository: TryoutRepository, tryoutIds: number[]): Promise<void> {
+	const data = await tryoutRepository.getRecalculationScoringDataByTryoutIds(tryoutIds);
+	if (!data) return;
+	const { subtestUpdates, attemptUpdates } = computeRecalculatedScores(data);
+	await tryoutRepository.updateBatchAttemptScores(subtestUpdates, attemptUpdates);
 }
 
 const NO_TIMELINE_WRITES: TimelineWrites = {
@@ -400,7 +389,7 @@ export function createTryoutService({
 				if (!updated) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 				if (input.category !== undefined && isTkaCategory(existing.category) !== isTkaCategory(input.category)) {
-					await tryoutRepository.recalculateTryoutScores([input.id]);
+					await recalculateTryoutScores(tryoutRepository, [input.id]);
 				}
 			});
 
@@ -604,7 +593,7 @@ export function createTryoutService({
 				if (input.scoringMap !== undefined && !areScoringMapsEqual(existing.scoringMap, input.scoringMap)) {
 					const parentTryout = await tryoutRepository.getTryoutById(existing.tryoutId);
 					if (parentTryout && !isTkaCategory(parentTryout.category)) {
-						await tryoutRepository.recalculateTryoutScores([existing.tryoutId]);
+						await recalculateTryoutScores(tryoutRepository, [existing.tryoutId]);
 					}
 				}
 			});
@@ -619,7 +608,7 @@ export function createTryoutService({
 				if (!removed) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
 
 				const affectedTryoutId = tryoutId ?? removed.tryoutId;
-				await tryoutRepository.recalculateTryoutScores([affectedTryoutId]);
+				await recalculateTryoutScores(tryoutRepository, [affectedTryoutId]);
 			});
 			return { message: "Subtest berhasil dihapus" };
 		},
@@ -657,7 +646,7 @@ export function createTryoutService({
 				]);
 
 				if (tryoutId !== undefined) {
-					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}
 			});
 
@@ -691,7 +680,7 @@ export function createTryoutService({
 				);
 
 				if (tryoutId !== undefined) {
-					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}
 
 				return newQuestionIds.length;
@@ -712,7 +701,7 @@ export function createTryoutService({
 				const tryoutId = await tryoutRepository.getTryoutIdBySubtestId(input.subtestId);
 				const removed = await tryoutRepository.deleteSubtestQuestions(input.subtestId, input.questionIds);
 				if (removed.length > 0 && tryoutId !== undefined) {
-					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}
 				return removed.length;
 			});
@@ -735,7 +724,7 @@ export function createTryoutService({
 				const removed = await tryoutRepository.deleteSubtestQuestions(input.subtestId, [input.questionId]);
 				if (removed.length === 0) throw new DomainError("NOT_FOUND", "Question di subtest tidak ditemukan");
 				if (tryoutId !== undefined) {
-					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}
 			});
 			return { message: "Question berhasil dihapus dari subtest" };

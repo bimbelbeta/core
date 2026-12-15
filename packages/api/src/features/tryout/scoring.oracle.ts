@@ -5,8 +5,10 @@
  * `src/features/tryout/domain.ts#scoreMultipleChoice`,
  * `src/features/tryout/domain.ts#scoreComplexChoice`,
  * `src/features/tryout/domain.ts#scoreEssay`,
- * `src/features/tryout/domain.ts#calcTotalScore`, and
- * `src/features/tryout/domain.ts#calcTryoutMaxScore`.
+ * `src/features/tryout/domain.ts#calcTotalScore`,
+ * `src/features/tryout/domain.ts#calcTryoutMaxScore`,
+ * `src/features/tryout/domain.ts#scoreAttempt`, and
+ * `src/features/tryout/domain.ts#computeRecalculatedScores`.
  *
  * ```ts
  * getScoreFromMap(map, 3, 5)           // → map["3"] if present, else round((3/5)*1000)
@@ -15,6 +17,7 @@
  * scoreEssay("  Abc ", "abc")          // → true iff trimmed non-empty strings match case-insensitively
  * calcTotalScore([500, 750, 250])      // → 500 (rounded mean, order-independent, 0 if empty)
  * calcTryoutMaxScore(subtests)         // → calcTotalScore of full-correct scores for questionCount > 0
+ * scoreAttempt(input)                  // → subtest scores + totalScore matching computeRecalculatedScores
  * ```
  *
  * Why does `scoreComplexChoice([], [{ id: 1, isCorrect: false }])` return
@@ -49,6 +52,12 @@
  *   `getScoreFromMap(s.scoringMap, s.questionCount, s.questionCount)` over
  *   subtests with `questionCount > 0` (`scoring.test.ts:135-165`; Decision by
  *   sultandevin, 2026-12-08).
+ * - For every attempt across UTBK and TKA categories, subtests (including empty
+ *   and unattempted subtests), questions, choices, and answers, `scoreAttempt`
+ *   scores each attempted subtest (`0` when empty, else mapped/linear/TKA score
+ *   of its correct answers) and averages all non-empty subtests (counting
+ *   unattempted non-empty subtests as `0`), and `computeRecalculatedScores`
+ *   produces the exact same subtest and attempt scores (Issue #231).
  *
  * The model computes every expected boolean and integer independently from set
  * equality, string normalization, and arithmetic mean. Drivers wrap calls to
@@ -58,17 +67,22 @@
  * - `getScoreFromMap` assumes callers pass `0 <= correctCount <= totalCount`.
  */
 
-import type { TryoutCategory } from "@bimbelbeta/contract/common/enums";
+import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
 import { differs, type Observation, oracleProperty, pass, violation } from "@tanstack/oracles";
 import fc from "fast-check";
 import {
 	calcTotalScore,
 	calcTryoutMaxScore,
+	computeRecalculatedScores,
 	getScoreFromMap,
 	isTkaCategory,
+	type RecalculationScoringData,
+	scoreAttempt,
 	scoreComplexChoice,
 	scoreEssay,
 	scoreMultipleChoice,
+	type ScoringAnswer,
+	type ScoringQuestion,
 	type SubtestMaxScoreInput,
 } from "./domain";
 
@@ -871,6 +885,508 @@ oracleProperty({
 						? { ...observation, value: { total: 72.22, maxScore: 1000 } }
 						: observation,
 				),
+		},
+	],
+});
+
+type GeneratedQuestionSpec = {
+	type: QuestionType;
+	essayCorrect: string;
+	choiceFlags: boolean[];
+	presentInQuestionMap: boolean;
+	hasChoicesInMap: boolean;
+};
+
+type GeneratedSubtestSpec = {
+	questionIndices: number[];
+	attempted: boolean;
+	hasMap: boolean;
+	mappedOneScore: number;
+};
+
+type GeneratedAnswerSpec = {
+	questionIndex: number;
+	mcCorrect: boolean;
+	selectedChoiceIds: number[] | null;
+	essayText: string;
+};
+
+type AttemptScoringHistory = {
+	category: TryoutCategory;
+	includeTryoutRow: boolean;
+	questions: GeneratedQuestionSpec[];
+	subtests: GeneratedSubtestSpec[];
+	attemptAnswers: Array<GeneratedAnswerSpec[] | null>;
+};
+
+const attemptScoringHistoryArb: fc.Arbitrary<AttemptScoringHistory> = fc.record({
+	category: fc.constantFrom("utbk", "sd", "smp", "sma"),
+	includeTryoutRow: fc.boolean(),
+	questions: fc.array(
+		fc.record({
+			type: fc.constantFrom("multiple_choice", "multiple_choice_complex", "essay"),
+			essayCorrect: fc.constantFrom("abc", "  Foo ", ""),
+			choiceFlags: fc.array(fc.boolean(), { minLength: 0, maxLength: 4 }),
+			presentInQuestionMap: fc.boolean(),
+			hasChoicesInMap: fc.boolean(),
+		}),
+		{ minLength: 0, maxLength: 6 },
+	),
+	subtests: fc.array(
+		fc.record({
+			questionIndices: fc.array(fc.integer({ min: 0, max: 5 }), { minLength: 0, maxLength: 4 }),
+			attempted: fc.boolean(),
+			hasMap: fc.boolean(),
+			mappedOneScore: fc.integer({ min: 0, max: 1000 }),
+		}),
+		{ minLength: 0, maxLength: 4 },
+	),
+	attemptAnswers: fc.array(
+		fc.option(
+			fc.array(
+				fc.record({
+					questionIndex: fc.integer({ min: 0, max: 5 }),
+					mcCorrect: fc.boolean(),
+					selectedChoiceIds: fc.option(fc.array(fc.integer({ min: 1, max: 5 }), { minLength: 0, maxLength: 4 }), {
+						nil: null,
+					}),
+					essayText: fc.constantFrom("ABC", " foo  ", "wrong", ""),
+				}),
+				{ minLength: 0, maxLength: 6 },
+			),
+			{ nil: null },
+		),
+		{ minLength: 1, maxLength: 3 },
+	),
+});
+
+function modelIsTka(category: TryoutCategory) {
+	return category === "sd" || category === "smp" || category === "sma";
+}
+
+function modelSubtestScore(
+	scoringMap: Record<string, number> | null | undefined,
+	correctCount: number,
+	totalCount: number,
+	category: TryoutCategory,
+) {
+	if (modelIsTka(category)) {
+		if (totalCount === 0) return 0;
+		return Math.round((correctCount / totalCount) * 10000) / 100;
+	}
+	return modelScoreFromMap(scoringMap, correctCount, totalCount);
+}
+
+function modelTotalScore(scores: number[], category: TryoutCategory) {
+	if (scores.length === 0) return 0;
+	const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+	return modelIsTka(category) ? Math.round(average * 100) / 100 : Math.round(average);
+}
+
+function modelIsAnswerCorrect(
+	questionData: ScoringQuestion,
+	answer: ScoringAnswer,
+	choices: Array<{ id: number; isCorrect: boolean }>,
+) {
+	if (questionData.type === "multiple_choice") return answer.selectedChoiceCorrect === true;
+	if (questionData.type === "multiple_choice_complex") {
+		const correctIds = new Set(choices.filter((choice) => choice.isCorrect).map((choice) => choice.id));
+		if (correctIds.size === 0) return false;
+		const selectedIds = new Set(answer.selectedChoiceIds ?? []);
+		if (selectedIds.size !== correctIds.size) return false;
+		for (const id of correctIds) {
+			if (!selectedIds.has(id)) return false;
+		}
+		return true;
+	}
+	const userEssay = (answer.essayAnswer ?? "").trim().toLowerCase();
+	const correctEssay = (questionData.essayCorrectAnswer ?? "").trim().toLowerCase();
+	return userEssay.length > 0 && correctEssay.length > 0 && userEssay === correctEssay;
+}
+
+oracleProperty({
+	id: "scoring/attempt-and-recalculation-parity",
+	owns: ["src/features/tryout/domain.ts#scoreAttempt", "src/features/tryout/domain.ts#computeRecalculatedScores"],
+	law: {
+		statement:
+			"For every tryout category, subtests (including empty and unattempted subtests), questions, choices, and answers, scoreAttempt scores each attempted subtest (0 when empty, else category-appropriate score of its correct answers) and averages all non-empty subtests (counting unattempted non-empty subtests as 0), and computeRecalculatedScores produces identical subtest and total scores.",
+		authority: "Issue #231; Decision by user, 2026-12-15",
+		limits: "Covers up to 6 questions, 4 subtests, and 3 finished attempts per history.",
+	},
+	histories: {
+		arbitrary: attemptScoringHistoryArb,
+		states: [
+			"all-question-types",
+			"empty-and-unattempted-subtests",
+			"no-answers-and-missing-question",
+			"missing-tryout-fallback",
+		],
+		runs: 120,
+		fixedSeeds: [1, 42],
+		constructed: [
+			{
+				name: "all-question-types",
+				enters: ["all-question-types"],
+				build: (): AttemptScoringHistory => ({
+					category: "utbk",
+					includeTryoutRow: true,
+					questions: [
+						{
+							type: "multiple_choice",
+							essayCorrect: "",
+							choiceFlags: [],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+						{
+							type: "multiple_choice_complex",
+							essayCorrect: "",
+							choiceFlags: [true, true, false],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+						{
+							type: "essay",
+							essayCorrect: "  Foo ",
+							choiceFlags: [],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+					],
+					subtests: [
+						{ questionIndices: [0, 1, 2], attempted: true, hasMap: true, mappedOneScore: 650 },
+						{ questionIndices: [1], attempted: true, hasMap: false, mappedOneScore: 0 },
+					],
+					attemptAnswers: [
+						[
+							{ questionIndex: 0, mcCorrect: true, selectedChoiceIds: null, essayText: "" },
+							{ questionIndex: 1, mcCorrect: false, selectedChoiceIds: [1, 2], essayText: "" },
+							{ questionIndex: 2, mcCorrect: false, selectedChoiceIds: null, essayText: " foo  " },
+						],
+						[{ questionIndex: 1, mcCorrect: false, selectedChoiceIds: null, essayText: "" }],
+					],
+				}),
+			},
+			{
+				name: "empty-and-unattempted-subtests",
+				enters: ["empty-and-unattempted-subtests"],
+				build: (): AttemptScoringHistory => ({
+					category: "sma",
+					includeTryoutRow: true,
+					questions: [
+						{
+							type: "multiple_choice",
+							essayCorrect: "",
+							choiceFlags: [],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+					],
+					subtests: [
+						{ questionIndices: [], attempted: true, hasMap: true, mappedOneScore: 500 },
+						{ questionIndices: [], attempted: false, hasMap: false, mappedOneScore: 0 },
+						{ questionIndices: [0], attempted: false, hasMap: false, mappedOneScore: 0 },
+						{ questionIndices: [0], attempted: true, hasMap: false, mappedOneScore: 0 },
+					],
+					attemptAnswers: [[{ questionIndex: 0, mcCorrect: true, selectedChoiceIds: null, essayText: "" }]],
+				}),
+			},
+			{
+				name: "no-answers-and-missing-question",
+				enters: ["no-answers-and-missing-question"],
+				build: (): AttemptScoringHistory => ({
+					category: "utbk",
+					includeTryoutRow: true,
+					questions: [
+						{
+							type: "multiple_choice",
+							essayCorrect: "",
+							choiceFlags: [],
+							presentInQuestionMap: false,
+							hasChoicesInMap: false,
+						},
+						{
+							type: "multiple_choice_complex",
+							essayCorrect: "",
+							choiceFlags: [true],
+							presentInQuestionMap: true,
+							hasChoicesInMap: false,
+						},
+					],
+					subtests: [{ questionIndices: [0, 1], attempted: true, hasMap: false, mappedOneScore: 0 }],
+					attemptAnswers: [null, [{ questionIndex: 1, mcCorrect: false, selectedChoiceIds: [1], essayText: "" }]],
+				}),
+			},
+			{
+				name: "missing-tryout-fallback",
+				enters: ["missing-tryout-fallback"],
+				build: (): AttemptScoringHistory => ({
+					category: "sd",
+					includeTryoutRow: false,
+					questions: [
+						{
+							type: "essay",
+							essayCorrect: "abc",
+							choiceFlags: [],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+					],
+					subtests: [{ questionIndices: [0], attempted: true, hasMap: true, mappedOneScore: 777 }],
+					attemptAnswers: [[{ questionIndex: 0, mcCorrect: false, selectedChoiceIds: null, essayText: "ABC" }]],
+				}),
+			},
+		],
+	},
+	resolve: (history) => {
+		const tryoutId = 10;
+		const effectiveCategory: TryoutCategory = history.includeTryoutRow ? history.category : "utbk";
+		const questions: RecalculationScoringData["questions"] = [];
+		const complexChoices: RecalculationScoringData["complexChoices"] = [];
+		const questionById = new Map<number, ScoringQuestion>();
+		const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
+
+		history.questions.forEach((spec, index) => {
+			const questionId = index + 1;
+			if (spec.presentInQuestionMap) {
+				const row = { id: questionId, type: spec.type, essayCorrectAnswer: spec.essayCorrect };
+				questions.push(row);
+				questionById.set(questionId, row);
+			}
+			if (spec.type === "multiple_choice_complex" && spec.hasChoicesInMap) {
+				const list = spec.choiceFlags.map((isCorrect, choiceIndex) => ({ id: choiceIndex + 1, isCorrect }));
+				choicesByQuestion.set(questionId, list);
+				for (const choice of list) {
+					complexChoices.push({ questionId, id: choice.id, isCorrect: choice.isCorrect });
+				}
+			}
+		});
+
+		const subtests: RecalculationScoringData["subtests"] = [];
+		const subtestQuestions: RecalculationScoringData["subtestQuestions"] = [];
+		const questionsBySubtest = new Map<number, number[]>();
+
+		history.subtests.forEach((spec, index) => {
+			const subtestId = 100 + index;
+			subtests.push({
+				id: subtestId,
+				tryoutId,
+				scoringMap: spec.hasMap ? { "1": spec.mappedOneScore } : null,
+			});
+			const uniqueQuestionIds = Array.from(
+				new Set(spec.questionIndices.filter((qIndex) => qIndex < history.questions.length).map((qIndex) => qIndex + 1)),
+			);
+			questionsBySubtest.set(subtestId, uniqueQuestionIds);
+			for (const questionId of uniqueQuestionIds) {
+				subtestQuestions.push({ subtestId, questionId });
+			}
+		});
+
+		const finishedAttempts: RecalculationScoringData["finishedAttempts"] = [];
+		const subtestAttempts: RecalculationScoringData["subtestAttempts"] = [];
+		const userAnswers: RecalculationScoringData["userAnswers"] = [];
+		const perAttemptInputs: Array<{
+			attemptId: number;
+			subtests: Array<{
+				subtestId: number;
+				subtestAttemptId?: number;
+				scoringMap: Record<string, number> | null;
+			}>;
+			answerByQuestion: Map<number, ScoringAnswer> | undefined;
+		}> = [];
+
+		let nextSubtestAttemptId = 1000;
+		history.attemptAnswers.forEach((answersSpec, attemptIndex) => {
+			const attemptId = 500 + attemptIndex;
+			finishedAttempts.push({ id: attemptId, tryoutId });
+
+			const attemptSubtests = history.subtests.map((spec, subtestIndex) => {
+				const subtestId = 100 + subtestIndex;
+				const subtestAttemptId = spec.attempted ? nextSubtestAttemptId++ : undefined;
+				if (subtestAttemptId !== undefined) {
+					subtestAttempts.push({ id: subtestAttemptId, tryoutAttemptId: attemptId, subtestId });
+				}
+				return {
+					subtestId,
+					subtestAttemptId,
+					scoringMap: spec.hasMap ? { "1": spec.mappedOneScore } : null,
+				};
+			});
+
+			let answerByQuestion: Map<number, ScoringAnswer> | undefined;
+			if (answersSpec !== null) {
+				answerByQuestion = new Map();
+				for (const spec of answersSpec) {
+					if (spec.questionIndex >= history.questions.length) continue;
+					const questionId = spec.questionIndex + 1;
+					const answer = {
+						attemptId,
+						questionId,
+						selectedChoiceIds: spec.selectedChoiceIds,
+						essayAnswer: spec.essayText,
+						selectedChoiceCorrect: spec.mcCorrect,
+					};
+					answerByQuestion.set(questionId, answer);
+					userAnswers.push(answer);
+				}
+			}
+
+			perAttemptInputs.push({ attemptId, subtests: attemptSubtests, answerByQuestion });
+		});
+
+		const recalculationData: RecalculationScoringData = {
+			tryouts: history.includeTryoutRow ? [{ id: tryoutId, category: history.category }] : [],
+			finishedAttempts,
+			subtests,
+			subtestAttempts,
+			subtestQuestions,
+			questions,
+			userAnswers,
+			complexChoices,
+		};
+
+		return {
+			effectiveCategory,
+			includeTryoutRow: history.includeTryoutRow,
+			questionsBySubtest,
+			questionById,
+			choicesByQuestion,
+			perAttemptInputs,
+			recalculationData,
+		};
+	},
+	model: (plan) => {
+		const submitResults = plan.perAttemptInputs.map((attempt) => {
+			const subtests: Array<{
+				subtestAttemptId: number;
+				subtestId: number;
+				score: number;
+				correct: number;
+				total: number;
+			}> = [];
+			const scoresForTotal: number[] = [];
+
+			for (const subtest of attempt.subtests) {
+				const questionIds = plan.questionsBySubtest.get(subtest.subtestId) ?? [];
+				if (questionIds.length === 0) {
+					if (subtest.subtestAttemptId !== undefined) {
+						subtests.push({
+							subtestAttemptId: subtest.subtestAttemptId,
+							subtestId: subtest.subtestId,
+							score: 0,
+							correct: 0,
+							total: 0,
+						});
+					}
+					continue;
+				}
+				if (subtest.subtestAttemptId === undefined) {
+					scoresForTotal.push(0);
+					continue;
+				}
+				let correct = 0;
+				for (const questionId of questionIds) {
+					const answer = attempt.answerByQuestion?.get(questionId);
+					const questionData = plan.questionById.get(questionId);
+					if (!answer || !questionData) continue;
+					if (modelIsAnswerCorrect(questionData, answer, plan.choicesByQuestion.get(questionId) ?? [])) {
+						correct++;
+					}
+				}
+				const score = modelSubtestScore(subtest.scoringMap, correct, questionIds.length, plan.effectiveCategory);
+				subtests.push({
+					subtestAttemptId: subtest.subtestAttemptId,
+					subtestId: subtest.subtestId,
+					score,
+					correct,
+					total: questionIds.length,
+				});
+				scoresForTotal.push(score);
+			}
+
+			return {
+				attemptId: attempt.attemptId,
+				subtests,
+				totalScore: modelTotalScore(scoresForTotal, plan.effectiveCategory),
+			};
+		});
+
+		const recalculation = {
+			subtestUpdates: submitResults.flatMap((result) =>
+				result.subtests.map((subtest) => ({ id: subtest.subtestAttemptId, score: subtest.score })),
+			),
+			attemptUpdates: submitResults.map((result) => ({ id: result.attemptId, score: result.totalScore })),
+		};
+
+		return { submitResults, recalculation };
+	},
+	driver: (plan, observe) => {
+		const questionTypes = new Set(Array.from(plan.questionById.values()).map((question) => question.type));
+		if (
+			questionTypes.has("multiple_choice") &&
+			questionTypes.has("multiple_choice_complex") &&
+			questionTypes.has("essay")
+		) {
+			observe("reach", "all-question-types");
+		}
+		const hasEmpty = plan.perAttemptInputs[0]?.subtests.some(
+			(subtest) => (plan.questionsBySubtest.get(subtest.subtestId) ?? []).length === 0,
+		);
+		const hasUnattempted = plan.perAttemptInputs[0]?.subtests.some(
+			(subtest) =>
+				(plan.questionsBySubtest.get(subtest.subtestId) ?? []).length > 0 && subtest.subtestAttemptId === undefined,
+		);
+		if (hasEmpty && hasUnattempted) {
+			observe("reach", "empty-and-unattempted-subtests");
+		}
+		const hasNoAnswers = plan.perAttemptInputs.some((attempt) => attempt.answerByQuestion === undefined);
+		const hasMissingQuestion = Array.from(plan.questionsBySubtest.values()).some((ids) =>
+			ids.some((id) => !plan.questionById.has(id)),
+		);
+		if (hasNoAnswers && hasMissingQuestion) {
+			observe("reach", "no-answers-and-missing-question");
+		}
+		if (!plan.includeTryoutRow) {
+			observe("reach", "missing-tryout-fallback");
+		}
+
+		runSafely(observe, () => {
+			const submitResults = plan.perAttemptInputs.map((attempt) => ({
+				attemptId: attempt.attemptId,
+				...scoreAttempt({
+					category: plan.effectiveCategory,
+					subtests: attempt.subtests,
+					questionsBySubtest: plan.questionsBySubtest,
+					questionById: plan.questionById,
+					choicesByQuestion: plan.choicesByQuestion,
+					answerByQuestion: attempt.answerByQuestion,
+				}),
+			}));
+			const recalculation = computeRecalculatedScores(plan.recalculationData);
+			observe("result", { submitResults, recalculation });
+		});
+	},
+	check: (_plan, observations, expected) =>
+		checkNoError(observations, "attempt-and-recalculation-parity") ??
+		differs("result", "attempt-and-recalculation-parity", findObservation(observations, "result"), expected) ??
+		pass,
+	calibrations: [
+		{
+			name: "recalculation-diverged-from-submit",
+			law: "attempt-and-recalculation-parity",
+			history: { constructed: "all-question-types" },
+			corrupt: (trace) =>
+				trace.map((observation) => {
+					if (observation.checkpoint !== "result") return observation;
+					if (typeof observation.value !== "object" || observation.value === null) return observation;
+					return {
+						...observation,
+						value: {
+							...observation.value,
+							recalculation: { subtestUpdates: [], attemptUpdates: [] },
+						},
+					};
+				}),
 		},
 	],
 });
