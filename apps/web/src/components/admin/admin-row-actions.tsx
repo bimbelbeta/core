@@ -3,6 +3,7 @@ import type * as React from "react";
 import {
 	AlertDialog,
 	AlertDialogAction,
+	AlertDialogBody,
 	AlertDialogCancel,
 	AlertDialogContent,
 	AlertDialogDescription,
@@ -69,8 +70,10 @@ export function AdminDeleteConfirm({
 			<AlertDialogContent onClick={(event) => event.stopPropagation()}>
 				<AlertDialogHeader>
 					<AlertDialogTitle>{title}</AlertDialogTitle>
-					<AlertDialogDescription>{description}</AlertDialogDescription>
 				</AlertDialogHeader>
+				<AlertDialogBody>
+					<AlertDialogDescription>{description}</AlertDialogDescription>
+				</AlertDialogBody>
 				<AlertDialogFooter>
 					<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
 					<AlertDialogAction size="xs" variant="destructive" action={onConfirm}>

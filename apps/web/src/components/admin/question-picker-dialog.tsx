@@ -8,7 +8,14 @@ import { CheckCircleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+	Dialog,
+	DialogBody,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Item } from "@/components/ui/item";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,7 +35,7 @@ interface AdminQuestionPickerDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	title: string;
-	description: string;
+	description?: string;
 	attachedIds: number[];
 	excludeIds?: number[];
 	isAttaching: boolean;
@@ -81,13 +88,13 @@ export function AdminQuestionPickerDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent size="lg" className="flex flex-col">
-				<DialogHeader className="shrink-0">
+			<DialogContent size="full" aria-describedby={description ? undefined : undefined}>
+				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
-					<DialogDescription>{description}</DialogDescription>
 				</DialogHeader>
 
-				<div className="flex flex-1 flex-col gap-4 overflow-hidden">
+				<DialogBody className="overflow-hidden">
+					{description && <DialogDescription>{description}</DialogDescription>}
 					<div className="flex flex-wrap items-center gap-3">
 						<div className="flex-1">
 							<InputGroup className="w-full">
@@ -203,7 +210,7 @@ export function AdminQuestionPickerDialog({
 							</div>
 						)}
 					</div>
-				</div>
+				</DialogBody>
 			</DialogContent>
 		</Dialog>
 	);

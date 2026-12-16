@@ -129,7 +129,6 @@ function RouteComponent() {
 				open={pickerOpen}
 				onOpenChange={setPickerOpen}
 				title="Tambah Latihan Soal"
-				description="Klik soal untuk langsung menambahkannya ke konten ini. Dialog tetap terbuka agar soal berikutnya bisa ditambahkan."
 				attachedIds={excludeIds}
 				excludeIds={excludeIds}
 				isAttaching={addMutation.isPending}

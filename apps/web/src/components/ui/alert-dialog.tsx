@@ -8,15 +8,23 @@ import {
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { modalBackdrop, modalSurface, type WithClassName } from "./surfaces";
+import {
+	modalBackdrop,
+	modalBodySurface,
+	modalFooterSurface,
+	modalHeaderSurface,
+	modalSurface,
+	type WithClassName,
+} from "./surfaces";
 
 const alertDialogSizes = {
-	default: "gap-3 p-4 sm:p-5",
-	sm: "gap-2.5 p-3 sm:p-4",
+	xs: "sm:max-w-sm",
+	sm: "sm:max-w-md",
+	default: "sm:max-w-lg",
 } as const;
 
 function AlertDialogContent({
-	size = "default",
+	size = "sm",
 	className,
 	...props
 }: WithClassName<React.ComponentProps<typeof AlertDialogContentPrimitive>> & {
@@ -26,7 +34,8 @@ function AlertDialogContent({
 		<>
 			<AlertDialogBackdrop className={modalBackdrop} />
 			<AlertDialogContentPrimitive
-				className={cn(modalSurface, "sm:max-w-lg", alertDialogSizes[size], className)}
+				data-slot="alert-dialog-content"
+				className={cn(modalSurface, alertDialogSizes[size], className)}
 				{...props}
 			/>
 		</>
@@ -34,37 +43,41 @@ function AlertDialogContent({
 }
 
 function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-	return (
-		<div
-			data-slot="alert-dialog-header"
-			className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
-			{...props}
-		/>
-	);
+	return <div data-slot="alert-dialog-header" className={cn(modalHeaderSurface, className)} {...props} />;
+}
+
+function AlertDialogBody({ className, ...props }: React.ComponentProps<"div">) {
+	return <div data-slot="alert-dialog-body" className={cn(modalBodySurface, className)} {...props} />;
 }
 
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-	return (
-		<div
-			data-slot="alert-dialog-footer"
-			className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
-			{...props}
-		/>
-	);
+	return <div data-slot="alert-dialog-footer" className={cn(modalFooterSurface, className)} {...props} />;
 }
 
 function AlertDialogTitle({
 	className,
 	...props
 }: WithClassName<React.ComponentProps<typeof AlertDialogTitlePrimitive>>) {
-	return <AlertDialogTitlePrimitive className={cn("text-base font-semibold", className)} {...props} />;
+	return (
+		<AlertDialogTitlePrimitive
+			data-slot="alert-dialog-title"
+			className={cn("text-foreground text-[15px] leading-snug font-semibold tracking-[-0.015em]", className)}
+			{...props}
+		/>
+	);
 }
 
 function AlertDialogDescription({
 	className,
 	...props
 }: WithClassName<React.ComponentProps<typeof AlertDialogDescriptionPrimitive>>) {
-	return <AlertDialogDescriptionPrimitive className={cn("text-muted-foreground text-sm", className)} {...props} />;
+	return (
+		<AlertDialogDescriptionPrimitive
+			data-slot="alert-dialog-description"
+			className={cn("text-muted-foreground text-sm leading-relaxed", className)}
+			{...props}
+		/>
+	);
 }
 
 function AlertDialogAction({
@@ -80,6 +93,7 @@ function AlertDialogCancel({ size = "default", ...props }: React.ComponentProps<
 
 export {
 	AlertDialogAction,
+	AlertDialogBody,
 	AlertDialogCancel,
 	AlertDialogContent,
 	AlertDialogDescription,

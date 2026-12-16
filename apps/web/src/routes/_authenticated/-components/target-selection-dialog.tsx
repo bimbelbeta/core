@@ -2,9 +2,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { type } from "arktype";
+import type * as React from "react";
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+	Dialog,
+	DialogBody,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
@@ -76,15 +85,12 @@ export function TargetSelectionDialog({ open: controlledOpen, onOpenChange }: Ta
 					<DialogTitle>
 						{hasExistingTarget ? "Ubah Target Universitas Kamu" : "Set Target Universitas Kamu"}
 					</DialogTitle>
-					<DialogDescription>
-						Pilih universitas dan program studi yang kamu incar. Data ini akan membantumu memantau perkembangan
-						belajarmu.
-					</DialogDescription>
 				</DialogHeader>
 
 				{open && (
 					<TargetSelectionForm
 						key={`${data?.university?.id ?? "none"}-${data?.studyProgram?.id ?? "none"}`}
+						description="Pilih universitas dan program studi yang kamu incar. Data ini akan membantumu memantau perkembangan belajarmu."
 						onDismiss={dismiss}
 						onSaved={handleSaved}
 						cancelLabel={isControlled ? "Batal" : "Nanti aja"}
@@ -96,6 +102,7 @@ export function TargetSelectionDialog({ open: controlledOpen, onOpenChange }: Ta
 }
 
 interface TargetSelectionFormProps {
+	description?: React.ReactNode;
 	onDismiss?: () => void;
 	onSaved: () => void;
 	cancelLabel?: string;
@@ -103,6 +110,7 @@ interface TargetSelectionFormProps {
 }
 
 export function TargetSelectionForm({
+	description,
 	onDismiss,
 	onSaved,
 	cancelLabel,
@@ -146,76 +154,79 @@ export function TargetSelectionForm({
 
 	return (
 		<form.AppForm>
-			<form.Form className="space-y-6">
-				<form.Field
-					name="universityId"
-					validators={{
-						onChange: type("number"),
-					}}
-				>
-					{(field) => (
-						<div className="space-y-2">
-							<Label htmlFor={field.name}>
-								Universitas
-								{isPending && <Spinner className="inline size-3" />}
-							</Label>
-							<Select
-								value={field.state.value?.toString() ?? ""}
-								onValueChange={(value) => {
-									const prevUniversityId = field.state.value;
-									field.handleChange(Number.parseInt(value, 10));
-									form.setFieldValue("studyProgramId", null);
-									if (prevUniversityId) {
-										queryClient.removeQueries({
-											queryKey: orpc.university.listProgramsByUniversity.queryKey({
-												input: { universityId: prevUniversityId },
-											}),
-										});
-									}
+			<form.Form className="flex min-h-0 flex-1 flex-col">
+				<DialogBody>
+					{description && <DialogDescription>{description}</DialogDescription>}
+					<form.Field
+						name="universityId"
+						validators={{
+							onChange: type("number"),
+						}}
+					>
+						{(field) => (
+							<div className="space-y-2">
+								<Label htmlFor={field.name}>
+									Universitas
+									{isPending && <Spinner className="inline size-3" />}
+								</Label>
+								<Select
+									value={field.state.value?.toString() ?? ""}
+									onValueChange={(value) => {
+										const prevUniversityId = field.state.value;
+										field.handleChange(Number.parseInt(value, 10));
+										form.setFieldValue("studyProgramId", null);
+										if (prevUniversityId) {
+											queryClient.removeQueries({
+												queryKey: orpc.university.listProgramsByUniversity.queryKey({
+													input: { universityId: prevUniversityId },
+												}),
+											});
+										}
+									}}
+									disabled={isPending || (universities?.items && universities.items.length < 1)}
+								>
+									<SelectTrigger id={field.name} className="w-full">
+										<SelectValue placeholder="Pilih universitas" />
+									</SelectTrigger>
+									<SelectContent>
+										{universities?.items?.map((uni) => (
+											<SelectItem key={uni.id} value={uni.id.toString()}>
+												{uni.name}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+								{universities?.items && universities.items.length < 1 && (
+									<Typography variant="caption" tone="destructive">
+										Belum ada data Universitas. Silahkan coba lagi nanti
+									</Typography>
+								)}
+							</div>
+						)}
+					</form.Field>
+
+					<form.Subscribe selector={(state) => state.values.universityId}>
+						{(universityId) => (
+							<form.Field
+								name="studyProgramId"
+								validators={{
+									onChange: type("number"),
 								}}
-								disabled={isPending || (universities?.items && universities.items.length < 1)}
 							>
-								<SelectTrigger id={field.name} className="w-full">
-									<SelectValue placeholder="Pilih universitas" />
-								</SelectTrigger>
-								<SelectContent>
-									{universities?.items?.map((uni) => (
-										<SelectItem key={uni.id} value={uni.id.toString()}>
-											{uni.name}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-							{universities?.items && universities.items.length < 1 && (
-								<Typography variant="caption" tone="destructive">
-									Belum ada data Universitas. Silahkan coba lagi nanti
-								</Typography>
-							)}
-						</div>
-					)}
-				</form.Field>
+								{(field) => (
+									<StudyProgramField
+										universityId={universityId}
+										name={field.name}
+										value={field.state.value}
+										onChange={(val) => field.handleChange(val)}
+									/>
+								)}
+							</form.Field>
+						)}
+					</form.Subscribe>
+				</DialogBody>
 
-				<form.Subscribe selector={(state) => state.values.universityId}>
-					{(universityId) => (
-						<form.Field
-							name="studyProgramId"
-							validators={{
-								onChange: type("number"),
-							}}
-						>
-							{(field) => (
-								<StudyProgramField
-									universityId={universityId}
-									name={field.name}
-									value={field.state.value}
-									onChange={(val) => field.handleChange(val)}
-								/>
-							)}
-						</form.Field>
-					)}
-				</form.Subscribe>
-
-				<div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+				<DialogFooter>
 					{cancelLabel && (
 						<Button type="button" variant="outline" onClick={onDismiss} className="sm:w-auto">
 							{cancelLabel}
@@ -228,18 +239,12 @@ export function TargetSelectionForm({
 						})}
 					>
 						{({ isReady, isSubmitting }) => (
-							<Button
-								type="submit"
-								size="default"
-								isPending={isSubmitting}
-								disabled={!isReady || isSubmitting}
-								className="sm:w-auto"
-							>
+							<Button type="submit" size="default" isPending={isSubmitting} disabled={!isReady} className="sm:w-auto">
 								{submitLabel}
 							</Button>
 						)}
 					</form.Subscribe>
-				</div>
+				</DialogFooter>
 			</form.Form>
 		</form.AppForm>
 	);

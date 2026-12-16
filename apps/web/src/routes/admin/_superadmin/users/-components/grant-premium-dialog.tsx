@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { addDays, addMonths, DatePicker, todayDate, toISODate } from "@/components/ui/date-picker";
 import {
 	Dialog,
+	DialogBody,
 	DialogClose,
 	DialogContent,
 	DialogDescription,
@@ -79,47 +80,49 @@ export function GrantPremiumDialog({
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Berikan premium</DialogTitle>
+				</DialogHeader>
+				<DialogBody>
 					<DialogDescription>
 						{userName} ·{" "}
 						{currentPremiumExpiry ? `Premium hingga ${formatDateMedium(currentPremiumExpiry)}` : "Belum premium"}
 					</DialogDescription>
-				</DialogHeader>
-				<div className="flex flex-col gap-2">
-					<Label id="grant-premium-duration">Durasi</Label>
-					<ToggleGroup
-						aria-labelledby="grant-premium-duration"
-						value={preset}
-						onValueChange={(value) => {
-							const chosen = PRESETS.find((item) => item.value === value);
-							if (!chosen) return;
-							setPreset(chosen.value);
-							setDate(addMonths(extendFrom, chosen.months));
-						}}
-						className="grid grid-cols-2 sm:grid-cols-4"
-					>
-						{PRESETS.map((item) => (
-							<ToggleGroupItem key={item.value} value={item.value} variant="card">
-								<span className="text-sm font-semibold">+{item.label}</span>
-								<span className="text-muted-foreground text-xs font-normal group-data-checked/toggle-card:text-white/80">
-									{formatDateMedium(localDateFromISO(addMonths(extendFrom, item.months)))}
-								</span>
-							</ToggleGroupItem>
-						))}
-					</ToggleGroup>
-				</div>
-				<div className="flex flex-col gap-2">
-					<Label htmlFor="grant-premium-date">Berakhir pada</Label>
-					<DatePicker
-						id="grant-premium-date"
-						placeholder="Pilih tanggal"
-						min={addDays(today, 1)}
-						value={date}
-						onValueChange={(selected) => {
-							setDate(selected);
-							setPreset(null);
-						}}
-					/>
-				</div>
+					<div className="flex flex-col gap-2">
+						<Label id="grant-premium-duration">Durasi</Label>
+						<ToggleGroup
+							aria-labelledby="grant-premium-duration"
+							value={preset}
+							onValueChange={(value) => {
+								const chosen = PRESETS.find((item) => item.value === value);
+								if (!chosen) return;
+								setPreset(chosen.value);
+								setDate(addMonths(extendFrom, chosen.months));
+							}}
+							className="grid grid-cols-2 sm:grid-cols-4"
+						>
+							{PRESETS.map((item) => (
+								<ToggleGroupItem key={item.value} value={item.value} variant="card">
+									<span className="text-sm font-semibold">+{item.label}</span>
+									<span className="text-muted-foreground text-xs font-normal group-data-checked/toggle-card:text-white/80">
+										{formatDateMedium(localDateFromISO(addMonths(extendFrom, item.months)))}
+									</span>
+								</ToggleGroupItem>
+							))}
+						</ToggleGroup>
+					</div>
+					<div className="flex flex-col gap-2">
+						<Label htmlFor="grant-premium-date">Berakhir pada</Label>
+						<DatePicker
+							id="grant-premium-date"
+							placeholder="Pilih tanggal"
+							min={addDays(today, 1)}
+							value={date}
+							onValueChange={(selected) => {
+								setDate(selected);
+								setPreset(null);
+							}}
+						/>
+					</div>
+				</DialogBody>
 				<DialogFooter>
 					<DialogClose
 						render={
@@ -137,7 +140,7 @@ export function GrantPremiumDialog({
 								premiumExpiresAt: date ? localDateFromISO(date) : null,
 							})
 						}
-						disabled={updateMutation.isPending || !date}
+						disabled={!date}
 					>
 						Berikan premium
 					</Button>

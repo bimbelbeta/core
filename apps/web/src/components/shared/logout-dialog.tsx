@@ -1,6 +1,7 @@
 import { SignOutIcon } from "@phosphor-icons/react";
 import {
 	AlertDialog,
+	AlertDialogBody,
 	AlertDialogCancel,
 	AlertDialogContent,
 	AlertDialogDescription,
@@ -24,16 +25,14 @@ export function LogoutDialog({ open, onOpenChange }: LogoutDialogProps) {
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>Apakah anda yakin ingin keluar?</AlertDialogTitle>
-					<AlertDialogDescription>Kamu akan dikeluarkan dan harus login kembali.</AlertDialogDescription>
 				</AlertDialogHeader>
+				<AlertDialogBody>
+					<AlertDialogDescription>Kamu akan dikeluarkan dan harus login kembali.</AlertDialogDescription>
+				</AlertDialogBody>
 				<AlertDialogFooter>
 					<AlertDialogCancel>Kembali</AlertDialogCancel>
-					<Button isPending={pending} onClick={logout} disabled={pending} variant="destructive">
-						{
-							<>
-								<SignOutIcon weight="bold" /> Keluar
-							</>
-						}
+					<Button isPending={pending} icon={<SignOutIcon weight="bold" />} onClick={logout} variant="destructive">
+						Keluar
 					</Button>
 				</AlertDialogFooter>
 			</AlertDialogContent>

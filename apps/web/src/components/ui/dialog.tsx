@@ -9,12 +9,22 @@ import {
 import type * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { modalBackdrop, modalSurface, type WithClassName } from "./surfaces";
+import {
+	modalBackdrop,
+	modalBodySurface,
+	modalFooterSurface,
+	modalHeaderSurface,
+	modalSurface,
+	type WithClassName,
+} from "./surfaces";
 
 const dialogSizes = {
-	default: "gap-3 p-4 sm:max-w-lg sm:p-5",
-	sm: "gap-2.5 p-3 sm:max-w-md sm:p-4",
-	lg: "gap-3 p-4 sm:max-w-2xl sm:p-5",
+	xs: "sm:max-w-sm",
+	sm: "sm:max-w-md",
+	default: "sm:max-w-lg",
+	lg: "sm:max-w-2xl",
+	xl: "h-[min(85dvh,46rem)] sm:max-w-4xl",
+	full: "h-[90dvh] max-h-[90dvh] sm:max-w-[calc(100%-3rem)]",
 } as const;
 
 function DialogContent({
@@ -28,20 +38,19 @@ function DialogContent({
 	showCloseButton?: boolean;
 	children?: React.ReactNode;
 }) {
-	const closeButtonClass = size === "sm" ? "absolute top-3 right-3 sm:top-4 sm:right-4" : "absolute top-4 right-4";
 	return (
 		<>
 			<DialogBackdrop className={modalBackdrop} />
-			<DialogContentPrimitive className={cn(modalSurface, dialogSizes[size], className)} {...props}>
+			<DialogContentPrimitive
+				data-slot="dialog-content"
+				data-has-close={showCloseButton || undefined}
+				className={cn(modalSurface, dialogSizes[size], className)}
+				{...props}
+			>
 				{children}
 				{showCloseButton && (
-					<DialogClosePrimitive
-						className={cn(
-							"ring-offset-background focus:ring-ring rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-							closeButtonClass,
-						)}
-					>
-						<XIcon />
+					<DialogClosePrimitive className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring absolute top-2.5 right-2.5 inline-flex size-7 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+						<XIcon weight="bold" />
 						<span className="sr-only">Tutup</span>
 					</DialogClosePrimitive>
 				)}
@@ -51,35 +60,39 @@ function DialogContent({
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-	return (
-		<div
-			data-slot="dialog-header"
-			className={cn("flex flex-col gap-1.5 text-center sm:text-left", className)}
-			{...props}
-		/>
-	);
+	return <div data-slot="dialog-header" className={cn(modalHeaderSurface, className)} {...props} />;
+}
+
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+	return <div data-slot="dialog-body" className={cn(modalBodySurface, className)} {...props} />;
 }
 
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-	return (
-		<div
-			data-slot="dialog-footer"
-			className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
-			{...props}
-		/>
-	);
+	return <div data-slot="dialog-footer" className={cn(modalFooterSurface, className)} {...props} />;
 }
 
 function DialogTitle({ className, ...props }: WithClassName<React.ComponentProps<typeof DialogTitlePrimitive>>) {
-	return <DialogTitlePrimitive className={cn("text-base leading-none font-semibold", className)} {...props} />;
+	return (
+		<DialogTitlePrimitive
+			data-slot="dialog-title"
+			className={cn("text-foreground text-[15px] leading-snug font-semibold tracking-[-0.015em]", className)}
+			{...props}
+		/>
+	);
 }
 
 function DialogDescription({
 	className,
 	...props
 }: WithClassName<React.ComponentProps<typeof DialogDescriptionPrimitive>>) {
-	return <DialogDescriptionPrimitive className={cn("text-muted-foreground text-sm", className)} {...props} />;
+	return (
+		<DialogDescriptionPrimitive
+			data-slot="dialog-description"
+			className={cn("text-muted-foreground text-sm leading-relaxed", className)}
+			{...props}
+		/>
+	);
 }
 
-export { DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle };
+export { DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle };
 export { Dialog, DialogTrigger, DialogClose } from "@ui-sdk/react/dialog";

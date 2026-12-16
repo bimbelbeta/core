@@ -141,7 +141,6 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 				open={isAttachOpen}
 				onOpenChange={setIsAttachOpen}
 				title="Tambah soal"
-				description="Klik soal untuk langsung menambahkannya ke subtest. Dialog tetap terbuka agar soal berikutnya bisa ditambahkan."
 				attachedIds={questions.map((item) => item.question.id)}
 				isAttaching={attachMutation.isPending}
 				onAttach={(questionId) => attachMutation.mutateAsync({ subtestId, questionIds: [questionId] })}

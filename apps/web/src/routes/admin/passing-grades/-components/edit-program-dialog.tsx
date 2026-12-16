@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useEffect } from "react";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
@@ -98,27 +98,29 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 
 				{universityProgram && (
 					<form.AppForm>
-						<form.Form className="space-y-3">
-							<form.AppField name="tuition">
-								{(field) => <field.TextField label="Biaya (Rp)" optional type="number" placeholder="5.000.000" />}
-							</form.AppField>
-							<form.AppField name="capacity">
-								{(field) => <field.TextField label="Kapasitas" optional type="number" placeholder="100" />}
-							</form.AppField>
-							<form.AppField name="accreditation">
-								{(field) => (
-									<field.SelectField
-										label="Akreditasi"
-										optional
-										placeholder="Pilih..."
-										options={accreditationOptions}
-									/>
-								)}
-							</form.AppField>
-							<form.AppField name="averageScore">
-								{(field) => <field.TextField label="Skor Rata-rata" optional type="number" placeholder="500" />}
-							</form.AppField>
-							<form.AppField name="isActive">{(field) => <field.SwitchField label="Status aktif" />}</form.AppField>
+						<form.Form className="flex min-h-0 flex-1 flex-col">
+							<DialogBody>
+								<form.AppField name="tuition">
+									{(field) => <field.TextField label="Biaya (Rp)" optional type="number" placeholder="5.000.000" />}
+								</form.AppField>
+								<form.AppField name="capacity">
+									{(field) => <field.TextField label="Kapasitas" optional type="number" placeholder="100" />}
+								</form.AppField>
+								<form.AppField name="accreditation">
+									{(field) => (
+										<field.SelectField
+											label="Akreditasi"
+											optional
+											placeholder="Pilih..."
+											options={accreditationOptions}
+										/>
+									)}
+								</form.AppField>
+								<form.AppField name="averageScore">
+									{(field) => <field.TextField label="Skor Rata-rata" optional type="number" placeholder="500" />}
+								</form.AppField>
+								<form.AppField name="isActive">{(field) => <field.SwitchField label="Status aktif" />}</form.AppField>
+							</DialogBody>
 
 							<DialogFooter>
 								<form.SubmitButton>Simpan Perubahan</form.SubmitButton>
