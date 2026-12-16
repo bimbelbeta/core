@@ -63,7 +63,7 @@ export function TryoutQuestions() {
 	}, [questions, setQuestions]);
 
 	useEffect(() => {
-		if (hasInitialized.current) return;
+		if (hasInitialized.current || questions.length === 0) return;
 		hasInitialized.current = true;
 		hydrateAnswers(questions);
 	}, [questions, hydrateAnswers]);

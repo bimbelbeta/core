@@ -15,7 +15,16 @@ export function QuestionPanel() {
 			)}
 		>
 			<div className="flex-1 overflow-y-auto">
-				{currentQuestion ? <TiptapRenderer content={currentQuestion.content} /> : <Skeleton className="h-8 w-full" />}
+				{currentQuestion ? (
+					<TiptapRenderer content={currentQuestion.content} />
+				) : (
+					<div className="space-y-3 py-1">
+						<Skeleton className="h-5 w-full" />
+						<Skeleton className="h-5 w-11/12" />
+						<Skeleton className="h-5 w-4/5" />
+						<Skeleton className="h-5 w-2/3" />
+					</div>
+				)}
 			</div>
 		</div>
 	);

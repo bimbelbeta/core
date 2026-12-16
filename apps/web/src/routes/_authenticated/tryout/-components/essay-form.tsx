@@ -58,7 +58,7 @@ export function EssayForm({
 				className="min-h-37.5"
 			/>
 			<div className="text-muted-foreground flex items-center justify-between text-xs">
-				<span className={cn(isOverLimit && "text-destructive")}>
+				<span className={cn("tabular-nums", isOverLimit && "text-destructive")}>
 					{value.length}/{MAX_CHARACTERS} karakter
 				</span>
 				<span

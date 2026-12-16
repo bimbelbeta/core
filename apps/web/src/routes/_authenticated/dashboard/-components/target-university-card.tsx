@@ -32,7 +32,23 @@ export function TargetUniversityCard() {
 	if (targetQuery.isPending) {
 		return (
 			<section className="space-y-3">
-				<Skeleton className="h-36 w-full" />
+				<Card variant="panel" tone="info">
+					<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+						<div className="flex items-start gap-3">
+							<Skeleton className="size-10 shrink-0" />
+							<div className="space-y-2">
+								<Skeleton className="h-3.5 w-28" />
+								<Skeleton className="h-5 w-52" />
+								<Skeleton className="h-4 w-40" />
+							</div>
+						</div>
+						<Skeleton className="h-8 w-full sm:w-28" />
+					</div>
+					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+						<Skeleton className="h-27 w-full" />
+						<Skeleton className="h-27 w-full" />
+					</div>
+				</Card>
 			</section>
 		);
 	}
@@ -108,7 +124,9 @@ export function TargetUniversityCard() {
 						<Typography variant="caption" tone="muted">
 							Passing Grade Target
 						</Typography>
-						<p className="text-metric text-primary-navy-700 mt-1">{passingGrade !== null ? passingGrade : "-"}</p>
+						<p className="text-metric text-primary-navy-700 mt-1 tabular-nums">
+							{passingGrade !== null ? passingGrade : "-"}
+						</p>
 						<Typography variant="caption" tone="muted" className="mt-1">
 							{passingGrade !== null
 								? "Ambang batas rata-rata prodi pilihan"
@@ -120,8 +138,10 @@ export function TargetUniversityCard() {
 						<Typography variant="caption" tone="muted">
 							Rata-rata Skor UTBK Kamu
 						</Typography>
-						<p className="text-metric text-primary mt-1">{averageUtbkScore !== null ? averageUtbkScore : "-"}</p>
-						<Typography variant="caption" tone="muted" className="mt-1">
+						<p className="text-metric text-primary mt-1 tabular-nums">
+							{averageUtbkScore !== null ? averageUtbkScore : "-"}
+						</p>
+						<Typography variant="caption" tone="muted" tabularNums className="mt-1">
 							{finishedUtbkScores.length > 0
 								? `Dari ${finishedUtbkScores.length} tryout UTBK selesai`
 								: "Belum ada tryout UTBK yang diselesaikan"}

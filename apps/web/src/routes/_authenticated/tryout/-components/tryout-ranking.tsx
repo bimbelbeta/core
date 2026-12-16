@@ -51,8 +51,8 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	if (isPending) {
 		return (
 			<div className="flex flex-col gap-4">
-				<Skeleton className="h-24 w-full" />
-				<Skeleton className="h-125 w-full" />
+				<Skeleton className="h-30 w-full sm:h-34" />
+				<Skeleton className="h-155 w-full" />
 			</div>
 		);
 	}
@@ -109,23 +109,37 @@ function RankingPosition({ tryoutId }: { tryoutId: number }) {
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<Typography>Posisimu saat ini</Typography>
 				{isPending ? (
-					<Skeleton className="h-9 w-64" />
+					<>
+						<Skeleton className="h-7 w-64 sm:h-9" />
+						<Skeleton className="h-4 w-28" />
+					</>
 				) : (
-					<p className="text-primary-800 text-xl font-bold sm:text-3xl">
-						{myRank ? `#${myRank.rank} dari ${formatCount(myRank.totalParticipants)} peserta` : "Belum masuk peringkat"}
-					</p>
-				)}
-				{myRank && (
-					<Typography variant="caption" tone="accent">
-						Top {myRank.percentile}% peserta
-					</Typography>
+					<>
+						<p className="text-primary-800 text-xl font-bold tabular-nums sm:text-3xl">
+							{myRank
+								? `#${myRank.rank} dari ${formatCount(myRank.totalParticipants)} peserta`
+								: "Belum masuk peringkat"}
+						</p>
+						{myRank && (
+							<Typography variant="caption" tone="accent" tabularNums>
+								Top {myRank.percentile}% peserta
+							</Typography>
+						)}
+					</>
 				)}
 			</div>
-			{myRank && (
+			{isPending ? (
 				<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
 					<Typography>Skor resmimu</Typography>
-					<p className="text-primary-800 text-3xl font-bold tabular-nums">{formatCount(myRank.score)}</p>
+					<Skeleton className="h-9 w-24" />
 				</div>
+			) : (
+				myRank && (
+					<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
+						<Typography>Skor resmimu</Typography>
+						<p className="text-primary-800 text-3xl font-bold tabular-nums">{formatCount(myRank.score)}</p>
+					</div>
+				)
 			)}
 		</div>
 	);
@@ -216,7 +230,9 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 					</div>
 
 					{ranking.isPending ? (
-						ROW_SKELETON_KEYS.map((key) => <Skeleton key={key} className="h-11 w-full" />)
+						ROW_SKELETON_KEYS.map((key) => (
+							<Skeleton key={key} className={cn("w-full", level === "utbk" ? "h-13.5" : "h-11")} />
+						))
 					) : items.length === 0 ? (
 						<div className="px-3 py-8">
 							<Typography tone="muted" className="text-center">

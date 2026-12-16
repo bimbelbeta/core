@@ -59,7 +59,18 @@ function RouteComponent() {
 			</Button>
 
 			{isPending ? (
-				<Skeleton className="h-32 w-full" />
+				<>
+					<Skeleton className="h-31.5 w-full" />
+					<Skeleton className="h-34 w-full sm:h-23" />
+					<Skeleton className="h-60 w-full max-sm:hidden" />
+					<div className="flex flex-col gap-2.5 sm:hidden">
+						<Skeleton className="h-6 w-48" />
+						<Skeleton className="h-17.5 w-full" />
+						<Skeleton className="h-17.5 w-full" />
+						<Skeleton className="h-17.5 w-full" />
+						<Skeleton className="h-17.5 w-full" />
+					</div>
+				</>
 			) : !tryout ? (
 				<EmptyState
 					icon={<CalendarBlankIcon size={80} />}
@@ -176,7 +187,7 @@ function TargetUniversitySummary() {
 	});
 
 	if (targetQuery.isPending) {
-		return <Skeleton className="h-20 w-full" />;
+		return <Skeleton className="h-34 w-full sm:h-23" />;
 	}
 
 	const university = targetQuery.data?.university;
@@ -196,7 +207,7 @@ function TargetUniversitySummary() {
 						{university && studyProgram ? (
 							<>
 								<Typography variant="subtitle4">{studyProgram.name}</Typography>
-								<Typography variant="caption" tone="muted">
+								<Typography variant="caption" tone="muted" tabularNums>
 									{university.name}
 									{studyProgram.averageScore !== null && ` · Passing Grade ${formatCount(studyProgram.averageScore)}`}
 								</Typography>

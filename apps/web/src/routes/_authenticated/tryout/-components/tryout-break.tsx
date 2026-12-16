@@ -54,7 +54,14 @@ export function TryoutBreak() {
 	useEffect(() => {
 		if (!isBreakOver || !nextSubtest || autoStartedSubtestIdRef.current === nextSubtest.id) return;
 		autoStartedSubtestIdRef.current = nextSubtest.id;
-		startSubtest({ tryoutId, subtestId: nextSubtest.id });
+		startSubtest(
+			{ tryoutId, subtestId: nextSubtest.id },
+			{
+				onError: () => {
+					autoStartedSubtestIdRef.current = null;
+				},
+			},
+		);
 	}, [isBreakOver, nextSubtest, startSubtest, tryoutId]);
 
 	if (!data || !nextSubtest) return null;
@@ -65,10 +72,10 @@ export function TryoutBreak() {
 				<span className="bg-primary-100 text-secondary-800 rounded-full px-3.5 py-1.5 text-xs">
 					Jeda antar {unitLower}
 				</span>
-				<Typography as="h2" variant="subtitle1">
+				<Typography as="h2" variant="subtitle1" tabularNums>
 					{unit} {data.completedSubtests} selesai, istirahat sebentar
 				</Typography>
-				<Typography tone="muted">
+				<Typography tone="muted" tabularNums>
 					{unit} berikutnya: {nextSubtest.name} ({nextSubtest.questionCount} soal · {nextSubtest.duration} menit)
 				</Typography>
 				<p role="timer" className="text-secondary-700 text-6xl font-bold tabular-nums sm:text-7xl">

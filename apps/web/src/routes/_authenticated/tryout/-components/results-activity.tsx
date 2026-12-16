@@ -37,9 +37,9 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 			</Typography>
 			{attempts.isPending ? (
 				<>
-					<Skeleton className="h-36 w-full sm:h-20" />
-					<Skeleton className="h-36 w-full sm:h-20" />
-					<Skeleton className="h-36 w-full sm:h-20" />
+					<Skeleton className="h-29 w-full sm:h-20" />
+					<Skeleton className="h-29 w-full sm:h-20" />
+					<Skeleton className="h-29 w-full sm:h-20" />
 				</>
 			) : officialAttempts.length === 0 ? (
 				<EmptyState

@@ -3,7 +3,7 @@ import { type } from "arktype";
 export const PaginationInputSchema = type({
 	"after?": "string",
 	"before?": "string",
-	"limit?": "number",
+	"limit?": "number.integer >= 1",
 });
 
 export const PageInfoSchema = type({
@@ -14,10 +14,4 @@ export const PageInfoSchema = type({
 	"totalCount?": "number",
 });
 
-// Type exports
-export type PaginationInput = typeof PaginationInputSchema.infer;
 export type PageInfo = typeof PageInfoSchema.infer;
-export type PaginatedResponse<T> = {
-	items: T[];
-	pageInfo: PageInfo;
-};

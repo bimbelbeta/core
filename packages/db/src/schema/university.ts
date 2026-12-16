@@ -9,7 +9,7 @@ export const university = app.table(
 	{
 		id: integer().primaryKey().generatedAlwaysAsIdentity(),
 		name: text().notNull(),
-		slug: text().notNull().unique(),
+		slug: text().notNull(),
 		logo: text(),
 		description: text(),
 		location: text(),
@@ -29,7 +29,7 @@ export const studyProgram = app.table(
 	{
 		id: integer().primaryKey().generatedAlwaysAsIdentity(),
 		name: text().notNull(),
-		slug: text().notNull().unique(),
+		slug: text().notNull(),
 		description: text(),
 		category: studyProgramCategory("category"),
 		createdAt: timestamp("created_at").defaultNow(),

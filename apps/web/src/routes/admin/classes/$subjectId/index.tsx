@@ -67,9 +67,11 @@ function RouteComponent() {
 		);
 	}
 
-	if (!contents.data) return notFound();
+	const firstPage = contents.data?.pages[0];
+	if (!firstPage) throw notFound();
 
-	const subject = contents.data.subject;
+	const subject = firstPage.subject;
+	const items = contents.data.pages.flatMap((page) => page.items);
 
 	return (
 		<AdminPageRoot>
@@ -96,13 +98,13 @@ function RouteComponent() {
 				/>
 
 				<ContentsList
-					items={contents.data.items}
+					items={items}
 					isPending={contents.isPending}
 					subjectId={subjectId}
 					searchQuery={searchQuery}
 					showCount={Boolean(searchQuery)}
-					hasMore={!!contents.data.pageInfo?.hasNextPage}
-					onLoadMore={() => updateSearch({ after: contents.data?.pageInfo?.endCursor ?? undefined })}
+					hasMore={contents.hasNextPage}
+					onLoadMore={() => contents.fetchNextPage()}
 					onEdit={(item) => {
 						setEditingItem(item);
 						setEditOpen(true);
@@ -117,7 +119,7 @@ function RouteComponent() {
 
 			<CreateContentDialog
 				subjectId={subjectId}
-				nextOrder={Math.max(0, ...contents.data.items.map((item) => item.order ?? 0)) + 1}
+				nextOrder={Math.max(0, ...items.map((item) => item.order ?? 0)) + 1}
 				open={createOpen}
 				onOpenChange={setCreateOpen}
 			/>

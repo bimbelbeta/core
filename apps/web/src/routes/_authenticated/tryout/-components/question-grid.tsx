@@ -51,10 +51,10 @@ const QuestionGrid = memo(function QuestionGrid() {
 				const isAnswered =
 					answers[question.id] !== undefined ||
 					(complexAnswers[question.id]?.length ?? 0) > 0 ||
-					question.userAnswer?.selectedChoiceId !== null ||
+					question.userAnswer?.selectedChoiceId != null ||
 					(question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0 ||
-					essayAnswers[question.id] !== undefined ||
-					(question.userAnswer?.essayAnswer !== null && question.userAnswer?.essayAnswer !== undefined);
+					(essayAnswers[question.id]?.trim().length ?? 0) > 0 ||
+					(question.userAnswer?.essayAnswer?.trim().length ?? 0) > 0;
 
 				return (
 					<button

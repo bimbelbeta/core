@@ -1,6 +1,5 @@
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
-import { useIsAdmin } from "@/hooks/use-is-admin";
 import type { LastContentViewedItem } from "./classes-types";
 import { ContentActionLinks } from "./content-card";
 
@@ -15,8 +14,6 @@ export function LastContentViewedCard({
 	shortName?: string;
 	subjectId?: number;
 }) {
-	const isAdmin = useIsAdmin();
-	const basePath = isAdmin ? "/admin/classes" : "/classes";
 	const subjectIdParam = (subjectIdProp ?? 0).toString();
 	const subjectLabel = shortNameProp ?? String(subjectIdProp ?? "");
 
@@ -47,7 +44,7 @@ export function LastContentViewedCard({
 				</div>
 			</div>
 
-			<ContentActionLinks item={item} basePath={basePath} params={params} />
+			<ContentActionLinks item={item} basePath="/classes" params={params} />
 		</Card>
 	);
 }

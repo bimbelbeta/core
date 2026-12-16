@@ -246,6 +246,18 @@ export function createContentRepository(client: DbClient) {
 				return removed;
 			});
 		},
+
+		async replacePracticeQuestionLinks(
+			contentItemId: number,
+			links: { contentItemId: number; questionId: number; order: number }[],
+		) {
+			await client.transaction(async (tx) => {
+				await tx.delete(contentPracticeQuestions).where(eq(contentPracticeQuestions.contentItemId, contentItemId));
+				if (links.length > 0) {
+					await tx.insert(contentPracticeQuestions).values(links);
+				}
+			});
+		},
 	};
 }
 

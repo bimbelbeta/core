@@ -44,10 +44,28 @@ export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 
 	if (isPending) {
 		return (
-			<div className="flex items-end justify-center gap-3">
-				<Skeleton className="h-40 w-22 sm:h-62 sm:w-28" />
-				<Skeleton className="h-52 w-22 sm:h-104 sm:w-28" />
-				<Skeleton className="h-36 w-22 sm:h-52 sm:w-28" />
+			<div className="flex items-end justify-center gap-2 sm:gap-3">
+				<div className="flex flex-col items-center">
+					<div className="flex h-23 w-19.5 items-start justify-center">
+						<Skeleton className="size-16" />
+					</div>
+					<Skeleton className="h-28 w-22 sm:h-50 sm:w-28" />
+					<Skeleton className="h-3.5 w-24 sm:w-34" />
+				</div>
+				<div className="flex flex-col items-center">
+					<div className="flex h-23 w-19.5 items-start justify-center">
+						<Skeleton className="size-16" />
+					</div>
+					<Skeleton className="h-36 w-22 sm:h-92 sm:w-28" />
+					<Skeleton className="h-3.5 w-24 sm:w-34" />
+				</div>
+				<div className="flex flex-col items-center">
+					<div className="flex h-23 w-19.5 items-start justify-center">
+						<Skeleton className="size-16" />
+					</div>
+					<Skeleton className="h-24 w-22 sm:h-40 sm:w-28" />
+					<Skeleton className="h-3.5 w-24 sm:w-34" />
+				</div>
 			</div>
 		);
 	}

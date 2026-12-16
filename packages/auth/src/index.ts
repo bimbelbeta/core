@@ -73,7 +73,11 @@ export const auth = betterAuth({
 	},
 	trustedOrigins: [
 		process.env.CORS_ORIGIN || "http://localhost:3000",
-		...(process.env.TRUSTED_ORIGINS ? process.env.TRUSTED_ORIGINS.split(",").map((origin) => origin.trim()) : []),
+		...(process.env.TRUSTED_ORIGINS
+			? process.env.TRUSTED_ORIGINS.split(",")
+					.map((origin) => origin.trim())
+					.filter(Boolean)
+			: []),
 	],
 	emailAndPassword: {
 		enabled: true,

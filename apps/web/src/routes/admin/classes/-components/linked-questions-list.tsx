@@ -1,6 +1,6 @@
 import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { Trash } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
@@ -99,6 +99,7 @@ function LinkedQuestionItem({
 }
 
 export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsListProps) {
+	const queryClient = useQueryClient();
 	const [items, setItems] = useState(questions);
 	const [syncedQuestions, setSyncedQuestions] = useState(questions);
 
@@ -107,8 +108,18 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 		setItems(questions);
 	}
 
+	const invalidatePracticeQuestions = () => {
+		queryClient.invalidateQueries({
+			queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
+		});
+		queryClient.invalidateQueries({
+			queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }),
+		});
+	};
+
 	const reorderMutation = useMutation(
 		orpc.admin.content.setPracticeQuestions.mutationOptions({
+			onSuccess: invalidatePracticeQuestions,
 			onError: (err) => {
 				toast.error(`Gagal menyimpan urutan: ${err.message}`);
 				setItems(questions);
@@ -122,7 +133,7 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 	};
 
 	const handleRemoveSuccess = () => {
-		// Refetch will be triggered by the mutation invalidation
+		invalidatePracticeQuestions();
 	};
 
 	if (items.length === 0) {

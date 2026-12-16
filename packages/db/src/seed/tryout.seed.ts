@@ -13,7 +13,6 @@ const TRYOUT_DATA = {
 	title: "Tryout UTBK SNBT 2025",
 	description: "Simulasi ujian tulis berbasis komputer untuk seleksi nasional berbasis tes",
 	category: "utbk" as const,
-	duration: 95,
 	status: "published" as const,
 };
 
@@ -239,8 +238,8 @@ export async function clearTryout(db: NodePgDatabase) {
 	const tables = [
 		[tryoutUserAnswer, "tryout_user_answer"],
 		[tryoutSubtestQuestion, "tryout_subtest_question"],
-		[questionChoice, "tryout_question_choice"],
-		[question, "tryout_question"],
+		[questionChoice, "question_choice"],
+		[question, "question"],
 		[tryoutSubtestAttempt, "tryout_subtest_attempt"],
 		[tryoutAttempt, "tryout_attempt"],
 		[tryoutSubtest, "tryout_subtest"],

@@ -36,7 +36,6 @@
 		"build:packages": "turbo build --filter='./packages/*'",
 		"dev:packages": "turbo dev --filter='./packages/*'",
 		"check-types": "turbo check-types",
-		"dev:native": "turbo -F native dev",
 		"dev:web": "turbo -F web dev",
 		"dev:server": "turbo -F server dev",
 		"db:push": "turbo -F @bimbelbeta/db db:push",

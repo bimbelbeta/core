@@ -16,7 +16,7 @@ export function createReferralService({ referralRepository }: ReferralServiceDep
 			input: { code?: string; premiumDays: number; maxUsages?: number | null; validUntil?: Date | null },
 			user: Session["user"],
 		) {
-			const code = input.code ?? generateReferralCode();
+			const code = input.code ? input.code.toUpperCase() : generateReferralCode();
 
 			const existing = await referralRepository.getReferralCodeByCode(code);
 			if (existing) throw new DomainError("UNPROCESSABLE_CONTENT", "Kode referal sudah digunakan. Gunakan kode lain.");

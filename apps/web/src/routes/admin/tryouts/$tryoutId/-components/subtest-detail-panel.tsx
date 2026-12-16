@@ -85,7 +85,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 					<Typography truncate variant="subtitle2">
 						{detail.name}
 					</Typography>
-					<Typography variant="body" tone="muted">
+					<Typography variant="body" tone="muted" tabularNums>
 						{isPending ? subtest.questionCount : questions.length} soal
 						{detail.duration ? ` · ${detail.duration} menit` : ""}
 						{detail.questionOrder === "random" ? " · soal acak" : " · soal berurutan"}

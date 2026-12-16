@@ -27,9 +27,9 @@ function RouteComponent() {
 			<div className="flex flex-col gap-4 sm:gap-10">
 				<Skeleton className="h-40 w-full sm:h-45.5" />
 				<div className="flex flex-col gap-2 sm:gap-5">
-					<Skeleton className="h-24 w-full sm:h-31.5" />
-					<Skeleton className="h-24 w-full sm:h-31.5" />
-					<Skeleton className="h-24 w-full sm:h-31.5" />
+					<Skeleton className="h-31.5 w-full" />
+					<Skeleton className="h-31.5 w-full" />
+					<Skeleton className="h-31.5 w-full" />
 				</div>
 			</div>
 		);

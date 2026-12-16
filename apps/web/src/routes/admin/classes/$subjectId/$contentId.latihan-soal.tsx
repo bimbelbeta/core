@@ -87,7 +87,7 @@ function RouteComponent() {
 		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
 	}
 
-	if (!content.data) return notFound();
+	if (!content.data) throw notFound();
 
 	const questions = practiceQuestions.data?.questions ?? [];
 	const hasQuestions = questions.length > 0;

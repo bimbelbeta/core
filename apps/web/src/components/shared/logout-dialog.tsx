@@ -9,6 +9,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { toast } from "@/components/ui/toast";
 import { useLogout } from "@/hooks/use-logout";
 import { Button } from "../ui/button";
 
@@ -19,6 +20,14 @@ interface LogoutDialogProps {
 
 export function LogoutDialog({ open, onOpenChange }: LogoutDialogProps) {
 	const { logout, pending } = useLogout();
+
+	const handleLogout = async () => {
+		try {
+			await logout();
+		} catch {
+			toast.error("Gagal keluar. Silakan coba lagi.");
+		}
+	};
 
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -31,7 +40,7 @@ export function LogoutDialog({ open, onOpenChange }: LogoutDialogProps) {
 				</AlertDialogBody>
 				<AlertDialogFooter>
 					<AlertDialogCancel>Kembali</AlertDialogCancel>
-					<Button isPending={pending} icon={<SignOutIcon weight="bold" />} onClick={logout} variant="destructive">
+					<Button isPending={pending} icon={<SignOutIcon weight="bold" />} onClick={handleLogout} variant="destructive">
 						Keluar
 					</Button>
 				</AlertDialogFooter>

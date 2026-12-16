@@ -224,9 +224,11 @@ export function createSubjectRepository(client: DbClient) {
 		});
 	}
 
-	async function getSubjectCategoryById(subjectId: number): Promise<{ category: SubjectRow["category"] } | undefined> {
+	async function getSubjectCategoryById(
+		subjectId: number,
+	): Promise<{ category: SubjectRow["category"]; gradeLevel: SubjectRow["gradeLevel"] } | undefined> {
 		const [row] = await client
-			.select({ category: subject.category })
+			.select({ category: subject.category, gradeLevel: subject.gradeLevel })
 			.from(subject)
 			.where(eq(subject.id, subjectId))
 			.limit(1);

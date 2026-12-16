@@ -14,7 +14,12 @@ import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell
 import { GoogleAuthOption } from "./-components/google-auth-option";
 import { PasswordField } from "./-components/password-field";
 
+const loginSearchSchema = type({
+	"redirect?": "string",
+});
+
 export const Route = createFileRoute("/_auth/login")({
+	validateSearch: loginSearchSchema,
 	head: () => ({
 		meta: createMeta({
 			title: "Masuk",
@@ -56,7 +61,14 @@ function RouteComponent() {
 	);
 }
 
+function getSafeRedirect(redirect: string | undefined) {
+	if (!redirect || !redirect.startsWith("/") || redirect.startsWith("//")) return undefined;
+	return redirect;
+}
+
 function SignInForm() {
+	const { redirect } = Route.useSearch();
+	const safeRedirect = getSafeRedirect(redirect);
 	const navigate = useNavigate({
 		from: "/",
 	});
@@ -65,7 +77,9 @@ function SignInForm() {
 	const [submitted, setSubmitted] = useState(false);
 
 	const navigateAfterSignIn = (role: string | undefined) => {
-		if (role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN) {
+		if (safeRedirect) {
+			navigate({ href: safeRedirect });
+		} else if (role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN) {
 			navigate({ to: "/admin/dashboard" });
 		} else {
 			navigate({ to: "/dashboard" });
@@ -146,6 +160,7 @@ function SignInForm() {
 				label="Masuk dengan Google"
 				dividerLabel="atau masuk dengan email"
 				onError={setError}
+				redirectTo={safeRedirect}
 			/>
 
 			<form

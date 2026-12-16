@@ -160,6 +160,12 @@ export function createProductService({ productRepository }: { productRepository:
 						"fixedExpiryMonth dan fixedExpiryDay wajib diisi untuk variant fixed_date",
 					);
 				}
+				if (month < 1 || month > 12) {
+					throw new DomainError("BAD_REQUEST", "fixedExpiryMonth harus antara 1-12");
+				}
+				if (day < 1 || day > 31) {
+					throw new DomainError("BAD_REQUEST", "fixedExpiryDay harus antara 1-31");
+				}
 			}
 
 			if (effectiveVariant === "monthly") {

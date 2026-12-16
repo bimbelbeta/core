@@ -73,11 +73,16 @@ export function QuestionHeader() {
 				</div>
 
 				<div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-					{isDoubtful && (
-						<div className={cn(buttonVariants({ size: "xs", variant: "warning" }), "pointer-events-none")}>
-							Ragu-Ragu
-						</div>
-					)}
+					<div
+						aria-hidden={!isDoubtful}
+						className={cn(
+							buttonVariants({ size: "xs", variant: "warning" }),
+							"pointer-events-none",
+							!isDoubtful && "invisible max-sm:hidden",
+						)}
+					>
+						Ragu-Ragu
+					</div>
 					<SubtestCountdownBadge />
 					<div className="max-sm:hidden">
 						<QuestionGridToggle />

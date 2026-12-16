@@ -8,10 +8,11 @@ interface GoogleAuthOptionProps {
 	label: string;
 	dividerLabel: string;
 	placement: "desktop" | "mobile";
+	redirectTo?: string;
 	onError: (message: string) => void;
 }
 
-export function GoogleAuthOption({ label, dividerLabel, placement, onError }: GoogleAuthOptionProps) {
+export function GoogleAuthOption({ label, dividerLabel, placement, redirectTo, onError }: GoogleAuthOptionProps) {
 	const divider = (
 		<div className={cn("flex items-center gap-4", placement === "desktop" ? "pt-5" : "py-4")}>
 			<Separator className="flex-1" />
@@ -29,7 +30,7 @@ export function GoogleAuthOption({ label, dividerLabel, placement, onError }: Go
 					authClient.signIn.social(
 						{
 							provider: "google",
-							callbackURL: `${window.location.origin}/dashboard`,
+							callbackURL: `${window.location.origin}${redirectTo ?? "/dashboard"}`,
 						},
 						{
 							onError: (ctx) => onError(ctx.error.message || "Gagal terhubung ke Google."),

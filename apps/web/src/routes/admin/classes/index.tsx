@@ -45,7 +45,7 @@ export const Route = createFileRoute("/admin/classes/")({
 	head: () => ({
 		meta: createMeta({
 			title: "Kelas",
-			description: "Upgrade ke premium untuk akses penuh ke semua fitur dan materi bimbelbeta.",
+			description: "Kelola daftar mata pelajaran dan materi kelas BimbelBeta.",
 			noIndex: true,
 		}),
 	}),

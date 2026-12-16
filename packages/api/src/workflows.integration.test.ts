@@ -448,7 +448,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 				{ subjectId, title: "Denied", order: 10, note: { content: {} } },
 				{ context: { session: { ...session, user: { ...session.user, role: "user" } } } },
 			),
-		).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+		).rejects.toMatchObject({ code: "FORBIDDEN" });
 	});
 
 	test("surfaces a thrown domain error as the matching orpc error", async () => {

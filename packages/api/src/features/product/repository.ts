@@ -1,6 +1,7 @@
 import type { DbClient } from "@bimbelbeta/db";
 import { product } from "@bimbelbeta/db/schema/transaction";
 import { and, asc, desc, eq, gt, ilike, isNotNull, isNull, lt } from "drizzle-orm";
+import { escapeLikePattern } from "@/lib/utils";
 
 export type ProductRow = typeof product.$inferSelect;
 export type ProductInsert = typeof product.$inferInsert;
@@ -48,7 +49,12 @@ export function createProductRepository(client: DbClient) {
 				credits: product.credits,
 			})
 			.from(product)
-			.where(cursorId !== null ? (backward ? lt(product.id, cursorId) : gt(product.id, cursorId)) : undefined)
+			.where(
+				and(
+					isNull(product.deletedAt),
+					cursorId !== null ? (backward ? lt(product.id, cursorId) : gt(product.id, cursorId)) : undefined,
+				),
+			)
 			.orderBy(backward ? desc(product.id) : asc(product.id))
 			.limit(limit + 1);
 	}
@@ -60,7 +66,7 @@ export function createProductRepository(client: DbClient) {
 			.where(
 				and(
 					cursorId !== null ? (backward ? lt(product.id, cursorId) : gt(product.id, cursorId)) : undefined,
-					search ? ilike(product.name, `%${search}%`) : undefined,
+					search ? ilike(product.name, `%${escapeLikePattern(search)}%`) : undefined,
 					variant ? eq(product.variant, variant) : undefined,
 					!includeDeleted ? isNull(product.deletedAt) : undefined,
 				),

@@ -19,7 +19,8 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 		orpc.admin.subject.update.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries();
+				queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
+				queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
 				onOpenChange(false);
 			},
 			onError: (error) => {

@@ -1,5 +1,5 @@
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -8,6 +8,13 @@ const iconClass =
 
 function Copyable({ value, children, className }: { value: string; children?: React.ReactNode; className?: string }) {
 	const [isCopied, setIsCopied] = useState(false);
+	const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	useEffect(() => {
+		return () => {
+			if (timeoutRef.current !== null) clearTimeout(timeoutRef.current);
+		};
+	}, []);
 
 	return (
 		<span data-slot="copyable" className={cn("inline-flex min-w-0 items-center gap-1", className)}>
@@ -18,10 +25,14 @@ function Copyable({ value, children, className }: { value: string; children?: Re
 				variant="ghost"
 				aria-label={isCopied ? `${value} disalin` : `Salin ${value}`}
 				onClick={() => {
-					navigator.clipboard.writeText(value).then(() => {
-						setIsCopied(true);
-						setTimeout(() => setIsCopied(false), 1500);
-					});
+					navigator.clipboard
+						.writeText(value)
+						.then(() => {
+							setIsCopied(true);
+							if (timeoutRef.current !== null) clearTimeout(timeoutRef.current);
+							timeoutRef.current = setTimeout(() => setIsCopied(false), 1500);
+						})
+						.catch(() => {});
 				}}
 			>
 				<span className="grid">

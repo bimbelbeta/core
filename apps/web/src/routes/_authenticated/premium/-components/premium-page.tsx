@@ -6,7 +6,7 @@ import { PremiumHeader } from "./premium-header";
 import { ReferralRow } from "./referral-row";
 
 export function PremiumPage() {
-	const { productsQuery, subscriptionProducts, productProducts, isPremium, handlePurchase, isPending } = usePremium();
+	const { productsQuery, subscriptionProducts, productProducts } = usePremium();
 
 	const plans = [...(subscriptionProducts ?? []), ...(productProducts ?? [])];
 
@@ -23,7 +23,7 @@ export function PremiumPage() {
 					<EmptyState title="Paket belum tersedia saat ini" />
 				) : (
 					<div className="bg-card overflow-hidden rounded-xl border">
-						<PlanTable plans={plans} isPremium={isPremium} isPending={isPending} onPurchase={handlePurchase} />
+						<PlanTable />
 						<ReferralRow />
 					</div>
 				)}

@@ -16,7 +16,7 @@ export default function Testimonial() {
 			<div className="mx-auto mt-3 mb-5 grid w-fit grid-cols-1 gap-x-12 gap-y-4 sm:mt-5 sm:mb-8 sm:grid-cols-2 lg:grid-cols-3 xl:mt-10 xl:gap-x-30">
 				{HOME_PAGE_CONTENT.stats.map((stat) => (
 					<div key={stat.id} className="flex flex-col items-center sm:last:col-span-2 lg:last:col-span-1">
-						<Typography tone="primary" variant="display" as="p" className="text-center">
+						<Typography tone="primary" variant="display" as="p" tabularNums className="text-center">
 							{stat.value}
 						</Typography>
 						<Typography variant="body" className="mt-3 max-w-50 text-center">
@@ -41,9 +41,9 @@ function TestimonialCard({ data }: { data: typeof HOME_PAGE_CONTENT.testimonials
 					<Image
 						src={testimonial.avatar ?? placeholder}
 						alt={`${testimonial.name} avatar`}
-						width={1000}
-						height={1000}
-						className="aspect-3/4 h-60 rounded-lg object-cover object-top md:h-full md:w-40"
+						width={600}
+						height={750}
+						className="aspect-4/5 h-60 rounded-lg object-cover object-top md:h-full md:w-40"
 					/>
 
 					<div className="flex h-full flex-col justify-between">

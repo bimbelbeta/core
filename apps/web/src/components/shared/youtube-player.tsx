@@ -15,7 +15,7 @@ export default function YouTubePlayer({ videoId }: { videoId: string }) {
 	};
 
 	return (
-		<div className="relative h-full w-full">
+		<div className="relative aspect-video h-full w-full">
 			<div
 				className={`absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-300 ${
 					ready ? "pointer-events-none opacity-0" : "opacity-100"
