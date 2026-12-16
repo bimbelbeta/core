@@ -59,10 +59,10 @@ export function createTransactionRepository(client: DbClient) {
 			.where(and(eq(transaction.id, orderId), isNull(transaction.paidAt)));
 	}
 
-	async function failExpiredPendingTransactions(now: Date): Promise<number> {
+	async function failExpiredPendingTransactions(now: Date, failureDetail: string): Promise<number> {
 		const rows = await client
 			.update(transaction)
-			.set({ status: "failed", failureCode: "payment_expired", failureDetail: "Pembayaran kedaluwarsa." })
+			.set({ status: "failed", failureCode: "payment_expired", failureDetail })
 			.where(and(eq(transaction.status, "pending"), lt(transaction.expiresAt, now), isNull(transaction.paidAt)))
 			.returning({ id: transaction.id });
 		return rows.length;

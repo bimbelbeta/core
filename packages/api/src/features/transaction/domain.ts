@@ -1,4 +1,4 @@
-import type { paymentFailureEnum, productVariantEnum, transaction } from "@bimbelbeta/db/schema/transaction";
+import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
 
 /**
  * The things that can go wrong while talking to a payment provider.
@@ -40,9 +40,9 @@ export const paymentFailureCodes = [
 	"payment_cancelled",
 	"provider_error",
 	"unknown",
-] as const satisfies readonly (typeof paymentFailureEnum.enumValues)[number][];
+] as const;
 
-export type PaymentFailureCode = (typeof paymentFailureEnum.enumValues)[number];
+export type PaymentFailureCode = (typeof paymentFailureCodes)[number];
 
 export type PaymentStatusUpdate =
 	{ status: "failed"; failure: PaymentFailureCode; detail?: string | undefined } | { status: "pending" };
@@ -54,9 +54,14 @@ export type PaymentEvent = (PaymentStatusUpdate | { status: "paid" | "unknown" }
 };
 
 export type TransactionWithProduct = {
-	tx: typeof transaction.$inferSelect;
+	tx: {
+		id: string;
+		userId: string | null;
+		grossAmount: string | null;
+		paidAt: Date | null;
+	};
 	prodSlug: string;
-	prodVariant: (typeof productVariantEnum.enumValues)[number];
+	prodVariant: ProductVariant;
 	prodFixedExpiryMonth: number | null;
 	prodFixedExpiryDay: number | null;
 	prodDurationDays: number | null;

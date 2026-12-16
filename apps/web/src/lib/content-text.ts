@@ -1,3 +1,7 @@
+export function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /**
  * Extracts plain text from a Tiptap/ProseMirror document or HTML string.
  * Handles both JSON document objects and raw HTML strings.

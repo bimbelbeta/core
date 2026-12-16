@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Typography } from "@/components/ui/typography";
-import { hasTiptapContent } from "@/lib/content-text";
+import { hasTiptapContent, isRecord } from "@/lib/content-text";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -66,8 +66,8 @@ function QuestionDetailPage() {
 				question={{
 					id: question.id,
 					type: question.type,
-					content: question.content as Record<string, unknown>,
-					discussion: question.discussion as Record<string, unknown>,
+					content: isRecord(question.content) ? question.content : {},
+					discussion: isRecord(question.discussion) ? question.discussion : {},
 					essayCorrectAnswer: question.essayCorrectAnswer ?? undefined,
 					tags: question.tags ?? undefined,
 				}}
@@ -268,9 +268,7 @@ function QuestionDetailSidebar({
 	tags?: string[] | null;
 }) {
 	const typeLabel =
-		questionType in QUESTION_TYPE_SHORT_LABELS
-			? QUESTION_TYPE_SHORT_LABELS[questionType as keyof typeof QUESTION_TYPE_SHORT_LABELS]
-			: questionType;
+		Object.entries(QUESTION_TYPE_SHORT_LABELS).find(([key]) => key === questionType)?.[1] ?? questionType;
 
 	return (
 		<aside className="grid min-w-0 gap-5 sm:grid-cols-2">

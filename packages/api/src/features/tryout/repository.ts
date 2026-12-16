@@ -34,10 +34,8 @@ import type { RankingCursor } from "@/lib/pagination/cursor";
 import { escapeLikePattern } from "@/lib/utils";
 import {
 	type ActiveSubtestQuestionRow,
-	calcTotalScore,
-	countCorrectAnswers,
-	getScoreFromMap,
-	pushToGroup,
+	type ExportSubtestScoreData,
+	type RecalculationScoringData,
 	type SubtestQuestionRow,
 	type TryoutScoreResult,
 } from "./domain";
@@ -1212,80 +1210,74 @@ export function createTryoutRepository(client: DbClient) {
 		await client.with(subtestScores, attemptScore).select({ id: attemptScore.id }).from(attemptScore);
 	}
 
-	async function getExportSubtestScoresByAttemptIds(tryoutAttemptIds: number[]) {
-		if (tryoutAttemptIds.length === 0) return [];
-		const isCorrect = sql<boolean>`
-			case
-				when ${question.type} = 'multiple_choice' then exists (
-					select 1
-					from ${questionChoice}
-					where ${questionChoice.id} = ${tryoutUserAnswer.selectedChoiceId}
-					and ${questionChoice.isCorrect}
-				)
-				when ${question.type} = 'multiple_choice_complex' then
-					${tryoutUserAnswer.selectedChoiceIds} is not null
-					and exists (
-						select 1
-						from ${questionChoice}
-						where ${questionChoice.questionId} = ${question.id}
-						and ${questionChoice.isCorrect}
-					)
-					and not exists (
-						select 1
-						from ${questionChoice}
-						where ${questionChoice.questionId} = ${question.id}
-						and (
-							(${questionChoice.isCorrect} and not (${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds})))
-							or (not ${questionChoice.isCorrect} and ${questionChoice.id} = any(${tryoutUserAnswer.selectedChoiceIds}))
-						)
-					)
-					and not exists (
-						select 1
-						from unnest(${tryoutUserAnswer.selectedChoiceIds}) as selected_id
-						where not exists (
-							select 1
-							from ${questionChoice}
-							where ${questionChoice.questionId} = ${question.id}
-							and ${questionChoice.id} = selected_id
-						)
-					)
-				when ${question.type} = 'essay' then
-					${tryoutUserAnswer.essayAnswer} is not null
-					and ${question.essayCorrectAnswer} is not null
-					and btrim(${tryoutUserAnswer.essayAnswer}) <> ''
-					and btrim(${question.essayCorrectAnswer}) <> ''
-					and lower(btrim(${tryoutUserAnswer.essayAnswer})) = lower(btrim(${question.essayCorrectAnswer}))
-				else false
-			end
-		`;
+	async function getExportSubtestScoreDataByAttemptIds(tryoutAttemptIds: number[]): Promise<ExportSubtestScoreData> {
+		if (tryoutAttemptIds.length === 0) {
+			return { subtestAttempts: [], subtestQuestions: [], userAnswers: [], complexChoices: [] };
+		}
 
-		return client
+		const subtestAttempts = await client
 			.select({
 				tryoutAttemptId: tryoutSubtestAttempt.tryoutAttemptId,
 				subtestId: tryoutSubtestAttempt.subtestId,
 				score: tryoutSubtestAttempt.score,
-				correctCount: sql<number>`count(*) filter (where ${isCorrect})`.mapWith(Number),
-				questionCount: sql<number>`count(${question.id})`.mapWith(Number),
 			})
 			.from(tryoutSubtestAttempt)
 			.innerJoin(tryoutSubtest, eq(tryoutSubtest.id, tryoutSubtestAttempt.subtestId))
-			.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtestAttempt.subtestId))
-			.leftJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
-			.leftJoin(
-				tryoutUserAnswer,
-				and(
-					eq(tryoutUserAnswer.attemptId, tryoutSubtestAttempt.tryoutAttemptId),
-					eq(tryoutUserAnswer.questionId, tryoutSubtestQuestion.questionId),
-				),
-			)
 			.where(inArray(tryoutSubtestAttempt.tryoutAttemptId, tryoutAttemptIds))
-			.groupBy(
-				tryoutSubtestAttempt.tryoutAttemptId,
-				tryoutSubtestAttempt.subtestId,
-				tryoutSubtestAttempt.score,
-				tryoutSubtest.order,
-			)
 			.orderBy(asc(tryoutSubtestAttempt.tryoutAttemptId), asc(tryoutSubtest.order));
+
+		const subtestIds = Array.from(new Set(subtestAttempts.map((row) => row.subtestId)));
+		if (subtestIds.length === 0) {
+			return { subtestAttempts, subtestQuestions: [], userAnswers: [], complexChoices: [] };
+		}
+
+		const subtestQuestions = await client
+			.select({
+				subtestId: tryoutSubtestQuestion.subtestId,
+				questionId: tryoutSubtestQuestion.questionId,
+				type: question.type,
+				essayCorrectAnswer: question.essayCorrectAnswer,
+			})
+			.from(tryoutSubtestQuestion)
+			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
+			.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds));
+
+		const questionIds = Array.from(new Set(subtestQuestions.map((row) => row.questionId)));
+		if (questionIds.length === 0) {
+			return { subtestAttempts, subtestQuestions, userAnswers: [], complexChoices: [] };
+		}
+
+		const complexQuestionIds = Array.from(
+			new Set(subtestQuestions.filter((row) => row.type === "multiple_choice_complex").map((row) => row.questionId)),
+		);
+
+		const [userAnswers, complexChoices] = await Promise.all([
+			client
+				.select({
+					attemptId: tryoutUserAnswer.attemptId,
+					questionId: tryoutUserAnswer.questionId,
+					selectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
+					essayAnswer: tryoutUserAnswer.essayAnswer,
+					selectedChoiceCorrect: questionChoice.isCorrect,
+				})
+				.from(tryoutUserAnswer)
+				.leftJoin(questionChoice, eq(questionChoice.id, tryoutUserAnswer.selectedChoiceId))
+				.where(
+					and(inArray(tryoutUserAnswer.attemptId, tryoutAttemptIds), inArray(tryoutUserAnswer.questionId, questionIds)),
+				),
+			complexQuestionIds.length > 0
+				? client
+						.select({
+							questionId: questionChoice.questionId,
+							id: questionChoice.id,
+							isCorrect: questionChoice.isCorrect,
+						})
+						.from(questionChoice)
+						.where(inArray(questionChoice.questionId, complexQuestionIds))
+				: [],
+		]);
+
+		return { subtestAttempts, subtestQuestions, userAnswers, complexChoices };
 	}
 
 	async function getAffectedTryoutIdsByQuestionId(questionId: number): Promise<number[]> {
@@ -1316,23 +1308,23 @@ export function createTryoutRepository(client: DbClient) {
 		return row?.tryoutId;
 	}
 
-	async function recalculateTryoutScores(tryoutIds: number[]): Promise<void> {
+	async function getRecalculationScoringDataByTryoutIds(
+		tryoutIds: number[],
+	): Promise<RecalculationScoringData | undefined> {
 		const uniqueTryoutIds = Array.from(new Set(tryoutIds));
-		if (uniqueTryoutIds.length === 0) return;
+		if (uniqueTryoutIds.length === 0) return undefined;
 
-		const tryoutRows = await client
+		const tryouts = await client
 			.select({ id: tryout.id, category: tryout.category })
 			.from(tryout)
 			.where(inArray(tryout.id, uniqueTryoutIds));
-		if (tryoutRows.length === 0) return;
-
-		const tryoutCategoryById = new Map(tryoutRows.map((row) => [row.id, row.category]));
+		if (tryouts.length === 0) return undefined;
 
 		const finishedAttempts = await client
 			.select({ id: tryoutAttempt.id, tryoutId: tryoutAttempt.tryoutId })
 			.from(tryoutAttempt)
 			.where(and(inArray(tryoutAttempt.tryoutId, uniqueTryoutIds), eq(tryoutAttempt.status, "finished")));
-		if (finishedAttempts.length === 0) return;
+		if (finishedAttempts.length === 0) return undefined;
 
 		const attemptIds = finishedAttempts.map((attempt) => attempt.id);
 		const [subtests, subtestAttempts] = await Promise.all([
@@ -1355,7 +1347,7 @@ export function createTryoutRepository(client: DbClient) {
 		]);
 
 		const subtestIds = subtests.map((subtest) => subtest.id);
-		const allSubtestQuestions =
+		const subtestQuestions =
 			subtestIds.length > 0
 				? await client
 						.select({
@@ -1366,17 +1358,7 @@ export function createTryoutRepository(client: DbClient) {
 						.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds))
 				: [];
 
-		const questionsBySubtest = new Map<number, number[]>();
-		for (const row of allSubtestQuestions) {
-			const list = questionsBySubtest.get(row.subtestId);
-			if (list) {
-				list.push(row.questionId);
-			} else {
-				questionsBySubtest.set(row.subtestId, [row.questionId]);
-			}
-		}
-
-		const allQuestionIds = Array.from(new Set(allSubtestQuestions.map((row) => row.questionId)));
+		const allQuestionIds = Array.from(new Set(subtestQuestions.map((row) => row.questionId)));
 		const [questions, userAnswers] =
 			allQuestionIds.length > 0
 				? await Promise.all([
@@ -1407,7 +1389,6 @@ export function createTryoutRepository(client: DbClient) {
 					])
 				: [[], []];
 
-		const questionMap = new Map(questions.map((row) => [row.id, row]));
 		const complexQuestionIds = questions.filter((row) => row.type === "multiple_choice_complex").map((row) => row.id);
 		const complexChoices =
 			complexQuestionIds.length > 0
@@ -1421,70 +1402,22 @@ export function createTryoutRepository(client: DbClient) {
 						.where(inArray(questionChoice.questionId, complexQuestionIds))
 				: [];
 
-		const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
-		for (const choice of complexChoices) {
-			pushToGroup(choicesByQuestion, choice.questionId, { id: choice.id, isCorrect: choice.isCorrect });
-		}
+		return {
+			tryouts,
+			finishedAttempts,
+			subtests,
+			subtestAttempts,
+			subtestQuestions,
+			questions,
+			userAnswers,
+			complexChoices,
+		};
+	}
 
-		const answersByAttempt = new Map<number, Map<number, (typeof userAnswers)[number]>>();
-		for (const answer of userAnswers) {
-			let byQuestion = answersByAttempt.get(answer.attemptId);
-			if (!byQuestion) {
-				byQuestion = new Map();
-				answersByAttempt.set(answer.attemptId, byQuestion);
-			}
-			byQuestion.set(answer.questionId, answer);
-		}
-
-		const subtestsByTryout = new Map<number, typeof subtests>();
-		for (const subtest of subtests) {
-			pushToGroup(subtestsByTryout, subtest.tryoutId, subtest);
-		}
-
-		const subtestAttemptsByAttempt = new Map<number, Map<number, number>>();
-		for (const sa of subtestAttempts) {
-			let bySubtest = subtestAttemptsByAttempt.get(sa.tryoutAttemptId);
-			if (!bySubtest) {
-				bySubtest = new Map();
-				subtestAttemptsByAttempt.set(sa.tryoutAttemptId, bySubtest);
-			}
-			bySubtest.set(sa.subtestId, sa.id);
-		}
-
-		const subtestUpdates: Array<{ id: number; score: number }> = [];
-		const attemptUpdates: Array<{ id: number; score: number }> = [];
-
-		for (const attempt of finishedAttempts) {
-			const category = tryoutCategoryById.get(attempt.tryoutId) ?? "utbk";
-			const tryoutSubtests = subtestsByTryout.get(attempt.tryoutId) ?? [];
-			const attemptSubtestMap = subtestAttemptsByAttempt.get(attempt.id);
-			const attemptAnswers = answersByAttempt.get(attempt.id);
-			const scoresForTotal: number[] = [];
-
-			for (const subtest of tryoutSubtests) {
-				const questionIds = questionsBySubtest.get(subtest.id) ?? [];
-				const subtestAttemptId = attemptSubtestMap?.get(subtest.id);
-				if (questionIds.length === 0) {
-					if (subtestAttemptId !== undefined) {
-						subtestUpdates.push({ id: subtestAttemptId, score: 0 });
-					}
-					continue;
-				}
-				if (subtestAttemptId === undefined) {
-					scoresForTotal.push(0);
-					continue;
-				}
-
-				const correctCount = countCorrectAnswers(questionIds, attemptAnswers, questionMap, choicesByQuestion);
-
-				const score = getScoreFromMap(subtest.scoringMap, correctCount, questionIds.length, category);
-				subtestUpdates.push({ id: subtestAttemptId, score });
-				scoresForTotal.push(score);
-			}
-
-			attemptUpdates.push({ id: attempt.id, score: calcTotalScore(scoresForTotal, category) });
-		}
-
+	async function updateBatchAttemptScores(
+		subtestUpdates: Array<{ id: number; score: number }>,
+		attemptUpdates: Array<{ id: number; score: number }>,
+	): Promise<void> {
 		for (let i = 0; i < subtestUpdates.length; i += BATCH_UPDATE_CHUNK_SIZE) {
 			const chunk = subtestUpdates.slice(i, i + BATCH_UPDATE_CHUNK_SIZE);
 			const caseExpr = sql.join(
@@ -1672,11 +1605,12 @@ export function createTryoutRepository(client: DbClient) {
 		getSubtestScoringInputsByTryoutIds,
 		getSubtestQuestionsForScoringBySubtestIdsAndAttemptId,
 		updateAttemptScores,
-		getExportSubtestScoresByAttemptIds,
+		getExportSubtestScoreDataByAttemptIds,
 		getAffectedTryoutIdsByQuestionId,
 		getAffectedTryoutIdsByChoiceId,
 		getTryoutIdBySubtestId,
-		recalculateTryoutScores,
+		getRecalculationScoringDataByTryoutIds,
+		updateBatchAttemptScores,
 		getAccessCodeByTryoutIdAndCodeHash,
 		getAccessCodesByTryoutId,
 		createAccessCode,

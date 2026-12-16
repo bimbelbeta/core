@@ -4,6 +4,7 @@ import { type } from "arktype";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
+import { isRecord } from "@/lib/content-text";
 import { orpc } from "@/lib/orpc";
 import {
 	AdminContentDeleteDialog,
@@ -60,7 +61,7 @@ function NotesEditorForm({
 
 	const form = useAppForm({
 		defaultValues: {
-			content: (initialNote?.content as Record<string, unknown>) || {},
+			content: isRecord(initialNote?.content) ? initialNote.content : {},
 		},
 		onSubmit: async ({ value }) => {
 			saveMutation.mutate({

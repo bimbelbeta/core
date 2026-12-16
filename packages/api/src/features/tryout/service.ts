@@ -15,14 +15,13 @@ import { pickDefined } from "@/lib/utils";
 import {
 	areScoringMapsEqual,
 	availabilityOf,
-	calcTotalScore,
 	calcTryoutMaxScore,
+	computeExportSubtestScores,
 	computeOverallDeadline,
-	countCorrectAnswers,
+	computeRecalculatedScores,
 	flattenReviewQuestions,
 	flattenTryoutQuestions,
 	generateAccessCode,
-	getScoreFromMap,
 	hashAccessCode,
 	isTkaCategory,
 	planMissingSubtestsForFinalization,
@@ -30,7 +29,7 @@ import {
 	planSubmitSubtest,
 	pushToGroup,
 	reconcileTimeline,
-	type SubtestScoreResult,
+	scoreAttempt,
 	type TimelineMutation,
 	toTimelineInput,
 	type TryoutScoreResult,
@@ -139,7 +138,10 @@ async function calculateScores(
 	const category = context?.category ?? "utbk";
 	const subtestAttempts = await tryoutRepository.getSubtestAttemptScoreInputsByAttemptId(attemptId);
 	const allSubtestIds = Array.from(
-		new Set([...subtestAttempts.map((sa) => sa.subtestId), ...(context?.tryoutSubtestIds ?? [])]),
+		new Set([
+			...subtestAttempts.map((subtestAttempt) => subtestAttempt.subtestId),
+			...(context?.tryoutSubtestIds ?? []),
+		]),
 	);
 	if (allSubtestIds.length === 0) {
 		return { subtests: [], totalScore: 0 };
@@ -160,40 +162,39 @@ async function calculateScores(
 		}
 	}
 
-	const subtestScores: SubtestScoreResult[] = [];
-	const subtestScoreBySubtestId = new Map<number, number>();
+	const subtestAttemptBySubtestId = new Map(
+		subtestAttempts.map((subtestAttempt) => [subtestAttempt.subtestId, subtestAttempt]),
+	);
+	const subtests = allSubtestIds.map((subtestId) => {
+		const subtestAttempt = subtestAttemptBySubtestId.get(subtestId);
+		return {
+			subtestId,
+			subtestAttemptId: subtestAttempt?.id,
+			scoringMap: subtestAttempt?.scoringMap,
+		};
+	});
 
-	for (const subtestAttempt of subtestAttempts) {
-		const subtestQuestionIds = questionsBySubtest.get(subtestAttempt.subtestId) ?? [];
-		if (subtestQuestionIds.length === 0) {
-			continue;
-		}
+	return scoreAttempt({
+		category,
+		subtests,
+		questionsBySubtest,
+		questionById: questionMap,
+		choicesByQuestion,
+		answerByQuestion: questionMap,
+	});
+}
 
-		const totalCount = subtestQuestionIds.length;
-		const correctCount = countCorrectAnswers(subtestQuestionIds, questionMap, questionMap, choicesByQuestion);
+async function recalculateTryoutScores(tryoutRepository: TryoutRepository, tryoutIds: number[]) {
+	if (tryoutIds.length === 0) return;
+	const data = await tryoutRepository.getRecalculationScoringDataByTryoutIds(tryoutIds);
+	if (!data) return;
+	const { subtestUpdates, attemptUpdates } = computeRecalculatedScores(data);
+	await tryoutRepository.updateBatchAttemptScores(subtestUpdates, attemptUpdates);
+}
 
-		const score = getScoreFromMap(subtestAttempt.scoringMap, correctCount, totalCount, category);
-		subtestScoreBySubtestId.set(subtestAttempt.subtestId, score);
-		subtestScores.push({
-			subtestAttemptId: subtestAttempt.id,
-			subtestId: subtestAttempt.subtestId,
-			score,
-			correct: correctCount,
-			total: totalCount,
-		});
-	}
-
-	const scoresForTotal: number[] = [];
-	for (const subtestId of allSubtestIds) {
-		const subtestQuestionIds = questionsBySubtest.get(subtestId) ?? [];
-		if (subtestQuestionIds.length === 0) {
-			continue;
-		}
-		scoresForTotal.push(subtestScoreBySubtestId.get(subtestId) ?? 0);
-	}
-
-	const totalScore = calcTotalScore(scoresForTotal, category);
-	return { subtests: subtestScores, totalScore };
+async function getExportSubtestScores(tryoutRepository: TryoutRepository, attemptIds: number[]) {
+	const data = await tryoutRepository.getExportSubtestScoreDataByAttemptIds(attemptIds);
+	return computeExportSubtestScores(data);
 }
 
 const NO_TIMELINE_WRITES: TimelineWrites = {
@@ -239,7 +240,11 @@ export function createTryoutService({
 	tryoutRepository,
 	withTransaction = runInTransaction,
 }: TryoutServiceDependencies) {
-	async function scoreAttempt(tryoutRepository: TryoutRepository, attemptId: number, context?: AttemptScoringContext) {
+	async function calculateAndSaveScores(
+		tryoutRepository: TryoutRepository,
+		attemptId: number,
+		context?: AttemptScoringContext,
+	) {
 		const scores = await calculateScores(tryoutRepository, attemptId, context);
 		await tryoutRepository.updateAttemptScores(attemptId, scores);
 		return scores;
@@ -259,7 +264,7 @@ export function createTryoutService({
 					: [],
 				finishedAttempt: { completedAt: now, autoSubmitted: true },
 			});
-			await scoreAttempt(tryoutRepository, attemptId, {
+			await calculateAndSaveScores(tryoutRepository, attemptId, {
 				category: attempt?.tryout?.category,
 				tryoutSubtestIds: attempt?.tryout?.subtests.map((subtest) => subtest.id),
 			});
@@ -278,7 +283,7 @@ export function createTryoutService({
 		}
 		return withErrorFallback("Gagal menyimpan skor tryout.", async () => {
 			const insertedSubtests = await tryoutRepository.applyTimelineWrites(attemptId, writes);
-			return { insertedSubtests, scores: await scoreAttempt(tryoutRepository, attemptId, scoringContext) };
+			return { insertedSubtests, scores: await calculateAndSaveScores(tryoutRepository, attemptId, scoringContext) };
 		});
 	}
 
@@ -400,7 +405,7 @@ export function createTryoutService({
 				if (!updated) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 				if (input.category !== undefined && isTkaCategory(existing.category) !== isTkaCategory(input.category)) {
-					await tryoutRepository.recalculateTryoutScores([input.id]);
+					await recalculateTryoutScores(tryoutRepository, [input.id]);
 				}
 			});
 
@@ -513,7 +518,10 @@ export function createTryoutService({
 			]);
 			const scores =
 				attempts.length > 0
-					? await tryoutRepository.getExportSubtestScoresByAttemptIds(attempts.map((attempt) => attempt.id))
+					? await getExportSubtestScores(
+							tryoutRepository,
+							attempts.map((attempt) => attempt.id),
+						)
 					: [];
 			const scoresByAttemptId = new Map<number, (typeof scores)[number][]>();
 
@@ -604,7 +612,7 @@ export function createTryoutService({
 				if (input.scoringMap !== undefined && !areScoringMapsEqual(existing.scoringMap, input.scoringMap)) {
 					const parentTryout = await tryoutRepository.getTryoutById(existing.tryoutId);
 					if (parentTryout && !isTkaCategory(parentTryout.category)) {
-						await tryoutRepository.recalculateTryoutScores([existing.tryoutId]);
+						await recalculateTryoutScores(tryoutRepository, [existing.tryoutId]);
 					}
 				}
 			});
@@ -619,7 +627,7 @@ export function createTryoutService({
 				if (!removed) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
 
 				const affectedTryoutId = tryoutId ?? removed.tryoutId;
-				await tryoutRepository.recalculateTryoutScores([affectedTryoutId]);
+				await recalculateTryoutScores(tryoutRepository, [affectedTryoutId]);
 			});
 			return { message: "Subtest berhasil dihapus" };
 		},
@@ -657,7 +665,7 @@ export function createTryoutService({
 				]);
 
 				if (tryoutId !== undefined) {
-					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}
 			});
 
@@ -691,7 +699,7 @@ export function createTryoutService({
 				);
 
 				if (tryoutId !== undefined) {
-					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}
 
 				return newQuestionIds.length;
@@ -712,7 +720,7 @@ export function createTryoutService({
 				const tryoutId = await tryoutRepository.getTryoutIdBySubtestId(input.subtestId);
 				const removed = await tryoutRepository.deleteSubtestQuestions(input.subtestId, input.questionIds);
 				if (removed.length > 0 && tryoutId !== undefined) {
-					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}
 				return removed.length;
 			});
@@ -735,7 +743,7 @@ export function createTryoutService({
 				const removed = await tryoutRepository.deleteSubtestQuestions(input.subtestId, [input.questionId]);
 				if (removed.length === 0) throw new DomainError("NOT_FOUND", "Question di subtest tidak ditemukan");
 				if (tryoutId !== undefined) {
-					await tryoutRepository.recalculateTryoutScores([tryoutId]);
+					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}
 			});
 			return { message: "Question berhasil dihapus dari subtest" };
@@ -956,7 +964,7 @@ export function createTryoutService({
 
 			const [scoringInputs, subtestScoreRows, userAttempts] = await Promise.all([
 				tryoutRepository.getSubtestScoringInputsByTryoutIds([attempt.tryout.id]),
-				tryoutRepository.getExportSubtestScoresByAttemptIds([attempt.id]),
+				getExportSubtestScores(tryoutRepository, [attempt.id]),
 				tryoutRepository.getFinishedAttemptsByTryoutIdAndUserId(attempt.tryout.id, caller.id),
 			]);
 			const countsBySubtestId = new Map(
@@ -1323,7 +1331,7 @@ export function createTryoutService({
 						finishedAttempt: { completedAt: now, autoSubmitted: false },
 					});
 
-					const scores = await scoreAttempt(tryoutRepository, attempt.id, {
+					const scores = await calculateAndSaveScores(tryoutRepository, attempt.id, {
 						category: attempt.tryout?.category,
 						tryoutSubtestIds: attempt.tryout?.subtests.map((subtest) => subtest.id),
 					});

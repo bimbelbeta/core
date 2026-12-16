@@ -83,6 +83,7 @@ export type TransactionServiceDependencies<TNotification> = {
 		| "getTransactionByOrderIdAndUserId"
 		| "getTransactionWithProductByOrderId"
 		| "updateTransactionStatus"
+		| "failExpiredPendingTransactions"
 	>;
 	productRepository: Pick<ProductRepository, "getProductBySlug">;
 	paymentProvider: PaymentProvider<TNotification>;
@@ -214,6 +215,10 @@ export function createTransactionService<TNotification>({
 				failureDetail: row.failureDetail,
 				paidAt: row.paidAt?.toISOString() ?? null,
 			};
+		},
+
+		sweepExpiredPendingTransactions(now = new Date()) {
+			return transactionRepository.failExpiredPendingTransactions(now, "Pembayaran kedaluwarsa.");
 		},
 	};
 }

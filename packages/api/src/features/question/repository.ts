@@ -48,6 +48,7 @@ export type QuestionRepository = {
 	createChoice: (data: ChoiceInsertData) => Promise<ChoiceRow | undefined>;
 	updateQuestion: (id: number, data: QuestionUpdateData) => Promise<QuestionRow | undefined>;
 	updateChoice: (id: number, data: ChoiceUpdateData) => Promise<ChoiceRow | undefined>;
+	updateChoices: (rows: Array<{ id: number; content: string; isCorrect: boolean }>) => Promise<void>;
 	deleteQuestion: (id: number) => Promise<QuestionRow | undefined>;
 	deleteChoice: (id: number) => Promise<ChoiceRow | undefined>;
 	deleteChoices: (ids: number[]) => Promise<void>;
@@ -239,6 +240,30 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 			return row;
 		},
 
+		async updateChoices(rows: Array<{ id: number; content: string; isCorrect: boolean }>): Promise<void> {
+			if (rows.length === 0) return;
+			const contentCase = sql.join(
+				rows.map((row) => sql`WHEN ${questionChoice.id} = ${row.id} THEN ${row.content}`),
+				sql` `,
+			);
+			const isCorrectCase = sql.join(
+				rows.map((row) => sql`WHEN ${questionChoice.id} = ${row.id} THEN ${row.isCorrect}::boolean`),
+				sql` `,
+			);
+			await client
+				.update(questionChoice)
+				.set({
+					content: sql`CASE ${contentCase} END`,
+					isCorrect: sql`CASE ${isCorrectCase} END`,
+				})
+				.where(
+					inArray(
+						questionChoice.id,
+						rows.map((row) => row.id),
+					),
+				);
+		},
+
 		async deleteQuestion(id: number): Promise<QuestionRow | undefined> {
 			const [row] = await client.delete(question).where(eq(question.id, id)).returning();
 			return row;
@@ -261,7 +286,10 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 
 export type QuestionTryoutRepository = Pick<
 	TryoutRepository,
-	"getAffectedTryoutIdsByQuestionId" | "getAffectedTryoutIdsByChoiceId" | "recalculateTryoutScores"
+	| "getAffectedTryoutIdsByQuestionId"
+	| "getAffectedTryoutIdsByChoiceId"
+	| "getRecalculationScoringDataByTryoutIds"
+	| "updateBatchAttemptScores"
 >;
 
 export type QuestionTransaction = {
