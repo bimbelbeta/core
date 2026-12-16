@@ -4,6 +4,15 @@
 
 @import "@fontsource-variable/lexend";
 
+@font-face {
+	font-family: "Lexend Fallback";
+	src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue"), local("Helvetica");
+	size-adjust: 112.5%;
+	ascent-override: 88.9%;
+	descent-override: 22.2%;
+	line-gap-override: 0%;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -51,7 +60,7 @@
 }
 
 @theme inline {
-	--font-sans: "Lexend Variable", sans-serif;
+	--font-sans: "Lexend Variable", "Lexend Fallback", sans-serif;
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
@@ -104,6 +113,7 @@
 		-webkit-tap-highlight-color: transparent;
 		-webkit-text-size-adjust: 100%;
 		overscroll-behavior: none;
+		scrollbar-gutter: stable;
 	}
 	body {
 		@apply bg-background text-foreground;

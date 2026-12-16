@@ -73,8 +73,12 @@ export function PassingGradeTable() {
 								{programs.map((program) => (
 									<TableRow key={`${program.id}-${program.studyProgram}`}>
 										<TableCell>{program.name}</TableCell>
-										<TableCell>{program.rank}</TableCell>
-										<TableCell>{program.score}</TableCell>
+										<TableCell>
+											<span className="tabular-nums">{program.rank}</span>
+										</TableCell>
+										<TableCell>
+											<span className="tabular-nums">{program.score}</span>
+										</TableCell>
 										<TableCell className="text-right">{program.studyProgram}</TableCell>
 									</TableRow>
 								))}

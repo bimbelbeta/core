@@ -29,11 +29,15 @@ import { GrantPremiumDialog } from "./grant-premium-dialog";
 
 export function UsersTable() {
 	const now = useNow(60_000);
-	const { data, isLoading, refetch, handleNext, handlePrevious } = useUsersList();
+	const { data, isLoading, isError, refetch, handleNext, handlePrevious } = useUsersList();
 	const pageInfo = data?.pageInfo;
 	const [editRoleUserId, setEditRoleUserId] = useState<string | null>(null);
 	const [grantCreditsUserId, setGrantCreditsUserId] = useState<string | null>(null);
 	const [grantPremiumUserId, setGrantPremiumUserId] = useState<string | null>(null);
+
+	const editRoleUser = data?.items.find((user) => user.id === editRoleUserId) ?? null;
+	const grantCreditsUser = data?.items.find((user) => user.id === grantCreditsUserId) ?? null;
+	const grantPremiumUser = data?.items.find((user) => user.id === grantPremiumUserId) ?? null;
 
 	return (
 		<AdminTableRoot>
@@ -49,7 +53,9 @@ export function UsersTable() {
 				</AdminTableHeader>
 				<AdminTableBody
 					isLoading={isLoading}
-					isEmpty={!isLoading && data?.items.length === 0}
+					isError={isError}
+					onRetry={() => refetch()}
+					isEmpty={!isLoading && !isError && data?.items.length === 0}
 					emptyMessage="Tidak ada user ditemukan."
 					columns={5}
 				>
@@ -115,30 +121,6 @@ export function UsersTable() {
 								</AdminTableCell>
 
 								<AdminTableCell className="relative z-10 text-right">
-									<EditRoleDialog
-										userId={user.id}
-										userName={user.name}
-										currentRole={user.role}
-										open={editRoleUserId === user.id}
-										onOpenChange={(open) => setEditRoleUserId(open ? user.id : null)}
-										onSuccess={() => refetch()}
-									/>
-									<GrantCreditsDialog
-										userId={user.id}
-										userName={user.name}
-										currentCredits={user.tryoutCredits}
-										open={grantCreditsUserId === user.id}
-										onOpenChange={(open) => setGrantCreditsUserId(open ? user.id : null)}
-										onSuccess={() => refetch()}
-									/>
-									<GrantPremiumDialog
-										userId={user.id}
-										userName={user.name}
-										currentPremiumExpiry={user.premiumExpiresAt}
-										open={grantPremiumUserId === user.id}
-										onOpenChange={(open) => setGrantPremiumUserId(open ? user.id : null)}
-										onSuccess={() => refetch()}
-									/>
 									<AdminRowActions label={`Aksi untuk ${user.name}`}>
 										<DropdownMenuItem onSelect={() => setEditRoleUserId(user.id)}>
 											<PencilSimpleIcon className="size-4" /> Ubah role
@@ -156,6 +138,46 @@ export function UsersTable() {
 					})}
 				</AdminTableBody>
 			</AdminTable>
+
+			{editRoleUser && (
+				<EditRoleDialog
+					key={editRoleUser.id}
+					userId={editRoleUser.id}
+					userName={editRoleUser.name}
+					currentRole={editRoleUser.role}
+					open
+					onOpenChange={(open) => {
+						if (!open) setEditRoleUserId(null);
+					}}
+					onSuccess={() => refetch()}
+				/>
+			)}
+			{grantCreditsUser && (
+				<GrantCreditsDialog
+					key={grantCreditsUser.id}
+					userId={grantCreditsUser.id}
+					userName={grantCreditsUser.name}
+					currentCredits={grantCreditsUser.tryoutCredits}
+					open
+					onOpenChange={(open) => {
+						if (!open) setGrantCreditsUserId(null);
+					}}
+					onSuccess={() => refetch()}
+				/>
+			)}
+			{grantPremiumUser && (
+				<GrantPremiumDialog
+					key={grantPremiumUser.id}
+					userId={grantPremiumUser.id}
+					userName={grantPremiumUser.name}
+					currentPremiumExpiry={grantPremiumUser.premiumExpiresAt}
+					open
+					onOpenChange={(open) => {
+						if (!open) setGrantPremiumUserId(null);
+					}}
+					onSuccess={() => refetch()}
+				/>
+			)}
 
 			<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 		</AdminTableRoot>

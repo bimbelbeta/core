@@ -82,7 +82,7 @@ function RouteComponent() {
 					className="mt-6 space-y-4"
 				>
 					{status && (
-						<Alert variant={status.kind === "sent" ? "info" : "danger"}>
+						<Alert variant={status.kind === "sent" ? "info" : "destructive"}>
 							<EnvelopeSimpleIcon />
 							<AlertDescription>
 								{status.kind === "sent" ? "Email terkirim. Cek emailmu untuk reset password" : status.message}

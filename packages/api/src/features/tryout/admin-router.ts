@@ -61,10 +61,6 @@ const bulkRemoveQuestionsFromSubtest = admin.admin.tryout.questionsBulk.bulkRemo
 	async ({ input }) => tryoutService.bulkRemoveQuestionsFromSubtest(input),
 );
 
-const updateSubtestQuestionOrder = admin.admin.tryout.questionsBulk.updateSubtestQuestionOrder.handler(
-	async ({ input }) => tryoutService.updateSubtestQuestionOrder(input),
-);
-
 const removeQuestionFromSubtest = admin.admin.tryout.questionsBulk.removeQuestionFromSubtest.handler(
 	async ({ input }) => tryoutService.removeQuestionFromSubtest(input),
 );
@@ -93,7 +89,6 @@ export const adminTryoutRouter = {
 		addQuestionToSubtest,
 		bulkAddQuestionsToSubtest,
 		bulkRemoveQuestionsFromSubtest,
-		updateSubtestQuestionOrder,
 		removeQuestionFromSubtest,
 	},
 };

@@ -373,10 +373,11 @@ export function createTryoutService({
 		},
 
 		async getTryoutForAdmin(input: { id: number }) {
-			const tryoutData = await tryoutRepository.getTryoutById(input.id);
+			const [tryoutData, subtestsData] = await Promise.all([
+				tryoutRepository.getTryoutById(input.id),
+				tryoutRepository.getSubtestsByTryoutId(input.id),
+			]);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
-
-			const subtestsData = await tryoutRepository.getSubtestsByTryoutId(input.id);
 
 			return {
 				tryout: tryoutData,
@@ -679,8 +680,8 @@ export function createTryoutService({
 
 			const addedCount = await withTransaction(async ({ tryoutRepository }) => {
 				const existingQuestions = await tryoutRepository.getSubtestQuestionIdsBySubtestId(input.subtestId);
-				const existingIds = existingQuestions.map((question) => question.questionId);
-				const newQuestionIds = input.questionIds.filter((id) => !existingIds.includes(id));
+				const existingIds = new Set(existingQuestions.map((question) => question.questionId));
+				const newQuestionIds = [...new Set(input.questionIds)].filter((id) => !existingIds.has(id));
 
 				if (newQuestionIds.length === 0) {
 					throw new DomainError("BAD_REQUEST", "Semua question sudah ada di subtest ini");
@@ -729,12 +730,6 @@ export function createTryoutService({
 				message: "Questions berhasil dihapus dari subtest",
 				removedCount,
 			};
-		},
-
-		async updateSubtestQuestionOrder(input: { id: number; order: number }) {
-			const updated = await tryoutRepository.updateSubtestQuestionOrder(input.id, input.order);
-			if (updated.length === 0) throw new DomainError("NOT_FOUND", "Question di subtest tidak ditemukan");
-			return { message: "Urutan question berhasil diperbarui" };
 		},
 
 		async removeQuestionFromSubtest(input: { subtestId: number; questionId: number }) {

@@ -23,8 +23,3 @@ export const adminRouter = {
 	products: adminProductRouter,
 	referral: adminReferralRouter,
 };
-
-export type { adminContentRouter } from "@/features/content/admin-router";
-export type { adminDashboardRouter } from "@/features/dashboard/admin-router";
-export type { adminUniversityRouter } from "@/features/university/admin-router";
-export type { adminSubjectRouter };

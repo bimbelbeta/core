@@ -1,3 +1,4 @@
+import lexendFontUrl from "@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?url";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
@@ -42,12 +43,16 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 				name: "msapplication-TileColor",
 				content: "#fdc10e",
 			},
-			{
-				title: "BimbelBeta",
-			},
 			...createMeta(),
 		],
 		links: [
+			{
+				rel: "preload",
+				as: "font",
+				type: "font/woff2",
+				href: lexendFontUrl,
+				crossOrigin: "anonymous",
+			},
 			{
 				rel: "stylesheet",
 				href: appCss,

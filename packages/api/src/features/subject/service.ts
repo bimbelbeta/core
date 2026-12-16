@@ -249,16 +249,16 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 		},
 
 		async updateSubject(input: UpdateSubjectInput) {
-			if (input.gradeLevel !== undefined) {
-				let category = input.category;
+			if (input.gradeLevel !== undefined || input.category !== undefined) {
+				const existing =
+					input.category === undefined || input.gradeLevel === undefined
+						? await subjectRepository.getSubjectCategoryById(input.id)
+						: undefined;
+				const category = input.category ?? existing?.category;
+				const gradeLevel = input.gradeLevel !== undefined ? input.gradeLevel : (existing?.gradeLevel ?? null);
 
-				if (!category) {
-					const existing = await subjectRepository.getSubjectCategoryById(input.id);
-					if (existing) category = existing.category;
-				}
-
-				if (input.gradeLevel !== null && category) {
-					const result = validateGradeLevel(category, input.gradeLevel);
+				if (gradeLevel !== null && category) {
+					const result = validateGradeLevel(category, gradeLevel);
 					if (!result.valid) throw new DomainError("BAD_REQUEST", result.message!);
 				}
 			}

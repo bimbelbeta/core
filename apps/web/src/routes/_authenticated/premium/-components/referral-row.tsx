@@ -30,7 +30,7 @@ export function ReferralRow() {
 							{error}
 						</Typography>
 					) : success ? (
-						<Typography tone="accent" variant="caption" className="flex items-center">
+						<Typography tone="accent" variant="caption" tabularNums className="flex items-center">
 							<CheckCircleIcon className="mr-1 size-3.5 shrink-0" weight="fill" />
 							{success.premiumDays} hari ditambahkan · aktif hingga {formatDateLong(new Date(success.premiumExpiresAt))}
 						</Typography>
@@ -79,7 +79,7 @@ export function ReferralRow() {
 								</div>
 								<DialogDescription render={<div />}>
 									<div className="flex flex-col gap-0.5 text-center">
-										<Typography weight="medium" as="span">
+										<Typography weight="medium" as="span" tabularNums>
 											{success.premiumDays} hari ditambahkan
 										</Typography>
 										<Typography as="span" variant="caption">

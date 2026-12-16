@@ -20,4 +20,3 @@ export type LastContentViewedItem = ContentActionItem & {
 };
 
 export type SubjectFilter = "all" | SubjectCategory;
-export type ContentFilter = "all" | "video" | "notes" | "quiz";

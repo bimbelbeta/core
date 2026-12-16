@@ -112,7 +112,14 @@ function RouteComponent() {
 			return;
 		}
 		autoSubmittedForSubtestIdRef.current = subtestId;
-		submitExpiredSubtest({ tryoutId, subtestId });
+		submitExpiredSubtest(
+			{ tryoutId, subtestId },
+			{
+				onError: () => {
+					autoSubmittedForSubtestIdRef.current = null;
+				},
+			},
+		);
 	}, [isExpired, canAutoSubmit, isSubmittingExpired, data?.currentSubtest?.id, submitExpiredSubtest, tryoutId]);
 
 	const handleTimeUpContinue = () => {

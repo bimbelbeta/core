@@ -53,7 +53,7 @@ export function QuestionFooter() {
 	const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
 	const unansweredCount = questions.filter((question) => {
-		const hasChoice = answers[question.id] !== undefined || question.userAnswer?.selectedChoiceId !== null;
+		const hasChoice = answers[question.id] !== undefined || question.userAnswer?.selectedChoiceId != null;
 		const hasComplex =
 			(complexAnswers[question.id]?.length ?? 0) > 0 || (question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0;
 		const hasEssay =
@@ -157,7 +157,7 @@ export function QuestionFooter() {
 					</Button>
 				</div>
 
-				<Button onClick={handleNext} isPending={submitSubtestMutation.isPending}>
+				<Button className="min-w-34" onClick={handleNext} isPending={submitSubtestMutation.isPending}>
 					{isLastQuestion ? (
 						<>
 							Selesai

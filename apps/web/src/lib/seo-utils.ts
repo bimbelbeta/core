@@ -1,6 +1,6 @@
 import { siteConfig } from "./seo-config";
 
-export interface MetaProps {
+interface MetaProps {
 	title?: string;
 	description?: string;
 	image?: string;
@@ -34,7 +34,6 @@ export function createMeta({ title, description, image, noIndex, canonical }: Me
 		{ name: "twitter:image", content: ogImage },
 		{ name: "twitter:creator", content: siteConfig.twitterCreator },
 
-		...(canonical ? [{ rel: "canonical", href: canonical }] : []),
 		...(noIndex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
 	];
 }

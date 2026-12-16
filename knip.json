@@ -3,9 +3,6 @@
 	"ignore": ["**/dist/**"],
 	"ignoreDependencies": ["shadcn"],
 	"workspaces": {
-		"packages/auth": {
-			"ignoreDependencies": ["zod"]
-		},
 		"packages/api": {
 			"ignoreDependencies": ["esbuild"]
 		}

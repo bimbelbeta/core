@@ -91,14 +91,14 @@ function RouteComponent() {
 	if (isUniversityLoading) {
 		return (
 			<AdminPageRoot>
-				<AdminPageContent>
-					<div className="flex items-center gap-2">
-						<Skeleton className="size-8" />
-						<div className="flex flex-col gap-1">
-							<Skeleton className="h-5 w-40" />
-							<Skeleton className="h-4 w-56" />
-						</div>
+				<AdminPageHeader actions={<Skeleton className="h-8 w-32" />}>
+					<div className="space-y-1.5">
+						<Skeleton className="h-4 w-28" />
+						<Skeleton className="h-7 w-56" />
 					</div>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<Skeleton className="h-80 w-full" />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);

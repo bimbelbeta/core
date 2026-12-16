@@ -8,6 +8,7 @@ import { formatDateMedium } from "@/lib/format-date";
 import { formatRupiah } from "@/lib/formatter";
 import { isSubscriptionVariant } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { usePremium } from "../-hooks/use-premium";
 
 export interface Plan {
 	slug: string;
@@ -21,19 +22,17 @@ export interface Plan {
 	durationDays?: number | null;
 }
 
-interface PlanTableProps {
-	plans: Plan[];
-	isPremium: boolean;
-	isPending: boolean;
-	onPurchase: (slug: string) => void;
-}
-
 function planMeta(plan: Plan) {
 	const isPremiumPlan = plan.type === "subscription" || isSubscriptionVariant(plan.variant);
 
 	const validity = (() => {
 		if (plan.variant === "fixed_date" && plan.fixedExpiryMonth && plan.fixedExpiryDay) {
-			const date = new Date(new Date().getFullYear(), plan.fixedExpiryMonth - 1, plan.fixedExpiryDay);
+			const now = new Date();
+			const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+			let date = new Date(now.getFullYear(), plan.fixedExpiryMonth - 1, plan.fixedExpiryDay);
+			if (date < today) {
+				date = new Date(now.getFullYear() + 1, plan.fixedExpiryMonth - 1, plan.fixedExpiryDay);
+			}
 			return `s.d. ${formatDateMedium(date)}`;
 		}
 		if (plan.variant === "monthly" && plan.durationDays) return `${plan.durationDays} hari`;
@@ -53,7 +52,9 @@ function Tick() {
 	return <CheckIcon className="text-primary size-3.5" weight="bold" aria-label="termasuk" />;
 }
 
-export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTableProps) {
+export function PlanTable() {
+	const { subscriptionProducts, productProducts, isPremium, handlePurchase, isPending } = usePremium();
+	const plans = [...(subscriptionProducts ?? []), ...(productProducts ?? [])];
 	const gridStyle: CSSProperties & Record<"--plan-count", number> = { "--plan-count": plans.length };
 
 	const rows: { label: string; render: (plan: Plan) => React.ReactNode }[] = [
@@ -109,10 +110,10 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 							)}
 						>
 							<Typography variant="subtitle4">{plan.name}</Typography>
-							<Typography variant="subtitle2" as="p">
+							<Typography variant="subtitle2" as="p" tabularNums>
 								{formatRupiah(plan.price)}
 							</Typography>
-							<Typography variant="caption">
+							<Typography variant="caption" tabularNums>
 								{typeLabel} · {validity ?? "sekali bayar"}
 							</Typography>
 							<Button
@@ -121,7 +122,7 @@ export function PlanTable({ plans, isPremium, isPending, onPurchase }: PlanTable
 								className="mt-2 w-full"
 								isPending={isPending}
 								disabled={!FEATURE_FLAGS.payments || isOwned || isPending}
-								onClick={() => onPurchase(plan.slug)}
+								onClick={() => handlePurchase(plan.slug)}
 							>
 								{isOwned
 									? "Paket aktif"

@@ -49,7 +49,7 @@ export function Hero() {
 								variant="white"
 								size="lg"
 								className="flex-1 sm:w-auto sm:flex-initial"
-								render={<Link to="/dashboard" />}
+								render={<Link to="/" hash="features" />}
 							>
 								Pelajari Tentang Bimbel Beta
 							</Button>
@@ -63,6 +63,7 @@ export function Hero() {
 					src="/images/home/Hero Image.png"
 					alt="Hero Illustration"
 					layout="fullWidth"
+					aspectRatio={1355 / 610}
 					loading="eager"
 					fetchPriority="high"
 					className="aspect-1355/610 w-full"

@@ -123,6 +123,7 @@ export function EditContentDialog({ item, open, onOpenChange }: DialogProps & { 
 	if (!item) return null;
 	return (
 		<ContentTitleDialog
+			key={item.id}
 			open={open}
 			onOpenChange={onOpenChange}
 			heading="Edit konten"

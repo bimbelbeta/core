@@ -247,7 +247,7 @@ export function createTryoutRepository(client: DbClient) {
 				status: tryoutAttempt.status,
 			})
 			.from(tryoutAttempt)
-			.where(eq(tryoutAttempt.userId, userId))
+			.where(and(eq(tryoutAttempt.userId, userId), eq(tryoutAttempt.isRevoked, false)))
 			.orderBy(tryoutAttempt.tryoutId, desc(tryoutAttempt.attemptNumber))
 			.as("latest_attempt");
 
@@ -318,7 +318,14 @@ export function createTryoutRepository(client: DbClient) {
 				attemptStatus: tryoutAttempt.status,
 			})
 			.from(tryout)
-			.leftJoin(tryoutAttempt, and(eq(tryoutAttempt.tryoutId, tryout.id), eq(tryoutAttempt.userId, userId)))
+			.leftJoin(
+				tryoutAttempt,
+				and(
+					eq(tryoutAttempt.tryoutId, tryout.id),
+					eq(tryoutAttempt.userId, userId),
+					eq(tryoutAttempt.isRevoked, false),
+				),
+			)
 			.where(eq(tryout.status, "published"))
 			.orderBy(desc(tryout.startsAt), desc(tryoutAttempt.attemptNumber))
 			.limit(1);
@@ -379,7 +386,7 @@ export function createTryoutRepository(client: DbClient) {
 	async function getAttemptForReviewByIdAndUserId(attemptId: number, userId: string) {
 		return client.query.tryoutAttempt.findFirst({
 			columns: { id: true, attemptNumber: true },
-			where: { id: { eq: attemptId }, userId: { eq: userId } },
+			where: { id: { eq: attemptId }, userId: { eq: userId }, isRevoked: { eq: false } },
 			with: {
 				subtestAttempts: true,
 				tryout: { columns: { id: true, title: true, category: true, status: true, startsAt: true, endsAt: true } },
@@ -1540,14 +1547,6 @@ export function createTryoutRepository(client: DbClient) {
 		await client.insert(tryoutSubtestQuestion).values(values);
 	}
 
-	async function updateSubtestQuestionOrder(questionId: number, order: number) {
-		return client
-			.update(tryoutSubtestQuestion)
-			.set({ order })
-			.where(eq(tryoutSubtestQuestion.questionId, questionId))
-			.returning();
-	}
-
 	async function deleteSubtestQuestions(subtestId: number, questionIds: number[]) {
 		return client
 			.delete(tryoutSubtestQuestion)
@@ -1620,7 +1619,6 @@ export function createTryoutRepository(client: DbClient) {
 		getSubtestQuestionIdsBySubtestId,
 		getMaxSubtestQuestionOrderBySubtestId,
 		createSubtestQuestions,
-		updateSubtestQuestionOrder,
 		deleteSubtestQuestions,
 	};
 }

@@ -59,9 +59,9 @@ function RouteComponent() {
 					<img
 						src="/images/dashboard-main.png"
 						width={176}
-						height={176}
+						height={132}
 						alt=""
-						className="pointer-events-none absolute bottom-10 scale-175 select-none"
+						className="pointer-events-none absolute bottom-10 aspect-4/3 scale-175 select-none"
 					/>
 				</Card>
 

@@ -23,14 +23,28 @@ function RouteComponent() {
 
 	if (isPending) {
 		return (
-			<div className="flex flex-col gap-6">
-				<Skeleton className="h-10 w-28" />
-				<Skeleton className="h-9 w-72" />
-				<div className="grid grid-cols-2 gap-3 sm:gap-4">
-					<Skeleton className="h-28" />
-					<Skeleton className="h-28" />
-				</div>
-				<Skeleton className="h-96 w-full" />
+			<div className="flex flex-col gap-6 sm:gap-9">
+				<Skeleton className="h-10 w-30" />
+				<section className="flex flex-col gap-4">
+					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+						<Skeleton className="h-8 w-64" />
+						<div className="flex gap-2 sm:gap-3">
+							<Skeleton className="h-10 w-44" />
+							<Skeleton className="h-10 w-36" />
+						</div>
+					</div>
+					<div className="grid grid-cols-2 gap-3 sm:gap-4">
+						<Skeleton className="h-29 sm:h-31" />
+						<Skeleton className="h-29 sm:h-31" />
+					</div>
+				</section>
+				<section className="flex flex-col gap-4 sm:gap-6">
+					<div className="flex flex-col gap-1.5">
+						<Skeleton className="h-7 w-56" />
+						<Skeleton className="h-5 w-80" />
+					</div>
+					<Skeleton className="h-64 w-full" />
+				</section>
 			</div>
 		);
 	}
@@ -87,7 +101,7 @@ function RouteComponent() {
 							<span className="text-primary-800 text-3xl font-bold tabular-nums sm:text-5xl">
 								{formatCount(data.score ?? 0)}
 							</span>
-							<Typography tone="muted" weight="medium">
+							<Typography tone="muted" weight="medium" tabularNums>
 								/ {formatCount(data.maxScore)}
 							</Typography>
 						</div>
@@ -196,7 +210,7 @@ function RankCard({ attemptId }: { attemptId: number }) {
 
 	if (!data) return null;
 	if (data.isRetake) return <LockedRankCard />;
-	return <OfficialRankCard tryoutId={data.tryout.id} level={data.tryout.category === "utbk" ? "utbk" : "tka"} />;
+	return <OfficialRankCard attemptId={attemptId} />;
 }
 
 function LockedRankCard() {
@@ -218,7 +232,10 @@ function LockedRankCard() {
 	);
 }
 
-function OfficialRankCard({ tryoutId, level }: { tryoutId: number; level: "utbk" | "tka" }) {
+function OfficialRankCard({ attemptId }: { attemptId: number }) {
+	const { data: result } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
+	const tryoutId = result?.tryout.id ?? 0;
+	const level = result?.tryout.category === "utbk" ? "utbk" : "tka";
 	const { data, isPending } = useRankingOverview(tryoutId);
 	const myRank = data?.myRank;
 
@@ -236,7 +253,7 @@ function OfficialRankCard({ tryoutId, level }: { tryoutId: number; level: "utbk"
 					<span className="text-3xl font-bold text-green-200 tabular-nums sm:text-5xl">
 						{myRank ? `#${myRank.rank}` : "-"}
 					</span>
-					<Typography tone="muted" weight="medium">
+					<Typography tone="muted" weight="medium" tabularNums>
 						{myRank ? `dari ${formatCount(myRank.totalParticipants)} peserta` : "Belum ada peringkat"}
 					</Typography>
 				</div>

@@ -264,6 +264,8 @@ export function createQuestionService({
 		},
 		async createChoice(input: { questionId: number; content: string; isCorrect: boolean }) {
 			return await withTransaction(async ({ questionRepository, tryoutRepository }) => {
+				const parentQuestion = await questionRepository.getQuestionById(input.questionId);
+				if (!parentQuestion) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
 				const usedCodes = (await questionRepository.getChoicesByQuestionId(input.questionId)).map(
 					(choice) => choice.code,
 				);
@@ -305,6 +307,7 @@ export function createQuestionService({
 				} else if (input.isCorrect !== undefined) {
 					updateData.isCorrect = input.isCorrect;
 				}
+				if (Object.keys(updateData).length === 0) return;
 				const updated = await questionRepository.updateChoice(input.id, updateData);
 				if (!updated) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
 				if (input.isCorrect !== undefined && input.isCorrect !== existing.isCorrect) {
@@ -322,9 +325,11 @@ export function createQuestionService({
 			});
 		},
 		async getQuestion(input: { id: number }) {
-			const row = await questionRepository.getQuestionById(input.id);
+			const [row, choices] = await Promise.all([
+				questionRepository.getQuestionById(input.id),
+				questionRepository.getChoicesByQuestionId(input.id),
+			]);
 			if (!row) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
-			const choices = await questionRepository.getChoicesByQuestionId(input.id);
 			return {
 				question: {
 					id: row.id,

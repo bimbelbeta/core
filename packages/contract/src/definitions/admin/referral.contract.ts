@@ -7,7 +7,7 @@ import { oc } from "@/lib/contract-definition";
 
 const ReferralCodeSchema = createSelectSchema(referralCode);
 
-const AlphanumericCodeSchema = type(/^[A-Z0-9]+$/).pipe((code) => code.toUpperCase());
+const AlphanumericCodeSchema = type(/^[A-Za-z0-9]+$/).pipe((code) => code.toUpperCase());
 
 const ReferralListStateSchema = type("'aktif' | 'nonaktif' | 'kedaluwarsa' | 'kuota_habis'");
 

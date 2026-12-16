@@ -1,7 +1,8 @@
 import { db, type DbClient } from "@bimbelbeta/db";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
-import { and, asc, count, desc, eq, gt, inArray, like, lt, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, inArray, lt, sql } from "drizzle-orm";
 import { createTryoutRepository, type TryoutRepository } from "@/features/tryout/repository";
+import { escapeLikePattern } from "@/lib/utils";
 
 export type QuestionRow = typeof question.$inferSelect;
 export type ChoiceRow = typeof questionChoice.$inferSelect;
@@ -78,13 +79,13 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 								? gt(question.id, query.cursorId)
 								: lt(question.id, query.cursorId)
 							: undefined,
-						query.search ? like(question.content, `%${query.search}%`) : undefined,
+						query.search ? ilike(question.content, `%${escapeLikePattern(query.search)}%`) : undefined,
 						query.type ? eq(question.type, query.type) : undefined,
 						query.tag
 							? sql`EXISTS (
                                 SELECT 1
                                 FROM unnest(${question.tags}) AS tag
-                                WHERE tag ILIKE ${`%${query.tag}%`}
+                                WHERE tag ILIKE ${`%${escapeLikePattern(query.tag)}%`}
                             )`
 							: undefined,
 						query.category ? sql`${query.category} = ANY(${question.tags})` : undefined,

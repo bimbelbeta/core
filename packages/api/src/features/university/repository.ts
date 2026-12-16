@@ -87,6 +87,7 @@ export function createUniversityRepository(client: DbClient) {
 				.from(university)
 				.where(
 					and(
+						eq(university.isActive, true),
 						idCursorWhere(university.id, query),
 						query.search ? ilike(university.name, `%${escapeLikePattern(query.search)}%`) : undefined,
 					),
@@ -126,7 +127,11 @@ export function createUniversityRepository(client: DbClient) {
 		},
 
 		async getUniversityDetailById(id: number) {
-			const [row] = await client.select(universityDetailColumns).from(university).where(eq(university.id, id)).limit(1);
+			const [row] = await client
+				.select(universityDetailColumns)
+				.from(university)
+				.where(and(eq(university.id, id), eq(university.isActive, true)))
+				.limit(1);
 			return row;
 		},
 
@@ -197,7 +202,7 @@ export function createUniversityRepository(client: DbClient) {
 				.where(
 					and(
 						idCursorWhere(studyProgram.id, query),
-						query.search ? sql`${studyProgram.name} ILIKE ${`%${query.search}%`}` : undefined,
+						query.search ? sql`${studyProgram.name} ILIKE ${`%${escapeLikePattern(query.search)}%`}` : undefined,
 						query.category ? eq(studyProgram.category, query.category) : undefined,
 					),
 				)
@@ -272,6 +277,8 @@ export function createUniversityRepository(client: DbClient) {
 				.innerJoin(studyProgram, eq(universityStudyProgram.studyProgramId, studyProgram.id))
 				.where(
 					and(
+						eq(university.isActive, true),
+						eq(universityStudyProgram.isActive, true),
 						idCursorWhere(universityStudyProgram.id, query),
 						query.search
 							? or(
@@ -290,7 +297,7 @@ export function createUniversityRepository(client: DbClient) {
 				.select({ id: studyProgram.id, name: studyProgram.name })
 				.from(universityStudyProgram)
 				.innerJoin(studyProgram, eq(universityStudyProgram.studyProgramId, studyProgram.id))
-				.where(eq(universityStudyProgram.universityId, universityId))
+				.where(and(eq(universityStudyProgram.universityId, universityId), eq(universityStudyProgram.isActive, true)))
 				.orderBy(studyProgram.name)
 				.limit(100);
 		},
@@ -471,7 +478,7 @@ export function createUniversityRepository(client: DbClient) {
 				.from(universityStudyProgram)
 				.innerJoin(studyProgram, eq(studyProgram.id, universityStudyProgram.studyProgramId))
 				.leftJoin(programYearlyData, eq(programYearlyData.universityStudyProgramId, universityStudyProgram.id))
-				.where(eq(universityStudyProgram.universityId, universityId))
+				.where(and(eq(universityStudyProgram.universityId, universityId), eq(universityStudyProgram.isActive, true)))
 				.orderBy(desc(programYearlyData.year), studyProgram.name);
 		},
 	};

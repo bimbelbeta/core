@@ -2,7 +2,7 @@ import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
 import { creditTransaction } from "@bimbelbeta/db/schema/credit";
 import { product } from "@bimbelbeta/db/schema/transaction";
-import { and, asc, desc, eq, gt, isNotNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNotNull, isNull, lt, sql } from "drizzle-orm";
 
 export function createCreditRepository(client: DbClient) {
 	async function transaction<T>(fn: (creditRepository: CreditRepository) => Promise<T>): Promise<T> {
@@ -58,6 +58,7 @@ export function createCreditRepository(client: DbClient) {
 					and(
 						eq(product.type, "product"),
 						isNotNull(product.credits),
+						isNull(product.deletedAt),
 						cursorId !== null ? (isBackward ? lt(product.id, cursorId) : gt(product.id, cursorId)) : undefined,
 					),
 				)

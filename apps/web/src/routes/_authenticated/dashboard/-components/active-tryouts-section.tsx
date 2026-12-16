@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { orpc } from "@/lib/orpc";
@@ -18,9 +17,12 @@ function formatRemainingCountdown(deadlineIso: string | Date | null | undefined,
 	return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-export function ActiveTryoutsSection() {
+function ActiveTryoutCountdown({ deadline }: { deadline: string | Date | null | undefined }) {
 	const nowMs = useNow(1000);
+	return <>{formatRemainingCountdown(deadline, nowMs)}</>;
+}
 
+export function ActiveTryoutsSection() {
 	const activeTryoutsQuery = useQuery({
 		...orpc.tryout.active.queryOptions(),
 		retry: false,
@@ -29,18 +31,7 @@ export function ActiveTryoutsSection() {
 
 	const activeItems = activeTryoutsQuery.data ?? [];
 
-	if (activeTryoutsQuery.isPending) {
-		return (
-			<section className="space-y-3">
-				<Typography variant="subtitle2" tone="accent">
-					Tryout yang Sedang Berjalan
-				</Typography>
-				<Skeleton className="h-24 w-full" />
-			</section>
-		);
-	}
-
-	if (activeItems.length === 0) return null;
+	if (activeTryoutsQuery.isPending || activeItems.length === 0) return null;
 
 	return (
 		<section className="space-y-3">
@@ -53,7 +44,6 @@ export function ActiveTryoutsSection() {
 					const currentSubtestNumber =
 						item.totalSubtests > 0 ? Math.min(item.totalSubtests, item.completedSubtests + 1) : 1;
 					const activeDeadline = item.activeDeadline ?? item.breakDeadline;
-					const remainingTime = formatRemainingCountdown(activeDeadline, nowMs);
 
 					return (
 						<Card key={item.attemptId} variant="panel" tone="secondary">
@@ -69,7 +59,8 @@ export function ActiveTryoutsSection() {
 									<div className="tabular-nums">
 										<Typography variant="caption" tone="muted">
 											<span className="hidden sm:inline">Sedang dikerjakan: </span>
-											Subtes {currentSubtestNumber} dari {item.totalSubtests} · Sisa waktu {remainingTime}
+											Subtes {currentSubtestNumber} dari {item.totalSubtests} · Sisa waktu{" "}
+											<ActiveTryoutCountdown deadline={activeDeadline} />
 										</Typography>
 									</div>
 								</div>

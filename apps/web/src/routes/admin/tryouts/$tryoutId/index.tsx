@@ -64,28 +64,26 @@ function TryoutDetailPage() {
 		<AdminPageRoot className="max-w-none sm:gap-5">
 			<AdminPageHeader
 				actions={
-					tryout && (
-						<TryoutHeaderActions
-							tryout={tryout}
-							canSave={tab === "settings" && settingsState.isDirty && settingsState.canSubmit}
-							isSaving={settingsState.isSubmitting}
-							onUpdate={() => refetch()}
-						/>
-					)
+					<TryoutHeaderActions
+						tryoutId={tryoutId}
+						canSave={tab === "settings" && settingsState.isDirty && settingsState.canSubmit}
+						isSaving={settingsState.isSubmitting}
+					/>
 				}
 			>
-				{tryout ? <TryoutTitle tryout={tryout} /> : <Skeleton className="h-7 w-48" />}
+				<TryoutTitle tryoutId={tryoutId} />
 			</AdminPageHeader>
 
 			<AdminPageContent className="gap-5">
 				{isPending ? (
-					<div className="space-y-2">
-						<Skeleton className="h-10 w-64" />
-						<Skeleton className="h-48 w-full" />
+					<div className="flex flex-col gap-5">
+						<Skeleton className="h-28 w-full" />
+						<Skeleton className="h-9 w-80" />
+						<Skeleton className="h-96 w-full" />
 					</div>
 				) : (
 					<>
-						<TryoutSummaryCard tryout={tryout!} subtestCount={subtests.length} />
+						<TryoutSummaryCard tryoutId={tryoutId} />
 						<Tabs value={tab} onValueChange={handleTabChange} className="w-full">
 							<TabsList variant="pill">
 								<TabsTrigger value="settings" variant="pill">

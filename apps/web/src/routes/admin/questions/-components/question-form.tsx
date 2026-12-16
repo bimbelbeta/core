@@ -219,11 +219,11 @@ export function QuestionForm({
 
 	const createMutation = useMutation(
 		orpc.admin.tryout.questions.create.mutationOptions({
-			onSuccess: (result) => {
+			onSuccess: async (result) => {
 				toast.success("Soal berhasil dibuat");
-				queryClient.invalidateQueries();
+				queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.questions.list.key() });
 				if (subtestId) {
-					addQuestionToSubtestMutation.mutate({ subtestId, questionId: result.id });
+					await addQuestionToSubtestMutation.mutateAsync({ subtestId, questionId: result.id });
 				}
 				onSuccess();
 			},
@@ -345,7 +345,7 @@ export function QuestionForm({
 			name="essayCorrectAnswer"
 			validators={{
 				onChange: ({ value }: { value: string }) =>
-					!isEdit && value.length > 15 ? "Kunci jawaban maksimal 15 karakter" : undefined,
+					value.length > 15 ? "Kunci jawaban maksimal 15 karakter" : undefined,
 			}}
 		>
 			{(field) => (
@@ -356,7 +356,7 @@ export function QuestionForm({
 						value={field.state.value}
 						onChange={(event) => field.handleChange(event.target.value)}
 						placeholder="Masukkan kunci jawaban..."
-						maxLength={isEdit ? undefined : 15}
+						maxLength={15}
 						required={isEdit}
 					/>
 					<FieldError errors={field.state.meta.errors} />

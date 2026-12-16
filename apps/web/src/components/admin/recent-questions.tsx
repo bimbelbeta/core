@@ -26,7 +26,9 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 export function RecentQuestions() {
-	const { data, isLoading, isError } = useQuery(orpc.admin.tryout.questions.list.queryOptions({ input: { limit: 6 } }));
+	const { data, isLoading, isError, refetch } = useQuery(
+		orpc.admin.tryout.questions.list.queryOptions({ input: { limit: 6 } }),
+	);
 	const questions = data?.items ?? [];
 
 	return (
@@ -52,6 +54,7 @@ export function RecentQuestions() {
 					<AdminTableBody
 						isLoading={isLoading}
 						isError={isError}
+						onRetry={() => refetch()}
 						isEmpty={!isLoading && !isError && questions.length === 0}
 						emptyMessage="Belum ada soal."
 						emptyAction={

@@ -38,11 +38,11 @@ function toUniversityProgramView(
 export function createUniversityService({ universityRepository }: UniversityServiceDependencies) {
 	return {
 		async getUniversityDetail(input: { id: number }) {
-			const university = requireFound(
-				await universityRepository.getUniversityDetailById(input.id),
-				"Universitas tidak ditemukan",
-			);
-			const programRows = await universityRepository.getUniversityProgramYearlyDataByUniversityId(input.id);
+			const [universityRow, programRows] = await Promise.all([
+				universityRepository.getUniversityDetailById(input.id),
+				universityRepository.getUniversityProgramYearlyDataByUniversityId(input.id),
+			]);
+			const university = requireFound(universityRow, "Universitas tidak ditemukan");
 
 			const programsMap = new Map<
 				number,
@@ -157,11 +157,11 @@ export function createUniversityService({ universityRepository }: UniversityServ
 		},
 
 		async getUniversityProgram(input: { id: number }) {
-			const link = requireFound(
-				await universityRepository.getUniversityProgramById(input.id),
-				"Program universitas tidak ditemukan",
-			);
-			const yearlyData = await universityRepository.getUniversityProgramYearlyDataByUniversityProgramId(input.id);
+			const [linkRow, yearlyData] = await Promise.all([
+				universityRepository.getUniversityProgramById(input.id),
+				universityRepository.getUniversityProgramYearlyDataByUniversityProgramId(input.id),
+			]);
+			const link = requireFound(linkRow, "Program universitas tidak ditemukan");
 			return { ...toUniversityProgramView(link), yearlyData };
 		},
 
