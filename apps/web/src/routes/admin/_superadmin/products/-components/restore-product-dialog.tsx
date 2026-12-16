@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
+	DialogBody,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
@@ -35,13 +36,15 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-sm">
+			<DialogContent size="xs">
 				<DialogHeader>
 					<DialogTitle>Restore Product</DialogTitle>
+				</DialogHeader>
+				<DialogBody>
 					<DialogDescription>
 						Product ini akan dipulihkan dan akan muncul kembali di daftar product aktif.
 					</DialogDescription>
-				</DialogHeader>
+				</DialogBody>
 				<DialogFooter>
 					<Button size="xs" variant="outline" onClick={() => onOpenChange(false)}>
 						Batal
@@ -49,12 +52,11 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 					<Button
 						size="xs"
 						isPending={restoreMutation.isPending}
+						icon={<ArrowCounterClockwiseIcon className="size-3.5" />}
 						variant="outline"
 						onClick={() => restoreMutation.mutate({ productId })}
-						disabled={restoreMutation.isPending}
 					>
-						<ArrowCounterClockwiseIcon className="size-4" />
-						{"Restore"}
+						Restore
 					</Button>
 				</DialogFooter>
 			</DialogContent>

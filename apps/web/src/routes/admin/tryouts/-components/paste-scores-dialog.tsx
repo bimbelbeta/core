@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
+	DialogBody,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
@@ -65,14 +66,14 @@ export function PasteScoresDialog({ open, onOpenChange, expectedCount, onPaste }
 
 	return (
 		<Dialog open={open} onOpenChange={handleClose}>
-			<DialogContent className="sm:max-w-md">
+			<DialogContent size="sm">
 				<DialogHeader>
 					<DialogTitle>Tempel skor</DialogTitle>
+				</DialogHeader>
+				<DialogBody>
 					<DialogDescription>
 						Tempel skor mulai dari 1 jawaban benar, dipisah baris, spasi, atau koma. Sisanya memakai rumus linear.
 					</DialogDescription>
-				</DialogHeader>
-				<div className="space-y-2">
 					<Textarea
 						value={text}
 						onChange={(event) => setText(event.target.value)}
@@ -87,7 +88,7 @@ export function PasteScoresDialog({ open, onOpenChange, expectedCount, onPaste }
 							{error}
 						</Typography>
 					)}
-				</div>
+				</DialogBody>
 				<DialogFooter>
 					<Button size="xs" type="button" onClick={handlePaste} disabled={parsedScores.length === 0}>
 						Terapkan

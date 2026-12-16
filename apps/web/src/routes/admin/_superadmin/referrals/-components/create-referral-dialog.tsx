@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
@@ -58,68 +58,64 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 					<DialogHeader>
 						<DialogTitle>Buat kode referal</DialogTitle>
 					</DialogHeader>
-					<form onSubmit={handleSubmit} className="space-y-3">
-						<AdminFieldRow
-							label="Kode"
-							htmlFor="ref-code"
-							optional
-							hint="Kosongkan untuk dibuat otomatis. Hanya huruf dan angka."
-						>
-							<Input
-								id="ref-code"
-								placeholder="Contoh: PREM30DAYS"
-								value={code}
-								onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
-							/>
-						</AdminFieldRow>
-						<AdminFieldRow label="Durasi Premium (hari) *" htmlFor="ref-premium-days">
-							<Input
-								id="ref-premium-days"
-								type="number"
-								min={1}
-								placeholder="30"
-								value={premiumDays}
-								onChange={(event) => setPremiumDays(event.target.value)}
-								required
-							/>
-						</AdminFieldRow>
-						<AdminFieldRow
-							label="Maks. Penggunaan"
-							htmlFor="ref-max-usages"
-							optional
-							hint="Kosongkan untuk tak terbatas"
-						>
-							<Input
-								id="ref-max-usages"
-								type="number"
-								min={1}
-								placeholder="Tak terbatas"
-								value={maxUsages}
-								onChange={(event) => setMaxUsages(event.target.value)}
-							/>
-						</AdminFieldRow>
-						<AdminFieldRow
-							label="Berlaku Hingga"
-							htmlFor="ref-valid-until"
-							optional
-							hint="Kosongkan untuk tanpa batas waktu"
-						>
-							<Input
-								id="ref-valid-until"
-								type="datetime-local"
-								value={validUntil}
-								onChange={(event) => setValidUntil(event.target.value)}
-							/>
-						</AdminFieldRow>
-						<DialogFooter>
-							<Button
-								size="xs"
-								isPending={createMutation.isPending}
-								type="submit"
-								disabled={createMutation.isPending}
-								id="submit-create-referral-btn"
+					<form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+						<DialogBody>
+							<AdminFieldRow
+								label="Kode"
+								htmlFor="ref-code"
+								optional
+								hint="Kosongkan untuk dibuat otomatis. Hanya huruf dan angka."
 							>
-								{"Buat kode"}
+								<Input
+									id="ref-code"
+									placeholder="Contoh: PREM30DAYS"
+									value={code}
+									onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+								/>
+							</AdminFieldRow>
+							<AdminFieldRow label="Durasi Premium (hari) *" htmlFor="ref-premium-days">
+								<Input
+									id="ref-premium-days"
+									type="number"
+									min={1}
+									placeholder="30"
+									value={premiumDays}
+									onChange={(event) => setPremiumDays(event.target.value)}
+									required
+								/>
+							</AdminFieldRow>
+							<AdminFieldRow
+								label="Maks. Penggunaan"
+								htmlFor="ref-max-usages"
+								optional
+								hint="Kosongkan untuk tak terbatas"
+							>
+								<Input
+									id="ref-max-usages"
+									type="number"
+									min={1}
+									placeholder="Tak terbatas"
+									value={maxUsages}
+									onChange={(event) => setMaxUsages(event.target.value)}
+								/>
+							</AdminFieldRow>
+							<AdminFieldRow
+								label="Berlaku Hingga"
+								htmlFor="ref-valid-until"
+								optional
+								hint="Kosongkan untuk tanpa batas waktu"
+							>
+								<Input
+									id="ref-valid-until"
+									type="datetime-local"
+									value={validUntil}
+									onChange={(event) => setValidUntil(event.target.value)}
+								/>
+							</AdminFieldRow>
+						</DialogBody>
+						<DialogFooter>
+							<Button size="xs" isPending={createMutation.isPending} type="submit" id="submit-create-referral-btn">
+								Buat kode
 							</Button>
 						</DialogFooter>
 					</form>

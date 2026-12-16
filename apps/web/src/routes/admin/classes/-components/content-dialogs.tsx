@@ -4,6 +4,7 @@ import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import {
 	Dialog,
+	DialogBody,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
@@ -38,23 +39,26 @@ function ContentTitleDialog({
 	description,
 	defaultTitle,
 	onSubmit,
-}: DialogProps & ContentTitleFormProps & { heading: string; description: string }) {
+}: DialogProps & ContentTitleFormProps & { heading: string }) {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
+			<DialogContent size="sm" aria-describedby={description ? undefined : undefined}>
 				<DialogHeader>
 					<DialogTitle>{heading}</DialogTitle>
-					<DialogDescription>{description}</DialogDescription>
 				</DialogHeader>
-				<ContentTitleForm defaultTitle={defaultTitle} onSubmit={onSubmit} />
+				<ContentTitleForm description={description} defaultTitle={defaultTitle} onSubmit={onSubmit} />
 			</DialogContent>
 		</Dialog>
 	);
 }
 
-type ContentTitleFormProps = { defaultTitle: string; onSubmit: (title: string) => Promise<unknown> };
+type ContentTitleFormProps = {
+	description?: string;
+	defaultTitle: string;
+	onSubmit: (title: string) => Promise<unknown>;
+};
 
-function ContentTitleForm({ defaultTitle, onSubmit }: ContentTitleFormProps) {
+function ContentTitleForm({ description, defaultTitle, onSubmit }: ContentTitleFormProps) {
 	const form = useAppForm({
 		defaultValues: { title: defaultTitle },
 		onSubmit: ({ value }) => onSubmit(value.title),
@@ -63,23 +67,26 @@ function ContentTitleForm({ defaultTitle, onSubmit }: ContentTitleFormProps) {
 
 	return (
 		<form.AppForm>
-			<form.Form className="space-y-3">
-				<form.Field name="title">
-					{(field) => (
-						<div className="space-y-2">
-							<Label htmlFor={field.name}>Judul</Label>
-							<Input
-								id={field.name}
-								name={field.name}
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(event) => field.handleChange(event.target.value)}
-								placeholder="Masukkan judul konten"
-							/>
-							<FieldError errors={field.state.meta.errors} />
-						</div>
-					)}
-				</form.Field>
+			<form.Form className="flex min-h-0 flex-1 flex-col">
+				<DialogBody>
+					{description && <DialogDescription>{description}</DialogDescription>}
+					<form.Field name="title">
+						{(field) => (
+							<div className="space-y-2">
+								<Label htmlFor={field.name}>Judul</Label>
+								<Input
+									id={field.name}
+									name={field.name}
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(event) => field.handleChange(event.target.value)}
+									placeholder="Masukkan judul konten"
+								/>
+								<FieldError errors={field.state.meta.errors} />
+							</div>
+						)}
+					</form.Field>
+				</DialogBody>
 				<DialogFooter>
 					<form.SubmitButton>Simpan</form.SubmitButton>
 				</DialogFooter>
@@ -119,7 +126,6 @@ export function EditContentDialog({ item, open, onOpenChange }: DialogProps & { 
 			open={open}
 			onOpenChange={onOpenChange}
 			heading="Edit konten"
-			description="Ubah judul konten"
 			defaultTitle={item.title}
 			onSubmit={(title) => mutation.mutateAsync({ id: item.id, title })}
 		/>

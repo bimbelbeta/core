@@ -1,13 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { orpc } from "@/lib/orpc";
 import { TargetSelectionForm } from "@/routes/_authenticated/-components/target-selection-dialog";
 
@@ -48,9 +41,12 @@ export function TryoutStartConfirmation({
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Masukkan Target Universitas</DialogTitle>
-					<DialogDescription>Nantinya, akan kita bandingkan passing grade</DialogDescription>
 				</DialogHeader>
-				<TargetSelectionForm onSaved={openSubtestList} submitLabel="Mulai Sekarang" />
+				<TargetSelectionForm
+					description="Nantinya, akan kita bandingkan passing grade"
+					onSaved={openSubtestList}
+					submitLabel="Mulai Sekarang"
+				/>
 			</DialogContent>
 		</Dialog>
 	);

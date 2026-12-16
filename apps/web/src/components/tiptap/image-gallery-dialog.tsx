@@ -3,14 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useDebounceValue } from "@/hooks/use-debounce-value";
@@ -37,8 +30,8 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 	}
 
 	return (
-		<div className="flex max-h-96 flex-col gap-3 overflow-y-auto">
-			<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+		<div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+			<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
 				{images.map((image) => (
 					<li key={image.url}>
 						<button
@@ -65,11 +58,11 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 					type="button"
 					variant="outline"
 					size="xs"
-					disabled={isFetchingNextPage}
+					isPending={isFetchingNextPage}
 					onClick={() => fetchNextPage()}
 					className="self-center"
 				>
-					{isFetchingNextPage ? "Memuat..." : "Muat lebih banyak"}
+					Muat lebih banyak
 				</Button>
 			)}
 		</div>
@@ -92,21 +85,22 @@ export function ImageGalleryDialog({ editor }: { editor: Editor }) {
 			<DialogTrigger render={<Button type="button" variant="ghost" size="icon-xs" aria-label={LABEL} title={LABEL} />}>
 				<ImagesIcon />
 			</DialogTrigger>
-			<DialogContent size="lg">
+			<DialogContent size="xl" aria-describedby={undefined}>
 				<DialogHeader>
 					<DialogTitle>{LABEL}</DialogTitle>
-					<DialogDescription>Gunakan ulang gambar yang sudah ada di soal lain.</DialogDescription>
 				</DialogHeader>
-				<div className="relative">
-					<MagnifyingGlassIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-					<Input
-						value={search}
-						onChange={(event) => setSearch(event.target.value)}
-						placeholder="Cari berdasarkan isi soal atau URL..."
-						className="pl-9"
-					/>
-				</div>
-				{open && <ImageGalleryGrid search={debouncedSearch} onPick={handlePick} />}
+				<DialogBody className="overflow-hidden">
+					<div className="relative shrink-0">
+						<MagnifyingGlassIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+						<Input
+							value={search}
+							onChange={(event) => setSearch(event.target.value)}
+							placeholder="Cari berdasarkan isi soal atau URL..."
+							className="pl-9"
+						/>
+					</div>
+					{open && <ImageGalleryGrid search={debouncedSearch} onPick={handlePick} />}
+				</DialogBody>
 			</DialogContent>
 		</Dialog>
 	);

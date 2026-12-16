@@ -4,6 +4,7 @@ import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
+	DialogBody,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
@@ -55,32 +56,34 @@ export function GrantCreditsDialog({
 				onOpenChange(value);
 			}}
 		>
-			<DialogContent size="lg">
+			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Add Credits</DialogTitle>
-					<DialogDescription>Tambahkan tryout credits untuk user "{userName}"</DialogDescription>
 				</DialogHeader>
-				<AdminFieldRow
-					label="Jumlah credits"
-					htmlFor="grant-credits"
-					hint={`Saldo saat ini ${currentCredits ?? 0} credits`}
-				>
-					<Input
-						id="grant-credits"
-						type="number"
-						min={1}
-						value={amount}
-						onChange={(event) => setAmount(event.target.valueAsNumber)}
-					/>
-				</AdminFieldRow>
+				<DialogBody>
+					<DialogDescription>Tambahkan tryout credits untuk user "{userName}"</DialogDescription>
+					<AdminFieldRow
+						label="Jumlah credits"
+						htmlFor="grant-credits"
+						hint={`Saldo saat ini ${currentCredits ?? 0} credits`}
+					>
+						<Input
+							id="grant-credits"
+							type="number"
+							min={1}
+							value={amount}
+							onChange={(event) => setAmount(event.target.valueAsNumber)}
+						/>
+					</AdminFieldRow>
+				</DialogBody>
 				<DialogFooter>
 					<Button
 						size="xs"
 						isPending={adjustCreditsMutation.isPending}
 						onClick={() => adjustCreditsMutation.mutate({ userId, amount })}
-						disabled={adjustCreditsMutation.isPending || !amount || amount < 1}
+						disabled={!amount || amount < 1}
 					>
-						{"Add Credits"}
+						Add Credits
 					</Button>
 				</DialogFooter>
 			</DialogContent>
