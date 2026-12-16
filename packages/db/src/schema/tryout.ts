@@ -21,20 +21,27 @@ import { question, questionChoice } from "@/schema/question";
 export const tryoutCategory = app.enum("tryout_category", ["sd", "smp", "sma", "utbk"]);
 export const tryoutStatus = app.enum("tryout_status", ["draft", "published", "archived"]);
 
-export const tryout = app.table("tryout", {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	title: text().notNull(),
-	description: text(),
-	passingGrade: integer("passing_grade").notNull().default(600),
-	category: tryoutCategory("category").notNull().default("utbk"),
-	status: tryoutStatus("status").notNull().default("draft"),
-	startsAt: timestamp("starts_at"),
-	endsAt: timestamp("ends_at"),
-	createdAt: timestamp("created_at").defaultNow(),
-	updatedAt: timestamp("updated_at")
-		.defaultNow()
-		.$onUpdate(() => new Date()),
-});
+export const tryout = app.table(
+	"tryout",
+	{
+		id: integer().primaryKey().generatedAlwaysAsIdentity(),
+		title: text().notNull(),
+		description: text(),
+		passingGrade: integer("passing_grade").notNull().default(600),
+		category: tryoutCategory("category").notNull().default("utbk"),
+		status: tryoutStatus("status").notNull().default("draft"),
+		startsAt: timestamp("starts_at"),
+		endsAt: timestamp("ends_at"),
+		createdAt: timestamp("created_at").defaultNow(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => new Date()),
+	},
+	(table) => [
+		index("idx_tryout_status_starts_at").on(table.status, table.startsAt),
+		index("idx_tryout_status_category_starts_at").on(table.status, table.category, table.startsAt),
+	],
+);
 
 export const tryoutAccessCode = app.table(
 	"tryout_access_code",
@@ -55,9 +62,9 @@ export const tryoutAccessCode = app.table(
 			.defaultNow()
 			.$onUpdate(() => new Date()),
 	},
-	(t) => [
-		index("idx_tryout_access_code_tryout_id").on(t.tryoutId),
-		unique("uq_tryout_access_code_hash").on(t.tryoutId, t.codeHash),
+	(table) => [
+		index("idx_tryout_access_code_tryout_id").on(table.tryoutId),
+		unique("uq_tryout_access_code_hash").on(table.tryoutId, table.codeHash),
 	],
 );
 
@@ -75,7 +82,7 @@ export const tryoutSubtest = app.table(
 		order: integer().notNull().default(1),
 		scoringMap: jsonb("scoring_map").$type<Record<string, number>>(),
 	},
-	(t) => [unique("tryout_subtest_order").on(t.tryoutId, t.order)],
+	(table) => [unique("tryout_subtest_order").on(table.tryoutId, table.order)],
 );
 
 /*
@@ -94,7 +101,10 @@ export const tryoutSubtestQuestion = app.table(
 		createdAt: timestamp("created_at").defaultNow(),
 		updatedAt: timestamp("updated_at").defaultNow(),
 	},
-	(t) => [primaryKey({ columns: [t.subtestId, t.questionId] })],
+	(table) => [
+		primaryKey({ columns: [table.subtestId, table.questionId] }),
+		index("idx_tryout_subtest_question_subtest_order").on(table.subtestId, table.order),
+	],
 );
 
 /*
@@ -125,9 +135,11 @@ export const tryoutAttempt = app.table(
 		usedAccessCode: boolean("used_access_code").notNull().default(false),
 		accessCodeId: integer("access_code_id").references(() => tryoutAccessCode.id, { onDelete: "set null" }),
 	},
-	(t) => [
-		unique("user_tryout_attempt_number").on(t.userId, t.tryoutId, t.attemptNumber),
-		index("idx_tryout_attempt_tryout_id").on(t.tryoutId),
+	(table) => [
+		unique("user_tryout_attempt_number").on(table.userId, table.tryoutId, table.attemptNumber),
+		index("idx_tryout_attempt_tryout_id").on(table.tryoutId),
+		index("idx_tryout_attempt_status_deadline").on(table.status, table.deadline),
+		index("idx_tryout_attempt_user_status_started_at").on(table.userId, table.status, table.startedAt),
 	],
 );
 
@@ -148,9 +160,10 @@ export const tryoutSubtestAttempt = app.table(
 		score: numeric("score", { precision: 10, scale: 2, mode: "number" }),
 		autoSubmitted: boolean("auto_submitted").notNull().default(false),
 	},
-	(t) => [
-		unique("user_tryout_subtest_attempt").on(t.tryoutAttemptId, t.subtestId),
-		index("idx_tryout_subtest_attempt_subtest_id").on(t.subtestId),
+	(table) => [
+		unique("user_tryout_subtest_attempt").on(table.tryoutAttemptId, table.subtestId),
+		index("idx_tryout_subtest_attempt_subtest_id").on(table.subtestId),
+		index("idx_tryout_subtest_attempt_attempt_status").on(table.tryoutAttemptId, table.status),
 	],
 );
 
@@ -170,11 +183,11 @@ export const tryoutUserAnswer = app.table(
 		createdAt: timestamp("created_at").defaultNow(),
 		updatedAt: timestamp("updated_at").defaultNow(),
 	},
-	(t) => [
-		primaryKey({ columns: [t.attemptId, t.questionId] }),
+	(table) => [
+		primaryKey({ columns: [table.attemptId, table.questionId] }),
 		check(
 			"tryout_user_answer_single_kind",
-			sql`num_nonnulls(${t.selectedChoiceId}, ${t.selectedChoiceIds}, ${t.essayAnswer}) <= 1`,
+			sql`num_nonnulls(${table.selectedChoiceId}, ${table.selectedChoiceIds}, ${table.essayAnswer}) <= 1`,
 		),
 	],
 );
@@ -192,95 +205,95 @@ export const tryoutRelations = defineRelationsPart(
 		question,
 		questionChoice,
 	},
-	(r) => ({
+	(relations) => ({
 		tryout: {
-			subtests: r.many.tryoutSubtest({
-				from: r.tryout.id,
-				to: r.tryoutSubtest.tryoutId,
+			subtests: relations.many.tryoutSubtest({
+				from: relations.tryout.id,
+				to: relations.tryoutSubtest.tryoutId,
 			}),
-			attempts: r.many.tryoutAttempt({
-				from: r.tryout.id,
-				to: r.tryoutAttempt.tryoutId,
+			attempts: relations.many.tryoutAttempt({
+				from: relations.tryout.id,
+				to: relations.tryoutAttempt.tryoutId,
 			}),
-			accessCodes: r.many.tryoutAccessCode({
-				from: r.tryout.id,
-				to: r.tryoutAccessCode.tryoutId,
+			accessCodes: relations.many.tryoutAccessCode({
+				from: relations.tryout.id,
+				to: relations.tryoutAccessCode.tryoutId,
 			}),
 		},
 		tryoutAccessCode: {
-			tryout: r.one.tryout({
-				from: r.tryoutAccessCode.tryoutId,
-				to: r.tryout.id,
+			tryout: relations.one.tryout({
+				from: relations.tryoutAccessCode.tryoutId,
+				to: relations.tryout.id,
 			}),
-			attempts: r.many.tryoutAttempt({
-				from: r.tryoutAccessCode.id,
-				to: r.tryoutAttempt.accessCodeId,
+			attempts: relations.many.tryoutAttempt({
+				from: relations.tryoutAccessCode.id,
+				to: relations.tryoutAttempt.accessCodeId,
 			}),
 		},
 		tryoutSubtest: {
-			tryout: r.one.tryout({
-				from: r.tryoutSubtest.tryoutId,
-				to: r.tryout.id,
+			tryout: relations.one.tryout({
+				from: relations.tryoutSubtest.tryoutId,
+				to: relations.tryout.id,
 			}),
-			questions: r.many.tryoutSubtestQuestion({
-				from: r.tryoutSubtest.id,
-				to: r.tryoutSubtestQuestion.subtestId,
+			questions: relations.many.tryoutSubtestQuestion({
+				from: relations.tryoutSubtest.id,
+				to: relations.tryoutSubtestQuestion.subtestId,
 			}),
 		},
 		tryoutSubtestQuestion: {
-			subtest: r.one.tryoutSubtest({
-				from: r.tryoutSubtestQuestion.subtestId,
-				to: r.tryoutSubtest.id,
+			subtest: relations.one.tryoutSubtest({
+				from: relations.tryoutSubtestQuestion.subtestId,
+				to: relations.tryoutSubtest.id,
 			}),
-			question: r.one.question({
-				from: r.tryoutSubtestQuestion.questionId,
-				to: r.question.id,
+			question: relations.one.question({
+				from: relations.tryoutSubtestQuestion.questionId,
+				to: relations.question.id,
 			}),
 		},
 		tryoutAttempt: {
-			tryout: r.one.tryout({
-				from: r.tryoutAttempt.tryoutId,
-				to: r.tryout.id,
+			tryout: relations.one.tryout({
+				from: relations.tryoutAttempt.tryoutId,
+				to: relations.tryout.id,
 			}),
-			user: r.one.user({
-				from: r.tryoutAttempt.userId,
-				to: r.user.id,
+			user: relations.one.user({
+				from: relations.tryoutAttempt.userId,
+				to: relations.user.id,
 			}),
-			accessCode: r.one.tryoutAccessCode({
-				from: r.tryoutAttempt.accessCodeId,
-				to: r.tryoutAccessCode.id,
+			accessCode: relations.one.tryoutAccessCode({
+				from: relations.tryoutAttempt.accessCodeId,
+				to: relations.tryoutAccessCode.id,
 			}),
-			subtestAttempts: r.many.tryoutSubtestAttempt({
-				from: r.tryoutAttempt.id,
-				to: r.tryoutSubtestAttempt.tryoutAttemptId,
+			subtestAttempts: relations.many.tryoutSubtestAttempt({
+				from: relations.tryoutAttempt.id,
+				to: relations.tryoutSubtestAttempt.tryoutAttemptId,
 			}),
-			userAnswers: r.many.tryoutUserAnswer({
-				from: r.tryoutAttempt.id,
-				to: r.tryoutUserAnswer.attemptId,
+			userAnswers: relations.many.tryoutUserAnswer({
+				from: relations.tryoutAttempt.id,
+				to: relations.tryoutUserAnswer.attemptId,
 			}),
 		},
 		tryoutSubtestAttempt: {
-			tryoutAttempt: r.one.tryoutAttempt({
-				from: r.tryoutSubtestAttempt.tryoutAttemptId,
-				to: r.tryoutAttempt.id,
+			tryoutAttempt: relations.one.tryoutAttempt({
+				from: relations.tryoutSubtestAttempt.tryoutAttemptId,
+				to: relations.tryoutAttempt.id,
 			}),
-			subtest: r.one.tryoutSubtest({
-				from: r.tryoutSubtestAttempt.subtestId,
-				to: r.tryoutSubtest.id,
+			subtest: relations.one.tryoutSubtest({
+				from: relations.tryoutSubtestAttempt.subtestId,
+				to: relations.tryoutSubtest.id,
 			}),
 		},
 		tryoutUserAnswer: {
-			attempt: r.one.tryoutAttempt({
-				from: r.tryoutUserAnswer.attemptId,
-				to: r.tryoutAttempt.id,
+			attempt: relations.one.tryoutAttempt({
+				from: relations.tryoutUserAnswer.attemptId,
+				to: relations.tryoutAttempt.id,
 			}),
-			question: r.one.question({
-				from: r.tryoutUserAnswer.questionId,
-				to: r.question.id,
+			question: relations.one.question({
+				from: relations.tryoutUserAnswer.questionId,
+				to: relations.question.id,
 			}),
-			selectedChoice: r.one.questionChoice({
-				from: r.tryoutUserAnswer.selectedChoiceId,
-				to: r.questionChoice.id,
+			selectedChoice: relations.one.questionChoice({
+				from: relations.tryoutUserAnswer.selectedChoiceId,
+				to: relations.questionChoice.id,
 			}),
 		},
 	}),

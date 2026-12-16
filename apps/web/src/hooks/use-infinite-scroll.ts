@@ -18,6 +18,8 @@ export function useInfiniteQuestions({
 }) {
 	const scrollRef = useRef<HTMLDivElement>(null);
 
+	const initialPageParam = (): string | undefined => undefined;
+
 	const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
 		orpc.admin.tryout.questions.list.infiniteOptions({
 			input: (pageParam) => ({
@@ -29,7 +31,7 @@ export function useInfiniteQuestions({
 				excludeIds: excludeIds && excludeIds.length > 0 ? excludeIds : undefined,
 			}),
 			getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
-			initialPageParam: undefined as string | undefined,
+			initialPageParam: initialPageParam(),
 		}),
 	);
 

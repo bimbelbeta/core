@@ -39,8 +39,10 @@ const normalizeIdentifier = (raw: string) => {
 	return cleaned.includes("@") ? cleaned.toLowerCase() : cleaned;
 };
 
-const getAuthErrorMessage = (err: AuthError) => {
-	if (err.status === 400 || err.status === 401) return "Username/email atau password salah.";
+const getAuthErrorMessage = (err: AuthError, viaEmail: boolean) => {
+	if (viaEmail && (err.status === 400 || err.status === 401)) return "Email atau password salah.";
+	if (err.status === 400 || err.status === 401 || err.status === 422)
+		return "Username atau password salah. Coba masuk dengan email.";
 	if (err.status === 429) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
 	if (!err.status || err.status >= 500) return "Koneksi bermasalah. Periksa jaringan kamu lalu coba lagi.";
 	return "Terjadi kesalahan. Silakan coba lagi.";
@@ -80,17 +82,18 @@ function SignInForm() {
 			setSubmitted(true);
 			queryClient.removeQueries();
 			const identifier = normalizeIdentifier(value.identifier);
+			const viaEmail = identifier.includes("@");
 
 			const callbacks = {
 				onSuccess: (ctx: { data?: { user?: { role?: string } } }) => navigateAfterSignIn(ctx.data?.user?.role),
 				onError: (ctx: { error: AuthError }) => {
 					setSubmitted(false);
-					setError(getAuthErrorMessage(ctx.error));
+					setError(getAuthErrorMessage(ctx.error, viaEmail));
 				},
 			};
 
 			try {
-				if (identifier.includes("@")) {
+				if (viaEmail) {
 					await authClient.signIn.email(
 						{
 							email: identifier,

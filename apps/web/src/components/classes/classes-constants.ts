@@ -6,8 +6,8 @@ const gradeRanges: Record<Exclude<SubjectCategory, "utbk">, [number, number]> = 
 	sma: [10, 12],
 };
 
-export function isValidCategory(v: string): v is SubjectCategory {
-	return SubjectCategorySchema.allows(v);
+export function isValidCategory(value: string): value is SubjectCategory {
+	return SubjectCategorySchema.allows(value);
 }
 
 /** Returns a validation error message if gradeLevel is out of range, or null if valid. */

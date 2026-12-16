@@ -1,8 +1,14 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Snap } from "midtrans-client";
-import { PaymentError } from "../errors";
-import type { PaymentEvent, PaymentFailureCode } from "../failures";
-import type { Checkout, CheckoutInput, PaymentProvider, PaymentStatus } from "../types";
+import {
+	type Checkout,
+	type CheckoutInput,
+	PaymentError,
+	type PaymentEvent,
+	type PaymentFailureCode,
+	type PaymentProvider,
+	type PaymentStatus,
+} from "../domain";
 
 export type MidtransNotification = {
 	order_id: string;
@@ -155,6 +161,10 @@ async function createCheckout(input: CheckoutInput): Promise<Checkout> {
 	return { provider: "midtrans", token: created.token, redirectUrl: created.redirect_url };
 }
 
+function getNotificationOrderId(payload: MidtransNotification): string {
+	return payload.order_id;
+}
+
 function verifyNotification(payload: MidtransNotification): boolean {
 	return signatureMatches({
 		orderId: payload.order_id,
@@ -244,5 +254,6 @@ export const midtransProvider: PaymentProvider<MidtransNotification> = {
 	name: "midtrans",
 	createCheckout,
 	verifyNotification,
+	getNotificationOrderId,
 	fetchStatus,
 };

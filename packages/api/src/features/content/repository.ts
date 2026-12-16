@@ -13,10 +13,10 @@ export type CreateContentInput = {
 	practiceQuestionIds?: number[];
 };
 
-export function createContentRepository(dbClient: DbClient) {
+export function createContentRepository(client: DbClient) {
 	return {
-		async findContentById(id: number) {
-			const [content] = await dbClient
+		async getContentById(id: number) {
+			const [content] = await client
 				.select({ id: contentItem.id })
 				.from(contentItem)
 				.where(eq(contentItem.id, id))
@@ -24,8 +24,8 @@ export function createContentRepository(dbClient: DbClient) {
 			return content;
 		},
 
-		async insertContent(values: { subjectId: number; title: string; order: number }): Promise<{ id: number }> {
-			const [created] = await dbClient.insert(contentItem).values(values).returning();
+		async createContent(values: { subjectId: number; title: string; order: number }): Promise<{ id: number }> {
+			const [created] = await client.insert(contentItem).values(values).returning();
 			return created!;
 		},
 
@@ -34,25 +34,25 @@ export function createContentRepository(dbClient: DbClient) {
 			videoId: number | undefined;
 			noteId: number | undefined;
 		}> {
-			return dbClient.transaction(async (tx) => {
-				const repo = createContentRepository(tx);
-				const content = await repo.insertContent({
+			return client.transaction(async (tx) => {
+				const contentRepository = createContentRepository(tx);
+				const content = await contentRepository.createContent({
 					subjectId: input.subjectId,
 					title: input.title,
 					order: input.order,
 				});
 				const video = input.video
-					? await repo.insertVideoMaterial({
+					? await contentRepository.createVideoMaterial({
 							contentItemId: content.id,
 							videoUrl: input.video.videoUrl,
 							content: input.video.content,
 						})
 					: undefined;
 				const note = input.note
-					? await repo.insertNoteMaterial({ contentItemId: content.id, content: input.note.content })
+					? await contentRepository.createNoteMaterial({ contentItemId: content.id, content: input.note.content })
 					: undefined;
 				if (input.practiceQuestionIds?.length) {
-					await repo.insertPracticeQuestions(
+					await contentRepository.createPracticeQuestionLinks(
 						input.practiceQuestionIds.map((questionId, index) => ({
 							contentItemId: content.id,
 							questionId,
@@ -65,7 +65,7 @@ export function createContentRepository(dbClient: DbClient) {
 		},
 
 		async updateContent(id: number, changes: { title?: string; order?: number }): Promise<{ id: number } | undefined> {
-			const [updated] = await dbClient
+			const [updated] = await client
 				.update(contentItem)
 				.set({ ...changes, updatedAt: new Date() })
 				.where(eq(contentItem.id, id))
@@ -74,12 +74,12 @@ export function createContentRepository(dbClient: DbClient) {
 		},
 
 		async deleteContent(id: number): Promise<{ id: number } | undefined> {
-			const [removed] = await dbClient.delete(contentItem).where(eq(contentItem.id, id)).returning();
+			const [removed] = await client.delete(contentItem).where(eq(contentItem.id, id)).returning();
 			return removed;
 		},
 
-		async reorderContents(subjectId: number, items: { id: number; order: number }[]) {
-			await reorderRows(dbClient, {
+		async updateContentOrders(subjectId: number, items: { id: number; order: number }[]) {
+			await reorderRows(client, {
 				table: contentItem,
 				idColumn: contentItem.id,
 				where: and(
@@ -94,12 +94,12 @@ export function createContentRepository(dbClient: DbClient) {
 			});
 		},
 
-		async insertVideoMaterial(values: {
+		async createVideoMaterial(values: {
 			contentItemId: number;
 			videoUrl: string;
 			content: Record<string, unknown>;
 		}): Promise<{ id: number }> {
-			const [video] = await dbClient.insert(videoMaterial).values(values).returning();
+			const [video] = await client.insert(videoMaterial).values(values).returning();
 			return video!;
 		},
 
@@ -108,7 +108,7 @@ export function createContentRepository(dbClient: DbClient) {
 			videoUrl: string;
 			content: Record<string, unknown>;
 		}): Promise<{ id: number } | undefined> {
-			const [video] = await dbClient
+			const [video] = await client
 				.insert(videoMaterial)
 				.values(values)
 				.onConflictDoUpdate({
@@ -119,19 +119,19 @@ export function createContentRepository(dbClient: DbClient) {
 			return video;
 		},
 
-		async deleteVideoForContent(contentItemId: number): Promise<{ id: number } | undefined> {
-			const [removed] = await dbClient
+		async deleteVideoMaterialByContentId(contentItemId: number): Promise<{ id: number } | undefined> {
+			const [removed] = await client
 				.delete(videoMaterial)
 				.where(eq(videoMaterial.contentItemId, contentItemId))
 				.returning();
 			return removed;
 		},
 
-		async insertNoteMaterial(values: {
+		async createNoteMaterial(values: {
 			contentItemId: number;
 			content: Record<string, unknown>;
 		}): Promise<{ id: number }> {
-			const [note] = await dbClient.insert(noteMaterial).values(values).returning();
+			const [note] = await client.insert(noteMaterial).values(values).returning();
 			return note!;
 		},
 
@@ -139,7 +139,7 @@ export function createContentRepository(dbClient: DbClient) {
 			contentItemId: number;
 			content: Record<string, unknown>;
 		}): Promise<{ id: number } | undefined> {
-			const [note] = await dbClient
+			const [note] = await client
 				.insert(noteMaterial)
 				.values(values)
 				.onConflictDoUpdate({
@@ -150,16 +150,16 @@ export function createContentRepository(dbClient: DbClient) {
 			return note;
 		},
 
-		async deleteNoteForContent(contentItemId: number): Promise<{ id: number } | undefined> {
-			const [removed] = await dbClient
+		async deleteNoteMaterialByContentId(contentItemId: number): Promise<{ id: number } | undefined> {
+			const [removed] = await client
 				.delete(noteMaterial)
 				.where(eq(noteMaterial.contentItemId, contentItemId))
 				.returning();
 			return removed;
 		},
 
-		async findPracticeQuestions(contentItemId: number) {
-			return dbClient
+		async getPracticeQuestionsByContentId(contentItemId: number) {
+			return client
 				.select({
 					questionId: contentPracticeQuestions.questionId,
 					order: contentPracticeQuestions.order,
@@ -176,32 +176,32 @@ export function createContentRepository(dbClient: DbClient) {
 				.orderBy(asc(contentPracticeQuestions.order));
 		},
 
-		async findChoicesByQuestionIds(questionIds: number[]) {
-			return dbClient
+		async getChoicesByQuestionIds(questionIds: number[]) {
+			return client
 				.select()
 				.from(questionChoice)
 				.where(inArray(questionChoice.questionId, questionIds))
 				.orderBy(questionChoice.code);
 		},
 
-		async findPracticeQuestionLinks(contentItemId: number) {
-			return dbClient
+		async getPracticeQuestionLinksByContentId(contentItemId: number) {
+			return client
 				.select({ questionId: contentPracticeQuestions.questionId, order: contentPracticeQuestions.order })
 				.from(contentPracticeQuestions)
 				.where(eq(contentPracticeQuestions.contentItemId, contentItemId))
 				.orderBy(asc(contentPracticeQuestions.order));
 		},
 
-		async insertPracticeQuestions(links: { contentItemId: number; questionId: number; order: number }[]) {
-			await dbClient.insert(contentPracticeQuestions).values(links);
+		async createPracticeQuestionLinks(links: { contentItemId: number; questionId: number; order: number }[]) {
+			await client.insert(contentPracticeQuestions).values(links);
 		},
 
-		async deletePracticeQuestions(contentItemId: number) {
-			await dbClient.delete(contentPracticeQuestions).where(eq(contentPracticeQuestions.contentItemId, contentItemId));
+		async deletePracticeQuestionLinksByContentId(contentItemId: number) {
+			await client.delete(contentPracticeQuestions).where(eq(contentPracticeQuestions.contentItemId, contentItemId));
 		},
 
-		async deletePracticeQuestion(contentItemId: number, questionId: number) {
-			const [removed] = await dbClient
+		async deletePracticeQuestionLink(contentItemId: number, questionId: number) {
+			const [removed] = await client
 				.delete(contentPracticeQuestions)
 				.where(
 					and(
@@ -213,8 +213,8 @@ export function createContentRepository(dbClient: DbClient) {
 			return removed;
 		},
 
-		async updatePracticeQuestionOrders(contentItemId: number, links: { questionId: number; order: number }[]) {
-			await reorderRows(dbClient, {
+		async updatePracticeQuestionLinkOrders(contentItemId: number, links: { questionId: number; order: number }[]) {
+			await reorderRows(client, {
 				table: contentPracticeQuestions,
 				idColumn: contentPracticeQuestions.questionId,
 				where: and(
@@ -228,17 +228,17 @@ export function createContentRepository(dbClient: DbClient) {
 			});
 		},
 
-		async removePracticeQuestion(
+		async deletePracticeQuestionLinkAndReorder(
 			contentItemId: number,
 			questionId: number,
 		): Promise<{ questionId: number } | undefined> {
-			return dbClient.transaction(async (tx) => {
-				const repo = createContentRepository(tx);
-				const removed = await repo.deletePracticeQuestion(contentItemId, questionId);
+			return client.transaction(async (tx) => {
+				const contentRepository = createContentRepository(tx);
+				const removed = await contentRepository.deletePracticeQuestionLink(contentItemId, questionId);
 				if (!removed) return undefined;
-				const remaining = await repo.findPracticeQuestionLinks(contentItemId);
+				const remaining = await contentRepository.getPracticeQuestionLinksByContentId(contentItemId);
 				if (remaining.length > 0) {
-					await repo.updatePracticeQuestionOrders(
+					await contentRepository.updatePracticeQuestionLinkOrders(
 						contentItemId,
 						remaining.map((link, index) => ({ questionId: link.questionId, order: index + 1 })),
 					);

@@ -5,10 +5,10 @@ const admin = adminImplementer;
 
 const universities = {
 	list: admin.admin.university.universities.list.handler(async ({ input }) => {
-		return universityService.listAdminUniversities(input);
+		return universityService.getUniversitiesForAdmin(input);
 	}),
 	find: admin.admin.university.universities.find.handler(async ({ input }) => {
-		return universityService.findAdminUniversity(input);
+		return universityService.getUniversityForAdmin(input);
 	}),
 	create: admin.admin.university.universities.create.handler(async ({ input }) => {
 		return universityService.createUniversity(input);
@@ -23,10 +23,10 @@ const universities = {
 
 const studyPrograms = {
 	list: admin.admin.university.studyPrograms.list.handler(async ({ input }) => {
-		return universityService.listStudyPrograms(input);
+		return universityService.getStudyPrograms(input);
 	}),
 	find: admin.admin.university.studyPrograms.find.handler(async ({ input }) => {
-		return universityService.findStudyProgram(input);
+		return universityService.getStudyProgram(input);
 	}),
 	create: admin.admin.university.studyPrograms.create.handler(async ({ input }) => {
 		return universityService.createStudyProgram(input);
@@ -41,10 +41,10 @@ const studyPrograms = {
 
 const universityPrograms = {
 	list: admin.admin.university.universityPrograms.list.handler(async ({ input }) => {
-		return universityService.listUniversityPrograms(input);
+		return universityService.getUniversityPrograms(input);
 	}),
 	find: admin.admin.university.universityPrograms.find.handler(async ({ input }) => {
-		return universityService.findUniversityProgram(input);
+		return universityService.getUniversityProgram(input);
 	}),
 	create: admin.admin.university.universityPrograms.create.handler(async ({ input }) => {
 		return universityService.createUniversityProgram(input);
@@ -56,10 +56,10 @@ const universityPrograms = {
 		return universityService.deleteUniversityProgram(input);
 	}),
 	upsert: admin.admin.university.universityPrograms.upsert.handler(async ({ input }) => {
-		return universityService.upsertYearlyData(input);
+		return universityService.upsertUniversityProgramYearlyData(input);
 	}),
 	removeYearlyData: admin.admin.university.universityPrograms.removeYearlyData.handler(async ({ input }) => {
-		return universityService.removeYearlyData(input);
+		return universityService.deleteUniversityProgramYearlyData(input);
 	}),
 };
 

@@ -15,6 +15,7 @@
 	},
 	"devDependencies": {
 		"@bimbelbeta/config": "workspace:*",
+		"esbuild": "^0.28.2",
 		"tsdown": "catalog:"
 	},
 	"peerDependencies": {
@@ -26,7 +27,6 @@
 		"@bimbelbeta/db": "workspace:*",
 		"@orpc/arktype": "catalog:",
 		"@orpc/experimental-ratelimit": "catalog:",
-		"@orpc/openapi": "catalog:",
 		"@orpc/server": "catalog:",
 		"arktype": "catalog:",
 		"drizzle-orm": "catalog:",

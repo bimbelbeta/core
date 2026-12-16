@@ -20,9 +20,8 @@ This repo uses a single-context layout. See `docs/agents/domain.md`.
 
 - Custom hooks for reusable logic in `hooks/`
 - Don't clear `.turbo` or cache dirs
-- No prop drilling — use context (Tanstack Query/Router) or zustand
-  - NEVER prop drill useQuery results. Call useQuery in child again — auto-cached, no duplicate requests
-- NEVER add comments — code self-documenting
+- Read server data directly in each component with `useQuery` (TanStack Query caches it; no duplicate requests) and shared UI state with Zustand — pass only route params or local UI props, never `useQuery` data or fields derived from it (`data.id`, `data.deadline`, etc.)
+- Keep code self-documenting — avoid routine comments; brief TL;DR comments are allowed for complex functions that humans need quick context for
 - **CRITICAL**: Run `bun build:packages` after API route changes (packages/api/src/features/*) — regenerates type defs for web/server apps
 - Run `bun lint:fix` and `bun check-types` when done
 
@@ -53,14 +52,28 @@ bun test              # Run all tests
 
 ### API Layers
 
-See `docs/adr/0001-feature-sliced-api-layers.md`.
+See `docs/adr/0001-feature-sliced-api-layers.md` and `docs/adr/0003-fixed-file-names-per-feature.md`.
 
-- One folder per domain feature holding its router handlers, its service, and its repository. `lib/` is cross-cutting only
+- One folder per domain feature, following the tables it owns in `packages/db/src/schema` (tryout, attempts, ranking, and scoring are all `tryout/`). `lib/` is cross-cutting only
+- A feature folder holds only the fixed file names in File Structure. One large file beats several sub-feature files
 - **Repository**: the only layer that touches the DB. A factory bound to a client (`db` or a transaction), so a transaction is threaded by construction. Returns rows or `undefined`; never throws a domain error
-- **Service**: the only layer that holds business rules. Receives its repository as a dependency, throws the domain error
+- **Service**: holds the business rules that need I/O. Receives its repository as a dependency, throws the domain error
+- **Domain** (`domain.ts`): types, constants, and pure functions for the feature. Never imports the database, oRPC, or a service, so tests and oracles load it without a database
 - **Router handler**: the only layer that knows oRPC. Calls a service and holds no error handling
-- Cross-feature: import another feature's repository, never its service
+- Cross-feature: import another feature's repository or domain, never its service
 - Middleware is router layer: may import repositories, never services, and holds no business rules
+
+### Naming
+
+- No one-letter identifiers. Exceptions: `i`/`j` loop or map indices, `_` for unused params, `T`/`K`/`V` generics. Sort comparators take `(left, right)`
+- **Repository methods**: `action` + `Feature` + `By<Column>` in camelCase with `Id` (not `ID`): `getUserById`, `getUsers`, `getUserByUsername`, `createTryout`, `updateUser`, `deleteSubtest`, `countReferralCodes`
+  - `get…` returns one row or `undefined`; `get…s` returns a list. Never `find*`/`list*`/`insert*`/`remove*`
+  - Several filter columns: `getAttemptByTryoutIdAndUserId`. Audience or joined shape: `getProductsForAdmin`, `getTransactionWithProductByOrderId`
+  - Keep verbs that name distinct SQL or domain behaviour, always with the feature noun: `lock…ForUpdate`, `upsert…`, `increment…`, `softDeleteProduct`, `grantUserPremium`, `finishAttempt`, `is…`
+- **Repository factory**: `export function create<Feature>Repository(client: DbClient)`
+- **Dependencies**: a repository is named after its type in camelCase (`UserRepository` → `userRepository`) everywhere it is injected, destructured, or bound to a transaction. A transaction callback reuses that name: `transaction(async (userRepository) => …)`
+- **Services**: `export function create<Feature>Service({ userRepository, … }: <Feature>ServiceDependencies)`; methods are verb + noun (`getTryouts`, `createProduct`, `startTryout`), using `get` for reads
+- Router handler names and contract keys follow the oRPC contract; renaming them is an API change
 
 ### Error Messages
 
@@ -73,6 +86,12 @@ See `docs/adr/0001-feature-sliced-api-layers.md`.
 - Use `buildIdCursorPage` / `parseIdCursor` from `@/lib/pagination/cursor`
 - Fetch `limit + 1`, extra item → `hasNextPage`/`hasPreviousPage`
 
+### Testing
+
+- Never write unit tests after you write code.
+- Highly prefer E2E tests as the sole testing mechanism. Use them to verify complex features work. At the end of E2E tests, produce a verifiable and repeatable artifact.
+- If you must test a system in isolation, first write down all the ways it could fail, then write the code.
+
 ### File Structure
 
 ```
@@ -80,9 +99,12 @@ packages/api/src/features/
   feature-name/
     router.ts        # Member-facing handlers
     admin-router.ts  # Admin-facing handlers
-    service.ts       # Business rules + wired singleton
-    repository.ts    # DB access, client-bound factory
-    composition.ts   # Only when several services compose one feature
+    service.ts       # Business rules with I/O + wired singletons
+    repository.ts    # DB access, client-bound factories, transaction helpers
+    domain.ts        # Types, constants, pure functions
+    integration.test.ts
+    *.oracle.ts      # Named after the law it owns
+    providers/       # One file per external vendor, each implementing a port from domain.ts
 packages/api/src/routers/
   index.ts           # appRouter exports
 packages/db/src/schema/
@@ -164,6 +186,6 @@ optimization project.
 - Lint: not available here (`@typescript-eslint/parser` does not yet support TypeScript 7, and this repository uses `oxlint` rather than ESLint).
 - Typecheck each oracle file after you edit it (Vitest strips types without
   checking them).
-- Oracle files: `packages/api/src/**/*.oracle.ts`. Gap check: `bunx oracle-gaps --package packages/api --config vitest.oracle.config.ts --seed 1`.
+- Oracle files: `packages/api/src/**/*.oracle.ts`. Gap check: `bunx oracle-gaps --package packages/api --config vitest.oracle.config.ts --seed 1 --source src/features/tryout/domain.ts` (only the last `--source` is used).
 
 <!-- END @tanstack/oracles -->

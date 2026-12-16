@@ -50,14 +50,14 @@ export const transaction = app.table(
 			.$onUpdate(() => /* @__PURE__ */ new Date())
 			.notNull(),
 	},
-	(t) => [
-		index("idx_transaction_user_id").on(t.userId),
-		index("idx_transaction_product_id").on(t.productId),
+	(table) => [
+		index("idx_transaction_user_id").on(table.userId),
+		index("idx_transaction_product_id").on(table.productId),
 		check(
 			"transaction_success_is_paid",
-			sql`${t.status} <> 'success' OR (${t.paidAt} IS NOT NULL AND ${t.failureCode} IS NULL)`,
+			sql`${table.status} <> 'success' OR (${table.paidAt} IS NOT NULL AND ${table.failureCode} IS NULL)`,
 		),
-		check("transaction_failed_has_code", sql`${t.status} <> 'failed' OR ${t.failureCode} IS NOT NULL`),
+		check("transaction_failed_has_code", sql`${table.status} <> 'failed' OR ${table.failureCode} IS NOT NULL`),
 	],
 );
 
@@ -82,13 +82,13 @@ export const product = app.table(
 			.notNull(),
 		deletedAt: timestamp("deleted_at"),
 	},
-	(t) => [
+	(table) => [
 		check(
 			"product_variant_fields",
-			sql`CASE ${t.variant}
-				WHEN 'fixed_date' THEN ${t.fixedExpiryMonth} IS NOT NULL AND ${t.fixedExpiryDay} IS NOT NULL AND ${t.durationDays} IS NULL AND ${t.credits} IS NULL
-				WHEN 'monthly' THEN ${t.durationDays} IS NOT NULL AND ${t.fixedExpiryMonth} IS NULL AND ${t.fixedExpiryDay} IS NULL AND ${t.credits} IS NULL
-				WHEN 'credits' THEN ${t.credits} IS NOT NULL AND ${t.fixedExpiryMonth} IS NULL AND ${t.fixedExpiryDay} IS NULL AND ${t.durationDays} IS NULL
+			sql`CASE ${table.variant}
+				WHEN 'fixed_date' THEN ${table.fixedExpiryMonth} IS NOT NULL AND ${table.fixedExpiryDay} IS NOT NULL AND ${table.durationDays} IS NULL AND ${table.credits} IS NULL
+				WHEN 'monthly' THEN ${table.durationDays} IS NOT NULL AND ${table.fixedExpiryMonth} IS NULL AND ${table.fixedExpiryDay} IS NULL AND ${table.credits} IS NULL
+				WHEN 'credits' THEN ${table.credits} IS NOT NULL AND ${table.fixedExpiryMonth} IS NULL AND ${table.fixedExpiryDay} IS NULL AND ${table.durationDays} IS NULL
 			END`,
 		),
 	],

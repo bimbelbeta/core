@@ -19,7 +19,7 @@ export const referralCode = app.table(
 			.notNull(),
 		createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
 	},
-	(t) => [index("idx_referral_code_code").on(t.code)],
+	(table) => [index("idx_referral_code_code").on(table.code)],
 );
 
 export const referralUsage = app.table(
@@ -34,9 +34,9 @@ export const referralUsage = app.table(
 			.references(() => referralCode.id, { onDelete: "cascade" }),
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 	},
-	(t) => [
-		unique("referral_usage_user_code_idx").on(t.userId, t.referralCodeId),
-		index("idx_referral_usage_user_id").on(t.userId),
-		index("idx_referral_usage_code_id").on(t.referralCodeId),
+	(table) => [
+		unique("referral_usage_user_code_idx").on(table.userId, table.referralCodeId),
+		index("idx_referral_usage_user_id").on(table.userId),
+		index("idx_referral_usage_code_id").on(table.referralCodeId),
 	],
 );

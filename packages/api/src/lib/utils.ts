@@ -6,7 +6,13 @@
  * merely marks keys as optional. Callers should not rely on keys existing.
  */
 export function pickDefined<T extends Record<string, unknown>>(input: T): Partial<T> {
-	return Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) as Partial<T>;
+	const result: Partial<T> = {};
+	for (const key in input) {
+		if (Object.hasOwn(input, key) && input[key] !== undefined) {
+			result[key] = input[key];
+		}
+	}
+	return result;
 }
 
 export function escapeLikePattern(value: string): string {

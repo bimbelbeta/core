@@ -1,6 +1,6 @@
 import { authedImplementer } from "@/lib/router-definition";
 import { baseImplementer } from "@/lib/router-definition/base";
-import { transactionService } from "./composition";
+import { transactionService } from "./service";
 
 const pub = baseImplementer;
 const authed = authedImplementer;
@@ -14,7 +14,7 @@ const notification = pub.transaction.notification.handler(async ({ input }) =>
 );
 
 const status = authed.transaction.status.handler(async ({ input, context }) =>
-	transactionService.status(input.orderId, context.session.user),
+	transactionService.getTransactionStatus(input.orderId, context.session.user),
 );
 
 export const transactionRouter = {

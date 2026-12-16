@@ -29,8 +29,8 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 		}),
 	);
 
-	const handleSubmit = (e: React.FormEvent) => {
-		e.preventDefault();
+	const handleSubmit = (event: React.FormEvent) => {
+		event.preventDefault();
 		const days = Number.parseInt(premiumDays, 10);
 		if (!premiumDays || Number.isNaN(days) || days < 1) {
 			toast.error("Durasi premium harus lebih dari 0 hari.");
@@ -69,7 +69,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 								id="ref-code"
 								placeholder="Contoh: PREM30DAYS"
 								value={code}
-								onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+								onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
 							/>
 						</AdminFieldRow>
 						<AdminFieldRow label="Durasi Premium (hari) *" htmlFor="ref-premium-days">
@@ -79,7 +79,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 								min={1}
 								placeholder="30"
 								value={premiumDays}
-								onChange={(e) => setPremiumDays(e.target.value)}
+								onChange={(event) => setPremiumDays(event.target.value)}
 								required
 							/>
 						</AdminFieldRow>
@@ -95,7 +95,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 								min={1}
 								placeholder="Tak terbatas"
 								value={maxUsages}
-								onChange={(e) => setMaxUsages(e.target.value)}
+								onChange={(event) => setMaxUsages(event.target.value)}
 							/>
 						</AdminFieldRow>
 						<AdminFieldRow
@@ -108,7 +108,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 								id="ref-valid-until"
 								type="datetime-local"
 								value={validUntil}
-								onChange={(e) => setValidUntil(e.target.value)}
+								onChange={(event) => setValidUntil(event.target.value)}
 							/>
 						</AdminFieldRow>
 						<DialogFooter>

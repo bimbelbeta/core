@@ -10,6 +10,10 @@ export function SubjectHeader() {
 			description="Pilih subject-subject yang ingin diubah, dihapus, atau ditambahkan"
 		/>
 	) : (
-		<PageBanner title="Kelas-Kelas Bimbel Beta" description="Ikuti kelas belajar untuk meningkatkan pengetahuan" />
+		<PageBanner
+			title="Kelas-Kelas Bimbel Beta"
+			description="Ikuti kelas belajar untuk meningkatkan pengetahuan"
+			backdrop="/images/dashboard-card-1.png"
+		/>
 	);
 }

@@ -2,15 +2,13 @@ import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
-import type { QuestionRepository } from "@/features/question/repository";
-import { createQuestionRepository } from "@/features/question/repository";
+import { createQuestionRepository, type QuestionRepository } from "@/features/question/repository";
 import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import { buildIdCursorPage, buildOrderIdCursorPage, decodeIdPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
+import { validateGradeLevel } from "./domain";
 import { createSubjectRepository, type SubjectChanges, type SubjectRepository, type SubjectRow } from "./repository";
-import { createSubjectTrackingRepository, type SubjectTrackingRepository } from "./tracking.repository";
-import { validateGradeLevel } from "./utils";
 
 export type MemberListInput = {
 	category?: SubjectRow["category"];
@@ -55,8 +53,7 @@ export type UpdateSubjectInput = {
 };
 
 export type SubjectServiceDependencies = {
-	repository: SubjectRepository;
-	tracking: SubjectTrackingRepository;
+	subjectRepository: SubjectRepository;
 	questionRepository: QuestionRepository;
 };
 
@@ -72,11 +69,11 @@ function classNotFound() {
 	return new DomainError("NOT_FOUND", "Kelas tidak ditemukan");
 }
 
-export function createSubjectService(deps: SubjectServiceDependencies) {
+export function createSubjectService({ subjectRepository, questionRepository }: SubjectServiceDependencies) {
 	return {
-		async list(input: MemberListInput | undefined, caller: Session["user"]) {
+		async getSubjects(input: MemberListInput | undefined, caller: Session["user"]) {
 			const { limit, backward, cursorOrderId, hasCursor } = decodeOrderIdPage(input);
-			const rows = await deps.repository.listSubjects({
+			const rows = await subjectRepository.getSubjects({
 				limit,
 				cursor: cursorOrderId ?? null,
 				backward,
@@ -87,12 +84,12 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 			return buildOrderIdCursorPage(rows, limit, backward, hasCursor);
 		},
 
-		async listContent(input: ListContentInput, caller: Session["user"]) {
-			const targetSubject = await deps.repository.findSubjectSummary(input.subjectId);
+		async getContentItems(input: ListContentInput, caller: Session["user"]) {
+			const targetSubject = await subjectRepository.getSubjectSummaryById(input.subjectId);
 			if (!targetSubject) throw subjectNotFound();
 
 			const { limit, backward, cursorId, hasCursor } = decodeIdPage(input);
-			const rows = await deps.repository.listContentItems({
+			const rows = await subjectRepository.getContentItems({
 				subjectId: input.subjectId,
 				limit,
 				cursorId: cursorId ?? null,
@@ -109,18 +106,18 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 			};
 		},
 
-		async findContent(input: { contentId: number }, caller: Session["user"]) {
-			const row = await deps.repository.findContentDetail(input.contentId);
+		async getContentDetail(input: { contentId: number }, caller: Session["user"]) {
+			const row = await subjectRepository.getContentDetailById(input.contentId);
 			if (!row) throw contentNotFound();
 
 			if (!canAccessContent(hasActivePremium(caller.premiumExpiresAt), caller.role, row.subtestOrder, row.order)) {
 				throw new DomainError("FORBIDDEN", "Konten ini memerlukan akun premium");
 			}
 
-			const links = await deps.repository.listPracticeQuestionLinks(input.contentId);
+			const links = await subjectRepository.getPracticeQuestionLinksByContentId(input.contentId);
 			const questionsById = new Map(
 				(links.length > 0
-					? await deps.questionRepository.listQuestionsWithChoices(links.map((link) => link.questionId))
+					? await questionRepository.getQuestionsWithChoicesByIds(links.map((link) => link.questionId))
 					: []
 				).map((entry) => [entry.question.id, entry]),
 			);
@@ -145,11 +142,11 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 									code: choice.code,
 									isCorrect: choice.isCorrect,
 								}))
-								.sort((a, b) => a.code.localeCompare(b.code)),
+								.sort((left, right) => left.code.localeCompare(right.code)),
 						},
 					];
 				})
-				.sort((a, b) => a.order - b.order);
+				.sort((left, right) => left.order - right.order);
 
 			return {
 				id: row.id,
@@ -173,42 +170,42 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 			};
 		},
 
-		async trackView(input: { contentId: number }, caller: Session["user"]) {
-			const item = await deps.repository.findContentRef(input.contentId);
+		async trackContentView(input: { contentId: number }, caller: Session["user"]) {
+			const item = await subjectRepository.getContentRefById(input.contentId);
 			if (!item) throw contentNotFound();
 
-			await deps.tracking.transaction(async (repository) => {
-				await repository.deleteRecentView({ userId: caller.id, contentId: input.contentId });
-				await repository.insertRecentView({ userId: caller.id, contentId: input.contentId });
+			await subjectRepository.transaction(async (subjectRepository) => {
+				await subjectRepository.deleteRecentView({ userId: caller.id, contentId: input.contentId });
+				await subjectRepository.createRecentView({ userId: caller.id, contentId: input.contentId });
 
-				const toDelete = await repository.listRecentViewOverflow(caller.id);
+				const toDelete = await subjectRepository.getOverflowRecentViewsByUserId(caller.id);
 				if (toDelete.length > 0) {
-					await repository.deleteRecentViews(toDelete.map((view) => view.id));
+					await subjectRepository.deleteRecentViews(toDelete.map((view) => view.id));
 				}
 			});
 
 			return { message: "Berhasil mencatat aktivitas" };
 		},
 
-		async listRecentViews(caller: Session["user"]) {
-			return await deps.tracking.listRecentViews(caller.id);
+		async getRecentViews(caller: Session["user"]) {
+			return await subjectRepository.getRecentViewsByUserId(caller.id);
 		},
 
 		async trackSubjectView(input: { subjectId: number }, caller: Session["user"]) {
-			const targetSubject = await deps.repository.findSubjectRef(input.subjectId);
+			const targetSubject = await subjectRepository.getSubjectRefById(input.subjectId);
 			if (!targetSubject) throw subjectNotFound();
 
-			await deps.tracking.upsertSubjectView({ userId: caller.id, subjectId: input.subjectId });
+			await subjectRepository.upsertSubjectView({ userId: caller.id, subjectId: input.subjectId });
 
 			return { message: "Berhasil mencatat aktivitas" };
 		},
 
-		async updateProgress(input: TrackProgressInput, caller: Session["user"]) {
-			const item = await deps.repository.findContentRef(input.contentId);
+		async updateContentProgress(input: TrackProgressInput, caller: Session["user"]) {
+			const item = await subjectRepository.getContentRefById(input.contentId);
 			if (!item) throw contentNotFound();
 
 			await withErrorFallback("Gagal menyimpan progres.", () =>
-				deps.tracking.upsertProgress({
+				subjectRepository.upsertContentProgress({
 					userId: caller.id,
 					contentItemId: input.contentId,
 					videoCompleted: input.videoCompleted,
@@ -220,21 +217,21 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 			return { message: "Progress berhasil disimpan" };
 		},
 
-		async stats(caller: Session["user"]) {
-			const stats = await deps.tracking.countCompletedMaterials(caller.id);
+		async getProgressStats(caller: Session["user"]) {
+			const stats = await subjectRepository.countCompletedMaterialsByUserId(caller.id);
 			return {
 				materialsCompleted: Number(stats?.materialsCompleted ?? 0),
 			};
 		},
 
-		async create(input: CreateSubjectInput) {
+		async createSubject(input: CreateSubjectInput) {
 			if (input.gradeLevel !== undefined && input.gradeLevel !== null) {
 				const category = input.category ?? "utbk";
 				const result = validateGradeLevel(category, input.gradeLevel);
 				if (!result.valid) throw new DomainError("BAD_REQUEST", result.message!);
 			}
 
-			const created = await deps.repository.insertSubject({
+			const created = await subjectRepository.createSubject({
 				name: input.name,
 				shortName: input.shortName,
 				description: input.description ?? null,
@@ -251,12 +248,12 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 			};
 		},
 
-		async update(input: UpdateSubjectInput) {
+		async updateSubject(input: UpdateSubjectInput) {
 			if (input.gradeLevel !== undefined) {
 				let category = input.category;
 
 				if (!category) {
-					const existing = await deps.repository.findSubjectCategory(input.id);
+					const existing = await subjectRepository.getSubjectCategoryById(input.id);
 					if (existing) category = existing.category;
 				}
 
@@ -278,28 +275,27 @@ export function createSubjectService(deps: SubjectServiceDependencies) {
 				updatedAt: new Date(),
 			};
 
-			const updated = await deps.repository.updateSubject(input.id, updateData);
+			const updated = await subjectRepository.updateSubject(input.id, updateData);
 			if (!updated) throw classNotFound();
 
 			return { message: "Kelas berhasil diperbarui" };
 		},
 
-		async remove(input: { id: number }) {
-			const removed = await deps.repository.deleteSubject(input.id);
+		async removeSubject(input: { id: number }) {
+			const removed = await subjectRepository.deleteSubject(input.id);
 			if (!removed) throw classNotFound();
 
 			return { message: "Kelas berhasil dihapus" };
 		},
 
-		async reorder(input: { items: { id: number; order: number }[] }) {
-			await deps.repository.reorderSubjects(input.items);
+		async reorderSubjects(input: { items: { id: number; order: number }[] }) {
+			await subjectRepository.updateSubjectOrders(input.items);
 			return { message: "Urutan kelas berhasil diperbarui" };
 		},
 	};
 }
 
 export const subjectService = createSubjectService({
-	repository: createSubjectRepository(db),
-	tracking: createSubjectTrackingRepository(db),
+	subjectRepository: createSubjectRepository(db),
 	questionRepository: createQuestionRepository(db),
 });

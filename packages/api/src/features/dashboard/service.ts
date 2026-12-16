@@ -1,33 +1,38 @@
 import { db } from "@bimbelbeta/db";
 import { createQuestionRepository, type QuestionRepository } from "@/features/question/repository";
 import { createTransactionRepository, type TransactionRepository } from "@/features/transaction/repository";
-import { createTryoutAdminRepository, type TryoutAdminRepository } from "@/features/tryout/admin.repository";
+import { createTryoutRepository, type TryoutRepository } from "@/features/tryout/repository";
 import { createUserRepository, type UserRepository } from "@/features/user/repository";
 
-export type DashboardDependencies = {
-	users: Pick<UserRepository, "countDashboardStats">;
-	questions: Pick<QuestionRepository, "countQuestions">;
-	transactions: Pick<TransactionRepository, "sumSuccessfulGrossSince">;
-	tryouts: Pick<TryoutAdminRepository, "listRecentWithCounts">;
+export type DashboardServiceDependencies = {
+	userRepository: Pick<UserRepository, "countDashboardUsers">;
+	questionRepository: Pick<QuestionRepository, "countQuestions">;
+	transactionRepository: Pick<TransactionRepository, "sumSuccessfulTransactionGrossSince">;
+	tryoutRepository: Pick<TryoutRepository, "getRecentTryoutsWithCounts">;
 };
 
 function monthStart(now: Date, monthOffset: number) {
 	return new Date(now.getFullYear(), now.getMonth() - monthOffset, 1);
 }
 
-export function createDashboardService({ users, questions, transactions, tryouts }: DashboardDependencies) {
+export function createDashboardService({
+	userRepository,
+	questionRepository,
+	transactionRepository,
+	tryoutRepository,
+}: DashboardServiceDependencies) {
 	return {
-		async stats() {
+		async getDashboardStats() {
 			const now = new Date();
 			const currentMonthStart = monthStart(now, 0);
 			const lastMonthStart = monthStart(now, 1);
 
 			const [userCounts, questionCounts, monthlyRevenue, lastMonthRevenue, recentTryouts] = await Promise.all([
-				users.countDashboardStats(currentMonthStart, now),
-				questions.countQuestions(),
-				transactions.sumSuccessfulGrossSince(currentMonthStart),
-				transactions.sumSuccessfulGrossSince(lastMonthStart, currentMonthStart),
-				tryouts.listRecentWithCounts(6),
+				userRepository.countDashboardUsers(currentMonthStart, now),
+				questionRepository.countQuestions(),
+				transactionRepository.sumSuccessfulTransactionGrossSince(currentMonthStart),
+				transactionRepository.sumSuccessfulTransactionGrossSince(lastMonthStart, currentMonthStart),
+				tryoutRepository.getRecentTryoutsWithCounts(6),
 			]);
 
 			const totalUsers = userCounts?.total ?? 0;
@@ -54,8 +59,8 @@ export function createDashboardService({ users, questions, transactions, tryouts
 }
 
 export const dashboardService = createDashboardService({
-	users: createUserRepository(db),
-	questions: createQuestionRepository(db),
-	transactions: createTransactionRepository(db),
-	tryouts: createTryoutAdminRepository(db),
+	userRepository: createUserRepository(db),
+	questionRepository: createQuestionRepository(db),
+	transactionRepository: createTransactionRepository(db),
+	tryoutRepository: createTryoutRepository(db),
 });

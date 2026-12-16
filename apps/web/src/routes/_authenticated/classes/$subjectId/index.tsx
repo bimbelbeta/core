@@ -10,6 +10,7 @@ import {
 	BreadcrumbItem,
 	BreadcrumbLink,
 	BreadcrumbList,
+	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,13 +37,13 @@ function RouteComponent() {
 	const userIsPremium = hasActivePremium(session.data?.user?.premiumExpiresAt);
 	const userRole = session.data?.user?.role;
 
-	const { q = "", after } = Route.useSearch();
-	const searchQuery = q;
+	const { q: query = "", after } = Route.useSearch();
+	const searchQuery = query;
 
 	const navigate = Route.useNavigate();
 	const updateSearch = (updates: { q?: string; after?: string }) => {
-		const newQ = updates.q !== undefined ? updates.q : q;
-		const newAfter = updates.q !== undefined && updates.q !== q ? undefined : updates.after;
+		const newQ = updates.q !== undefined ? updates.q : query;
+		const newAfter = updates.q !== undefined && updates.q !== query ? undefined : updates.after;
 
 		navigate({
 			search: {
@@ -92,17 +93,15 @@ function RouteComponent() {
 					<BreadcrumbItem>
 						<BreadcrumbLink render={<Link to="/classes" />}>Kelas</BreadcrumbLink>
 					</BreadcrumbItem>
-					<BreadcrumbSeparator />
+					<BreadcrumbSeparator className="[&>svg]:size-5" />
 					<BreadcrumbItem>
 						<BreadcrumbLink render={<Link to="/classes" search={{ category: contents.data.subject.category }} />}>
 							{SUBJECT_CATEGORY_LABELS[contents.data.subject.category]}
 						</BreadcrumbLink>
 					</BreadcrumbItem>
-					<BreadcrumbSeparator />
+					<BreadcrumbSeparator className="[&>svg]:size-5" />
 					<BreadcrumbItem>
-						<BreadcrumbLink render={<Link to="/classes/$subjectId" params={{ subjectId: rawSubjectId }} />}>
-							{contents.data.subject.name}
-						</BreadcrumbLink>
+						<BreadcrumbPage>{contents.data.subject.name}</BreadcrumbPage>
 					</BreadcrumbItem>
 				</BreadcrumbList>
 			</Breadcrumb>

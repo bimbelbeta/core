@@ -101,7 +101,7 @@ export function ReferralDetailPage() {
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Pengguna premium aktif</span>
 								<span className="font-semibold tabular-nums">
-									{items.filter((u) => hasActivePremium(u.premiumExpiresAt)).length}
+									{items.filter((user) => hasActivePremium(user.premiumExpiresAt)).length}
 								</span>
 							</div>
 						</div>

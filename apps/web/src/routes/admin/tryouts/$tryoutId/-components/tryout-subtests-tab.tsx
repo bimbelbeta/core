@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminSection } from "@/components/admin/admin-page";
+import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -12,17 +13,6 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -67,7 +57,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 		}),
 	);
 
-	const totalDuration = subtests.reduce((acc, s) => acc + s.duration, 0);
+	const totalDuration = subtests.reduce((acc, subtest) => acc + subtest.duration, 0);
 	const selectedSubtest = subtests.find((subtest) => subtest.id === selectedSubtestId);
 
 	if (selectedSubtest) {
@@ -147,41 +137,22 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 											<Badge variant="outline">{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}</Badge>
 										</AdminTableCell>
 										<AdminTableCell className="relative z-10 text-right">
-											<AlertDialog
+											<AdminDeleteConfirm
 												open={deleteDialogOpen === subtest.id}
 												onOpenChange={(open) => setDeleteDialogOpen(open ? subtest.id : null)}
-											>
-												<AlertDialogTrigger
-													render={
-														<Button
-															variant="ghost-destructive"
-															size="icon-xs"
-															aria-label={`Hapus subtest ${subtest.name}`}
-														/>
-													}
-												>
-													<TrashIcon className="size-4" />
-												</AlertDialogTrigger>
-												<AlertDialogContent>
-													<AlertDialogHeader>
-														<AlertDialogTitle>Hapus Subtest</AlertDialogTitle>
-														<AlertDialogDescription>
-															Apakah Anda yakin ingin menghapus subtest "{subtest.name}"? Tindakan ini tidak dapat
-															dibatalkan dan semua soal di dalamnya akan terhapus.
-														</AlertDialogDescription>
-													</AlertDialogHeader>
-													<AlertDialogFooter>
-														<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-														<AlertDialogAction
-															size="xs"
-															action={() => deleteMutation.mutateAsync({ id: subtest.id })}
-															variant="destructive"
-														>
-															Hapus
-														</AlertDialogAction>
-													</AlertDialogFooter>
-												</AlertDialogContent>
-											</AlertDialog>
+												trigger={
+													<Button
+														variant="ghost-destructive"
+														size="icon-xs"
+														aria-label={`Hapus subtest ${subtest.name}`}
+													>
+														<TrashIcon className="size-4" />
+													</Button>
+												}
+												title="Hapus Subtest"
+												description={`Apakah Anda yakin ingin menghapus subtest "${subtest.name}"? Tindakan ini tidak dapat dibatalkan dan semua soal di dalamnya akan terhapus.`}
+												onConfirm={() => deleteMutation.mutateAsync({ id: subtest.id })}
+											/>
 										</AdminTableCell>
 									</AdminTableRow>
 								))}

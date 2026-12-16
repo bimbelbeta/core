@@ -22,6 +22,7 @@ import {
 	TextSuperscriptIcon,
 	TextUnderlineIcon,
 	TrashIcon,
+	UploadSimpleIcon,
 } from "@phosphor-icons/react";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -35,8 +36,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
+import { getApiUrl } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { createTiptapExtensions } from "./extensions";
+import { ImageGalleryDialog } from "./image-gallery-dialog";
 import { normalizeImageUrl, probeImageUrl } from "./image-url";
 import "./tiptap-styles.css";
 
@@ -44,6 +47,7 @@ interface TiptapSimpleEditorProps {
 	content?: Record<string, unknown>;
 	onChange?: (content: Record<string, unknown>) => void;
 	label: string;
+	toolbarActions?: React.ReactNode;
 }
 
 const HIGHLIGHT_COLORS = [
@@ -85,7 +89,69 @@ function ToolbarButton({
 	);
 }
 
-type ImageSubmitState = { status: "idle" } | { status: "checking" } | { status: "error"; message: string };
+type ImageSubmitState =
+	{ status: "idle" } | { status: "checking" } | { status: "uploading" } | { status: "error"; message: string };
+
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+
+function isUploadResponse(value: unknown): value is {
+	files?: Array<{ signedUrl?: string; headers?: Record<string, string> }>;
+	error?: { message?: string };
+} {
+	return typeof value === "object" && value !== null;
+}
+
+async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+	if (!file.type.startsWith("image/")) {
+		return { ok: false, error: "File harus berupa gambar." };
+	}
+	if (file.size > MAX_IMAGE_SIZE_BYTES) {
+		return { ok: false, error: "Ukuran gambar maksimal 5 MB." };
+	}
+
+	const signResponse = await fetch(`${getApiUrl()}/upload`, {
+		method: "POST",
+		credentials: "include",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			route: "question",
+			files: [{ name: file.name, size: file.size, type: file.type }],
+		}),
+	});
+
+	let payload: unknown = null;
+	try {
+		payload = await signResponse.json();
+	} catch {
+		payload = null;
+	}
+
+	if (!signResponse.ok || !isUploadResponse(payload)) {
+		const message = isUploadResponse(payload) ? payload.error?.message : undefined;
+		return { ok: false, error: message || "Gagal menyiapkan unggahan gambar." };
+	}
+
+	const entry = payload.files?.[0];
+	if (!entry?.signedUrl) {
+		return { ok: false, error: "URL unggahan gambar tidak tersedia." };
+	}
+
+	const putResponse = await fetch(entry.signedUrl, {
+		method: "PUT",
+		headers: {
+			"Content-Type": file.type,
+			...entry.headers,
+		},
+		body: file,
+	});
+
+	if (!putResponse.ok) {
+		return { ok: false, error: "Gagal mengunggah gambar ke server penyimpanan." };
+	}
+
+	const parsed = new URL(entry.signedUrl);
+	return { ok: true, url: `${parsed.origin}${parsed.pathname}` };
+}
 
 function HighlightPopover({ editor }: { editor: Editor }) {
 	return (
@@ -174,10 +240,10 @@ function LinkPopover({ editor }: { editor: Editor }) {
 					type="url"
 					placeholder="https://..."
 					value={linkUrl}
-					onChange={(e) => setLinkUrl(e.target.value)}
-					onKeyDown={(e) => {
-						if (e.key === "Enter") {
-							e.preventDefault();
+					onChange={(event) => setLinkUrl(event.target.value)}
+					onKeyDown={(event) => {
+						if (event.key === "Enter") {
+							event.preventDefault();
 							applyLink();
 						}
 					}}
@@ -210,6 +276,7 @@ function ImagePopover({ editor }: { editor: Editor }) {
 	const [imageUrl, setImageUrl] = useState("");
 	const [imageSubmitState, setImageSubmitState] = useState<ImageSubmitState>({ status: "idle" });
 	const imageProbeIdRef = useRef(0);
+	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const handleImageOpenChange = (open: boolean) => {
 		setImageOpen(open);
@@ -247,7 +314,37 @@ function ImagePopover({ editor }: { editor: Editor }) {
 		setImageOpen(false);
 	};
 
-	const isCheckingImage = imageSubmitState.status === "checking";
+	const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+		event.target.value = "";
+		if (!file) return;
+
+		const requestId = imageProbeIdRef.current + 1;
+		imageProbeIdRef.current = requestId;
+		setImageSubmitState({ status: "uploading" });
+
+		try {
+			const uploaded = await uploadQuestionImage(file);
+			if (imageProbeIdRef.current !== requestId) {
+				return;
+			}
+			if (!uploaded.ok) {
+				setImageSubmitState({ status: "error", message: uploaded.error });
+				return;
+			}
+
+			editor.chain().focus().setImage({ src: uploaded.url }).run();
+			setImageUrl("");
+			setImageSubmitState({ status: "idle" });
+			setImageOpen(false);
+		} catch {
+			if (imageProbeIdRef.current === requestId) {
+				setImageSubmitState({ status: "error", message: "Terjadi kesalahan saat mengunggah gambar." });
+			}
+		}
+	};
+
+	const isBusy = imageSubmitState.status === "checking" || imageSubmitState.status === "uploading";
 
 	return (
 		<Popover open={imageOpen} onOpenChange={handleImageOpenChange}>
@@ -265,23 +362,43 @@ function ImagePopover({ editor }: { editor: Editor }) {
 						placeholder="https://..."
 						value={imageUrl}
 						autoFocus
-						disabled={isCheckingImage}
-						onChange={(e) => {
-							setImageUrl(e.target.value);
+						disabled={isBusy}
+						onChange={(event) => {
+							setImageUrl(event.target.value);
 							if (imageSubmitState.status === "error") {
 								setImageSubmitState({ status: "idle" });
 							}
 						}}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								e.preventDefault();
+						onKeyDown={(event) => {
+							if (event.key === "Enter") {
+								event.preventDefault();
 								void applyImage();
 							}
 						}}
 						className="h-8 text-xs"
 					/>
-					<Button type="button" size="xs" disabled={isCheckingImage} onClick={() => void applyImage()}>
-						{isCheckingImage ? "Memeriksa..." : "Tambah"}
+					<Button type="button" size="xs" disabled={isBusy} onClick={() => void applyImage()}>
+						{imageSubmitState.status === "checking" ? "Memeriksa..." : "Tambah"}
+					</Button>
+				</div>
+				<div className="flex items-center gap-2">
+					<input
+						ref={fileInputRef}
+						type="file"
+						accept="image/*"
+						className="sr-only"
+						onChange={(event) => void handleFileChange(event)}
+					/>
+					<Button
+						type="button"
+						variant="outline"
+						size="xs"
+						className="w-full"
+						disabled={isBusy}
+						onClick={() => fileInputRef.current?.click()}
+					>
+						<UploadSimpleIcon className="size-3.5" />
+						{imageSubmitState.status === "uploading" ? "Mengunggah..." : "Unggah Gambar (Maks. 5 MB)"}
 					</Button>
 				</div>
 				{imageSubmitState.status === "error" && (
@@ -294,9 +411,9 @@ function ImagePopover({ editor }: { editor: Editor }) {
 	);
 }
 
-function EditorToolbar({ editor }: { editor: Editor }) {
+function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.ReactNode }) {
 	return (
-		<div className="border-border bg-muted/30 flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1">
+		<div className="border-border flex flex-wrap items-center gap-0.5 border-b bg-white px-2 py-1.5">
 			<ToolbarButton label="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
 				<ArrowCounterClockwiseIcon />
 			</ToolbarButton>
@@ -472,11 +589,19 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 			<Separator orientation="vertical" className="mx-1 h-5" />
 
 			<ImagePopover editor={editor} />
+			<ImageGalleryDialog editor={editor} />
+
+			{actions && (
+				<>
+					<Separator orientation="vertical" className="mx-1 h-5" />
+					{actions}
+				</>
+			)}
 		</div>
 	);
 }
 
-export default function TiptapSimpleEditor({ content, onChange, label }: TiptapSimpleEditorProps) {
+export default function TiptapSimpleEditor({ content, onChange, label, toolbarActions }: TiptapSimpleEditorProps) {
 	const extensions = useMemo(() => createTiptapExtensions(true), []);
 	const editor = useEditor({
 		immediatelyRender: false,
@@ -486,7 +611,7 @@ export default function TiptapSimpleEditor({ content, onChange, label }: TiptapS
 				autocorrect: "off",
 				autocapitalize: "off",
 				"aria-label": label,
-				class: "tiptap min-h-[120px] px-3 py-2 text-sm focus:outline-none",
+				class: "tiptap min-h-[200px] px-4 py-3 text-sm focus:outline-none",
 			},
 		},
 		extensions,
@@ -507,9 +632,9 @@ export default function TiptapSimpleEditor({ content, onChange, label }: TiptapS
 	return (
 		<fieldset
 			aria-label={label}
-			className="border-input bg-background m-0 flex max-h-[400px] min-h-[160px] w-full min-w-0 flex-col overflow-hidden rounded-md border p-0"
+			className="border-input m-0 flex max-h-[460px] min-h-[240px] w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-white p-0"
 		>
-			{editor && <EditorToolbar editor={editor} />}
+			{editor && <EditorToolbar editor={editor} actions={toolbarActions} />}
 			<div className="flex-1 overflow-y-auto">
 				<EditorContent editor={editor} />
 			</div>

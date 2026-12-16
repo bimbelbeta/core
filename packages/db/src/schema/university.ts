@@ -21,7 +21,7 @@ export const university = app.table(
 			.defaultNow()
 			.$onUpdate(() => new Date()),
 	},
-	(t) => [unique("university_slug").on(t.slug)],
+	(table) => [unique("university_slug").on(table.slug)],
 );
 
 export const studyProgram = app.table(
@@ -37,7 +37,7 @@ export const studyProgram = app.table(
 			.defaultNow()
 			.$onUpdate(() => new Date()),
 	},
-	(t) => [unique("study_program_slug").on(t.slug)],
+	(table) => [unique("study_program_slug").on(table.slug)],
 );
 
 export const universityStudyProgram = app.table(
@@ -60,7 +60,7 @@ export const universityStudyProgram = app.table(
 			.defaultNow()
 			.$onUpdate(() => new Date()),
 	},
-	(t) => [unique("university_study_program_unique").on(t.universityId, t.studyProgramId)],
+	(table) => [unique("university_study_program_unique").on(table.universityId, table.studyProgramId)],
 );
 
 export const programYearlyData = app.table(
@@ -80,7 +80,7 @@ export const programYearlyData = app.table(
 			.defaultNow()
 			.$onUpdate(() => new Date()),
 	},
-	(t) => [unique("program_yearly_data_unique").on(t.universityStudyProgramId, t.year)],
+	(table) => [unique("program_yearly_data_unique").on(table.universityStudyProgramId, table.year)],
 );
 
 export const universityRelations = defineRelationsPart(
@@ -90,37 +90,37 @@ export const universityRelations = defineRelationsPart(
 		universityStudyProgram,
 		programYearlyData,
 	},
-	(r) => ({
+	(relations) => ({
 		university: {
-			studyPrograms: r.many.universityStudyProgram({
-				from: r.university.id,
-				to: r.universityStudyProgram.universityId,
+			studyPrograms: relations.many.universityStudyProgram({
+				from: relations.university.id,
+				to: relations.universityStudyProgram.universityId,
 			}),
 		},
 		studyProgram: {
-			universities: r.many.universityStudyProgram({
-				from: r.studyProgram.id,
-				to: r.universityStudyProgram.studyProgramId,
+			universities: relations.many.universityStudyProgram({
+				from: relations.studyProgram.id,
+				to: relations.universityStudyProgram.studyProgramId,
 			}),
 		},
 		universityStudyProgram: {
-			university: r.one.university({
-				from: r.universityStudyProgram.universityId,
-				to: r.university.id,
+			university: relations.one.university({
+				from: relations.universityStudyProgram.universityId,
+				to: relations.university.id,
 			}),
-			studyProgram: r.one.studyProgram({
-				from: r.universityStudyProgram.studyProgramId,
-				to: r.studyProgram.id,
+			studyProgram: relations.one.studyProgram({
+				from: relations.universityStudyProgram.studyProgramId,
+				to: relations.studyProgram.id,
 			}),
-			yearlyData: r.many.programYearlyData({
-				from: r.universityStudyProgram.id,
-				to: r.programYearlyData.universityStudyProgramId,
+			yearlyData: relations.many.programYearlyData({
+				from: relations.universityStudyProgram.id,
+				to: relations.programYearlyData.universityStudyProgramId,
 			}),
 		},
 		programYearlyData: {
-			universityStudyProgram: r.one.universityStudyProgram({
-				from: r.programYearlyData.universityStudyProgramId,
-				to: r.universityStudyProgram.id,
+			universityStudyProgram: relations.one.universityStudyProgram({
+				from: relations.programYearlyData.universityStudyProgramId,
+				to: relations.universityStudyProgram.id,
 			}),
 		},
 	}),

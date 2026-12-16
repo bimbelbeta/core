@@ -3,7 +3,8 @@ import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
 import { creditTransaction } from "@bimbelbeta/db/schema/credit";
 
-import { and, asc, count, desc, eq, gt, isNull, like, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { escapeLikePattern } from "@/lib/utils";
 
 export type UserRow = typeof user.$inferSelect;
 
@@ -52,7 +53,7 @@ export function createUserRepository(client: DbClient) {
 			return updated;
 		},
 
-		async listUsers(params: ListUsersParams) {
+		async getUsers(params: ListUsersParams) {
 			const { limit, cursorCreatedAt, isBackward, search, role, isPremium, newestFirst, now } = params;
 			const descending = newestFirst !== isBackward;
 
@@ -62,7 +63,12 @@ export function createUserRepository(client: DbClient) {
 				.where(
 					and(
 						cursorCreatedAt ? userCursorFilter(cursorCreatedAt, descending) : undefined,
-						search ? or(like(user.name, `%${search}%`), like(user.email, `%${search}%`)) : undefined,
+						search
+							? or(
+									ilike(user.name, `%${escapeLikePattern(search)}%`),
+									ilike(user.email, `%${escapeLikePattern(search)}%`),
+								)
+							: undefined,
 						role ? eq(user.role, role) : undefined,
 						isPremium === undefined
 							? undefined
@@ -77,13 +83,13 @@ export function createUserRepository(client: DbClient) {
 			return rows;
 		},
 
-		async findById(userId: string) {
+		async getUserById(userId: string) {
 			const [userData] = await client.select().from(user).where(eq(user.id, userId)).limit(1);
 
 			return userData;
 		},
 
-		async findCreditHistory(userId: string, limit: number) {
+		async getCreditHistoryByUserId(userId: string, limit: number) {
 			const rows = await client
 				.select()
 				.from(creditTransaction)
@@ -100,11 +106,11 @@ export function createUserRepository(client: DbClient) {
 			return updated;
 		},
 
-		async grantPremium(userId: string, expiresAt: Date) {
+		async grantUserPremium(userId: string, expiresAt: Date) {
 			await client.update(user).set({ premiumExpiresAt: expiresAt }).where(eq(user.id, userId));
 		},
 
-		async countDashboardStats(since: Date, now: Date): Promise<DashboardUserCounts | undefined> {
+		async countDashboardUsers(since: Date, now: Date): Promise<DashboardUserCounts | undefined> {
 			const [row] = await client
 				.select({
 					total: count(),

@@ -1,4 +1,4 @@
-import { ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -18,10 +18,10 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
+import { ExportAttemptsButton } from "./export-attempts-button";
 
 interface TryoutAttemptsTabProps {
 	subtests: {
@@ -30,14 +30,14 @@ interface TryoutAttemptsTabProps {
 	}[];
 }
 
-function formatAttemptDuration(startedAt: Date, completedAt: Date) {
-	const totalSeconds = Math.max(0, Math.round((completedAt.getTime() - startedAt.getTime()) / 1000));
-	if (totalSeconds < 60) return `${totalSeconds} dtk`;
-	const totalMinutes = Math.round(totalSeconds / 60);
-	if (totalMinutes < 60) return `${totalMinutes} mnt`;
-	const hours = Math.floor(totalMinutes / 60);
-	const minutes = totalMinutes % 60;
-	return minutes > 0 ? `${hours}j ${minutes}m` : `${hours}j`;
+function AttemptDate({ date, icon }: { date: Date | null; icon: React.ReactNode }) {
+	if (!date) return <span className="text-muted-foreground text-meta">-</span>;
+	return (
+		<span className="text-muted-foreground text-meta flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+			{icon}
+			{formatDateTime(date)}
+		</span>
+	);
 }
 
 export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
@@ -58,7 +58,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	);
 
 	const pageInfo = data?.pageInfo;
-	const tableColumnCount = 4 + subtests.length;
+	const tableColumnCount = 6 + subtests.length;
 
 	const getStatusConfig = (status: string) => {
 		switch (status) {
@@ -86,7 +86,17 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const isEmpty = !isPending && data?.items.length === 0;
 
 	return (
-		<AdminSection title="Daftar percobaan" description="Riwayat pengerjaan tryout oleh peserta">
+		<AdminSection
+			className="gap-6"
+			title={
+				<span className="flex items-center gap-2">
+					<UserIcon className="size-4" />
+					Daftar Percobaan
+				</span>
+			}
+			description="Riwayat pengerjaan tryout oleh peserta"
+			actions={<ExportAttemptsButton tryoutId={Number(id)} />}
+		>
 			{isEmpty ? (
 				<AdminTableRoot>
 					<Empty className="min-h-48">
@@ -102,9 +112,10 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 					</Empty>
 				</AdminTableRoot>
 			) : (
-				<AdminTableRoot>
+				<AdminTableRoot className="admin-tables-comfortable">
 					<AdminTable>
 						<AdminTableHeader>
+							<AdminTableHead className="w-20">Peringkat</AdminTableHead>
 							<AdminTableHead>User</AdminTableHead>
 							<AdminTableHead className="w-28">Status</AdminTableHead>
 							<AdminTableHead className="w-24">Skor</AdminTableHead>
@@ -113,7 +124,8 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 									{subtest.name}
 								</AdminTableHead>
 							))}
-							<AdminTableHead className="w-28">Durasi</AdminTableHead>
+							<AdminTableHead className="min-w-44">Mulai</AdminTableHead>
+							<AdminTableHead className="min-w-44">Selesai</AdminTableHead>
 						</AdminTableHeader>
 						<AdminTableBody columns={tableColumnCount}>
 							{isPending ? (
@@ -130,14 +142,35 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 									return (
 										<AdminTableRow key={attempt.id}>
 											<AdminTableCell>
-												<TableRowStack
-													title={
-														<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
-															{user.name}
-														</Link>
-													}
-													subtitle={<span className="truncate">{user.email}</span>}
-												/>
+												{attempt.rank == null ? (
+													<span className="text-muted-foreground text-meta">-</span>
+												) : (
+													<span className="text-foreground flex size-7 items-center justify-center rounded-full bg-neutral-200/60 text-xs font-semibold tabular-nums">
+														{attempt.rank}
+													</span>
+												)}
+											</AdminTableCell>
+											<AdminTableCell>
+												<div className="flex min-w-0 items-center gap-2.5">
+													<span
+														aria-hidden
+														className="bg-primary-100 text-primary-600 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase"
+													>
+														{user.name.trim().charAt(0)}
+													</span>
+													<TableRowStack
+														title={
+															<Link
+																to="/admin/users/$userId"
+																params={{ userId: user.id }}
+																className={tableRowLinkClass}
+															>
+																{user.name}
+															</Link>
+														}
+														subtitle={<span className="truncate">{user.email}</span>}
+													/>
+												</div>
 											</AdminTableCell>
 
 											<AdminTableCell>
@@ -175,24 +208,10 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 											})}
 
 											<AdminTableCell>
-												{startedAt ? (
-													<Tooltip>
-														<TooltipTrigger render={<span className="relative z-10 inline-flex" />}>
-															<span className="text-muted-foreground text-meta flex items-center gap-1.5 tabular-nums">
-																<TimerIcon className="size-3.5" />
-																{completedAt ? formatAttemptDuration(startedAt, completedAt) : "Berlangsung"}
-															</span>
-														</TooltipTrigger>
-														<TooltipContent>
-															<div className="flex flex-col gap-0.5">
-																<span>Mulai: {formatDateTime(startedAt)}</span>
-																{completedAt && <span>Selesai: {formatDateTime(completedAt)}</span>}
-															</div>
-														</TooltipContent>
-													</Tooltip>
-												) : (
-													<span className="text-muted-foreground text-meta">-</span>
-												)}
+												<AttemptDate date={startedAt} icon={<CalendarBlankIcon className="size-3.5" />} />
+											</AdminTableCell>
+											<AdminTableCell>
+												<AttemptDate date={completedAt} icon={<TimerIcon className="size-3.5" />} />
 											</AdminTableCell>
 										</AdminTableRow>
 									);
@@ -203,7 +222,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 				</AdminTableRoot>
 			)}
 
-			<PaginationButtons pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
+			<PaginationButtons pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} align="center" />
 		</AdminSection>
 	);
 };

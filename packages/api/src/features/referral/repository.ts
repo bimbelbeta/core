@@ -30,24 +30,29 @@ function codeWhere(query: { search?: string; filter?: ReferralCodeFilter }, now:
 }
 
 export function createReferralRepository(client: DbClient) {
-	async function transaction<T>(fn: (repository: ReferralRepository) => Promise<T>): Promise<T> {
+	async function transaction<T>(fn: (referralRepository: ReferralRepository) => Promise<T>): Promise<T> {
 		return await client.transaction((tx) => fn(createReferralRepository(tx)));
 	}
 
 	return {
-		async lockCodeByCode(code: string) {
+		async lockReferralCodeByCode(code: string) {
 			const [row] = await client.select().from(referralCode).where(eq(referralCode.code, code)).for("update").limit(1);
 			return row;
 		},
-		async findCodeByCode(code: string) {
+		async getReferralCodeByCode(code: string) {
 			const [row] = await client.select().from(referralCode).where(eq(referralCode.code, code)).limit(1);
 			return row;
 		},
-		async findCodeById(codeId: string) {
+		async getReferralCodeById(codeId: string) {
 			const [row] = await client.select().from(referralCode).where(eq(referralCode.id, codeId)).limit(1);
 			return row;
 		},
-		async listUsages(query: { referralCodeId: string; limit: number; cursorId?: string; isBackward: boolean }) {
+		async getReferralUsagesByReferralCodeId(query: {
+			referralCodeId: string;
+			limit: number;
+			cursorId?: string;
+			isBackward: boolean;
+		}) {
 			return client
 				.select({
 					usageId: referralUsage.id,
@@ -72,11 +77,11 @@ export function createReferralRepository(client: DbClient) {
 				.orderBy(query.isBackward ? desc(referralUsage.id) : asc(referralUsage.id))
 				.limit(query.limit + 1);
 		},
-		async insertCode(values: typeof referralCode.$inferInsert) {
+		async createReferralCode(values: typeof referralCode.$inferInsert) {
 			const [row] = await client.insert(referralCode).values(values).returning();
 			return row;
 		},
-		async listCodes(query: {
+		async getReferralCodes(query: {
 			limit: number;
 			cursorId?: string;
 			isBackward: boolean;
@@ -99,14 +104,14 @@ export function createReferralRepository(client: DbClient) {
 				.orderBy(query.isBackward ? desc(referralCode.id) : asc(referralCode.id))
 				.limit(query.limit + 1);
 		},
-		async countCodes(query: { search?: string; filter?: ReferralCodeFilter }) {
+		async countReferralCodes(query: { search?: string; filter?: ReferralCodeFilter }) {
 			const [row] = await client
 				.select({ count: sql<number>`count(*)::int` })
 				.from(referralCode)
 				.where(codeWhere(query, new Date()));
 			return row?.count ?? 0;
 		},
-		async findUsage(userId: string, referralCodeId: string) {
+		async getReferralUsageByUserIdAndReferralCodeId(userId: string, referralCodeId: string) {
 			const [row] = await client
 				.select({ id: referralUsage.id })
 				.from(referralUsage)
@@ -114,16 +119,16 @@ export function createReferralRepository(client: DbClient) {
 				.limit(1);
 			return row;
 		},
-		async recordUsage(values: typeof referralUsage.$inferInsert) {
+		async createReferralUsage(values: typeof referralUsage.$inferInsert) {
 			await client.insert(referralUsage).values(values);
 		},
-		async incrementCodeUsageCount(referralCodeId: string) {
+		async incrementReferralCodeUsageCount(referralCodeId: string) {
 			await client
 				.update(referralCode)
 				.set({ usageCount: sql`${referralCode.usageCount} + 1`, updatedAt: new Date() })
 				.where(eq(referralCode.id, referralCodeId));
 		},
-		async findUserPremiumFields(userId: string) {
+		async getUserPremiumFieldsById(userId: string) {
 			const [row] = await client
 				.select({ premiumExpiresAt: user.premiumExpiresAt })
 				.from(user)
@@ -131,7 +136,7 @@ export function createReferralRepository(client: DbClient) {
 				.limit(1);
 			return row;
 		},
-		async updateCodeStatus(codeId: string, status: boolean) {
+		async updateReferralCodeStatus(codeId: string, status: boolean) {
 			const [row] = await client
 				.update(referralCode)
 				.set({ status, updatedAt: new Date() })
@@ -139,13 +144,13 @@ export function createReferralRepository(client: DbClient) {
 				.returning({ id: referralCode.id });
 			return row;
 		},
-		async deactivateCodes(codeIds: string[]) {
+		async deactivateReferralCodes(codeIds: string[]) {
 			await client
 				.update(referralCode)
 				.set({ status: false, updatedAt: new Date() })
 				.where(inArray(referralCode.id, codeIds));
 		},
-		grantPremium: createUserRepository(client).grantPremium,
+		grantUserPremium: createUserRepository(client).grantUserPremium,
 		transaction,
 	};
 }

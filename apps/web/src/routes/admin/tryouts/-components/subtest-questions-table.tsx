@@ -1,6 +1,7 @@
 import { TrashIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -10,16 +11,6 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
@@ -89,41 +80,25 @@ export function SubtestQuestionsTable({
 									/>
 								</AdminTableCell>
 								<AdminTableCell className="relative z-10 text-right">
-									<AlertDialog
+									<Button
+										variant="ghost"
+										size="icon-xs"
+										disabled={isRemoving}
+										aria-label={`Hapus soal nomor ${index + 1} dari subtest`}
+										onClick={() => setRemoveQuestionId(item.question.id)}
+									>
+										<TrashIcon className="text-destructive size-4" />
+									</Button>
+									<AdminDeleteConfirm
 										open={removeQuestionId === item.question.id}
 										onOpenChange={(open) => setRemoveQuestionId(open ? item.question.id : null)}
-									>
-										<Button
-											variant="ghost"
-											size="icon-xs"
-											disabled={isRemoving}
-											aria-label={`Hapus soal nomor ${index + 1} dari subtest`}
-											onClick={() => setRemoveQuestionId(item.question.id)}
-										>
-											<TrashIcon className="text-destructive size-4" />
-										</Button>
-										<AlertDialogContent onClick={(e) => e.stopPropagation()}>
-											<AlertDialogHeader>
-												<AlertDialogTitle>Hapus soal dari subtest</AlertDialogTitle>
-												<AlertDialogDescription>
-													Soal nomor {index + 1} akan dilepas dari subtest ini. Soal tetap tersimpan di bank soal.
-												</AlertDialogDescription>
-											</AlertDialogHeader>
-											<AlertDialogFooter>
-												<AlertDialogCancel size="xs">Batal</AlertDialogCancel>
-												<AlertDialogAction
-													size="xs"
-													variant="destructive"
-													onClick={() => {
-														onRemove(item.question.id);
-														setRemoveQuestionId(null);
-													}}
-												>
-													Hapus
-												</AlertDialogAction>
-											</AlertDialogFooter>
-										</AlertDialogContent>
-									</AlertDialog>
+										title="Hapus soal dari subtest"
+										description={`Soal nomor ${index + 1} akan dilepas dari subtest ini. Soal tetap tersimpan di bank soal.`}
+										onConfirm={async () => {
+											onRemove(item.question.id);
+											setRemoveQuestionId(null);
+										}}
+									/>
 								</AdminTableCell>
 							</AdminTableRow>
 						);

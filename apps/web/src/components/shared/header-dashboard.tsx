@@ -3,6 +3,7 @@ import { Link, useLocation, useRouteContext, useRouterState } from "@tanstack/re
 import { useEffect, useState } from "react";
 import { LogoutDialog } from "@/components/shared/logout-dialog";
 import { NavLinks } from "@/components/ui/nav-links";
+import { useTryoutRouteLevel } from "@/hooks/use-tryout-route-level";
 import { getInitials } from "@/lib/formatter";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
@@ -17,21 +18,51 @@ import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 
 const links = [
 	{
+		key: "/dashboard",
 		name: "Dashboard",
 		to: "/dashboard",
+		search: undefined,
+		level: undefined,
 	},
 	{
+		key: "/classes",
 		name: "Kelas",
 		to: "/classes",
+		search: undefined,
+		level: undefined,
 	},
 	{
-		name: "Tryout",
+		key: "/tryout?level=utbk",
+		name: "Tryout UTBK",
 		to: "/tryout",
+		search: { level: "utbk" as const },
+		level: "utbk" as const,
+	},
+	{
+		key: "/tryout?level=tka",
+		name: "Tryout TKA",
+		to: "/tryout",
+		search: { level: "tka" as const },
+		level: "tka" as const,
 	},
 ] as const;
 
+function isLinkActive(
+	pathname: string,
+	searchStr: string,
+	link: (typeof links)[number],
+	routeLevel: "utbk" | "tka" | undefined,
+) {
+	if (!pathname.startsWith(link.to)) return false;
+	if (!link.level) return true;
+	const searchLevel = new URLSearchParams(searchStr).get("level");
+	const activeLevel = searchLevel === "tka" || searchLevel === "utbk" ? searchLevel : (routeLevel ?? "utbk");
+	return activeLevel === link.level;
+}
+
 export function HeaderDashboard() {
 	const location = useLocation();
+	const routeLevel = useTryoutRouteLevel(location.pathname);
 	const { session } = useRouteContext({ from: "/_authenticated" });
 	const [open, setOpen] = useState(false);
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -65,10 +96,10 @@ export function HeaderDashboard() {
 						<NavLinks
 							label="Navigasi utama"
 							links={links.map((link) => ({
-								key: link.to,
+								key: link.key,
 								label: link.name,
-								current: location.pathname.startsWith(link.to),
-								render: <Link to={link.to} />,
+								current: isLinkActive(location.pathname, location.searchStr, link, routeLevel),
+								render: link.search ? <Link to={link.to} search={link.search} /> : <Link to={link.to} />,
 							}))}
 						/>
 					</div>
@@ -122,12 +153,13 @@ export function HeaderDashboard() {
 
 					<nav className="mt-8 flex flex-col gap-4">
 						{links.map((link) => {
-							const isActive = location.pathname.startsWith(link.to);
+							const isActive = isLinkActive(location.pathname, location.searchStr, link, routeLevel);
 
 							return (
 								<Link
-									key={link.to}
+									key={link.key}
 									to={link.to}
+									search={link.search}
 									className={`hover:bg-accent rounded-md px-4 py-3 text-lg ${
 										isActive ? "bg-secondary-100/50 text-secondary-800 font-bold" : "text-secondary-900 font-medium"
 									}`}

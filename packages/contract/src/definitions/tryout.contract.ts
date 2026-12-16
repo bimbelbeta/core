@@ -131,6 +131,35 @@ export const tryoutContract = {
 			status: "'finished' | 'not_started' | 'ongoing'",
 		}),
 	),
+	preview: oc
+		.route({ path: "/tryouts/{id}/preview", method: "GET", tags: ["Tryouts"] })
+		.input(type({ id: "number" }))
+		.output(
+			type({
+				id: "number",
+				title: "string",
+				description: "string | null",
+				category: TryoutCategorySchema,
+				passingGrade: "number",
+				startsAt: "Date | null",
+				endsAt: "Date | null",
+				isOpen: "boolean",
+				attemptId: "number | null",
+				attemptNumber: "number | null",
+				attemptStatus: `${TryoutAttemptStatus} | null`,
+				subtests: type(
+					{
+						id: "number",
+						name: "string",
+						description: "string | null",
+						duration: "number",
+						order: "number",
+						questionCount: "number",
+					},
+					"[]",
+				),
+			}),
+		),
 	find: oc
 		.route({ path: "/tryouts/{id}", method: "GET", tags: ["Tryouts"] })
 		.input(type({ id: "number" }))
@@ -241,6 +270,7 @@ export const tryoutContract = {
 					title: "string",
 					category: TryoutCategorySchema,
 					passingGrade: "number",
+					isOpen: "boolean",
 					subtests: type(
 						{
 							id: "number",
@@ -319,6 +349,7 @@ export const tryoutContract = {
 					id: "number",
 					title: "string",
 					category: TryoutCategorySchema,
+					isOpen: "boolean",
 				},
 				attemptNumber: "number",
 				isRetake: "boolean",

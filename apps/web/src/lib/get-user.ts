@@ -5,7 +5,7 @@ import { authClient, type Session } from "./auth-client";
 
 const SESSION_RETRY_DELAYS_MS = [300, 700] as const;
 
-export type SessionRequestOptions = Parameters<typeof authClient.getSession>[0];
+type SessionRequestOptions = Parameters<typeof authClient.getSession>[0];
 
 function getErrorStatus(cause: unknown): number | undefined {
 	if (typeof cause !== "object" || cause === null) {
@@ -33,7 +33,7 @@ function getErrorStatus(cause: unknown): number | undefined {
 	return undefined;
 }
 
-export class SessionLookupError extends Error {
+class SessionLookupError extends Error {
 	readonly retryable: boolean;
 	readonly originalError: unknown;
 
@@ -49,9 +49,9 @@ export class SessionLookupError extends Error {
 	}
 }
 
-export type SessionFetcher = (options?: SessionRequestOptions) => Promise<{ data?: Session | null; error?: unknown }>;
+type SessionFetcher = (options?: SessionRequestOptions) => Promise<{ data?: Session | null; error?: unknown }>;
 
-export async function fetchSessionWithRetry(
+async function fetchSessionWithRetry(
 	options?: SessionRequestOptions,
 	delays: readonly number[] = SESSION_RETRY_DELAYS_MS,
 	fetcher: SessionFetcher = authClient.getSession,
@@ -86,6 +86,16 @@ export async function fetchSessionWithRetry(
 	return null;
 }
 
+export async function refreshSession(queryClient: RouterAppContext["queryClient"]) {
+	try {
+		const session = await fetchSessionWithRetry({ query: { disableCookieCache: true } });
+		queryClient.setQueryData(["auth", "getSession"], session);
+		authClient.$store.notify("$sessionSignal");
+	} catch {
+		return;
+	}
+}
+
 export const $getSession = createIsomorphicFn()
 	.client(async (queryClient: RouterAppContext["queryClient"]) => {
 		const session = await queryClient.fetchQuery({
@@ -101,9 +111,15 @@ export const $getSession = createIsomorphicFn()
 	})
 	.server(async (_: RouterAppContext["queryClient"]) => {
 		const headers = getRequestHeaders();
+		const cookie = headers.get("cookie");
+		if (!cookie) {
+			return {
+				session: null,
+			};
+		}
 
 		const headersToForward = {
-			cookie: headers.get("cookie") || "",
+			cookie,
 			"user-agent": headers.get("user-agent"),
 		};
 

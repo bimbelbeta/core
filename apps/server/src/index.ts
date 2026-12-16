@@ -15,6 +15,14 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 
+async function requireAdminUpload({ req }: { req: Request }) {
+	const session = await auth.api.getSession({ headers: req.headers, query: { disableCookieCache: true } });
+	const role = session?.user.role;
+	if (role !== "admin" && role !== "superadmin") {
+		throw new RejectUpload("Akses ditolak");
+	}
+}
+
 function createS3Router(): Router {
 	return {
 		client: custom({
@@ -30,17 +38,12 @@ function createS3Router(): Router {
 			tryout: route({
 				fileTypes: ["image/*"],
 				maxFileSize: 1024 * 1024 * 5,
+				onBeforeUpload: requireAdminUpload,
 			}),
 			question: route({
 				fileTypes: ["image/*"],
 				maxFileSize: 1024 * 1024 * 5,
-				onBeforeUpload: async ({ req }) => {
-					const session = await auth.api.getSession({ headers: req.headers });
-					const role = session?.user.role;
-					if (role !== "admin" && role !== "superadmin") {
-						throw new RejectUpload("Akses ditolak");
-					}
-				},
+				onBeforeUpload: requireAdminUpload,
 			}),
 		},
 	};
@@ -49,7 +52,7 @@ function createS3Router(): Router {
 function getCorsOrigins(): string[] {
 	return [
 		process.env.CORS_ORIGIN || "http://localhost:3000",
-		...(process.env.TRUSTED_ORIGINS ? process.env.TRUSTED_ORIGINS.split(",").map((o) => o.trim()) : []),
+		...(process.env.TRUSTED_ORIGINS ? process.env.TRUSTED_ORIGINS.split(",").map((origin) => origin.trim()) : []),
 	];
 }
 
@@ -66,7 +69,7 @@ app.use(
 	}),
 );
 
-app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+app.on(["POST", "GET"], "/api/auth/*", (context) => auth.handler(context.req.raw));
 
 function logUnexpectedError(error: unknown) {
 	if (!(error instanceof ORPCError)) {
@@ -89,36 +92,36 @@ export const rpcHandler = new RPCHandler(appRouter, {
 	interceptors: [onError(logUnexpectedError)],
 });
 
-app.post("/upload", async (c) => {
-	return handleRequest(c.req.raw, createS3Router());
+app.post("/upload", async (context) => {
+	return handleRequest(context.req.raw, createS3Router());
 });
 
-app.use("/*", async (c, next) => {
-	const context = await createContext({ context: c });
+app.use("/*", async (requestContext, next) => {
+	const context = await createContext({ context: requestContext });
 
-	const rpcResult = await rpcHandler.handle(c.req.raw, {
+	const rpcResult = await rpcHandler.handle(requestContext.req.raw, {
 		prefix: "/rpc",
 		context: context,
 	});
 
 	if (rpcResult.matched) {
-		return c.newResponse(rpcResult.response.body, rpcResult.response);
+		return requestContext.newResponse(rpcResult.response.body, rpcResult.response);
 	}
 
-	const apiResult = await apiHandler.handle(c.req.raw, {
+	const apiResult = await apiHandler.handle(requestContext.req.raw, {
 		prefix: "/api-reference",
 		context: context,
 	});
 
 	if (apiResult.matched) {
-		return c.newResponse(apiResult.response.body, apiResult.response);
+		return requestContext.newResponse(apiResult.response.body, apiResult.response);
 	}
 
 	await next();
 });
 
-app.get("/", (c) => {
-	return c.text("OK");
+app.get("/", (context) => {
+	return context.text("OK");
 });
 
 if (process.env.NODE_ENV === "production") {

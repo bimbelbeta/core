@@ -1,12 +1,14 @@
 /**
  * This oracle owns tryout question and subtest scoring promises, checked on the
  * boolean correctness and integer scores returned by each scoring function. It
- * owns `src/features/tryout/scoring.ts#getScoreFromMap`,
- * `src/features/tryout/scoring.ts#scoreMultipleChoice`,
- * `src/features/tryout/scoring.ts#scoreComplexChoice`,
- * `src/features/tryout/scoring.ts#scoreEssay`,
- * `src/features/tryout/scoring.ts#calcTotalScore`, and
- * `src/features/tryout/scoring.ts#calcTryoutMaxScore`.
+ * owns `src/features/tryout/domain.ts#getScoreFromMap`,
+ * `src/features/tryout/domain.ts#scoreMultipleChoice`,
+ * `src/features/tryout/domain.ts#scoreComplexChoice`,
+ * `src/features/tryout/domain.ts#scoreEssay`,
+ * `src/features/tryout/domain.ts#calcTotalScore`,
+ * `src/features/tryout/domain.ts#calcTryoutMaxScore`,
+ * `src/features/tryout/domain.ts#scoreAttempt`, and
+ * `src/features/tryout/domain.ts#computeRecalculatedScores`.
  *
  * ```ts
  * getScoreFromMap(map, 3, 5)           // → map["3"] if present, else round((3/5)*1000)
@@ -15,6 +17,7 @@
  * scoreEssay("  Abc ", "abc")          // → true iff trimmed non-empty strings match case-insensitively
  * calcTotalScore([500, 750, 250])      // → 500 (rounded mean, order-independent, 0 if empty)
  * calcTryoutMaxScore(subtests)         // → calcTotalScore of full-correct scores for questionCount > 0
+ * scoreAttempt(input)                  // → subtest scores + totalScore matching computeRecalculatedScores
  * ```
  *
  * Why does `scoreComplexChoice([], [{ id: 1, isCorrect: false }])` return
@@ -49,6 +52,12 @@
  *   `getScoreFromMap(s.scoringMap, s.questionCount, s.questionCount)` over
  *   subtests with `questionCount > 0` (`scoring.test.ts:135-165`; Decision by
  *   sultandevin, 2026-12-08).
+ * - For every attempt across UTBK and TKA categories, subtests (including empty
+ *   and unattempted subtests), questions, choices, and answers, `scoreAttempt`
+ *   scores each attempted subtest (`0` when empty, else mapped/linear/TKA score
+ *   of its correct answers) and averages all non-empty subtests (counting
+ *   unattempted non-empty subtests as `0`), and `computeRecalculatedScores`
+ *   produces the exact same subtest and attempt scores (Issue #231).
  *
  * The model computes every expected boolean and integer independently from set
  * equality, string normalization, and arithmetic mean. Drivers wrap calls to
@@ -58,20 +67,27 @@
  * - `getScoreFromMap` assumes callers pass `0 <= correctCount <= totalCount`.
  */
 
+import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
 import { differs, type Observation, oracleProperty, pass, violation } from "@tanstack/oracles";
 import fc from "fast-check";
 import {
 	calcTotalScore,
 	calcTryoutMaxScore,
+	computeRecalculatedScores,
 	getScoreFromMap,
+	isTkaCategory,
+	type RecalculationScoringData,
+	scoreAttempt,
 	scoreComplexChoice,
 	scoreEssay,
 	scoreMultipleChoice,
+	type ScoringAnswer,
+	type ScoringQuestion,
 	type SubtestMaxScoreInput,
-} from "./scoring";
+} from "./domain";
 
 function findObservation(observations: ReadonlyArray<Observation>, checkpoint: string) {
-	return observations.find((o) => o.checkpoint === checkpoint)?.value;
+	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;
 }
 
 function runSafely(observe: (checkpoint: string, value: unknown) => void, fn: () => void) {
@@ -125,7 +141,7 @@ const scoreMapHistoryArb: fc.Arbitrary<ScoreMapHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/map-precedence-and-linear-fallback",
-	owns: ["src/features/tryout/scoring.ts#getScoreFromMap"],
+	owns: ["src/features/tryout/domain.ts#getScoreFromMap"],
 	law: {
 		statement:
 			"For every scoringMap and counts 0 <= correctCount <= totalCount, getScoreFromMap returns scoringMap[String(correctCount)] when defined, 0 when totalCount === 0 and unmapped, and Math.round((correctCount / totalCount) * 1000) otherwise.",
@@ -189,7 +205,7 @@ oracleProperty({
 				? null
 				: history.mapKind === "undefined"
 					? undefined
-					: Object.fromEntries(history.entries.map((e) => [String(e.key), e.score]));
+					: Object.fromEntries(history.entries.map((entry) => [String(entry.key), entry.score]));
 		return { scoringMap, correctCount, totalCount: history.totalCount };
 	},
 	model: (plan) => modelScoreFromMap(plan.scoringMap, plan.correctCount, plan.totalCount),
@@ -215,14 +231,17 @@ oracleProperty({
 			name: "off-by-one-score",
 			law: "map-precedence-and-linear-fallback",
 			history: { constructed: "mapped-hit" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "score" ? { ...o, value: Number(o.value) + 1 } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "score" ? { ...observation, value: Number(observation.value) + 1 } : observation,
+				),
 		},
 	],
 });
 
 oracleProperty({
 	id: "scoring/multiple-choice-truthiness",
-	owns: ["src/features/tryout/scoring.ts#scoreMultipleChoice"],
+	owns: ["src/features/tryout/domain.ts#scoreMultipleChoice"],
 	law: {
 		statement:
 			"For every isCorrect in boolean | null | undefined, scoreMultipleChoice(isCorrect) is true iff isCorrect === true.",
@@ -249,7 +268,10 @@ oracleProperty({
 			name: "inverted-mc-result",
 			law: "multiple-choice-truthiness",
 			history: { enumerated: 0 },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "result" ? { ...o, value: !o.value } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "result" ? { ...observation, value: !observation.value } : observation,
+				),
 		},
 	],
 });
@@ -266,7 +288,7 @@ const complexChoiceHistoryArb: fc.Arbitrary<ComplexChoiceHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/complex-choice-exact-set",
-	owns: ["src/features/tryout/scoring.ts#scoreComplexChoice"],
+	owns: ["src/features/tryout/domain.ts#scoreComplexChoice"],
 	law: {
 		statement:
 			"For every selectedIds and choices, scoreComplexChoice(selectedIds, choices) is true iff at least one choice has isCorrect === true and the unique set of selectedIds equals the set of correct choice IDs.",
@@ -314,11 +336,11 @@ oracleProperty({
 		],
 	},
 	resolve: (history) => {
-		const choices = history.choiceFlags.map((isCorrect, idx) => ({ id: idx + 1, isCorrect }));
+		const choices = history.choiceFlags.map((isCorrect, index) => ({ id: index + 1, isCorrect }));
 		return { choices, selectedIds: history.selectedIds };
 	},
 	model: (plan) => {
-		const correctSet = new Set(plan.choices.filter((c) => c.isCorrect).map((c) => c.id));
+		const correctSet = new Set(plan.choices.filter((choice) => choice.isCorrect).map((choice) => choice.id));
 		if (correctSet.size === 0) return false;
 		const selectedSet = new Set(plan.selectedIds);
 		if (selectedSet.size !== correctSet.size) return false;
@@ -328,7 +350,7 @@ oracleProperty({
 		return true;
 	},
 	driver: (plan, observe) => {
-		const correctSet = new Set(plan.choices.filter((c) => c.isCorrect).map((c) => c.id));
+		const correctSet = new Set(plan.choices.filter((choice) => choice.isCorrect).map((choice) => choice.id));
 		const selectedSet = new Set(plan.selectedIds);
 		if (correctSet.size === 0 && selectedSet.size === 0) {
 			observe("reach", "zero-correct-empty-selection");
@@ -352,7 +374,10 @@ oracleProperty({
 			name: "flipped-complex-result",
 			law: "complex-choice-exact-set",
 			history: { constructed: "exact-match" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "result" ? { ...o, value: !o.value } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "result" ? { ...observation, value: !observation.value } : observation,
+				),
 		},
 	],
 });
@@ -373,7 +398,7 @@ const essayHistoryArb: fc.Arbitrary<EssayHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/essay-trimmed-case-insensitive",
-	owns: ["src/features/tryout/scoring.ts#scoreEssay"],
+	owns: ["src/features/tryout/domain.ts#scoreEssay"],
 	law: {
 		statement:
 			"For every userAnswer and correctAnswer, scoreEssay(userAnswer, correctAnswer) is true iff both are non-empty after trim() and equal after toLowerCase(), and is symmetric in both arguments.",
@@ -436,9 +461,9 @@ oracleProperty({
 		return { userAnswer, correctAnswer };
 	},
 	model: (plan) => {
-		const u = (plan.userAnswer ?? "").trim().toLowerCase();
-		const c = (plan.correctAnswer ?? "").trim().toLowerCase();
-		const match = u.length > 0 && c.length > 0 && u === c;
+		const userAnswer = (plan.userAnswer ?? "").trim().toLowerCase();
+		const correctAnswer = (plan.correctAnswer ?? "").trim().toLowerCase();
+		const match = userAnswer.length > 0 && correctAnswer.length > 0 && userAnswer === correctAnswer;
 		return { forward: match, reversed: match };
 	},
 	driver: (plan, observe) => {
@@ -468,7 +493,11 @@ oracleProperty({
 			law: "essay-trimmed-case-insensitive",
 			history: { constructed: "match-trimmed-case" },
 			corrupt: (trace) =>
-				trace.map((o) => (o.checkpoint === "result" ? { ...o, value: { forward: false, reversed: false } } : o)),
+				trace.map((observation) =>
+					observation.checkpoint === "result"
+						? { ...observation, value: { forward: false, reversed: false } }
+						: observation,
+				),
 		},
 	],
 });
@@ -483,7 +512,7 @@ const totalScoreHistoryArb: fc.Arbitrary<TotalScoreHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/total-score-rounded-mean",
-	owns: ["src/features/tryout/scoring.ts#calcTotalScore"],
+	owns: ["src/features/tryout/domain.ts#calcTotalScore"],
 	law: {
 		statement:
 			"For every array of finite scores S, calcTotalScore(S) is 0 when empty, else Math.round(sum(S) / S.length), invariant to permutation and bounded by [min(S), max(S)].",
@@ -516,7 +545,7 @@ oracleProperty({
 	model: (history) => {
 		if (history.scores.length === 0) return { forward: 0, reversed: 0 };
 		let sum = 0;
-		for (const s of history.scores) sum += s;
+		for (const score of history.scores) sum += score;
 		const mean = Math.round(sum / history.scores.length);
 		return { forward: mean, reversed: mean };
 	},
@@ -541,7 +570,11 @@ oracleProperty({
 			law: "total-score-rounded-mean",
 			history: { constructed: "multi-rounding" },
 			corrupt: (trace) =>
-				trace.map((o) => (o.checkpoint === "result" ? { ...o, value: { forward: 500, reversed: 500 } } : o)),
+				trace.map((observation) =>
+					observation.checkpoint === "result"
+						? { ...observation, value: { forward: 500, reversed: 500 } }
+						: observation,
+				),
 		},
 	],
 });
@@ -569,7 +602,7 @@ const maxScoreHistoryArb: fc.Arbitrary<MaxScoreHistory> = fc.record({
 
 oracleProperty({
 	id: "scoring/tryout-max-score",
-	owns: ["src/features/tryout/scoring.ts#calcTryoutMaxScore"],
+	owns: ["src/features/tryout/domain.ts#calcTryoutMaxScore"],
 	law: {
 		statement:
 			"For every list of subtests, calcTryoutMaxScore(subtests) averages getScoreFromMap(s.scoringMap, s.questionCount, s.questionCount) over subtests with questionCount > 0.",
@@ -608,23 +641,25 @@ oracleProperty({
 		],
 	},
 	resolve: (history) => {
-		const subtests: SubtestMaxScoreInput[] = history.subtests.map((s) => ({
-			scoringMap: s.hasMap ? { [String(s.questionCount)]: s.fullScore } : null,
-			questionCount: s.questionCount,
+		const subtests: SubtestMaxScoreInput[] = history.subtests.map((subtest) => ({
+			scoringMap: subtest.hasMap ? { [String(subtest.questionCount)]: subtest.fullScore } : null,
+			questionCount: subtest.questionCount,
 		}));
 		return { subtests };
 	},
 	model: (plan) => {
-		const active = plan.subtests.filter((s) => s.questionCount > 0);
+		const active = plan.subtests.filter((subtest) => subtest.questionCount > 0);
 		if (active.length === 0) return 0;
-		const scores = active.map((s) => modelScoreFromMap(s.scoringMap, s.questionCount, s.questionCount));
+		const scores = active.map((subtest) =>
+			modelScoreFromMap(subtest.scoringMap, subtest.questionCount, subtest.questionCount),
+		);
 		let sum = 0;
-		for (const v of scores) sum += v;
+		for (const score of scores) sum += score;
 		return Math.round(sum / scores.length);
 	},
 	driver: (plan, observe) => {
 		if (plan.subtests.length === 0) observe("reach", "empty");
-		else if (plan.subtests.every((s) => s.questionCount === 0)) observe("reach", "all-zero-questions");
+		else if (plan.subtests.every((subtest) => subtest.questionCount === 0)) observe("reach", "all-zero-questions");
 		else observe("reach", "mixed-mapped-and-linear");
 		runSafely(observe, () => {
 			observe("maxScore", calcTryoutMaxScore(plan.subtests));
@@ -639,7 +674,719 @@ oracleProperty({
 			name: "included-zero-question-subtest",
 			law: "tryout-max-score",
 			history: { constructed: "all-zero-questions" },
-			corrupt: (trace) => trace.map((o) => (o.checkpoint === "maxScore" ? { ...o, value: 500 } : o)),
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "maxScore" ? { ...observation, value: 500 } : observation,
+				),
+		},
+	],
+});
+
+type TkaCategory = Exclude<TryoutCategory, "utbk">;
+
+type TkaSubtestScoreHistory = {
+	category: TkaCategory;
+	hasMap: boolean;
+	mappedScore: number;
+	totalCount: number;
+	correctOffset: number;
+};
+
+const tkaCategoryArb: fc.Arbitrary<TkaCategory> = fc.constantFrom("sd", "smp", "sma");
+
+const tkaSubtestScoreHistoryArb: fc.Arbitrary<TkaSubtestScoreHistory> = fc.record({
+	category: tkaCategoryArb,
+	hasMap: fc.boolean(),
+	mappedScore: fc.integer({ min: 0, max: 1000 }),
+	totalCount: fc.integer({ min: 0, max: 40 }),
+	correctOffset: fc.integer({ min: 0, max: 40 }),
+});
+
+oracleProperty({
+	id: "scoring/tka-subtest-ratio-ignores-map",
+	owns: ["src/features/tryout/domain.ts#getScoreFromMap", "src/features/tryout/domain.ts#isTkaCategory"],
+	law: {
+		statement:
+			"For every TKA category (sd, smp, sma), scoringMap, and counts 0 <= correctCount <= totalCount, getScoreFromMap ignores scoringMap and returns 0 when totalCount === 0, else Math.round((correctCount / totalCount) * 10000) / 100.",
+		authority: "Doc 3 BE-B3; Approved by user, 2026-12-13",
+		limits: "Assumes 0 <= correctCount <= totalCount.",
+	},
+	histories: {
+		arbitrary: tkaSubtestScoreHistoryArb,
+		states: ["zero-total", "ignores-populated-map", "fractional-two-decimals"],
+		runs: 120,
+		fixedSeeds: [1, 42],
+		constructed: [
+			{
+				name: "zero-total",
+				enters: ["zero-total"],
+				build: (): TkaSubtestScoreHistory => ({
+					category: "sd",
+					hasMap: true,
+					mappedScore: 500,
+					totalCount: 0,
+					correctOffset: 0,
+				}),
+			},
+			{
+				name: "ignores-populated-map",
+				enters: ["ignores-populated-map"],
+				build: (): TkaSubtestScoreHistory => ({
+					category: "sma",
+					hasMap: true,
+					mappedScore: 850,
+					totalCount: 4,
+					correctOffset: 3,
+				}),
+			},
+			{
+				name: "fractional-two-decimals",
+				enters: ["fractional-two-decimals"],
+				build: (): TkaSubtestScoreHistory => ({
+					category: "smp",
+					hasMap: false,
+					mappedScore: 0,
+					totalCount: 3,
+					correctOffset: 2,
+				}),
+			},
+		],
+	},
+	resolve: (history) => {
+		const correctCount = history.totalCount === 0 ? 0 : history.correctOffset % (history.totalCount + 1);
+		const scoringMap = history.hasMap ? { [String(correctCount)]: history.mappedScore } : null;
+		return { category: history.category, scoringMap, correctCount, totalCount: history.totalCount };
+	},
+	model: (plan) => ({
+		isTka: true,
+		score: plan.totalCount === 0 ? 0 : Math.round((plan.correctCount / plan.totalCount) * 10000) / 100,
+	}),
+	driver: (plan, observe) => {
+		if (plan.totalCount === 0) observe("reach", "zero-total");
+		else if (plan.scoringMap !== null) observe("reach", "ignores-populated-map");
+		else observe("reach", "fractional-two-decimals");
+		runSafely(observe, () => {
+			observe("result", {
+				isTka: isTkaCategory(plan.category),
+				score: getScoreFromMap(plan.scoringMap, plan.correctCount, plan.totalCount, plan.category),
+			});
+		});
+	},
+	check: (_plan, observations, expected) =>
+		checkNoError(observations, "tka-subtest-ratio-ignores-map") ??
+		differs("result", "tka-subtest-ratio-ignores-map", findObservation(observations, "result"), expected) ??
+		pass,
+	calibrations: [
+		{
+			name: "used-utbk-map-for-tka",
+			law: "tka-subtest-ratio-ignores-map",
+			history: { constructed: "ignores-populated-map" },
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "result" ? { ...observation, value: { isTka: true, score: 850 } } : observation,
+				),
+		},
+	],
+});
+
+type TkaTotalAndMaxHistory = {
+	category: TkaCategory;
+	scoreHundredths: number[];
+	subtests: MaxScoreSubtest[];
+};
+
+const tkaTotalAndMaxHistoryArb: fc.Arbitrary<TkaTotalAndMaxHistory> = fc.record({
+	category: tkaCategoryArb,
+	scoreHundredths: fc.array(fc.integer({ min: 0, max: 10000 }), { minLength: 0, maxLength: 8 }),
+	subtests: fc.array(
+		fc.record({
+			hasMap: fc.boolean(),
+			fullScore: fc.integer({ min: 0, max: 1000 }),
+			questionCount: fc.integer({ min: 0, max: 30 }),
+		}),
+		{ minLength: 0, maxLength: 6 },
+	),
+});
+
+oracleProperty({
+	id: "scoring/tka-total-and-max-score",
+	owns: ["src/features/tryout/domain.ts#calcTotalScore", "src/features/tryout/domain.ts#calcTryoutMaxScore"],
+	law: {
+		statement:
+			"For every TKA category (sd, smp, sma), calcTotalScore returns 0 when empty else the two-decimal rounded mean, and calcTryoutMaxScore returns 0 when no subtest has questions else 100.",
+		authority: "Doc 3 BE-B3; Approved by user, 2026-12-13",
+		limits: "Covers TKA scores in [0, 100] with two decimals and subtests with questionCount in [0, 30].",
+	},
+	histories: {
+		arbitrary: tkaTotalAndMaxHistoryArb,
+		states: ["empty", "active-tka-max-100"],
+		runs: 120,
+		fixedSeeds: [1, 42],
+		constructed: [
+			{
+				name: "empty",
+				enters: ["empty"],
+				build: (): TkaTotalAndMaxHistory => ({
+					category: "sd",
+					scoreHundredths: [],
+					subtests: [{ hasMap: true, fullScore: 1000, questionCount: 0 }],
+				}),
+			},
+			{
+				name: "active-tka-max-100",
+				enters: ["active-tka-max-100"],
+				build: (): TkaTotalAndMaxHistory => ({
+					category: "sma",
+					scoreHundredths: [6667, 10000, 5000],
+					subtests: [{ hasMap: true, fullScore: 1000, questionCount: 10 }],
+				}),
+			},
+		],
+	},
+	resolve: (history) => ({
+		category: history.category,
+		scores: history.scoreHundredths.map((hundredths) => hundredths / 100),
+		subtests: history.subtests.map((subtest) => ({
+			scoringMap: subtest.hasMap ? { [String(subtest.questionCount)]: subtest.fullScore } : null,
+			questionCount: subtest.questionCount,
+		})),
+	}),
+	model: (plan) => {
+		const total =
+			plan.scores.length === 0
+				? 0
+				: Math.round((plan.scores.reduce((sum, score) => sum + score, 0) / plan.scores.length) * 100) / 100;
+		const maxScore = plan.subtests.some((subtest) => subtest.questionCount > 0) ? 100 : 0;
+		return { total, maxScore };
+	},
+	driver: (plan, observe) => {
+		if (plan.scores.length === 0 && plan.subtests.every((subtest) => subtest.questionCount === 0))
+			observe("reach", "empty");
+		else if (plan.subtests.some((subtest) => subtest.questionCount > 0)) observe("reach", "active-tka-max-100");
+		runSafely(observe, () => {
+			observe("result", {
+				total: calcTotalScore(plan.scores, plan.category),
+				maxScore: calcTryoutMaxScore(plan.subtests, plan.category),
+			});
+		});
+	},
+	check: (_plan, observations, expected) =>
+		checkNoError(observations, "tka-total-and-max-score") ??
+		differs("result", "tka-total-and-max-score", findObservation(observations, "result"), expected) ??
+		pass,
+	calibrations: [
+		{
+			name: "tka-max-score-1000-instead-of-100",
+			law: "tka-total-and-max-score",
+			history: { constructed: "active-tka-max-100" },
+			corrupt: (trace) =>
+				trace.map((observation) =>
+					observation.checkpoint === "result"
+						? { ...observation, value: { total: 72.22, maxScore: 1000 } }
+						: observation,
+				),
+		},
+	],
+});
+
+type GeneratedQuestionSpec = {
+	type: QuestionType;
+	essayCorrect: string;
+	choiceFlags: boolean[];
+	presentInQuestionMap: boolean;
+	hasChoicesInMap: boolean;
+};
+
+type GeneratedSubtestSpec = {
+	questionIndices: number[];
+	attempted: boolean;
+	hasMap: boolean;
+	mappedOneScore: number;
+};
+
+type GeneratedAnswerSpec = {
+	questionIndex: number;
+	mcCorrect: boolean;
+	selectedChoiceIds: number[] | null;
+	essayText: string;
+};
+
+type AttemptScoringHistory = {
+	category: TryoutCategory;
+	includeTryoutRow: boolean;
+	questions: GeneratedQuestionSpec[];
+	subtests: GeneratedSubtestSpec[];
+	attemptAnswers: Array<GeneratedAnswerSpec[] | null>;
+};
+
+const attemptScoringHistoryArb: fc.Arbitrary<AttemptScoringHistory> = fc.record({
+	category: fc.constantFrom("utbk", "sd", "smp", "sma"),
+	includeTryoutRow: fc.boolean(),
+	questions: fc.array(
+		fc.record({
+			type: fc.constantFrom("multiple_choice", "multiple_choice_complex", "essay"),
+			essayCorrect: fc.constantFrom("abc", "  Foo ", ""),
+			choiceFlags: fc.array(fc.boolean(), { minLength: 0, maxLength: 4 }),
+			presentInQuestionMap: fc.boolean(),
+			hasChoicesInMap: fc.boolean(),
+		}),
+		{ minLength: 0, maxLength: 6 },
+	),
+	subtests: fc.array(
+		fc.record({
+			questionIndices: fc.array(fc.integer({ min: 0, max: 5 }), { minLength: 0, maxLength: 4 }),
+			attempted: fc.boolean(),
+			hasMap: fc.boolean(),
+			mappedOneScore: fc.integer({ min: 0, max: 1000 }),
+		}),
+		{ minLength: 0, maxLength: 4 },
+	),
+	attemptAnswers: fc.array(
+		fc.option(
+			fc.array(
+				fc.record({
+					questionIndex: fc.integer({ min: 0, max: 5 }),
+					mcCorrect: fc.boolean(),
+					selectedChoiceIds: fc.option(fc.array(fc.integer({ min: 1, max: 5 }), { minLength: 0, maxLength: 4 }), {
+						nil: null,
+					}),
+					essayText: fc.constantFrom("ABC", " foo  ", "wrong", ""),
+				}),
+				{ minLength: 0, maxLength: 6 },
+			),
+			{ nil: null },
+		),
+		{ minLength: 1, maxLength: 3 },
+	),
+});
+
+function modelIsTka(category: TryoutCategory) {
+	return category === "sd" || category === "smp" || category === "sma";
+}
+
+function modelSubtestScore(
+	scoringMap: Record<string, number> | null | undefined,
+	correctCount: number,
+	totalCount: number,
+	category: TryoutCategory,
+) {
+	if (modelIsTka(category)) {
+		if (totalCount === 0) return 0;
+		return Math.round((correctCount / totalCount) * 10000) / 100;
+	}
+	return modelScoreFromMap(scoringMap, correctCount, totalCount);
+}
+
+function modelTotalScore(scores: number[], category: TryoutCategory) {
+	if (scores.length === 0) return 0;
+	const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+	return modelIsTka(category) ? Math.round(average * 100) / 100 : Math.round(average);
+}
+
+function modelIsAnswerCorrect(
+	questionData: ScoringQuestion,
+	answer: ScoringAnswer,
+	choices: Array<{ id: number; isCorrect: boolean }>,
+) {
+	if (questionData.type === "multiple_choice") return answer.selectedChoiceCorrect === true;
+	if (questionData.type === "multiple_choice_complex") {
+		const correctIds = new Set(choices.filter((choice) => choice.isCorrect).map((choice) => choice.id));
+		if (correctIds.size === 0) return false;
+		const selectedIds = new Set(answer.selectedChoiceIds ?? []);
+		if (selectedIds.size !== correctIds.size) return false;
+		for (const id of correctIds) {
+			if (!selectedIds.has(id)) return false;
+		}
+		return true;
+	}
+	const userEssay = (answer.essayAnswer ?? "").trim().toLowerCase();
+	const correctEssay = (questionData.essayCorrectAnswer ?? "").trim().toLowerCase();
+	return userEssay.length > 0 && correctEssay.length > 0 && userEssay === correctEssay;
+}
+
+oracleProperty({
+	id: "scoring/attempt-and-recalculation-parity",
+	owns: ["src/features/tryout/domain.ts#scoreAttempt", "src/features/tryout/domain.ts#computeRecalculatedScores"],
+	law: {
+		statement:
+			"For every tryout category, subtests (including empty and unattempted subtests), questions, choices, and answers, scoreAttempt scores each attempted subtest (0 when empty, else category-appropriate score of its correct answers) and averages all non-empty subtests (counting unattempted non-empty subtests as 0), and computeRecalculatedScores produces identical subtest and total scores.",
+		authority: "Issue #231; Decision by user, 2026-12-15",
+		limits: "Covers up to 6 questions, 4 subtests, and 3 finished attempts per history.",
+	},
+	histories: {
+		arbitrary: attemptScoringHistoryArb,
+		states: [
+			"all-question-types",
+			"empty-and-unattempted-subtests",
+			"no-answers-and-missing-question",
+			"missing-tryout-fallback",
+		],
+		runs: 120,
+		fixedSeeds: [1, 42],
+		constructed: [
+			{
+				name: "all-question-types",
+				enters: ["all-question-types"],
+				build: (): AttemptScoringHistory => ({
+					category: "utbk",
+					includeTryoutRow: true,
+					questions: [
+						{
+							type: "multiple_choice",
+							essayCorrect: "",
+							choiceFlags: [],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+						{
+							type: "multiple_choice_complex",
+							essayCorrect: "",
+							choiceFlags: [true, true, false],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+						{
+							type: "essay",
+							essayCorrect: "  Foo ",
+							choiceFlags: [],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+					],
+					subtests: [
+						{ questionIndices: [0, 1, 2], attempted: true, hasMap: true, mappedOneScore: 650 },
+						{ questionIndices: [1], attempted: true, hasMap: false, mappedOneScore: 0 },
+					],
+					attemptAnswers: [
+						[
+							{ questionIndex: 0, mcCorrect: true, selectedChoiceIds: null, essayText: "" },
+							{ questionIndex: 1, mcCorrect: false, selectedChoiceIds: [1, 2], essayText: "" },
+							{ questionIndex: 2, mcCorrect: false, selectedChoiceIds: null, essayText: " foo  " },
+						],
+						[{ questionIndex: 1, mcCorrect: false, selectedChoiceIds: null, essayText: "" }],
+					],
+				}),
+			},
+			{
+				name: "empty-and-unattempted-subtests",
+				enters: ["empty-and-unattempted-subtests"],
+				build: (): AttemptScoringHistory => ({
+					category: "sma",
+					includeTryoutRow: true,
+					questions: [
+						{
+							type: "multiple_choice",
+							essayCorrect: "",
+							choiceFlags: [],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+					],
+					subtests: [
+						{ questionIndices: [], attempted: true, hasMap: true, mappedOneScore: 500 },
+						{ questionIndices: [], attempted: false, hasMap: false, mappedOneScore: 0 },
+						{ questionIndices: [0], attempted: false, hasMap: false, mappedOneScore: 0 },
+						{ questionIndices: [0], attempted: true, hasMap: false, mappedOneScore: 0 },
+					],
+					attemptAnswers: [[{ questionIndex: 0, mcCorrect: true, selectedChoiceIds: null, essayText: "" }]],
+				}),
+			},
+			{
+				name: "no-answers-and-missing-question",
+				enters: ["no-answers-and-missing-question"],
+				build: (): AttemptScoringHistory => ({
+					category: "utbk",
+					includeTryoutRow: true,
+					questions: [
+						{
+							type: "multiple_choice",
+							essayCorrect: "",
+							choiceFlags: [],
+							presentInQuestionMap: false,
+							hasChoicesInMap: false,
+						},
+						{
+							type: "multiple_choice_complex",
+							essayCorrect: "",
+							choiceFlags: [true],
+							presentInQuestionMap: true,
+							hasChoicesInMap: false,
+						},
+					],
+					subtests: [{ questionIndices: [0, 1], attempted: true, hasMap: false, mappedOneScore: 0 }],
+					attemptAnswers: [null, [{ questionIndex: 1, mcCorrect: false, selectedChoiceIds: [1], essayText: "" }]],
+				}),
+			},
+			{
+				name: "missing-tryout-fallback",
+				enters: ["missing-tryout-fallback"],
+				build: (): AttemptScoringHistory => ({
+					category: "sd",
+					includeTryoutRow: false,
+					questions: [
+						{
+							type: "essay",
+							essayCorrect: "abc",
+							choiceFlags: [],
+							presentInQuestionMap: true,
+							hasChoicesInMap: true,
+						},
+					],
+					subtests: [{ questionIndices: [0], attempted: true, hasMap: true, mappedOneScore: 777 }],
+					attemptAnswers: [[{ questionIndex: 0, mcCorrect: false, selectedChoiceIds: null, essayText: "ABC" }]],
+				}),
+			},
+		],
+	},
+	resolve: (history) => {
+		const tryoutId = 10;
+		const effectiveCategory: TryoutCategory = history.includeTryoutRow ? history.category : "utbk";
+		const questions: RecalculationScoringData["questions"] = [];
+		const complexChoices: RecalculationScoringData["complexChoices"] = [];
+		const questionById = new Map<number, ScoringQuestion>();
+		const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
+
+		history.questions.forEach((spec, index) => {
+			const questionId = index + 1;
+			if (spec.presentInQuestionMap) {
+				const row = { id: questionId, type: spec.type, essayCorrectAnswer: spec.essayCorrect };
+				questions.push(row);
+				questionById.set(questionId, row);
+			}
+			if (spec.type === "multiple_choice_complex" && spec.hasChoicesInMap) {
+				const list = spec.choiceFlags.map((isCorrect, choiceIndex) => ({ id: choiceIndex + 1, isCorrect }));
+				choicesByQuestion.set(questionId, list);
+				for (const choice of list) {
+					complexChoices.push({ questionId, id: choice.id, isCorrect: choice.isCorrect });
+				}
+			}
+		});
+
+		const subtests: RecalculationScoringData["subtests"] = [];
+		const subtestQuestions: RecalculationScoringData["subtestQuestions"] = [];
+		const questionsBySubtest = new Map<number, number[]>();
+
+		history.subtests.forEach((spec, index) => {
+			const subtestId = 100 + index;
+			subtests.push({
+				id: subtestId,
+				tryoutId,
+				scoringMap: spec.hasMap ? { "1": spec.mappedOneScore } : null,
+			});
+			const uniqueQuestionIds = Array.from(
+				new Set(spec.questionIndices.filter((qIndex) => qIndex < history.questions.length).map((qIndex) => qIndex + 1)),
+			);
+			questionsBySubtest.set(subtestId, uniqueQuestionIds);
+			for (const questionId of uniqueQuestionIds) {
+				subtestQuestions.push({ subtestId, questionId });
+			}
+		});
+
+		const finishedAttempts: RecalculationScoringData["finishedAttempts"] = [];
+		const subtestAttempts: RecalculationScoringData["subtestAttempts"] = [];
+		const userAnswers: RecalculationScoringData["userAnswers"] = [];
+		const perAttemptInputs: Array<{
+			attemptId: number;
+			subtests: Array<{
+				subtestId: number;
+				subtestAttemptId?: number;
+				scoringMap: Record<string, number> | null;
+			}>;
+			answerByQuestion: Map<number, ScoringAnswer> | undefined;
+		}> = [];
+
+		let nextSubtestAttemptId = 1000;
+		history.attemptAnswers.forEach((answersSpec, attemptIndex) => {
+			const attemptId = 500 + attemptIndex;
+			finishedAttempts.push({ id: attemptId, tryoutId });
+
+			const attemptSubtests = history.subtests.map((spec, subtestIndex) => {
+				const subtestId = 100 + subtestIndex;
+				const subtestAttemptId = spec.attempted ? nextSubtestAttemptId++ : undefined;
+				if (subtestAttemptId !== undefined) {
+					subtestAttempts.push({ id: subtestAttemptId, tryoutAttemptId: attemptId, subtestId });
+				}
+				return {
+					subtestId,
+					subtestAttemptId,
+					scoringMap: spec.hasMap ? { "1": spec.mappedOneScore } : null,
+				};
+			});
+
+			let answerByQuestion: Map<number, ScoringAnswer> | undefined;
+			if (answersSpec !== null) {
+				answerByQuestion = new Map();
+				for (const spec of answersSpec) {
+					if (spec.questionIndex >= history.questions.length) continue;
+					const questionId = spec.questionIndex + 1;
+					const answer = {
+						attemptId,
+						questionId,
+						selectedChoiceIds: spec.selectedChoiceIds,
+						essayAnswer: spec.essayText,
+						selectedChoiceCorrect: spec.mcCorrect,
+					};
+					answerByQuestion.set(questionId, answer);
+					userAnswers.push(answer);
+				}
+			}
+
+			perAttemptInputs.push({ attemptId, subtests: attemptSubtests, answerByQuestion });
+		});
+
+		const recalculationData: RecalculationScoringData = {
+			tryouts: history.includeTryoutRow ? [{ id: tryoutId, category: history.category }] : [],
+			finishedAttempts,
+			subtests,
+			subtestAttempts,
+			subtestQuestions,
+			questions,
+			userAnswers,
+			complexChoices,
+		};
+
+		return {
+			effectiveCategory,
+			includeTryoutRow: history.includeTryoutRow,
+			questionsBySubtest,
+			questionById,
+			choicesByQuestion,
+			perAttemptInputs,
+			recalculationData,
+		};
+	},
+	model: (plan) => {
+		const submitResults = plan.perAttemptInputs.map((attempt) => {
+			const subtests: Array<{
+				subtestAttemptId: number;
+				subtestId: number;
+				score: number;
+				correct: number;
+				total: number;
+			}> = [];
+			const scoresForTotal: number[] = [];
+
+			for (const subtest of attempt.subtests) {
+				const questionIds = plan.questionsBySubtest.get(subtest.subtestId) ?? [];
+				if (questionIds.length === 0) {
+					if (subtest.subtestAttemptId !== undefined) {
+						subtests.push({
+							subtestAttemptId: subtest.subtestAttemptId,
+							subtestId: subtest.subtestId,
+							score: 0,
+							correct: 0,
+							total: 0,
+						});
+					}
+					continue;
+				}
+				if (subtest.subtestAttemptId === undefined) {
+					scoresForTotal.push(0);
+					continue;
+				}
+				let correct = 0;
+				for (const questionId of questionIds) {
+					const answer = attempt.answerByQuestion?.get(questionId);
+					const questionData = plan.questionById.get(questionId);
+					if (!answer || !questionData) continue;
+					if (modelIsAnswerCorrect(questionData, answer, plan.choicesByQuestion.get(questionId) ?? [])) {
+						correct++;
+					}
+				}
+				const score = modelSubtestScore(subtest.scoringMap, correct, questionIds.length, plan.effectiveCategory);
+				subtests.push({
+					subtestAttemptId: subtest.subtestAttemptId,
+					subtestId: subtest.subtestId,
+					score,
+					correct,
+					total: questionIds.length,
+				});
+				scoresForTotal.push(score);
+			}
+
+			return {
+				attemptId: attempt.attemptId,
+				subtests,
+				totalScore: modelTotalScore(scoresForTotal, plan.effectiveCategory),
+			};
+		});
+
+		const recalculation = {
+			subtestUpdates: submitResults.flatMap((result) =>
+				result.subtests.map((subtest) => ({ id: subtest.subtestAttemptId, score: subtest.score })),
+			),
+			attemptUpdates: submitResults.map((result) => ({ id: result.attemptId, score: result.totalScore })),
+		};
+
+		return { submitResults, recalculation };
+	},
+	driver: (plan, observe) => {
+		const questionTypes = new Set(Array.from(plan.questionById.values()).map((question) => question.type));
+		if (
+			questionTypes.has("multiple_choice") &&
+			questionTypes.has("multiple_choice_complex") &&
+			questionTypes.has("essay")
+		) {
+			observe("reach", "all-question-types");
+		}
+		const hasEmpty = plan.perAttemptInputs[0]?.subtests.some(
+			(subtest) => (plan.questionsBySubtest.get(subtest.subtestId) ?? []).length === 0,
+		);
+		const hasUnattempted = plan.perAttemptInputs[0]?.subtests.some(
+			(subtest) =>
+				(plan.questionsBySubtest.get(subtest.subtestId) ?? []).length > 0 && subtest.subtestAttemptId === undefined,
+		);
+		if (hasEmpty && hasUnattempted) {
+			observe("reach", "empty-and-unattempted-subtests");
+		}
+		const hasNoAnswers = plan.perAttemptInputs.some((attempt) => attempt.answerByQuestion === undefined);
+		const hasMissingQuestion = Array.from(plan.questionsBySubtest.values()).some((ids) =>
+			ids.some((id) => !plan.questionById.has(id)),
+		);
+		if (hasNoAnswers && hasMissingQuestion) {
+			observe("reach", "no-answers-and-missing-question");
+		}
+		if (!plan.includeTryoutRow) {
+			observe("reach", "missing-tryout-fallback");
+		}
+
+		runSafely(observe, () => {
+			const submitResults = plan.perAttemptInputs.map((attempt) => ({
+				attemptId: attempt.attemptId,
+				...scoreAttempt({
+					category: plan.effectiveCategory,
+					subtests: attempt.subtests,
+					questionsBySubtest: plan.questionsBySubtest,
+					questionById: plan.questionById,
+					choicesByQuestion: plan.choicesByQuestion,
+					answerByQuestion: attempt.answerByQuestion,
+				}),
+			}));
+			const recalculation = computeRecalculatedScores(plan.recalculationData);
+			observe("result", { submitResults, recalculation });
+		});
+	},
+	check: (_plan, observations, expected) =>
+		checkNoError(observations, "attempt-and-recalculation-parity") ??
+		differs("result", "attempt-and-recalculation-parity", findObservation(observations, "result"), expected) ??
+		pass,
+	calibrations: [
+		{
+			name: "recalculation-diverged-from-submit",
+			law: "attempt-and-recalculation-parity",
+			history: { constructed: "all-question-types" },
+			corrupt: (trace) =>
+				trace.map((observation) => {
+					if (observation.checkpoint !== "result") return observation;
+					if (typeof observation.value !== "object" || observation.value === null) return observation;
+					return {
+						...observation,
+						value: {
+							...observation.value,
+							recalculation: { subtestUpdates: [], attemptUpdates: [] },
+						},
+					};
+				}),
 		},
 	],
 });

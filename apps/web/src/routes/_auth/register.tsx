@@ -23,8 +23,8 @@ export const Route = createFileRoute("/_auth/register")({
 });
 
 const REGISTER_ERROR_MAP: Record<string, string> = {
-	"User already exists": "Pengguna sudah terdaftar. Gunakan email/nama yang lain.",
-	"Failed to create user": "Pengguna sudah terdaftar. Gunakan email/nama yang lain.",
+	"User already exists": "Email sudah terdaftar. Gunakan email yang lain.",
+	"Failed to create user": "Gagal membuat akun. Silakan coba lagi.",
 };
 
 const HIGHLIGHTS = ["Tryout UTBK & TKA lengkap", "Pembahasan untuk tiap soal", "Ranking & passing grade kampus"];
