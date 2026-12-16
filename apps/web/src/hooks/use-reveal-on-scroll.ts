@@ -5,6 +5,12 @@ export function useRevealOnScroll(rootRef: RefObject<HTMLElement | null>) {
 		const root = rootRef.current;
 		if (!root) return;
 
+		const targets = root.querySelectorAll("[data-reveal]");
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			for (const target of targets) target.setAttribute("data-revealed", "");
+			return;
+		}
+
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
@@ -13,10 +19,10 @@ export function useRevealOnScroll(rootRef: RefObject<HTMLElement | null>) {
 					observer.unobserve(entry.target);
 				}
 			},
-			{ rootMargin: "0px 0px -10% 0px" },
+			{ rootMargin: "0px 0px -4% 0px", threshold: 0.05 },
 		);
 
-		for (const target of root.querySelectorAll("[data-reveal]")) observer.observe(target);
+		for (const target of targets) observer.observe(target);
 
 		return () => observer.disconnect();
 	}, [rootRef]);

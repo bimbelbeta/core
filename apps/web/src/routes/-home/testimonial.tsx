@@ -19,7 +19,7 @@ export default function Testimonial() {
 	const showNext = () => setActiveIndex((index) => wrapIndex(index + 1));
 
 	return (
-		<section className="bg-background py-12 lg:py-20">
+		<section id="testimoni" className="bg-background scroll-mt-20 py-12 lg:py-20">
 			<Container variant="flush" className="max-w-7xl">
 				<div className="flex flex-col">
 					<Typography variant="display" as="h2" weight="bold" className="text-center" data-reveal>
@@ -130,7 +130,7 @@ function TestimonialCard({
 		<article
 			aria-hidden={!active}
 			className={cn(
-				"col-start-1 row-start-1 flex flex-col border transition duration-500 ease-out motion-reduce:transition-none",
+				"col-start-1 row-start-1 flex flex-col border transition duration-300 ease-out motion-reduce:transition-none",
 				active ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
 				featured
 					? "bg-primary-300 border-primary-400 min-h-64 gap-5.5 rounded-md p-4 lg:min-h-67 lg:rounded-lg lg:p-6"

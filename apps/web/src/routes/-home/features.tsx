@@ -4,7 +4,7 @@ import { Typography } from "@/components/ui/typography";
 
 export function Features() {
 	return (
-		<section className="bg-background overflow-x-hidden pb-20 xl:pb-40">
+		<section id="fitur" className="bg-background scroll-mt-20 overflow-x-hidden pb-20 xl:pb-40">
 			<Container variant="flush">
 				<Typography variant="display" as="h2" className="text-center" data-reveal>
 					<span className="text-secondary-700 font-semibold">Bimbel Beta</span> Punya Solusinya
@@ -23,7 +23,7 @@ function FeatureOne() {
 	return (
 		<div
 			data-reveal="2"
-			className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-t from-neutral-100 via-66% p-5 text-center transition duration-300 ease-out hover:-translate-y-1 hover:shadow-md md:mx-0 md:max-w-none md:p-6"
+			className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-t from-neutral-100 via-66% p-5 text-center transition-transform duration-200 ease-out hover:-translate-y-1 md:mx-0 md:max-w-none md:p-6"
 		>
 			<Typography variant="subtitle2" as="h3">
 				{" "}
@@ -46,7 +46,7 @@ function FeatureTwo() {
 	return (
 		<div
 			data-reveal="3"
-			className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-t from-neutral-100 via-66% p-5 text-center transition duration-300 ease-out hover:-translate-y-1 hover:shadow-md md:mx-0 md:max-w-none md:p-6"
+			className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-t from-neutral-100 via-66% p-5 text-center transition-transform duration-200 ease-out hover:-translate-y-1 md:mx-0 md:max-w-none md:p-6"
 		>
 			<Typography variant="subtitle2" as="h3">
 				Simulasi <span className="text-primary-900 font-semibold">UTBK & Ranking</span> Nasional{" "}
@@ -69,7 +69,7 @@ function FeatureTwo() {
 function FeatureThree() {
 	return (
 		<div
-			className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-r from-neutral-100 via-66% p-5 text-center transition duration-300 ease-out hover:-translate-y-1 hover:shadow-md md:mx-0 md:max-w-none md:p-6 last:md:col-span-2 last:md:text-left"
+			className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-r from-neutral-100 via-66% p-5 text-center transition-transform duration-200 ease-out hover:-translate-y-1 md:mx-0 md:max-w-none md:p-6 last:md:col-span-2 last:md:text-left"
 			data-reveal
 		>
 			<Typography variant="subtitle2" as="h3" className="md:max-w-xs">

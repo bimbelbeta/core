@@ -11,7 +11,7 @@ import { HOME_PAGE_CONTENT } from "./data";
 
 export function Pricing() {
 	return (
-		<Container className="max-w-7xl items-center">
+		<Container render={<section id="harga" />} className="max-w-7xl scroll-mt-20 items-center">
 			<div data-reveal className="text-center *:text-pretty">
 				<Typography variant="subtitle2" as="p">
 					Jangan sampai menyesal pas UTBK.

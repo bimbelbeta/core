@@ -7,7 +7,7 @@ export function FAQ() {
 	const midPoint = Math.ceil(HOME_PAGE_CONTENT.faq.length / 2);
 
 	return (
-		<Container className="max-w-6xl">
+		<Container render={<section id="faq" />} className="max-w-6xl scroll-mt-20">
 			<Typography variant="display" as="h2" className="mb-2 text-center" data-reveal>
 				Paling <span className="text-secondary-700 font-semibold">Sering</span> Ditanyakan
 			</Typography>
