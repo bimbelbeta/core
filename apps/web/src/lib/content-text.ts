@@ -29,9 +29,7 @@ export function extractTextFromTiptap(content: unknown): string {
 		extract(content);
 		return text.join(" ").trim();
 	}
-	return String(content ?? "")
-		.replaceAll(/<[^>]*>/g, " ")
-		.trim();
+	return typeof content === "number" || typeof content === "boolean" ? String(content) : "";
 }
 
 export function hasTiptapContent(content: unknown): boolean {

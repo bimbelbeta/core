@@ -36,7 +36,6 @@ export default defineConfig({
 		"react/no-unescaped-entities": "off",
 		"typescript/array-type": "off",
 		"typescript/await-thenable": "off",
-		"typescript/no-base-to-string": "off",
 		"typescript/no-floating-promises": "off",
 		"typescript/no-misused-promises": "off",
 		"typescript/no-non-null-assertion": "off",

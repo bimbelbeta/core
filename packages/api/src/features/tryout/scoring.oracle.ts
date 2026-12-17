@@ -99,6 +99,7 @@ function runSafely(observe: (checkpoint: string, value: unknown) => void, fn: ()
 function checkNoError(observations: ReadonlyArray<Observation>, law: string) {
 	const err = findObservation(observations, "error");
 	if (err !== undefined) {
+		// oxlint-disable-next-line typescript/no-base-to-string -- the observed error is reported as-is
 		return violation("error", `production threw: ${String(err)}`, law, { actual: err, expected: undefined });
 	}
 	return undefined;
