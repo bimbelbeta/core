@@ -40,7 +40,7 @@ const HIGHLIGHTS = [
 ];
 
 const normalizeIdentifier = (raw: string) => {
-	const cleaned = raw.normalize("NFKC").replace(ZERO_WIDTH, "").trim();
+	const cleaned = raw.normalize("NFKC").replaceAll(ZERO_WIDTH, "").trim();
 	return cleaned.includes("@") ? cleaned.toLowerCase() : cleaned;
 };
 

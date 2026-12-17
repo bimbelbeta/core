@@ -70,7 +70,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 									id="ref-code"
 									placeholder="Contoh: PREM30DAYS"
 									value={code}
-									onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+									onChange={(event) => setCode(event.target.value.toUpperCase().replaceAll(/[^A-Z0-9]/g, ""))}
 								/>
 							</AdminFieldRow>
 							<AdminFieldRow label="Durasi Premium (hari) *" htmlFor="ref-premium-days">

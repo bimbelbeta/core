@@ -63,7 +63,6 @@ export default defineConfig({
 		"unicorn/prefer-dom-node-append": "off",
 		"unicorn/prefer-import-meta-properties": "off",
 		"unicorn/prefer-set-has": "off",
-		"unicorn/prefer-string-replace-all": "off",
 		"unicorn/text-encoding-identifier-case": "off",
 		"no-param-reassign": "error",
 		"default-param-last": "error",

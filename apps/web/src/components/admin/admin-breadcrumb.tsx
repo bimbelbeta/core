@@ -15,7 +15,7 @@ export function AdminBreadcrumb() {
 	for (const match of matches) {
 		Object.assign(allParams, match.params);
 	}
-	const resolve = (value: string) => value.replace(/\$(\w+)/g, (_, key) => allParams[key] ?? value);
+	const resolve = (value: string) => value.replaceAll(/\$(\w+)/g, (_, key) => allParams[key] ?? value);
 
 	const items = matches
 		.filter((match) => match.staticData?.breadcrumb)

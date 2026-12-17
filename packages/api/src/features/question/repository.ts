@@ -104,7 +104,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 		},
 
 		async getQuestionImages(query: ListImagesQuery): Promise<QuestionImageRow[]> {
-			const search = query.search?.replace(/[!%_]/g, "!$&");
+			const search = query.search?.replaceAll(/[!%_]/g, "!$&");
 			const searchCondition = search
 				? sql`(gallery.url ILIKE ${`%${search}%`} ESCAPE '!' OR gallery.preview ILIKE ${`%${search}%`} ESCAPE '!')`
 				: undefined;

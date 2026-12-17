@@ -10,7 +10,7 @@ const scoreFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2
 export function formatRupiah(value: number | string) {
 	const num = typeof value === "string" ? Number.parseFloat(value) : value;
 	if (!Number.isFinite(num)) return "Rp0";
-	return rupiahFormatter.format(num).replace(/\s/g, "");
+	return rupiahFormatter.format(num).replaceAll(/\s/g, "");
 }
 
 export function formatCount(value: number) {
