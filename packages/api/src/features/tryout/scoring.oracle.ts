@@ -757,7 +757,7 @@ oracleProperty({
 	},
 	model: (plan) => ({
 		isTka: true,
-		score: plan.totalCount === 0 ? 0 : Math.round((plan.correctCount / plan.totalCount) * 10000) / 100,
+		score: plan.totalCount === 0 ? 0 : Math.round((plan.correctCount / plan.totalCount) * 10_000) / 100,
 	}),
 	driver: (plan, observe) => {
 		if (plan.totalCount === 0) observe("reach", "zero-total");
@@ -795,7 +795,7 @@ type TkaTotalAndMaxHistory = {
 
 const tkaTotalAndMaxHistoryArb: fc.Arbitrary<TkaTotalAndMaxHistory> = fc.record({
 	category: tkaCategoryArb,
-	scoreHundredths: fc.array(fc.integer({ min: 0, max: 10000 }), { minLength: 0, maxLength: 8 }),
+	scoreHundredths: fc.array(fc.integer({ min: 0, max: 10_000 }), { minLength: 0, maxLength: 8 }),
 	subtests: fc.array(
 		fc.record({
 			hasMap: fc.boolean(),
@@ -835,7 +835,7 @@ oracleProperty({
 				enters: ["active-tka-max-100"],
 				build: (): TkaTotalAndMaxHistory => ({
 					category: "sma",
-					scoreHundredths: [6667, 10000, 5000],
+					scoreHundredths: [6667, 10_000, 5000],
 					subtests: [{ hasMap: true, fullScore: 1000, questionCount: 10 }],
 				}),
 			},
@@ -970,7 +970,7 @@ function modelSubtestScore(
 ) {
 	if (modelIsTka(category)) {
 		if (totalCount === 0) return 0;
-		return Math.round((correctCount / totalCount) * 10000) / 100;
+		return Math.round((correctCount / totalCount) * 10_000) / 100;
 	}
 	return modelScoreFromMap(scoringMap, correctCount, totalCount);
 }

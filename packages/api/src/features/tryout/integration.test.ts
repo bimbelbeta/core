@@ -25,7 +25,7 @@ describe("tryout", () => {
 	const id = `tryout-it-${crypto.randomUUID()}`;
 	const session = makeSession({ id, role: "admin", tryoutCredits: 0 });
 	const options = { context: { session } };
-	const MISSING_ID = 2147483647;
+	const MISSING_ID = 2_147_483_647;
 	let openTryoutId = 0;
 	let closedTryoutId = 0;
 	let scoredTryoutId = 0;
@@ -422,7 +422,7 @@ describe("preview", () => {
 	const id = `tryout-preview-it-${crypto.randomUUID()}`;
 	const session = makeSession({ id, role: "user", tryoutCredits: 0 });
 	const options = { context: { session } };
-	const MISSING_ID = 2147483647;
+	const MISSING_ID = 2_147_483_647;
 
 	const createdTryoutIds: number[] = [];
 	const createdQuestionIds: number[] = [];
@@ -2460,7 +2460,9 @@ describe("ranking", () => {
 				message: "Tryout tidak ditemukan",
 			});
 
-			await expect(call(appRouter.tryout.ranking, { id: 2147483647 }, makeOptions(userIds[0]!))).rejects.toMatchObject({
+			await expect(
+				call(appRouter.tryout.ranking, { id: 2_147_483_647 }, makeOptions(userIds[0]!)),
+			).rejects.toMatchObject({
 				code: "NOT_FOUND",
 				message: "Tryout tidak ditemukan",
 			});
@@ -3190,7 +3192,7 @@ describe("admin export", () => {
 		});
 
 		test("rejects an export for a missing tryout", async () => {
-			await expect(call(appRouter.admin.tryout.attempts.export, { id: 2147483647 }, options)).rejects.toMatchObject({
+			await expect(call(appRouter.admin.tryout.attempts.export, { id: 2_147_483_647 }, options)).rejects.toMatchObject({
 				code: "NOT_FOUND",
 				message: "Tryout tidak ditemukan",
 			});

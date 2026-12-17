@@ -55,8 +55,8 @@ export const HOME_PAGE_CONTENT = {
 				type: "program",
 				variant: "highlight",
 				title: "Paket Pemula",
-				price: 1800000,
-				originalPrice: 2000000,
+				price: 1_800_000,
+				originalPrice: 2_000_000,
 				period: "s.d 31 Mei",
 				features: [
 					"Live Teaching 7 Sub Tes UTBK setiap pekannya",
@@ -72,7 +72,7 @@ export const HOME_PAGE_CONTENT = {
 				type: "program",
 				variant: "default",
 				title: "Paket Perbulan",
-				price: 170000,
+				price: 170_000,
 				period: "/bulan",
 				features: [
 					"Live Teaching 7 Sub Tes UTBK setiap pekannya",
@@ -90,7 +90,7 @@ export const HOME_PAGE_CONTENT = {
 				id: "to-1",
 				type: "tryout",
 				title: "Paket Try Out 1x",
-				price: 10000,
+				price: 10_000,
 				features: [
 					"Try Out UTBK 1x",
 					// "Rasionalisasi SNBT",
@@ -101,7 +101,7 @@ export const HOME_PAGE_CONTENT = {
 				id: "to-3",
 				type: "tryout",
 				title: "Paket Try Out 3x",
-				price: 25000,
+				price: 25_000,
 				features: [
 					"Try Out UTBK 3x",
 					// "Rasionalisasi SNBT",
@@ -112,7 +112,7 @@ export const HOME_PAGE_CONTENT = {
 				id: "to-5",
 				type: "tryout",
 				title: "Paket Try Out 5x",
-				price: 40000,
+				price: 40_000,
 				features: [
 					"Try Out UTBK 5x",
 					// "Rasionalisasi SNBT",
@@ -123,7 +123,7 @@ export const HOME_PAGE_CONTENT = {
 				id: "to-10",
 				type: "tryout",
 				title: "Paket Try Out 10x",
-				price: 80000,
+				price: 80_000,
 				features: [
 					"Try Out UTBK 10x",
 					// "Rasionalisasi SNBT",

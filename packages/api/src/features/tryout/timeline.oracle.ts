@@ -311,7 +311,7 @@ const timelineHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
 	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
 	t1Seconds: fc.integer({ min: 0, max: 12_000 }),
 	t2DeltaSeconds: fc.integer({ min: 0, max: 12_000 }),
-	submitEarlySeconds: fc.integer({ min: 0, max: 1_800 }),
+	submitEarlySeconds: fc.integer({ min: 0, max: 1800 }),
 	skipBreakSeconds: fc.integer({ min: 0, max: 59 }),
 	skipFromExpiredOngoing: fc.boolean(),
 });
@@ -323,7 +323,7 @@ const nonEmptyHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
 	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
 	t1Seconds: fc.integer({ min: 0, max: 12_000 }),
 	t2DeltaSeconds: fc.integer({ min: 0, max: 12_000 }),
-	submitEarlySeconds: fc.integer({ min: 0, max: 1_800 }),
+	submitEarlySeconds: fc.integer({ min: 0, max: 1800 }),
 	skipBreakSeconds: fc.integer({ min: 0, max: 59 }),
 	skipFromExpiredOngoing: fc.boolean(),
 });
@@ -335,7 +335,7 @@ const multiSubtestHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
 	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
 	t1Seconds: fc.integer({ min: 0, max: 12_000 }),
 	t2DeltaSeconds: fc.integer({ min: 0, max: 12_000 }),
-	submitEarlySeconds: fc.integer({ min: 0, max: 1_800 }),
+	submitEarlySeconds: fc.integer({ min: 0, max: 1800 }),
 	skipBreakSeconds: fc.integer({ min: 0, max: 59 }),
 	skipFromExpiredOngoing: fc.boolean(),
 });
@@ -574,7 +574,7 @@ oracleProperty({
 			startMs,
 			history.allSubtestsFinishedAttemptOngoing,
 		);
-		const nowMs = startMs + history.t1Seconds * 1_000;
+		const nowMs = startMs + history.t1Seconds * 1000;
 		const ordered = sortSchedule(subtests);
 		const secondDeadlineMs =
 			ordered.length >= 2
@@ -732,8 +732,8 @@ oracleProperty({
 		const subtests = buildSubtests(history.subtests);
 		const startMs = BASE_MS + history.startOffsetMinutes * MINUTE_MS;
 		const initial = makeInitialState(subtests, false, startMs);
-		const t1Ms = startMs + history.t1Seconds * 1_000;
-		const t2Ms = t1Ms + history.t2DeltaSeconds * 1_000;
+		const t1Ms = startMs + history.t1Seconds * 1000;
+		const t2Ms = t1Ms + history.t2DeltaSeconds * 1000;
 		return { initial, t1Ms, t2Ms };
 	},
 	model: () => true,
@@ -775,7 +775,7 @@ oracleProperty({
 				trace.map((observation) => {
 					if (observation.checkpoint !== "steppedState") return observation;
 					const state = observation.value as NormalizedState;
-					return { ...observation, value: { ...state, attemptDeadlineMs: state.attemptDeadlineMs + 1_000 } };
+					return { ...observation, value: { ...state, attemptDeadlineMs: state.attemptDeadlineMs + 1000 } };
 				}),
 		},
 	],
@@ -984,7 +984,7 @@ oracleProperty({
 				? { ...baseInitial, breakEndsAt: new Date(baseInitial.attemptDeadline.getTime() + BREAK_MS) }
 				: baseInitial;
 		const first = initial.subtestAttempts[0]!;
-		const nowMs = first.deadline.getTime() + history.t1Seconds * 1_000;
+		const nowMs = first.deadline.getTime() + history.t1Seconds * 1000;
 		return {
 			initial,
 			activeSubtestId: first.subtestId,
@@ -1106,7 +1106,7 @@ oracleProperty({
 		if (history.skipFromExpiredOngoing) {
 			const initial = makeInitialState(subtests, false, startMs);
 			const firstDeadlineMs = startMs + first.durationMinutes * MINUTE_MS;
-			const skipAtMs = firstDeadlineMs + history.skipBreakSeconds * 1_000;
+			const skipAtMs = firstDeadlineMs + history.skipBreakSeconds * 1000;
 			return {
 				state: initial,
 				nextSubtest: second,
@@ -1116,7 +1116,7 @@ oracleProperty({
 				skipFromExpiredOngoing: true,
 			};
 		}
-		const submitMs = startMs + Math.min(history.submitEarlySeconds, first.durationMinutes * 60 - 1) * 1_000;
+		const submitMs = startMs + Math.min(history.submitEarlySeconds, first.durationMinutes * 60 - 1) * 1000;
 		const breakEndsAtMs = submitMs + BREAK_MS;
 		const breakState: AttemptTimelineInput = {
 			attemptStatus: "ongoing",
@@ -1140,7 +1140,7 @@ oracleProperty({
 				},
 			],
 		};
-		const skipAtMs = submitMs + history.skipBreakSeconds * 1_000;
+		const skipAtMs = submitMs + history.skipBreakSeconds * 1000;
 		return {
 			state: breakState,
 			nextSubtest: second,
@@ -1376,8 +1376,8 @@ oracleProperty({
 			subtestAttempts.push({
 				id: 2,
 				subtestId: second.id,
-				startedAt: new Date(completedAtMs + 5_000),
-				deadline: new Date(completedAtMs + 5_000 + second.durationMinutes * MINUTE_MS),
+				startedAt: new Date(completedAtMs + 5000),
+				deadline: new Date(completedAtMs + 5000 + second.durationMinutes * MINUTE_MS),
 				completedAt: null,
 				status: "ongoing",
 				autoSubmitted: false,
@@ -1394,10 +1394,10 @@ oracleProperty({
 
 		const nowMs =
 			history.retryMode === "in-break" || history.retryMode === "in-break-next-ongoing"
-				? completedAtMs + history.retryDeltaSeconds * 1_000
+				? completedAtMs + history.retryDeltaSeconds * 1000
 				: history.retryMode === "after-break-active"
 					? breakEndsAtMs
-					: overallDeadlineMs + history.retryDeltaSeconds * 1_000;
+					: overallDeadlineMs + history.retryDeltaSeconds * 1000;
 
 		return {
 			state,

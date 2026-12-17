@@ -64,7 +64,10 @@ describe.skipIf(!enabled)("user feature", () => {
 	});
 
 	test("returns null targets for a dangling target instead of a server error", async () => {
-		await db.update(user).set({ targetUniversityId: 99999999, targetStudyProgramId: 99999999 }).where(eq(user.id, id));
+		await db
+			.update(user)
+			.set({ targetUniversityId: 99_999_999, targetStudyProgramId: 99_999_999 })
+			.where(eq(user.id, id));
 		const read = await call(appRouter.userSettings.findTarget, undefined, options);
 		expect(read).toEqual({ university: null, studyProgram: null });
 	});
@@ -92,7 +95,11 @@ describe.skipIf(!enabled)("user feature", () => {
 	});
 
 	test("rejects an invalid university and program combination with BAD_REQUEST", async () => {
-		const update = call(appRouter.userSettings.update, { universityId: 99999999, studyProgramId: 99999999 }, options);
+		const update = call(
+			appRouter.userSettings.update,
+			{ universityId: 99_999_999, studyProgramId: 99_999_999 },
+			options,
+		);
 		await expect(update).rejects.toMatchObject({ code: "BAD_REQUEST" });
 	});
 

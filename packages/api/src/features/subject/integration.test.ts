@@ -44,7 +44,7 @@ function makeSession(role: Session["user"]["role"]): Session {
 
 const adminOptions = { context: { session: makeSession("admin") } };
 const memberOptions = { context: { session: makeSession("user") } };
-const MISSING_ID = 2147483647;
+const MISSING_ID = 2_147_483_647;
 
 let subjectId = 0;
 let contentId = 0;
