@@ -181,7 +181,7 @@ export function createTransactionService<TNotification>({
 					purchaseDate,
 					benefits: outcome.benefits,
 					settlement: settlementColumns(event),
-				}).catch((error) => {
+				}).catch((error: unknown) => {
 					console.error("payment processing failed", error);
 					return null;
 				});
@@ -192,7 +192,7 @@ export function createTransactionService<TNotification>({
 					.updateTransactionStatus(orderId, { ...outcome.update, ...settlementColumns(event) })
 					.then(
 						() => true,
-						(error) => {
+						(error: unknown) => {
 							console.error("payment status update failed", error);
 							return false;
 						},
