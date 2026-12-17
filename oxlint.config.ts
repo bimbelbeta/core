@@ -23,9 +23,11 @@ export default defineConfig({
 		correctness: "error",
 	},
 	rules: {
+		// One-line guard clauses are this codebase's style, and the formatter keeps their
+		// indentation honest.
+		curly: "off",
 		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
 		"@nkzw/no-instanceof": "off",
-		curly: "off",
 		"import/no-namespace": "off",
 		"quality/no-array-filter-map": "off",
 		"quality/no-conditional-empty-object-spread": "off",
