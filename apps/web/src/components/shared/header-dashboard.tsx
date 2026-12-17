@@ -1,4 +1,4 @@
-import { ListIcon, SignOutIcon, XIcon } from "@phosphor-icons/react";
+import { ListIcon, SignOutIcon, UserCircleIcon, XIcon } from "@phosphor-icons/react";
 import { Link, useLocation, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { LogoutDialog } from "@/components/shared/logout-dialog";
@@ -117,6 +117,10 @@ export function HeaderDashboard() {
 										{session?.user.name}
 									</span>
 								</DropdownMenuLabel>
+								<DropdownMenuItem render={<Link to="/profile" />}>
+									<UserCircleIcon className="mr-2 size-4" />
+									Profil
+								</DropdownMenuItem>
 								<DropdownMenuItem variant="destructive" onSelect={() => setOpen(true)}>
 									<SignOutIcon className="mr-2 size-4" />
 									Keluar
@@ -172,14 +176,21 @@ export function HeaderDashboard() {
 					</nav>
 
 					<div className="mt-auto border-t border-neutral-200 pt-6">
-						<div className="mb-4 flex items-center gap-3">
+						<Link
+							to="/profile"
+							className="hover:bg-accent mb-4 flex items-center gap-3 rounded-md p-2"
+							onClick={() => setMobileMenuOpen(false)}
+						>
 							<div className="rounded-default bg-secondary-800 flex size-10 shrink-0 items-center justify-center text-sm font-normal text-white">
 								{userInitials}
 							</div>
-							<span className="min-w-0 truncate font-medium" title={session?.user.name}>
-								{session?.user.name}
+							<span className="flex min-w-0 flex-col">
+								<span className="truncate font-medium" title={session?.user.name}>
+									{session?.user.name}
+								</span>
+								<span className="text-muted-foreground text-xs">Lihat profil</span>
 							</span>
-						</div>
+						</Link>
 						<Button
 							variant="destructive"
 							className="w-full justify-start"
