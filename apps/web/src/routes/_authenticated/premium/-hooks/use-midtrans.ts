@@ -61,9 +61,9 @@ export function useMidtrans() {
 			} else {
 				window.location.assign(data.redirectUrl);
 			}
-		} catch (err) {
-			if (err instanceof Error) {
-				toast.error(err.message);
+		} catch (error) {
+			if (error instanceof Error) {
+				toast.error(error.message);
 			} else {
 				toast.error("Terjadi kesalahan. Silakan coba lagi.");
 			}

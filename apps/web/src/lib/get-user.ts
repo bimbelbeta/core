@@ -67,12 +67,12 @@ async function fetchSessionWithRetry(
 				throw result.error;
 			}
 			return result?.data ?? null;
-		} catch (cause) {
-			if (getErrorStatus(cause) === 401) {
+		} catch (error_) {
+			if (getErrorStatus(error_) === 401) {
 				return null;
 			}
 
-			const error = cause instanceof SessionLookupError ? cause : new SessionLookupError(cause);
+			const error = error_ instanceof SessionLookupError ? error_ : new SessionLookupError(error_);
 			const delay = delays[attempt];
 
 			if (!error.retryable || delay === undefined) {

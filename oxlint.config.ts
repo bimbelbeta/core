@@ -55,7 +55,6 @@ export default defineConfig({
 		"typescript/only-throw-error": "off",
 		"typescript/unbound-method": "off",
 		"typescript/use-unknown-in-catch-callback-variable": "off",
-		"unicorn/catch-error-name": "off",
 		"unicorn/consistent-function-scoping": "off",
 		"unicorn/prefer-import-meta-properties": "off",
 		"no-param-reassign": "error",

@@ -16,9 +16,9 @@ export function useLogout() {
 			queryClient.removeQueries();
 			navigate({ to: "/" });
 			setPending(false);
-		} catch (err) {
+		} catch (error) {
 			setPending(false);
-			throw err;
+			throw error;
 		}
 	};
 
