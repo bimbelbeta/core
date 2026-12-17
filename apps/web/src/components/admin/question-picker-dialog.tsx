@@ -67,7 +67,9 @@ export function AdminQuestionPickerDialog({
 		try {
 			await onAttach(questionId);
 			setAddedIds((prev) => [...prev, questionId]);
-		} catch {}
+		} catch {
+			// The attach mutation's onError already shows the failure.
+		}
 	};
 
 	const handleOpenChange = (nextOpen: boolean) => {
