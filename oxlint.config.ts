@@ -36,11 +36,13 @@ export default defineConfig({
 		// Record<string, unknown> marks values that really are open, such as search params before
 		// validation and provider payloads.
 		"quality/no-unsafe-dictionary-type": "off",
+		// unknown returns here mean the caller ignores the result or parses it next, not a missing
+		// contract.
+		"quality/no-unknown-returns": "off",
 		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
 		"quality/no-array-filter-map": "off",
 		"quality/no-conditional-empty-object-spread": "off",
 		"quality/no-reflect-get": "off",
-		"quality/no-unknown-returns": "off",
 		"react/no-unescaped-entities": "off",
 		"typescript/no-floating-promises": "off",
 		"typescript/no-non-null-assertion": "off",
