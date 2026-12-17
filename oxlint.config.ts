@@ -33,7 +33,6 @@ export default defineConfig({
 		"quality/no-reflect-get": "off",
 		"quality/no-unknown-returns": "off",
 		"quality/no-unsafe-dictionary-type": "off",
-		"react/button-has-type": "off",
 		"react/no-unescaped-entities": "off",
 		"typescript/array-type": "off",
 		"typescript/await-thenable": "off",
