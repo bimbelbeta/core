@@ -34,7 +34,6 @@ export default defineConfig({
 		"quality/no-unsafe-dictionary-type": "off",
 		"react/no-unescaped-entities": "off",
 		"typescript/array-type": "off",
-		"typescript/await-thenable": "off",
 		"typescript/no-floating-promises": "off",
 		"typescript/no-misused-promises": "off",
 		"typescript/no-non-null-assertion": "off",
@@ -162,6 +161,12 @@ export default defineConfig({
 			// Server code, scripts and seeds log to stdout.
 			files: ["apps/server/**", "packages/**"],
 			rules: { "no-console": "off" },
+		},
+		{
+			// Bun's test types declare .rejects/.resolves matchers as void, but they return promises
+			// that must be awaited.
+			files: ["**/*.test.ts"],
+			rules: { "typescript/await-thenable": "off" },
 		},
 	],
 });
