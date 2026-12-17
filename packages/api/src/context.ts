@@ -1,15 +1,14 @@
 import { auth } from "@bimbelbeta/auth";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
-import type { Context as HonoContext } from "hono";
 
 export type Session = typeof auth.$Infer.Session;
 
 export type CreateContextOptions = {
-	context: HonoContext;
+	headers: Headers;
+	setCookie: (cookie: string) => void;
 };
 
-export async function createContext({ context }: CreateContextOptions) {
-	const headers = context.req.raw.headers;
+export async function createContext({ headers, setCookie }: CreateContextOptions) {
 	const cached = await auth.api.getSession({ headers, returnHeaders: true });
 	const role = cached.response?.user.role;
 	const fresh =
@@ -17,7 +16,7 @@ export async function createContext({ context }: CreateContextOptions) {
 			? await auth.api.getSession({ headers, returnHeaders: true, query: { disableCookieCache: true } })
 			: undefined;
 	const cookies = [...cached.headers.getSetCookie(), ...(fresh?.headers.getSetCookie() ?? [])];
-	for (const cookie of cookies) context.header("set-cookie", cookie, { append: true });
+	for (const cookie of cookies) setCookie(cookie);
 	return { session: (fresh ?? cached).response };
 }
 

@@ -13,7 +13,10 @@ const marker = crypto.randomUUID().slice(0, 8);
 const emailDomain = `${marker}.context-test.example`;
 
 const app = new Hono().get("/whoami", async (honoContext) => {
-	const { session: current } = await createContext({ context: honoContext });
+	const { session: current } = await createContext({
+		headers: honoContext.req.raw.headers,
+		setCookie: (cookie) => honoContext.header("set-cookie", cookie, { append: true }),
+	});
 	return honoContext.json({ role: current?.user.role ?? null });
 });
 

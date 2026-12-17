@@ -112,7 +112,10 @@ app.post("/upload", async (context) => {
 });
 
 app.use("/*", async (requestContext, next) => {
-	const context = await createContext({ context: requestContext });
+	const context = await createContext({
+		headers: requestContext.req.raw.headers,
+		setCookie: (cookie) => requestContext.header("set-cookie", cookie, { append: true }),
+	});
 
 	const rpcResult = await rpcHandler.handle(requestContext.req.raw, {
 		prefix: "/rpc",
