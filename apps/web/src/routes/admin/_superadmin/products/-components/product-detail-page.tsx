@@ -2,12 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import {
 	AdminBackLink,
+	AdminFieldRow,
 	AdminFormShell,
 	AdminPageContent,
 	AdminPageHeader,
 	AdminPageRoot,
-	AdminPageSkeleton,
 } from "@/components/admin/admin-page";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { ProductForm } from "./product-form";
@@ -24,7 +25,32 @@ export function ProductDetailPage() {
 	const handleBack = () => navigate({ to: "/admin/products" });
 
 	if (isLoading) {
-		return <AdminPageSkeleton />;
+		return (
+			<AdminPageRoot>
+				<AdminPageHeader>
+					<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
+					<Typography variant="title">Edit Produk</Typography>
+				</AdminPageHeader>
+				<AdminPageContent className="max-w-none">
+					<div className="xl:grid-cols-detail grid gap-4">
+						<div className="min-w-0">
+							<AdminFormShell>
+								<div className="flex flex-col gap-4">
+									{["Nama Produk", "Slug", "Deskripsi", "Harga (IDR)", "Tipe", "Varian"].map((label) => (
+										<AdminFieldRow key={label} label={label}>
+											<Skeleton className={label === "Deskripsi" ? "h-24 w-full" : "h-9 w-full"} />
+										</AdminFieldRow>
+									))}
+								</div>
+							</AdminFormShell>
+						</div>
+						<aside className="flex min-w-0 flex-col gap-4">
+							<ProductFormHelpAccordion />
+						</aside>
+					</div>
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
 	}
 
 	if (!data?.product) {

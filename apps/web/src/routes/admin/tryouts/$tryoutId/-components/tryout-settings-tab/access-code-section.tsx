@@ -20,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { formatDateTime } from "@/lib/format-date";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 
 export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
@@ -159,7 +160,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 										</AdminTableCell>
 										<AdminTableCell>{accessCodeItem.label || "Tanpa label"}</AdminTableCell>
 										<AdminTableCell variant="muted">
-											{accessCodeItem.usedCount}
+											{formatCount(accessCodeItem.usedCount)}
 											{accessCodeItem.maxUses ? ` / ${accessCodeItem.maxUses}` : ""}
 										</AdminTableCell>
 										<AdminTableCell variant="muted">

@@ -129,3 +129,20 @@ export function TryoutSummaryCard({ tryoutId }: { tryoutId: number }) {
 		</Card>
 	);
 }
+
+export function TryoutSummaryCardSkeleton() {
+	return (
+		<Card variant="panel" aria-hidden>
+			<Typography variant="subtitle4">Ringkasan</Typography>
+			<dl className="grid grid-cols-2 gap-4 pt-4 sm:grid-cols-4">
+				{["Status", "Kategori", "Jumlah Subtest", "Jadwal"].map((label) => (
+					<SummaryItem key={label} label={label}>
+						<span className="flex h-5 items-center">
+							<Skeleton className="h-3.5 w-20" />
+						</span>
+					</SummaryItem>
+				))}
+			</dl>
+		</Card>
+	);
+}

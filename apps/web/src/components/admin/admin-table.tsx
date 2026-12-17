@@ -57,6 +57,7 @@ interface AdminTableBodyProps {
 	emptyAction?: React.ReactNode;
 	onResetFilters?: () => void;
 	columns?: number;
+	loadingRows?: number;
 	className?: string;
 }
 
@@ -70,6 +71,7 @@ export function AdminTableBody({
 	emptyAction,
 	onResetFilters,
 	columns = 6,
+	loadingRows,
 	className,
 }: AdminTableBodyProps) {
 	const colSpan = columns;
@@ -94,7 +96,7 @@ export function AdminTableBody({
 	if (isLoading) {
 		return (
 			<TableBody>
-				<TableSkeleton columns={colSpan} />
+				<TableSkeleton columns={colSpan} rows={loadingRows} />
 			</TableBody>
 		);
 	}

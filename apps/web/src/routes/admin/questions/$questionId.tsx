@@ -13,12 +13,12 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { DetailPageSkeleton } from "@/components/admin/detail-page-skeleton";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { hasTiptapContent, isRecord } from "@/lib/content-text";
 import { orpc } from "@/lib/orpc";
@@ -50,8 +50,71 @@ function QuestionDetailPage() {
 		}),
 	);
 
+	const backLink =
+		tryoutId && subtestId ? (
+			<Link
+				to="/admin/tryouts/$tryoutId"
+				params={{ tryoutId: tryoutId.toString() }}
+				search={{ tab: "subtests", subtest: subtestId }}
+			/>
+		) : (
+			<Link to="/admin/questions" />
+		);
+
 	if (isPending) {
-		return <DetailPageSkeleton />;
+		return (
+			<AdminPageRoot className="max-w-none sm:gap-5">
+				<AdminPageHeader
+					actions={
+						<Button variant="brand" size="sm" disabled>
+							<PencilSimpleIcon className="size-4" />
+							Edit Soal
+						</Button>
+					}
+				>
+					<div className="flex items-center gap-2">
+						<Button variant="ghost" size="icon-xs" aria-label="Kembali" render={backLink}>
+							<ArrowLeftIcon />
+						</Button>
+						<Typography variant="title" weight="bold">
+							Soal #{questionId}
+						</Typography>
+					</div>
+				</AdminPageHeader>
+
+				<AdminPageContent className="gap-5" aria-busy>
+					<Card variant="panel">
+						<AdminSection title="Konten soal">
+							<div className="flex flex-col gap-2 rounded-md border p-4">
+								<Skeleton className="h-4 w-full" />
+								<Skeleton className="h-4 w-full" />
+								<Skeleton className="h-4 w-2/3" />
+							</div>
+						</AdminSection>
+						<AdminSection title="Pilihan jawaban">
+							<div className="flex flex-col gap-2">
+								{["A", "B", "C", "D"].map((code) => (
+									<div key={code} className="border-border flex items-center gap-3 rounded-md border p-3">
+										<span className="border-foreground/20 text-meta rounded-xs border px-2 py-0.5 font-medium">
+											{code}
+										</span>
+										<Skeleton className="h-3.5 w-48 max-w-full" />
+									</div>
+								))}
+							</div>
+						</AdminSection>
+					</Card>
+					<Card variant="panel">
+						<AdminSection title="Pembahasan">
+							<div className="flex flex-col gap-2 rounded-md border p-4">
+								<Skeleton className="h-4 w-full" />
+								<Skeleton className="h-4 w-1/2" />
+							</div>
+						</AdminSection>
+					</Card>
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
 	}
 
 	if (!data) {
@@ -79,17 +142,6 @@ function QuestionDetailPage() {
 	}
 
 	const hasChoices = (question.type === "multiple_choice" || question.type === "multiple_choice_complex") && choices;
-
-	const backLink =
-		tryoutId && subtestId ? (
-			<Link
-				to="/admin/tryouts/$tryoutId"
-				params={{ tryoutId: tryoutId.toString() }}
-				search={{ tab: "subtests", subtest: subtestId }}
-			/>
-		) : (
-			<Link to="/admin/questions" />
-		);
 
 	return (
 		<AdminPageRoot className="max-w-none sm:gap-5">

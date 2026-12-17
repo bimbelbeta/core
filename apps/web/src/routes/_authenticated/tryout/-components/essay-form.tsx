@@ -63,7 +63,7 @@ export function EssayForm({
 				</span>
 				<span
 					className={cn(
-						"flex items-center gap-1 transition-opacity duration-300",
+						"flex items-center gap-1 transition-opacity duration-200 ease-(--ease-out)",
 						isPending || showSaved ? "opacity-100" : "opacity-0",
 					)}
 				>

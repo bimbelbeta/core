@@ -118,16 +118,24 @@ function AdminFormShell({ className, ...props }: React.ComponentProps<"div">) {
 	return <div className={cn("flex w-full max-w-220 flex-col gap-4", className)} {...props} />;
 }
 
-function AdminPageSkeleton() {
+function AdminInfoListSkeleton({ labels }: { labels: string[] }) {
 	return (
-		<AdminPageRoot>
-			<AdminPageHeader>
-				<Skeleton className="h-7 w-48" />
-			</AdminPageHeader>
-			<AdminPageContent className="max-w-none">
-				<Skeleton className="h-96 w-full" />
-			</AdminPageContent>
-		</AdminPageRoot>
+		<div className="bg-card text-meta flex flex-col gap-2 rounded-lg border p-3">
+			{labels.map((label) => (
+				<div key={label} className="flex items-center justify-between">
+					<span className="text-muted-foreground">{label}</span>
+					<Skeleton className="h-3 w-20" />
+				</div>
+			))}
+		</div>
+	);
+}
+
+function AdminTitleSkeleton() {
+	return (
+		<div className="flex h-7 items-center">
+			<Skeleton className="h-5.5 w-64 max-w-full" />
+		</div>
 	);
 }
 
@@ -139,6 +147,7 @@ export {
 	AdminPageContent,
 	AdminPageHeader,
 	AdminPageRoot,
-	AdminPageSkeleton,
+	AdminInfoListSkeleton,
+	AdminTitleSkeleton,
 	AdminSection,
 };

@@ -18,7 +18,7 @@ export function AuthShell({ backTo, children }: AuthShellProps) {
 				<Link
 					to={backTo}
 					aria-label="Kembali"
-					className="inline-flex size-10 items-center justify-center rounded-full bg-white/25 text-white transition-colors hover:bg-white/35 md:hidden"
+					className="inline-flex size-10 items-center justify-center rounded-full bg-white/25 text-white transition duration-150 ease-(--ease-out) hover:bg-white/35 active:scale-95 md:hidden"
 				>
 					<CaretLeftIcon weight="bold" className="size-5" />
 				</Link>

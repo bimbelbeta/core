@@ -33,20 +33,22 @@ export function AdminBreadcrumb() {
 
 	return (
 		<Breadcrumb>
-			<BreadcrumbList>
+			<BreadcrumbList className="flex-nowrap">
 				{items.map((item, index) => {
 					const isLast = index === items.length - 1;
 
 					return (
 						<Fragment key={item.to}>
-							<BreadcrumbItem>
+							<BreadcrumbItem className={isLast ? "min-w-0" : "shrink-0"}>
 								{isLast ? (
-									<BreadcrumbPage>{item.label}</BreadcrumbPage>
+									<BreadcrumbPage className="min-w-0">
+										<span className="block truncate">{item.label}</span>
+									</BreadcrumbPage>
 								) : (
 									<BreadcrumbLink render={<Link to={item.to} />}>{item.label}</BreadcrumbLink>
 								)}
 							</BreadcrumbItem>
-							{!isLast && <BreadcrumbSeparator />}
+							{!isLast && <BreadcrumbSeparator className="shrink-0" />}
 						</Fragment>
 					);
 				})}

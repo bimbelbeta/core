@@ -16,6 +16,7 @@ import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 
@@ -46,6 +47,7 @@ export function RecentTryouts() {
 						</AdminTableHead>
 					</AdminTableHeader>
 					<AdminTableBody
+						loadingRows={6}
 						isLoading={isLoading}
 						isError={isError}
 						onRetry={() => refetch()}
@@ -75,9 +77,9 @@ export function RecentTryouts() {
 											<>
 												{SUBJECT_CATEGORY_LABELS[tryout.category]}
 												<span aria-hidden>·</span>
-												{tryout.subtestCount} subtest
+												{formatCount(tryout.subtestCount)} subtest
 												<span aria-hidden>·</span>
-												{tryout.attemptCount} percobaan
+												{formatCount(tryout.attemptCount)} percobaan
 											</>
 										}
 									/>

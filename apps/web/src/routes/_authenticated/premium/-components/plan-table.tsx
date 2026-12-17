@@ -93,7 +93,7 @@ export function PlanTable() {
 
 	return (
 		<div className="overflow-x-auto">
-			<div className="grid-cols-plan grid min-w-136" style={gridStyle}>
+			<div className="grid-cols-plan grid" style={gridStyle}>
 				<div className="flex flex-col border-b px-4 py-3">
 					<Typography variant="subtitle4">Paket</Typography>
 				</div>
@@ -109,7 +109,9 @@ export function PlanTable() {
 								isPremiumPlan && "border-t-primary bg-primary-100 border-t-2",
 							)}
 						>
-							<Typography variant="subtitle4">{plan.name}</Typography>
+							<Typography variant="subtitle4" clampTwoLines title={plan.name}>
+								{plan.name}
+							</Typography>
 							<Typography variant="subtitle2" as="p" tabularNums>
 								{formatRupiah(plan.price)}
 							</Typography>

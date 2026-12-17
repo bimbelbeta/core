@@ -35,6 +35,8 @@ export function SearchInput({ value, onChange, debounceMs = 500, className, ...p
 				<MagnifyingGlassIcon className="size-4" />
 			</InputGroupAddon>
 			<InputGroupInput
+				type="search"
+				enterKeyHint="search"
 				placeholder="Cari konten..."
 				{...props}
 				value={localValue}

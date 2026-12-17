@@ -20,6 +20,7 @@ import { toast } from "@/components/ui/toast";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { AddSubtestDialog } from "./add-subtest-dialog";
 import { SubtestDetailPanel } from "./subtest-detail-panel";
@@ -128,7 +129,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 											/>
 										</AdminTableCell>
 										<AdminTableCell variant="muted" className="text-right">
-											{subtest.questionCount}
+											{formatCount(subtest.questionCount)}
 										</AdminTableCell>
 										<AdminTableCell variant="muted" className="text-right">
 											{subtest.duration}

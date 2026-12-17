@@ -38,7 +38,11 @@ export function DashboardMainCard({
 	imageClassName,
 }: DashboardMainCardProps) {
 	return (
-		<Link to={to} search={search} className="group block h-full">
+		<Link
+			to={to}
+			search={search}
+			className="group block h-full transition-transform duration-150 ease-(--ease-out) active:scale-99"
+		>
 			<Card variant="tile" className="h-full items-center">
 				<div className="bg-primary-100 relative h-20 w-24 shrink-0 self-stretch overflow-hidden rounded-xl sm:h-auto sm:min-h-22 sm:w-36 sm:rounded-2xl">
 					<img

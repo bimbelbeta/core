@@ -1,6 +1,7 @@
 import { CoinsIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { PageBanner, PageBannerPill } from "@/components/ui/page-banner";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 
 export function PremiumHeader() {
@@ -18,7 +19,7 @@ export function PremiumHeader() {
 					<PageBannerPill>
 						<CoinsIcon weight="fill" className="text-yellow-300" />
 						<span className="tabular-nums">
-							Kredit Tryout: <strong>{creditBalance}</strong>
+							Kredit Tryout: <strong>{formatCount(creditBalance)}</strong>
 						</span>
 					</PageBannerPill>
 				)}

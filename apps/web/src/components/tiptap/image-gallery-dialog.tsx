@@ -37,7 +37,7 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 						<button
 							type="button"
 							onClick={() => onPick(image.url)}
-							className="hover:border-secondary-700 focus-visible:ring-ring/50 flex w-full cursor-(--cursor-interactive) flex-col overflow-hidden rounded-lg border bg-white text-left outline-none focus-visible:ring-[3px]"
+							className="hover:border-secondary-700 focus-visible:ring-ring/50 flex w-full cursor-(--cursor-interactive) flex-col overflow-hidden rounded-lg border bg-white text-left transition duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-97"
 						>
 							<img
 								src={image.url}

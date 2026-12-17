@@ -1,5 +1,6 @@
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { formatCount } from "@/lib/formatter";
 import { cn } from "@/lib/utils";
 
 export type PaginationButtonsProps = {
@@ -14,7 +15,7 @@ export function PaginationButtons({ pageInfo, onPrevious, onNext, align = "end" 
 	return (
 		<div className={cn("flex items-center gap-3", align === "center" ? "justify-center" : "justify-end")}>
 			{pageInfo.totalCount !== undefined && (
-				<p className="text-muted-foreground mr-auto text-xs tabular-nums">Total {pageInfo.totalCount}</p>
+				<p className="text-muted-foreground mr-auto text-xs tabular-nums">Total {formatCount(pageInfo.totalCount)}</p>
 			)}
 			<nav aria-label="Navigasi halaman" className="flex items-center gap-2">
 				<Button

@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { SearchInput } from "@/components/ui/search-input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
+import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 
 export function PassingGradeTable() {
@@ -53,10 +54,10 @@ export function PassingGradeTable() {
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead>Universitas</TableHead>
-							<TableHead>Rank</TableHead>
-							<TableHead>Passing Grade</TableHead>
-							<TableHead className="text-right">Prodi</TableHead>
+							<TableHead className="min-w-48">Universitas</TableHead>
+							<TableHead className="w-24 text-right">Rank</TableHead>
+							<TableHead className="w-32 text-right">Passing Grade</TableHead>
+							<TableHead className="min-w-48 text-right">Prodi</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -72,14 +73,14 @@ export function PassingGradeTable() {
 							<>
 								{programs.map((program) => (
 									<TableRow key={`${program.id}-${program.studyProgram}`}>
-										<TableCell>{program.name}</TableCell>
-										<TableCell>
-											<span className="tabular-nums">{program.rank}</span>
+										<TableCell className="min-w-48 whitespace-normal">{program.name}</TableCell>
+										<TableCell className="text-right">
+											<span className="tabular-nums">{program.rank === null ? "–" : formatCount(program.rank)}</span>
 										</TableCell>
-										<TableCell>
-											<span className="tabular-nums">{program.score}</span>
+										<TableCell className="text-right">
+											<span className="tabular-nums">{program.score === null ? "–" : formatScore(program.score)}</span>
 										</TableCell>
-										<TableCell className="text-right">{program.studyProgram}</TableCell>
+										<TableCell className="min-w-48 text-right whitespace-normal">{program.studyProgram}</TableCell>
 									</TableRow>
 								))}
 								{isFetchingNextPage && <TableSkeleton columns={4} rows={2} />}
