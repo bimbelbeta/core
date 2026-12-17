@@ -35,7 +35,7 @@ export function EditProfileDialog({ open, onOpenChange }: EditProfileDialogProps
 				<DialogHeader>
 					<DialogTitle>Edit profil</DialogTitle>
 				</DialogHeader>
-				<EditProfileForm onSaved={() => onOpenChange(false)} />
+				{open && <EditProfileForm onSaved={() => onOpenChange(false)} />}
 			</DialogContent>
 		</Dialog>
 	);

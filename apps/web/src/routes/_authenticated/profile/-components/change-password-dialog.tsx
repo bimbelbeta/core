@@ -42,7 +42,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
 				<DialogHeader>
 					<DialogTitle>Ubah password</DialogTitle>
 				</DialogHeader>
-				<ChangePasswordForm onSaved={() => onOpenChange(false)} />
+				{open && <ChangePasswordForm onSaved={() => onOpenChange(false)} />}
 			</DialogContent>
 		</Dialog>
 	);

@@ -54,7 +54,7 @@ function CompletedMaterialsStat() {
 function StatTile({ label, valueClassName, children }: { label: string; valueClassName: string; children: ReactNode }) {
 	return (
 		<div className="flex flex-col gap-0.5 rounded-2xl bg-white p-3.5 shadow-xs md:p-5">
-			<p className={cn("text-2xl leading-normal font-bold md:text-3xl", valueClassName)}>{children}</p>
+			<p className={cn("text-2xl leading-normal font-bold tabular-nums md:text-3xl", valueClassName)}>{children}</p>
 			<p className="text-xs text-neutral-800">{label}</p>
 		</div>
 	);

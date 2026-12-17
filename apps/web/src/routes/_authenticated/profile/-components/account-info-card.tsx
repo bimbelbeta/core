@@ -62,7 +62,7 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
 	return (
 		<div className="flex flex-col gap-0.75 py-3 md:flex-row md:items-center md:py-3.5">
 			<dt className="shrink-0 text-xs text-neutral-700 md:w-37.5">{label}</dt>
-			<dd className="min-w-0 text-sm break-words">{children}</dd>
+			<dd className="min-w-0 text-sm wrap-break-word">{children}</dd>
 		</div>
 	);
 }
