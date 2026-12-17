@@ -414,7 +414,7 @@ export function reconcileTimeline(input: AttemptTimelineInput, now: Date): Timel
 
 	const nextIndex = orderedSubtests.findIndex((subtest) => attemptBySubtestId.get(subtest.id)?.status !== "finished");
 	if (nextIndex === -1) {
-		const lastAttempt = attemptBySubtestId.get(orderedSubtests[orderedSubtests.length - 1]!.id);
+		const lastAttempt = attemptBySubtestId.get(orderedSubtests.at(-1)!.id);
 		const completedAt = lastAttempt?.completedAt ?? lastAttempt?.deadline ?? now;
 		return {
 			mutations: finalizeAttemptMutations(completedAt, true),

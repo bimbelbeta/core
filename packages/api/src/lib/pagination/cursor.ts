@@ -181,7 +181,7 @@ function buildCursorPage<T>(
 	const ordered = isBackward ? items.slice().reverse() : items;
 
 	const firstItem = ordered[0];
-	const lastItem = ordered[ordered.length - 1];
+	const lastItem = ordered.at(-1);
 
 	return {
 		items: ordered,
