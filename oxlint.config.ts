@@ -28,8 +28,10 @@ export default defineConfig({
 		curly: "off",
 		// T[] is the codebase style; Array<T> would only churn 309 annotations.
 		"typescript/array-type": "off",
-		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
+		// DOM element, Date, Error and arktype error narrowing use instanceof, and no value here
+		// crosses realms.
 		"@nkzw/no-instanceof": "off",
+		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
 		"import/no-namespace": "off",
 		"quality/no-array-filter-map": "off",
 		"quality/no-conditional-empty-object-spread": "off",
