@@ -155,13 +155,14 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 				title: row.title,
 				order: row.order,
 				subjectId: row.subjectId,
-				video: row.videoId
-					? {
-							id: row.videoId,
-							videoUrl: row.videoUrl!,
-							content: row.videoContent,
-						}
-					: null,
+				video:
+					row.videoId && row.videoUrl
+						? {
+								id: row.videoId,
+								videoUrl: row.videoUrl,
+								content: row.videoContent,
+							}
+						: null,
 				note: row.noteId
 					? {
 							id: row.noteId,

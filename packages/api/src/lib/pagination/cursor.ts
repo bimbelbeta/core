@@ -31,14 +31,15 @@ export function createDateIdCursor(date: Date | null, id: number): string {
 export function parseDateIdCursor(cursor: string): { date: Date | null; id: number } {
 	const decoded = decodeCursor(cursor);
 	const match = /^(-?\d+)?:(-?\d+)$/.exec(decoded);
-	if (!match) {
+	const rawId = match?.[2];
+	if (!match || rawId === undefined) {
 		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
 	}
 	const date = match[1] ? new Date(Number(match[1])) : null;
 	if (date !== null && Number.isNaN(date.getTime())) {
 		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
 	}
-	return { date, id: Number.parseInt(match[2]!, 10) };
+	return { date, id: Number.parseInt(rawId, 10) };
 }
 
 export function createDateStringIdCursor(date: Date, id: string): string {

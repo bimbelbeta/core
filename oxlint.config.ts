@@ -45,7 +45,6 @@ export default defineConfig({
 		// Straight quotes around interpolated names are intentional copy.
 		"react/no-unescaped-entities": "off",
 		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
-		"typescript/no-non-null-assertion": "off",
 		"typescript/no-unsafe-argument": "off",
 		"typescript/no-unsafe-assignment": "off",
 		"typescript/no-unsafe-call": "off",
@@ -185,6 +184,12 @@ export default defineConfig({
 			// Test helpers stay next to the one test that uses them.
 			files: ["**/*.test.ts"],
 			rules: { "unicorn/consistent-function-scoping": "off" },
+		},
+		{
+			// Tryout timeline and scoring code, and its oracles, assert index invariants under
+			// noUncheckedIndexedAccess. Replacing those assertions needs its own reviewed change.
+			files: ["packages/api/src/features/tryout/**"],
+			rules: { "typescript/no-non-null-assertion": "off" },
 		},
 	],
 });

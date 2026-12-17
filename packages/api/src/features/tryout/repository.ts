@@ -340,7 +340,7 @@ export function createTryoutRepository(client: DbClient) {
 			orderBy: { startedAt: "desc" },
 			with: { tryout: { columns: { id: true, title: true, category: true } } },
 		});
-		return rows.map((row) => ({ ...row, tryout: row.tryout! }));
+		return rows.flatMap((row) => (row.tryout ? [{ ...row, tryout: row.tryout }] : []));
 	}
 
 	async function getFinishedAttemptResultByIdAndUserId(attemptId: number, userId: string) {

@@ -26,7 +26,8 @@ export function createContentRepository(client: DbClient) {
 
 		async createContent(values: { subjectId: number; title: string; order: number }): Promise<{ id: number }> {
 			const [created] = await client.insert(contentItem).values(values).returning();
-			return created!;
+			if (!created) throw new Error("Insert returned no row");
+			return created;
 		},
 
 		async createContentWithMaterials(input: CreateContentInput): Promise<{
@@ -100,7 +101,8 @@ export function createContentRepository(client: DbClient) {
 			content: Record<string, unknown>;
 		}): Promise<{ id: number }> {
 			const [video] = await client.insert(videoMaterial).values(values).returning();
-			return video!;
+			if (!video) throw new Error("Insert returned no row");
+			return video;
 		},
 
 		async upsertVideoMaterial(values: {
@@ -132,7 +134,8 @@ export function createContentRepository(client: DbClient) {
 			content: Record<string, unknown>;
 		}): Promise<{ id: number }> {
 			const [note] = await client.insert(noteMaterial).values(values).returning();
-			return note!;
+			if (!note) throw new Error("Insert returned no row");
+			return note;
 		},
 
 		async upsertNoteMaterial(values: {
