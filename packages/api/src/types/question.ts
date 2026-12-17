@@ -60,16 +60,3 @@ export type ReviewQuestion = BaseQuestion & {
 	discussion: Record<string, unknown> | null;
 	essayCorrectAnswer: string | null;
 };
-
-/**
- * Question for practice content within learning materials.
- * Includes order for sequencing and exposes correct answers.
- */
-export type PracticeQuestion = {
-	id: number;
-	order: number;
-	content: Record<string, unknown>;
-	discussion: Record<string, unknown> | null;
-	choices: ChoiceWithAnswer[];
-	selectedChoiceId: number | null;
-};

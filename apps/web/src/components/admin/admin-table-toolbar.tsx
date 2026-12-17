@@ -33,12 +33,12 @@ export function AdminTableToolbar({
 				className={cn("h-8 w-full shadow-none sm:max-w-xs", searchClassName)}
 			/>
 			<div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+				{children}
 				{onReset && (
 					<Button variant="ghost-muted" size="xs" onClick={onReset}>
 						Hapus filter
 					</Button>
 				)}
-				{children}
 				{trailing && <div className="w-full sm:w-auto">{trailing}</div>}
 			</div>
 		</div>

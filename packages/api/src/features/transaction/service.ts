@@ -106,7 +106,7 @@ export function createTransactionService<TNotification>({
 	return {
 		async subscribe(slug: string, user: Session["user"]): Promise<Checkout> {
 			const plan = await productRepository.getProductBySlug(slug);
-			if (!plan) throw new DomainError("NOT_FOUND", "Produk tidak ditemukan.");
+			if (!plan || plan.deletedAt) throw new DomainError("NOT_FOUND", "Produk tidak ditemukan.");
 
 			if ((plan.variant === "fixed_date" || plan.variant === "monthly") && hasActivePremium(user.premiumExpiresAt)) {
 				throw new DomainError("UNPROCESSABLE_CONTENT", "Kamu sudah menjadi member premium.");
@@ -147,7 +147,7 @@ export function createTransactionService<TNotification>({
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi pembayaran.");
 			}
 
-			if (!verified) throw new DomainError("UNAUTHORIZED", "Invalid webhook signature.");
+			if (!verified) throw new DomainError("UNAUTHORIZED", "Tanda tangan webhook tidak valid.");
 
 			const orderId = paymentProvider.getNotificationOrderId(payload);
 			const existingTransaction = await transactionRepository.getTransactionWithProductByOrderId(orderId);

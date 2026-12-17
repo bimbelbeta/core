@@ -32,6 +32,26 @@ const CONTENT_LINKS = [
 	},
 ] as const;
 
+export function ContentRowSkeleton({ index }: { index: number }) {
+	return (
+		<Item variant="outline" size="sm" aria-hidden>
+			<span className="bg-muted size-8 shrink-0 rounded-sm border" />
+			<span className="text-muted-foreground w-6 shrink-0 text-center text-sm font-medium tabular-nums">
+				{index + 1}
+			</span>
+			<ItemContent className="min-w-0">
+				<ItemHeader className="justify-start">
+					<Skeleton className="h-4 w-56 max-w-full" />
+				</ItemHeader>
+				<div className="flex flex-wrap items-center gap-1.5">
+					<Skeleton className="h-5 w-12" />
+					<Skeleton className="h-5 w-14" />
+				</div>
+			</ItemContent>
+		</Item>
+	);
+}
+
 function ContentRow({
 	item,
 	index,
@@ -111,7 +131,7 @@ export function ContentsList({
 			<div className="flex flex-col gap-2">
 				{Array.from({ length: 5 }).map((_, i) => (
 					// oxlint-disable-next-line react/no-array-index-key -- skeleton items
-					<Skeleton key={i.toString()} className="h-14 w-full" />
+					<ContentRowSkeleton key={i.toString()} index={i} />
 				))}
 			</div>
 		);

@@ -59,7 +59,7 @@ function RouteComponent() {
 			</Button>
 
 			{isPending ? (
-				<Skeleton className="h-32 w-full" />
+				<DaftarSubtesSkeleton />
 			) : !tryout ? (
 				<EmptyState
 					icon={<CalendarBlankIcon size={80} />}
@@ -175,10 +175,6 @@ function TargetUniversitySummary() {
 		meta: { skipErrorToast: true },
 	});
 
-	if (targetQuery.isPending) {
-		return <Skeleton className="h-20 w-full" />;
-	}
-
 	const university = targetQuery.data?.university;
 	const studyProgram = targetQuery.data?.studyProgram;
 
@@ -193,10 +189,19 @@ function TargetUniversitySummary() {
 						<Typography variant="overline" tone="accent">
 							Target PTN UTBK
 						</Typography>
-						{university && studyProgram ? (
+						{targetQuery.isPending ? (
+							<>
+								<div className="flex h-6 items-center">
+									<Skeleton className="h-4.5 w-48" />
+								</div>
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-64 max-w-full" />
+								</div>
+							</>
+						) : university && studyProgram ? (
 							<>
 								<Typography variant="subtitle4">{studyProgram.name}</Typography>
-								<Typography variant="caption" tone="muted">
+								<Typography variant="caption" tone="muted" tabularNums>
 									{university.name}
 									{studyProgram.averageScore !== null && ` · Passing Grade ${formatCount(studyProgram.averageScore)}`}
 								</Typography>
@@ -208,12 +213,77 @@ function TargetUniversitySummary() {
 						)}
 					</div>
 				</div>
-				<Button variant="outline" size="sm" className="self-start sm:self-center" onClick={() => setIsDialogOpen(true)}>
+				<Button
+					variant="outline"
+					size="sm"
+					className="self-start sm:self-center"
+					disabled={targetQuery.isPending}
+					onClick={() => setIsDialogOpen(true)}
+				>
 					<PencilSimpleIcon weight="bold" />
 					{university && studyProgram ? "Ubah Target" : "Atur Target"}
 				</Button>
 			</section>
 			<TargetSelectionDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+		</>
+	);
+}
+
+function DaftarSubtesSkeleton() {
+	return (
+		<>
+			<section className="border-primary-200 flex flex-col gap-4 rounded-2xl border bg-white px-5 py-5 sm:flex-row sm:items-center sm:gap-6 sm:px-7 sm:py-6.5">
+				<div className="flex min-w-0 flex-1 flex-col gap-1.5">
+					<div className="flex h-5 items-center">
+						<Skeleton className="h-3.5 w-28" />
+					</div>
+					<div className="flex h-9.5 items-center sm:h-11">
+						<Skeleton className="h-7 w-72 max-w-full sm:h-8" />
+					</div>
+				</div>
+				<Skeleton className="h-10 w-28 self-start sm:self-center" />
+			</section>
+
+			<section className="border-primary-200 overflow-hidden rounded-2xl border bg-white max-sm:hidden">
+				<div className="bg-primary-100 h-10" />
+				{Array.from({ length: 4 }).map((_, i) => (
+					<div
+						// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+						key={i.toString()}
+						className="flex h-12 items-center gap-10 border-t border-neutral-200 px-5"
+					>
+						<Skeleton className="h-4 w-4" />
+						<Skeleton className="h-4 w-64" />
+					</div>
+				))}
+			</section>
+
+			<section className="flex flex-col gap-3 sm:hidden">
+				<div className="flex h-7 items-center">
+					<Skeleton className="h-4.5 w-44" />
+				</div>
+				<ol className="flex flex-col gap-2.5">
+					{Array.from({ length: 4 }).map((_, i) => (
+						<li
+							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+							key={i.toString()}
+							className="border-primary-200 flex items-center gap-3 rounded-xl border bg-white px-4 py-3.5"
+						>
+							<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums">
+								{i + 1}
+							</span>
+							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
+								<div className="flex h-5 items-center">
+									<Skeleton className="h-3.5 w-40" />
+								</div>
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-28" />
+								</div>
+							</div>
+						</li>
+					))}
+				</ol>
+			</section>
 		</>
 	);
 }

@@ -1,15 +1,20 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import { AdminBackLink, AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
+import {
+	AdminBackLink,
+	AdminPageContent,
+	AdminPageHeader,
+	AdminPageRoot,
+	AdminTitleSkeleton,
+} from "@/components/admin/admin-page";
 import { AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
 import { CreateContentDialog, DeleteContentDialog, EditContentDialog } from "../-components/content-dialogs";
-import { ContentsList } from "../-components/contents-list";
+import { ContentRowSkeleton, ContentsList } from "../-components/contents-list";
 import { useReorderContents } from "../-hooks/use-reorder-contents";
 import { useSubjectContents } from "../-hooks/use-subject-contents";
 
@@ -37,13 +42,13 @@ function RouteComponent() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<Skeleton className="h-7 w-48" />
+					<AdminTitleSkeleton />
 				</AdminPageHeader>
 				<AdminPageContent>
 					<div className="flex flex-col gap-2">
 						{Array.from({ length: 5 }).map((_, i) => (
 							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
-							<Skeleton key={i.toString()} className="h-14 w-full" />
+							<ContentRowSkeleton key={i.toString()} index={i} />
 						))}
 					</div>
 				</AdminPageContent>
@@ -67,9 +72,11 @@ function RouteComponent() {
 		);
 	}
 
-	if (!contents.data) return notFound();
+	const firstPage = contents.data?.pages[0];
+	if (!firstPage) throw notFound();
 
-	const subject = contents.data.subject;
+	const subject = firstPage.subject;
+	const items = contents.data.pages.flatMap((page) => page.items);
 
 	return (
 		<AdminPageRoot>
@@ -96,13 +103,13 @@ function RouteComponent() {
 				/>
 
 				<ContentsList
-					items={contents.data.items}
+					items={items}
 					isPending={contents.isPending}
 					subjectId={subjectId}
 					searchQuery={searchQuery}
 					showCount={Boolean(searchQuery)}
-					hasMore={!!contents.data.pageInfo?.hasNextPage}
-					onLoadMore={() => updateSearch({ after: contents.data?.pageInfo?.endCursor ?? undefined })}
+					hasMore={contents.hasNextPage}
+					onLoadMore={() => contents.fetchNextPage()}
 					onEdit={(item) => {
 						setEditingItem(item);
 						setEditOpen(true);
@@ -117,7 +124,7 @@ function RouteComponent() {
 
 			<CreateContentDialog
 				subjectId={subjectId}
-				nextOrder={Math.max(0, ...contents.data.items.map((item) => item.order ?? 0)) + 1}
+				nextOrder={Math.max(0, ...items.map((item) => item.order ?? 0)) + 1}
 				open={createOpen}
 				onOpenChange={setCreateOpen}
 			/>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
+	DialogBody,
 	DialogClose,
 	DialogContent,
 	DialogDescription,
@@ -52,7 +53,7 @@ export function QuestionFooter() {
 	const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
 	const unansweredCount = questions.filter((question) => {
-		const hasChoice = answers[question.id] !== undefined || question.userAnswer?.selectedChoiceId !== null;
+		const hasChoice = answers[question.id] !== undefined || question.userAnswer?.selectedChoiceId != null;
 		const hasComplex =
 			(complexAnswers[question.id]?.length ?? 0) > 0 || (question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0;
 		const hasEssay =
@@ -156,7 +157,7 @@ export function QuestionFooter() {
 					</Button>
 				</div>
 
-				<Button onClick={handleNext} isPending={submitSubtestMutation.isPending}>
+				<Button className="min-w-34" onClick={handleNext} isPending={submitSubtestMutation.isPending}>
 					{isLastQuestion ? (
 						<>
 							Selesai
@@ -172,9 +173,12 @@ export function QuestionFooter() {
 			</div>
 
 			<Dialog open={isFinishDialogOpen} onOpenChange={setIsFinishDialogOpen}>
-				<DialogContent className="sm:max-w-104">
+				<DialogContent size="sm">
 					<DialogHeader>
 						<DialogTitle>Selesaikan {unit}?</DialogTitle>
+					</DialogHeader>
+
+					<DialogBody>
 						<DialogDescription>
 							{nextSubtest ? (
 								<>
@@ -185,18 +189,18 @@ export function QuestionFooter() {
 								"Kamu akan menyelesaikan seluruh tryout ini. Pastikan semua jawaban sudah sesuai."
 							)}
 						</DialogDescription>
-					</DialogHeader>
 
-					<div className="grid grid-cols-2 gap-3">
-						<div className="rounded-lg border border-red-100 bg-red-100/10 px-3 py-2.5">
-							<p className="text-2xl font-bold text-red-800 tabular-nums">{unansweredCount}</p>
-							<p className="text-muted-foreground text-xs">Soal belum dijawab</p>
+						<div className="grid grid-cols-2 gap-3">
+							<div className="rounded-lg border border-red-100 bg-red-100/10 px-3 py-2.5">
+								<p className="text-2xl font-bold text-red-800 tabular-nums">{unansweredCount}</p>
+								<p className="text-muted-foreground text-xs">Soal belum dijawab</p>
+							</div>
+							<div className="rounded-lg border border-yellow-200 bg-yellow-100/30 px-3 py-2.5">
+								<p className="text-2xl font-bold text-yellow-800 tabular-nums">{doubtfulCount}</p>
+								<p className="text-muted-foreground text-xs">Soal ragu-ragu</p>
+							</div>
 						</div>
-						<div className="rounded-lg border border-yellow-200 bg-yellow-100/30 px-3 py-2.5">
-							<p className="text-2xl font-bold text-yellow-800 tabular-nums">{doubtfulCount}</p>
-							<p className="text-muted-foreground text-xs">Soal ragu-ragu</p>
-						</div>
-					</div>
+					</DialogBody>
 
 					<DialogFooter>
 						<DialogClose render={<Button variant="outline" />}>Cek Kembali</DialogClose>
@@ -204,7 +208,6 @@ export function QuestionFooter() {
 							isPending={submitSubtestMutation.isPending || isSavingAnswer}
 							pendingText={submitSubtestMutation.isPending ? "Mengumpulkan..." : "Menyimpan jawaban..."}
 							onClick={handleConfirmSubmit}
-							disabled={submitSubtestMutation.isPending || isSavingAnswer}
 						>
 							Ya, Selesaikan
 						</Button>

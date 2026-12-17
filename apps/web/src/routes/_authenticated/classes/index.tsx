@@ -1,16 +1,13 @@
 import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
-import { useState } from "react";
 import type { SubjectFilter } from "@/components/classes/classes-types";
-import { CreateSubjectDialog } from "@/components/classes/create-subject-dialog";
+import { SubjectCardSkeleton } from "@/components/classes/subject-card";
 import { SubjectFilters } from "@/components/classes/subject-filters";
 import { SubjectHeader } from "@/components/classes/subject-header";
 import { SubjectList } from "@/components/classes/subject-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SearchInput } from "@/components/ui/search-input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subject-list";
 import { createMeta } from "@/lib/seo-utils";
@@ -33,11 +30,6 @@ export const Route = createFileRoute("/_authenticated/classes/")({
 });
 
 function RouteComponent() {
-	const [createOpen, setCreateOpen] = useState(false);
-	const { session } = Route.useRouteContext();
-	const userRole = session?.user?.role;
-	const isAdmin = userRole === ROLES.ADMIN;
-
 	const { q: searchQuery = "", category } = Route.useSearch();
 	const activeFilter: SubjectFilter = category ?? "all";
 
@@ -66,10 +58,10 @@ function RouteComponent() {
 				{searchQuery && <Typography>Hasil Pencarian “{searchQuery}”</Typography>}
 
 				{!subjectsQuery.data && subjectsQuery.isPending && (
-					<div className="flex h-full flex-col gap-2">
-						{Array.from({ length: 9 }).map((_, i) => (
+					<div className="space-y-3.5">
+						{Array.from({ length: 6 }).map((_, i) => (
 							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
-							<Skeleton key={i.toString()} className="h-21 w-full" />
+							<SubjectCardSkeleton key={i.toString()} />
 						))}
 					</div>
 				)}
@@ -88,13 +80,6 @@ function RouteComponent() {
 					/>
 				)}
 			</div>
-			{isAdmin && (
-				<CreateSubjectDialog
-					open={createOpen}
-					onOpenChange={setCreateOpen}
-					defaultCategory={activeFilter === "all" ? undefined : activeFilter}
-				/>
-			)}
 		</>
 	);
 }

@@ -18,7 +18,7 @@ export function AuthShell({ backTo, children }: AuthShellProps) {
 				<Link
 					to={backTo}
 					aria-label="Kembali"
-					className="inline-flex size-10 items-center justify-center rounded-full bg-white/25 text-white transition-colors hover:bg-white/35 md:hidden"
+					className="inline-flex size-10 items-center justify-center rounded-full bg-white/25 text-white transition duration-150 ease-(--ease-out) hover:bg-white/35 active:scale-95 md:hidden"
 				>
 					<CaretLeftIcon weight="bold" className="size-5" />
 				</Link>
@@ -52,7 +52,7 @@ export function AuthCard({ panel, mobileTitle, mobileDescription, title, descrip
 	return (
 		<div className="relative mt-28 w-full md:mt-0 md:max-w-5xl">
 			<div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-full scale-160 md:hidden">
-				<Image src="/images/tos.png" alt="Study Avatar" width={180} height={180} />
+				<Image src="/images/tos.png" alt="Study Avatar" width={180} height={135} className="aspect-4/3" />
 			</div>
 
 			<Card variant="auth" className="relative z-10 w-full overflow-hidden">
@@ -109,7 +109,8 @@ function AuthHighlightPanel({ title, description, highlights }: AuthCardProps["p
 					src="/images/tos.png"
 					alt="Study Avatar"
 					layout="fullWidth"
-					className="block h-auto w-full translate-y-6 scale-125 object-cover object-bottom"
+					aspectRatio={4 / 3}
+					className="block aspect-4/3 h-auto w-full translate-y-6 scale-125 object-cover object-bottom"
 				/>
 			</div>
 		</div>

@@ -38,6 +38,7 @@ const schema = {
 	product: transaction.product,
 	// Tryout
 	tryout: tryout.tryout,
+	tryoutAccessCode: tryout.tryoutAccessCode,
 	tryoutSubtest: tryout.tryoutSubtest,
 	tryoutSubtestQuestion: tryout.tryoutSubtestQuestion,
 	tryoutAttempt: tryout.tryoutAttempt,

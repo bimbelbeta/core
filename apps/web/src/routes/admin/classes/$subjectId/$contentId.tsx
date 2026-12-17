@@ -50,7 +50,7 @@ function RouteComponent() {
 
 	const displayTitle = content.data?.title || contentId;
 
-	if (!content.isPending && !content.data) return notFound();
+	if (!content.isPending && !content.data) throw notFound();
 
 	return (
 		<AdminPageRoot>

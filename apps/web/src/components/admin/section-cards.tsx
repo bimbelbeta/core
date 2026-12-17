@@ -48,7 +48,7 @@ function Stat({
 }: {
 	label: ReactNode;
 	value: ReactNode;
-	meta?: string;
+	meta?: ReactNode;
 	trend?: number | null;
 }) {
 	return (
@@ -56,16 +56,16 @@ function Stat({
 			<div className="flex items-center justify-between gap-4 sm:block">
 				<div className="min-w-0">
 					<p className="text-muted-foreground text-meta leading-tight">{label}</p>
-					{meta && <p className="text-muted-foreground text-meta mt-0.5 tabular-nums sm:hidden">{meta}</p>}
+					{meta && <div className="text-muted-foreground text-meta mt-0.5 tabular-nums sm:hidden">{meta}</div>}
 				</div>
-				<p className="text-foreground text-metric shrink-0 sm:mt-2">{value}</p>
+				<div className="text-foreground text-metric shrink-0 tabular-nums sm:mt-2">{value}</div>
 			</div>
 			{trend !== undefined && (
 				<div className="absolute top-2 right-4 hidden sm:block">
 					<Trend value={trend} />
 				</div>
 			)}
-			{meta && <p className="text-muted-foreground text-meta mt-1 hidden tabular-nums sm:block">{meta}</p>}
+			{meta && <div className="text-muted-foreground text-meta mt-1 hidden tabular-nums sm:block">{meta}</div>}
 		</div>
 	);
 }
@@ -77,12 +77,13 @@ export function SectionCards() {
 		return (
 			<div className="bg-card rounded-xl border">
 				<div className="grid gap-px sm:grid-cols-3">
-					{[1, 2, 3].map((item) => (
-						<div key={item} className="px-4 py-2.5">
-							<Skeleton className="h-4 w-24" />
-							<Skeleton className="mt-2 h-5 w-20" />
-							<Skeleton className="mt-1 h-3 w-36" />
-						</div>
+					{["Total pengguna", "Total soal", "Pendapatan bulan ini"].map((label) => (
+						<Stat
+							key={label}
+							label={label}
+							value={<Skeleton className="h-5.5 w-20" />}
+							meta={<Skeleton className="h-4 w-36" />}
+						/>
 					))}
 				</div>
 			</div>

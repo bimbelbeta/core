@@ -87,7 +87,7 @@ function RouteComponent() {
 		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
 	}
 
-	if (!content.data) return notFound();
+	if (!content.data) throw notFound();
 
 	const questions = practiceQuestions.data?.questions ?? [];
 	const hasQuestions = questions.length > 0;
@@ -129,7 +129,6 @@ function RouteComponent() {
 				open={pickerOpen}
 				onOpenChange={setPickerOpen}
 				title="Tambah Latihan Soal"
-				description="Klik soal untuk langsung menambahkannya ke konten ini. Dialog tetap terbuka agar soal berikutnya bisa ditambahkan."
 				attachedIds={excludeIds}
 				excludeIds={excludeIds}
 				isAttaching={addMutation.isPending}

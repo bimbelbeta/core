@@ -1,9 +1,6 @@
 /**
  * Filters out entries with `undefined` values from an object.
- *
- * **Important**: `Object.fromEntries` silently drops keys whose value is `undefined`,
- * so the returned object may be missing keys entirely — unlike `Partial<T>` which
- * merely marks keys as optional. Callers should not rely on keys existing.
+ * Returned object omits undefined keys rather than preserving them as `undefined`.
  */
 export function pickDefined<T extends Record<string, unknown>>(input: T): Partial<T> {
 	const result: Partial<T> = {};

@@ -25,7 +25,7 @@ function RouteComponent() {
 		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
 	}
 
-	if (!content.data) return notFound();
+	if (!content.data) throw notFound();
 
 	const video = content.data.video;
 	if (!video) {

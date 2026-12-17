@@ -58,12 +58,12 @@ export function EssayForm({
 				className="min-h-37.5"
 			/>
 			<div className="text-muted-foreground flex items-center justify-between text-xs">
-				<span className={cn(isOverLimit && "text-destructive")}>
+				<span className={cn("tabular-nums", isOverLimit && "text-destructive")}>
 					{value.length}/{MAX_CHARACTERS} karakter
 				</span>
 				<span
 					className={cn(
-						"flex items-center gap-1 transition-opacity duration-300",
+						"flex items-center gap-1 transition-opacity duration-200 ease-(--ease-out)",
 						isPending || showSaved ? "opacity-100" : "opacity-0",
 					)}
 				>

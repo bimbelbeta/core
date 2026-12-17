@@ -41,7 +41,7 @@ function Toaster() {
 			side="bottom"
 			align="end"
 			aria-label="Notifikasi"
-			className="fixed right-4 bottom-4 h-(--toast-front-height) w-[min(356px,calc(100vw-2rem))] data-expanded:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*10px)]"
+			className="bottom-safe-4 fixed right-4 h-(--toast-front-height) w-[min(356px,calc(100vw-2rem))] data-expanded:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*10px)]"
 		>
 			{() => (
 				<ToastPrimitive

@@ -106,7 +106,7 @@ export function HeaderDashboard() {
 
 					<div className="hidden md:flex md:items-center md:gap-4">
 						<DropdownMenu>
-							<DropdownMenuTrigger>
+							<DropdownMenuTrigger aria-label="Menu akun">
 								<div className="rounded-default bg-secondary-800 hover:bg-secondary-700 flex size-10 items-center justify-center text-sm font-normal text-white transition duration-150 ease-(--ease-out) active:scale-97">
 									{userInitials}
 								</div>
@@ -119,7 +119,7 @@ export function HeaderDashboard() {
 								</DropdownMenuLabel>
 								<DropdownMenuItem variant="destructive" onSelect={() => setOpen(true)}>
 									<SignOutIcon className="mr-2 size-4" />
-									Log Out
+									Keluar
 								</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
@@ -189,7 +189,7 @@ export function HeaderDashboard() {
 							}}
 						>
 							<SignOutIcon className="mr-2 size-4" />
-							Log Out
+							Keluar
 						</Button>
 					</div>
 				</SheetContent>

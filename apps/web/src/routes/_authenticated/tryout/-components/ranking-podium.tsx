@@ -42,15 +42,7 @@ const PODIUM_ORDER = [1, 0, 2];
 export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 	const { data, isPending } = useRankingOverview(tryoutId);
 
-	if (isPending) {
-		return (
-			<div className="flex items-end justify-center gap-3">
-				<Skeleton className="h-40 w-22 sm:h-62 sm:w-28" />
-				<Skeleton className="h-52 w-22 sm:h-104 sm:w-28" />
-				<Skeleton className="h-36 w-22 sm:h-52 sm:w-28" />
-			</div>
-		);
-	}
+	if (isPending) return <RankingPodiumSkeleton />;
 
 	const topThree = (data?.items ?? []).slice(0, 3);
 	if (topThree.length === 0) return null;
@@ -86,6 +78,38 @@ export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 						</li>
 					);
 				})}
+		</ol>
+	);
+}
+
+export function RankingPodiumSkeleton() {
+	return (
+		<ol aria-hidden className="flex items-end justify-center gap-2 sm:gap-3">
+			{PODIUM_ORDER.map((index) => {
+				const rank = index + 1;
+				const medal = MEDAL_BY_RANK[rank] ?? "bronze";
+				const style = MEDAL_STYLES[medal];
+
+				return (
+					<li key={rank} className="flex min-w-0 flex-col items-center">
+						<MedalBadge medal={medal} rank={rank} />
+						<div
+							className={cn(
+								"flex w-22 flex-col items-center gap-2.5 rounded-t-md bg-linear-to-b px-2.5 pt-4 sm:w-28",
+								style.pillar,
+							)}
+						>
+							<div className="flex h-5 w-full items-center justify-center">
+								<Skeleton className="h-3 w-14" />
+							</div>
+							<div className="flex h-7 w-full items-center justify-center rounded-lg bg-white/70 sm:h-8">
+								<Skeleton className="h-4 w-10" />
+							</div>
+						</div>
+						<div className={cn("h-3.5 w-24 rounded-md sm:w-34", style.base)} />
+					</li>
+				);
+			})}
 		</ol>
 	);
 }

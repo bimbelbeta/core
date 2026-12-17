@@ -48,7 +48,7 @@ function Sidebar({
 						<SheetTitle>Sidebar</SheetTitle>
 						<SheetDescription>Menampilkan sidebar versi seluler.</SheetDescription>
 					</SheetHeader>
-					<div className="flex h-full w-full flex-col">{children}</div>
+					<div className="pt-safe pb-safe flex h-full w-full flex-col">{children}</div>
 				</SheetContent>
 			</Sheet>
 		);

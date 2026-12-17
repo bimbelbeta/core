@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, InfoIcon, LockSimpleIcon } from "@phosphor-icons/react";
+import {
+	ArrowCounterClockwiseIcon,
+	ArrowLeftIcon,
+	ArrowRightIcon,
+	InfoIcon,
+	LockSimpleIcon,
+} from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import ErrorComponent from "@/components/shared/error";
@@ -23,14 +29,69 @@ function RouteComponent() {
 
 	if (isPending) {
 		return (
-			<div className="flex flex-col gap-6">
-				<Skeleton className="h-10 w-28" />
-				<Skeleton className="h-9 w-72" />
-				<div className="grid grid-cols-2 gap-3 sm:gap-4">
-					<Skeleton className="h-28" />
-					<Skeleton className="h-28" />
-				</div>
-				<Skeleton className="h-96 w-full" />
+			<div className="flex flex-col gap-6 sm:gap-9" aria-busy>
+				<Button variant="outline-secondary" className="self-start" render={<Link to="/tryout" />}>
+					<ArrowLeftIcon className="size-5" weight="bold" />
+					Kembali
+				</Button>
+
+				<section className="flex flex-col gap-4">
+					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+						<Typography variant="subtitle1" as="h1" weight="bold">
+							Berikut Hasil Tryoutmu!
+						</Typography>
+						<Button variant="outline-secondary" disabled className="max-sm:flex-1">
+							<ArrowCounterClockwiseIcon className="size-4" weight="bold" />
+							Kerjakan Ulang
+						</Button>
+					</div>
+					<div className="grid grid-cols-2 gap-3 sm:gap-4">
+						{["Skor", "Peringkat"].map((label) => (
+							<div
+								key={label}
+								className="border-primary-600 bg-primary-100 flex min-w-0 flex-col gap-2.5 rounded-2xl border px-3.5 py-4 sm:px-5.5 sm:py-5"
+							>
+								<Typography weight="medium">{label}</Typography>
+								<div className="flex h-9 items-center sm:h-12">
+									<Skeleton className="h-7 w-24 sm:h-10 sm:w-32" />
+								</div>
+							</div>
+						))}
+					</div>
+				</section>
+
+				<section className="flex flex-col gap-4 sm:gap-6">
+					<div className="flex flex-col gap-1.5">
+						<div className="flex h-7 items-center">
+							<Skeleton className="h-5 w-56" />
+						</div>
+						<div className="flex h-6 items-center">
+							<Skeleton className="h-4 w-80 max-w-full" />
+						</div>
+					</div>
+					<ol className="flex flex-col gap-3">
+						{Array.from({ length: 4 }).map((_, i) => (
+							<li
+								// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+								key={i.toString()}
+								className="border-primary-200 flex items-center gap-3 rounded-lg border bg-white px-3 py-3.5 sm:px-4"
+							>
+								<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs tabular-nums">
+									{i + 1}
+								</span>
+								<div className="flex min-w-0 flex-1 flex-col gap-1">
+									<div className="flex h-6 items-center">
+										<Skeleton className="h-4 w-48 max-w-full" />
+									</div>
+									<div className="flex h-4 items-center">
+										<Skeleton className="h-3 w-36" />
+									</div>
+								</div>
+								<Skeleton className="size-9 shrink-0" />
+							</li>
+						))}
+					</ol>
+				</section>
 			</div>
 		);
 	}
@@ -48,7 +109,9 @@ function RouteComponent() {
 			...subtest,
 			number: index + 1,
 			score: attempt?.score ?? 0,
-			correctLabel: isTka ? `${attempt?.correctCount ?? 0} / ${attempt?.questionCount ?? 0} Benar` : null,
+			correctLabel: isTka
+				? `${formatCount(attempt?.correctCount ?? 0)} / ${formatCount(attempt?.questionCount ?? 0)} Benar`
+				: null,
 			durationLabel: `${formatCount(subtest.duration)} Menit`,
 		};
 	});
@@ -87,7 +150,7 @@ function RouteComponent() {
 							<span className="text-primary-800 text-3xl font-bold tabular-nums sm:text-5xl">
 								{formatCount(data.score ?? 0)}
 							</span>
-							<Typography tone="muted" weight="medium">
+							<Typography tone="muted" weight="medium" tabularNums>
 								/ {formatCount(data.maxScore)}
 							</Typography>
 						</div>
@@ -196,7 +259,7 @@ function RankCard({ attemptId }: { attemptId: number }) {
 
 	if (!data) return null;
 	if (data.isRetake) return <LockedRankCard />;
-	return <OfficialRankCard tryoutId={data.tryout.id} level={data.tryout.category === "utbk" ? "utbk" : "tka"} />;
+	return <OfficialRankCard attemptId={attemptId} />;
 }
 
 function LockedRankCard() {
@@ -218,7 +281,10 @@ function LockedRankCard() {
 	);
 }
 
-function OfficialRankCard({ tryoutId, level }: { tryoutId: number; level: "utbk" | "tka" }) {
+function OfficialRankCard({ attemptId }: { attemptId: number }) {
+	const { data: result } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
+	const tryoutId = result?.tryout.id ?? 0;
+	const level = result?.tryout.category === "utbk" ? "utbk" : "tka";
 	const { data, isPending } = useRankingOverview(tryoutId);
 	const myRank = data?.myRank;
 
@@ -226,7 +292,7 @@ function OfficialRankCard({ tryoutId, level }: { tryoutId: number; level: "utbk"
 		<Link
 			to="/tryout"
 			search={{ level, tab: "ranking" }}
-			className="bg-primary-100 hover:bg-primary-200/40 flex min-w-0 flex-col gap-2.5 rounded-2xl border border-green-200 px-3.5 py-4 transition-colors sm:px-5.5 sm:py-5"
+			className="bg-primary-100 hover:bg-primary-200/40 flex min-w-0 flex-col gap-2.5 rounded-2xl border border-green-200 px-3.5 py-4 transition duration-150 ease-(--ease-out) active:scale-99 sm:px-5.5 sm:py-5"
 		>
 			<Typography weight="medium">Peringkat</Typography>
 			{isPending ? (
@@ -234,9 +300,9 @@ function OfficialRankCard({ tryoutId, level }: { tryoutId: number; level: "utbk"
 			) : (
 				<div className="flex flex-wrap items-end gap-x-2">
 					<span className="text-3xl font-bold text-green-200 tabular-nums sm:text-5xl">
-						{myRank ? `#${myRank.rank}` : "-"}
+						{myRank ? `#${formatCount(myRank.rank)}` : "-"}
 					</span>
-					<Typography tone="muted" weight="medium">
+					<Typography tone="muted" weight="medium" tabularNums>
 						{myRank ? `dari ${formatCount(myRank.totalParticipants)} peserta` : "Belum ada peringkat"}
 					</Typography>
 				</div>

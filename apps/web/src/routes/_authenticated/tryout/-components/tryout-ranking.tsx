@@ -9,11 +9,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
-import { formatCount } from "@/lib/formatter";
+import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { RANKING_PAGE_SIZE, useRankingOverview } from "../-hooks/use-ranking-overview";
-import { type Medal, MEDAL_BY_RANK, RankingPodium } from "./ranking-podium";
+import { type Medal, MEDAL_BY_RANK, RankingPodium, RankingPodiumSkeleton } from "./ranking-podium";
 
 type TryoutLevel = "tka" | "utbk";
 type Cursor = { after?: string; before?: string };
@@ -50,10 +50,38 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 
 	if (isPending) {
 		return (
-			<div className="flex flex-col gap-4">
-				<Skeleton className="h-24 w-full" />
-				<Skeleton className="h-125 w-full" />
-			</div>
+			<section className="flex flex-col gap-4" aria-busy>
+				<div className="border-secondary-500 bg-secondary-100 flex items-center gap-4 rounded-lg border px-5 py-5 sm:px-7 sm:py-6.5">
+					<div className="flex min-w-0 flex-1 flex-col gap-1">
+						<Typography>Posisimu saat ini</Typography>
+						<div className="flex h-7 items-center sm:h-9">
+							<Skeleton className="h-5 w-64 max-w-full sm:h-7" />
+						</div>
+						<Skeleton className="h-4 w-28" />
+					</div>
+				</div>
+				<div className="border-primary-200 flex flex-col gap-6 rounded-lg border bg-white px-4 py-6 sm:px-7.5 sm:pt-7 sm:pb-7.5">
+					<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+						<div className="flex h-7 items-center max-sm:justify-center">
+							<Skeleton className="h-5 w-64 max-w-full" />
+						</div>
+						<Skeleton className="h-9 w-full lg:w-72" />
+					</div>
+					<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
+						<div className="lg:shrink-0">
+							<RankingPodiumSkeleton />
+						</div>
+						<div className="bg-primary-100 border-primary-200 flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl border p-3 sm:p-4">
+							<div className="text-primary-800 flex h-11 items-center gap-3 pr-4 pl-3 text-xs">
+								<span className="flex w-11 justify-center">Rank</span>
+								<span className="flex-1">Nama</span>
+								<span>Skor</span>
+							</div>
+							<RankingRowsSkeleton withTarget={level === "utbk"} />
+						</div>
+					</div>
+				</div>
+			</section>
 		);
 	}
 
@@ -109,23 +137,39 @@ function RankingPosition({ tryoutId }: { tryoutId: number }) {
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<Typography>Posisimu saat ini</Typography>
 				{isPending ? (
-					<Skeleton className="h-9 w-64" />
+					<>
+						<div className="flex h-7 items-center sm:h-9">
+							<Skeleton className="h-5 w-64 max-w-full sm:h-7" />
+						</div>
+						<Skeleton className="h-4 w-28" />
+					</>
 				) : (
-					<p className="text-primary-800 text-xl font-bold sm:text-3xl">
-						{myRank ? `#${myRank.rank} dari ${formatCount(myRank.totalParticipants)} peserta` : "Belum masuk peringkat"}
-					</p>
-				)}
-				{myRank && (
-					<Typography variant="caption" tone="accent">
-						Top {myRank.percentile}% peserta
-					</Typography>
+					<>
+						<p className="text-primary-800 text-xl font-bold tabular-nums sm:text-3xl">
+							{myRank
+								? `#${formatCount(myRank.rank)} dari ${formatCount(myRank.totalParticipants)} peserta`
+								: "Belum masuk peringkat"}
+						</p>
+						{myRank && (
+							<Typography variant="caption" tone="accent" tabularNums>
+								Top {formatScore(myRank.percentile)}% peserta
+							</Typography>
+						)}
+					</>
 				)}
 			</div>
-			{myRank && (
+			{isPending ? (
 				<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
 					<Typography>Skor resmimu</Typography>
-					<p className="text-primary-800 text-3xl font-bold tabular-nums">{formatCount(myRank.score)}</p>
+					<Skeleton className="h-9 w-24" />
 				</div>
+			) : (
+				myRank && (
+					<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
+						<Typography>Skor resmimu</Typography>
+						<p className="text-primary-800 text-3xl font-bold tabular-nums">{formatCount(myRank.score)}</p>
+					</div>
+				)
 			)}
 		</div>
 	);
@@ -216,7 +260,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 					</div>
 
 					{ranking.isPending ? (
-						ROW_SKELETON_KEYS.map((key) => <Skeleton key={key} className="h-11 w-full" />)
+						<RankingRowsSkeleton withTarget={level === "utbk"} />
 					) : items.length === 0 ? (
 						<div className="px-3 py-8">
 							<Typography tone="muted" className="text-center">
@@ -289,6 +333,28 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 	);
 }
 
+function RankingRowsSkeleton({ withTarget = false }: { withTarget?: boolean }) {
+	return (
+		<ol aria-hidden className="flex flex-col gap-1.5">
+			{ROW_SKELETON_KEYS.map((key) => (
+				<li
+					key={key}
+					className={cn("flex min-h-11 items-center gap-3 rounded-xl border py-2 pr-4 pl-3", ROW_STYLES.default.row)}
+				>
+					<span className="flex min-w-11 shrink-0 justify-center">
+						<Skeleton className="size-7" />
+					</span>
+					<span className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
+						<Skeleton className="h-3.5 w-40 max-w-full" />
+						{withTarget && <Skeleton className="h-3 w-56 max-w-full" />}
+					</span>
+					<Skeleton className="h-3.5 w-10 shrink-0" />
+				</li>
+			))}
+		</ol>
+	);
+}
+
 type RankingRowProps = {
 	rank: number;
 	name: string;
@@ -306,15 +372,15 @@ function RankingRow({ rank, name, score, target, isSelf }: RankingRowProps) {
 			aria-current={isSelf ? "true" : undefined}
 			className={cn("flex min-h-11 items-center gap-3 rounded-xl border py-2 pr-4 pl-3 text-sm", style.row)}
 		>
-			<span className="flex w-11 shrink-0 justify-center">
+			<span className="flex min-w-11 shrink-0 justify-center">
 				<span
 					className={cn(
-						"flex size-7 items-center justify-center rounded-full tabular-nums",
+						"flex h-7 min-w-7 items-center justify-center rounded-full px-1.5 tabular-nums",
 						medal && !isSelf && style.badge,
 						medal && isSelf && ROW_STYLES[medal].badge,
 					)}
 				>
-					{rank}
+					{formatCount(rank)}
 				</span>
 			</span>
 			<span className="flex min-w-0 flex-1 flex-col">

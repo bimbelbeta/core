@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
-import { formatRupiah } from "@/lib/formatter";
+import { formatRupiah, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AddProgramDialog } from "./-components/add-program-dialog";
@@ -91,14 +91,14 @@ function RouteComponent() {
 	if (isUniversityLoading) {
 		return (
 			<AdminPageRoot>
-				<AdminPageContent>
-					<div className="flex items-center gap-2">
-						<Skeleton className="size-8" />
-						<div className="flex flex-col gap-1">
-							<Skeleton className="h-5 w-40" />
-							<Skeleton className="h-4 w-56" />
-						</div>
+				<AdminPageHeader actions={<Skeleton className="h-8 w-32" />}>
+					<div className="space-y-1.5">
+						<Skeleton className="h-4 w-28" />
+						<Skeleton className="h-7 w-56" />
 					</div>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<Skeleton className="h-80 w-full" />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);
@@ -166,7 +166,7 @@ function RouteComponent() {
 							>
 								{programs?.items.map((prog) => (
 									<AdminTableRow key={prog.id}>
-										<AdminTableCell>
+										<AdminTableCell className="min-w-60 whitespace-normal">
 											<Button
 												type="button"
 												variant="link"
@@ -175,14 +175,16 @@ function RouteComponent() {
 													setEditProgram(prog);
 													setIsEditDialogOpen(true);
 												}}
-												className="after:absolute after:inset-0 active:scale-none"
+												className="text-left whitespace-normal after:absolute after:inset-0 active:scale-none"
 											>
 												{prog.studyProgram.name}
 											</Button>
 										</AdminTableCell>
 										<AdminTableCell variant="muted">{prog.studyProgram.category ?? "—"}</AdminTableCell>
 										<AdminTableCell className="hidden text-right sm:table-cell">
-											<span className="font-semibold tabular-nums">{prog.averageScore}</span>
+											<span className="font-semibold tabular-nums">
+												{prog.averageScore === null ? "–" : formatScore(prog.averageScore)}
+											</span>
 										</AdminTableCell>
 										<AdminTableCell className="hidden text-right md:table-cell">
 											<span className="tabular-nums">{prog.tuition ? formatRupiah(prog.tuition) : "—"}</span>

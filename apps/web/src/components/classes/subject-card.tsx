@@ -1,34 +1,22 @@
 import { isSubjectPremium } from "@bimbelbeta/contract/common/feature-flags";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
-import { ArrowRightIcon, LockIcon, LockKeyIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, LockIcon, LockKeyIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
-import { useIsAdmin } from "@/hooks/use-is-admin";
 import { authClient } from "@/lib/auth-client";
+import { gradeLabel } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
 import type { SubjectListItem } from "./classes-types";
-import { DeleteSubjectDialog } from "./delete-subject-dialog";
-import { EditSubjectDialog } from "./edit-subject-dialog";
 
 export function SubjectCard({ subject }: { subject: SubjectListItem }) {
-	const [editOpen, setEditOpen] = useState(false);
-	const [deleteOpen, setDeleteOpen] = useState(false);
-	const isAdmin = useIsAdmin();
 	const session = authClient.useSession();
 	const userIsPremium = hasActivePremium(session.data?.user?.premiumExpiresAt);
-	const role = isAdmin ? "admin" : "user";
-	const isPremiumSubject = isSubjectPremium(subject?.order ?? 1, role, userIsPremium);
-	const isLocked = !isAdmin && isPremiumSubject;
-	const gradeLabel =
-		subject.category === "utbk"
-			? "SMA kelas 12"
-			: `${subject.category.toUpperCase()} kelas ${subject.gradeLevel ?? "-"}`;
+	const isLocked = isSubjectPremium(subject?.order ?? 1, session.data?.user?.role, userIsPremium);
 	const badges = (
 		<>
 			<Badge variant="navy">{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>
@@ -41,7 +29,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 			{isLocked && (
 				<>
 					<div className="absolute inset-0 z-5 bg-black/40" />
-					<div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 transition-opacity duration-300">
+					<div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40">
 						<div className="flex items-center justify-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 backdrop-blur-sm">
 							<LockKeyIcon size={16} className="text-white" weight="fill" />
 							<span className="text-xs font-semibold text-white">Premium dulu yuk!</span>
@@ -53,11 +41,11 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 
 			<div className="flex items-end justify-between gap-4 sm:items-center">
 				<div className="min-w-0">
-					<Typography truncate variant="subtitle1" weight="bold" title={subject.name}>
+					<Typography variant="subtitle1" weight="bold" title={subject.name} clampTwoLines>
 						{subject.name}
 					</Typography>
 					<Typography variant="caption" tone="default">
-						{gradeLabel}
+						{gradeLabel(subject.category, subject.gradeLevel)}
 					</Typography>
 				</div>
 
@@ -69,49 +57,48 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 					<div className="flex shrink-0 flex-col items-end gap-4">
 						<div className="hidden gap-4.5 sm:flex">{badges}</div>
 
-						<div className="flex items-center gap-1.5">
-							{isAdmin && (
-								<>
-									<Button
-										type="button"
-										size="icon-md"
-										variant="outline"
-										aria-label={`Edit ${subject.name}`}
-										onClick={() => setEditOpen(true)}
-										className="z-10"
-									>
-										<PencilSimpleIcon size={20} weight="bold" />
-									</Button>
-									<Button
-										type="button"
-										size="icon-md"
-										variant="destructive"
-										aria-label={`Hapus ${subject.name}`}
-										onClick={() => setDeleteOpen(true)}
-										className="z-10"
-									>
-										<TrashIcon size={20} weight="bold" />
-									</Button>
-								</>
+						<Link
+							to="/classes/$subjectId"
+							params={{ subjectId: subject.id.toString() }}
+							aria-label={`Buka ${subject.name}`}
+							className={cn(
+								buttonVariants({ size: "icon-md" }),
+								"bg-secondary-700 hover:bg-secondary-800 z-10 rounded-lg",
 							)}
-							<Link
-								to={isAdmin ? "/admin/classes/$subjectId" : "/classes/$subjectId"}
-								params={{ subjectId: subject.id.toString() }}
-								aria-label={`Buka ${subject.name}`}
-								className={cn(
-									buttonVariants({ size: "icon-md" }),
-									"bg-secondary-700 hover:bg-secondary-800 z-10 rounded-lg",
-								)}
-							>
-								<ArrowRightIcon size={20} weight="bold" />
-							</Link>
-						</div>
+						>
+							<ArrowRightIcon size={20} weight="bold" />
+						</Link>
 					</div>
 				)}
 			</div>
+		</Card>
+	);
+}
 
-			<EditSubjectDialog open={editOpen} onOpenChange={setEditOpen} subject={subject} />
-			<DeleteSubjectDialog open={deleteOpen} onOpenChange={setDeleteOpen} subject={subject} />
+export function SubjectCardSkeleton() {
+	return (
+		<Card variant="subject" aria-hidden>
+			<div className="flex justify-end sm:hidden">
+				<Skeleton className="h-5.5 w-14" />
+			</div>
+
+			<div className="flex items-end justify-between gap-4 sm:items-center">
+				<div className="min-w-0 flex-1 space-y-1">
+					<div className="flex h-7.5 items-center">
+						<Skeleton className="h-6 w-56 max-w-full" />
+					</div>
+					<div className="flex h-4 items-center">
+						<Skeleton className="h-3 w-24" />
+					</div>
+				</div>
+
+				<div className="flex shrink-0 flex-col items-end gap-4">
+					<Skeleton className="hidden h-5.5 w-14 sm:block" />
+					<div className={cn(buttonVariants({ size: "icon-md" }), "bg-secondary-700 rounded-lg text-white")}>
+						<ArrowRightIcon size={20} weight="bold" />
+					</div>
+				</div>
+			</div>
 		</Card>
 	);
 }

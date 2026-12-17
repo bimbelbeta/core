@@ -14,15 +14,20 @@ type TypographyProps<T extends React.ElementType> = {
 	tone?: TypographyTone;
 	weight?: TypographyWeight;
 	truncate?: boolean;
+	clampTwoLines?: boolean;
 	tabularNums?: boolean;
 	as?: T;
-} & Omit<React.ComponentPropsWithoutRef<T>, "as" | "variant" | "tone" | "weight" | "truncate" | "tabularNums">;
+} & Omit<
+	React.ComponentPropsWithoutRef<T>,
+	"as" | "variant" | "tone" | "weight" | "truncate" | "clampTwoLines" | "tabularNums"
+>;
 
 function Typography<T extends React.ElementType = "p">({
 	variant = "body",
 	tone,
 	weight,
 	truncate,
+	clampTwoLines,
 	tabularNums,
 	as,
 	className,
@@ -39,6 +44,7 @@ function Typography<T extends React.ElementType = "p">({
 				typographyTones[tone ?? config.tone],
 				weight && typographyWeights[weight],
 				truncate && "truncate",
+				clampTwoLines && "line-clamp-2",
 				tabularNums && "tabular-nums",
 				className,
 			)}

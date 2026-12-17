@@ -4,11 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import {
 	AdminBackButton,
+	AdminInfoListSkeleton,
 	AdminPageContent,
 	AdminPageHeader,
 	AdminPageRoot,
-	AdminPageSkeleton,
 	AdminSection,
+	AdminTitleSkeleton,
 } from "@/components/admin/admin-page";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
@@ -22,9 +23,11 @@ import {
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
 import { Copyable } from "@/components/ui/copyable";
+import { Skeleton } from "@/components/ui/skeleton";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { formatDate, formatTimestamp, referralStatus } from "../-utils";
@@ -41,7 +44,43 @@ export function ReferralDetailPage() {
 	const handleBack = () => navigate({ to: "/admin/referrals" });
 
 	if (isLoading) {
-		return <AdminPageSkeleton />;
+		return (
+			<AdminPageRoot>
+				<AdminPageHeader>
+					<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+					<AdminTitleSkeleton />
+					<div className="flex h-5 items-center">
+						<Skeleton className="h-3.5 w-36" />
+					</div>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<div className="grid gap-4 md:grid-cols-2">
+						<AdminSection title="Informasi Kode">
+							<AdminInfoListSkeleton labels={["Penggunaan", "Durasi Premium", "Berlaku Hingga"]} />
+						</AdminSection>
+						<AdminSection title="Ringkasan">
+							<AdminInfoListSkeleton labels={["Total pengguna", "Pengguna premium aktif"]} />
+						</AdminSection>
+					</div>
+					<AdminSection title="Pengguna yang Menukarkan Kode">
+						<AdminTableRoot>
+							<AdminTable>
+								<AdminTableHeader>
+									<AdminTableHead>Nama</AdminTableHead>
+									<AdminTableHead>Email</AdminTableHead>
+									<AdminTableHead>Status Premium</AdminTableHead>
+									<AdminTableHead>Premium Berakhir</AdminTableHead>
+									<AdminTableHead>Ditukar Pada</AdminTableHead>
+								</AdminTableHeader>
+								<AdminTableBody columns={5} isLoading loadingRows={4}>
+									{null}
+								</AdminTableBody>
+							</AdminTable>
+						</AdminTableRoot>
+					</AdminSection>
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
 	}
 
 	if (!data) {
@@ -78,7 +117,8 @@ export function ReferralDetailPage() {
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Penggunaan</span>
 								<span className="font-semibold tabular-nums">
-									{referralCode.usageCount} / {referralCode.maxUsages ?? "∞"}
+									{formatCount(referralCode.usageCount)} /{" "}
+									{referralCode.maxUsages === null ? "∞" : formatCount(referralCode.maxUsages)}
 								</span>
 							</div>
 							<div className="flex justify-between">

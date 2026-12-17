@@ -12,7 +12,7 @@ export function GuidelineActivity({ level }: { level: "tka" | "utbk" }) {
 				to="/tryout"
 				search={{ level, tab: "daftar" }}
 				resetScroll={false}
-				className="rounded-default border-secondary-500 bg-secondary-100 hover:border-secondary-700 flex min-h-21.5 w-full items-center justify-between gap-4 border-2 px-5 py-4 transition-colors sm:px-7"
+				className="rounded-default border-secondary-500 bg-secondary-100 hover:border-secondary-700 flex min-h-21.5 w-full items-center justify-between gap-4 border-2 px-5 py-4 transition duration-150 ease-(--ease-out) active:scale-99 sm:px-7"
 			>
 				<Typography variant="subtitle1" tone="accent" as="span">
 					Mulai Tryout Sekarang

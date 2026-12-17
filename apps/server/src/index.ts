@@ -52,7 +52,11 @@ function createS3Router(): Router {
 function getCorsOrigins(): string[] {
 	return [
 		process.env.CORS_ORIGIN || "http://localhost:3000",
-		...(process.env.TRUSTED_ORIGINS ? process.env.TRUSTED_ORIGINS.split(",").map((origin) => origin.trim()) : []),
+		...(process.env.TRUSTED_ORIGINS
+			? process.env.TRUSTED_ORIGINS.split(",")
+					.map((origin) => origin.trim())
+					.filter(Boolean)
+			: []),
 	];
 }
 
@@ -63,7 +67,7 @@ app.use(
 	"/*",
 	cors({
 		origin: getCorsOrigins(),
-		allowMethods: ["GET", "POST", "PUT", "PATCH", "OPTIONS"],
+		allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 		allowHeaders: ["Content-Type", "Authorization", "Content-Length"],
 		credentials: true,
 	}),
@@ -92,8 +96,18 @@ export const rpcHandler = new RPCHandler(appRouter, {
 	interceptors: [onError(logUnexpectedError)],
 });
 
+let cachedS3Router: ReturnType<typeof createS3Router> | null = null;
+function getS3Router() {
+	cachedS3Router ??= createS3Router();
+	return cachedS3Router;
+}
+
+app.get("/", (context) => {
+	return context.text("OK");
+});
+
 app.post("/upload", async (context) => {
-	return handleRequest(context.req.raw, createS3Router());
+	return handleRequest(context.req.raw, getS3Router());
 });
 
 app.use("/*", async (requestContext, next) => {
@@ -118,10 +132,6 @@ app.use("/*", async (requestContext, next) => {
 	}
 
 	await next();
-});
-
-app.get("/", (context) => {
-	return context.text("OK");
 });
 
 if (process.env.NODE_ENV === "production") {

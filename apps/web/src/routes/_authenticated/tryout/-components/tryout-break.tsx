@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamUnit } from "../-hooks/use-exam-unit";
@@ -54,7 +55,14 @@ export function TryoutBreak() {
 	useEffect(() => {
 		if (!isBreakOver || !nextSubtest || autoStartedSubtestIdRef.current === nextSubtest.id) return;
 		autoStartedSubtestIdRef.current = nextSubtest.id;
-		startSubtest({ tryoutId, subtestId: nextSubtest.id });
+		startSubtest(
+			{ tryoutId, subtestId: nextSubtest.id },
+			{
+				onError: () => {
+					autoStartedSubtestIdRef.current = null;
+				},
+			},
+		);
 	}, [isBreakOver, nextSubtest, startSubtest, tryoutId]);
 
 	if (!data || !nextSubtest) return null;
@@ -65,11 +73,12 @@ export function TryoutBreak() {
 				<span className="bg-primary-100 text-secondary-800 rounded-full px-3.5 py-1.5 text-xs">
 					Jeda antar {unitLower}
 				</span>
-				<Typography as="h2" variant="subtitle1">
+				<Typography as="h2" variant="subtitle1" tabularNums>
 					{unit} {data.completedSubtests} selesai, istirahat sebentar
 				</Typography>
-				<Typography tone="muted">
-					{unit} berikutnya: {nextSubtest.name} ({nextSubtest.questionCount} soal · {nextSubtest.duration} menit)
+				<Typography tone="muted" tabularNums>
+					{unit} berikutnya: {nextSubtest.name} ({formatCount(nextSubtest.questionCount)} soal · {nextSubtest.duration}{" "}
+					menit)
 				</Typography>
 				<p role="timer" className="text-secondary-700 text-6xl font-bold tabular-nums sm:text-7xl">
 					{formatBreakCountdown(remainingMs)}

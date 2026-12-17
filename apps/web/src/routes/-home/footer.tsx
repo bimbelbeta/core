@@ -18,8 +18,8 @@ export default function Footer() {
 				<Image
 					src={BACKGROUND_IMAGE}
 					alt="background"
-					width={500}
-					height={500}
+					width={623}
+					height={400}
 					className="absolute inset-0 size-full object-cover object-top xl:-translate-y-1/10"
 				/>
 			</div>
@@ -88,7 +88,6 @@ export default function Footer() {
 								rel="noopener noreferrer"
 							>
 								<Image
-									// src="/icons/OmahTI.webp"
 									src="/omahti.svg"
 									alt="OmahTI"
 									width={111}

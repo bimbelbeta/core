@@ -5,6 +5,7 @@ import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
+	DialogBody,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
@@ -49,36 +50,38 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 				onOpenChange(value);
 			}}
 		>
-			<DialogContent size="lg">
+			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Edit Role</DialogTitle>
-					<DialogDescription>Ubah role untuk user "{userName}"</DialogDescription>
 				</DialogHeader>
-				<AdminFieldRow label="Role baru" htmlFor="edit-role" hint={`Saat ini ${currentRole}`}>
-					<Select
-						value={role}
-						onValueChange={(val) => {
-							if (isValidRole(val)) setRole(val);
-						}}
-					>
-						<SelectTrigger id="edit-role" className="w-full">
-							<SelectValue placeholder="Pilih role" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value={ROLES.USER}>User</SelectItem>
-							<SelectItem value={ROLES.ADMIN}>Admin</SelectItem>
-							<SelectItem value={ROLES.SUPER_ADMIN}>Superadmin</SelectItem>
-						</SelectContent>
-					</Select>
-				</AdminFieldRow>
+				<DialogBody>
+					<DialogDescription>Ubah role untuk user "{userName}"</DialogDescription>
+					<AdminFieldRow label="Role baru" htmlFor="edit-role" hint={`Saat ini ${currentRole}`}>
+						<Select
+							value={role}
+							onValueChange={(val) => {
+								if (isValidRole(val)) setRole(val);
+							}}
+						>
+							<SelectTrigger id="edit-role" className="w-full">
+								<SelectValue placeholder="Pilih role" />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value={ROLES.USER}>User</SelectItem>
+								<SelectItem value={ROLES.ADMIN}>Admin</SelectItem>
+								<SelectItem value={ROLES.SUPER_ADMIN}>Superadmin</SelectItem>
+							</SelectContent>
+						</Select>
+					</AdminFieldRow>
+				</DialogBody>
 				<DialogFooter>
 					<Button
 						size="xs"
 						isPending={updateMutation.isPending}
 						onClick={() => updateMutation.mutate({ userId, role })}
-						disabled={updateMutation.isPending || role === currentRole}
+						disabled={role === currentRole}
 					>
-						{"Simpan"}
+						Simpan
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -1,19 +1,9 @@
 import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
-import {
-	BookIcon,
-	CaretRightIcon,
-	FileIcon,
-	LockIcon,
-	PencilSimpleIcon,
-	TrashIcon,
-	VideoCameraIcon,
-} from "@phosphor-icons/react";
+import { BookIcon, CaretRightIcon, FileIcon, LockIcon, VideoCameraIcon } from "@phosphor-icons/react";
 import { Link, useParams } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { SortableHandle } from "@/components/ui/sortable-list";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
-import { useIsAdmin } from "@/hooks/use-is-admin";
 import { cn } from "@/lib/utils";
 import type { ContentActionItem, ContentListItem } from "./classes-types";
 
@@ -44,36 +34,27 @@ const CONTENT_ACTIONS = [
 export function ContentCard({
 	item,
 	index,
-	onEdit,
-	onDelete,
 	completed,
-	sortable,
 	userIsPremium,
 	userRole,
 	subtestOrder,
 }: {
 	item: ContentListItem;
 	index: number;
-	onEdit?: () => void;
-	onDelete?: () => void;
 	completed?: boolean;
-	sortable?: boolean;
 	userIsPremium?: boolean;
 	userRole?: string;
 	subtestOrder?: number;
 }) {
-	const isAdmin = useIsAdmin();
 	const { subjectId } = useParams({ from: "/_authenticated/classes/$subjectId/" });
-	const basePath = isAdmin ? "/admin/classes" : "/classes";
-	const isPremiumContent =
-		!isAdmin && !canAccessContent(userIsPremium ?? false, userRole, subtestOrder ?? 1, item.order);
+	const isPremiumContent = !canAccessContent(userIsPremium ?? false, userRole, subtestOrder ?? 1, item.order);
 
 	const params = {
 		subjectId,
 		contentId: item.id.toString(),
 	};
 
-	const showCompleted = !isAdmin && Boolean(completed) && !isPremiumContent;
+	const showCompleted = Boolean(completed) && !isPremiumContent;
 
 	return (
 		<Card
@@ -83,58 +64,28 @@ export function ContentCard({
 		>
 			{isPremiumContent && <PremiumLockOverlay />}
 
-			<ContentCardHeader
-				title={item.title}
-				index={index}
-				isAdmin={isAdmin}
-				sortable={sortable}
-				onEdit={onEdit}
-				onDelete={onDelete}
-			/>
+			<div className="flex flex-row justify-between gap-3 sm:items-start">
+				<div className="flex min-w-0 flex-1 items-start gap-3">
+					<div className="text-neutral-1000 flex h-7 w-8 shrink-0 items-center justify-center rounded-sm border border-neutral-300 bg-white text-xs font-bold tabular-nums sm:h-11 sm:w-13 sm:text-xl">
+						{index + 1}
+					</div>
+
+					<div className="flex min-w-0 self-center pl-2 sm:pl-5">
+						<Typography variant="subtitle2" weight="bold" as="p">
+							{item.title}
+						</Typography>
+					</div>
+				</div>
+			</div>
 
 			<ContentActionLinks
 				item={item}
-				basePath={basePath}
+				basePath="/classes"
 				params={params}
 				isPremiumContent={isPremiumContent}
 				cardCompleted={showCompleted}
 			/>
 		</Card>
-	);
-}
-
-function ContentCardHeader({
-	title,
-	index,
-	isAdmin,
-	sortable,
-	onEdit,
-	onDelete,
-}: {
-	title: string;
-	index: number;
-	isAdmin: boolean;
-	sortable?: boolean;
-	onEdit?: () => void;
-	onDelete?: () => void;
-}) {
-	return (
-		<div className="flex flex-row justify-between gap-3 sm:items-start">
-			<div className="flex min-w-0 flex-1 items-start gap-3">
-				{isAdmin && sortable && <SortableHandle className="mt-0.5" />}
-				<div className="text-neutral-1000 flex h-7 w-8 shrink-0 items-center justify-center rounded-sm border border-neutral-300 bg-white text-xs font-bold tabular-nums sm:h-11 sm:w-13 sm:text-xl">
-					{index + 1}
-				</div>
-
-				<div className="flex min-w-0 self-center pl-2 sm:pl-5">
-					<Typography variant="subtitle2" weight="bold" as="p">
-						{title}
-					</Typography>
-				</div>
-			</div>
-
-			{isAdmin && <ContentCardAdminActions title={title} onEdit={onEdit} onDelete={onDelete} />}
-		</div>
 	);
 }
 
@@ -158,6 +109,8 @@ export function ContentActionLinks({
 					key={key}
 					to={`${basePath}/$subjectId/$contentId/${key}`}
 					params={params}
+					tabIndex={isPremiumContent ? -1 : undefined}
+					aria-disabled={isPremiumContent || undefined}
 					className={cn(
 						"text-neutral-1000 flex h-11 min-w-33 shrink-0 items-center gap-2.5 rounded-sm border border-neutral-300 bg-white px-4 text-xs transition-transform duration-150 ease-(--ease-out) active:scale-97 sm:min-w-46 sm:border-transparent sm:px-4.5",
 						desktopClassName(cardCompleted),
@@ -187,38 +140,22 @@ function PremiumLockOverlay() {
 	);
 }
 
-function ContentCardAdminActions({
-	title,
-	onEdit,
-	onDelete,
-}: {
-	title: string;
-	onEdit?: () => void;
-	onDelete?: () => void;
-}) {
-	if (!onEdit && !onDelete) return null;
-
+export function ContentCardSkeleton({ index }: { index: number }) {
 	return (
-		<div className="flex shrink-0 items-start gap-2 sm:flex-col sm:items-end">
-			<div className="flex items-center gap-1">
-				{onEdit && (
-					<Button type="button" variant="ghost" size="icon-xs" aria-label={`Edit ${title}`} onClick={onEdit}>
-						<PencilSimpleIcon className="size-4 lg:size-5" />
-					</Button>
-				)}
-
-				{onDelete && (
-					<Button
-						type="button"
-						variant="ghost-destructive"
-						size="icon-xs"
-						aria-label={`Hapus ${title}`}
-						onClick={onDelete}
-					>
-						<TrashIcon className="size-4 lg:size-5" />
-					</Button>
-				)}
+		<Card variant="content" aria-hidden>
+			<div className="flex min-w-0 items-start gap-3">
+				<div className="text-neutral-1000 flex h-7 w-8 shrink-0 items-center justify-center rounded-sm border border-neutral-300 bg-white text-xs font-bold tabular-nums sm:h-11 sm:w-13 sm:text-xl">
+					{index + 1}
+				</div>
+				<div className="flex h-7 min-w-0 flex-1 items-center pl-2 sm:h-11 sm:pl-5">
+					<Skeleton className="h-5 w-64 max-w-full" />
+				</div>
 			</div>
-		</div>
+
+			<div className="flex gap-3.5 overflow-hidden sm:gap-5">
+				<Skeleton className="h-11 w-33 shrink-0 sm:w-46" />
+				<Skeleton className="h-11 w-33 shrink-0 sm:w-46" />
+			</div>
+		</Card>
 	);
 }

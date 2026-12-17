@@ -1,6 +1,14 @@
 import { CheckCircleIcon, TrophyIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+	Dialog,
+	DialogBody,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Typography } from "@/components/ui/typography";
 import { formatDateLong } from "@/lib/format-date";
@@ -22,7 +30,7 @@ export function ReferralRow() {
 							{error}
 						</Typography>
 					) : success ? (
-						<Typography tone="accent" variant="caption" className="flex items-center">
+						<Typography tone="accent" variant="caption" tabularNums className="flex items-center">
 							<CheckCircleIcon className="mr-1 size-3.5 shrink-0" weight="fill" />
 							{success.premiumDays} hari ditambahkan · aktif hingga {formatDateLong(new Date(success.premiumExpiresAt))}
 						</Typography>
@@ -59,37 +67,33 @@ export function ReferralRow() {
 			</form>
 
 			<Dialog open={celebrate} onOpenChange={(open) => !open && dismissCelebration()}>
-				<DialogContent size="sm" showCloseButton={false} className="text-center sm:max-w-xs">
+				<DialogContent size="xs" showCloseButton={false}>
 					{success && (
-						<div className="flex flex-col items-center gap-3 py-1">
-							<div className="animate-pop bg-primary-100 text-primary-800 flex size-12 items-center justify-center rounded-full">
-								<TrophyIcon className="size-6" weight="fill" />
-							</div>
-
-							<div>
-								<DialogHeader className="items-center text-center sm:text-center">
-									<DialogTitle render={<Typography weight="semibold" variant="subtitle3" />}>
-										Kamu sekarang Premium
-									</DialogTitle>
-									<DialogDescription render={<div />}>
-										<div className="flex flex-col gap-0.5 text-center">
-											<Typography weight="medium" as="span">
-												{success.premiumDays} hari ditambahkan
-											</Typography>
-											<Typography as="span" variant="caption">
-												Aktif hingga {formatDateLong(new Date(success.premiumExpiresAt))}
-											</Typography>
-										</div>
-									</DialogDescription>
-								</DialogHeader>
-							</div>
-
-							<div className="w-full">
+						<>
+							<DialogHeader className="items-center text-center">
+								<DialogTitle>Kamu sekarang Premium</DialogTitle>
+							</DialogHeader>
+							<DialogBody className="items-center text-center">
+								<div className="animate-pop bg-primary-100 text-primary-800 flex size-12 items-center justify-center rounded-full">
+									<TrophyIcon className="size-6" weight="fill" />
+								</div>
+								<DialogDescription render={<div />}>
+									<div className="flex flex-col gap-0.5 text-center">
+										<Typography weight="medium" as="span" tabularNums>
+											{success.premiumDays} hari ditambahkan
+										</Typography>
+										<Typography as="span" variant="caption">
+											Aktif hingga {formatDateLong(new Date(success.premiumExpiresAt))}
+										</Typography>
+									</div>
+								</DialogDescription>
+							</DialogBody>
+							<DialogFooter>
 								<Button size="sm" className="w-full" onClick={dismissCelebration}>
 									Mantap
 								</Button>
-							</div>
-						</div>
+							</DialogFooter>
+						</>
 					)}
 				</DialogContent>
 			</Dialog>

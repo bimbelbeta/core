@@ -21,6 +21,7 @@ import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
+import { formatCount } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { useTryoutsList } from "../-hooks/use-tryouts-list";
 import { AddTryoutDialog } from "./add-tryout-dialog";
@@ -145,8 +146,8 @@ export function TryoutsListPage() {
 											subtitle={
 												<>
 													<span>{SUBJECT_CATEGORY_LABELS[tryout.category]}</span>
-													<span>· {tryout.subtestCount} subtest</span>
-													<span>· {tryout.attemptCount} percobaan</span>
+													<span>· {formatCount(tryout.subtestCount)} subtest</span>
+													<span>· {formatCount(tryout.attemptCount)} percobaan</span>
 												</>
 											}
 										/>

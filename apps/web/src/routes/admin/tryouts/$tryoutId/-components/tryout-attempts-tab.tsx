@@ -19,6 +19,7 @@ import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { formatDateTime } from "@/lib/format-date";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { ExportAttemptsButton } from "./export-attempts-button";
@@ -146,7 +147,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 													<span className="text-muted-foreground text-meta">-</span>
 												) : (
 													<span className="text-foreground flex size-7 items-center justify-center rounded-full bg-neutral-200/60 text-xs font-semibold tabular-nums">
-														{attempt.rank}
+														{attempt.rank === null ? "–" : formatCount(attempt.rank)}
 													</span>
 												)}
 											</AdminTableCell>

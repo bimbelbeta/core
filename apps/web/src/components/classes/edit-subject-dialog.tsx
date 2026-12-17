@@ -19,7 +19,8 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 		orpc.admin.subject.update.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries();
+				queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
+				queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
 				onOpenChange(false);
 			},
 			onError: (error) => {
@@ -44,7 +45,6 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 			open={open}
 			onOpenChange={onOpenChange}
 			title="Edit Subject"
-			description="Perbarui informasi kelas."
 			defaultValues={defaultValues}
 			onSubmit={(payload) => updateMutation.mutateAsync({ id: subject.id, ...payload })}
 		/>

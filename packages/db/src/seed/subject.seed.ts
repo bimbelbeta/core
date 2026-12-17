@@ -468,7 +468,7 @@ const CONTENT_DATA = [
 		),
 	},
 	{
-		subjectId: 15,
+		subjectId: 12,
 		title: "Aljabar dan Persamaan Linear",
 		order: 1,
 		noteContent: doc(
@@ -482,7 +482,7 @@ const CONTENT_DATA = [
 		),
 	},
 	{
-		subjectId: 15,
+		subjectId: 12,
 		title: "Pythagoras dan Teorema Pythagoras",
 		order: 2,
 		noteContent: doc(
@@ -496,7 +496,7 @@ const CONTENT_DATA = [
 		),
 	},
 	{
-		subjectId: 22,
+		subjectId: 17,
 		title: "Fungsi dan Grafik",
 		order: 1,
 		noteContent: doc(
@@ -512,7 +512,7 @@ const CONTENT_DATA = [
 		),
 	},
 	{
-		subjectId: 22,
+		subjectId: 17,
 		title: "Trigonometri",
 		order: 2,
 		noteContent: doc(
@@ -525,7 +525,7 @@ const CONTENT_DATA = [
 		),
 	},
 	{
-		subjectId: 22,
+		subjectId: 17,
 		title: "Limit Fungsi",
 		order: 3,
 		noteContent: doc(
@@ -541,7 +541,7 @@ const CONTENT_DATA = [
 		),
 	},
 	{
-		subjectId: 25,
+		subjectId: 20,
 		title: "Gerak Lurus",
 		order: 1,
 		noteContent: doc(
@@ -558,7 +558,7 @@ const CONTENT_DATA = [
 		),
 	},
 	{
-		subjectId: 25,
+		subjectId: 20,
 		title: "Hukum Newton",
 		order: 2,
 		noteContent: doc(

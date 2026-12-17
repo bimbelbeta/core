@@ -89,10 +89,11 @@ export function createUserService({
 		},
 
 		async getUser(userId: string) {
-			const userData = await userRepository.getUserById(userId);
+			const [userData, creditHistory] = await Promise.all([
+				userRepository.getUserById(userId),
+				userRepository.getCreditHistoryByUserId(userId, 10),
+			]);
 			if (!userData) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
-
-			const creditHistory = await userRepository.getCreditHistoryByUserId(userId, 10);
 
 			return {
 				user: userData,
@@ -101,9 +102,6 @@ export function createUserService({
 		},
 
 		async updateUser(userId: string, input: UpdateUserInput) {
-			const existingUser = await userRepository.getUserById(userId);
-			if (!existingUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
-
 			const updateData: {
 				role?: Role;
 				premiumExpiresAt?: Date | null;

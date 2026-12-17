@@ -1,9 +1,8 @@
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
+	DialogBody,
 	DialogContent,
 	DialogDescription,
 	DialogHeader,
@@ -60,12 +59,12 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogTrigger render={<Button size="xs" />}>Tambah prodi</DialogTrigger>
-			<DialogContent size="lg" className="flex flex-col">
-				<DialogHeader className="shrink-0">
+			<DialogContent size="xl">
+				<DialogHeader>
 					<DialogTitle>Tambah Program Studi</DialogTitle>
 					<DialogDescription className="sr-only">Tambah program studi ke universitas ini.</DialogDescription>
 
-					<div className="flex flex-col gap-1 pt-1 pb-1">
+					<div className="flex flex-col gap-1 pt-1">
 						<div className="flex items-baseline justify-between gap-2">
 							<Typography variant="caption">
 								Langkah {step} dari {STEPS.length}
@@ -78,7 +77,10 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 							{STEPS.map((label, i) => (
 								<div
 									key={label}
-									className={cn("h-1 flex-1 rounded-full transition-colors", i < step ? "bg-primary" : "bg-muted")}
+									className={cn(
+										"h-1 flex-1 rounded-full transition-colors",
+										i < step ? "bg-primary" : "bg-primary-1000/10",
+									)}
 								/>
 							))}
 						</div>
@@ -86,47 +88,40 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 				</DialogHeader>
 
 				{step === 1 ? (
-					<Tabs
-						value={activeTab}
-						onValueChange={(value) => setActiveTab(value === "create" ? "create" : "search")}
-						className="flex min-h-0 flex-1 flex-col"
-					>
-						<TabsList className="shrink-0">
-							<TabsTrigger value="search">Cari Program</TabsTrigger>
-							<TabsTrigger value="create">Buat Baru</TabsTrigger>
-						</TabsList>
-						<TabsContent value="search" className="flex min-h-0 flex-1 flex-col">
-							<SearchProgramTab onProgramSelect={handleProgramSelect} />
-						</TabsContent>
-						<TabsContent value="create" className="-m-1 min-h-0 flex-1 overflow-y-auto">
-							<CreateProgramTab onProgramCreate={handleProgramSelect} />
-						</TabsContent>
-					</Tabs>
+					<DialogBody className="overflow-hidden">
+						<Tabs
+							value={activeTab}
+							onValueChange={(value) => setActiveTab(value === "create" ? "create" : "search")}
+							className="flex min-h-0 flex-1 flex-col"
+						>
+							<TabsList className="shrink-0">
+								<TabsTrigger value="search">Cari Program</TabsTrigger>
+								<TabsTrigger value="create">Buat Baru</TabsTrigger>
+							</TabsList>
+							<TabsContent value="search" className="flex min-h-0 flex-1 flex-col">
+								<SearchProgramTab onProgramSelect={handleProgramSelect} />
+							</TabsContent>
+							<TabsContent value="create" className="min-h-0 flex-1 overflow-y-auto">
+								<CreateProgramTab onProgramCreate={handleProgramSelect} />
+							</TabsContent>
+						</Tabs>
+					</DialogBody>
 				) : (
 					selectedProgram && (
-						<div className="-m-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1">
-							<div className="bg-muted/50 flex items-center gap-2.5 rounded-lg border px-3 py-2">
-								<div className="bg-primary/10 text-primary flex size-7 shrink-0 items-center justify-center rounded-md">
-									<MagnifyingGlassIcon className="size-3.5" />
-								</div>
-								<div className="min-w-0 flex-1">
+						<ProgramDetailsStep
+							universityId={universityId}
+							programId={selectedProgram.id}
+							onSuccess={handleSuccess}
+							onBack={handleBack}
+							summary={
+								<div className="bg-muted/50 rounded-lg border px-3 py-2">
 									<Typography truncate weight="medium" variant="body">
 										{selectedProgram.name}
 									</Typography>
 									<Typography variant="caption">Program studi terpilih</Typography>
 								</div>
-								<Badge variant="outline" className="shrink-0">
-									Langkah 2
-								</Badge>
-							</div>
-
-							<ProgramDetailsStep
-								universityId={universityId}
-								programId={selectedProgram.id}
-								onSuccess={handleSuccess}
-								onBack={handleBack}
-							/>
-						</div>
+							}
+						/>
 					)
 				)}
 			</DialogContent>

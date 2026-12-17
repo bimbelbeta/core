@@ -5,7 +5,7 @@ import {
 	ProductVariantSchema,
 } from "@bimbelbeta/contract/common/enums";
 import { FloppyDiskIcon, XIcon } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -47,16 +47,28 @@ const productVariantOptions = [{ value: "credits", label: "Credits" }];
 const monthOptions = months.map((month) => ({ value: String(month.value), label: month.label }));
 
 export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormProps) {
+	const queryClient = useQueryClient();
 	const createMutation = useMutation(
 		orpc.admin.products.create.mutationOptions({
-			onSuccess: (data) => toast.success(data.message),
+			onSuccess: (data) => {
+				queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() });
+				toast.success(data.message);
+			},
 			onError: (err) => toast.error(err.message),
 		}),
 	);
 
 	const updateMutation = useMutation(
 		orpc.admin.products.update.mutationOptions({
-			onSuccess: (data) => toast.success(data.message),
+			onSuccess: (data) => {
+				queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() });
+				if (initialData) {
+					queryClient.invalidateQueries({
+						queryKey: orpc.admin.products.find.queryKey({ input: { productId: initialData.id } }),
+					});
+				}
+				toast.success(data.message);
+			},
 			onError: (err) => toast.error(err.message),
 		}),
 	);

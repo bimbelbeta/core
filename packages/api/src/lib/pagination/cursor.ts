@@ -8,27 +8,18 @@ export function decodeCursor(encoded: string): string {
 	return Buffer.from(encoded, "base64url").toString("utf-8");
 }
 
-export function createDateCursor(date: Date): string {
-	return encodeCursor(date.toISOString());
-}
-
-export function parseDateCursor(cursor: string): Date {
-	const decoded = decodeCursor(cursor);
-	const date = new Date(decoded);
-	if (Number.isNaN(date.getTime())) {
-		throw new Error(`Invalid date cursor: ${decoded}`);
-	}
-	return date;
-}
-
 export function createIdCursor(id: number): string {
 	return encodeCursor(id.toString());
 }
 
 export function parseIdCursor(cursor: string): number {
-	const id = Number.parseInt(decodeCursor(cursor), 10);
-	if (Number.isNaN(id)) {
-		throw new Error(`Invalid id cursor: ${decodeCursor(cursor)}`);
+	const decoded = decodeCursor(cursor);
+	if (!/^-?\d+$/.test(decoded)) {
+		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+	}
+	const id = Number.parseInt(decoded, 10);
+	if (!Number.isSafeInteger(id)) {
+		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
 	}
 	return id;
 }
@@ -130,7 +121,7 @@ export interface PageInput {
 export function decodePageInput(input: PageInput | undefined, defaultLimit = 20) {
 	const cursor = input?.after ?? input?.before;
 	return {
-		limit: Math.min(input?.limit ?? defaultLimit, 100),
+		limit: Math.max(1, Math.min(input?.limit ?? defaultLimit, 100)),
 		backward: !!input?.before,
 		cursor,
 		hasCursor: !!cursor,

@@ -20,6 +20,7 @@ type ContentServiceDependencies = {
 		| "getPracticeQuestionLinksByContentId"
 		| "createPracticeQuestionLinks"
 		| "deletePracticeQuestionLinksByContentId"
+		| "replacePracticeQuestionLinks"
 		| "updatePracticeQuestionLinkOrders"
 		| "deletePracticeQuestionLinkAndReorder"
 	>;
@@ -94,12 +95,11 @@ export function createContentService({ contentRepository }: ContentServiceDepend
 		},
 
 		async setPracticeQuestions(contentItemId: number, questionIds: number[]) {
-			await contentRepository.deletePracticeQuestionLinksByContentId(contentItemId);
-			if (questionIds.length > 0) {
-				await contentRepository.createPracticeQuestionLinks(
-					questionIds.map((questionId, index) => ({ contentItemId, questionId, order: index + 1 })),
-				);
-			}
+			const uniqueQuestionIds = [...new Set(questionIds)];
+			await contentRepository.replacePracticeQuestionLinks(
+				contentItemId,
+				uniqueQuestionIds.map((questionId, index) => ({ contentItemId, questionId, order: index + 1 })),
+			);
 		},
 
 		async clearPracticeQuestions(contentItemId: number) {
@@ -149,7 +149,7 @@ export function createContentService({ contentRepository }: ContentServiceDepend
 			const existing = await contentRepository.getPracticeQuestionLinksByContentId(contentItemId);
 			const existingIds = new Set(existing.map((link) => link.questionId));
 			const maxOrder = existing.length > 0 ? Math.max(...existing.map((link) => link.order)) : 0;
-			const newQuestionIds = questionIds.filter((questionId) => !existingIds.has(questionId));
+			const newQuestionIds = [...new Set(questionIds)].filter((questionId) => !existingIds.has(questionId));
 			if (newQuestionIds.length === 0) return { addedCount: 0 };
 			await contentRepository.createPracticeQuestionLinks(
 				newQuestionIds.map((questionId, index) => ({

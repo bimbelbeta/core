@@ -19,7 +19,8 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 		orpc.admin.subject.create.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries();
+				queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
+				queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
 				onOpenChange(false);
 			},
 			onError: (error) => {
@@ -47,7 +48,6 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 			open={open}
 			onOpenChange={onOpenChange}
 			title="Tambah Subject"
-			description="Buat kelas baru untuk ditampilkan di daftar subject."
 			defaultValues={defaultValues}
 			onSubmit={(payload) => createMutation.mutateAsync(payload)}
 		/>

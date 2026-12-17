@@ -29,7 +29,7 @@ export default function Testimonial() {
 					<div className="mt-8 flex flex-wrap justify-center gap-x-10 gap-y-5 lg:mt-6 lg:gap-x-36">
 						{HOME_PAGE_CONTENT.stats.map((stat, index) => (
 							<div key={stat.id} data-reveal={index + 2} className="flex flex-col items-center gap-1 text-center">
-								<p className="text-secondary-700 text-4xl leading-normal font-bold lg:text-5xl lg:leading-normal">
+								<p className="text-secondary-700 text-4xl leading-normal font-bold tabular-nums lg:text-5xl lg:leading-normal">
 									{stat.value}
 								</p>
 								<p className="text-foreground max-w-36 text-sm lg:max-w-52 lg:text-xl lg:font-bold">{stat.desc}</p>

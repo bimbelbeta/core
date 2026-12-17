@@ -36,11 +36,38 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 				Hasil TryOut
 			</Typography>
 			{attempts.isPending ? (
-				<>
-					<Skeleton className="h-36 w-full sm:h-20" />
-					<Skeleton className="h-36 w-full sm:h-20" />
-					<Skeleton className="h-36 w-full sm:h-20" />
-				</>
+				<ul className="flex flex-col gap-2.5 sm:gap-3" aria-hidden>
+					{Array.from({ length: 3 }).map((_, i) => (
+						<li
+							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+							key={i.toString()}
+							className="border-secondary-500 bg-secondary-100 flex flex-wrap items-center gap-x-2 gap-y-2.5 rounded-xl border p-3.5 sm:flex-nowrap sm:gap-x-4 sm:rounded-lg sm:px-5 sm:py-4"
+						>
+							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
+								<div className="flex h-5 items-center sm:h-6">
+									<Skeleton className="h-4 w-48 max-w-full" />
+								</div>
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-32" />
+								</div>
+							</div>
+							<div className="flex shrink-0 flex-col items-end">
+								<span className="text-xs text-neutral-700">Total Skor</span>
+								<div className="flex h-7 items-center sm:h-8">
+									<Skeleton className="h-5 w-20 sm:h-6" />
+								</div>
+							</div>
+							<div className="flex w-full gap-2 sm:w-auto sm:gap-4">
+								<Button size="sm" className="flex-1 sm:flex-none" disabled>
+									Lihat Hasil
+								</Button>
+								<Button size="sm" variant="outline-secondary" className="flex-1 sm:flex-none" disabled>
+									Kerjakan Ulang
+								</Button>
+							</div>
+						</li>
+					))}
+				</ul>
 			) : officialAttempts.length === 0 ? (
 				<EmptyState
 					title="Kamu belum mengikuti tryout apapun"

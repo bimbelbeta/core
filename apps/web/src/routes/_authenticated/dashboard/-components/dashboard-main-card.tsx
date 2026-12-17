@@ -38,10 +38,20 @@ export function DashboardMainCard({
 	imageClassName,
 }: DashboardMainCardProps) {
 	return (
-		<Link to={to} search={search} className="group block h-full">
+		<Link
+			to={to}
+			search={search}
+			className="group block h-full transition-transform duration-150 ease-(--ease-out) active:scale-99"
+		>
 			<Card variant="tile" className="h-full items-center">
 				<div className="bg-primary-100 relative h-20 w-24 shrink-0 self-stretch overflow-hidden rounded-xl sm:h-auto sm:min-h-22 sm:w-36 sm:rounded-2xl">
-					<img src={src} alt="" className={cn("absolute max-w-none select-none", imageClassName)} />
+					<img
+						src={src}
+						width={1280}
+						height={960}
+						alt=""
+						className={cn("absolute max-w-none select-none", imageClassName)}
+					/>
 				</div>
 
 				<div className="min-w-0 flex-1 space-y-1.5">

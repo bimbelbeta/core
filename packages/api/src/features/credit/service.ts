@@ -16,38 +16,39 @@ export function createCreditService({ creditRepository }: CreditServiceDependenc
 		},
 
 		async adjustCredits(input: { userId: string; amount: number; note?: string }) {
-			const targetUser = await creditRepository.getCreditBalanceByUserId(input.userId);
-			if (!targetUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
-
-			const previousBalance = targetUser.tryoutCredits;
-			const newBalance = previousBalance + input.amount;
-
-			if (newBalance < 0) throw new DomainError("BAD_REQUEST", "Kredit tidak boleh negatif");
-
 			const note = input.note || (input.amount > 0 ? "Admin grant" : "Admin adjustment");
 
-			const write = await creditRepository.transaction(async (creditRepository) =>
-				creditRepository.applyCreditAdjustment({
+			return creditRepository.transaction(async (creditRepository) => {
+				const targetUser = await creditRepository.getCreditBalanceByUserId(input.userId);
+				if (!targetUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+
+				const previousBalance = targetUser.tryoutCredits;
+				if (previousBalance + input.amount < 0) {
+					throw new DomainError("BAD_REQUEST", "Kredit tidak boleh negatif");
+				}
+
+				const write = await creditRepository.applyCreditAdjustment({
 					userId: input.userId,
 					amount: input.amount,
 					note,
-				}),
-			);
-			if (!write) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+				});
+				if (!write) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
 
-			return {
-				userId: input.userId,
-				previousBalance,
-				newBalance: write.newBalance,
-				adjustment: input.amount,
-			};
+				return {
+					userId: input.userId,
+					previousBalance,
+					newBalance: write.newBalance,
+					adjustment: input.amount,
+				};
+			});
 		},
 
 		async getUserCreditDetail(input: { userId: string }) {
-			const targetUser = await creditRepository.getCreditSummaryByUserId(input.userId);
+			const [targetUser, history] = await Promise.all([
+				creditRepository.getCreditSummaryByUserId(input.userId),
+				creditRepository.getCreditHistoryByUserId(input.userId),
+			]);
 			if (!targetUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
-
-			const history = await creditRepository.getCreditHistoryByUserId(input.userId);
 
 			return { user: targetUser, history };
 		},

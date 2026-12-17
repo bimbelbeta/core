@@ -57,7 +57,7 @@ export function TryoutGreeting() {
 						{currentSubtest.description}
 					</Typography>
 				)}
-				<Typography tone="muted">
+				<Typography tone="muted" tabularNums>
 					{currentSubtest.questions.length} Soal · {currentSubtest.duration} Menit
 				</Typography>
 			</div>

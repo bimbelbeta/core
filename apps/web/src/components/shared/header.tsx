@@ -8,7 +8,7 @@ import { Button } from "../ui/button";
 import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 
 const navSections = [
-	{ label: "Fitur", href: "#fitur" },
+	{ label: "Fitur", href: "#features" },
 	{ label: "Testimoni", href: "#testimoni" },
 	{ label: "Harga", href: "#harga" },
 	{ label: "FAQ", href: "#faq" },

@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { formatDateMedium } from "@/lib/format-date";
+import { formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
@@ -87,9 +88,9 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 							aria-pressed={filter === option.value}
 							onClick={() => setFilter(option.value)}
 							className={cn(
-								"rounded-full border px-3 py-1.5 text-xs transition-colors",
+								"rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
 								filter === option.value
-									? "border-secondary-700 bg-secondary-100/50 text-secondary-800 font-semibold"
+									? "border-secondary-700 bg-secondary-100/50 text-secondary-800"
 									: "text-muted-foreground hover:border-secondary-700 border-neutral-200 bg-white",
 							)}
 						>
@@ -164,7 +165,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 		},
 		selesai: {
 			icon: CheckIcon,
-			label: typeof finishedAttempt?.score === "number" ? `Skor Akhir: ${finishedAttempt.score}` : null,
+			label: typeof finishedAttempt?.score === "number" ? `Skor Akhir: ${formatScore(finishedAttempt.score)}` : null,
 		},
 		segera: { icon: CalendarBlankIcon, label: tryout.startsAt ? `Dibuka ${formatDateMedium(tryout.startsAt)}` : null },
 		berakhir: { icon: ClockIcon, label: "Masa aktif selesai" },
@@ -203,17 +204,19 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 				</div>
 				<Separator />
 				<Typography tone="muted">{description[tryout.status]}</Typography>
-				{metaLabel && (
-					<span
-						className={cn(
-							"inline-flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium",
-							isMuted ? "bg-neutral-200/40 text-neutral-700" : "bg-secondary-100/40 text-secondary-800",
-						)}
-					>
-						<MetaIcon className="size-3.5" />
-						{metaLabel}
-					</span>
-				)}
+				<div className="min-h-7">
+					{metaLabel && (
+						<span
+							className={cn(
+								"inline-flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium tabular-nums",
+								isMuted ? "bg-neutral-200/40 text-neutral-700" : "bg-secondary-100/40 text-secondary-800",
+							)}
+						>
+							<MetaIcon className="size-3.5" />
+							{metaLabel}
+						</span>
+					)}
+				</div>
 			</div>
 
 			{tryout.status === "dibuka" && (
@@ -250,10 +253,30 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 
 function TryoutCardSkeleton() {
 	return (
-		<div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5">
-			<Skeleton className="h-5 w-3/4" />
-			<Skeleton className="h-16 w-full" />
+		<article
+			aria-hidden
+			className="flex flex-col justify-between gap-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm"
+		>
+			<div className="flex flex-col gap-3.5">
+				<div className="flex items-start justify-between gap-3">
+					<div className="min-w-0 flex-1 space-y-1">
+						<div className="flex h-6 items-center">
+							<Skeleton className="h-4.5 w-3/4" />
+						</div>
+						<div className="flex h-4 items-center">
+							<Skeleton className="h-3 w-16" />
+						</div>
+					</div>
+					<Skeleton className="h-6 w-16 shrink-0" />
+				</div>
+				<Separator />
+				<div className="space-y-1.5 py-0.5">
+					<Skeleton className="h-3.5 w-full" />
+					<Skeleton className="h-3.5 w-2/3" />
+				</div>
+				<Skeleton className="h-7 w-36" />
+			</div>
 			<Skeleton className="h-10 w-full" />
-		</div>
+		</article>
 	);
 }

@@ -6,15 +6,63 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
-const layerClassName =
-	"col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 ease-(--ease-out) motion-reduce:transition-none";
+const spinnerEaseClass = "duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+
+const iconSwapLayerClass =
+	"col-start-1 row-start-1 inline-flex items-center justify-center transition-[opacity,translate] duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+
+function isIconOnlySize(size: VariantProps<typeof buttonVariants>["size"]) {
+	return typeof size === "string" && size.startsWith("icon");
+}
+
+function ButtonSpinner({
+	isPending,
+	position,
+	compact,
+}: {
+	isPending: boolean;
+	position: "start" | "end";
+	compact: boolean;
+}) {
+	const sizeClass = compact ? "size-3.5" : "size-4";
+	const openWidthClass = compact ? "w-3.5" : "w-4";
+	const closedOffsetClass = position === "end" ? "-ml-2 -translate-x-2" : "-mr-2 translate-x-2";
+
+	return (
+		<span
+			aria-hidden="true"
+			className={cn(
+				"inline-flex shrink-0 items-center justify-center overflow-hidden transition-[width,margin,opacity,translate]",
+				spinnerEaseClass,
+				isPending ? [openWidthClass, "m-0 translate-x-0 opacity-100"] : ["w-0 opacity-0", closedOffsetClass],
+			)}
+		>
+			<Spinner className={cn(sizeClass, "shrink-0", !isPending && "animate-none", "motion-reduce:animate-none")} />
+		</span>
+	);
+}
+
+function ButtonIconSlot({ icon, isPending, compact }: { icon: React.ReactNode; isPending: boolean; compact: boolean }) {
+	const sizeClass = compact ? "size-3.5" : "size-4";
+
+	return (
+		<span aria-hidden="true" className="grid shrink-0 place-items-center">
+			<span className={cn(iconSwapLayerClass, isPending && "-translate-y-1 opacity-0")}>{icon}</span>
+			<span className={cn(iconSwapLayerClass, isPending ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")}>
+				<Spinner className={cn(sizeClass, !isPending && "animate-none", "motion-reduce:animate-none")} />
+			</span>
+		</span>
+	);
+}
 
 function Button({
 	className,
 	variant,
 	size,
-	isPending,
+	isPending = false,
 	pendingText,
+	icon,
+	iconPosition = "start",
 	disabled,
 	render,
 	children,
@@ -25,7 +73,17 @@ function Button({
 		children?: React.ReactNode;
 		isPending?: boolean;
 		pendingText?: React.ReactNode;
+		icon?: React.ReactNode;
+		iconPosition?: "start" | "end";
 	}) {
+	const compactSpinner = size === "xs" || size === "icon-xs";
+	const iconOnly = isIconOnlySize(size);
+	const indicator = icon ? (
+		<ButtonIconSlot icon={icon} isPending={isPending} compact={compactSpinner} />
+	) : (
+		<ButtonSpinner isPending={isPending} position={iconPosition} compact={compactSpinner} />
+	);
+
 	return (
 		<ButtonPrimitive
 			data-slot="button"
@@ -37,24 +95,14 @@ function Button({
 		>
 			{render ? (
 				children
+			) : iconOnly ? (
+				<ButtonIconSlot icon={children} isPending={isPending} compact={compactSpinner} />
 			) : (
-				<span className="grid items-center justify-items-center">
-					<span
-						className={cn(layerClassName, "group-aria-busy/button:-translate-y-1.5 group-aria-busy/button:opacity-0")}
-					>
-						{children}
-					</span>
-					<span
-						aria-hidden="true"
-						className={cn(
-							layerClassName,
-							"pointer-events-none translate-y-1.5 opacity-0 group-aria-busy/button:translate-y-0 group-aria-busy/button:opacity-100",
-						)}
-					>
-						<Spinner className="motion-reduce:animate-none" />
-						{pendingText}
-					</span>
-				</span>
+				<>
+					{iconPosition === "start" && indicator}
+					{isPending && pendingText !== undefined ? pendingText : children}
+					{iconPosition === "end" && indicator}
+				</>
 			)}
 		</ButtonPrimitive>
 	);

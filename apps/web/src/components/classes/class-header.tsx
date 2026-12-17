@@ -1,7 +1,8 @@
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
-import { useIsAdmin } from "@/hooks/use-is-admin";
+import { gradeLabel } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { BackButton } from "../shared/back-button";
 import { Badge } from "../ui/badge";
@@ -15,16 +16,10 @@ type SubjectHeaderProps = {
 };
 
 export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
-	const isAdmin = useIsAdmin();
-	const gradeLabel =
-		subject.category === "utbk"
-			? "SMA kelas 12"
-			: `${subject.category.toUpperCase()} kelas ${subject.gradeLevel ?? "-"}`;
-
 	return (
 		<Card variant="content">
 			<div className="flex items-start justify-between gap-4">
-				<BackButton to={isAdmin ? "/admin/classes" : "/classes"} />
+				<BackButton to="/classes" />
 				<div className="hidden gap-4.5 sm:flex">
 					<Badge variant="navy">{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>
 					{subject.hasViewed && <Badge variant="navy">Sudah Pernah Dibuka</Badge>}
@@ -36,8 +31,28 @@ export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
 					{subject.name}
 				</Typography>
 				<Typography variant="caption" tone="default">
-					{gradeLabel}
+					{gradeLabel(subject.category, subject.gradeLevel)}
 				</Typography>
+			</div>
+		</Card>
+	);
+}
+
+export function ClassHeaderSkeleton() {
+	return (
+		<Card variant="content">
+			<div className="flex items-start justify-between gap-4">
+				<BackButton to="/classes" />
+				<Skeleton className="hidden h-5.5 w-14 sm:block" />
+			</div>
+
+			<div className="space-y-0 sm:px-2.5">
+				<div className="flex h-7.5 items-center">
+					<Skeleton className="h-6 w-72 max-w-full" />
+				</div>
+				<div className="flex h-4 items-center">
+					<Skeleton className="h-3 w-24" />
+				</div>
 			</div>
 		</Card>
 	);

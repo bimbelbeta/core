@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
+	DialogBody,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
@@ -27,13 +28,15 @@ export function PremiumGateModal({ isOpen, onClose, contentType = "content" }: P
 
 	return (
 		<Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-			<DialogContent showCloseButton={false}>
+			<DialogContent size="sm" showCloseButton={false}>
 				<DialogHeader>
 					<DialogTitle>Ups, belum premium!</DialogTitle>
+				</DialogHeader>
+				<DialogBody>
 					<DialogDescription>
 						Maaf, Anda perlu berlangganan premium untuk mengakses {contentTypeLabels[contentType]}.
 					</DialogDescription>
-				</DialogHeader>
+				</DialogBody>
 				<DialogFooter>
 					<Button variant="outline" onClick={onClose}>
 						Kembali
