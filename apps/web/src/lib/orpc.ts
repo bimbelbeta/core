@@ -77,6 +77,7 @@ const client: RouterClient<typeof appRouter> = createORPCClient(
 				credentials: "include",
 			});
 		},
+		// oxlint-disable-next-line typescript/unbound-method -- oRPC hands interceptors `next` as a standalone callback
 		interceptors: import.meta.env.DEV ? [async ({ next, path }) => applyDataMode(await next(), path)] : [],
 	}),
 );
