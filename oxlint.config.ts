@@ -159,7 +159,7 @@ export default defineConfig({
 		},
 		{
 			// Server code, scripts and seeds log to stdout.
-			files: ["apps/server/**", "packages/**"],
+			files: ["apps/server/**", "packages/api/**", "packages/db/**"],
 			rules: { "no-console": "off" },
 		},
 		{
@@ -180,8 +180,8 @@ export default defineConfig({
 		},
 		{
 			// Tryout timeline and scoring code, and its oracles, assert index invariants under
-			// noUncheckedIndexedAccess. Replacing those assertions needs its own reviewed change.
-			files: ["packages/api/src/features/tryout/**"],
+			// noUncheckedIndexedAccess. Replacing those assertions is tracked in #244.
+			files: ["packages/api/src/features/tryout/domain.ts", "packages/api/src/features/tryout/*.oracle.ts"],
 			rules: { "typescript/no-non-null-assertion": "off" },
 		},
 	],

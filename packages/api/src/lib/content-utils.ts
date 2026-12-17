@@ -46,6 +46,15 @@ function textToTiptap(text: string): TiptapDocument {
 	try {
 		const parsed: unknown = JSON.parse(text);
 		if (isTiptapDocument(parsed)) return parsed;
+		// Tiptap omits `content` when it serializes an empty document.
+		if (
+			typeof parsed === "object" &&
+			parsed !== null &&
+			"type" in parsed &&
+			parsed.type === "doc" &&
+			!("content" in parsed)
+		)
+			return { type: "doc", content: [] };
 	} catch {
 		// Not JSON: wrap it as plain text below.
 	}

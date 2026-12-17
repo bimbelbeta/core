@@ -64,8 +64,7 @@ async function fetchSessionWithRetry(
 				if (getErrorStatus(result.error) === 401) {
 					return null;
 				}
-				// oxlint-disable-next-line typescript/only-throw-error -- the catch below reads the Better Auth error's status
-				throw result.error;
+				throw new SessionLookupError(result.error);
 			}
 			return result?.data ?? null;
 		} catch (error_) {

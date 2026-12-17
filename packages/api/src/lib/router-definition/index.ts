@@ -1,7 +1,7 @@
 import { baseImplementer } from "@/lib/router-definition/base";
 import { rateLimit, requireAdmin, requireAuth, requireSuperAdmin } from "@/lib/router-definition/middleware";
 
-// oxlint-disable-next-line typescript/no-unsafe-argument -- createRatelimitMiddleware's return type leaves its output and input types as any
+// oxlint-disable-next-line typescript/no-unsafe-argument -- createRatelimitMiddleware's return type leaves its output and error map types as any
 export const authedImplementer = baseImplementer.use(requireAuth).use(rateLimit);
 
 export const adminImplementer = authedImplementer.use(requireAdmin);

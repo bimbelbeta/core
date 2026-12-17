@@ -156,7 +156,7 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 				order: row.order,
 				subjectId: row.subjectId,
 				video:
-					row.videoId && row.videoUrl
+					row.videoId && row.videoUrl !== null
 						? {
 								id: row.videoId,
 								videoUrl: row.videoUrl,
