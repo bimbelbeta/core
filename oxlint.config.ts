@@ -37,7 +37,6 @@ export default defineConfig({
 		"typescript/array-type": "off",
 		"typescript/await-thenable": "off",
 		"typescript/no-base-to-string": "off",
-		"typescript/no-empty-object-type": "off",
 		"typescript/no-floating-promises": "off",
 		"typescript/no-misused-promises": "off",
 		"typescript/no-non-null-assertion": "off",
