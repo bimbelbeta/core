@@ -33,12 +33,14 @@ export default defineConfig({
 		"@nkzw/no-instanceof": "off",
 		// React types and Drizzle schema modules are imported as namespaces.
 		"import/no-namespace": "off",
+		// Record<string, unknown> marks values that really are open, such as search params before
+		// validation and provider payloads.
+		"quality/no-unsafe-dictionary-type": "off",
 		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
 		"quality/no-array-filter-map": "off",
 		"quality/no-conditional-empty-object-spread": "off",
 		"quality/no-reflect-get": "off",
 		"quality/no-unknown-returns": "off",
-		"quality/no-unsafe-dictionary-type": "off",
 		"react/no-unescaped-entities": "off",
 		"typescript/no-floating-promises": "off",
 		"typescript/no-non-null-assertion": "off",
