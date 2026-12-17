@@ -54,6 +54,7 @@
 		"typescript": "^7.0.2"
 	},
 	"devDependencies": {
+		"@cloudflare/oxlint-config": "0.3.0",
 		"@shadcn/lint": "^0.2.5",
 		"@tanstack/oracles": "^0.0.7",
 		"@types/bun": "^1.4.5",
@@ -62,6 +63,7 @@
 		"knip": "^6.56.0",
 		"oxlint": "^1.98.0",
 		"shadcn": "^4.24.1",
+		"tsrs": "^7.1.0-rc.3",
 		"turbo": "^2.11.14",
 		"vite": "catalog:",
 		"vitest": "^5.1"

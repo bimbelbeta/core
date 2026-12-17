@@ -7,7 +7,7 @@
 		"build": "bun --bun vite build",
 		"start": "bun --bun .output/server/index.mjs --port=3000",
 		"check-types": "tsc --noEmit",
-		"lint": "oxlint -c ../../.oxlintrc.json",
+		"lint": "oxlint -c ../../oxlint.config.ts",
 		"test": "bun test src"
 	},
 	"dependencies": {
