@@ -265,10 +265,10 @@ export function createQuestionService({
 			return await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const parentQuestion = await questionRepository.getQuestionById(input.questionId);
 				if (!parentQuestion) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
-				const usedCodes = (await questionRepository.getChoicesByQuestionId(input.questionId)).map(
-					(choice) => choice.code,
+				const usedCodes = new Set(
+					(await questionRepository.getChoicesByQuestionId(input.questionId)).map((choice) => choice.code),
 				);
-				const nextCode = CHOICE_CODES.find((code) => !usedCodes.includes(code));
+				const nextCode = CHOICE_CODES.find((code) => !usedCodes.has(code));
 				if (!nextCode) throw new DomainError("BAD_REQUEST", "Maksimal pilihan tercapai (7 pilihan)");
 				const created = await questionRepository.createChoice({
 					questionId: input.questionId,

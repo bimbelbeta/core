@@ -60,7 +60,6 @@ export default defineConfig({
 		"unicorn/consistent-function-scoping": "off",
 		"unicorn/prefer-dom-node-append": "off",
 		"unicorn/prefer-import-meta-properties": "off",
-		"unicorn/prefer-set-has": "off",
 		"no-param-reassign": "error",
 		"default-param-last": "error",
 		"one-var": ["error", "never"],
