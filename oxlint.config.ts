@@ -157,8 +157,12 @@ export default defineConfig({
 			},
 		},
 		{
-			// The preset's TypeScript override re-enables this.
-			files: ["**/*.{ts,tsx,mts,cts}"],
+			// TanStack Router control flow throws redirect() and notFound() results.
+			files: [
+				"apps/web/src/routes/**",
+				"apps/web/src/lib/route-guards.ts",
+				"apps/web/src/lib/tanstack-router-utils.ts",
+			],
 			rules: { "typescript/only-throw-error": "off" },
 		},
 		{
