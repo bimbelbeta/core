@@ -106,6 +106,7 @@
         "@bimbelbeta/contract": "workspace:*",
         "@bimbelbeta/db": "workspace:*",
         "@orpc/arktype": "catalog:",
+        "@orpc/contract": "catalog:",
         "@orpc/experimental-ratelimit": "catalog:",
         "@orpc/server": "catalog:",
         "arktype": "catalog:",
