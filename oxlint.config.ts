@@ -27,7 +27,6 @@ export default defineConfig({
 		"@nkzw/no-instanceof": "off",
 		curly: "off",
 		"import/no-namespace": "off",
-		"no-console": "off",
 		"quality/no-array-filter-map": "off",
 		"quality/no-conditional-empty-object-spread": "off",
 		"quality/no-reflect-get": "off",
@@ -158,6 +157,11 @@ export default defineConfig({
 				"typescript/no-floating-promises": "off",
 				"typescript/only-throw-error": "off",
 			},
+		},
+		{
+			// Server code, scripts and seeds log to stdout.
+			files: ["apps/server/**", "packages/**"],
+			rules: { "no-console": "off" },
 		},
 	],
 });
