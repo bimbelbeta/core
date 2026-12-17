@@ -1,11 +1,9 @@
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { config } from "dotenv";
 import { drizzle } from "drizzle-orm/node-postgres";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
 config({
-	path: resolve(__dirname, "../../../../apps/server/.env"),
+	path: resolve(import.meta.dirname, "../../../../apps/server/.env"),
 	quiet: true,
 });
 
