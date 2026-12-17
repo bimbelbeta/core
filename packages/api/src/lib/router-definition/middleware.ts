@@ -1,11 +1,13 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { createRatelimitMiddleware } from "@orpc/experimental-ratelimit";
+import type { Session } from "@/context";
 import { bareImplementer } from "@/lib/router-definition/base";
 import { assertAdmin, assertSuperAdmin } from "@/lib/router-definition/guards";
 import { getFreeRatelimiter, getNoOpRatelimiter, getPremiumRatelimiter } from "@/lib/router-definition/rate-limiter";
 
-export const rateLimit = createRatelimitMiddleware({
+// Runs after requireAuth, which guarantees a session.
+export const rateLimit = createRatelimitMiddleware<{ session: Session }>({
 	limiter: ({ context }) => {
 		const role = context.session.user.role;
 		if (role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN) return getNoOpRatelimiter();

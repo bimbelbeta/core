@@ -3,6 +3,7 @@ import { createORPCClient, isDefinedError } from "@orpc/client";
 import type { InferClientBodyOutputs } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { StandardRPCJsonSerializer } from "@orpc/client/standard";
+import type { StandardRPCJsonSerializedMetaItem } from "@orpc/client/standard";
 import type { RouterClient } from "@orpc/server";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
@@ -61,7 +62,7 @@ export const queryClient = new QueryClient({
 			},
 		},
 		hydrate: {
-			deserializeData(data) {
+			deserializeData(data: { json: unknown; meta: StandardRPCJsonSerializedMetaItem[] }) {
 				return serializer.deserialize(data.json, data.meta);
 			},
 		},

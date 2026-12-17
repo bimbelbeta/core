@@ -774,8 +774,15 @@ oracleProperty({
 			history: { constructed: "cross-break" },
 			corrupt: (trace) =>
 				trace.map((observation) => {
-					if (observation.checkpoint !== "steppedState") return observation;
-					const state = observation.value as NormalizedState;
+					const state = observation.value;
+					if (
+						observation.checkpoint !== "steppedState" ||
+						typeof state !== "object" ||
+						state === null ||
+						!("attemptDeadlineMs" in state) ||
+						typeof state.attemptDeadlineMs !== "number"
+					)
+						return observation;
 					return { ...observation, value: { ...state, attemptDeadlineMs: state.attemptDeadlineMs + 1000 } };
 				}),
 		},
@@ -875,9 +882,9 @@ oracleProperty({
 			history: { constructed: "unsorted-input" },
 			corrupt: (trace) =>
 				trace.map((observation) => {
-					if (observation.checkpoint !== "windows") return observation;
-					const list = observation.value as Array<{ subtestId: number; startedAtMs: number; deadlineMs: number }>;
-					return { ...observation, value: [...list].reverse() };
+					const list = observation.value;
+					if (observation.checkpoint !== "windows" || !Array.isArray(list)) return observation;
+					return { ...observation, value: list.toReversed() };
 				}),
 		},
 	],
@@ -1201,8 +1208,14 @@ oracleProperty({
 			history: { constructed: "early-skip" },
 			corrupt: (trace) =>
 				trace.map((observation) => {
-					if (observation.checkpoint !== "result") return observation;
-					const result = observation.value as Record<string, unknown>;
+					const result = observation.value;
+					if (
+						observation.checkpoint !== "result" ||
+						typeof result !== "object" ||
+						result === null ||
+						!("overallDeadlineMs" in result)
+					)
+						return observation;
 					return {
 						...observation,
 						value: { ...result, overallDeadlineMs: Number(result.overallDeadlineMs) + BREAK_MS },
@@ -1459,8 +1472,8 @@ oracleProperty({
 			history: { constructed: "retry-finished-attempt" },
 			corrupt: (trace) =>
 				trace.map((observation) => {
-					if (observation.checkpoint !== "result") return observation;
-					const result = observation.value as Record<string, unknown>;
+					const result = observation.value;
+					if (observation.checkpoint !== "result" || typeof result !== "object" || result === null) return observation;
 					return { ...observation, value: { ...result, kind: "next" } };
 				}),
 		},

@@ -217,7 +217,7 @@ function LinkPopover({ editor }: { editor: Editor }) {
 			onOpenChange={(open) => {
 				setLinkOpen(open);
 				if (open) {
-					const href = editor.getAttributes("link").href;
+					const href: unknown = editor.getAttributes("link").href;
 					setLinkUrl(typeof href === "string" ? href : "");
 				}
 			}}

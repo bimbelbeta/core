@@ -770,7 +770,8 @@ export function createTryoutRepository(client: DbClient) {
 			answer: activeAnswerWriteQuery("answer"),
 			toggleDoubtful: activeAnswerWriteQuery("toggleDoubtful"),
 		};
-		const params = { tryoutId, userId, questionId, now: tryoutAttempt.deadline.mapToDriverValue(now) };
+		const driverNow: unknown = tryoutAttempt.deadline.mapToDriverValue(now);
+		const params = { tryoutId, userId, questionId, now: driverNow };
 		const [row] = await activeAnswerWrites[write.kind].execute(
 			write.kind === "answer" ? { ...params, ...write.fields } : params,
 		);

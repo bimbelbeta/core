@@ -6,6 +6,25 @@ import { toast } from "@/components/ui/toast";
 import { refreshSession } from "@/lib/get-user";
 import { orpc } from "@/lib/orpc";
 
+type MidtransSnap = {
+	pay: (
+		token: string,
+		callbacks: {
+			onSuccess: () => void;
+			onPending: () => void;
+			onError: () => void;
+			onClose: () => void;
+		},
+	) => void;
+};
+
+declare global {
+	interface Window {
+		// Loaded by the Snap script tag this hook injects.
+		snap?: MidtransSnap;
+	}
+}
+
 export function useMidtrans() {
 	const queryClient = useQueryClient();
 	const router = useRouter();
@@ -36,7 +55,6 @@ export function useMidtrans() {
 		try {
 			const data = await transactionMutation.mutateAsync({ slug });
 			if (data.token) {
-				// @ts-expect-error - Midtrans Snap is loaded globally
 				const snap = window.snap;
 				if (!snap?.pay) {
 					toast.error("Layanan pembayaran belum siap. Muat ulang halaman dan coba lagi.");
