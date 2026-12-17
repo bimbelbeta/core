@@ -1,5 +1,6 @@
 import { Input as InputPrimitive, InputClear, InputGroup as InputGroupPrimitive } from "@ui-sdk/react/input";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import type * as React from "react";
 
 import { Button } from "@/components/ui/button";

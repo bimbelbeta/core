@@ -8,8 +8,8 @@ import {
 	SIDEBAR_WIDTH,
 	SIDEBAR_WIDTH_ICON,
 	SidebarContext,
-	type SidebarContextProps,
 } from "./shared";
+import type { SidebarContextProps } from "./shared";
 
 function SidebarProvider({
 	defaultOpen = true,

@@ -1,7 +1,8 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import type { RouterAppContext } from "@/routes/__root";
-import { authClient, type Session } from "./auth-client";
+import { authClient } from "./auth-client";
+import type { Session } from "./auth-client";
 
 const SESSION_RETRY_DELAYS_MS = [300, 700] as const;
 

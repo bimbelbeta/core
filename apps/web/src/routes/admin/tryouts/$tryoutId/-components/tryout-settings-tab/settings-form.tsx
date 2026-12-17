@@ -1,9 +1,5 @@
-import {
-	type SubjectCategory,
-	SubjectCategorySchema,
-	type TryoutStatus as TryoutStatusValue,
-	TryoutStatusSchema,
-} from "@bimbelbeta/contract/common/enums";
+import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
+import type { SubjectCategory, TryoutStatus as TryoutStatusValue } from "@bimbelbeta/contract/common/enums";
 import { ArrowCounterClockwiseIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
@@ -17,7 +13,8 @@ import { localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
-import { FormStateNotifier, type TryoutSettingsFormState } from "./form-state";
+import { FormStateNotifier } from "./form-state";
+import type { TryoutSettingsFormState } from "./form-state";
 
 interface TryoutSettingsTabProps {
 	tryout: {

@@ -1,9 +1,5 @@
-import {
-	type QuestionType,
-	QuestionTypeSchema,
-	type SubjectCategory,
-	SubjectCategorySchema,
-} from "@bimbelbeta/contract/common/enums";
+import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
+import type { QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { CheckCircleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";

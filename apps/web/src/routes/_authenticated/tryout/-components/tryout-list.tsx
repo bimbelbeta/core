@@ -1,4 +1,5 @@
-import { ArrowRightIcon, CalendarBlankIcon, CheckIcon, ClockIcon, type Icon, TrayIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CalendarBlankIcon, CheckIcon, ClockIcon, TrayIcon } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

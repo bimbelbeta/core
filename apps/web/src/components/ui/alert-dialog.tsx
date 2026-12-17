@@ -8,14 +8,8 @@ import {
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-	modalBackdrop,
-	modalBodySurface,
-	modalFooterSurface,
-	modalHeaderSurface,
-	modalSurface,
-	type WithClassName,
-} from "./surfaces";
+import { modalBackdrop, modalBodySurface, modalFooterSurface, modalHeaderSurface, modalSurface } from "./surfaces";
+import type { WithClassName } from "./surfaces";
 
 const alertDialogSizes = {
 	xs: "sm:max-w-sm",

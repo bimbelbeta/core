@@ -24,7 +24,8 @@ import {
 	TrashIcon,
 	UploadSimpleIcon,
 } from "@phosphor-icons/react";
-import { type Editor, EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import type { Editor } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {

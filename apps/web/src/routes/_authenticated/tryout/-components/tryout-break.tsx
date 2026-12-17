@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { type CSSProperties, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";

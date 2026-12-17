@@ -1,4 +1,5 @@
-import { type Role, ROLES } from "@bimbelbeta/contract/common/roles";
+import { ROLES } from "@bimbelbeta/contract/common/roles";
+import type { Role } from "@bimbelbeta/contract/common/roles";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminFieldRow } from "@/components/admin/admin-page";

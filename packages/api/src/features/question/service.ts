@@ -17,14 +17,13 @@ import {
 	QUESTION_VALIDATION_MESSAGES,
 	validateQuestion,
 } from "./domain";
-import {
-	type ChoiceRow,
-	createQuestionRepository,
-	type QuestionRepository,
-	type QuestionRow,
-	type QuestionTransaction,
-	type QuestionTryoutRepository,
-	runQuestionTransaction,
+import { createQuestionRepository, runQuestionTransaction } from "./repository";
+import type {
+	ChoiceRow,
+	QuestionRepository,
+	QuestionRow,
+	QuestionTransaction,
+	QuestionTryoutRepository,
 } from "./repository";
 
 type ListQuestionsInput = {

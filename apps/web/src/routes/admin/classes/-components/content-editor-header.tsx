@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Typography } from "@/components/ui/typography";
 import { useFieldContext } from "@/lib/form-context";
-import { type BodyOutputs, orpc } from "@/lib/orpc";
+import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 interface AdminContentDeleteDialogProps {

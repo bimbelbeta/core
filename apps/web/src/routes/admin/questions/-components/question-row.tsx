@@ -10,7 +10,8 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { toast } from "@/components/ui/toast";
 import { extractTextFromTiptap } from "@/lib/content-text";
 import { formatDateMedium } from "@/lib/format-date";
-import { type BodyOutputs, orpc } from "@/lib/orpc";
+import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 

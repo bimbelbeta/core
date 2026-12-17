@@ -1,4 +1,5 @@
-import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
+import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";

@@ -1,7 +1,9 @@
-import { db, type DbClient } from "@bimbelbeta/db";
+import { db } from "@bimbelbeta/db";
+import type { DbClient } from "@bimbelbeta/db";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import { and, asc, count, desc, eq, gt, ilike, inArray, lt, sql } from "drizzle-orm";
-import { createTryoutRepository, type TryoutRepository } from "@/features/tryout/repository";
+import { createTryoutRepository } from "@/features/tryout/repository";
+import type { TryoutRepository } from "@/features/tryout/repository";
 import { escapeLikePattern } from "@/lib/utils";
 
 export type QuestionRow = typeof question.$inferSelect;

@@ -1,4 +1,5 @@
-import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
+import { renderElement } from "@ui-sdk/react/primitive";
+import type { PartProps } from "@ui-sdk/react/primitive";
 import { Image } from "@unpic/react";
 import type * as React from "react";
 import { Typography } from "@/components/ui/typography";

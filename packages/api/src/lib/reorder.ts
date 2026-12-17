@@ -1,5 +1,6 @@
 import type { DbClient } from "@bimbelbeta/db";
-import { type SQL, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 
 export async function reorderRows(

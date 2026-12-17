@@ -1,8 +1,11 @@
-import { db, type DbClient } from "@bimbelbeta/db";
+import { db } from "@bimbelbeta/db";
+import type { DbClient } from "@bimbelbeta/db";
 import { product, transaction } from "@bimbelbeta/db/schema/transaction";
 import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";
-import { createCreditRepository, type CreditRepository } from "@/features/credit/repository";
-import { createUserRepository, type UserRepository } from "@/features/user/repository";
+import { createCreditRepository } from "@/features/credit/repository";
+import type { CreditRepository } from "@/features/credit/repository";
+import { createUserRepository } from "@/features/user/repository";
+import type { UserRepository } from "@/features/user/repository";
 import type { PaymentStatusUpdate, Settlement, TransactionWithProduct } from "./domain";
 
 export type TransactionRow = typeof transaction.$inferSelect;

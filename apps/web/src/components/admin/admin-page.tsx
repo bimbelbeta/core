@@ -1,5 +1,6 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { Link, type LinkComponentProps } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import type { LinkComponentProps } from "@tanstack/react-router";
 import type * as React from "react";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";

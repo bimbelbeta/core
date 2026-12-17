@@ -27,7 +27,6 @@ export default defineConfig({
 		"@nkzw/no-instanceof": "off",
 		curly: "off",
 		eqeqeq: "off",
-		"import/consistent-type-specifier-style": "off",
 		"import/no-namespace": "off",
 		"no-console": "off",
 		"no-empty": "off",

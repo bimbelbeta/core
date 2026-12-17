@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { DATA_MODES, type DataMode, readDataMode, subscribeDataMode, writeDataMode } from "@/lib/data-mode";
+import { DATA_MODES, readDataMode, subscribeDataMode, writeDataMode } from "@/lib/data-mode";
+import type { DataMode } from "@/lib/data-mode";
 import { queryClient } from "@/lib/orpc";
 
 const LABELS: Record<DataMode, string> = {

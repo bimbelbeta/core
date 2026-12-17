@@ -83,18 +83,11 @@
  *   are outside this oracle's owned functions.
  */
 
-import { differs, type Observation, oracleProperty, pass, violation } from "@tanstack/oracles";
+import { differs, oracleProperty, pass, violation } from "@tanstack/oracles";
+import type { Observation } from "@tanstack/oracles";
 import fc from "fast-check";
-import {
-	type AttemptTimelineInput,
-	computeOverallDeadline,
-	type PersistedSubtestAttempt,
-	planStartSubtest,
-	planSubmitSubtest,
-	reconcileTimeline,
-	type SubtestSchedule,
-	type TimelineMutation,
-} from "./domain";
+import { computeOverallDeadline, planStartSubtest, planSubmitSubtest, reconcileTimeline } from "./domain";
+import type { AttemptTimelineInput, PersistedSubtestAttempt, SubtestSchedule, TimelineMutation } from "./domain";
 
 const BREAK_MS = 60_000;
 const MINUTE_MS = 60_000;

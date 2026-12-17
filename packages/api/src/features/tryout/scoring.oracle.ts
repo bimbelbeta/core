@@ -68,7 +68,8 @@
  */
 
 import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
-import { differs, type Observation, oracleProperty, pass, violation } from "@tanstack/oracles";
+import { differs, oracleProperty, pass, violation } from "@tanstack/oracles";
+import type { Observation } from "@tanstack/oracles";
 import fc from "fast-check";
 import {
 	calcTotalScore,
@@ -76,15 +77,12 @@ import {
 	computeRecalculatedScores,
 	getScoreFromMap,
 	isTkaCategory,
-	type RecalculationScoringData,
 	scoreAttempt,
 	scoreComplexChoice,
 	scoreEssay,
 	scoreMultipleChoice,
-	type ScoringAnswer,
-	type ScoringQuestion,
-	type SubtestMaxScoreInput,
 } from "./domain";
+import type { RecalculationScoringData, ScoringAnswer, ScoringQuestion, SubtestMaxScoreInput } from "./domain";
 
 function findObservation(observations: ReadonlyArray<Observation>, checkpoint: string) {
 	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;

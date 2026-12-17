@@ -4,7 +4,8 @@ import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { buildStringIdCursorPage, decodeStringIdPage } from "@/lib/pagination/cursor";
 import { generateReferralCode } from "./domain";
-import { createReferralRepository, type ReferralRepository } from "./repository";
+import { createReferralRepository } from "./repository";
+import type { ReferralRepository } from "./repository";
 
 export type ReferralServiceDependencies = {
 	referralRepository: ReferralRepository;

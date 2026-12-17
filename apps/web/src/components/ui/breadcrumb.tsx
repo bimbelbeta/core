@@ -1,5 +1,6 @@
 import { CaretRightIcon } from "@phosphor-icons/react";
-import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
+import { renderElement } from "@ui-sdk/react/primitive";
+import type { PartProps } from "@ui-sdk/react/primitive";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 

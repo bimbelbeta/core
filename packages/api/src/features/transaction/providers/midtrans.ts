@@ -1,13 +1,13 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Snap } from "midtrans-client";
-import {
-	type Checkout,
-	type CheckoutInput,
-	PaymentError,
-	type PaymentEvent,
-	type PaymentFailureCode,
-	type PaymentProvider,
-	type PaymentStatus,
+import { PaymentError } from "../domain";
+import type {
+	Checkout,
+	CheckoutInput,
+	PaymentEvent,
+	PaymentFailureCode,
+	PaymentProvider,
+	PaymentStatus,
 } from "../domain";
 
 export type MidtransNotification = {

@@ -1,4 +1,5 @@
-import { handleRequest, RejectUpload, route, type Router } from "@better-upload/server";
+import { handleRequest, RejectUpload, route } from "@better-upload/server";
+import type { Router } from "@better-upload/server";
 import { custom } from "@better-upload/server/clients";
 import { createContext } from "@bimbelbeta/api/context";
 import { arkTypeToJsonSchemaConverter } from "@bimbelbeta/api/lib/openapi";

@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { cn } from "@/lib/utils";
-import { PaginationButtons, type PaginationButtonsProps } from "./pagination-buttons";
+import { PaginationButtons } from "./pagination-buttons";
+import type { PaginationButtonsProps } from "./pagination-buttons";
 
 interface AdminTableToolbarProps {
 	searchValue: string;

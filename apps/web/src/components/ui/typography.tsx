@@ -1,13 +1,7 @@
 import type * as React from "react";
 import { cn } from "@/lib/utils";
-import {
-	type TypographyTone,
-	typographyTones,
-	type TypographyVariant,
-	typographyVariants,
-	type TypographyWeight,
-	typographyWeights,
-} from "./typography-variants";
+import { typographyTones, typographyVariants, typographyWeights } from "./typography-variants";
+import type { TypographyTone, TypographyVariant, TypographyWeight } from "./typography-variants";
 
 type TypographyProps<T extends React.ElementType> = {
 	variant?: TypographyVariant;

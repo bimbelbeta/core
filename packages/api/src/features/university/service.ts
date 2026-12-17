@@ -3,7 +3,8 @@ import { db } from "@bimbelbeta/db";
 import { DomainError } from "@/lib/domain-error";
 import { buildIdCursorPage, decodeIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
-import { createUniversityRepository, type UniversityProgramData, type UniversityRepository } from "./repository";
+import { createUniversityRepository } from "./repository";
+import type { UniversityProgramData, UniversityRepository } from "./repository";
 
 type PageServiceInput = { limit?: number; after?: string; before?: string };
 

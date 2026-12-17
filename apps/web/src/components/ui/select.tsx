@@ -9,7 +9,8 @@ import {
 } from "@ui-sdk/react/select";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
-import { popupSurface, type WithClassName } from "./surfaces";
+import { popupSurface } from "./surfaces";
+import type { WithClassName } from "./surfaces";
 
 function Select({
 	value,

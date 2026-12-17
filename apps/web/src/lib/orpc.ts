@@ -1,5 +1,6 @@
 import type { appRouter } from "@bimbelbeta/api/routers/index";
-import { createORPCClient, type InferClientBodyOutputs, isDefinedError } from "@orpc/client";
+import { createORPCClient, isDefinedError } from "@orpc/client";
+import type { InferClientBodyOutputs } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { StandardRPCJsonSerializer } from "@orpc/client/standard";
 import type { RouterClient } from "@orpc/server";

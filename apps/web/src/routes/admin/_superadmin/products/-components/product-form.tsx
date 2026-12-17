@@ -1,9 +1,5 @@
-import {
-	type ProductType,
-	ProductTypeSchema,
-	type ProductVariant,
-	ProductVariantSchema,
-} from "@bimbelbeta/contract/common/enums";
+import { ProductTypeSchema, ProductVariantSchema } from "@bimbelbeta/contract/common/enums";
+import type { ProductType, ProductVariant } from "@bimbelbeta/contract/common/enums";
 import { FloppyDiskIcon, XIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";

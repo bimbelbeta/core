@@ -1,5 +1,6 @@
 import { DotsSixVerticalIcon } from "@phosphor-icons/react";
-import { type ChangeDetails, createChange, createReorder, definePrimitive, type ReorderDraft } from "@ui-sdk/core";
+import { createChange, createReorder, definePrimitive } from "@ui-sdk/core";
+import type { ChangeDetails, ReorderDraft } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import type * as React from "react";
 import { useState } from "react";

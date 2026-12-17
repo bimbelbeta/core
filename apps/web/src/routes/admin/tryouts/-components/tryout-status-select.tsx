@@ -1,8 +1,5 @@
-import {
-	TRYOUT_STATUSES,
-	type TryoutStatus as TryoutStatusValue,
-	TryoutStatusSchema,
-} from "@bimbelbeta/contract/common/enums";
+import { TRYOUT_STATUSES, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
+import type { TryoutStatus as TryoutStatusValue } from "@bimbelbeta/contract/common/enums";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
