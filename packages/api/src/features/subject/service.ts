@@ -230,7 +230,7 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 			if (input.gradeLevel !== undefined && input.gradeLevel !== null) {
 				const category = input.category ?? "utbk";
 				const result = validateGradeLevel(category, input.gradeLevel);
-				if (!result.valid) throw new DomainError("BAD_REQUEST", result.message!);
+				if (!result.valid) throw new DomainError("BAD_REQUEST", result.message);
 			}
 
 			const created = await subjectRepository.createSubject({
@@ -261,7 +261,7 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 
 				if (gradeLevel !== null && category) {
 					const result = validateGradeLevel(category, gradeLevel);
-					if (!result.valid) throw new DomainError("BAD_REQUEST", result.message!);
+					if (!result.valid) throw new DomainError("BAD_REQUEST", result.message);
 				}
 			}
 
