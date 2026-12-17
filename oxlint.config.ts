@@ -35,7 +35,6 @@ export default defineConfig({
 		"react/no-unescaped-entities": "off",
 		"typescript/array-type": "off",
 		"typescript/no-floating-promises": "off",
-		"typescript/no-misused-promises": "off",
 		"typescript/no-non-null-assertion": "off",
 		"typescript/no-unsafe-argument": "off",
 		"typescript/no-unsafe-assignment": "off",
@@ -167,6 +166,11 @@ export default defineConfig({
 			// that must be awaited.
 			files: ["**/*.test.ts"],
 			rules: { "typescript/await-thenable": "off" },
+		},
+		{
+			// React event handlers may be async.
+			files: ["**/*.tsx"],
+			rules: { "typescript/no-misused-promises": ["error", { checksVoidReturn: { attributes: false } }] },
 		},
 	],
 });

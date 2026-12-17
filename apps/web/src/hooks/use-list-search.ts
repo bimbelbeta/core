@@ -18,10 +18,13 @@ export function useListSearch<Filters extends Record<string, unknown>>(
 ) {
 	const baseParams = listSearchParams(filters, limit);
 
-	const setFilter = <K extends keyof Filters & string>(key: K, value: Filters[K] | undefined) =>
-		navigate({ search: listSearchParams({ ...filters, [key]: value }, limit) });
+	const setFilter = <K extends keyof Filters & string>(key: K, value: Filters[K] | undefined) => {
+		void navigate({ search: listSearchParams({ ...filters, [key]: value }, limit) });
+	};
 
-	const reset = () => navigate({ search: { limit } });
+	const reset = () => {
+		void navigate({ search: { limit } });
+	};
 
 	const { handleNext, handlePrevious } = usePaginationNavigation(navigate, pageInfo, baseParams);
 
