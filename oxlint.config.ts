@@ -44,7 +44,8 @@ export default defineConfig({
 		"quality/no-array-filter-map": "off",
 		// Straight quotes around interpolated names are intentional copy.
 		"react/no-unescaped-entities": "off",
-		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
+		// tsrs cannot infer oRPC mutation error types that tsc resolves, so most findings here
+		// are false positives on `error.message`. Revisit when tsrs matches tsc.
 		"typescript/no-unsafe-argument": "off",
 		"typescript/no-unsafe-assignment": "off",
 		"typescript/no-unsafe-call": "off",
