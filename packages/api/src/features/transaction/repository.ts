@@ -55,9 +55,9 @@ export function createTransactionRepository(client: DbClient) {
 				status: update.status,
 				failureCode: update.status === "failed" ? update.failure : null,
 				failureDetail: update.status === "failed" ? (update.detail ?? null) : null,
-				...(update.providerTransactionId ? { providerTransactionId: update.providerTransactionId } : {}),
-				...(update.amountPaid ? { amountPaid: update.amountPaid } : {}),
-				...(update.paymentMethod ? { paymentMethod: update.paymentMethod } : {}),
+				...(update.providerTransactionId ? { providerTransactionId: update.providerTransactionId } : null),
+				...(update.amountPaid ? { amountPaid: update.amountPaid } : null),
+				...(update.paymentMethod ? { paymentMethod: update.paymentMethod } : null),
 			})
 			.where(and(eq(transaction.id, orderId), isNull(transaction.paidAt)));
 	}

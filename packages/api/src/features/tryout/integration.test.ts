@@ -2392,7 +2392,7 @@ describe("ranking", () => {
 			for (let step = 0; step < 5; step++) {
 				const page = await call(
 					appRouter.tryout.ranking,
-					{ id: publishedTryoutId, limit: 2, ...(after ? { after } : {}) },
+					{ id: publishedTryoutId, limit: 2, ...(after ? { after } : null) },
 					makeOptions(userIds[0]!),
 				);
 				forwardPages.push(page.items.map((item) => item.userId));
@@ -2476,7 +2476,7 @@ describe("ranking", () => {
 			for (let step = 0; step < 10; step++) {
 				const page = await call(
 					appRouter.admin.tryout.attempts.list,
-					{ id: publishedTryoutId, limit: 2, ...(after ? { after } : {}) },
+					{ id: publishedTryoutId, limit: 2, ...(after ? { after } : null) },
 					adminOptions,
 				);
 				for (const item of page.items) {

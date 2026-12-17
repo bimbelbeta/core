@@ -183,10 +183,10 @@ export function updateTryoutAnswerCache<
 					...question,
 					userAnswer: {
 						...prevUserAnswer,
-						...(payload.selectedChoiceId !== undefined ? { selectedChoiceId: payload.selectedChoiceId } : {}),
-						...(payload.selectedChoiceIds !== undefined ? { selectedChoiceIds: payload.selectedChoiceIds } : {}),
-						...(payload.essayAnswer !== undefined ? { essayAnswer: payload.essayAnswer } : {}),
-						...(payload.isDoubtful !== undefined ? { isDoubtful: payload.isDoubtful } : {}),
+						...(payload.selectedChoiceId !== undefined ? { selectedChoiceId: payload.selectedChoiceId } : null),
+						...(payload.selectedChoiceIds !== undefined ? { selectedChoiceIds: payload.selectedChoiceIds } : null),
+						...(payload.essayAnswer !== undefined ? { essayAnswer: payload.essayAnswer } : null),
+						...(payload.isDoubtful !== undefined ? { isDoubtful: payload.isDoubtful } : null),
 					},
 				};
 			}),

@@ -343,7 +343,7 @@ describe("question type switch", () => {
 								{ content: "Salah", isCorrect: false },
 							],
 						}
-					: {}),
+					: null),
 			},
 			options,
 		);
