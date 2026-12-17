@@ -31,8 +31,9 @@ export default defineConfig({
 		// DOM element, Date, Error and arktype error narrowing use instanceof, and no value here
 		// crosses realms.
 		"@nkzw/no-instanceof": "off",
-		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
+		// React types and Drizzle schema modules are imported as namespaces.
 		"import/no-namespace": "off",
+		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
 		"quality/no-array-filter-map": "off",
 		"quality/no-conditional-empty-object-spread": "off",
 		"quality/no-reflect-get": "off",
