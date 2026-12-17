@@ -120,7 +120,7 @@ async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string 
 		}),
 	});
 
-	let payload: unknown = null;
+	let payload: unknown;
 	try {
 		payload = await signResponse.json();
 	} catch {

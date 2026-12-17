@@ -28,7 +28,6 @@ export default defineConfig({
 		curly: "off",
 		"import/no-namespace": "off",
 		"no-console": "off",
-		"no-useless-assignment": "off",
 		"quality/no-array-filter-map": "off",
 		"quality/no-conditional-empty-object-spread": "off",
 		"quality/no-reflect-get": "off",
