@@ -5,7 +5,7 @@ export function encodeCursor(cursor: string): string {
 }
 
 export function decodeCursor(encoded: string): string {
-	return Buffer.from(encoded, "base64url").toString("utf-8");
+	return Buffer.from(encoded, "base64url").toString("utf8");
 }
 
 export function createIdCursor(id: number): string {
