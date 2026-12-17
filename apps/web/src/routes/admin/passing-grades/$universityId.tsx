@@ -82,7 +82,7 @@ function RouteComponent() {
 	const { data: programs, isPending: isProgramsLoading } = useQuery(
 		orpc.admin.university.universityPrograms.list.queryOptions({
 			input: {
-				universityId: universityId,
+				universityId,
 				limit: 100,
 			},
 		}),
@@ -125,7 +125,7 @@ function RouteComponent() {
 							queryClient.invalidateQueries({
 								queryKey: orpc.admin.university.universityPrograms.list.queryKey({
 									input: {
-										universityId: universityId,
+										universityId,
 									},
 								}),
 							});
@@ -218,7 +218,7 @@ function RouteComponent() {
 					queryClient.invalidateQueries({
 						queryKey: orpc.admin.university.universityPrograms.list.queryKey({
 							input: {
-								universityId: universityId,
+								universityId,
 							},
 						}),
 					});

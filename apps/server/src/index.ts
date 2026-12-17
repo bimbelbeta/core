@@ -116,7 +116,7 @@ app.use("/*", async (requestContext, next) => {
 
 	const rpcResult = await rpcHandler.handle(requestContext.req.raw, {
 		prefix: "/rpc",
-		context: context,
+		context,
 	});
 
 	if (rpcResult.matched) {
@@ -125,7 +125,7 @@ app.use("/*", async (requestContext, next) => {
 
 	const apiResult = await apiHandler.handle(requestContext.req.raw, {
 		prefix: "/api-reference",
-		context: context,
+		context,
 	});
 
 	if (apiResult.matched) {

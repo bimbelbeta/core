@@ -31,7 +31,6 @@ export default defineConfig({
 		"no-console": "off",
 		"no-empty": "off",
 		"no-useless-assignment": "off",
-		"object-shorthand": "off",
 		"quality/no-array-filter-map": "off",
 		"quality/no-conditional-empty-object-spread": "off",
 		"quality/no-reflect-get": "off",

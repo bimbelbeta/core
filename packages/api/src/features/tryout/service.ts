@@ -858,7 +858,7 @@ export function createTryoutService({
 			if (phase.phase === "finished") {
 				return {
 					...tryoutData,
-					attempt: attempt,
+					attempt,
 					currentSubtest: null,
 					overallDeadline: attempt.deadline,
 					breakDeadline: null,
@@ -877,7 +877,7 @@ export function createTryoutService({
 			if (!currentSubtest) {
 				return {
 					...tryoutData,
-					attempt: attempt,
+					attempt,
 					currentSubtest: null,
 					overallDeadline: attempt.deadline,
 					breakDeadline: phase.phase === "break" ? phase.breakEndsAt : null,
@@ -890,7 +890,7 @@ export function createTryoutService({
 			if (phase.phase === "break") {
 				return {
 					...tryoutData,
-					attempt: attempt,
+					attempt,
 					currentSubtest: {
 						...currentSubtest,
 						questions: [],
@@ -913,7 +913,7 @@ export function createTryoutService({
 
 			return {
 				...tryoutData,
-				attempt: attempt,
+				attempt,
 				currentSubtest: {
 					...currentSubtest,
 					questions,
