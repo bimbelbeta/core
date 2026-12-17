@@ -42,9 +42,10 @@ export default defineConfig({
 		// The arrays are small; iterator-helper chains would cost readability for no measurable
 		// gain.
 		"quality/no-array-filter-map": "off",
+		// Straight quotes around interpolated names are intentional copy.
+		"react/no-unescaped-entities": "off",
 		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
 		"quality/no-reflect-get": "off",
-		"react/no-unescaped-entities": "off",
 		"typescript/no-floating-promises": "off",
 		"typescript/no-non-null-assertion": "off",
 		"typescript/no-unsafe-argument": "off",
