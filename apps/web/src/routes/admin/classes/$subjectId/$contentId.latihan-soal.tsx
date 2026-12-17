@@ -42,10 +42,10 @@ function RouteComponent() {
 		orpc.admin.content.addPracticeQuestions.mutationOptions({
 			onSuccess: (result) => {
 				toast.success(result.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
 				});
-				queryClient.invalidateQueries({ queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }) });
+				void queryClient.invalidateQueries({ queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }) });
 			},
 			onError: (err) => {
 				toast.error(err.message);
@@ -57,12 +57,12 @@ function RouteComponent() {
 		orpc.admin.content.clearPracticeQuestions.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({
 						input: { id: contentId },
 					}),
 				});
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: { contentId },
 					}),

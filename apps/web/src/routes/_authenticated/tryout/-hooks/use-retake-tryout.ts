@@ -10,8 +10,8 @@ export function useRetakeTryout() {
 	return useMutation(
 		orpc.tryout.start.mutationOptions({
 			onSuccess: (attempt) => {
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.key() });
-				router.navigate({ to: "/tryout/$tryoutId", params: { tryoutId: attempt.tryoutId.toString() } });
+				void queryClient.invalidateQueries({ queryKey: orpc.tryout.key() });
+				void router.navigate({ to: "/tryout/$tryoutId", params: { tryoutId: attempt.tryoutId.toString() } });
 			},
 			onError: (error) => {
 				toast.error(error.message);

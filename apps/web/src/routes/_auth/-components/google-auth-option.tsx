@@ -27,7 +27,7 @@ export function GoogleAuthOption({ label, dividerLabel, placement, redirectTo, o
 			<Button
 				type="button"
 				onClick={() => {
-					authClient.signIn.social(
+					void authClient.signIn.social(
 						{
 							provider: "google",
 							callbackURL: `${window.location.origin}${redirectTo ?? "/dashboard"}`,

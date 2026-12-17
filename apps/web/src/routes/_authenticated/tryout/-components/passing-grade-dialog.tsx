@@ -31,7 +31,7 @@ export function PassingGradeTable() {
 		const el = scrollRef.current;
 		if (!el || isFetchingNextPage || !hasNextPage) return;
 		if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) {
-			fetchNextPage();
+			void fetchNextPage();
 		}
 	}, [isFetchingNextPage, hasNextPage, fetchNextPage]);
 

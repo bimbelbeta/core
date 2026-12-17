@@ -41,7 +41,7 @@ export function useInfiniteQuestions({
 		const el = scrollRef.current;
 		if (!el || isFetchingNextPage || !hasNextPage) return;
 		if (el.scrollHeight - el.scrollTop - el.clientHeight < threshold) {
-			fetchNextPage();
+			void fetchNextPage();
 		}
 	}, [isFetchingNextPage, hasNextPage, fetchNextPage, threshold]);
 

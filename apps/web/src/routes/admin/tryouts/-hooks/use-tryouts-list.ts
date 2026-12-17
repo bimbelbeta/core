@@ -34,7 +34,7 @@ export function useTryoutsList() {
 			onSuccess: () => {
 				toast.success("Tryout berhasil dihapus");
 				setDeleteDialogOpen(null);
-				refetch();
+				void refetch();
 			},
 			onError: (err) => {
 				toast.error(err.message);

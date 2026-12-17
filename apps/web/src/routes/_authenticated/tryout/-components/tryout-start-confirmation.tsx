@@ -35,7 +35,7 @@ export function TryoutStartConfirmation({
 				onClick={(event) => {
 					if (needsTarget) return;
 					event.preventDefault();
-					openSubtestList();
+					void openSubtestList();
 				}}
 			/>
 			<DialogContent>

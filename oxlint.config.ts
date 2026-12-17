@@ -45,7 +45,6 @@ export default defineConfig({
 		// Straight quotes around interpolated names are intentional copy.
 		"react/no-unescaped-entities": "off",
 		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
-		"typescript/no-floating-promises": "off",
 		"typescript/no-non-null-assertion": "off",
 		"typescript/no-unsafe-argument": "off",
 		"typescript/no-unsafe-assignment": "off",
@@ -53,7 +52,6 @@ export default defineConfig({
 		"typescript/no-unsafe-member-access": "off",
 		"typescript/no-unsafe-return": "off",
 		"typescript/no-unsafe-type-assertion": "off",
-		"typescript/only-throw-error": "off",
 		"no-param-reassign": "error",
 		"default-param-last": "error",
 		"one-var": ["error", "never"],
@@ -159,12 +157,9 @@ export default defineConfig({
 			},
 		},
 		{
-			// The preset's TypeScript override re-enables these.
+			// The preset's TypeScript override re-enables this.
 			files: ["**/*.{ts,tsx,mts,cts}"],
-			rules: {
-				"typescript/no-floating-promises": "off",
-				"typescript/only-throw-error": "off",
-			},
+			rules: { "typescript/only-throw-error": "off" },
 		},
 		{
 			// Server code, scripts and seeds log to stdout.

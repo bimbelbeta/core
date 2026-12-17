@@ -25,7 +25,7 @@ function useContentMutationHandlers(onDone: () => void) {
 	return {
 		onSuccess: (data: { message: string }) => {
 			toast.success(data.message);
-			queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
+			void queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
 			onDone();
 		},
 		onError: (error: Error) => toast.error(error.message),

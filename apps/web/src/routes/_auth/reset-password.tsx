@@ -99,7 +99,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 				{
 					onSuccess: () => {
 						toast.success("Password berhasil diubah");
-						navigate({ to: "/login" });
+						void navigate({ to: "/login" });
 					},
 					onError: (error) => {
 						toast.error(error.error.message || error.error.statusText);
@@ -122,7 +122,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 		>
 			<form
 				action={() => {
-					form.handleSubmit();
+					void form.handleSubmit();
 				}}
 				className="mt-6 space-y-4"
 			>

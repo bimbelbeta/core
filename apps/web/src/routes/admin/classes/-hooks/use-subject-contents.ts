@@ -13,7 +13,7 @@ export function useSubjectContents() {
 
 	const handleSearchUpdate = (updates: { q?: string }) => {
 		const newQ = updates.q !== undefined ? updates.q : query;
-		navigate({
+		void navigate({
 			search: newQ ? { q: newQ } : {},
 		});
 	};

@@ -40,9 +40,9 @@ function RouteComponent() {
 	const startMutation = useMutation(
 		orpc.tryout.start.mutationOptions({
 			onSuccess: () => {
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.preview.key({ input: { id: tryoutId } }) });
-				router.navigate({ to: "/tryout/$tryoutId", params: { tryoutId: rawTryoutId } });
+				void queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
+				void queryClient.invalidateQueries({ queryKey: orpc.tryout.preview.key({ input: { id: tryoutId } }) });
+				void router.navigate({ to: "/tryout/$tryoutId", params: { tryoutId: rawTryoutId } });
 			},
 		}),
 	);

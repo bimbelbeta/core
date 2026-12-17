@@ -208,7 +208,7 @@ export function QuestionForm({
 			onSuccess: () => {
 				toast.success("Soal berhasil ditambahkan ke subtest");
 				if (subtestId) {
-					queryClient.invalidateQueries({
+					void queryClient.invalidateQueries({
 						queryKey: orpc.admin.tryout.questionsBulk.list.queryKey({ input: { subtestId } }),
 					});
 				}
@@ -221,7 +221,7 @@ export function QuestionForm({
 		orpc.admin.tryout.questions.create.mutationOptions({
 			onSuccess: async (result) => {
 				toast.success("Soal berhasil dibuat");
-				queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.questions.list.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.questions.list.key() });
 				if (subtestId) {
 					await addQuestionToSubtestMutation.mutateAsync({ subtestId, questionId: result.id });
 				}
@@ -235,7 +235,7 @@ export function QuestionForm({
 		orpc.admin.tryout.questions.update.mutationOptions({
 			onSuccess: () => {
 				if (question) {
-					queryClient.invalidateQueries({
+					void queryClient.invalidateQueries({
 						queryKey: orpc.admin.tryout.questions.find.queryKey({ input: { id: question.id } }),
 					});
 				}

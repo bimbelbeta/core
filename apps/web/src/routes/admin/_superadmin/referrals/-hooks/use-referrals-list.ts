@@ -22,7 +22,7 @@ export function useReferralsList() {
 		orpc.admin.referral.updateStatus.mutationOptions({
 			onSuccess: (res) => {
 				toast.success(res.message);
-				refetch();
+				void refetch();
 			},
 			onError: (err) => toast.error(err.message),
 		}),

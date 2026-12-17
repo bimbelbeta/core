@@ -45,7 +45,7 @@ export function useMidtrans() {
 				snap.pay(data.token, {
 					onSuccess: () => {
 						toast.success("Pembayaran berhasil!");
-						queryClient.invalidateQueries({ queryKey: orpc.transaction.status.key() });
+						void queryClient.invalidateQueries({ queryKey: orpc.transaction.status.key() });
 						void refreshSession(queryClient).then(() => router.invalidate());
 					},
 					onPending: () => {

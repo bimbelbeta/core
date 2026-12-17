@@ -123,7 +123,7 @@ export function TargetSelectionForm({
 		orpc.userSettings.update.mutationOptions({
 			onSuccess: () => {
 				toast.success("Target universitas berhasil disimpan");
-				queryClient.invalidateQueries({ queryKey: orpc.userSettings.findTarget.queryKey() });
+				void queryClient.invalidateQueries({ queryKey: orpc.userSettings.findTarget.queryKey() });
 				onSaved();
 			},
 			onError: (error: Error) => {

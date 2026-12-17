@@ -109,10 +109,10 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 	}
 
 	const invalidatePracticeQuestions = () => {
-		queryClient.invalidateQueries({
+		void queryClient.invalidateQueries({
 			queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
 		});
-		queryClient.invalidateQueries({
+		void queryClient.invalidateQueries({
 			queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }),
 		});
 	};

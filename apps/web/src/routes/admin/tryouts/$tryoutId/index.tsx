@@ -64,7 +64,7 @@ function TryoutDetailPage() {
 
 	const handleTabChange = (value: (typeof TRYOUT_TABS)[number] | null) => {
 		if (!value) return;
-		navigate({
+		void navigate({
 			to: "/admin/tryouts/$tryoutId",
 			params: { tryoutId: rawTryoutId },
 			search: { tab: value, subtest: value === "subtests" ? subtest : undefined },

@@ -64,7 +64,7 @@ function VideoEditorForm({
 		orpc.admin.content.upsertVideo.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: {
 							contentId,
@@ -82,7 +82,7 @@ function VideoEditorForm({
 		orpc.admin.content.removeVideo.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: {
 							contentId,

@@ -37,7 +37,7 @@ function RouteComponent() {
 			: "video";
 
 	const handleTabChange = (value: string | null) => {
-		navigate({
+		void navigate({
 			to:
 				value === "video"
 					? "/admin/classes/$subjectId/$contentId/video"

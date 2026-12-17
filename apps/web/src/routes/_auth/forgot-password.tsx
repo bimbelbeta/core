@@ -77,7 +77,7 @@ function RouteComponent() {
 				<form
 					onChange={() => setStatus(null)}
 					action={() => {
-						form.handleSubmit();
+						void form.handleSubmit();
 					}}
 					className="mt-6 space-y-4"
 				>

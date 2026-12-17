@@ -146,7 +146,7 @@ export function Form(props: Omit<ComponentProps<"form">, "onSubmit" | "action">)
 		<form
 			{...props}
 			action={() => {
-				form.handleSubmit();
+				void form.handleSubmit();
 			}}
 		/>
 	);

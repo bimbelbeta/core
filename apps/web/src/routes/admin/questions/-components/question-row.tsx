@@ -27,7 +27,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 			onSuccess: () => {
 				toast.success("Soal berhasil dihapus");
 				setDeleteOpen(false);
-				queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.questions.list.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.questions.list.key() });
 			},
 			onError: (err) => {
 				toast.error(err.message);

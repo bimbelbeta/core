@@ -78,11 +78,11 @@ function SignInForm() {
 
 	const navigateAfterSignIn = (role: string | undefined) => {
 		if (safeRedirect) {
-			navigate({ href: safeRedirect });
+			void navigate({ href: safeRedirect });
 		} else if (role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN) {
-			navigate({ to: "/admin/dashboard" });
+			void navigate({ to: "/admin/dashboard" });
 		} else {
-			navigate({ to: "/dashboard" });
+			void navigate({ to: "/dashboard" });
 		}
 	};
 
@@ -166,7 +166,7 @@ function SignInForm() {
 			<form
 				onChange={() => setError(null)}
 				action={() => {
-					form.handleSubmit();
+					void form.handleSubmit();
 				}}
 				className="mt-6 space-y-4"
 			>

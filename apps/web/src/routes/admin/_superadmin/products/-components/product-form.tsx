@@ -47,7 +47,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 	const createMutation = useMutation(
 		orpc.admin.products.create.mutationOptions({
 			onSuccess: (data) => {
-				queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() });
 				toast.success(data.message);
 			},
 			onError: (err) => toast.error(err.message),
@@ -57,9 +57,9 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 	const updateMutation = useMutation(
 		orpc.admin.products.update.mutationOptions({
 			onSuccess: (data) => {
-				queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() });
 				if (initialData) {
-					queryClient.invalidateQueries({
+					void queryClient.invalidateQueries({
 						queryKey: orpc.admin.products.find.queryKey({ input: { productId: initialData.id } }),
 					});
 				}

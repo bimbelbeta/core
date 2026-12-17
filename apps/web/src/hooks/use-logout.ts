@@ -14,7 +14,7 @@ export function useLogout() {
 		try {
 			await authClient.signOut();
 			queryClient.removeQueries();
-			navigate({ to: "/" });
+			void navigate({ to: "/" });
 			setPending(false);
 		} catch (error) {
 			setPending(false);

@@ -19,8 +19,8 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 		orpc.admin.subject.create.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
-				queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
 				onOpenChange(false);
 			},
 			onError: (error) => {

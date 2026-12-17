@@ -44,7 +44,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 				setCode("");
 				setMaxUses("");
 				setExpiresAt("");
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.tryout.listAccessCodes.queryKey({ input: { id: tryoutId } }),
 				});
 			},
@@ -57,7 +57,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 	const toggleAccessCodeMutation = useMutation(
 		orpc.admin.tryout.updateAccessCodeStatus.mutationOptions({
 			onSuccess: () => {
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.tryout.listAccessCodes.queryKey({ input: { id: tryoutId } }),
 				});
 			},

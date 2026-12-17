@@ -31,7 +31,7 @@ function NotesEditorForm({
 		orpc.admin.content.upsertNote.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: { contentId },
 					}),
@@ -47,7 +47,7 @@ function NotesEditorForm({
 		orpc.admin.content.removeNote.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: { contentId },
 					}),

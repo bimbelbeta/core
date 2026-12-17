@@ -70,7 +70,7 @@ export function QuestionFooter() {
 	const submitSubtestMutation = useMutation(
 		orpc.tryout.submitSubtest.mutationOptions({
 			onSuccess: (response) => {
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
+				void queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
 				if (response.tryoutCompleted) {
 					toast.success("Selamat, kamu telah menyelesaikan tryout!");
 				}

@@ -36,7 +36,7 @@ function RouteComponent() {
 
 	const navigate = Route.useNavigate();
 	const updateSearch = (updates: { q?: string; category?: SubjectCategory }) => {
-		navigate({ search: buildSubjectSearchUpdates({ q: searchQuery, category }, updates) });
+		void navigate({ search: buildSubjectSearchUpdates({ q: searchQuery, category }, updates) });
 	};
 
 	const subjectsQuery = useSubjectListQuery(activeFilter, searchQuery);

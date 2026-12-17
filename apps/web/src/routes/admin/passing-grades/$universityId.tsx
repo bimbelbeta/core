@@ -62,7 +62,7 @@ function RouteComponent() {
 		orpc.admin.university.universityPrograms.remove.mutationOptions({
 			onSuccess: () => {
 				toast.success("Program studi berhasil dihapus");
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.university.universityPrograms.list.queryKey({ input: { universityId } }),
 				});
 				setDeleteProgramId(null);
@@ -122,7 +122,7 @@ function RouteComponent() {
 						universityId={universityId}
 						onSuccess={() => {
 							setIsAddDialogOpen(false);
-							queryClient.invalidateQueries({
+							void queryClient.invalidateQueries({
 								queryKey: orpc.admin.university.universityPrograms.list.queryKey({
 									input: {
 										universityId,
@@ -215,7 +215,7 @@ function RouteComponent() {
 				universityProgram={editProgram}
 				open={isEditDialogOpen}
 				onSuccess={() => {
-					queryClient.invalidateQueries({
+					void queryClient.invalidateQueries({
 						queryKey: orpc.admin.university.universityPrograms.list.queryKey({
 							input: {
 								universityId,
