@@ -45,7 +45,6 @@ export default defineConfig({
 		// Straight quotes around interpolated names are intentional copy.
 		"react/no-unescaped-entities": "off",
 		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
-		"quality/no-reflect-get": "off",
 		"typescript/no-floating-promises": "off",
 		"typescript/no-non-null-assertion": "off",
 		"typescript/no-unsafe-argument": "off",

@@ -240,6 +240,7 @@ async function fetchStatus(orderId: string): Promise<PaymentEvent> {
  */
 function settlementOf(body: object): Omit<PaymentEvent, "status" | "failure" | "detail"> {
 	const read = (key: string) => {
+		// oxlint-disable-next-line quality/no-reflect-get -- reads optional fields off an unvalidated provider payload
 		const value: unknown = Reflect.get(body, key);
 		return typeof value === "string" ? value : undefined;
 	};
