@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useLocation, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
+import { AdminShortcut } from "@/components/shared/admin-shortcut";
 import { HeaderDashboard } from "@/components/shared/header-dashboard";
 import { Container } from "@/components/ui/container";
 import { loadRouteSession, requireRouteSession } from "@/lib/route-guards";
@@ -35,6 +36,7 @@ function AuthedLayout() {
 	return (
 		<main className="min-h-dvh">
 			<HeaderDashboard />
+			<AdminShortcut />
 
 			{/^\/classes\/[^/]+\/[^/]+\/(video|notes|latihan-soal)/.test(pathname) ? (
 				<Outlet />

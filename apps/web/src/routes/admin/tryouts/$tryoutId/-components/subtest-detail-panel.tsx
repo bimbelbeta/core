@@ -4,7 +4,6 @@ import { useState } from "react";
 import { AdminBackLink } from "@/components/admin/admin-page";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
@@ -109,33 +108,32 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 				</div>
 			</div>
 
-			{isPending ? (
-				<Skeleton className="h-64 w-full" />
-			) : (
-				<Tabs orientation="vertical" defaultValue="soal" className="w-full sm:flex-row">
-					<TabsList>
-						<TabsTrigger value="soal">Soal</TabsTrigger>
-						<TabsTrigger value="skoring">Skoring</TabsTrigger>
-					</TabsList>
-					<TabsContent value="soal">
-						<SubtestQuestionsTable
-							questions={questions}
-							tryoutId={tryoutId}
-							subtestId={subtestId}
-							isRemoving={removeMutation.isPending}
-							onRemove={(questionId) => removeMutation.mutate({ subtestId, questionId })}
-						/>
-					</TabsContent>
-					<TabsContent value="skoring">
+			<Tabs orientation="vertical" defaultValue="soal" className="w-full sm:flex-row">
+				<TabsList>
+					<TabsTrigger value="soal">Soal</TabsTrigger>
+					<TabsTrigger value="skoring">Skoring</TabsTrigger>
+				</TabsList>
+				<TabsContent value="soal">
+					<SubtestQuestionsTable
+						questions={questions}
+						tryoutId={tryoutId}
+						subtestId={subtestId}
+						isPending={isPending}
+						isRemoving={removeMutation.isPending}
+						onRemove={(questionId) => removeMutation.mutate({ subtestId, questionId })}
+					/>
+				</TabsContent>
+				<TabsContent value="skoring">
+					{!isPending && (
 						<ScoringMapEditor
 							subtestId={subtestId}
 							questionCount={questions.length}
 							initialScoringMap={subtestData?.scoringMap}
 							onSaveSuccess={() => subtestQuery.refetch()}
 						/>
-					</TabsContent>
-				</Tabs>
-			)}
+					)}
+				</TabsContent>
+			</Tabs>
 
 			<AdminQuestionPickerDialog
 				open={isAttachOpen}

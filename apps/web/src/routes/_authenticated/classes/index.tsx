@@ -2,12 +2,12 @@ import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contrac
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
 import type { SubjectFilter } from "@/components/classes/classes-types";
+import { SubjectCardSkeleton } from "@/components/classes/subject-card";
 import { SubjectFilters } from "@/components/classes/subject-filters";
 import { SubjectHeader } from "@/components/classes/subject-header";
 import { SubjectList } from "@/components/classes/subject-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SearchInput } from "@/components/ui/search-input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subject-list";
 import { createMeta } from "@/lib/seo-utils";
@@ -59,9 +59,9 @@ function RouteComponent() {
 
 				{!subjectsQuery.data && subjectsQuery.isPending && (
 					<div className="space-y-3.5">
-						{Array.from({ length: 7 }).map((_, i) => (
+						{Array.from({ length: 6 }).map((_, i) => (
 							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
-							<Skeleton key={i.toString()} className="h-28 w-full" />
+							<SubjectCardSkeleton key={i.toString()} />
 						))}
 					</div>
 				)}

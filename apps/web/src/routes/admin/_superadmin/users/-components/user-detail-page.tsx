@@ -4,11 +4,12 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
 	AdminBackButton,
+	AdminInfoListSkeleton,
 	AdminPageContent,
 	AdminPageHeader,
 	AdminPageRoot,
-	AdminPageSkeleton,
 	AdminSection,
+	AdminTitleSkeleton,
 } from "@/components/admin/admin-page";
 import {
 	AdminTable,
@@ -22,6 +23,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatDateTime } from "@/lib/format-date";
 import { useUserDetail } from "../-hooks/use-user-detail";
@@ -39,7 +41,55 @@ export function UserDetailPage() {
 	const [isGrantPremiumDialogOpen, setIsGrantPremiumDialogOpen] = useState(false);
 
 	if (isLoading) {
-		return <AdminPageSkeleton />;
+		return (
+			<AdminPageRoot>
+				<AdminPageHeader
+					actions={
+						<>
+							<Button variant="outline" size="xs" disabled>
+								Ubah role
+							</Button>
+							<Button variant="outline" size="xs" disabled>
+								Beri kredit
+							</Button>
+							<Button size="xs" disabled>
+								Beri premium
+							</Button>
+						</>
+					}
+				>
+					<AdminBackButton onClick={handleBack}>Kembali ke pengguna</AdminBackButton>
+					<AdminTitleSkeleton />
+					<div className="flex h-5 items-center">
+						<Skeleton className="h-3.5 w-48" />
+					</div>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<div className="lg:grid-cols-split grid gap-4">
+						<AdminSection title="Informasi pengguna">
+							<AdminInfoListSkeleton
+								labels={["Role", "Email Verified", "Tryout Credits", "Premium Status", "Dibuat", "Diupdate"]}
+							/>
+						</AdminSection>
+						<AdminSection title="Riwayat kredit">
+							<AdminTableRoot>
+								<AdminTable>
+									<AdminTableHeader>
+										<AdminTableHead>Tanggal</AdminTableHead>
+										<AdminTableHead>Jumlah</AdminTableHead>
+										<AdminTableHead>Saldo Setelah</AdminTableHead>
+										<AdminTableHead>Catatan</AdminTableHead>
+									</AdminTableHeader>
+									<AdminTableBody columns={4} isLoading loadingRows={4}>
+										{null}
+									</AdminTableBody>
+								</AdminTable>
+							</AdminTableRoot>
+						</AdminSection>
+					</div>
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
 	}
 
 	if (!data) {

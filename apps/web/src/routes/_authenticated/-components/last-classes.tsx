@@ -1,10 +1,10 @@
 import { ArrowRightIcon, BookOpenTextIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { ContentCardSkeleton } from "@/components/classes/content-card";
 import { LastContentViewedCard } from "@/components/classes/last-content-viewed-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 
@@ -18,8 +18,8 @@ export const LastClasses = () => {
 					Kelas terakhirmu
 				</Typography>
 				<div className="space-y-6">
-					<Skeleton className="h-34 w-full sm:h-32" />
-					<Skeleton className="h-34 w-full sm:h-32" />
+					<ContentCardSkeleton index={0} />
+					<ContentCardSkeleton index={1} />
 				</div>
 			</section>
 		);

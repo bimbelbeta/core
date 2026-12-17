@@ -30,7 +30,7 @@ export function LastContentViewedCard({
 						{index + 1}
 					</div>
 
-					<div className="flex min-w-0 self-center pl-2 sm:pl-5">
+					<div className="min-w-0 self-center pl-2 sm:pl-5">
 						<Typography variant="subtitle2" weight="bold" as="p">
 							{item.title}
 						</Typography>

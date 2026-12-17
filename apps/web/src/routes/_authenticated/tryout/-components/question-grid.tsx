@@ -23,7 +23,7 @@ export function QuestionGridToggle() {
 						type="button"
 						aria-label="Tutup daftar soal"
 						onClick={() => setOpen(false)}
-						className="hover:text-secondary-700 rounded-full transition-colors"
+						className="hover:text-secondary-700 rounded-full transition duration-150 ease-(--ease-out) active:scale-90"
 					>
 						<XCircleIcon className="size-6" />
 					</button>
@@ -63,7 +63,7 @@ const QuestionGrid = memo(function QuestionGrid() {
 						aria-current={index === currentQuestionIndex ? "step" : undefined}
 						onClick={() => setCurrentQuestionIndex(index)}
 						className={cn(
-							"text-neutral-1000 flex h-10 min-w-11 items-center justify-center rounded-md border tabular-nums transition-colors",
+							"text-neutral-1000 flex h-10 min-w-11 items-center justify-center rounded-md border tabular-nums transition duration-150 ease-(--ease-out) active:scale-95",
 							isDoubtful
 								? "border-yellow-200 bg-yellow-100"
 								: isAnswered

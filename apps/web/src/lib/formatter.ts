@@ -5,6 +5,7 @@ const rupiahFormatter = new Intl.NumberFormat("id-ID", {
 });
 
 const countFormatter = new Intl.NumberFormat("id-ID");
+const scoreFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
 
 export function formatRupiah(value: number | string) {
 	const num = typeof value === "string" ? Number.parseFloat(value) : value;
@@ -15,6 +16,11 @@ export function formatRupiah(value: number | string) {
 export function formatCount(value: number) {
 	if (!Number.isFinite(value)) return "0";
 	return countFormatter.format(value);
+}
+
+export function formatScore(value: number) {
+	if (!Number.isFinite(value)) return "0";
+	return scoreFormatter.format(value);
 }
 
 export function gradeLabel(category: string, gradeLevel: number | null) {

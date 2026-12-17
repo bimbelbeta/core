@@ -3,7 +3,8 @@ import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useEffect } from "react";
-import { ClassHeader } from "@/components/classes/class-header";
+import { ClassHeader, ClassHeaderSkeleton } from "@/components/classes/class-header";
+import { ContentCardSkeleton } from "@/components/classes/content-card";
 import { ContentList } from "@/components/classes/content-list";
 import {
 	Breadcrumb,
@@ -73,16 +74,30 @@ function RouteComponent() {
 
 	if (contents.isPending) {
 		return (
-			<div className="space-y-6">
-				<Skeleton className="h-5 w-64" />
-				<Skeleton className="h-36 w-full" />
-				<div className="space-y-4">
+			<>
+				<Breadcrumb>
+					<BreadcrumbList>
+						<BreadcrumbItem>
+							<BreadcrumbLink render={<Link to="/classes" />}>Kelas</BreadcrumbLink>
+						</BreadcrumbItem>
+						<BreadcrumbSeparator className="[&>svg]:size-5" />
+						<BreadcrumbItem>
+							<Skeleton className="h-4 w-12" />
+						</BreadcrumbItem>
+						<BreadcrumbSeparator className="[&>svg]:size-5" />
+						<BreadcrumbItem>
+							<Skeleton className="h-4 w-32" />
+						</BreadcrumbItem>
+					</BreadcrumbList>
+				</Breadcrumb>
+				<ClassHeaderSkeleton />
+				<div className="space-y-2">
 					{Array.from({ length: 4 }).map((_, i) => (
 						// oxlint-disable-next-line react/no-array-index-key -- skeleton items
-						<Skeleton key={i.toString()} className="h-28 w-full" />
+						<ContentCardSkeleton key={i.toString()} index={i} />
 					))}
 				</div>
-			</div>
+			</>
 		);
 	}
 

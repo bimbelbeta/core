@@ -20,6 +20,7 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { formatDateMedium } from "@/lib/format-date";
+import { formatCount } from "@/lib/formatter";
 import { cn } from "@/lib/utils";
 import { useReferralsList } from "../-hooks/use-referrals-list";
 import { formatDate, REFERRAL_STATUS_FILTERS, referralStatus } from "../-utils";
@@ -118,7 +119,7 @@ export function ReferralListPage() {
 										</AdminTableCell>
 										<AdminTableCell className="text-right">
 											<span className="tabular-nums">
-												{item.usageCount}
+												{formatCount(item.usageCount)}
 												{item.maxUsages !== null ? ` / ${item.maxUsages}` : " / ∞"}
 											</span>
 										</AdminTableCell>

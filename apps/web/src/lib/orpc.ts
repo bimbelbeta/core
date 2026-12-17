@@ -6,6 +6,7 @@ import type { RouterClient } from "@orpc/server";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
+import { applyDataMode } from "@/lib/data-mode";
 
 export function getApiUrl() {
 	return (
@@ -75,6 +76,7 @@ const client: RouterClient<typeof appRouter> = createORPCClient(
 				credentials: "include",
 			});
 		},
+		interceptors: import.meta.env.DEV ? [async ({ next, path }) => applyDataMode(await next(), path)] : [],
 	}),
 );
 

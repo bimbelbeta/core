@@ -22,6 +22,7 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { useListSearch } from "@/hooks/use-list-search";
 import { formatDateMedium } from "@/lib/format-date";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { AddUniversityDialog } from "./-components/add-university-dialog";
 
@@ -144,7 +145,7 @@ function RouteComponent() {
 										/>
 									</AdminTableCell>
 									<AdminTableCell className="text-right">
-										<span className="tabular-nums">{uni.programCount}</span>
+										<span className="tabular-nums">{formatCount(uni.programCount)}</span>
 									</AdminTableCell>
 									<AdminTableCell className="hidden text-right sm:table-cell">
 										<span className="tabular-nums">

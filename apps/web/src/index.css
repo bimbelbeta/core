@@ -6,10 +6,10 @@
 
 @font-face {
 	font-family: "Lexend Fallback";
-	src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue"), local("Helvetica");
-	size-adjust: 112.5%;
-	ascent-override: 88.9%;
-	descent-override: 22.2%;
+	src: local("Arial"), local("ArialMT");
+	size-adjust: 109.5772%;
+	ascent-override: 91.2598%;
+	descent-override: 22.815%;
 	line-gap-override: 0%;
 }
 
@@ -110,6 +110,7 @@
 		@apply border-border outline-ring/50 text-pretty;
 	}
 	html {
+		scrollbar-gutter: stable;
 		-webkit-tap-highlight-color: transparent;
 		-webkit-text-size-adjust: 100%;
 		overscroll-behavior: none;
@@ -118,6 +119,7 @@
 	body {
 		@apply bg-background text-foreground;
 		overscroll-behavior: none;
+		overflow-wrap: break-word;
 	}
 	button,
 	a,
@@ -497,6 +499,14 @@
 	padding-top: max(1.5rem, env(safe-area-inset-top, 0px));
 }
 
+@utility pb-safe {
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility bottom-safe-4 {
+	bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
 @utility pb-safe-6 {
 	padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
 }
@@ -567,5 +577,13 @@
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
+	}
+}
+
+@media (pointer: coarse) {
+	input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+	textarea,
+	select {
+		font-size: max(1rem, 16px);
 	}
 }

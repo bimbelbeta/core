@@ -52,6 +52,7 @@ export function RecentQuestions() {
 						</AdminTableHead>
 					</AdminTableHeader>
 					<AdminTableBody
+						loadingRows={6}
 						isLoading={isLoading}
 						isError={isError}
 						onRetry={() => refetch()}

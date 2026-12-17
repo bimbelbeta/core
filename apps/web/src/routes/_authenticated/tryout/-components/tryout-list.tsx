@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { formatDateMedium } from "@/lib/format-date";
+import { formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
@@ -164,7 +165,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 		},
 		selesai: {
 			icon: CheckIcon,
-			label: typeof finishedAttempt?.score === "number" ? `Skor Akhir: ${finishedAttempt.score}` : null,
+			label: typeof finishedAttempt?.score === "number" ? `Skor Akhir: ${formatScore(finishedAttempt.score)}` : null,
 		},
 		segera: { icon: CalendarBlankIcon, label: tryout.startsAt ? `Dibuka ${formatDateMedium(tryout.startsAt)}` : null },
 		berakhir: { icon: ClockIcon, label: "Masa aktif selesai" },
@@ -252,23 +253,30 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 
 function TryoutCardSkeleton() {
 	return (
-		<div className="flex flex-col justify-between gap-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+		<article
+			aria-hidden
+			className="flex flex-col justify-between gap-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm"
+		>
 			<div className="flex flex-col gap-3.5">
 				<div className="flex items-start justify-between gap-3">
-					<div className="flex-1 space-y-1.5">
-						<Skeleton className="h-5 w-4/5" />
-						<Skeleton className="h-4 w-20" />
+					<div className="min-w-0 flex-1 space-y-1">
+						<div className="flex h-6 items-center">
+							<Skeleton className="h-4.5 w-3/4" />
+						</div>
+						<div className="flex h-4 items-center">
+							<Skeleton className="h-3 w-16" />
+						</div>
 					</div>
 					<Skeleton className="h-6 w-16 shrink-0" />
 				</div>
 				<Separator />
-				<div className="space-y-1.5">
-					<Skeleton className="h-4 w-full" />
-					<Skeleton className="h-4 w-5/6" />
+				<div className="space-y-1.5 py-0.5">
+					<Skeleton className="h-3.5 w-full" />
+					<Skeleton className="h-3.5 w-2/3" />
 				</div>
 				<Skeleton className="h-7 w-36" />
 			</div>
 			<Skeleton className="h-10 w-full" />
-		</div>
+		</article>
 	);
 }

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamUnit } from "../-hooks/use-exam-unit";
@@ -76,7 +77,8 @@ export function TryoutBreak() {
 					{unit} {data.completedSubtests} selesai, istirahat sebentar
 				</Typography>
 				<Typography tone="muted" tabularNums>
-					{unit} berikutnya: {nextSubtest.name} ({nextSubtest.questionCount} soal · {nextSubtest.duration} menit)
+					{unit} berikutnya: {nextSubtest.name} ({formatCount(nextSubtest.questionCount)} soal · {nextSubtest.duration}{" "}
+					menit)
 				</Typography>
 				<p role="timer" className="text-secondary-700 text-6xl font-bold tabular-nums sm:text-7xl">
 					{formatBreakCountdown(remainingMs)}

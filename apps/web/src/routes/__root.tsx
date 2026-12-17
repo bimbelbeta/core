@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import { DataModeToggle } from "@/components/shared/data-mode-toggle";
 import { Toaster } from "@/components/ui/toast";
 import type { Session } from "@/lib/auth-client";
 import type { orpc } from "@/lib/orpc";
@@ -27,13 +28,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			},
 			{
 				name: "theme-color",
-				media: "(prefers-color-scheme: light)",
 				content: "#f3f8fc",
-			},
-			{
-				name: "theme-color",
-				media: "(prefers-color-scheme: dark)",
-				content: "#0a0a0a",
 			},
 			{
 				name: "color-scheme",
@@ -89,8 +84,9 @@ function RootDocument() {
 				<Toaster />
 				{import.meta.env.DEV && (
 					<>
-						<TanStackRouterDevtools position="bottom-right" />
-						<ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
+						<DataModeToggle />
+						<TanStackRouterDevtools position="bottom-left" />
+						<ReactQueryDevtools position="bottom" buttonPosition="bottom-left" />
 					</>
 				)}
 				<Scripts />

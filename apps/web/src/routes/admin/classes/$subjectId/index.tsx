@@ -1,15 +1,20 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import { AdminBackLink, AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
+import {
+	AdminBackLink,
+	AdminPageContent,
+	AdminPageHeader,
+	AdminPageRoot,
+	AdminTitleSkeleton,
+} from "@/components/admin/admin-page";
 import { AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
 import { CreateContentDialog, DeleteContentDialog, EditContentDialog } from "../-components/content-dialogs";
-import { ContentsList } from "../-components/contents-list";
+import { ContentRowSkeleton, ContentsList } from "../-components/contents-list";
 import { useReorderContents } from "../-hooks/use-reorder-contents";
 import { useSubjectContents } from "../-hooks/use-subject-contents";
 
@@ -37,13 +42,13 @@ function RouteComponent() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<Skeleton className="h-7 w-48" />
+					<AdminTitleSkeleton />
 				</AdminPageHeader>
 				<AdminPageContent>
 					<div className="flex flex-col gap-2">
 						{Array.from({ length: 5 }).map((_, i) => (
 							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
-							<Skeleton key={i.toString()} className="h-14 w-full" />
+							<ContentRowSkeleton key={i.toString()} index={i} />
 						))}
 					</div>
 				</AdminPageContent>

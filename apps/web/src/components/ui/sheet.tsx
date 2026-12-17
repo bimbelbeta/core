@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 import type { WithClassName } from "./surfaces";
 
 const sheetVariants = {
-	panel: "bg-background h-full w-3/4 p-6 shadow-lg data-[side=left]:border-r data-[side=right]:border-l sm:max-w-sm",
+	panel:
+		"bg-background pt-safe-6 pb-safe-6 h-full w-3/4 px-6 shadow-lg data-[side=left]:border-r data-[side=right]:border-l sm:max-w-sm",
 	screen: "pt-safe-6 pb-safe-6 flex h-dvh w-full flex-col bg-white px-6",
 } as const;
 

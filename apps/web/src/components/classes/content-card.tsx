@@ -2,6 +2,7 @@ import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import { BookIcon, CaretRightIcon, FileIcon, LockIcon, VideoCameraIcon } from "@phosphor-icons/react";
 import { Link, useParams } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import type { ContentActionItem, ContentListItem } from "./classes-types";
@@ -136,5 +137,25 @@ function PremiumLockOverlay() {
 				</div>
 			</div>
 		</>
+	);
+}
+
+export function ContentCardSkeleton({ index }: { index: number }) {
+	return (
+		<Card variant="content" aria-hidden>
+			<div className="flex min-w-0 items-start gap-3">
+				<div className="text-neutral-1000 flex h-7 w-8 shrink-0 items-center justify-center rounded-sm border border-neutral-300 bg-white text-xs font-bold tabular-nums sm:h-11 sm:w-13 sm:text-xl">
+					{index + 1}
+				</div>
+				<div className="flex h-7 min-w-0 flex-1 items-center pl-2 sm:h-11 sm:pl-5">
+					<Skeleton className="h-5 w-64 max-w-full" />
+				</div>
+			</div>
+
+			<div className="flex gap-3.5 overflow-hidden sm:gap-5">
+				<Skeleton className="h-11 w-33 shrink-0 sm:w-46" />
+				<Skeleton className="h-11 w-33 shrink-0 sm:w-46" />
+			</div>
+		</Card>
 	);
 }

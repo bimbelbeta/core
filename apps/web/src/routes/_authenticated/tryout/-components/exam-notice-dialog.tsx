@@ -34,7 +34,7 @@ export function ExamNoticeDialog({ open, subtitle, description, onClose, action 
 								type="button"
 								aria-label="Tutup pemberitahuan"
 								onClick={onClose}
-								className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring inline-flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
+								className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring inline-flex size-7 shrink-0 items-center justify-center rounded-lg transition duration-150 ease-(--ease-out) focus-visible:ring-2 focus-visible:outline-hidden active:scale-90"
 							>
 								<XIcon weight="bold" className="size-4" />
 							</button>

@@ -4,6 +4,8 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import ErrorComponent from "@/components/shared/error";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
@@ -138,7 +140,24 @@ function RouteComponent() {
 					<BackButton />
 					<Skeleton className="h-10 w-72" />
 				</div>
-				<Skeleton className="h-96 w-full" />
+				<Card variant="panel" className="w-full" aria-hidden>
+					<div className="flex items-center justify-between gap-4">
+						<div className="flex h-7 items-center">
+							<Skeleton className="h-4.5 w-28" />
+						</div>
+						<Skeleton className="h-9 w-40" />
+					</div>
+					<Separator />
+					<div className="space-y-2">
+						<div className="flex h-9.5 items-center sm:h-11">
+							<Skeleton className="h-7 w-72 max-w-full sm:h-8" />
+						</div>
+						<div className="flex h-5 items-center">
+							<Skeleton className="h-3.5 w-32" />
+						</div>
+					</div>
+					<Skeleton className="mt-8 ml-auto h-11 w-28" />
+				</Card>
 			</div>
 		);
 	}
