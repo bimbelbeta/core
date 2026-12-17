@@ -21,7 +21,7 @@ export function useMidtrans() {
 		scriptTag.src = midtransScriptUrl;
 		const midtransClientKey = import.meta.env.VITE_MIDTRANS_CLIENT_KEY ?? "";
 		scriptTag.setAttribute("data-client-key", midtransClientKey);
-		document.body.appendChild(scriptTag);
+		document.body.append(scriptTag);
 		return () => {
 			document.body.removeChild(scriptTag);
 		};
