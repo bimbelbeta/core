@@ -54,7 +54,6 @@ export default defineConfig({
 		"typescript/no-unsafe-return": "off",
 		"typescript/no-unsafe-type-assertion": "off",
 		"typescript/only-throw-error": "off",
-		"unicorn/consistent-function-scoping": "off",
 		"no-param-reassign": "error",
 		"default-param-last": "error",
 		"one-var": ["error", "never"],
@@ -182,6 +181,11 @@ export default defineConfig({
 			// React event handlers may be async.
 			files: ["**/*.tsx"],
 			rules: { "typescript/no-misused-promises": ["error", { checksVoidReturn: { attributes: false } }] },
+		},
+		{
+			// Test helpers stay next to the one test that uses them.
+			files: ["**/*.test.ts"],
+			rules: { "unicorn/consistent-function-scoping": "off" },
 		},
 	],
 });

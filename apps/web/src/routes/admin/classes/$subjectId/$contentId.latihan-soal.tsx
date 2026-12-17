@@ -46,7 +46,6 @@ function RouteComponent() {
 					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
 				});
 				queryClient.invalidateQueries({ queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }) });
-				handlePickerSuccess();
 			},
 			onError: (err) => {
 				toast.error(err.message);
@@ -74,10 +73,6 @@ function RouteComponent() {
 			},
 		}),
 	);
-
-	const handlePickerSuccess = () => {
-		// Picker will invalidate queries on success
-	};
 
 	if (content.isPending || practiceQuestions.isPending) {
 		return <Loader />;

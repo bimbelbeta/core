@@ -3,6 +3,8 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useRef } from "react";
 import { orpc } from "@/lib/orpc";
 
+const initialPageParam = (): string | undefined => undefined;
+
 export function useInfiniteQuestions({
 	search,
 	category,
@@ -17,8 +19,6 @@ export function useInfiniteQuestions({
 	threshold?: number;
 }) {
 	const scrollRef = useRef<HTMLDivElement>(null);
-
-	const initialPageParam = (): string | undefined => undefined;
 
 	const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
 		orpc.admin.tryout.questions.list.infiniteOptions({

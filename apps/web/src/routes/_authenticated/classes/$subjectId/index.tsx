@@ -31,6 +31,8 @@ export const Route = createFileRoute("/_authenticated/classes/$subjectId/")({
 	validateSearch: searchSchema,
 });
 
+const initialPageParam = (): string | undefined => undefined;
+
 function RouteComponent() {
 	const { subjectId: rawSubjectId } = Route.useParams();
 	const subjectId = parseRouteParamToNumber(rawSubjectId);
@@ -41,7 +43,6 @@ function RouteComponent() {
 	const { q: query = "" } = Route.useSearch();
 	const searchQuery = query;
 
-	const initialPageParam = (): string | undefined => undefined;
 	const contents = useInfiniteQuery({
 		...orpc.subject.listContent.infiniteOptions({
 			input: (pageParam) => ({

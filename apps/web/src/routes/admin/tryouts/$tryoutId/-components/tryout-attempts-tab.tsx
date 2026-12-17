@@ -41,6 +41,17 @@ function AttemptDate({ date, icon }: { date: Date | null; icon: React.ReactNode 
 	);
 }
 
+const getStatusConfig = (status: string) => {
+	switch (status) {
+		case "finished":
+			return { variant: "success" as const, label: "Selesai" };
+		case "ongoing":
+			return { variant: "warning" as const, label: "Berlangsung" };
+		default:
+			return { variant: "outline" as const, label: "Belum Mulai" };
+	}
+};
+
 export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const { tryoutId: id } = useParams({ from: "/admin/tryouts/$tryoutId/" });
 
@@ -60,17 +71,6 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 
 	const pageInfo = data?.pageInfo;
 	const tableColumnCount = 6 + subtests.length;
-
-	const getStatusConfig = (status: string) => {
-		switch (status) {
-			case "finished":
-				return { variant: "success" as const, label: "Selesai" };
-			case "ongoing":
-				return { variant: "warning" as const, label: "Berlangsung" };
-			default:
-				return { variant: "outline" as const, label: "Belum Mulai" };
-		}
-	};
 
 	const handleNext = () => {
 		if (!pageInfo?.endCursor) return;

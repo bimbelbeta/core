@@ -229,20 +229,36 @@ export type TryoutServiceDependencies = {
 	withTransaction?: <T>(fn: (tx: TryoutTransaction) => Promise<T>) => Promise<T>;
 };
 
+async function calculateAndSaveScores(
+	tryoutRepository: TryoutRepository,
+	attemptId: number,
+	context?: AttemptScoringContext,
+) {
+	const scores = await calculateScores(tryoutRepository, attemptId, context);
+	await tryoutRepository.updateAttemptScores(attemptId, scores);
+	return scores;
+}
+
+async function applyTimelineMutations(
+	tryoutRepository: TryoutRepository,
+	attemptId: number,
+	mutations: TimelineMutation[],
+	scoringContext?: AttemptScoringContext,
+) {
+	const writes = toTimelineWrites(mutations);
+	if (!writes.finishedAttempt) {
+		return { insertedSubtests: await tryoutRepository.applyTimelineWrites(attemptId, writes), scores: null };
+	}
+	return withErrorFallback("Gagal menyimpan skor tryout.", async () => {
+		const insertedSubtests = await tryoutRepository.applyTimelineWrites(attemptId, writes);
+		return { insertedSubtests, scores: await calculateAndSaveScores(tryoutRepository, attemptId, scoringContext) };
+	});
+}
+
 export function createTryoutService({
 	tryoutRepository,
 	withTransaction = runInTransaction,
 }: TryoutServiceDependencies) {
-	async function calculateAndSaveScores(
-		tryoutRepository: TryoutRepository,
-		attemptId: number,
-		context?: AttemptScoringContext,
-	) {
-		const scores = await calculateScores(tryoutRepository, attemptId, context);
-		await tryoutRepository.updateAttemptScores(attemptId, scores);
-		return scores;
-	}
-
 	async function finalizeAttempt(attemptId: number, now = new Date()): Promise<void> {
 		await withTransaction(async ({ tryoutRepository }) => {
 			await tryoutRepository.lockAttemptByIdForUpdate(attemptId);
@@ -261,22 +277,6 @@ export function createTryoutService({
 				category: attempt?.tryout?.category,
 				tryoutSubtestIds: attempt?.tryout?.subtests.map((subtest) => subtest.id),
 			});
-		});
-	}
-
-	async function applyTimelineMutations(
-		tryoutRepository: TryoutRepository,
-		attemptId: number,
-		mutations: TimelineMutation[],
-		scoringContext?: AttemptScoringContext,
-	) {
-		const writes = toTimelineWrites(mutations);
-		if (!writes.finishedAttempt) {
-			return { insertedSubtests: await tryoutRepository.applyTimelineWrites(attemptId, writes), scores: null };
-		}
-		return withErrorFallback("Gagal menyimpan skor tryout.", async () => {
-			const insertedSubtests = await tryoutRepository.applyTimelineWrites(attemptId, writes);
-			return { insertedSubtests, scores: await calculateAndSaveScores(tryoutRepository, attemptId, scoringContext) };
 		});
 	}
 

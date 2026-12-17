@@ -7,11 +7,11 @@ import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 
+const initialPageParam = (): string | undefined => undefined;
+
 export function PassingGradeTable() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const scrollRef = useRef<HTMLDivElement>(null);
-
-	const initialPageParam = (): string | undefined => undefined;
 
 	const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
 		orpc.university.listPrograms.infiniteOptions({
