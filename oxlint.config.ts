@@ -26,6 +26,8 @@ export default defineConfig({
 		// One-line guard clauses are this codebase's style, and the formatter keeps their
 		// indentation honest.
 		curly: "off",
+		// T[] is the codebase style; Array<T> would only churn 309 annotations.
+		"typescript/array-type": "off",
 		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
 		"@nkzw/no-instanceof": "off",
 		"import/no-namespace": "off",
@@ -35,7 +37,6 @@ export default defineConfig({
 		"quality/no-unknown-returns": "off",
 		"quality/no-unsafe-dictionary-type": "off",
 		"react/no-unescaped-entities": "off",
-		"typescript/array-type": "off",
 		"typescript/no-floating-promises": "off",
 		"typescript/no-non-null-assertion": "off",
 		"typescript/no-unsafe-argument": "off",
