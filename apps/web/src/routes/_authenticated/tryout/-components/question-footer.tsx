@@ -53,7 +53,9 @@ export function QuestionFooter() {
 	const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
 	const unansweredCount = questions.filter((question) => {
-		const hasChoice = answers[question.id] !== undefined || question.userAnswer?.selectedChoiceId != null;
+		const hasChoice =
+			answers[question.id] !== undefined ||
+			(question.userAnswer?.selectedChoiceId !== null && question.userAnswer?.selectedChoiceId !== undefined);
 		const hasComplex =
 			(complexAnswers[question.id]?.length ?? 0) > 0 || (question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0;
 		const hasEssay =

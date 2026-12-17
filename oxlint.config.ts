@@ -26,7 +26,6 @@ export default defineConfig({
 		// Preset rules that still fail. Each one gets enabled or justified in its own commit.
 		"@nkzw/no-instanceof": "off",
 		curly: "off",
-		eqeqeq: "off",
 		"import/no-namespace": "off",
 		"no-console": "off",
 		"no-empty": "off",

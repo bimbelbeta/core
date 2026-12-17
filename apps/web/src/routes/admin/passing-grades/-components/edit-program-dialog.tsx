@@ -64,10 +64,19 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 	useEffect(() => {
 		if (universityProgram) {
 			form.reset({
-				tuition: universityProgram.tuition != null ? String(universityProgram.tuition) : "",
-				capacity: universityProgram.capacity != null ? String(universityProgram.capacity) : "",
+				tuition:
+					universityProgram.tuition !== null && universityProgram.tuition !== undefined
+						? String(universityProgram.tuition)
+						: "",
+				capacity:
+					universityProgram.capacity !== null && universityProgram.capacity !== undefined
+						? String(universityProgram.capacity)
+						: "",
 				accreditation: universityProgram.accreditation ?? "none",
-				averageScore: universityProgram.averageScore != null ? String(universityProgram.averageScore) : "",
+				averageScore:
+					universityProgram.averageScore !== null && universityProgram.averageScore !== undefined
+						? String(universityProgram.averageScore)
+						: "",
 				isActive: universityProgram.isActive,
 			});
 		}

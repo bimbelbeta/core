@@ -170,7 +170,8 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 					questionId: sql<number>`gallery.question_id`.mapWith(Number),
 					questionPreview: sql<string>`left(gallery.preview, 160)`,
 					createdAt: sql<Date | null>`(extract(epoch FROM gallery.created_at) * 1000)::double precision`.mapWith({
-						mapFromDriverValue: (value: unknown): Date | null => (value == null ? null : new Date(Number(value))),
+						mapFromDriverValue: (value: unknown): Date | null =>
+							value === null || value === undefined ? null : new Date(Number(value)),
 					}),
 				})
 				.from(gallery)

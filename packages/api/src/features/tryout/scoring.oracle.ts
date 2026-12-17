@@ -208,7 +208,10 @@ oracleProperty({
 	},
 	model: (plan) => modelScoreFromMap(plan.scoringMap, plan.correctCount, plan.totalCount),
 	driver: (plan, observe) => {
-		const hasMapped = plan.scoringMap != null && Object.hasOwn(plan.scoringMap, String(plan.correctCount));
+		const hasMapped =
+			plan.scoringMap !== null &&
+			plan.scoringMap !== undefined &&
+			Object.hasOwn(plan.scoringMap, String(plan.correctCount));
 		if (hasMapped) {
 			observe("reach", plan.scoringMap![String(plan.correctCount)] === 0 ? "mapped-zero-value" : "mapped-hit");
 		} else if (plan.totalCount === 0) {
@@ -465,7 +468,12 @@ oracleProperty({
 		return { forward: match, reversed: match };
 	},
 	driver: (plan, observe) => {
-		if (plan.userAnswer == null || plan.correctAnswer == null) {
+		if (
+			plan.userAnswer === null ||
+			plan.userAnswer === undefined ||
+			plan.correctAnswer === null ||
+			plan.correctAnswer === undefined
+		) {
 			observe("reach", "nullish");
 		} else if (plan.userAnswer.trim() === "" || plan.correctAnswer.trim() === "") {
 			observe("reach", "empty-or-blank");
