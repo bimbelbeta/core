@@ -56,7 +56,9 @@ export function useTryoutsList() {
 		setFilter("status", TryoutStatusSchema.allows(value) ? value : undefined);
 	const handleSortChange = (value: string) => setFilter("sort", value === "terlama" ? value : undefined);
 
-	const handleDelete = (id: number) => deleteMutation.mutateAsync({ id });
+	const handleDelete = async (id: number) => {
+		await deleteMutation.mutateAsync({ id });
+	};
 
 	return {
 		category,

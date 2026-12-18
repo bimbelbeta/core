@@ -32,9 +32,6 @@ export default defineConfig({
 		// Record<string, unknown> marks values that really are open, such as search params before
 		// validation and provider payloads.
 		"quality/no-unsafe-dictionary-type": "off",
-		// unknown returns here mean the caller ignores the result or parses it next, not a missing
-		// contract.
-		"quality/no-unknown-returns": "off",
 		// Straight quotes around interpolated names are intentional copy.
 		"react/no-unescaped-entities": "off",
 		"no-param-reassign": "error",

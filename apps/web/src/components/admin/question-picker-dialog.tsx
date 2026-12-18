@@ -35,7 +35,7 @@ interface AdminQuestionPickerDialogProps {
 	attachedIds: number[];
 	excludeIds?: number[];
 	isAttaching: boolean;
-	onAttach: (questionId: number) => Promise<unknown>;
+	onAttach: (questionId: number) => Promise<void>;
 	attachedLabel: (questionId: number) => string;
 }
 

@@ -33,7 +33,9 @@ export function DeleteSubjectDialog({ open, onOpenChange, subject }: DeleteSubje
 			onOpenChange={onOpenChange}
 			title={`Hapus Subject "${subject.name}"?`}
 			description="Tindakan ini tidak dapat dibatalkan. Semua konten yang terkait dengan subject ini juga akan dihapus."
-			onConfirm={() => deleteMutation.mutateAsync({ id: subject.id })}
+			onConfirm={async () => {
+				await deleteMutation.mutateAsync({ id: subject.id });
+			}}
 		/>
 	);
 }

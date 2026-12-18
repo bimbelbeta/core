@@ -234,7 +234,9 @@ function RouteComponent() {
 				}}
 				title="Hapus Program Studi?"
 				description="Anda yakin ingin menghapus program studi dari universitas ini? Tindakan ini tidak dapat dibatalkan."
-				onConfirm={async () => deleteProgramId !== null && deleteProgram.mutateAsync({ id: deleteProgramId })}
+				onConfirm={async () => {
+					if (deleteProgramId !== null) await deleteProgram.mutateAsync({ id: deleteProgramId });
+				}}
 			/>
 		</AdminPageRoot>
 	);

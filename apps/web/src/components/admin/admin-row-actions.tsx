@@ -62,7 +62,7 @@ export function AdminDeleteConfirm({
 	title: string;
 	description: ReactNode;
 	confirmLabel?: string;
-	onConfirm: () => Promise<unknown>;
+	onConfirm: () => Promise<void>;
 }) {
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>

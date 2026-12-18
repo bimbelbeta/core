@@ -79,7 +79,9 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 					onOpenChange={setDeleteOpen}
 					title="Hapus Soal"
 					description={`Apakah Anda yakin ingin menghapus soal #${question.id}? Tindakan ini tidak dapat dibatalkan.`}
-					onConfirm={() => deleteMutation.mutateAsync({ id: question.id })}
+					onConfirm={async () => {
+						await deleteMutation.mutateAsync({ id: question.id });
+					}}
 				/>
 			</AdminTableCell>
 		</AdminTableRow>

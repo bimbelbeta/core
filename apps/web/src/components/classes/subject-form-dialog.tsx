@@ -38,7 +38,7 @@ interface SubjectFormDialogProps {
 	title: string;
 	description?: string;
 	defaultValues: SubjectFormValues;
-	onSubmit: (payload: SubjectSubmitPayload) => Promise<unknown>;
+	onSubmit: (payload: SubjectSubmitPayload) => Promise<void>;
 }
 
 export function SubjectFormDialog({

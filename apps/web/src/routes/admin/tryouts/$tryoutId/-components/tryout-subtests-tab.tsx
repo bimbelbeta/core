@@ -152,7 +152,9 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 												}
 												title="Hapus Subtest"
 												description={`Apakah Anda yakin ingin menghapus subtest "${subtest.name}"? Tindakan ini tidak dapat dibatalkan dan semua soal di dalamnya akan terhapus.`}
-												onConfirm={() => deleteMutation.mutateAsync({ id: subtest.id })}
+												onConfirm={async () => {
+													await deleteMutation.mutateAsync({ id: subtest.id });
+												}}
 											/>
 										</AdminTableCell>
 									</AdminTableRow>

@@ -90,7 +90,9 @@ function NotesEditorForm({
 						title="Hapus Catatan?"
 						description="Apakah Anda yakin ingin menghapus catatan ini? Tindakan ini tidak dapat dibatalkan."
 						confirmLabel="Hapus"
-						onConfirm={() => deleteMutation.mutateAsync({ id: contentId })}
+						onConfirm={async () => {
+							await deleteMutation.mutateAsync({ id: contentId });
+						}}
 					/>
 				)}
 			</AdminContentEditorHeader>

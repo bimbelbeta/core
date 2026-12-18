@@ -101,7 +101,9 @@ function RouteComponent() {
 						title="Hapus Semua Latihan Soal?"
 						description="Apakah Anda yakin ingin menghapus semua latihan soal dari konten ini? Soal tidak akan dihapus dari bank soal."
 						confirmLabel="Hapus Semua"
-						onConfirm={() => unlinkAllMutation.mutateAsync({ id: contentId })}
+						onConfirm={async () => {
+							await unlinkAllMutation.mutateAsync({ id: contentId });
+						}}
 					/>
 				)}
 			</AdminContentEditorHeader>
@@ -127,7 +129,9 @@ function RouteComponent() {
 				attachedIds={excludeIds}
 				excludeIds={excludeIds}
 				isAttaching={addMutation.isPending}
-				onAttach={(questionId) => addMutation.mutateAsync({ id: contentId, questionIds: [questionId] })}
+				onAttach={async (questionId) => {
+					await addMutation.mutateAsync({ id: contentId, questionIds: [questionId] });
+				}}
 				attachedLabel={(questionId) => `Soal #${questionId} sudah ada di konten ini`}
 			/>
 		</div>

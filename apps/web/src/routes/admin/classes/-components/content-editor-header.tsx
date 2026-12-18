@@ -16,7 +16,7 @@ interface AdminContentDeleteDialogProps {
 	title: string;
 	description: string;
 	confirmLabel: string;
-	onConfirm: () => Promise<unknown>;
+	onConfirm: () => Promise<void>;
 }
 
 export function AdminContentDeleteDialog({

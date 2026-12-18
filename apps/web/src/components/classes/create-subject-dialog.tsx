@@ -49,7 +49,9 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 			onOpenChange={onOpenChange}
 			title="Tambah Subject"
 			defaultValues={defaultValues}
-			onSubmit={(payload) => createMutation.mutateAsync(payload)}
+			onSubmit={async (payload) => {
+				await createMutation.mutateAsync(payload);
+			}}
 		/>
 	);
 }

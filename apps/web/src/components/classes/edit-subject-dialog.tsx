@@ -46,7 +46,9 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 			onOpenChange={onOpenChange}
 			title="Edit Subject"
 			defaultValues={defaultValues}
-			onSubmit={(payload) => updateMutation.mutateAsync({ id: subject.id, ...payload })}
+			onSubmit={async (payload) => {
+				await updateMutation.mutateAsync({ id: subject.id, ...payload });
+			}}
 		/>
 	);
 }

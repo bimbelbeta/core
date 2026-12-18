@@ -130,7 +130,9 @@ function VideoEditorForm({
 						title="Hapus Video?"
 						description="Apakah Anda yakin ingin menghapus video ini? Tindakan ini tidak dapat dibatalkan."
 						confirmLabel="Hapus"
-						onConfirm={() => deleteMutation.mutateAsync({ id: contentId })}
+						onConfirm={async () => {
+							await deleteMutation.mutateAsync({ id: contentId });
+						}}
 					/>
 				)}
 			</AdminContentEditorHeader>

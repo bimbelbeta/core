@@ -92,7 +92,9 @@ function LinkedQuestionItem({
 				}
 				title="Hapus Soal?"
 				description="Apakah Anda yakin ingin menghapus soal ini dari konten? Soal tidak akan dihapus dari bank soal."
-				onConfirm={() => removeMutation.mutateAsync({ id: contentId, questionId: question.questionId })}
+				onConfirm={async () => {
+					await removeMutation.mutateAsync({ id: contentId, questionId: question.questionId });
+				}}
 			/>
 		</div>
 	);
