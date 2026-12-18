@@ -73,11 +73,9 @@ async function reconcileChoices(
 	const incomingIds = new Set(
 		choices.flatMap((choice) => (choice.id !== undefined && choice.id > 0 ? [choice.id] : [])),
 	);
-	const toDelete = existingChoices.filter((choice) => !incomingIds.has(choice.id)).map((choice) => choice.id);
+	const toDelete = existingChoices.flatMap((choice) => (incomingIds.has(choice.id) ? [] : [choice.id]));
 	if (toDelete.length > 0) await questionRepository.deleteChoices(toDelete);
-	const usedCodes = new Set(
-		existingChoices.filter((choice) => incomingIds.has(choice.id)).map((choice) => choice.code),
-	);
+	const usedCodes = new Set(existingChoices.flatMap((choice) => (incomingIds.has(choice.id) ? [choice.code] : [])));
 	const toUpdate: { id: number; content: string; isCorrect: boolean }[] = [];
 	const toCreate: { questionId: number; code: string; content: string; isCorrect: boolean }[] = [];
 	for (const choice of choices) {

@@ -999,7 +999,7 @@ function modelIsAnswerCorrect(
 ) {
 	if (questionData.type === "multiple_choice") return answer.selectedChoiceCorrect === true;
 	if (questionData.type === "multiple_choice_complex") {
-		const correctIds = new Set(choices.filter((choice) => choice.isCorrect).map((choice) => choice.id));
+		const correctIds = new Set(choices.flatMap((choice) => (choice.isCorrect ? [choice.id] : [])));
 		if (correctIds.size === 0) return false;
 		const selectedIds = new Set(answer.selectedChoiceIds ?? []);
 		if (selectedIds.size !== correctIds.size) return false;

@@ -35,9 +35,6 @@ export default defineConfig({
 		// unknown returns here mean the caller ignores the result or parses it next, not a missing
 		// contract.
 		"quality/no-unknown-returns": "off",
-		// The arrays are small; iterator-helper chains would cost readability for no measurable
-		// gain.
-		"quality/no-array-filter-map": "off",
 		// Straight quotes around interpolated names are intentional copy.
 		"react/no-unescaped-entities": "off",
 		"no-param-reassign": "error",
