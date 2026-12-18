@@ -20,7 +20,7 @@ runSeed("seed", async (db) => {
 	await seedTryoutUat(db);
 	await clearContent(db);
 	await seedContent(db);
-}).catch((error) => {
+}).catch((error: unknown) => {
 	console.error("Seed failed:", error);
 	process.exit(1);
 });

@@ -1,17 +1,17 @@
 import { SmileySadIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { SearchInput } from "@/components/ui/search-input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 
+const initialPageParam = (): string | undefined => undefined;
+
 export function PassingGradeTable() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const scrollRef = useRef<HTMLDivElement>(null);
-
-	const initialPageParam = (): string | undefined => undefined;
 
 	const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
 		orpc.university.listPrograms.infiniteOptions({
@@ -27,13 +27,13 @@ export function PassingGradeTable() {
 
 	const programs = data?.pages.flatMap((page) => page.items) ?? [];
 
-	const handleScroll = useCallback(() => {
+	const handleScroll = () => {
 		const el = scrollRef.current;
 		if (!el || isFetchingNextPage || !hasNextPage) return;
 		if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) {
-			fetchNextPage();
+			void fetchNextPage();
 		}
-	}, [isFetchingNextPage, hasNextPage, fetchNextPage]);
+	};
 
 	return (
 		<section className="flex flex-col gap-4">

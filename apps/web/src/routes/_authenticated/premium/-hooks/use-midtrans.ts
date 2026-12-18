@@ -6,6 +6,25 @@ import { toast } from "@/components/ui/toast";
 import { refreshSession } from "@/lib/get-user";
 import { orpc } from "@/lib/orpc";
 
+type MidtransSnap = {
+	pay: (
+		token: string,
+		callbacks: {
+			onSuccess: () => void;
+			onPending: () => void;
+			onError: () => void;
+			onClose: () => void;
+		},
+	) => void;
+};
+
+declare global {
+	interface Window {
+		// Loaded by the Snap script tag this hook injects.
+		snap?: MidtransSnap;
+	}
+}
+
 export function useMidtrans() {
 	const queryClient = useQueryClient();
 	const router = useRouter();
@@ -21,7 +40,7 @@ export function useMidtrans() {
 		scriptTag.src = midtransScriptUrl;
 		const midtransClientKey = import.meta.env.VITE_MIDTRANS_CLIENT_KEY ?? "";
 		scriptTag.setAttribute("data-client-key", midtransClientKey);
-		document.body.appendChild(scriptTag);
+		document.body.append(scriptTag);
 		return () => {
 			document.body.removeChild(scriptTag);
 		};
@@ -36,16 +55,15 @@ export function useMidtrans() {
 		try {
 			const data = await transactionMutation.mutateAsync({ slug });
 			if (data.token) {
-				// @ts-expect-error - Midtrans Snap is loaded globally
 				const snap = window.snap;
-				if (!snap?.pay) {
+				if (!snap) {
 					toast.error("Layanan pembayaran belum siap. Muat ulang halaman dan coba lagi.");
 					return;
 				}
 				snap.pay(data.token, {
 					onSuccess: () => {
 						toast.success("Pembayaran berhasil!");
-						queryClient.invalidateQueries({ queryKey: orpc.transaction.status.key() });
+						void queryClient.invalidateQueries({ queryKey: orpc.transaction.status.key() });
 						void refreshSession(queryClient).then(() => router.invalidate());
 					},
 					onPending: () => {
@@ -61,9 +79,9 @@ export function useMidtrans() {
 			} else {
 				window.location.assign(data.redirectUrl);
 			}
-		} catch (err) {
-			if (err instanceof Error) {
-				toast.error(err.message);
+		} catch (error) {
+			if (error instanceof Error) {
+				toast.error(error.message);
 			} else {
 				toast.error("Terjadi kesalahan. Silakan coba lagi.");
 			}

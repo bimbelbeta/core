@@ -30,18 +30,11 @@ import {
 	pushToGroup,
 	reconcileTimeline,
 	scoreAttempt,
-	type TimelineMutation,
 	toTimelineInput,
-	type TryoutScoreResult,
 } from "./domain";
-import {
-	type ActiveAnswerWrite,
-	createTryoutRepository,
-	runInTransaction,
-	type TimelineWrites,
-	type TryoutRepository,
-	type TryoutTransaction,
-} from "./repository";
+import type { TimelineMutation, TryoutScoreResult } from "./domain";
+import { createTryoutRepository, runInTransaction } from "./repository";
+import type { ActiveAnswerWrite, TimelineWrites, TryoutRepository, TryoutTransaction } from "./repository";
 
 export type CreateTryoutInput = {
 	title: string;
@@ -153,7 +146,7 @@ async function calculateScores(
 	);
 	const questionsBySubtest = new Map<number, number[]>();
 	const questionMap = new Map(joinedQuestions.map((row) => [row.questionId, row]));
-	const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
+	const choicesByQuestion = new Map<number, { id: number; isCorrect: boolean }[]>();
 
 	for (const row of joinedQuestions) {
 		pushToGroup(questionsBySubtest, row.subtestId, row.questionId);
@@ -236,20 +229,36 @@ export type TryoutServiceDependencies = {
 	withTransaction?: <T>(fn: (tx: TryoutTransaction) => Promise<T>) => Promise<T>;
 };
 
+async function calculateAndSaveScores(
+	tryoutRepository: TryoutRepository,
+	attemptId: number,
+	context?: AttemptScoringContext,
+) {
+	const scores = await calculateScores(tryoutRepository, attemptId, context);
+	await tryoutRepository.updateAttemptScores(attemptId, scores);
+	return scores;
+}
+
+async function applyTimelineMutations(
+	tryoutRepository: TryoutRepository,
+	attemptId: number,
+	mutations: TimelineMutation[],
+	scoringContext?: AttemptScoringContext,
+) {
+	const writes = toTimelineWrites(mutations);
+	if (!writes.finishedAttempt) {
+		return { insertedSubtests: await tryoutRepository.applyTimelineWrites(attemptId, writes), scores: null };
+	}
+	return withErrorFallback("Gagal menyimpan skor tryout.", async () => {
+		const insertedSubtests = await tryoutRepository.applyTimelineWrites(attemptId, writes);
+		return { insertedSubtests, scores: await calculateAndSaveScores(tryoutRepository, attemptId, scoringContext) };
+	});
+}
+
 export function createTryoutService({
 	tryoutRepository,
 	withTransaction = runInTransaction,
 }: TryoutServiceDependencies) {
-	async function calculateAndSaveScores(
-		tryoutRepository: TryoutRepository,
-		attemptId: number,
-		context?: AttemptScoringContext,
-	) {
-		const scores = await calculateScores(tryoutRepository, attemptId, context);
-		await tryoutRepository.updateAttemptScores(attemptId, scores);
-		return scores;
-	}
-
 	async function finalizeAttempt(attemptId: number, now = new Date()): Promise<void> {
 		await withTransaction(async ({ tryoutRepository }) => {
 			await tryoutRepository.lockAttemptByIdForUpdate(attemptId);
@@ -268,22 +277,6 @@ export function createTryoutService({
 				category: attempt?.tryout?.category,
 				tryoutSubtestIds: attempt?.tryout?.subtests.map((subtest) => subtest.id),
 			});
-		});
-	}
-
-	async function applyTimelineMutations(
-		tryoutRepository: TryoutRepository,
-		attemptId: number,
-		mutations: TimelineMutation[],
-		scoringContext?: AttemptScoringContext,
-	) {
-		const writes = toTimelineWrites(mutations);
-		if (!writes.finishedAttempt) {
-			return { insertedSubtests: await tryoutRepository.applyTimelineWrites(attemptId, writes), scores: null };
-		}
-		return withErrorFallback("Gagal menyimpan skor tryout.", async () => {
-			const insertedSubtests = await tryoutRepository.applyTimelineWrites(attemptId, writes);
-			return { insertedSubtests, scores: await calculateAndSaveScores(tryoutRepository, attemptId, scoringContext) };
 		});
 	}
 
@@ -865,7 +858,7 @@ export function createTryoutService({
 			if (phase.phase === "finished") {
 				return {
 					...tryoutData,
-					attempt: attempt,
+					attempt,
 					currentSubtest: null,
 					overallDeadline: attempt.deadline,
 					breakDeadline: null,
@@ -884,7 +877,7 @@ export function createTryoutService({
 			if (!currentSubtest) {
 				return {
 					...tryoutData,
-					attempt: attempt,
+					attempt,
 					currentSubtest: null,
 					overallDeadline: attempt.deadline,
 					breakDeadline: phase.phase === "break" ? phase.breakEndsAt : null,
@@ -897,7 +890,7 @@ export function createTryoutService({
 			if (phase.phase === "break") {
 				return {
 					...tryoutData,
-					attempt: attempt,
+					attempt,
 					currentSubtest: {
 						...currentSubtest,
 						questions: [],
@@ -920,7 +913,7 @@ export function createTryoutService({
 
 			return {
 				...tryoutData,
-				attempt: attempt,
+				attempt,
 				currentSubtest: {
 					...currentSubtest,
 					questions,

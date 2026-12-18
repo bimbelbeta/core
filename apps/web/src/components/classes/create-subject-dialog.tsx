@@ -1,6 +1,5 @@
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
 import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { isValidCategory } from "./classes-constants";
@@ -19,8 +18,8 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 		orpc.admin.subject.create.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
-				queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
 				onOpenChange(false);
 			},
 			onError: (error) => {
@@ -29,19 +28,16 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 		}),
 	);
 
-	const defaultValues = useMemo(
-		() => ({
-			name: "",
-			shortName: "",
-			description: "",
-			category:
-				defaultCategory && defaultCategory !== "all" && isValidCategory(defaultCategory)
-					? defaultCategory
-					: ("" as const),
-			gradeLevel: "",
-		}),
-		[defaultCategory],
-	);
+	const defaultValues = {
+		name: "",
+		shortName: "",
+		description: "",
+		category:
+			defaultCategory && defaultCategory !== "all" && isValidCategory(defaultCategory)
+				? defaultCategory
+				: ("" as const),
+		gradeLevel: "",
+	};
 
 	return (
 		<SubjectFormDialog
@@ -49,7 +45,9 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 			onOpenChange={onOpenChange}
 			title="Tambah Subject"
 			defaultValues={defaultValues}
-			onSubmit={(payload) => createMutation.mutateAsync(payload)}
+			onSubmit={async (payload) => {
+				await createMutation.mutateAsync(payload);
+			}}
 		/>
 	);
 }

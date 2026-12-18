@@ -1,6 +1,6 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
-import type * as React from "react";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ interface ProgramDetailsStepProps {
 	programId: number;
 	onSuccess: () => void;
 	onBack: () => void;
-	summary?: React.ReactNode;
+	summary?: ReactNode;
 }
 
 export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack, summary }: ProgramDetailsStepProps) {

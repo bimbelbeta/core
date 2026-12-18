@@ -49,35 +49,35 @@ export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 
 	return (
 		<ol aria-label="Tiga peringkat teratas" className="flex items-end justify-center gap-2 sm:gap-3">
-			{PODIUM_ORDER.map((index) => topThree[index])
-				.filter((entry) => entry !== undefined)
-				.map((entry) => {
-					const medal = MEDAL_BY_RANK[entry.rank] ?? "bronze";
-					const style = MEDAL_STYLES[medal];
+			{PODIUM_ORDER.flatMap((index) => {
+				const entry = topThree[index];
+				if (entry === undefined) return [];
+				const medal = MEDAL_BY_RANK[entry.rank] ?? "bronze";
+				const style = MEDAL_STYLES[medal];
 
-					return (
-						<li key={entry.userId} className="flex min-w-0 flex-col items-center">
-							<MedalBadge medal={medal} rank={entry.rank} />
-							<div
+				return (
+					<li key={entry.userId} className="flex min-w-0 flex-col items-center">
+						<MedalBadge medal={medal} rank={entry.rank} />
+						<div
+							className={cn(
+								"flex w-22 flex-col items-center gap-2.5 rounded-t-md bg-linear-to-b px-2.5 pt-4 sm:w-28",
+								style.pillar,
+							)}
+						>
+							<span className={cn("max-w-full truncate text-sm", style.name)}>{entry.name}</span>
+							<span
 								className={cn(
-									"flex w-22 flex-col items-center gap-2.5 rounded-t-md bg-linear-to-b px-2.5 pt-4 sm:w-28",
-									style.pillar,
+									"flex w-full items-center justify-center rounded-lg bg-white/70 px-2 py-0.5 text-base font-bold tabular-nums sm:text-xl",
+									style.plate,
 								)}
 							>
-								<span className={cn("max-w-full truncate text-sm", style.name)}>{entry.name}</span>
-								<span
-									className={cn(
-										"flex w-full items-center justify-center rounded-lg bg-white/70 px-2 py-0.5 text-base font-bold tabular-nums sm:text-xl",
-										style.plate,
-									)}
-								>
-									{formatCount(entry.score)}
-								</span>
-							</div>
-							<div className={cn("h-3.5 w-24 rounded-md sm:w-34", style.base)} />
-						</li>
-					);
-				})}
+								{formatCount(entry.score)}
+							</span>
+						</div>
+						<div className={cn("h-3.5 w-24 rounded-md sm:w-34", style.base)} />
+					</li>
+				);
+			})}
 		</ol>
 	);
 }

@@ -57,7 +57,7 @@ export function TryoutHeaderActions({
 		orpc.admin.tryout.update.mutationOptions({
 			onSuccess: () => {
 				toast.success("Tryout berhasil dipublikasikan");
-				queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.find.queryKey({ input: { id: tryoutId } }) });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.find.queryKey({ input: { id: tryoutId } }) });
 			},
 			onError: (error) => toast.error(error.message),
 		}),

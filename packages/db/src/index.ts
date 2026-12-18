@@ -1,54 +1,79 @@
 import { defineRelations } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PoolConfig } from "pg";
-import * as auth from "@/schema/auth";
-import * as credit from "@/schema/credit";
-import * as question from "@/schema/question";
-import * as referral from "@/schema/referral";
-import * as subject from "@/schema/subject";
-import * as transaction from "@/schema/transaction";
-import * as tryout from "@/schema/tryout";
-import * as university from "@/schema/university";
+import { account, authRelations, session, user, verification } from "@/schema/auth";
+import { creditTransaction, creditTransactionRelations } from "@/schema/credit";
+import { question, questionChoice, questionRelations } from "@/schema/question";
+import { referralCode, referralUsage } from "@/schema/referral";
+import {
+	contentItem,
+	contentPracticeQuestions,
+	noteMaterial,
+	recentContentView,
+	subject,
+	subjectRelations,
+	userProgress,
+	userSubjectView,
+	videoMaterial,
+} from "@/schema/subject";
+import { product, transaction } from "@/schema/transaction";
+import {
+	tryout,
+	tryoutAccessCode,
+	tryoutAttempt,
+	tryoutRelations,
+	tryoutSubtest,
+	tryoutSubtestAttempt,
+	tryoutSubtestQuestion,
+	tryoutUserAnswer,
+} from "@/schema/tryout";
+import {
+	programYearlyData,
+	studyProgram,
+	university,
+	universityRelations,
+	universityStudyProgram,
+} from "@/schema/university";
 
 const schema = {
 	// Auth
-	user: auth.user,
-	session: auth.session,
-	account: auth.account,
-	verification: auth.verification,
+	user,
+	session,
+	account,
+	verification,
 	// Credit
-	creditTransaction: credit.creditTransaction,
+	creditTransaction,
 	// Question
-	question: question.question,
-	questionChoice: question.questionChoice,
+	question,
+	questionChoice,
 	// Subject
-	subject: subject.subject,
-	contentItem: subject.contentItem,
-	videoMaterial: subject.videoMaterial,
-	noteMaterial: subject.noteMaterial,
-	contentPracticeQuestions: subject.contentPracticeQuestions,
-	userProgress: subject.userProgress,
-	recentContentView: subject.recentContentView,
-	userSubjectView: subject.userSubjectView,
+	subject,
+	contentItem,
+	videoMaterial,
+	noteMaterial,
+	contentPracticeQuestions,
+	userProgress,
+	recentContentView,
+	userSubjectView,
 	// Referral
-	referralCode: referral.referralCode,
-	referralUsage: referral.referralUsage,
+	referralCode,
+	referralUsage,
 	// Transaction
-	transaction: transaction.transaction,
-	product: transaction.product,
+	transaction,
+	product,
 	// Tryout
-	tryout: tryout.tryout,
-	tryoutAccessCode: tryout.tryoutAccessCode,
-	tryoutSubtest: tryout.tryoutSubtest,
-	tryoutSubtestQuestion: tryout.tryoutSubtestQuestion,
-	tryoutAttempt: tryout.tryoutAttempt,
-	tryoutSubtestAttempt: tryout.tryoutSubtestAttempt,
-	tryoutUserAnswer: tryout.tryoutUserAnswer,
+	tryout,
+	tryoutAccessCode,
+	tryoutSubtest,
+	tryoutSubtestQuestion,
+	tryoutAttempt,
+	tryoutSubtestAttempt,
+	tryoutUserAnswer,
 	// University
-	university: university.university,
-	studyProgram: university.studyProgram,
-	universityStudyProgram: university.universityStudyProgram,
-	programYearlyData: university.programYearlyData,
+	university,
+	studyProgram,
+	universityStudyProgram,
+	programYearlyData,
 };
 
 // Define main relations (empty base - all relations defined in parts)
@@ -57,19 +82,19 @@ const relations = defineRelations(schema, () => ({}));
 const connection: PoolConfig = {
 	connectionString: process.env.DATABASE_URL || "",
 	options: "-c search_path=app,public",
-	...(process.env.NODE_ENV !== "production" ? { ssl: false } : {}),
+	...(process.env.NODE_ENV !== "production" ? { ssl: false } : null),
 };
 
 export const db = drizzle({
 	connection,
 	relations: {
 		...relations,
-		...auth.authRelations,
-		...credit.creditTransactionRelations,
-		...question.questionRelations,
-		...subject.subjectRelations,
-		...tryout.tryoutRelations,
-		...university.universityRelations,
+		...authRelations,
+		...creditTransactionRelations,
+		...questionRelations,
+		...subjectRelations,
+		...tryoutRelations,
+		...universityRelations,
 	},
 });
 

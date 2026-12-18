@@ -13,7 +13,8 @@ import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { RANKING_PAGE_SIZE, useRankingOverview } from "../-hooks/use-ranking-overview";
-import { type Medal, MEDAL_BY_RANK, RankingPodium, RankingPodiumSkeleton } from "./ranking-podium";
+import { MEDAL_BY_RANK, RankingPodium, RankingPodiumSkeleton } from "./ranking-podium";
+import type { Medal } from "./ranking-podium";
 
 type TryoutLevel = "tka" | "utbk";
 type Cursor = { after?: string; before?: string };

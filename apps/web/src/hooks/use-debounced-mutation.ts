@@ -1,6 +1,6 @@
 import type { DefaultError, UseMutationOptions, UseMutationResult } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export function useDebouncedMutation<TData = unknown, TError = DefaultError, TVariables = void, TContext = unknown>(
 	options: UseMutationOptions<TData, TError, TVariables, TContext>,
@@ -24,20 +24,17 @@ export function useDebouncedMutation<TData = unknown, TError = DefaultError, TVa
 		};
 	}, []);
 
-	const debouncedMutate = useCallback(
-		(variables: TVariables) => {
-			if (timeoutRef.current) {
-				clearTimeout(timeoutRef.current);
-			}
+	const debouncedMutate = (variables: TVariables) => {
+		if (timeoutRef.current) {
+			clearTimeout(timeoutRef.current);
+		}
 
-			timeoutRef.current = setTimeout(() => {
-				if (isMountedRef.current) {
-					mutate(variables);
-				}
-			}, delay);
-		},
-		[delay, mutate],
-	);
+		timeoutRef.current = setTimeout(() => {
+			if (isMountedRef.current) {
+				mutate(variables);
+			}
+		}, delay);
+	};
 
 	return {
 		...mutation,

@@ -83,18 +83,11 @@
  *   are outside this oracle's owned functions.
  */
 
-import { differs, type Observation, oracleProperty, pass, violation } from "@tanstack/oracles";
+import { differs, oracleProperty, pass, violation } from "@tanstack/oracles";
+import type { Observation } from "@tanstack/oracles";
 import fc from "fast-check";
-import {
-	type AttemptTimelineInput,
-	computeOverallDeadline,
-	type PersistedSubtestAttempt,
-	planStartSubtest,
-	planSubmitSubtest,
-	reconcileTimeline,
-	type SubtestSchedule,
-	type TimelineMutation,
-} from "./domain";
+import { computeOverallDeadline, planStartSubtest, planSubmitSubtest, reconcileTimeline } from "./domain";
+import type { AttemptTimelineInput, PersistedSubtestAttempt, SubtestSchedule, TimelineMutation } from "./domain";
 
 const BREAK_MS = 60_000;
 const MINUTE_MS = 60_000;
@@ -138,17 +131,17 @@ type NormalizedState = {
 	subtestAttempts: NormalizedSubtestAttempt[];
 };
 
-function modelOverallDeadlineMs(fromMs: number, remainingDurations: ReadonlyArray<number>) {
+function modelOverallDeadlineMs(fromMs: number, remainingDurations: readonly number[]) {
 	const totalDuration = remainingDurations.reduce((sum, minutes) => sum + minutes * MINUTE_MS, 0);
 	const breaks = Math.max(0, remainingDurations.length - 1) * BREAK_MS;
 	return fromMs + totalDuration + breaks;
 }
 
-function sortSchedule(subtests: ReadonlyArray<SubtestSchedule>) {
+function sortSchedule(subtests: readonly SubtestSchedule[]) {
 	return [...subtests].sort((left, right) => left.order - right.order || left.id - right.id);
 }
 
-function buildSubtests(raw: ReadonlyArray<RawSubtest>): SubtestSchedule[] {
+function buildSubtests(raw: readonly RawSubtest[]): SubtestSchedule[] {
 	return raw.map((item, index) => ({
 		id: index + 1,
 		order: item.order,
@@ -156,7 +149,7 @@ function buildSubtests(raw: ReadonlyArray<RawSubtest>): SubtestSchedule[] {
 	}));
 }
 
-function applyMutations(input: AttemptTimelineInput, mutations: ReadonlyArray<TimelineMutation>): AttemptTimelineInput {
+function applyMutations(input: AttemptTimelineInput, mutations: readonly TimelineMutation[]): AttemptTimelineInput {
 	let attemptStatus = input.attemptStatus;
 	let attemptDeadline = input.attemptDeadline;
 	let breakEndsAt = input.breakEndsAt;
@@ -281,7 +274,7 @@ function makeInitialState(
 	};
 }
 
-function findObservation(observations: ReadonlyArray<Observation>, checkpoint: string) {
+function findObservation(observations: readonly Observation[], checkpoint: string) {
 	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;
 }
 
@@ -293,9 +286,10 @@ function runSafely(observe: (checkpoint: string, value: unknown) => void, fn: ()
 	}
 }
 
-function checkNoError(observations: ReadonlyArray<Observation>, law: string) {
+function checkNoError(observations: readonly Observation[], law: string) {
 	const err = findObservation(observations, "error");
 	if (err !== undefined) {
+		// oxlint-disable-next-line typescript/no-base-to-string -- the observed error is reported as-is
 		return violation("error", `production threw: ${String(err)}`, law, { actual: err, expected: undefined });
 	}
 	return undefined;
@@ -318,7 +312,7 @@ const timelineHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
 	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
 	t1Seconds: fc.integer({ min: 0, max: 12_000 }),
 	t2DeltaSeconds: fc.integer({ min: 0, max: 12_000 }),
-	submitEarlySeconds: fc.integer({ min: 0, max: 1_800 }),
+	submitEarlySeconds: fc.integer({ min: 0, max: 1800 }),
 	skipBreakSeconds: fc.integer({ min: 0, max: 59 }),
 	skipFromExpiredOngoing: fc.boolean(),
 });
@@ -330,7 +324,7 @@ const nonEmptyHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
 	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
 	t1Seconds: fc.integer({ min: 0, max: 12_000 }),
 	t2DeltaSeconds: fc.integer({ min: 0, max: 12_000 }),
-	submitEarlySeconds: fc.integer({ min: 0, max: 1_800 }),
+	submitEarlySeconds: fc.integer({ min: 0, max: 1800 }),
 	skipBreakSeconds: fc.integer({ min: 0, max: 59 }),
 	skipFromExpiredOngoing: fc.boolean(),
 });
@@ -342,7 +336,7 @@ const multiSubtestHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
 	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
 	t1Seconds: fc.integer({ min: 0, max: 12_000 }),
 	t2DeltaSeconds: fc.integer({ min: 0, max: 12_000 }),
-	submitEarlySeconds: fc.integer({ min: 0, max: 1_800 }),
+	submitEarlySeconds: fc.integer({ min: 0, max: 1800 }),
 	skipBreakSeconds: fc.integer({ min: 0, max: 59 }),
 	skipFromExpiredOngoing: fc.boolean(),
 });
@@ -581,7 +575,7 @@ oracleProperty({
 			startMs,
 			history.allSubtestsFinishedAttemptOngoing,
 		);
-		const nowMs = startMs + history.t1Seconds * 1_000;
+		const nowMs = startMs + history.t1Seconds * 1000;
 		const ordered = sortSchedule(subtests);
 		const secondDeadlineMs =
 			ordered.length >= 2
@@ -739,8 +733,8 @@ oracleProperty({
 		const subtests = buildSubtests(history.subtests);
 		const startMs = BASE_MS + history.startOffsetMinutes * MINUTE_MS;
 		const initial = makeInitialState(subtests, false, startMs);
-		const t1Ms = startMs + history.t1Seconds * 1_000;
-		const t2Ms = t1Ms + history.t2DeltaSeconds * 1_000;
+		const t1Ms = startMs + history.t1Seconds * 1000;
+		const t2Ms = t1Ms + history.t2DeltaSeconds * 1000;
 		return { initial, t1Ms, t2Ms };
 	},
 	model: () => true,
@@ -780,9 +774,17 @@ oracleProperty({
 			history: { constructed: "cross-break" },
 			corrupt: (trace) =>
 				trace.map((observation) => {
-					if (observation.checkpoint !== "steppedState") return observation;
-					const state = observation.value as NormalizedState;
-					return { ...observation, value: { ...state, attemptDeadlineMs: state.attemptDeadlineMs + 1_000 } };
+					const state = observation.value;
+					if (
+						observation.checkpoint !== "steppedState" ||
+						typeof state !== "object" ||
+						state === null ||
+						!("attemptDeadlineMs" in state) ||
+						typeof state.attemptDeadlineMs !== "number"
+					) {
+						return observation;
+					}
+					return { ...observation, value: { ...state, attemptDeadlineMs: state.attemptDeadlineMs + 1000 } };
 				}),
 		},
 	],
@@ -842,7 +844,7 @@ oracleProperty({
 	},
 	model: (plan) => {
 		let cursorMs = plan.startMs;
-		const windows: Array<{ subtestId: number; startedAtMs: number; deadlineMs: number }> = [];
+		const windows: { subtestId: number; startedAtMs: number; deadlineMs: number }[] = [];
 		for (const subtest of plan.ordered) {
 			const deadlineMs = cursorMs + subtest.durationMinutes * MINUTE_MS;
 			windows.push({ subtestId: subtest.id, startedAtMs: cursorMs, deadlineMs });
@@ -881,9 +883,9 @@ oracleProperty({
 			history: { constructed: "unsorted-input" },
 			corrupt: (trace) =>
 				trace.map((observation) => {
-					if (observation.checkpoint !== "windows") return observation;
-					const list = observation.value as Array<{ subtestId: number; startedAtMs: number; deadlineMs: number }>;
-					return { ...observation, value: [...list].reverse() };
+					const list = observation.value;
+					if (observation.checkpoint !== "windows" || !Array.isArray(list)) return observation;
+					return { ...observation, value: list.toReversed() };
 				}),
 		},
 	],
@@ -991,7 +993,7 @@ oracleProperty({
 				? { ...baseInitial, breakEndsAt: new Date(baseInitial.attemptDeadline.getTime() + BREAK_MS) }
 				: baseInitial;
 		const first = initial.subtestAttempts[0]!;
-		const nowMs = first.deadline.getTime() + history.t1Seconds * 1_000;
+		const nowMs = first.deadline.getTime() + history.t1Seconds * 1000;
 		return {
 			initial,
 			activeSubtestId: first.subtestId,
@@ -1113,7 +1115,7 @@ oracleProperty({
 		if (history.skipFromExpiredOngoing) {
 			const initial = makeInitialState(subtests, false, startMs);
 			const firstDeadlineMs = startMs + first.durationMinutes * MINUTE_MS;
-			const skipAtMs = firstDeadlineMs + history.skipBreakSeconds * 1_000;
+			const skipAtMs = firstDeadlineMs + history.skipBreakSeconds * 1000;
 			return {
 				state: initial,
 				nextSubtest: second,
@@ -1123,7 +1125,7 @@ oracleProperty({
 				skipFromExpiredOngoing: true,
 			};
 		}
-		const submitMs = startMs + Math.min(history.submitEarlySeconds, first.durationMinutes * 60 - 1) * 1_000;
+		const submitMs = startMs + Math.min(history.submitEarlySeconds, first.durationMinutes * 60 - 1) * 1000;
 		const breakEndsAtMs = submitMs + BREAK_MS;
 		const breakState: AttemptTimelineInput = {
 			attemptStatus: "ongoing",
@@ -1147,7 +1149,7 @@ oracleProperty({
 				},
 			],
 		};
-		const skipAtMs = submitMs + history.skipBreakSeconds * 1_000;
+		const skipAtMs = submitMs + history.skipBreakSeconds * 1000;
 		return {
 			state: breakState,
 			nextSubtest: second,
@@ -1207,8 +1209,15 @@ oracleProperty({
 			history: { constructed: "early-skip" },
 			corrupt: (trace) =>
 				trace.map((observation) => {
-					if (observation.checkpoint !== "result") return observation;
-					const result = observation.value as Record<string, unknown>;
+					const result = observation.value;
+					if (
+						observation.checkpoint !== "result" ||
+						typeof result !== "object" ||
+						result === null ||
+						!("overallDeadlineMs" in result)
+					) {
+						return observation;
+					}
 					return {
 						...observation,
 						value: { ...result, overallDeadlineMs: Number(result.overallDeadlineMs) + BREAK_MS },
@@ -1383,8 +1392,8 @@ oracleProperty({
 			subtestAttempts.push({
 				id: 2,
 				subtestId: second.id,
-				startedAt: new Date(completedAtMs + 5_000),
-				deadline: new Date(completedAtMs + 5_000 + second.durationMinutes * MINUTE_MS),
+				startedAt: new Date(completedAtMs + 5000),
+				deadline: new Date(completedAtMs + 5000 + second.durationMinutes * MINUTE_MS),
 				completedAt: null,
 				status: "ongoing",
 				autoSubmitted: false,
@@ -1401,10 +1410,10 @@ oracleProperty({
 
 		const nowMs =
 			history.retryMode === "in-break" || history.retryMode === "in-break-next-ongoing"
-				? completedAtMs + history.retryDeltaSeconds * 1_000
+				? completedAtMs + history.retryDeltaSeconds * 1000
 				: history.retryMode === "after-break-active"
 					? breakEndsAtMs
-					: overallDeadlineMs + history.retryDeltaSeconds * 1_000;
+					: overallDeadlineMs + history.retryDeltaSeconds * 1000;
 
 		return {
 			state,
@@ -1465,8 +1474,8 @@ oracleProperty({
 			history: { constructed: "retry-finished-attempt" },
 			corrupt: (trace) =>
 				trace.map((observation) => {
-					if (observation.checkpoint !== "result") return observation;
-					const result = observation.value as Record<string, unknown>;
+					const result = observation.value;
+					if (observation.checkpoint !== "result" || typeof result !== "object" || result === null) return observation;
 					return { ...observation, value: { ...result, kind: "next" } };
 				}),
 		},

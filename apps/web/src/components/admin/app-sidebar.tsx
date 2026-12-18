@@ -82,18 +82,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const { session } = useRouteContext({ from: "/admin" });
 	const { setOpenMobile } = useSidebar();
 
-	const navGroups = NAV_GROUPS.map((label) => ({
-		label,
-		items: allAdminNavLinks
-			.filter((link) => link.group === label)
-			.filter((link) => !link.superadminOnly || session?.user?.role === ROLES.SUPER_ADMIN)
-			.map((link) => ({
+	const isSuperadmin = session?.user?.role === ROLES.SUPER_ADMIN;
+	const navGroups = NAV_GROUPS.flatMap((label) => {
+		const items = allAdminNavLinks.flatMap((link) => {
+			if (link.group !== label || (link.superadminOnly && !isSuperadmin)) return [];
+			return {
 				title: link.title,
 				url: link.url,
 				icon: link.icon,
 				isActive: location.pathname.startsWith(link.url),
-			})),
-	})).filter((group) => group.items.length > 0);
+			};
+		});
+		return items.length > 0 ? [{ label, items }] : [];
+	});
 
 	return (
 		<Sidebar collapsible="icon" {...props}>

@@ -1,6 +1,5 @@
 import { db } from "@bimbelbeta/db";
-import * as schema from "@bimbelbeta/db/schema/auth";
-import { userRole } from "@bimbelbeta/db/schema/auth";
+import { account, session, user, userRole, verification } from "@bimbelbeta/db/schema/auth";
 import { type } from "arktype";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -29,7 +28,7 @@ function assertImage(image: string | null | undefined) {
 export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: "pg",
-		schema,
+		schema: { user, session, account, verification },
 	}),
 	user: {
 		additionalFields: {

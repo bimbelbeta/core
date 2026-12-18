@@ -1,4 +1,5 @@
-import { type ProductVariant, ProductVariantSchema } from "@bimbelbeta/contract/common/enums";
+import { ProductVariantSchema } from "@bimbelbeta/contract/common/enums";
+import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
 
 export const isProductVariant = (value: string): value is ProductVariant => ProductVariantSchema.allows(value);
 

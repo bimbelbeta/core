@@ -68,7 +68,7 @@ function RouteComponent() {
 				if (result.autoCompletedByTimer) {
 					setTimeUpNotice({ kind: result.tryoutCompleted ? "completed" : "next", subtestId: variables.subtestId });
 				}
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.result.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.tryout.result.key() });
 				return queryClient.invalidateQueries({ queryKey: findQueryKey });
 			},
 			onError: (error) => {
@@ -88,7 +88,7 @@ function RouteComponent() {
 		}
 
 		if (attempt.status === "finished" || !currentSubtest) {
-			router.navigate({
+			void router.navigate({
 				to: "/tryout/results/$attemptId",
 				params: { attemptId: String(attempt.id) },
 				replace: true,
@@ -129,7 +129,7 @@ function RouteComponent() {
 		acknowledgedSubtestIdRef.current = timeUpNotice.subtestId;
 		setTimeUpNotice(null);
 		if (timeUpNotice.kind === "completed") {
-			router.navigate({ to: "/tryout/results/$attemptId", params: { attemptId: String(data.attempt.id) } });
+			void router.navigate({ to: "/tryout/results/$attemptId", params: { attemptId: String(data.attempt.id) } });
 		}
 	};
 

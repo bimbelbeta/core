@@ -42,11 +42,10 @@ function RouteComponent() {
 		orpc.admin.content.addPracticeQuestions.mutationOptions({
 			onSuccess: (result) => {
 				toast.success(result.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
 				});
-				queryClient.invalidateQueries({ queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }) });
-				handlePickerSuccess();
+				void queryClient.invalidateQueries({ queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }) });
 			},
 			onError: (err) => {
 				toast.error(err.message);
@@ -58,12 +57,12 @@ function RouteComponent() {
 		orpc.admin.content.clearPracticeQuestions.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({
 						input: { id: contentId },
 					}),
 				});
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: { contentId },
 					}),
@@ -74,10 +73,6 @@ function RouteComponent() {
 			},
 		}),
 	);
-
-	const handlePickerSuccess = () => {
-		// Picker will invalidate queries on success
-	};
 
 	if (content.isPending || practiceQuestions.isPending) {
 		return <Loader />;
@@ -106,7 +101,9 @@ function RouteComponent() {
 						title="Hapus Semua Latihan Soal?"
 						description="Apakah Anda yakin ingin menghapus semua latihan soal dari konten ini? Soal tidak akan dihapus dari bank soal."
 						confirmLabel="Hapus Semua"
-						onConfirm={() => unlinkAllMutation.mutateAsync({ id: contentId })}
+						onConfirm={async () => {
+							await unlinkAllMutation.mutateAsync({ id: contentId });
+						}}
 					/>
 				)}
 			</AdminContentEditorHeader>
@@ -132,7 +129,9 @@ function RouteComponent() {
 				attachedIds={excludeIds}
 				excludeIds={excludeIds}
 				isAttaching={addMutation.isPending}
-				onAttach={(questionId) => addMutation.mutateAsync({ id: contentId, questionIds: [questionId] })}
+				onAttach={async (questionId) => {
+					await addMutation.mutateAsync({ id: contentId, questionIds: [questionId] });
+				}}
 				attachedLabel={(questionId) => `Soal #${questionId} sudah ada di konten ini`}
 			/>
 		</div>

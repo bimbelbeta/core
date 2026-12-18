@@ -80,15 +80,18 @@ function ContentRow({
 					</ItemTitle>
 				</ItemHeader>
 				<div className="flex flex-wrap items-center gap-1.5">
-					{CONTENT_LINKS.filter(({ enabled }) => enabled(item)).map(({ key, label, completed }) => (
-						<Badge
-							key={key}
-							variant={completed(item) ? "success" : "outline"}
-							render={<Link to={`/admin/classes/$subjectId/$contentId/${key}`} params={params} />}
-						>
-							{label}
-						</Badge>
-					))}
+					{CONTENT_LINKS.flatMap(({ key, label, enabled, completed }) => {
+						if (!enabled(item)) return [];
+						return (
+							<Badge
+								key={key}
+								variant={completed(item) ? "success" : "outline"}
+								render={<Link to={`/admin/classes/$subjectId/$contentId/${key}`} params={params} />}
+							>
+								{label}
+							</Badge>
+						);
+					})}
 				</div>
 			</ItemContent>
 			<ItemActions>

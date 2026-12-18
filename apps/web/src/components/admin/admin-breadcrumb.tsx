@@ -15,19 +15,18 @@ export function AdminBreadcrumb() {
 	for (const match of matches) {
 		Object.assign(allParams, match.params);
 	}
-	const resolve = (value: string) => value.replace(/\$(\w+)/g, (_, key) => allParams[key] ?? value);
+	const resolve = (value: string) => value.replaceAll(/\$(\w+)/g, (_: string, key: string) => allParams[key] ?? value);
 
-	const items = matches
-		.filter((match) => match.staticData?.breadcrumb)
-		.flatMap((match) => {
-			const staticData = match.staticData;
-			const leaf = { label: resolve(staticData.breadcrumb!), to: resolve(match.pathname) };
-			const parents = [
-				...(staticData.breadcrumbParents ?? []),
-				...(staticData.breadcrumbParent ? [staticData.breadcrumbParent] : []),
-			];
-			return [...parents.map((parent) => ({ label: resolve(parent.label), to: resolve(parent.to) })), leaf];
-		});
+	const items = matches.flatMap((match) => {
+		const staticData = match.staticData;
+		if (!staticData?.breadcrumb) return [];
+		const leaf = { label: resolve(staticData.breadcrumb), to: resolve(match.pathname) };
+		const parents = [
+			...(staticData.breadcrumbParents ?? []),
+			...(staticData.breadcrumbParent ? [staticData.breadcrumbParent] : []),
+		];
+		return [...parents.map((parent) => ({ label: resolve(parent.label), to: resolve(parent.to) })), leaf];
+	});
 
 	if (items.length === 0) return null;
 

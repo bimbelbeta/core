@@ -1,12 +1,13 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { Link, type LinkComponentProps } from "@tanstack/react-router";
-import type * as React from "react";
+import { Link } from "@tanstack/react-router";
+import type { LinkComponentProps } from "@tanstack/react-router";
+import type { ComponentProps, HTMLAttributes, ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-function AdminPageRoot({ className, ...props }: React.ComponentProps<"div">) {
+function AdminPageRoot({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div
 			className={cn(
@@ -18,11 +19,11 @@ function AdminPageRoot({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-function AdminPageContent({ className, ...props }: React.ComponentProps<"div">) {
+function AdminPageContent({ className, ...props }: ComponentProps<"div">) {
 	return <div className={cn("flex min-h-0 flex-1 flex-col gap-3", className)} {...props} />;
 }
 
-function AdminPageHeader({ actions, children }: { actions?: React.ReactNode; children: React.ReactNode }) {
+function AdminPageHeader({ actions, children }: { actions?: ReactNode; children: ReactNode }) {
 	return (
 		<div className="flex min-h-8 flex-wrap items-center justify-between gap-3">
 			<div className="flex min-w-0 flex-col gap-1">{children}</div>
@@ -38,7 +39,7 @@ function AdminBackLink({
 	className,
 	children,
 	...props
-}: Omit<LinkComponentProps<"a">, "children"> & { children: React.ReactNode }) {
+}: Omit<LinkComponentProps<"a">, "children"> & { children: ReactNode }) {
 	return (
 		<Link className={cn(adminBackLinkClassName, className)} {...props}>
 			<ArrowLeftIcon className="size-3" />
@@ -47,7 +48,7 @@ function AdminBackLink({
 	);
 }
 
-function AdminBackButton({ className, children, ...props }: React.ComponentProps<"button">) {
+function AdminBackButton({ className, children, ...props }: ComponentProps<"button">) {
 	return (
 		<button type="button" className={cn(adminBackLinkClassName, className)} {...props}>
 			<ArrowLeftIcon className="size-3" />
@@ -56,10 +57,10 @@ function AdminBackButton({ className, children, ...props }: React.ComponentProps
 	);
 }
 
-interface AdminSectionProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
-	title: React.ReactNode;
-	description?: React.ReactNode;
-	actions?: React.ReactNode;
+interface AdminSectionProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+	title: ReactNode;
+	description?: ReactNode;
+	actions?: ReactNode;
 }
 
 function AdminSection({ className, title, description, actions, children, ...props }: AdminSectionProps) {
@@ -83,10 +84,10 @@ function AdminSection({ className, title, description, actions, children, ...pro
 
 interface AdminFieldRowProps {
 	label: string;
-	hint?: React.ReactNode;
+	hint?: ReactNode;
 	htmlFor?: string;
 	optional?: boolean;
-	children: React.ReactNode;
+	children: ReactNode;
 	className?: string;
 }
 
@@ -114,7 +115,7 @@ function AdminFieldRow({ label, hint, htmlFor, optional, children, className }: 
 	);
 }
 
-function AdminFormShell({ className, ...props }: React.ComponentProps<"div">) {
+function AdminFormShell({ className, ...props }: ComponentProps<"div">) {
 	return <div className={cn("flex w-full max-w-220 flex-col gap-4", className)} {...props} />;
 }
 

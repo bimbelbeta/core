@@ -1,13 +1,13 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Snap } from "midtrans-client";
-import {
-	type Checkout,
-	type CheckoutInput,
-	PaymentError,
-	type PaymentEvent,
-	type PaymentFailureCode,
-	type PaymentProvider,
-	type PaymentStatus,
+import { PaymentError } from "../domain";
+import type {
+	Checkout,
+	CheckoutInput,
+	PaymentEvent,
+	PaymentFailureCode,
+	PaymentProvider,
+	PaymentStatus,
 } from "../domain";
 
 export type MidtransNotification = {
@@ -28,7 +28,7 @@ const failed = new Set(["deny", "cancel", "expire", "failure"]);
  * `unknown` rather than paid, while a denied one is final and therefore `failed`. Anything not
  * recognised stays `unknown` so the caller can ignore it instead of guessing.
  */
-const messageHints: Array<[RegExp, PaymentFailureCode]> = [
+const messageHints: [RegExp, PaymentFailureCode][] = [
 	[/insufficient|saldo tidak cukup|dana tidak cukup/i, "insufficient_balance"],
 	[/limit/i, "limit_exceeded"],
 	[/expired|kadaluarsa/i, "payment_expired"],
@@ -240,6 +240,7 @@ async function fetchStatus(orderId: string): Promise<PaymentEvent> {
  */
 function settlementOf(body: object): Omit<PaymentEvent, "status" | "failure" | "detail"> {
 	const read = (key: string) => {
+		// oxlint-disable-next-line quality/no-reflect-get -- reads optional fields off an unvalidated provider payload
 		const value: unknown = Reflect.get(body, key);
 		return typeof value === "string" ? value : undefined;
 	};

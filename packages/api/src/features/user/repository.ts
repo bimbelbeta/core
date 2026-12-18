@@ -106,7 +106,7 @@ export function createUserRepository(client: DbClient) {
 			return updated;
 		},
 
-		async grantUserPremium(userId: string, expiresAt: Date) {
+		grantUserPremium: async (userId: string, expiresAt: Date) => {
 			await client.update(user).set({ premiumExpiresAt: expiresAt }).where(eq(user.id, userId));
 		},
 

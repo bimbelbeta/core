@@ -12,7 +12,7 @@ describe("admin router", () => {
 	const session = makeSession({ id, role: "admin" });
 	const options = { context: { session } };
 	const createdQuestionIds: number[] = [];
-	const MISSING_ID = 2147483647;
+	const MISSING_ID = 2_147_483_647;
 
 	async function entryChoiceIds(questionId: number) {
 		const rows = await db.select().from(questionChoice).where(eq(questionChoice.questionId, questionId));
@@ -343,7 +343,7 @@ describe("question type switch", () => {
 								{ content: "Salah", isCorrect: false },
 							],
 						}
-					: {}),
+					: null),
 			},
 			options,
 		);

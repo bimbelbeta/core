@@ -1,8 +1,12 @@
 import { db } from "@bimbelbeta/db";
-import { createQuestionRepository, type QuestionRepository } from "@/features/question/repository";
-import { createTransactionRepository, type TransactionRepository } from "@/features/transaction/repository";
-import { createTryoutRepository, type TryoutRepository } from "@/features/tryout/repository";
-import { createUserRepository, type UserRepository } from "@/features/user/repository";
+import { createQuestionRepository } from "@/features/question/repository";
+import type { QuestionRepository } from "@/features/question/repository";
+import { createTransactionRepository } from "@/features/transaction/repository";
+import type { TransactionRepository } from "@/features/transaction/repository";
+import { createTryoutRepository } from "@/features/tryout/repository";
+import type { TryoutRepository } from "@/features/tryout/repository";
+import { createUserRepository } from "@/features/user/repository";
+import type { UserRepository } from "@/features/user/repository";
 
 export type DashboardServiceDependencies = {
 	userRepository: Pick<UserRepository, "countDashboardUsers">;

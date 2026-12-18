@@ -24,7 +24,8 @@ import {
 	TrashIcon,
 	UploadSimpleIcon,
 } from "@phosphor-icons/react";
-import { type Editor, EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import type { Editor } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -95,7 +96,7 @@ type ImageSubmitState =
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 function isUploadResponse(value: unknown): value is {
-	files?: Array<{ signedUrl?: string; headers?: Record<string, string> }>;
+	files?: { signedUrl?: string; headers?: Record<string, string> }[];
 	error?: { message?: string };
 } {
 	return typeof value === "object" && value !== null;
@@ -119,7 +120,7 @@ async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string 
 		}),
 	});
 
-	let payload: unknown = null;
+	let payload: unknown;
 	try {
 		payload = await signResponse.json();
 	} catch {
@@ -216,7 +217,7 @@ function LinkPopover({ editor }: { editor: Editor }) {
 			onOpenChange={(open) => {
 				setLinkOpen(open);
 				if (open) {
-					const href = editor.getAttributes("link").href;
+					const href: unknown = editor.getAttributes("link").href;
 					setLinkUrl(typeof href === "string" ? href : "");
 				}
 			}}

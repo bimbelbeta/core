@@ -208,7 +208,7 @@ export function ProductsListPage() {
 				onOpenChange={(open) => !open && setDeleteProductId(null)}
 				onSuccess={() => {
 					setDeleteProductId(null);
-					refetch();
+					void refetch();
 				}}
 			/>
 
@@ -218,7 +218,7 @@ export function ProductsListPage() {
 				onOpenChange={(open) => !open && setRestoreProductId(null)}
 				onSuccess={() => {
 					setRestoreProductId(null);
-					refetch();
+					void refetch();
 				}}
 			/>
 		</AdminPageRoot>

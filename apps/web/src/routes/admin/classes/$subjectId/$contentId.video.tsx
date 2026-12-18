@@ -64,7 +64,7 @@ function VideoEditorForm({
 		orpc.admin.content.upsertVideo.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: {
 							contentId,
@@ -82,7 +82,7 @@ function VideoEditorForm({
 		orpc.admin.content.removeVideo.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: {
 							contentId,
@@ -130,7 +130,9 @@ function VideoEditorForm({
 						title="Hapus Video?"
 						description="Apakah Anda yakin ingin menghapus video ini? Tindakan ini tidak dapat dibatalkan."
 						confirmLabel="Hapus"
-						onConfirm={() => deleteMutation.mutateAsync({ id: contentId })}
+						onConfirm={async () => {
+							await deleteMutation.mutateAsync({ id: contentId });
+						}}
 					/>
 				)}
 			</AdminContentEditorHeader>

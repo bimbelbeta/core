@@ -19,13 +19,13 @@ interface LinkedQuestion {
 	content: unknown;
 	discussion: unknown;
 	tags: string[];
-	choices: Array<{
+	choices: {
 		id: number;
 		questionId: number;
 		code: string;
 		content: string;
 		isCorrect: boolean;
-	}>;
+	}[];
 }
 
 interface LinkedQuestionsListProps {
@@ -92,7 +92,9 @@ function LinkedQuestionItem({
 				}
 				title="Hapus Soal?"
 				description="Apakah Anda yakin ingin menghapus soal ini dari konten? Soal tidak akan dihapus dari bank soal."
-				onConfirm={() => removeMutation.mutateAsync({ id: contentId, questionId: question.questionId })}
+				onConfirm={async () => {
+					await removeMutation.mutateAsync({ id: contentId, questionId: question.questionId });
+				}}
 			/>
 		</div>
 	);
@@ -109,10 +111,10 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 	}
 
 	const invalidatePracticeQuestions = () => {
-		queryClient.invalidateQueries({
+		void queryClient.invalidateQueries({
 			queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
 		});
-		queryClient.invalidateQueries({
+		void queryClient.invalidateQueries({
 			queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }),
 		});
 	};

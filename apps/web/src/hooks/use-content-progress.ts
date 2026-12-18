@@ -16,10 +16,10 @@ export function useContentWithProgress(contentId: number, kind: ContentProgressK
 	const { mutate } = useMutation(
 		orpc.subject.updateProgress.mutationOptions({
 			onSuccess: () => {
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.stats.key(),
 				});
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.listContent.key(),
 				});
 			},

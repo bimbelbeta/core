@@ -28,10 +28,10 @@ describe.skipIf(!enabled)("admin content feature", () => {
 
 	test("returns NOT_FOUND for a bad content id", async () => {
 		await expect(
-			call(appRouter.admin.content.update, { id: 2147483647, title: "Tidak ada" }, options),
+			call(appRouter.admin.content.update, { id: 2_147_483_647, title: "Tidak ada" }, options),
 		).rejects.toMatchObject({ code: "NOT_FOUND", message: "Konten tidak ditemukan" });
 		await expect(
-			call(appRouter.admin.content.listPracticeQuestions, { id: 2147483647 }, options),
+			call(appRouter.admin.content.listPracticeQuestions, { id: 2_147_483_647 }, options),
 		).rejects.toMatchObject({
 			code: "NOT_FOUND",
 		});

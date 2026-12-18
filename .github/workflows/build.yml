@@ -9,7 +9,7 @@ on:
       - "packages/**"
       - "turbo.json"
       - "package.json"
-      - ".oxlintrc.json"
+      - "oxlint.config.ts"
       - "bun.lock"
       - "bunfig.toml"
       - "apps/web/Dockerfile"

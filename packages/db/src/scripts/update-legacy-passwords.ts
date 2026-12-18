@@ -1,13 +1,10 @@
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { config } from "dotenv";
 import { Pool } from "pg";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
 config({
-	path: resolve(__dirname, "../../../../apps/server/.env"),
+	path: resolve(import.meta.dirname, "../../../../apps/server/.env"),
 	quiet: true,
 });
 
@@ -110,7 +107,7 @@ async function main() {
 	}
 }
 
-main().catch((error) => {
+main().catch((error: unknown) => {
 	console.error("Password migration failed:", error);
 	process.exitCode = 1;
 });

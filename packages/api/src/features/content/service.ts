@@ -1,7 +1,8 @@
 import { db } from "@bimbelbeta/db";
 import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError } from "@/lib/domain-error";
-import { type ContentRepository, type CreateContentInput, createContentRepository } from "./repository";
+import { createContentRepository } from "./repository";
+import type { ContentRepository, CreateContentInput } from "./repository";
 
 type ContentServiceDependencies = {
 	contentRepository: Pick<

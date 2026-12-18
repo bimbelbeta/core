@@ -8,7 +8,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
  */
 export function extractTextFromTiptap(content: unknown): string {
 	if (typeof content === "string") {
-		return content.replace(/<[^>]*>/g, " ").trim();
+		return content.replaceAll(/<[^>]*>/g, " ").trim();
 	}
 	if (typeof content === "object" && content !== null) {
 		const text: string[] = [];
@@ -29,9 +29,7 @@ export function extractTextFromTiptap(content: unknown): string {
 		extract(content);
 		return text.join(" ").trim();
 	}
-	return String(content ?? "")
-		.replace(/<[^>]*>/g, " ")
-		.trim();
+	return typeof content === "number" || typeof content === "boolean" ? String(content) : "";
 }
 
 export function hasTiptapContent(content: unknown): boolean {

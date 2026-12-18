@@ -1,9 +1,5 @@
-import {
-	type QuestionType,
-	QuestionTypeSchema,
-	type SubjectCategory,
-	SubjectCategorySchema,
-} from "@bimbelbeta/contract/common/enums";
+import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
+import type { QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { CheckCircleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
@@ -39,7 +35,7 @@ interface AdminQuestionPickerDialogProps {
 	attachedIds: number[];
 	excludeIds?: number[];
 	isAttaching: boolean;
-	onAttach: (questionId: number) => Promise<unknown>;
+	onAttach: (questionId: number) => Promise<void>;
 	attachedLabel: (questionId: number) => string;
 }
 
@@ -71,7 +67,9 @@ export function AdminQuestionPickerDialog({
 		try {
 			await onAttach(questionId);
 			setAddedIds((prev) => [...prev, questionId]);
-		} catch {}
+		} catch {
+			// The attach mutation's onError already shows the failure.
+		}
 	};
 
 	const handleOpenChange = (nextOpen: boolean) => {

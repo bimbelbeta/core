@@ -1,5 +1,6 @@
 import { ArrowClockwiseIcon, ImageBrokenIcon, TrashIcon } from "@phosphor-icons/react";
-import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
+import { NodeViewWrapper } from "@tiptap/react";
+import type { NodeViewProps } from "@tiptap/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

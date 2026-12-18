@@ -30,7 +30,9 @@ export function DeleteProductDialog({ productId, open, onOpenChange, onSuccess }
 			onOpenChange={onOpenChange}
 			title="Hapus Produk"
 			description="Produk akan dihapus secara soft delete dan dapat dipulihkan kembali."
-			onConfirm={() => deleteMutation.mutateAsync({ productId })}
+			onConfirm={async () => {
+				await deleteMutation.mutateAsync({ productId });
+			}}
 		/>
 	);
 }

@@ -53,7 +53,9 @@ export function QuestionFooter() {
 	const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
 	const unansweredCount = questions.filter((question) => {
-		const hasChoice = answers[question.id] !== undefined || question.userAnswer?.selectedChoiceId != null;
+		const hasChoice =
+			answers[question.id] !== undefined ||
+			(question.userAnswer?.selectedChoiceId !== null && question.userAnswer?.selectedChoiceId !== undefined);
 		const hasComplex =
 			(complexAnswers[question.id]?.length ?? 0) > 0 || (question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0;
 		const hasEssay =
@@ -68,7 +70,7 @@ export function QuestionFooter() {
 	const submitSubtestMutation = useMutation(
 		orpc.tryout.submitSubtest.mutationOptions({
 			onSuccess: (response) => {
-				queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
+				void queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
 				if (response.tryoutCompleted) {
 					toast.success("Selamat, kamu telah menyelesaikan tryout!");
 				}

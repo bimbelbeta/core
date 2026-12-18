@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { type } from "arktype";
-import type * as React from "react";
+import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -102,7 +102,7 @@ export function TargetSelectionDialog({ open: controlledOpen, onOpenChange }: Ta
 }
 
 interface TargetSelectionFormProps {
-	description?: React.ReactNode;
+	description?: ReactNode;
 	onDismiss?: () => void;
 	onSaved: () => void;
 	cancelLabel?: string;
@@ -123,7 +123,7 @@ export function TargetSelectionForm({
 		orpc.userSettings.update.mutationOptions({
 			onSuccess: () => {
 				toast.success("Target universitas berhasil disimpan");
-				queryClient.invalidateQueries({ queryKey: orpc.userSettings.findTarget.queryKey() });
+				void queryClient.invalidateQueries({ queryKey: orpc.userSettings.findTarget.queryKey() });
 				onSaved();
 			},
 			onError: (error: Error) => {

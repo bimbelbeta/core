@@ -17,14 +17,13 @@ import {
 	QUESTION_VALIDATION_MESSAGES,
 	validateQuestion,
 } from "./domain";
-import {
-	type ChoiceRow,
-	createQuestionRepository,
-	type QuestionRepository,
-	type QuestionRow,
-	type QuestionTransaction,
-	type QuestionTryoutRepository,
-	runQuestionTransaction,
+import { createQuestionRepository, runQuestionTransaction } from "./repository";
+import type {
+	ChoiceRow,
+	QuestionRepository,
+	QuestionRow,
+	QuestionTransaction,
+	QuestionTryoutRepository,
 } from "./repository";
 
 type ListQuestionsInput = {
@@ -74,13 +73,11 @@ async function reconcileChoices(
 	const incomingIds = new Set(
 		choices.flatMap((choice) => (choice.id !== undefined && choice.id > 0 ? [choice.id] : [])),
 	);
-	const toDelete = existingChoices.filter((choice) => !incomingIds.has(choice.id)).map((choice) => choice.id);
+	const toDelete = existingChoices.flatMap((choice) => (incomingIds.has(choice.id) ? [] : [choice.id]));
 	if (toDelete.length > 0) await questionRepository.deleteChoices(toDelete);
-	const usedCodes = new Set(
-		existingChoices.filter((choice) => incomingIds.has(choice.id)).map((choice) => choice.code),
-	);
-	const toUpdate: Array<{ id: number; content: string; isCorrect: boolean }> = [];
-	const toCreate: Array<{ questionId: number; code: string; content: string; isCorrect: boolean }> = [];
+	const usedCodes = new Set(existingChoices.flatMap((choice) => (incomingIds.has(choice.id) ? [choice.code] : [])));
+	const toUpdate: { id: number; content: string; isCorrect: boolean }[] = [];
+	const toCreate: { questionId: number; code: string; content: string; isCorrect: boolean }[] = [];
 	for (const choice of choices) {
 		if (choice.id !== undefined && choice.id > 0) {
 			const existing = existingChoices.find((item) => item.id === choice.id);
@@ -219,8 +216,9 @@ export function createQuestionService({
 				});
 				if (!updated) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
 				if (type === "essay") {
-					if (existingChoices.length > 0)
+					if (existingChoices.length > 0) {
 						await questionRepository.deleteChoices(existingChoices.map((choice) => choice.id));
+					}
 				} else if (input.choices !== undefined) {
 					await reconcileChoices(questionRepository, input.id, input.choices, existingChoices);
 				}
@@ -266,10 +264,10 @@ export function createQuestionService({
 			return await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const parentQuestion = await questionRepository.getQuestionById(input.questionId);
 				if (!parentQuestion) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
-				const usedCodes = (await questionRepository.getChoicesByQuestionId(input.questionId)).map(
-					(choice) => choice.code,
+				const usedCodes = new Set(
+					(await questionRepository.getChoicesByQuestionId(input.questionId)).map((choice) => choice.code),
 				);
-				const nextCode = CHOICE_CODES.find((code) => !usedCodes.includes(code));
+				const nextCode = CHOICE_CODES.find((code) => !usedCodes.has(code));
 				if (!nextCode) throw new DomainError("BAD_REQUEST", "Maksimal pilihan tercapai (7 pilihan)");
 				const created = await questionRepository.createChoice({
 					questionId: input.questionId,

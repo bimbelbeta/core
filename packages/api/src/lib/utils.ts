@@ -13,5 +13,5 @@ export function pickDefined<T extends Record<string, unknown>>(input: T): Partia
 }
 
 export function escapeLikePattern(value: string): string {
-	return value.replace(/[%_\\]/g, (char) => `\\${char}`);
+	return value.replaceAll(/[%_\\]/g, (char) => `\\${char}`);
 }

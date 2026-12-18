@@ -20,6 +20,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 	head: () => ({
 		meta: [
 			{
+				// oxlint-disable-next-line unicorn/text-encoding-identifier-case -- HTML requires "utf-8" in <meta charset>
 				charSet: "utf-8",
 			},
 			{

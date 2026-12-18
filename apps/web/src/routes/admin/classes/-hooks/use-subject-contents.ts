@@ -3,6 +3,8 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
+const initialPageParam = (): string | undefined => undefined;
+
 export function useSubjectContents() {
 	const { subjectId: rawSubjectId } = useParams({ from: "/admin/classes/$subjectId/" });
 	const subjectId = parseRouteParamToNumber(rawSubjectId);
@@ -11,12 +13,11 @@ export function useSubjectContents() {
 
 	const handleSearchUpdate = (updates: { q?: string }) => {
 		const newQ = updates.q !== undefined ? updates.q : query;
-		navigate({
+		void navigate({
 			search: newQ ? { q: newQ } : {},
 		});
 	};
 
-	const initialPageParam = (): string | undefined => undefined;
 	const contents = useInfiniteQuery(
 		orpc.subject.listContent.infiniteOptions({
 			input: (pageParam) => ({

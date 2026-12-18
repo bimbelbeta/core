@@ -10,7 +10,8 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { toast } from "@/components/ui/toast";
 import { extractTextFromTiptap } from "@/lib/content-text";
 import { formatDateMedium } from "@/lib/format-date";
-import { type BodyOutputs, orpc } from "@/lib/orpc";
+import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 			onSuccess: () => {
 				toast.success("Soal berhasil dihapus");
 				setDeleteOpen(false);
-				queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.questions.list.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.questions.list.key() });
 			},
 			onError: (err) => {
 				toast.error(err.message);
@@ -78,7 +79,9 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 					onOpenChange={setDeleteOpen}
 					title="Hapus Soal"
 					description={`Apakah Anda yakin ingin menghapus soal #${question.id}? Tindakan ini tidak dapat dibatalkan.`}
-					onConfirm={() => deleteMutation.mutateAsync({ id: question.id })}
+					onConfirm={async () => {
+						await deleteMutation.mutateAsync({ id: question.id });
+					}}
 				/>
 			</AdminTableCell>
 		</AdminTableRow>

@@ -9,20 +9,20 @@ import {
 	MenuSubTrigger,
 	MenuTrigger,
 } from "@ui-sdk/react/menu";
-import type * as React from "react";
+import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import { popupSurface } from "./surfaces";
 
 type FilterOption = {
 	value: string;
-	label: React.ReactNode;
+	label: ReactNode;
 };
 
 type FilterField = {
 	key: string;
 	label: string;
-	icon?: React.ReactNode;
+	icon?: ReactNode;
 	value: string;
 	emptyValue?: string;
 	options: FilterOption[];

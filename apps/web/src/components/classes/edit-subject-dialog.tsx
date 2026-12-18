@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
 import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { isValidCategory } from "./classes-constants";
@@ -19,8 +18,8 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 		orpc.admin.subject.update.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
-				queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
 				onOpenChange(false);
 			},
 			onError: (error) => {
@@ -29,16 +28,13 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 		}),
 	);
 
-	const defaultValues = useMemo(
-		() => ({
-			name: subject.name,
-			shortName: subject.shortName,
-			description: subject.description ?? "",
-			category: isValidCategory(subject.category) ? subject.category : ("" as const),
-			gradeLevel: subject.gradeLevel?.toString() ?? "",
-		}),
-		[subject],
-	);
+	const defaultValues = {
+		name: subject.name,
+		shortName: subject.shortName,
+		description: subject.description ?? "",
+		category: isValidCategory(subject.category) ? subject.category : ("" as const),
+		gradeLevel: subject.gradeLevel?.toString() ?? "",
+	};
 
 	return (
 		<SubjectFormDialog
@@ -46,7 +42,9 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 			onOpenChange={onOpenChange}
 			title="Edit Subject"
 			defaultValues={defaultValues}
-			onSubmit={(payload) => updateMutation.mutateAsync({ id: subject.id, ...payload })}
+			onSubmit={async (payload) => {
+				await updateMutation.mutateAsync({ id: subject.id, ...payload });
+			}}
 		/>
 	);
 }

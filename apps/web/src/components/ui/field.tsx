@@ -1,13 +1,15 @@
 import { cn } from "@/lib/utils";
 
-function FieldError({
-	className,
-	errors,
-	...props
-}: React.ComponentProps<"div"> & { errors: Array<string | { message?: string } | undefined> }) {
+function FieldError({ className, errors, ...props }: React.ComponentProps<"div"> & { errors: readonly unknown[] }) {
 	const messages = [
 		...new Set(
-			errors.flatMap((error) => (typeof error === "string" ? [error] : error?.message ? [error.message] : [])),
+			errors.flatMap((error) => {
+				if (typeof error === "string") return [error];
+				if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
+					return error.message ? [error.message] : [];
+				}
+				return [];
+			}),
 		),
 	];
 	if (messages.length === 0) return null;

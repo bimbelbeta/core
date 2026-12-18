@@ -1,4 +1,5 @@
-import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
+import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
 import type { SubjectFilter } from "@/components/classes/classes-types";
@@ -35,7 +36,7 @@ function RouteComponent() {
 
 	const navigate = Route.useNavigate();
 	const updateSearch = (updates: { q?: string; category?: SubjectCategory }) => {
-		navigate({ search: buildSubjectSearchUpdates({ q: searchQuery, category }, updates) });
+		void navigate({ search: buildSubjectSearchUpdates({ q: searchQuery, category }, updates) });
 	};
 
 	const subjectsQuery = useSubjectListQuery(activeFilter, searchQuery);

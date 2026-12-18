@@ -2,13 +2,15 @@ import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
-import { createQuestionRepository, type QuestionRepository } from "@/features/question/repository";
+import { createQuestionRepository } from "@/features/question/repository";
+import type { QuestionRepository } from "@/features/question/repository";
 import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import { buildIdCursorPage, buildOrderIdCursorPage, decodeIdPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
 import { validateGradeLevel } from "./domain";
-import { createSubjectRepository, type SubjectChanges, type SubjectRepository, type SubjectRow } from "./repository";
+import { createSubjectRepository } from "./repository";
+import type { SubjectChanges, SubjectRepository, SubjectRow } from "./repository";
 
 export type MemberListInput = {
 	category?: SubjectRow["category"];
@@ -153,13 +155,14 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 				title: row.title,
 				order: row.order,
 				subjectId: row.subjectId,
-				video: row.videoId
-					? {
-							id: row.videoId,
-							videoUrl: row.videoUrl!,
-							content: row.videoContent,
-						}
-					: null,
+				video:
+					row.videoId && row.videoUrl !== null
+						? {
+								id: row.videoId,
+								videoUrl: row.videoUrl,
+								content: row.videoContent,
+							}
+						: null,
 				note: row.noteId
 					? {
 							id: row.noteId,
@@ -228,7 +231,7 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 			if (input.gradeLevel !== undefined && input.gradeLevel !== null) {
 				const category = input.category ?? "utbk";
 				const result = validateGradeLevel(category, input.gradeLevel);
-				if (!result.valid) throw new DomainError("BAD_REQUEST", result.message!);
+				if (!result.valid) throw new DomainError("BAD_REQUEST", result.message);
 			}
 
 			const created = await subjectRepository.createSubject({
@@ -259,7 +262,7 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 
 				if (gradeLevel !== null && category) {
 					const result = validateGradeLevel(category, gradeLevel);
-					if (!result.valid) throw new DomainError("BAD_REQUEST", result.message!);
+					if (!result.valid) throw new DomainError("BAD_REQUEST", result.message);
 				}
 			}
 

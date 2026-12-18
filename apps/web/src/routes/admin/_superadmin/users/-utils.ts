@@ -1,4 +1,5 @@
-import { type Role, ROLES } from "@bimbelbeta/contract/common/roles";
+import { ROLES } from "@bimbelbeta/contract/common/roles";
+import type { Role } from "@bimbelbeta/contract/common/roles";
 
 export const isValidRole = (value: string): value is Role => Object.values(ROLES).some((role) => role === value);
 

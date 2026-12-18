@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import { type AdminStatusKey, type AdminStatusTone, statusLabels } from "./admin-status-labels";
+import { statusLabels } from "./admin-status-labels";
+import type { AdminStatusKey, AdminStatusTone } from "./admin-status-labels";
 
 const statusTones = {
 	positive: "bg-green-100/60 text-green-900",

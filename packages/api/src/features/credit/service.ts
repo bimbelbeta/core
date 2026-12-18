@@ -2,7 +2,8 @@ import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { buildStringIdCursorPage, decodeStringIdPage } from "@/lib/pagination/cursor";
-import { createCreditRepository, type CreditRepository } from "./repository";
+import { createCreditRepository } from "./repository";
+import type { CreditRepository } from "./repository";
 
 export type CreditServiceDependencies = {
 	creditRepository: CreditRepository;

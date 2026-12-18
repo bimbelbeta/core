@@ -12,13 +12,14 @@ export const Route = createFileRoute("/admin")({
 	beforeLoad: loadRouteSession,
 	loader: ({ location, context }) => {
 		const session = requireRouteSession(context.session, location.href);
-		if (session.user.role !== ROLES.ADMIN && session.user.role !== ROLES.SUPER_ADMIN)
+		if (session.user.role !== ROLES.ADMIN && session.user.role !== ROLES.SUPER_ADMIN) {
 			throw redirect({
 				to: "/dashboard",
 				search: {
 					redirect: location.href,
 				},
 			});
+		}
 	},
 	head: () => ({
 		meta: createMeta({

@@ -14,12 +14,12 @@ export function useLogout() {
 		try {
 			await authClient.signOut();
 			queryClient.removeQueries();
-			navigate({ to: "/" });
+			await navigate({ to: "/" });
+		} catch (error) {
 			setPending(false);
-		} catch (err) {
-			setPending(false);
-			throw err;
+			throw error;
 		}
+		setPending(false);
 	};
 
 	return { logout, pending };

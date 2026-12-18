@@ -39,7 +39,7 @@ function extractGoogleDriveId(parsed: URL) {
 export function normalizeImageUrl(raw: string): ImageUrlResult {
 	const cleaned = raw
 		.trim()
-		.replace(/^["'<]+|["'>]+$/g, "")
+		.replaceAll(/^["'<]+|["'>]+$/g, "")
 		.trim()
 		.replace(/^imgurl=/i, "");
 

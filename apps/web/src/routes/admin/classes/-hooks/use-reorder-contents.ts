@@ -10,7 +10,7 @@ export function useReorderContents(subjectId: number) {
 		orpc.admin.content.reorder.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
 			},
 			onError: (error) => {
 				toast.error(error.message || "Gagal mengubah urutan konten");

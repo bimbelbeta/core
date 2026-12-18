@@ -41,6 +41,17 @@ function AttemptDate({ date, icon }: { date: Date | null; icon: React.ReactNode 
 	);
 }
 
+const getStatusConfig = (status: string) => {
+	switch (status) {
+		case "finished":
+			return { variant: "success" as const, label: "Selesai" };
+		case "ongoing":
+			return { variant: "warning" as const, label: "Berlangsung" };
+		default:
+			return { variant: "outline" as const, label: "Belum Mulai" };
+	}
+};
+
 export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const { tryoutId: id } = useParams({ from: "/admin/tryouts/$tryoutId/" });
 
@@ -60,17 +71,6 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 
 	const pageInfo = data?.pageInfo;
 	const tableColumnCount = 6 + subtests.length;
-
-	const getStatusConfig = (status: string) => {
-		switch (status) {
-			case "finished":
-				return { variant: "success" as const, label: "Selesai" };
-			case "ongoing":
-				return { variant: "warning" as const, label: "Berlangsung" };
-			default:
-				return { variant: "outline" as const, label: "Belum Mulai" };
-		}
-	};
 
 	const handleNext = () => {
 		if (!pageInfo?.endCursor) return;
@@ -143,7 +143,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 									return (
 										<AdminTableRow key={attempt.id}>
 											<AdminTableCell>
-												{attempt.rank == null ? (
+												{attempt.rank === null || attempt.rank === undefined ? (
 													<span className="text-muted-foreground text-meta">-</span>
 												) : (
 													<span className="text-foreground flex size-7 items-center justify-center rounded-full bg-neutral-200/60 text-xs font-semibold tabular-nums">
@@ -184,7 +184,9 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 													<span
 														className={cn(
 															"text-row-title tabular-nums",
-															attempt.score == null ? "text-muted-foreground" : "text-foreground",
+															attempt.score === null || attempt.score === undefined
+																? "text-muted-foreground"
+																: "text-foreground",
 														)}
 													>
 														{attempt.score ?? "-"}
@@ -199,7 +201,9 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 														<span
 															className={cn(
 																"text-row-title tabular-nums",
-																subtestScore == null ? "text-muted-foreground" : "text-foreground",
+																subtestScore === null || subtestScore === undefined
+																	? "text-muted-foreground"
+																	: "text-foreground",
 															)}
 														>
 															{subtestScore ?? "-"}

@@ -1,9 +1,11 @@
 import type { Role } from "@bimbelbeta/contract/common/roles";
 import { db } from "@bimbelbeta/db";
-import { createUniversityRepository, type UniversityRepository } from "@/features/university/repository";
+import { createUniversityRepository } from "@/features/university/repository";
+import type { UniversityRepository } from "@/features/university/repository";
 import { DomainError } from "@/lib/domain-error";
 import { buildDateStringIdCursorPage, decodeDateStringIdPage } from "@/lib/pagination/cursor";
-import { createUserRepository, type UserRepository } from "./repository";
+import { createUserRepository } from "./repository";
+import type { UserRepository } from "./repository";
 
 type UpdateTargetInput = {
 	universityId: number;

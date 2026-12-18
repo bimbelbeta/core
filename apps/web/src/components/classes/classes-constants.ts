@@ -1,4 +1,5 @@
-import { type SubjectCategory, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
+import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 
 const gradeRanges: Record<Exclude<SubjectCategory, "utbk">, [number, number]> = {
 	sd: [1, 6],

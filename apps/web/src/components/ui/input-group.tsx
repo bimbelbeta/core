@@ -1,6 +1,7 @@
 import { Input as InputPrimitive, InputClear, InputGroup as InputGroupPrimitive } from "@ui-sdk/react/input";
-import { cva, type VariantProps } from "class-variance-authority";
-import type * as React from "react";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
+import type { ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ function InputGroup({
 	className,
 	size = "default",
 	...props
-}: Omit<React.ComponentProps<typeof InputGroupPrimitive>, "className"> & {
+}: Omit<ComponentProps<typeof InputGroupPrimitive>, "className"> & {
 	className?: string;
 	size?: keyof typeof inputGroupSizes;
 }) {
@@ -66,7 +67,7 @@ function InputGroupAddon({
 	className,
 	align = "inline-start",
 	...props
-}: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
+}: ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
 	return (
 		<div
 			data-slot="input-group-addon"
@@ -97,7 +98,7 @@ function InputGroupButton({
 	variant = "ghost",
 	size = "xs",
 	...props
-}: Omit<React.ComponentProps<typeof Button>, "size"> & VariantProps<typeof inputGroupButtonVariants>) {
+}: Omit<ComponentProps<typeof Button>, "size"> & VariantProps<typeof inputGroupButtonVariants>) {
 	return (
 		<Button
 			type={type}
@@ -112,7 +113,7 @@ function InputGroupButton({
 function InputGroupInput({
 	className,
 	...props
-}: Omit<React.ComponentProps<typeof InputPrimitive>, "className"> & { className?: string }) {
+}: Omit<ComponentProps<typeof InputPrimitive>, "className"> & { className?: string }) {
 	return (
 		<InputPrimitive
 			data-slot="input-group-control"
@@ -128,7 +129,7 @@ function InputGroupInput({
 function InputGroupClear({
 	className,
 	...props
-}: Omit<React.ComponentProps<typeof InputClear>, "className"> & { className?: string }) {
+}: Omit<ComponentProps<typeof InputClear>, "className"> & { className?: string }) {
 	return (
 		<InputClear
 			className={cn(

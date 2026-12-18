@@ -76,7 +76,7 @@ function RouteComponent() {
 						open={isAddDialogOpen}
 						onOpenChange={setIsAddDialogOpen}
 						onSuccess={() => {
-							refetch();
+							void refetch();
 						}}
 					/>
 				}

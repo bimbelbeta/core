@@ -31,7 +31,7 @@ function NotesEditorForm({
 		orpc.admin.content.upsertNote.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: { contentId },
 					}),
@@ -47,7 +47,7 @@ function NotesEditorForm({
 		orpc.admin.content.removeNote.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({
+				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: { contentId },
 					}),
@@ -90,7 +90,9 @@ function NotesEditorForm({
 						title="Hapus Catatan?"
 						description="Apakah Anda yakin ingin menghapus catatan ini? Tindakan ini tidak dapat dibatalkan."
 						confirmLabel="Hapus"
-						onConfirm={() => deleteMutation.mutateAsync({ id: contentId })}
+						onConfirm={async () => {
+							await deleteMutation.mutateAsync({ id: contentId });
+						}}
 					/>
 				)}
 			</AdminContentEditorHeader>

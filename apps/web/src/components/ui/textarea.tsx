@@ -1,4 +1,4 @@
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,7 @@ function Textarea({
 	className,
 	size = "default",
 	...props
-}: React.ComponentProps<"textarea"> & { size?: keyof typeof textareaSizes }) {
+}: ComponentProps<"textarea"> & { size?: keyof typeof textareaSizes }) {
 	return (
 		<textarea
 			data-slot="textarea"

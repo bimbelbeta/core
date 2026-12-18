@@ -68,7 +68,8 @@
  */
 
 import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
-import { differs, type Observation, oracleProperty, pass, violation } from "@tanstack/oracles";
+import { differs, oracleProperty, pass, violation } from "@tanstack/oracles";
+import type { Observation } from "@tanstack/oracles";
 import fc from "fast-check";
 import {
 	calcTotalScore,
@@ -76,17 +77,14 @@ import {
 	computeRecalculatedScores,
 	getScoreFromMap,
 	isTkaCategory,
-	type RecalculationScoringData,
 	scoreAttempt,
 	scoreComplexChoice,
 	scoreEssay,
 	scoreMultipleChoice,
-	type ScoringAnswer,
-	type ScoringQuestion,
-	type SubtestMaxScoreInput,
 } from "./domain";
+import type { RecalculationScoringData, ScoringAnswer, ScoringQuestion, SubtestMaxScoreInput } from "./domain";
 
-function findObservation(observations: ReadonlyArray<Observation>, checkpoint: string) {
+function findObservation(observations: readonly Observation[], checkpoint: string) {
 	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;
 }
 
@@ -98,9 +96,10 @@ function runSafely(observe: (checkpoint: string, value: unknown) => void, fn: ()
 	}
 }
 
-function checkNoError(observations: ReadonlyArray<Observation>, law: string) {
+function checkNoError(observations: readonly Observation[], law: string) {
 	const err = findObservation(observations, "error");
 	if (err !== undefined) {
+		// oxlint-disable-next-line typescript/no-base-to-string -- the observed error is reported as-is
 		return violation("error", `production threw: ${String(err)}`, law, { actual: err, expected: undefined });
 	}
 	return undefined;
@@ -121,7 +120,7 @@ function modelScoreFromMap(
 
 type ScoreMapHistory = {
 	mapKind: "null" | "undefined" | "record";
-	entries: Array<{ key: number; score: number }>;
+	entries: { key: number; score: number }[];
 	totalCount: number;
 	correctOffset: number;
 };
@@ -210,7 +209,10 @@ oracleProperty({
 	},
 	model: (plan) => modelScoreFromMap(plan.scoringMap, plan.correctCount, plan.totalCount),
 	driver: (plan, observe) => {
-		const hasMapped = plan.scoringMap != null && Object.hasOwn(plan.scoringMap, String(plan.correctCount));
+		const hasMapped =
+			plan.scoringMap !== null &&
+			plan.scoringMap !== undefined &&
+			Object.hasOwn(plan.scoringMap, String(plan.correctCount));
 		if (hasMapped) {
 			observe("reach", plan.scoringMap![String(plan.correctCount)] === 0 ? "mapped-zero-value" : "mapped-hit");
 		} else if (plan.totalCount === 0) {
@@ -467,7 +469,12 @@ oracleProperty({
 		return { forward: match, reversed: match };
 	},
 	driver: (plan, observe) => {
-		if (plan.userAnswer == null || plan.correctAnswer == null) {
+		if (
+			plan.userAnswer === null ||
+			plan.userAnswer === undefined ||
+			plan.correctAnswer === null ||
+			plan.correctAnswer === undefined
+		) {
 			observe("reach", "nullish");
 		} else if (plan.userAnswer.trim() === "" || plan.correctAnswer.trim() === "") {
 			observe("reach", "empty-or-blank");
@@ -759,7 +766,7 @@ oracleProperty({
 	},
 	model: (plan) => ({
 		isTka: true,
-		score: plan.totalCount === 0 ? 0 : Math.round((plan.correctCount / plan.totalCount) * 10000) / 100,
+		score: plan.totalCount === 0 ? 0 : Math.round((plan.correctCount / plan.totalCount) * 10_000) / 100,
 	}),
 	driver: (plan, observe) => {
 		if (plan.totalCount === 0) observe("reach", "zero-total");
@@ -797,7 +804,7 @@ type TkaTotalAndMaxHistory = {
 
 const tkaTotalAndMaxHistoryArb: fc.Arbitrary<TkaTotalAndMaxHistory> = fc.record({
 	category: tkaCategoryArb,
-	scoreHundredths: fc.array(fc.integer({ min: 0, max: 10000 }), { minLength: 0, maxLength: 8 }),
+	scoreHundredths: fc.array(fc.integer({ min: 0, max: 10_000 }), { minLength: 0, maxLength: 8 }),
 	subtests: fc.array(
 		fc.record({
 			hasMap: fc.boolean(),
@@ -837,7 +844,7 @@ oracleProperty({
 				enters: ["active-tka-max-100"],
 				build: (): TkaTotalAndMaxHistory => ({
 					category: "sma",
-					scoreHundredths: [6667, 10000, 5000],
+					scoreHundredths: [6667, 10_000, 5000],
 					subtests: [{ hasMap: true, fullScore: 1000, questionCount: 10 }],
 				}),
 			},
@@ -860,9 +867,11 @@ oracleProperty({
 		return { total, maxScore };
 	},
 	driver: (plan, observe) => {
-		if (plan.scores.length === 0 && plan.subtests.every((subtest) => subtest.questionCount === 0))
+		if (plan.scores.length === 0 && plan.subtests.every((subtest) => subtest.questionCount === 0)) {
 			observe("reach", "empty");
-		else if (plan.subtests.some((subtest) => subtest.questionCount > 0)) observe("reach", "active-tka-max-100");
+		} else if (plan.subtests.some((subtest) => subtest.questionCount > 0)) {
+			observe("reach", "active-tka-max-100");
+		}
 		runSafely(observe, () => {
 			observe("result", {
 				total: calcTotalScore(plan.scores, plan.category),
@@ -916,7 +925,7 @@ type AttemptScoringHistory = {
 	includeTryoutRow: boolean;
 	questions: GeneratedQuestionSpec[];
 	subtests: GeneratedSubtestSpec[];
-	attemptAnswers: Array<GeneratedAnswerSpec[] | null>;
+	attemptAnswers: (GeneratedAnswerSpec[] | null)[];
 };
 
 const attemptScoringHistoryArb: fc.Arbitrary<AttemptScoringHistory> = fc.record({
@@ -972,7 +981,7 @@ function modelSubtestScore(
 ) {
 	if (modelIsTka(category)) {
 		if (totalCount === 0) return 0;
-		return Math.round((correctCount / totalCount) * 10000) / 100;
+		return Math.round((correctCount / totalCount) * 10_000) / 100;
 	}
 	return modelScoreFromMap(scoringMap, correctCount, totalCount);
 }
@@ -986,11 +995,11 @@ function modelTotalScore(scores: number[], category: TryoutCategory) {
 function modelIsAnswerCorrect(
 	questionData: ScoringQuestion,
 	answer: ScoringAnswer,
-	choices: Array<{ id: number; isCorrect: boolean }>,
+	choices: { id: number; isCorrect: boolean }[],
 ) {
 	if (questionData.type === "multiple_choice") return answer.selectedChoiceCorrect === true;
 	if (questionData.type === "multiple_choice_complex") {
-		const correctIds = new Set(choices.filter((choice) => choice.isCorrect).map((choice) => choice.id));
+		const correctIds = new Set(choices.flatMap((choice) => (choice.isCorrect ? [choice.id] : [])));
 		if (correctIds.size === 0) return false;
 		const selectedIds = new Set(answer.selectedChoiceIds ?? []);
 		if (selectedIds.size !== correctIds.size) return false;
@@ -1144,7 +1153,7 @@ oracleProperty({
 		const questions: RecalculationScoringData["questions"] = [];
 		const complexChoices: RecalculationScoringData["complexChoices"] = [];
 		const questionById = new Map<number, ScoringQuestion>();
-		const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
+		const choicesByQuestion = new Map<number, { id: number; isCorrect: boolean }[]>();
 
 		history.questions.forEach((spec, index) => {
 			const questionId = index + 1;
@@ -1185,15 +1194,15 @@ oracleProperty({
 		const finishedAttempts: RecalculationScoringData["finishedAttempts"] = [];
 		const subtestAttempts: RecalculationScoringData["subtestAttempts"] = [];
 		const userAnswers: RecalculationScoringData["userAnswers"] = [];
-		const perAttemptInputs: Array<{
+		const perAttemptInputs: {
 			attemptId: number;
-			subtests: Array<{
+			subtests: {
 				subtestId: number;
 				subtestAttemptId?: number;
 				scoringMap: Record<string, number> | null;
-			}>;
+			}[];
 			answerByQuestion: Map<number, ScoringAnswer> | undefined;
-		}> = [];
+		}[] = [];
 
 		let nextSubtestAttemptId = 1000;
 		history.attemptAnswers.forEach((answersSpec, attemptIndex) => {
@@ -1257,13 +1266,13 @@ oracleProperty({
 	},
 	model: (plan) => {
 		const submitResults = plan.perAttemptInputs.map((attempt) => {
-			const subtests: Array<{
+			const subtests: {
 				subtestAttemptId: number;
 				subtestId: number;
 				score: number;
 				correct: number;
 				total: number;
-			}> = [];
+			}[] = [];
 			const scoresForTotal: number[] = [];
 
 			for (const subtest of attempt.subtests) {

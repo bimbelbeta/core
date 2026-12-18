@@ -25,7 +25,7 @@ function useContentMutationHandlers(onDone: () => void) {
 	return {
 		onSuccess: (data: { message: string }) => {
 			toast.success(data.message);
-			queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
+			void queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
 			onDone();
 		},
 		onError: (error: Error) => toast.error(error.message),
@@ -55,7 +55,7 @@ function ContentTitleDialog({
 type ContentTitleFormProps = {
 	description?: string;
 	defaultTitle: string;
-	onSubmit: (title: string) => Promise<unknown>;
+	onSubmit: (title: string) => Promise<void>;
 };
 
 function ContentTitleForm({ description, defaultTitle, onSubmit }: ContentTitleFormProps) {
@@ -111,7 +111,9 @@ export function CreateContentDialog({
 			heading="Tambah konten"
 			description="Konten baru dibuat dengan catatan materi kosong."
 			defaultTitle=""
-			onSubmit={(title) => mutation.mutateAsync({ subjectId, title, order: nextOrder, note: { content: {} } })}
+			onSubmit={async (title) => {
+				await mutation.mutateAsync({ subjectId, title, order: nextOrder, note: { content: {} } });
+			}}
 		/>
 	);
 }
@@ -128,7 +130,9 @@ export function EditContentDialog({ item, open, onOpenChange }: DialogProps & { 
 			onOpenChange={onOpenChange}
 			heading="Edit konten"
 			defaultTitle={item.title}
-			onSubmit={(title) => mutation.mutateAsync({ id: item.id, title })}
+			onSubmit={async (title) => {
+				await mutation.mutateAsync({ id: item.id, title });
+			}}
 		/>
 	);
 }
@@ -143,7 +147,9 @@ export function DeleteContentDialog({ item, open, onOpenChange }: DialogProps & 
 			onOpenChange={onOpenChange}
 			title="Hapus Konten?"
 			description={`Apakah Anda yakin ingin menghapus konten "${item?.title}"? Tindakan ini tidak dapat dibatalkan.`}
-			onConfirm={async () => item && mutation.mutateAsync({ id: item.id })}
+			onConfirm={async () => {
+				if (item) await mutation.mutateAsync({ id: item.id });
+			}}
 		/>
 	);
 }

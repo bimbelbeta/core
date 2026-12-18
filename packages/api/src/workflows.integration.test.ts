@@ -125,7 +125,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 					subjectId,
 					title: "Rollback",
 					order: 2,
-					practiceQuestionIds: [2147483647],
+					practiceQuestionIds: [2_147_483_647],
 				},
 				options,
 			),
@@ -294,7 +294,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 
 			const failedId = `${id}-payment-rollback`;
 			await db.insert(transaction).values({ id: failedId, userId: id, productId: plan!.id, grossAmount: "10000" });
-			await db.update(user).set({ tryoutCredits: 2147483647 }).where(eq(user.id, id));
+			await db.update(user).set({ tryoutCredits: 2_147_483_647 }).where(eq(user.id, id));
 			await expect(notify(failedId)).rejects.toMatchObject({
 				code: "INTERNAL_SERVER_ERROR",
 				message: "Gagal memproses transaksi.",
@@ -302,7 +302,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 			const [failed] = await db.select().from(transaction).where(eq(transaction.id, failedId));
 			expect(failed!.status).toBe("pending");
 			expect(failed!.paidAt).toBeNull();
-			expect((await db.select().from(user).where(eq(user.id, id)))[0]!.tryoutCredits).toBe(2147483647);
+			expect((await db.select().from(user).where(eq(user.id, id)))[0]!.tryoutCredits).toBe(2_147_483_647);
 			expect(
 				await db.select().from(creditTransaction).where(eq(creditTransaction.transactionId, failedId)),
 			).toHaveLength(0);

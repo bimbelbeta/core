@@ -53,7 +53,7 @@ function RouteComponent() {
 
 	const handlePremiumModalClose = () => {
 		setPremiumModalDismissed(true);
-		navigate({ to: "/classes/$subjectId", params: { subjectId } });
+		void navigate({ to: "/classes/$subjectId", params: { subjectId } });
 	};
 
 	if (isForbiddenError) {
@@ -85,7 +85,7 @@ function RouteComponent() {
 				onValueChange={(value) => {
 					const target = lessonTabs.find((tab) => tab.value === value);
 					if (target) {
-						navigate({ to: target.to, params });
+						void navigate({ to: target.to, params });
 					}
 				}}
 			>
@@ -123,7 +123,7 @@ function useTrackContentView(contentId: number, enabled: boolean) {
 				{
 					onSuccess: () => {
 						sessionStorage.setItem(storageKey, now.toString());
-						queryClient.invalidateQueries({
+						void queryClient.invalidateQueries({
 							queryKey: orpc.subject.listRecentViews.key(),
 						});
 					},

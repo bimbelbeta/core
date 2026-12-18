@@ -17,8 +17,8 @@ export function DeleteSubjectDialog({ open, onOpenChange, subject }: DeleteSubje
 		orpc.admin.subject.remove.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
-				queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
 				onOpenChange(false);
 			},
 			onError: (error) => {
@@ -33,7 +33,9 @@ export function DeleteSubjectDialog({ open, onOpenChange, subject }: DeleteSubje
 			onOpenChange={onOpenChange}
 			title={`Hapus Subject "${subject.name}"?`}
 			description="Tindakan ini tidak dapat dibatalkan. Semua konten yang terkait dengan subject ini juga akan dihapus."
-			onConfirm={() => deleteMutation.mutateAsync({ id: subject.id })}
+			onConfirm={async () => {
+				await deleteMutation.mutateAsync({ id: subject.id });
+			}}
 		/>
 	);
 }

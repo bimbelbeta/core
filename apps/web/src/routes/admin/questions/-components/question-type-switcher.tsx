@@ -1,4 +1,5 @@
-import { type QuestionType, QuestionTypeSchema } from "@bimbelbeta/contract/common/enums";
+import { QuestionTypeSchema } from "@bimbelbeta/contract/common/enums";
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const QUESTION_TYPE_OPTIONS = [

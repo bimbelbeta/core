@@ -1,9 +1,9 @@
 import { CollapsiblePanel } from "@ui-sdk/react/collapsible";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import type { WithClassName } from "./surfaces";
 
-function CollapsibleContent({ className, ...props }: WithClassName<React.ComponentProps<typeof CollapsiblePanel>>) {
+function CollapsibleContent({ className, ...props }: WithClassName<ComponentProps<typeof CollapsiblePanel>>) {
 	return (
 		<CollapsiblePanel
 			className={cn(

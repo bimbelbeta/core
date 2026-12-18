@@ -1,14 +1,15 @@
 import { MenuContent, MenuItem } from "@ui-sdk/react/menu";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
-import { popupSurface, type WithClassName } from "./surfaces";
+import { popupSurface } from "./surfaces";
+import type { WithClassName } from "./surfaces";
 
 function DropdownMenuContent({
 	className,
 	sideOffset = 4,
 	...props
-}: WithClassName<React.ComponentProps<typeof MenuContent>>) {
+}: WithClassName<ComponentProps<typeof MenuContent>>) {
 	return (
 		<MenuContent
 			sideOffset={sideOffset}
@@ -27,7 +28,7 @@ function DropdownMenuItem({
 	inset,
 	variant = "default",
 	...props
-}: WithClassName<React.ComponentProps<typeof MenuItem>> & {
+}: WithClassName<ComponentProps<typeof MenuItem>> & {
 	inset?: boolean;
 	variant?: "default" | "destructive";
 }) {
@@ -44,7 +45,7 @@ function DropdownMenuItem({
 	);
 }
 
-function DropdownMenuLabel({ className, inset, ...props }: React.ComponentProps<"div"> & { inset?: boolean }) {
+function DropdownMenuLabel({ className, inset, ...props }: ComponentProps<"div"> & { inset?: boolean }) {
 	return (
 		<div
 			data-slot="dropdown-menu-label"

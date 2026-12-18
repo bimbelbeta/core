@@ -64,7 +64,7 @@ function TryoutDetailPage() {
 
 	const handleTabChange = (value: (typeof TRYOUT_TABS)[number] | null) => {
 		if (!value) return;
-		navigate({
+		void navigate({
 			to: "/admin/tryouts/$tryoutId",
 			params: { tryoutId: rawTryoutId },
 			search: { tab: value, subtest: value === "subtests" ? subtest : undefined },
@@ -86,7 +86,7 @@ function TryoutDetailPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent className="gap-5">
-				{isPending ? (
+				{isPending || !tryout ? (
 					<>
 						<TryoutSummaryCardSkeleton />
 						<Tabs value={tab} className="w-full">
@@ -114,7 +114,7 @@ function TryoutDetailPage() {
 							<TryoutTabsList subtestCount={subtests.length} />
 							<Card variant="panel">
 								<TabsContent value="settings">
-									<TryoutSettingsTab tryout={tryout!} onUpdate={() => refetch()} onFormStateChange={setSettingsState} />
+									<TryoutSettingsTab tryout={tryout} onUpdate={() => refetch()} onFormStateChange={setSettingsState} />
 								</TabsContent>
 								<TabsContent value="subtests">
 									<TryoutSubtestsTab tryoutId={tryoutId} subtests={subtests} onUpdate={() => refetch()} />

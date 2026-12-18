@@ -1,5 +1,5 @@
 import { XIcon } from "@phosphor-icons/react";
-import type * as React from "react";
+import type { ReactNode } from "react";
 import {
 	AlertDialog,
 	AlertDialogBody,
@@ -16,7 +16,7 @@ interface ExamNoticeDialogProps {
 	subtitle: string;
 	description: string;
 	onClose?: () => void;
-	action?: React.ReactNode;
+	action?: ReactNode;
 }
 
 export function ExamNoticeDialog({ open, subtitle, description, onClose, action }: ExamNoticeDialogProps) {

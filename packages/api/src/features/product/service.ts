@@ -2,7 +2,8 @@ import { generateSlug } from "@bimbelbeta/contract/utils";
 import { db } from "@bimbelbeta/db";
 import { DomainError } from "@/lib/domain-error";
 import { buildStringIdCursorPage, decodeStringIdPage } from "@/lib/pagination/cursor";
-import { createProductRepository, type ProductChanges, type ProductRepository, type ProductRow } from "./repository";
+import { createProductRepository } from "./repository";
+import type { ProductChanges, ProductRepository, ProductRow } from "./repository";
 
 export type MemberListInput = { limit?: number; after?: string; before?: string };
 

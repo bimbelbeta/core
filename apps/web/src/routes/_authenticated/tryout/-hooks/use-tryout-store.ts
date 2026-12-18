@@ -150,7 +150,7 @@ export function updateTryoutAnswerCache<
 	T extends
 		| {
 				currentSubtest?: {
-					questions: Array<{
+					questions: {
 						id: number;
 						userAnswer?: {
 							selectedChoiceId?: number | null;
@@ -158,7 +158,7 @@ export function updateTryoutAnswerCache<
 							essayAnswer?: string | null;
 							isDoubtful?: boolean;
 						} | null;
-					}>;
+					}[];
 				} | null;
 		  }
 		| undefined,
@@ -183,10 +183,10 @@ export function updateTryoutAnswerCache<
 					...question,
 					userAnswer: {
 						...prevUserAnswer,
-						...(payload.selectedChoiceId !== undefined ? { selectedChoiceId: payload.selectedChoiceId } : {}),
-						...(payload.selectedChoiceIds !== undefined ? { selectedChoiceIds: payload.selectedChoiceIds } : {}),
-						...(payload.essayAnswer !== undefined ? { essayAnswer: payload.essayAnswer } : {}),
-						...(payload.isDoubtful !== undefined ? { isDoubtful: payload.isDoubtful } : {}),
+						...(payload.selectedChoiceId !== undefined ? { selectedChoiceId: payload.selectedChoiceId } : null),
+						...(payload.selectedChoiceIds !== undefined ? { selectedChoiceIds: payload.selectedChoiceIds } : null),
+						...(payload.essayAnswer !== undefined ? { essayAnswer: payload.essayAnswer } : null),
+						...(payload.isDoubtful !== undefined ? { isDoubtful: payload.isDoubtful } : null),
 					},
 				};
 			}),

@@ -1,7 +1,9 @@
-import { db, type DbClient } from "@bimbelbeta/db";
+import { db } from "@bimbelbeta/db";
+import type { DbClient } from "@bimbelbeta/db";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import { and, asc, count, desc, eq, gt, ilike, inArray, lt, sql } from "drizzle-orm";
-import { createTryoutRepository, type TryoutRepository } from "@/features/tryout/repository";
+import { createTryoutRepository } from "@/features/tryout/repository";
+import type { TryoutRepository } from "@/features/tryout/repository";
 import { escapeLikePattern } from "@/lib/utils";
 
 export type QuestionRow = typeof question.$inferSelect;
@@ -49,7 +51,7 @@ export type QuestionRepository = {
 	createChoice: (data: ChoiceInsertData) => Promise<ChoiceRow | undefined>;
 	updateQuestion: (id: number, data: QuestionUpdateData) => Promise<QuestionRow | undefined>;
 	updateChoice: (id: number, data: ChoiceUpdateData) => Promise<ChoiceRow | undefined>;
-	updateChoices: (rows: Array<{ id: number; content: string; isCorrect: boolean }>) => Promise<void>;
+	updateChoices: (rows: { id: number; content: string; isCorrect: boolean }[]) => Promise<void>;
 	deleteQuestion: (id: number) => Promise<QuestionRow | undefined>;
 	deleteChoice: (id: number) => Promise<ChoiceRow | undefined>;
 	deleteChoices: (ids: number[]) => Promise<void>;
@@ -102,7 +104,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 		},
 
 		async getQuestionImages(query: ListImagesQuery): Promise<QuestionImageRow[]> {
-			const search = query.search?.replace(/[!%_]/g, "!$&");
+			const search = query.search?.replaceAll(/[!%_]/g, "!$&");
 			const searchCondition = search
 				? sql`(gallery.url ILIKE ${`%${search}%`} ESCAPE '!' OR gallery.preview ILIKE ${`%${search}%`} ESCAPE '!')`
 				: undefined;
@@ -168,7 +170,8 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 					questionId: sql<number>`gallery.question_id`.mapWith(Number),
 					questionPreview: sql<string>`left(gallery.preview, 160)`,
 					createdAt: sql<Date | null>`(extract(epoch FROM gallery.created_at) * 1000)::double precision`.mapWith({
-						mapFromDriverValue: (value: unknown): Date | null => (value == null ? null : new Date(Number(value))),
+						mapFromDriverValue: (value: unknown): Date | null =>
+							value === null || value === undefined ? null : new Date(Number(value)),
 					}),
 				})
 				.from(gallery)
@@ -241,7 +244,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 			return row;
 		},
 
-		async updateChoices(rows: Array<{ id: number; content: string; isCorrect: boolean }>): Promise<void> {
+		async updateChoices(rows: { id: number; content: string; isCorrect: boolean }[]): Promise<void> {
 			if (rows.length === 0) return;
 			const contentCase = sql.join(
 				rows.map((row) => sql`WHEN ${questionChoice.id} = ${row.id} THEN ${row.content}`),

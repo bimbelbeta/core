@@ -40,14 +40,15 @@ const HIGHLIGHTS = [
 ];
 
 const normalizeIdentifier = (raw: string) => {
-	const cleaned = raw.normalize("NFKC").replace(ZERO_WIDTH, "").trim();
+	const cleaned = raw.normalize("NFKC").replaceAll(ZERO_WIDTH, "").trim();
 	return cleaned.includes("@") ? cleaned.toLowerCase() : cleaned;
 };
 
 const getAuthErrorMessage = (err: AuthError, viaEmail: boolean) => {
 	if (viaEmail && (err.status === 400 || err.status === 401)) return "Email atau password salah.";
-	if (err.status === 400 || err.status === 401 || err.status === 422)
+	if (err.status === 400 || err.status === 401 || err.status === 422) {
 		return "Username atau password salah. Coba masuk dengan email.";
+	}
 	if (err.status === 429) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
 	if (!err.status || err.status >= 500) return "Koneksi bermasalah. Periksa jaringan kamu lalu coba lagi.";
 	return "Terjadi kesalahan. Silakan coba lagi.";
@@ -78,11 +79,11 @@ function SignInForm() {
 
 	const navigateAfterSignIn = (role: string | undefined) => {
 		if (safeRedirect) {
-			navigate({ href: safeRedirect });
+			void navigate({ href: safeRedirect });
 		} else if (role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN) {
-			navigate({ to: "/admin/dashboard" });
+			void navigate({ to: "/admin/dashboard" });
 		} else {
-			navigate({ to: "/dashboard" });
+			void navigate({ to: "/dashboard" });
 		}
 	};
 
@@ -166,7 +167,7 @@ function SignInForm() {
 			<form
 				onChange={() => setError(null)}
 				action={() => {
-					form.handleSubmit();
+					void form.handleSubmit();
 				}}
 				className="mt-6 space-y-4"
 			>

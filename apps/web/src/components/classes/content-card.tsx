@@ -104,24 +104,27 @@ export function ContentActionLinks({
 }) {
 	return (
 		<div className="flex gap-3.5 overflow-x-auto sm:gap-5">
-			{CONTENT_ACTIONS.filter(({ enabled }) => enabled(item)).map(({ key, label, icon: Icon, desktopClassName }) => (
-				<Link
-					key={key}
-					to={`${basePath}/$subjectId/$contentId/${key}`}
-					params={params}
-					tabIndex={isPremiumContent ? -1 : undefined}
-					aria-disabled={isPremiumContent || undefined}
-					className={cn(
-						"text-neutral-1000 flex h-11 min-w-33 shrink-0 items-center gap-2.5 rounded-sm border border-neutral-300 bg-white px-4 text-xs transition-transform duration-150 ease-(--ease-out) active:scale-97 sm:min-w-46 sm:border-transparent sm:px-4.5",
-						desktopClassName(cardCompleted),
-						isPremiumContent && "pointer-events-none opacity-60",
-					)}
-				>
-					<Icon className="size-4.5" />
-					<span className="whitespace-nowrap">{label}</span>
-					<CaretRightIcon className="ml-auto size-5" weight="bold" />
-				</Link>
-			))}
+			{CONTENT_ACTIONS.flatMap(({ key, label, enabled, icon: Icon, desktopClassName }) => {
+				if (!enabled(item)) return [];
+				return (
+					<Link
+						key={key}
+						to={`${basePath}/$subjectId/$contentId/${key}`}
+						params={params}
+						tabIndex={isPremiumContent ? -1 : undefined}
+						aria-disabled={isPremiumContent || undefined}
+						className={cn(
+							"text-neutral-1000 flex h-11 min-w-33 shrink-0 items-center gap-2.5 rounded-sm border border-neutral-300 bg-white px-4 text-xs transition-transform duration-150 ease-(--ease-out) active:scale-97 sm:min-w-46 sm:border-transparent sm:px-4.5",
+							desktopClassName(cardCompleted),
+							isPremiumContent && "pointer-events-none opacity-60",
+						)}
+					>
+						<Icon className="size-4.5" />
+						<span className="whitespace-nowrap">{label}</span>
+						<CaretRightIcon className="ml-auto size-5" weight="bold" />
+					</Link>
+				);
+			})}
 		</div>
 	);
 }

@@ -5,7 +5,7 @@ export function encodeCursor(cursor: string): string {
 }
 
 export function decodeCursor(encoded: string): string {
-	return Buffer.from(encoded, "base64url").toString("utf-8");
+	return Buffer.from(encoded, "base64url").toString("utf8");
 }
 
 export function createIdCursor(id: number): string {
@@ -31,14 +31,15 @@ export function createDateIdCursor(date: Date | null, id: number): string {
 export function parseDateIdCursor(cursor: string): { date: Date | null; id: number } {
 	const decoded = decodeCursor(cursor);
 	const match = /^(-?\d+)?:(-?\d+)$/.exec(decoded);
-	if (!match) {
+	const rawId = match?.[2];
+	if (!match || rawId === undefined) {
 		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
 	}
 	const date = match[1] ? new Date(Number(match[1])) : null;
 	if (date !== null && Number.isNaN(date.getTime())) {
 		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
 	}
-	return { date, id: Number.parseInt(match[2]!, 10) };
+	return { date, id: Number.parseInt(rawId, 10) };
 }
 
 export function createDateStringIdCursor(date: Date, id: string): string {
@@ -181,7 +182,7 @@ function buildCursorPage<T>(
 	const ordered = isBackward ? items.slice().reverse() : items;
 
 	const firstItem = ordered[0];
-	const lastItem = ordered[ordered.length - 1];
+	const lastItem = ordered.at(-1);
 
 	return {
 		items: ordered,

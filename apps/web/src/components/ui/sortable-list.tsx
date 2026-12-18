@@ -1,7 +1,8 @@
 import { DotsSixVerticalIcon } from "@phosphor-icons/react";
-import { type ChangeDetails, createChange, createReorder, definePrimitive, type ReorderDraft } from "@ui-sdk/core";
+import { createChange, createReorder, definePrimitive } from "@ui-sdk/core";
+import type { ChangeDetails, ReorderDraft } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
-import type * as React from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -31,8 +32,9 @@ const sortable = definePrimitive({
 				set: (value, details) => change("value", value, details),
 				label: (key) => context.options().label?.(key),
 				message: (message) => {
-					if (message.type === "grab")
+					if (message.type === "grab") {
 						return `${message.label} diangkat, posisi ${message.position} dari ${message.total}.`;
+					}
 					if (message.type === "move") return `${message.label}, posisi ${message.position} dari ${message.total}.`;
 					if (message.type === "drop") return `${message.label} diletakkan di posisi ${message.position}.`;
 					return `${message.label} dikembalikan.`;
@@ -41,7 +43,7 @@ const sortable = definePrimitive({
 		};
 	},
 	slots: (slot) => ({
-		root: slot<{}, { order: string[] }>({
+		root: slot<object, { order: string[] }>({
 			state: (state, { api }) => ({ order: api.reorder.order(state) }),
 			attrs: () => ({ role: "list" }),
 		}),
@@ -82,7 +84,7 @@ function SortableList<T>({
 	getKey: (item: T) => string;
 	getLabel: (item: T) => string;
 	onReorder?: (items: T[]) => void;
-	children: (item: T, index: number) => React.ReactNode;
+	children: (item: T, index: number) => ReactNode;
 }) {
 	const [localItems, setLocalItems] = useState(items);
 	const [syncedItems, setSyncedItems] = useState(items);
@@ -135,7 +137,7 @@ function SortableHandle({
 	className,
 	variant = "default",
 	...props
-}: Omit<React.ComponentProps<typeof parts.Handle>, "className"> & {
+}: Omit<ComponentProps<typeof parts.Handle>, "className"> & {
 	className?: string;
 	variant?: keyof typeof handleVariants;
 }) {

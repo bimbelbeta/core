@@ -8,7 +8,7 @@ type PageInfo =
 	| null
 	| undefined;
 
-type NavigateFn = (opts: { search: Record<string, unknown> }) => void;
+type NavigateFn = (opts: { search: Record<string, unknown> }) => Promise<void>;
 
 /**
  * Returns handleNext/handlePrevious cursor-based pagination handlers.
@@ -17,12 +17,12 @@ type NavigateFn = (opts: { search: Record<string, unknown> }) => void;
 export function usePaginationNavigation(navigate: NavigateFn, pageInfo: PageInfo, baseParams: Record<string, unknown>) {
 	const handleNext = () => {
 		if (!pageInfo?.endCursor) return;
-		navigate({ search: { after: pageInfo.endCursor, ...baseParams } });
+		void navigate({ search: { after: pageInfo.endCursor, ...baseParams } });
 	};
 
 	const handlePrevious = () => {
 		if (!pageInfo?.startCursor) return;
-		navigate({ search: { before: pageInfo.startCursor, ...baseParams } });
+		void navigate({ search: { before: pageInfo.startCursor, ...baseParams } });
 	};
 
 	return { handleNext, handlePrevious };

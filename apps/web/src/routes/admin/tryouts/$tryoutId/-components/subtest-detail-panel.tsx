@@ -43,7 +43,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 		orpc.admin.tryout.questionsBulk.bulkAddQuestionsToSubtest.mutationOptions({
 			onSuccess: (result) => {
 				toast.success(`${result.addedCount} soal ditambahkan ke subtest`);
-				questionsQuery.refetch();
+				void questionsQuery.refetch();
 				onUpdate();
 			},
 			onError: (err) => {
@@ -56,7 +56,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 		orpc.admin.tryout.questionsBulk.removeQuestionFromSubtest.mutationOptions({
 			onSuccess: () => {
 				toast.success("Soal dilepas dari subtest");
-				questionsQuery.refetch();
+				void questionsQuery.refetch();
 				onUpdate();
 			},
 			onError: (err) => {
@@ -141,7 +141,9 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 				title="Tambah soal"
 				attachedIds={questions.map((item) => item.question.id)}
 				isAttaching={attachMutation.isPending}
-				onAttach={(questionId) => attachMutation.mutateAsync({ subtestId, questionIds: [questionId] })}
+				onAttach={async (questionId) => {
+					await attachMutation.mutateAsync({ subtestId, questionIds: [questionId] });
+				}}
 				attachedLabel={(questionId) => `Soal #${questionId} sudah ada di subtest`}
 			/>
 		</div>

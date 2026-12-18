@@ -25,7 +25,7 @@ describe("tryout", () => {
 	const id = `tryout-it-${crypto.randomUUID()}`;
 	const session = makeSession({ id, role: "admin", tryoutCredits: 0 });
 	const options = { context: { session } };
-	const MISSING_ID = 2147483647;
+	const MISSING_ID = 2_147_483_647;
 	let openTryoutId = 0;
 	let closedTryoutId = 0;
 	let scoredTryoutId = 0;
@@ -422,7 +422,7 @@ describe("preview", () => {
 	const id = `tryout-preview-it-${crypto.randomUUID()}`;
 	const session = makeSession({ id, role: "user", tryoutCredits: 0 });
 	const options = { context: { session } };
-	const MISSING_ID = 2147483647;
+	const MISSING_ID = 2_147_483_647;
 
 	const createdTryoutIds: number[] = [];
 	const createdQuestionIds: number[] = [];
@@ -2386,13 +2386,13 @@ describe("ranking", () => {
 		test("paginates forward and backward across tied scores and null completedAt without skips or duplicates", async () => {
 			const expectedUserOrder = [userIds[0]!, userIds[1]!, userIds[2]!, userIds[3]!, userIds[4]!, userIds[5]!];
 			const forwardPages: string[][] = [];
-			const pageCursors: Array<{ start: string | null; end: string | null }> = [];
+			const pageCursors: { start: string | null; end: string | null }[] = [];
 
 			let after: string | undefined;
 			for (let step = 0; step < 5; step++) {
 				const page = await call(
 					appRouter.tryout.ranking,
-					{ id: publishedTryoutId, limit: 2, ...(after ? { after } : {}) },
+					{ id: publishedTryoutId, limit: 2, ...(after ? { after } : null) },
 					makeOptions(userIds[0]!),
 				);
 				forwardPages.push(page.items.map((item) => item.userId));
@@ -2460,7 +2460,9 @@ describe("ranking", () => {
 				message: "Tryout tidak ditemukan",
 			});
 
-			await expect(call(appRouter.tryout.ranking, { id: 2147483647 }, makeOptions(userIds[0]!))).rejects.toMatchObject({
+			await expect(
+				call(appRouter.tryout.ranking, { id: 2_147_483_647 }, makeOptions(userIds[0]!)),
+			).rejects.toMatchObject({
 				code: "NOT_FOUND",
 				message: "Tryout tidak ditemukan",
 			});
@@ -2474,7 +2476,7 @@ describe("ranking", () => {
 			for (let step = 0; step < 10; step++) {
 				const page = await call(
 					appRouter.admin.tryout.attempts.list,
-					{ id: publishedTryoutId, limit: 2, ...(after ? { after } : {}) },
+					{ id: publishedTryoutId, limit: 2, ...(after ? { after } : null) },
 					adminOptions,
 				);
 				for (const item of page.items) {
@@ -3190,7 +3192,7 @@ describe("admin export", () => {
 		});
 
 		test("rejects an export for a missing tryout", async () => {
-			await expect(call(appRouter.admin.tryout.attempts.export, { id: 2147483647 }, options)).rejects.toMatchObject({
+			await expect(call(appRouter.admin.tryout.attempts.export, { id: 2_147_483_647 }, options)).rejects.toMatchObject({
 				code: "NOT_FOUND",
 				message: "Tryout tidak ditemukan",
 			});

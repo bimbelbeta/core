@@ -1,5 +1,6 @@
-import { cva, type VariantProps } from "class-variance-authority";
-import type * as React from "react";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ function Highlight({
 	variant,
 	weight,
 	...props
-}: React.ComponentProps<"span"> & VariantProps<typeof highlightVariants>) {
+}: ComponentProps<"span"> & VariantProps<typeof highlightVariants>) {
 	return <span className={cn(highlightVariants({ variant, weight }), className)} {...props} />;
 }
 

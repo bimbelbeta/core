@@ -1,5 +1,7 @@
-import { type PartProps, renderElement } from "@ui-sdk/react/primitive";
-import { cva, type VariantProps } from "class-variance-authority";
+import { renderElement } from "@ui-sdk/react/primitive";
+import type { PartProps } from "@ui-sdk/react/primitive";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const containerVariants = cva("mx-auto flex w-full max-w-4xl flex-col px-3 md:px-8", {

@@ -1,12 +1,12 @@
 import { Switch as SwitchPrimitive, SwitchThumb } from "@ui-sdk/react/switch";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
 function Switch({
 	className,
 	...props
-}: Omit<React.ComponentProps<typeof SwitchPrimitive>, "className" | "children"> & { className?: string }) {
+}: Omit<ComponentProps<typeof SwitchPrimitive>, "className" | "children"> & { className?: string }) {
 	return (
 		<SwitchPrimitive
 			className={cn(

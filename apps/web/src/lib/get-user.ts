@@ -1,7 +1,8 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import type { RouterAppContext } from "@/routes/__root";
-import { authClient, type Session } from "./auth-client";
+import { authClient } from "./auth-client";
+import type { Session } from "./auth-client";
 
 const SESSION_RETRY_DELAYS_MS = [300, 700] as const;
 
@@ -63,15 +64,15 @@ async function fetchSessionWithRetry(
 				if (getErrorStatus(result.error) === 401) {
 					return null;
 				}
-				throw result.error;
+				throw new SessionLookupError(result.error);
 			}
 			return result?.data ?? null;
-		} catch (cause) {
-			if (getErrorStatus(cause) === 401) {
+		} catch (error_) {
+			if (getErrorStatus(error_) === 401) {
 				return null;
 			}
 
-			const error = cause instanceof SessionLookupError ? cause : new SessionLookupError(cause);
+			const error = error_ instanceof SessionLookupError ? error_ : new SessionLookupError(error_);
 			const delay = delays[attempt];
 
 			if (!error.retryable || delay === undefined) {

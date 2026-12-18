@@ -1,5 +1,5 @@
 import { WarningCircleIcon } from "@phosphor-icons/react";
-import type * as React from "react";
+import type { ReactNode } from "react";
 import { Typography } from "@/components/ui/typography";
 
 export function EmptyState({
@@ -8,10 +8,10 @@ export function EmptyState({
 	desc = "Tunggu kontennya diracik dulu ya!",
 	action,
 }: {
-	icon?: React.ReactNode;
+	icon?: ReactNode;
 	title?: string;
 	desc?: string | null;
-	action?: React.ReactNode;
+	action?: ReactNode;
 }) {
 	return (
 		<div className="flex flex-col items-center justify-center gap-3 py-8 text-center">

@@ -1,6 +1,6 @@
 import { XIcon } from "@phosphor-icons/react";
 import { DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "@ui-sdk/react/drawer";
-import type * as React from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import type { WithClassName } from "./surfaces";
@@ -17,8 +17,8 @@ function SheetContent({
 	variant = "panel",
 	showCloseButton = true,
 	...props
-}: WithClassName<React.ComponentProps<typeof DrawerContent>> & {
-	children?: React.ReactNode;
+}: WithClassName<ComponentProps<typeof DrawerContent>> & {
+	children?: ReactNode;
 	variant?: keyof typeof sheetVariants;
 	showCloseButton?: boolean;
 }) {
@@ -41,15 +41,15 @@ function SheetContent({
 	);
 }
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+function SheetHeader({ className, ...props }: ComponentProps<"div">) {
 	return <div className={cn("flex flex-col space-y-2 text-center sm:text-left", className)} {...props} />;
 }
 
-function SheetTitle({ className, ...props }: WithClassName<React.ComponentProps<typeof DrawerTitle>>) {
+function SheetTitle({ className, ...props }: WithClassName<ComponentProps<typeof DrawerTitle>>) {
 	return <DrawerTitle className={cn("text-foreground text-lg font-semibold", className)} {...props} />;
 }
 
-function SheetDescription({ className, ...props }: WithClassName<React.ComponentProps<typeof DrawerDescription>>) {
+function SheetDescription({ className, ...props }: WithClassName<ComponentProps<typeof DrawerDescription>>) {
 	return <DrawerDescription className={cn("text-muted-foreground text-sm", className)} {...props} />;
 }
 

@@ -1,4 +1,5 @@
-import { handleRequest, RejectUpload, route, type Router } from "@better-upload/server";
+import { handleRequest, RejectUpload, route } from "@better-upload/server";
+import type { Router } from "@better-upload/server";
 import { custom } from "@better-upload/server/clients";
 import { createContext } from "@bimbelbeta/api/context";
 import { arkTypeToJsonSchemaConverter } from "@bimbelbeta/api/lib/openapi";
@@ -111,11 +112,14 @@ app.post("/upload", async (context) => {
 });
 
 app.use("/*", async (requestContext, next) => {
-	const context = await createContext({ context: requestContext });
+	const context = await createContext({
+		headers: requestContext.req.raw.headers,
+		setCookie: (cookie) => requestContext.header("set-cookie", cookie, { append: true }),
+	});
 
 	const rpcResult = await rpcHandler.handle(requestContext.req.raw, {
 		prefix: "/rpc",
-		context: context,
+		context,
 	});
 
 	if (rpcResult.matched) {
@@ -124,7 +128,7 @@ app.use("/*", async (requestContext, next) => {
 
 	const apiResult = await apiHandler.handle(requestContext.req.raw, {
 		prefix: "/api-reference",
-		context: context,
+		context,
 	});
 
 	if (apiResult.matched) {

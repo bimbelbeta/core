@@ -99,7 +99,7 @@ function SignUpForm() {
 					},
 					{
 						onSuccess: () => {
-							navigate({
+							void navigate({
 								to: "/login",
 							});
 						},
@@ -141,7 +141,7 @@ function SignUpForm() {
 			<form
 				onChange={() => setError(null)}
 				action={() => {
-					form.handleSubmit();
+					void form.handleSubmit();
 				}}
 				className="mt-6 space-y-4"
 			>

@@ -117,7 +117,7 @@ export function SelectField({
 	placeholder,
 	disabled,
 }: RowProps & {
-	options: ReadonlyArray<{ value: string; label: string }>;
+	options: readonly { value: string; label: string }[];
 	placeholder?: string;
 	disabled?: boolean;
 }) {
@@ -146,7 +146,7 @@ export function Form(props: Omit<ComponentProps<"form">, "onSubmit" | "action">)
 		<form
 			{...props}
 			action={() => {
-				form.handleSubmit();
+				void form.handleSubmit();
 			}}
 		/>
 	);
