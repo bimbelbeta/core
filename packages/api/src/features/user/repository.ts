@@ -107,7 +107,12 @@ export function createUserRepository(client: DbClient) {
 		},
 
 		grantUserPremium: async (userId: string, expiresAt: Date) => {
-			await client.update(user).set({ premiumExpiresAt: expiresAt }).where(eq(user.id, userId));
+			await client
+				.update(user)
+				.set({
+					premiumExpiresAt: sql`GREATEST(COALESCE(${user.premiumExpiresAt}, ${expiresAt}), ${expiresAt})`,
+				})
+				.where(eq(user.id, userId));
 		},
 
 		async countDashboardUsers(since: Date, now: Date): Promise<DashboardUserCounts | undefined> {
