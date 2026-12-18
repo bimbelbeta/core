@@ -7,7 +7,7 @@ import {
 	SelectTrigger as SelectTriggerPrimitive,
 	SelectValue as SelectValuePrimitive,
 } from "@ui-sdk/react/select";
-import type * as React from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { popupSurface } from "./surfaces";
 import type { WithClassName } from "./surfaces";
@@ -21,7 +21,7 @@ function Select({
 	value?: string | null;
 	onValueChange?: (value: string) => void;
 	disabled?: boolean;
-	children?: React.ReactNode;
+	children?: ReactNode;
 }) {
 	return (
 		<SelectPrimitive<string>
@@ -36,7 +36,7 @@ function Select({
 	);
 }
 
-function SelectValue(props: React.ComponentProps<typeof SelectValuePrimitive>) {
+function SelectValue(props: ComponentProps<typeof SelectValuePrimitive>) {
 	return <SelectValuePrimitive className="flex items-center gap-2 truncate" {...props} />;
 }
 
@@ -45,9 +45,9 @@ function SelectTrigger({
 	size = "default",
 	children,
 	...props
-}: WithClassName<React.ComponentProps<typeof SelectTriggerPrimitive>> & {
+}: WithClassName<ComponentProps<typeof SelectTriggerPrimitive>> & {
 	size?: "sm" | "default";
-	children?: React.ReactNode;
+	children?: ReactNode;
 }) {
 	return (
 		<SelectTriggerPrimitive
@@ -69,7 +69,7 @@ function SelectContent({
 	className,
 	keepMounted = true,
 	...props
-}: WithClassName<React.ComponentProps<typeof SelectContentPrimitive>>) {
+}: WithClassName<ComponentProps<typeof SelectContentPrimitive>>) {
 	return (
 		<SelectContentPrimitive
 			keepMounted={keepMounted}
@@ -88,7 +88,7 @@ function SelectItem({
 	className,
 	children,
 	...props
-}: WithClassName<React.ComponentProps<typeof SelectItemPrimitive<string>>> & { children?: React.ReactNode }) {
+}: WithClassName<ComponentProps<typeof SelectItemPrimitive<string>>> & { children?: ReactNode }) {
 	return (
 		<SelectItemPrimitive<string>
 			className={cn(

@@ -2,12 +2,12 @@ import { renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "./shared";
 
-function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
+function SidebarMenu({ className, ...props }: ComponentProps<"ul">) {
 	return (
 		<ul
 			data-slot="sidebar-menu"
@@ -18,7 +18,7 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
 	);
 }
 
-function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
+function SidebarMenuItem({ className, ...props }: ComponentProps<"li">) {
 	return (
 		<li
 			data-slot="sidebar-menu-item"
@@ -65,7 +65,7 @@ function SidebarMenuButton({
 }: Omit<PartProps<"button">, "className"> & {
 	className?: string;
 	isActive?: boolean;
-	tooltip?: string | React.ComponentProps<typeof TooltipContent>;
+	tooltip?: string | ComponentProps<typeof TooltipContent>;
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
 	const { isMobile, state } = useSidebar();
 

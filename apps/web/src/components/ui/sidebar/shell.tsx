@@ -1,5 +1,5 @@
 import { SidebarSimpleIcon } from "@phosphor-icons/react";
-import type * as React from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ function Sidebar({
 	className,
 	children,
 	...props
-}: React.ComponentProps<"div"> & {
+}: ComponentProps<"div"> & {
 	side?: "left" | "right";
 	variant?: "sidebar" | "floating" | "inset";
 	collapsible?: "offcanvas" | "icon" | "none";
@@ -32,7 +32,7 @@ function Sidebar({
 	}
 
 	if (isMobile) {
-		const mobileStyle: React.CSSProperties & Record<`--${string}`, string> = {
+		const mobileStyle: CSSProperties & Record<`--${string}`, string> = {
 			"--sidebar-width": SIDEBAR_WIDTH_MOBILE,
 		};
 
@@ -100,7 +100,7 @@ function Sidebar({
 	);
 }
 
-function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
+function SidebarTrigger({ className, onClick, ...props }: ComponentProps<typeof Button>) {
 	const { toggleSidebar } = useSidebar();
 
 	return (
@@ -122,7 +122,7 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
 	);
 }
 
-function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
+function SidebarRail({ className, ...props }: ComponentProps<"button">) {
 	const { toggleSidebar } = useSidebar();
 
 	return (
@@ -148,7 +148,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
 	);
 }
 
-function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+function SidebarInset({ className, ...props }: ComponentProps<"main">) {
 	return (
 		<main
 			data-slot="sidebar-inset"

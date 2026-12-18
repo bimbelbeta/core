@@ -5,7 +5,7 @@ import {
 	AlertDialogDescription as AlertDialogDescriptionPrimitive,
 	AlertDialogTitle as AlertDialogTitlePrimitive,
 } from "@ui-sdk/react/alert-dialog";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { modalBackdrop, modalBodySurface, modalFooterSurface, modalHeaderSurface, modalSurface } from "./surfaces";
@@ -21,7 +21,7 @@ function AlertDialogContent({
 	size = "sm",
 	className,
 	...props
-}: WithClassName<React.ComponentProps<typeof AlertDialogContentPrimitive>> & {
+}: WithClassName<ComponentProps<typeof AlertDialogContentPrimitive>> & {
 	size?: keyof typeof alertDialogSizes;
 }) {
 	return (
@@ -36,22 +36,19 @@ function AlertDialogContent({
 	);
 }
 
-function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+function AlertDialogHeader({ className, ...props }: ComponentProps<"div">) {
 	return <div data-slot="alert-dialog-header" className={cn(modalHeaderSurface, className)} {...props} />;
 }
 
-function AlertDialogBody({ className, ...props }: React.ComponentProps<"div">) {
+function AlertDialogBody({ className, ...props }: ComponentProps<"div">) {
 	return <div data-slot="alert-dialog-body" className={cn(modalBodySurface, className)} {...props} />;
 }
 
-function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+function AlertDialogFooter({ className, ...props }: ComponentProps<"div">) {
 	return <div data-slot="alert-dialog-footer" className={cn(modalFooterSurface, className)} {...props} />;
 }
 
-function AlertDialogTitle({
-	className,
-	...props
-}: WithClassName<React.ComponentProps<typeof AlertDialogTitlePrimitive>>) {
+function AlertDialogTitle({ className, ...props }: WithClassName<ComponentProps<typeof AlertDialogTitlePrimitive>>) {
 	return (
 		<AlertDialogTitlePrimitive
 			data-slot="alert-dialog-title"
@@ -64,7 +61,7 @@ function AlertDialogTitle({
 function AlertDialogDescription({
 	className,
 	...props
-}: WithClassName<React.ComponentProps<typeof AlertDialogDescriptionPrimitive>>) {
+}: WithClassName<ComponentProps<typeof AlertDialogDescriptionPrimitive>>) {
 	return (
 		<AlertDialogDescriptionPrimitive
 			data-slot="alert-dialog-description"
@@ -77,11 +74,11 @@ function AlertDialogDescription({
 function AlertDialogAction({
 	action,
 	...props
-}: React.ComponentProps<typeof Button> & Pick<React.ComponentProps<typeof AlertDialogClose>, "action">) {
+}: ComponentProps<typeof Button> & Pick<ComponentProps<typeof AlertDialogClose>, "action">) {
 	return <AlertDialogClose value="confirm" action={action} render={<Button {...props} />} />;
 }
 
-function AlertDialogCancel({ size = "default", ...props }: React.ComponentProps<typeof Button>) {
+function AlertDialogCancel({ size = "default", ...props }: ComponentProps<typeof Button>) {
 	return <AlertDialogClose render={<Button variant="outline" size={size} {...props} />} />;
 }
 

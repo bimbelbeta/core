@@ -1,5 +1,5 @@
 import { ArrowSquareOutIcon, DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
-import type * as React from "react";
+import type { ReactElement, ReactNode } from "react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -20,7 +20,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function AdminRowActions({ label, children }: { label: string; children: React.ReactNode }) {
+export function AdminRowActions({ label, children }: { label: string; children: ReactNode }) {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" aria-label={label} />}>
@@ -31,7 +31,7 @@ export function AdminRowActions({ label, children }: { label: string; children: 
 	);
 }
 
-export function AdminRowLinkItem({ children, render }: { children: React.ReactNode; render: React.ReactElement }) {
+export function AdminRowLinkItem({ children, render }: { children: ReactNode; render: ReactElement }) {
 	return (
 		<DropdownMenuItem render={render}>
 			<ArrowSquareOutIcon className="size-4" /> {children}
@@ -39,7 +39,7 @@ export function AdminRowLinkItem({ children, render }: { children: React.ReactNo
 	);
 }
 
-export function AdminRowDeleteItem({ children, onSelect }: { children: React.ReactNode; onSelect: () => void }) {
+export function AdminRowDeleteItem({ children, onSelect }: { children: ReactNode; onSelect: () => void }) {
 	return (
 		<DropdownMenuItem variant="destructive" onSelect={onSelect}>
 			<TrashIcon className="size-4" /> {children}
@@ -58,9 +58,9 @@ export function AdminDeleteConfirm({
 }: {
 	open?: boolean;
 	onOpenChange?: (open: boolean) => void;
-	trigger?: React.ReactElement;
+	trigger?: ReactElement;
 	title: string;
-	description: React.ReactNode;
+	description: ReactNode;
 	confirmLabel?: string;
 	onConfirm: () => Promise<unknown>;
 }) {

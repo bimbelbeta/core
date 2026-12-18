@@ -1,13 +1,13 @@
 import { Check } from "@phosphor-icons/react";
 import { Checkbox as CheckboxPrimitive, CheckboxIndicator } from "@ui-sdk/react/checkbox";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
 function Checkbox({
 	className,
 	...props
-}: Omit<React.ComponentProps<typeof CheckboxPrimitive>, "className" | "children"> & { className?: string }) {
+}: Omit<ComponentProps<typeof CheckboxPrimitive>, "className" | "children"> & { className?: string }) {
 	return (
 		<CheckboxPrimitive
 			data-slot="checkbox"

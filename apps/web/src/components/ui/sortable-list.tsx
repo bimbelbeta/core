@@ -2,7 +2,7 @@ import { DotsSixVerticalIcon } from "@phosphor-icons/react";
 import { createChange, createReorder, definePrimitive } from "@ui-sdk/core";
 import type { ChangeDetails, ReorderDraft } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
-import type * as React from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -84,7 +84,7 @@ function SortableList<T>({
 	getKey: (item: T) => string;
 	getLabel: (item: T) => string;
 	onReorder?: (items: T[]) => void;
-	children: (item: T, index: number) => React.ReactNode;
+	children: (item: T, index: number) => ReactNode;
 }) {
 	const [localItems, setLocalItems] = useState(items);
 	const [syncedItems, setSyncedItems] = useState(items);
@@ -137,7 +137,7 @@ function SortableHandle({
 	className,
 	variant = "default",
 	...props
-}: Omit<React.ComponentProps<typeof parts.Handle>, "className"> & {
+}: Omit<ComponentProps<typeof parts.Handle>, "className"> & {
 	className?: string;
 	variant?: keyof typeof handleVariants;
 }) {

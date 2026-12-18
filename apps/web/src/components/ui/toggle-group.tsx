@@ -1,5 +1,5 @@
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +23,7 @@ const toggleGroupItemVariants = {
 	),
 } as const;
 
-function ToggleGroup<T extends string>({ className, ...props }: React.ComponentProps<typeof SegmentedControl<T>>) {
+function ToggleGroup<T extends string>({ className, ...props }: ComponentProps<typeof SegmentedControl<T>>) {
 	return (
 		<SegmentedControl<T> data-slot="toggle-group" className={cn("flex items-center gap-2.5", className)} {...props} />
 	);
@@ -33,7 +33,7 @@ function ToggleGroupItem({
 	className,
 	variant = "default",
 	...props
-}: React.ComponentProps<typeof SegmentedControlItem> & { variant?: keyof typeof toggleGroupItemVariants }) {
+}: ComponentProps<typeof SegmentedControlItem> & { variant?: keyof typeof toggleGroupItemVariants }) {
 	return (
 		<SegmentedControlItem
 			data-slot="toggle-group-item"

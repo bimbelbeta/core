@@ -1,4 +1,5 @@
-import * as React from "react";
+import type { ComponentProps, CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import {
@@ -19,17 +20,17 @@ function SidebarProvider({
 	style,
 	children,
 	...props
-}: React.ComponentProps<"div"> & {
+}: ComponentProps<"div"> & {
 	defaultOpen?: boolean;
 	open?: boolean;
 	onOpenChange?: (open: boolean) => void;
 }) {
 	const isMobile = useIsMobile();
-	const [openMobile, setOpenMobile] = React.useState(false);
+	const [openMobile, setOpenMobile] = useState(false);
 
-	const [_open, _setOpen] = React.useState(defaultOpen);
+	const [_open, _setOpen] = useState(defaultOpen);
 	const open = openProp ?? _open;
-	const setOpen = React.useCallback(
+	const setOpen = useCallback(
 		(value: boolean | ((value: boolean) => boolean)) => {
 			const openState = typeof value === "function" ? value(open) : value;
 			if (setOpenProp) {
@@ -44,11 +45,11 @@ function SidebarProvider({
 		[setOpenProp, open],
 	);
 
-	const toggleSidebar = React.useCallback(() => {
+	const toggleSidebar = useCallback(() => {
 		return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
 	}, [isMobile, setOpen]);
 
-	React.useEffect(() => {
+	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
 				event.preventDefault();
@@ -62,7 +63,7 @@ function SidebarProvider({
 
 	const state = open ? "expanded" : "collapsed";
 
-	const contextValue = React.useMemo<SidebarContextProps>(
+	const contextValue = useMemo<SidebarContextProps>(
 		() => ({
 			state,
 			open,
@@ -75,7 +76,7 @@ function SidebarProvider({
 		[state, open, setOpen, isMobile, openMobile, toggleSidebar],
 	);
 
-	const sidebarStyle: React.CSSProperties & Record<`--${string}`, string> = {
+	const sidebarStyle: CSSProperties & Record<`--${string}`, string> = {
 		"--sidebar-width": SIDEBAR_WIDTH,
 		"--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
 		...style,

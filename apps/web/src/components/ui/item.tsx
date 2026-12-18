@@ -2,7 +2,7 @@ import { renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const itemVariants = cva(
@@ -52,7 +52,7 @@ function Item({
 	);
 }
 
-function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
+function ItemContent({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="item-content"
@@ -62,7 +62,7 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
+function ItemTitle({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="item-title"
@@ -72,11 +72,11 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
+function ItemActions({ className, ...props }: ComponentProps<"div">) {
 	return <div data-slot="item-actions" className={cn("flex items-center gap-2", className)} {...props} />;
 }
 
-function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
+function ItemHeader({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="item-header"

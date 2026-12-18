@@ -29,8 +29,6 @@ export default defineConfig({
 		// DOM element, Date, Error and arktype error narrowing use instanceof, and no value here
 		// crosses realms.
 		"@nkzw/no-instanceof": "off",
-		// React types and Drizzle schema modules are imported as namespaces.
-		"import/no-namespace": "off",
 		// Record<string, unknown> marks values that really are open, such as search params before
 		// validation and provider payloads.
 		"quality/no-unsafe-dictionary-type": "off",

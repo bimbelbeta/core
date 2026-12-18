@@ -13,7 +13,7 @@ import {
 	DatePickerInput,
 	DatePickerTrigger,
 } from "@ui-sdk/react/date-picker";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import { popupSurface } from "./surfaces";
@@ -21,7 +21,7 @@ import { popupSurface } from "./surfaces";
 export { addDays, addMonths, todayDate, toISODate } from "@ui-sdk/react/date";
 
 type PickerProps = Omit<
-	React.ComponentProps<typeof DatePickerPrimitive>,
+	ComponentProps<typeof DatePickerPrimitive>,
 	"mode" | "value" | "defaultValue" | "onValueChange" | "children" | "className"
 > & { id?: string; className?: string };
 

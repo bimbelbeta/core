@@ -1,6 +1,6 @@
 import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import type { VariantProps } from "class-variance-authority";
-import type * as React from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Spinner } from "@/components/ui/spinner";
@@ -42,7 +42,7 @@ function ButtonSpinner({
 	);
 }
 
-function ButtonIconSlot({ icon, isPending, compact }: { icon: React.ReactNode; isPending: boolean; compact: boolean }) {
+function ButtonIconSlot({ icon, isPending, compact }: { icon: ReactNode; isPending: boolean; compact: boolean }) {
 	const sizeClass = compact ? "size-3.5" : "size-4";
 
 	return (
@@ -67,13 +67,13 @@ function Button({
 	render,
 	children,
 	...props
-}: Omit<React.ComponentProps<typeof ButtonPrimitive>, "className" | "children"> &
+}: Omit<ComponentProps<typeof ButtonPrimitive>, "className" | "children"> &
 	VariantProps<typeof buttonVariants> & {
 		className?: string;
-		children?: React.ReactNode;
+		children?: ReactNode;
 		isPending?: boolean;
-		pendingText?: React.ReactNode;
-		icon?: React.ReactNode;
+		pendingText?: ReactNode;
+		icon?: ReactNode;
 		iconPosition?: "start" | "end";
 	}) {
 	const compactSpinner = size === "xs" || size === "icon-xs";

@@ -6,16 +6,16 @@ import {
 	AccordionPanel,
 	AccordionTrigger as AccordionTriggerPrimitive,
 } from "@ui-sdk/react/accordion";
-import type * as React from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import type { WithClassName } from "./surfaces";
 
-function Accordion<T extends string>(props: React.ComponentProps<typeof AccordionPrimitive<T>>) {
+function Accordion<T extends string>(props: ComponentProps<typeof AccordionPrimitive<T>>) {
 	return <AccordionPrimitive<T> {...props} />;
 }
 
-function AccordionItem({ className, ...props }: WithClassName<React.ComponentProps<typeof AccordionItemPrimitive>>) {
+function AccordionItem({ className, ...props }: WithClassName<ComponentProps<typeof AccordionItemPrimitive>>) {
 	return (
 		<AccordionItemPrimitive
 			className={cn("rounded-default border border-neutral-200 bg-neutral-100", className)}
@@ -28,7 +28,7 @@ function AccordionTrigger({
 	className,
 	children,
 	...props
-}: WithClassName<React.ComponentProps<typeof AccordionTriggerPrimitive>> & { children?: React.ReactNode }) {
+}: WithClassName<ComponentProps<typeof AccordionTriggerPrimitive>> & { children?: ReactNode }) {
 	return (
 		<AccordionHeader className="flex">
 			<AccordionTriggerPrimitive
@@ -49,7 +49,7 @@ function AccordionContent({
 	className,
 	children,
 	...props
-}: WithClassName<React.ComponentProps<typeof AccordionPanel>> & { children?: React.ReactNode }) {
+}: WithClassName<ComponentProps<typeof AccordionPanel>> & { children?: ReactNode }) {
 	return (
 		<AccordionPanel
 			className="h-(--accordion-panel-height) overflow-hidden text-sm transition-[height] duration-200 ease-(--ease-out) data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"

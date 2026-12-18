@@ -1,9 +1,9 @@
-import type * as React from "react";
+import type { ComponentPropsWithoutRef, ElementType } from "react";
 import { cn } from "@/lib/utils";
 import { typographyTones, typographyVariants, typographyWeights } from "./typography-variants";
 import type { TypographyTone, TypographyVariant, TypographyWeight } from "./typography-variants";
 
-type TypographyProps<T extends React.ElementType> = {
+type TypographyProps<T extends ElementType> = {
 	variant?: TypographyVariant;
 	tone?: TypographyTone;
 	weight?: TypographyWeight;
@@ -12,11 +12,11 @@ type TypographyProps<T extends React.ElementType> = {
 	tabularNums?: boolean;
 	as?: T;
 } & Omit<
-	React.ComponentPropsWithoutRef<T>,
+	ComponentPropsWithoutRef<T>,
 	"as" | "variant" | "tone" | "weight" | "truncate" | "clampTwoLines" | "tabularNums"
 >;
 
-function Typography<T extends React.ElementType = "p">({
+function Typography<T extends ElementType = "p">({
 	variant = "body",
 	tone,
 	weight,

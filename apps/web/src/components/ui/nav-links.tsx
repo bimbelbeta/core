@@ -4,19 +4,20 @@ import {
 	NavigationMenuLink,
 	NavigationMenuList,
 } from "@ui-sdk/react/navigation-menu";
-import * as React from "react";
+import type { ReactElement } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
 
-type NavLink = { key: string; label: string; current: boolean; render: React.ReactElement };
+type NavLink = { key: string; label: string; current: boolean; render: ReactElement };
 
 const linkClassName = buttonVariants({ size: "xl", variant: "ghost" });
 
 function NavLinks({ label, links }: { label: string; links: NavLink[] }) {
-	const listRef = React.useRef<HTMLUListElement>(null);
-	const indicatorRef = React.useRef<HTMLDivElement>(null);
+	const listRef = useRef<HTMLUListElement>(null);
+	const indicatorRef = useRef<HTMLDivElement>(null);
 	const activeIndex = links.findIndex((link) => link.current);
 
-	React.useLayoutEffect(() => {
+	useLayoutEffect(() => {
 		const list = listRef.current;
 		const indicator = indicatorRef.current;
 		if (!list || !indicator) return;

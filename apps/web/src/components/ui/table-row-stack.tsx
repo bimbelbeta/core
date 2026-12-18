@@ -1,10 +1,10 @@
-import type * as React from "react";
+import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
 interface TableRowStackProps {
-	title: React.ReactNode;
-	subtitle?: React.ReactNode;
+	title: ReactNode;
+	subtitle?: ReactNode;
 	className?: string;
 }
 

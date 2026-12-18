@@ -1,12 +1,12 @@
 import { Label as LabelPrimitive } from "@ui-sdk/react/label";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
 function Label({
 	className,
 	...props
-}: Omit<React.ComponentProps<typeof LabelPrimitive>, "className"> & { className?: string }) {
+}: Omit<ComponentProps<typeof LabelPrimitive>, "className"> & { className?: string }) {
 	return (
 		<LabelPrimitive
 			data-slot="label"

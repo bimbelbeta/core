@@ -6,7 +6,7 @@ import {
 	DialogDescription as DialogDescriptionPrimitive,
 	DialogTitle as DialogTitlePrimitive,
 } from "@ui-sdk/react/dialog";
-import type * as React from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { modalBackdrop, modalBodySurface, modalFooterSurface, modalHeaderSurface, modalSurface } from "./surfaces";
@@ -27,10 +27,10 @@ function DialogContent({
 	children,
 	showCloseButton = true,
 	...props
-}: WithClassName<React.ComponentProps<typeof DialogContentPrimitive>> & {
+}: WithClassName<ComponentProps<typeof DialogContentPrimitive>> & {
 	size?: keyof typeof dialogSizes;
 	showCloseButton?: boolean;
-	children?: React.ReactNode;
+	children?: ReactNode;
 }) {
 	return (
 		<>
@@ -53,19 +53,19 @@ function DialogContent({
 	);
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+function DialogHeader({ className, ...props }: ComponentProps<"div">) {
 	return <div data-slot="dialog-header" className={cn(modalHeaderSurface, className)} {...props} />;
 }
 
-function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+function DialogBody({ className, ...props }: ComponentProps<"div">) {
 	return <div data-slot="dialog-body" className={cn(modalBodySurface, className)} {...props} />;
 }
 
-function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+function DialogFooter({ className, ...props }: ComponentProps<"div">) {
 	return <div data-slot="dialog-footer" className={cn(modalFooterSurface, className)} {...props} />;
 }
 
-function DialogTitle({ className, ...props }: WithClassName<React.ComponentProps<typeof DialogTitlePrimitive>>) {
+function DialogTitle({ className, ...props }: WithClassName<ComponentProps<typeof DialogTitlePrimitive>>) {
 	return (
 		<DialogTitlePrimitive
 			data-slot="dialog-title"
@@ -75,10 +75,7 @@ function DialogTitle({ className, ...props }: WithClassName<React.ComponentProps
 	);
 }
 
-function DialogDescription({
-	className,
-	...props
-}: WithClassName<React.ComponentProps<typeof DialogDescriptionPrimitive>>) {
+function DialogDescription({ className, ...props }: WithClassName<ComponentProps<typeof DialogDescriptionPrimitive>>) {
 	return (
 		<DialogDescriptionPrimitive
 			data-slot="dialog-description"

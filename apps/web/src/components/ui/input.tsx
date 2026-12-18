@@ -1,4 +1,4 @@
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,7 @@ function Input({
 	type,
 	size = "default",
 	...props
-}: Omit<React.ComponentProps<"input">, "size"> & { size?: keyof typeof inputSizes }) {
+}: Omit<ComponentProps<"input">, "size"> & { size?: keyof typeof inputSizes }) {
 	return (
 		<input
 			type={type}

@@ -1,10 +1,10 @@
 import { Tabs as TabsPrimitive, TabsList as TabsListPrimitive, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 import type { WithClassName } from "./surfaces";
 
-function Tabs<T extends string>({ className, ...props }: WithClassName<React.ComponentProps<typeof TabsPrimitive<T>>>) {
+function Tabs<T extends string>({ className, ...props }: WithClassName<ComponentProps<typeof TabsPrimitive<T>>>) {
 	return <TabsPrimitive<T> className={cn("flex flex-col gap-2", className)} {...props} />;
 }
 
@@ -30,7 +30,7 @@ function TabsList({
 	className,
 	variant = "underline",
 	...props
-}: WithClassName<React.ComponentProps<typeof TabsListPrimitive>> & { variant?: TabsVariant }) {
+}: WithClassName<ComponentProps<typeof TabsListPrimitive>> & { variant?: TabsVariant }) {
 	return (
 		<TabsListPrimitive
 			className={cn(
@@ -48,7 +48,7 @@ function TabsTrigger({
 	className,
 	variant = "underline",
 	...props
-}: WithClassName<React.ComponentProps<typeof TabsTab>> & { variant?: TabsVariant }) {
+}: WithClassName<ComponentProps<typeof TabsTab>> & { variant?: TabsVariant }) {
 	return (
 		<TabsTab
 			className={cn(
@@ -63,7 +63,7 @@ function TabsTrigger({
 	);
 }
 
-function TabsContent({ className, ...props }: WithClassName<React.ComponentProps<typeof TabsPanel>>) {
+function TabsContent({ className, ...props }: WithClassName<ComponentProps<typeof TabsPanel>>) {
 	return <TabsPanel className={cn("flex-1 outline-none", className)} {...props} />;
 }
 

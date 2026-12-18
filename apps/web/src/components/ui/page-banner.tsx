@@ -1,16 +1,16 @@
 import { renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
 import { Image } from "@unpic/react";
-import type * as React from "react";
+import type { ReactNode } from "react";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 type PageBannerProps = {
-	title: React.ReactNode;
-	description?: React.ReactNode;
+	title: ReactNode;
+	description?: ReactNode;
 	image?: { src: string; alt: string };
 	backdrop?: string;
-	children?: React.ReactNode;
+	children?: ReactNode;
 };
 
 function PageBanner({ title, description, image, backdrop, children }: PageBannerProps) {

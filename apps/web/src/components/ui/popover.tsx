@@ -1,5 +1,5 @@
 import { PopoverContent as PopoverContentPrimitive } from "@ui-sdk/react/popover";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 import { popupSurface } from "./surfaces";
@@ -9,7 +9,7 @@ function PopoverContent({
 	align = "center",
 	sideOffset = 4,
 	...props
-}: Omit<React.ComponentProps<typeof PopoverContentPrimitive>, "className"> & {
+}: Omit<ComponentProps<typeof PopoverContentPrimitive>, "className"> & {
 	className?: string;
 }) {
 	return (
