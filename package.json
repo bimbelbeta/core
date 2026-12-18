@@ -26,8 +26,8 @@
 		}
 	},
 	"scripts": {
-		"lint": "oxlint && bun fmt --check .",
-		"lint:fix": "oxlint --fix && bun fmt .",
+		"lint": "bun run build:packages && oxlint && bun fmt --check .",
+		"lint:fix": "bun run build:packages && oxlint --fix && bun fmt .",
 		"knip": "knip",
 		"jscpd": "jscpd",
 		"dev": "turbo dev",
