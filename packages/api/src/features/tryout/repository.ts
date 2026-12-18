@@ -682,7 +682,8 @@ export function createTryoutRepository(client: DbClient) {
 					),
 				)
 				.orderBy(desc(tryoutAttempt.attemptNumber))
-				.limit(1),
+				.limit(1)
+				.for("share"),
 		);
 		const subtest = client.$with("active_subtest").as(
 			client

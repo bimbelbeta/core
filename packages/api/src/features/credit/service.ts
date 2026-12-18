@@ -20,7 +20,7 @@ export function createCreditService({ creditRepository }: CreditServiceDependenc
 			const note = input.note || (input.amount > 0 ? "Admin grant" : "Admin adjustment");
 
 			return creditRepository.transaction(async (creditRepository) => {
-				const targetUser = await creditRepository.getCreditBalanceByUserId(input.userId);
+				const targetUser = await creditRepository.lockCreditBalanceByUserId(input.userId);
 				if (!targetUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
 
 				const previousBalance = targetUser.tryoutCredits;

@@ -133,6 +133,7 @@ export function createReferralRepository(client: DbClient) {
 				.select({ premiumExpiresAt: user.premiumExpiresAt })
 				.from(user)
 				.where(eq(user.id, userId))
+				.for("update")
 				.limit(1);
 			return row;
 		},

@@ -2,7 +2,7 @@ import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
 import { creditTransaction } from "@bimbelbeta/db/schema/credit";
 import { product } from "@bimbelbeta/db/schema/transaction";
-import { and, asc, desc, eq, gt, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
 
 export function createCreditRepository(client: DbClient) {
 	async function transaction<T>(fn: (creditRepository: CreditRepository) => Promise<T>): Promise<T> {
@@ -19,7 +19,11 @@ export function createCreditRepository(client: DbClient) {
 		const [updated] = await client
 			.update(user)
 			.set({ tryoutCredits: sql`${user.tryoutCredits} + ${entry.amount}` })
-			.where(eq(user.id, entry.userId))
+			.where(
+				entry.amount < 0
+					? and(eq(user.id, entry.userId), gte(sql`${user.tryoutCredits} + ${entry.amount}`, 0))
+					: eq(user.id, entry.userId),
+			)
 			.returning({ tryoutCredits: user.tryoutCredits });
 		if (!updated) return undefined;
 		await client.insert(creditTransaction).values({ ...entry, balanceAfter: updated.tryoutCredits });
@@ -32,6 +36,16 @@ export function createCreditRepository(client: DbClient) {
 				.select({ tryoutCredits: user.tryoutCredits })
 				.from(user)
 				.where(eq(user.id, userId))
+				.limit(1);
+			return row;
+		},
+
+		async lockCreditBalanceByUserId(userId: string) {
+			const [row] = await client
+				.select({ tryoutCredits: user.tryoutCredits })
+				.from(user)
+				.where(eq(user.id, userId))
+				.for("update")
 				.limit(1);
 			return row;
 		},
