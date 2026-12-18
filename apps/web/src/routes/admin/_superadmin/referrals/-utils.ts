@@ -19,7 +19,7 @@ export const REFERRAL_STATUS_FILTERS = [
 	{ value: "nonaktif", status: "inactive" },
 	{ value: "kedaluwarsa", status: "expired" },
 	{ value: "kuota_habis", status: "quotaExhausted" },
-] as const satisfies ReadonlyArray<{ value: typeof ReferralStatusSchema.infer; status: AdminStatusKey }>;
+] as const satisfies readonly { value: typeof ReferralStatusSchema.infer; status: AdminStatusKey }[];
 
 export function referralStatus(
 	code: { status: boolean; validUntil: Date | string | null; usageCount: number; maxUsages: number | null },

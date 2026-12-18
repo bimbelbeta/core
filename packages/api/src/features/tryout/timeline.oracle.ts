@@ -131,17 +131,17 @@ type NormalizedState = {
 	subtestAttempts: NormalizedSubtestAttempt[];
 };
 
-function modelOverallDeadlineMs(fromMs: number, remainingDurations: ReadonlyArray<number>) {
+function modelOverallDeadlineMs(fromMs: number, remainingDurations: readonly number[]) {
 	const totalDuration = remainingDurations.reduce((sum, minutes) => sum + minutes * MINUTE_MS, 0);
 	const breaks = Math.max(0, remainingDurations.length - 1) * BREAK_MS;
 	return fromMs + totalDuration + breaks;
 }
 
-function sortSchedule(subtests: ReadonlyArray<SubtestSchedule>) {
+function sortSchedule(subtests: readonly SubtestSchedule[]) {
 	return [...subtests].sort((left, right) => left.order - right.order || left.id - right.id);
 }
 
-function buildSubtests(raw: ReadonlyArray<RawSubtest>): SubtestSchedule[] {
+function buildSubtests(raw: readonly RawSubtest[]): SubtestSchedule[] {
 	return raw.map((item, index) => ({
 		id: index + 1,
 		order: item.order,
@@ -149,7 +149,7 @@ function buildSubtests(raw: ReadonlyArray<RawSubtest>): SubtestSchedule[] {
 	}));
 }
 
-function applyMutations(input: AttemptTimelineInput, mutations: ReadonlyArray<TimelineMutation>): AttemptTimelineInput {
+function applyMutations(input: AttemptTimelineInput, mutations: readonly TimelineMutation[]): AttemptTimelineInput {
 	let attemptStatus = input.attemptStatus;
 	let attemptDeadline = input.attemptDeadline;
 	let breakEndsAt = input.breakEndsAt;
@@ -274,7 +274,7 @@ function makeInitialState(
 	};
 }
 
-function findObservation(observations: ReadonlyArray<Observation>, checkpoint: string) {
+function findObservation(observations: readonly Observation[], checkpoint: string) {
 	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;
 }
 
@@ -286,7 +286,7 @@ function runSafely(observe: (checkpoint: string, value: unknown) => void, fn: ()
 	}
 }
 
-function checkNoError(observations: ReadonlyArray<Observation>, law: string) {
+function checkNoError(observations: readonly Observation[], law: string) {
 	const err = findObservation(observations, "error");
 	if (err !== undefined) {
 		// oxlint-disable-next-line typescript/no-base-to-string -- the observed error is reported as-is
@@ -843,7 +843,7 @@ oracleProperty({
 	},
 	model: (plan) => {
 		let cursorMs = plan.startMs;
-		const windows: Array<{ subtestId: number; startedAtMs: number; deadlineMs: number }> = [];
+		const windows: { subtestId: number; startedAtMs: number; deadlineMs: number }[] = [];
 		for (const subtest of plan.ordered) {
 			const deadlineMs = cursorMs + subtest.durationMinutes * MINUTE_MS;
 			windows.push({ subtestId: subtest.id, startedAtMs: cursorMs, deadlineMs });

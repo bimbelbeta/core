@@ -54,13 +54,13 @@ export function createUniversityService({ universityRepository }: UniversityServ
 					tuition: number | null;
 					capacity: number | null;
 					accreditation: string | null;
-					yearlyData: Array<{
+					yearlyData: {
 						year: number;
 						averageGrade: number | null;
 						passingGrade: number | null;
 						applicantCount: number | null;
 						passedCount: number | null;
-					}>;
+					}[];
 				}
 			>();
 

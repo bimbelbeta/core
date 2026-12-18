@@ -2386,7 +2386,7 @@ describe("ranking", () => {
 		test("paginates forward and backward across tied scores and null completedAt without skips or duplicates", async () => {
 			const expectedUserOrder = [userIds[0]!, userIds[1]!, userIds[2]!, userIds[3]!, userIds[4]!, userIds[5]!];
 			const forwardPages: string[][] = [];
-			const pageCursors: Array<{ start: string | null; end: string | null }> = [];
+			const pageCursors: { start: string | null; end: string | null }[] = [];
 
 			let after: string | undefined;
 			for (let step = 0; step < 5; step++) {

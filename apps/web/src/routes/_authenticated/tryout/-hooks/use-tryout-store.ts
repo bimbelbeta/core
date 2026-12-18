@@ -150,7 +150,7 @@ export function updateTryoutAnswerCache<
 	T extends
 		| {
 				currentSubtest?: {
-					questions: Array<{
+					questions: {
 						id: number;
 						userAnswer?: {
 							selectedChoiceId?: number | null;
@@ -158,7 +158,7 @@ export function updateTryoutAnswerCache<
 							essayAnswer?: string | null;
 							isDoubtful?: boolean;
 						} | null;
-					}>;
+					}[];
 				} | null;
 		  }
 		| undefined,

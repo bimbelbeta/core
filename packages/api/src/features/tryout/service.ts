@@ -146,7 +146,7 @@ async function calculateScores(
 	);
 	const questionsBySubtest = new Map<number, number[]>();
 	const questionMap = new Map(joinedQuestions.map((row) => [row.questionId, row]));
-	const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
+	const choicesByQuestion = new Map<number, { id: number; isCorrect: boolean }[]>();
 
 	for (const row of joinedQuestions) {
 		pushToGroup(questionsBySubtest, row.subtestId, row.questionId);

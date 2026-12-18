@@ -51,7 +51,7 @@ export type QuestionRepository = {
 	createChoice: (data: ChoiceInsertData) => Promise<ChoiceRow | undefined>;
 	updateQuestion: (id: number, data: QuestionUpdateData) => Promise<QuestionRow | undefined>;
 	updateChoice: (id: number, data: ChoiceUpdateData) => Promise<ChoiceRow | undefined>;
-	updateChoices: (rows: Array<{ id: number; content: string; isCorrect: boolean }>) => Promise<void>;
+	updateChoices: (rows: { id: number; content: string; isCorrect: boolean }[]) => Promise<void>;
 	deleteQuestion: (id: number) => Promise<QuestionRow | undefined>;
 	deleteChoice: (id: number) => Promise<ChoiceRow | undefined>;
 	deleteChoices: (ids: number[]) => Promise<void>;
@@ -244,7 +244,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 			return row;
 		},
 
-		async updateChoices(rows: Array<{ id: number; content: string; isCorrect: boolean }>): Promise<void> {
+		async updateChoices(rows: { id: number; content: string; isCorrect: boolean }[]): Promise<void> {
 			if (rows.length === 0) return;
 			const contentCase = sql.join(
 				rows.map((row) => sql`WHEN ${questionChoice.id} = ${row.id} THEN ${row.content}`),

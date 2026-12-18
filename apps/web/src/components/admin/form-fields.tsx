@@ -117,7 +117,7 @@ export function SelectField({
 	placeholder,
 	disabled,
 }: RowProps & {
-	options: ReadonlyArray<{ value: string; label: string }>;
+	options: readonly { value: string; label: string }[];
 	placeholder?: string;
 	disabled?: boolean;
 }) {

@@ -42,7 +42,7 @@ export function scoreMultipleChoice(isCorrect: boolean | null | undefined): bool
 	return !!isCorrect;
 }
 
-export function scoreComplexChoice(selectedIds: number[], choices: Array<{ id: number; isCorrect: boolean }>): boolean {
+export function scoreComplexChoice(selectedIds: number[], choices: { id: number; isCorrect: boolean }[]): boolean {
 	const correctChoiceIds = choices.filter((choice) => choice.isCorrect).map((choice) => choice.id);
 	if (correctChoiceIds.length === 0) return false;
 	const selectedIncorrectChoices = selectedIds.filter((id) => !correctChoiceIds.includes(id));
@@ -609,7 +609,7 @@ export function toTimelineInput(
 		breakEndsAt: Date | null;
 		subtestAttempts: PersistedSubtestAttempt[];
 	},
-	subtests: Array<{ id: number; order: number; duration: number }>,
+	subtests: { id: number; order: number; duration: number }[],
 ) {
 	return {
 		attemptStatus: attempt.status,
@@ -648,32 +648,32 @@ export type ScoreAttemptInput = {
 	subtests: AttemptScoringSubtest[];
 	questionsBySubtest: Map<number, number[]>;
 	questionById: Map<number, ScoringQuestion>;
-	choicesByQuestion: Map<number, Array<{ id: number; isCorrect: boolean }>>;
+	choicesByQuestion: Map<number, { id: number; isCorrect: boolean }[]>;
 	answerByQuestion: Map<number, ScoringAnswer> | undefined;
 };
 
 export type RecalculationScoringData = {
-	tryouts: Array<{ id: number; category: TryoutCategory }>;
-	finishedAttempts: Array<{ id: number; tryoutId: number }>;
-	subtests: Array<{ id: number; tryoutId: number; scoringMap: Record<string, number> | null }>;
-	subtestAttempts: Array<{ id: number; tryoutAttemptId: number; subtestId: number }>;
-	subtestQuestions: Array<{ subtestId: number; questionId: number }>;
-	questions: Array<{ id: number; type: QuestionType; essayCorrectAnswer: string | null }>;
-	userAnswers: Array<{
+	tryouts: { id: number; category: TryoutCategory }[];
+	finishedAttempts: { id: number; tryoutId: number }[];
+	subtests: { id: number; tryoutId: number; scoringMap: Record<string, number> | null }[];
+	subtestAttempts: { id: number; tryoutAttemptId: number; subtestId: number }[];
+	subtestQuestions: { subtestId: number; questionId: number }[];
+	questions: { id: number; type: QuestionType; essayCorrectAnswer: string | null }[];
+	userAnswers: {
 		attemptId: number;
 		questionId: number;
 		selectedChoiceIds: number[] | null;
 		essayAnswer: string | null;
 		selectedChoiceCorrect: boolean | null;
-	}>;
-	complexChoices: Array<{ questionId: number; id: number; isCorrect: boolean }>;
+	}[];
+	complexChoices: { questionId: number; id: number; isCorrect: boolean }[];
 };
 
 export function countCorrectAnswers(
 	questionIds: number[],
 	answersByQuestionId: Map<number, ScoringAnswer> | undefined,
 	questionsById: Map<number, ScoringQuestion>,
-	choicesByQuestionId: Map<number, Array<{ id: number; isCorrect: boolean }>>,
+	choicesByQuestionId: Map<number, { id: number; isCorrect: boolean }[]>,
 ): number {
 	let correctCount = 0;
 	for (const questionId of questionIds) {
@@ -742,28 +742,28 @@ export function scoreAttempt({
 }
 
 export type ExportSubtestScoreData = {
-	subtestAttempts: Array<{ tryoutAttemptId: number; subtestId: number; score: number | null }>;
-	subtestQuestions: Array<{
+	subtestAttempts: { tryoutAttemptId: number; subtestId: number; score: number | null }[];
+	subtestQuestions: {
 		subtestId: number;
 		questionId: number;
 		type: QuestionType;
 		essayCorrectAnswer: string | null;
-	}>;
-	userAnswers: Array<{
+	}[];
+	userAnswers: {
 		attemptId: number;
 		questionId: number;
 		selectedChoiceIds: number[] | null;
 		essayAnswer: string | null;
 		selectedChoiceCorrect: boolean | null;
-	}>;
-	complexChoices: Array<{ questionId: number; id: number; isCorrect: boolean }>;
+	}[];
+	complexChoices: { questionId: number; id: number; isCorrect: boolean }[];
 };
 
 function indexChoicesAndAnswers(
-	complexChoices: Array<{ questionId: number; id: number; isCorrect: boolean }>,
-	userAnswers: Array<ScoringAnswer & { attemptId: number; questionId: number }>,
+	complexChoices: { questionId: number; id: number; isCorrect: boolean }[],
+	userAnswers: (ScoringAnswer & { attemptId: number; questionId: number })[],
 ) {
-	const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
+	const choicesByQuestion = new Map<number, { id: number; isCorrect: boolean }[]>();
 	for (const choice of complexChoices) {
 		pushToGroup(choicesByQuestion, choice.questionId, { id: choice.id, isCorrect: choice.isCorrect });
 	}
@@ -810,8 +810,8 @@ export function computeExportSubtestScores(data: ExportSubtestScoreData) {
 }
 
 export function computeRecalculatedScores(data: RecalculationScoringData): {
-	subtestUpdates: Array<{ id: number; score: number }>;
-	attemptUpdates: Array<{ id: number; score: number }>;
+	subtestUpdates: { id: number; score: number }[];
+	attemptUpdates: { id: number; score: number }[];
 } {
 	const tryoutCategoryById = new Map(data.tryouts.map((row) => [row.id, row.category]));
 	const questionsBySubtest = new Map<number, number[]>();
@@ -834,8 +834,8 @@ export function computeRecalculatedScores(data: RecalculationScoringData): {
 		bySubtest.set(subtestAttempt.subtestId, subtestAttempt.id);
 	}
 
-	const subtestUpdates: Array<{ id: number; score: number }> = [];
-	const attemptUpdates: Array<{ id: number; score: number }> = [];
+	const subtestUpdates: { id: number; score: number }[] = [];
+	const attemptUpdates: { id: number; score: number }[] = [];
 
 	for (const attempt of data.finishedAttempts) {
 		const category = tryoutCategoryById.get(attempt.tryoutId) ?? "utbk";

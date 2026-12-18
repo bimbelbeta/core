@@ -78,8 +78,8 @@ async function reconcileChoices(
 	const usedCodes = new Set(
 		existingChoices.filter((choice) => incomingIds.has(choice.id)).map((choice) => choice.code),
 	);
-	const toUpdate: Array<{ id: number; content: string; isCorrect: boolean }> = [];
-	const toCreate: Array<{ questionId: number; code: string; content: string; isCorrect: boolean }> = [];
+	const toUpdate: { id: number; content: string; isCorrect: boolean }[] = [];
+	const toCreate: { questionId: number; code: string; content: string; isCorrect: boolean }[] = [];
 	for (const choice of choices) {
 		if (choice.id !== undefined && choice.id > 0) {
 			const existing = existingChoices.find((item) => item.id === choice.id);

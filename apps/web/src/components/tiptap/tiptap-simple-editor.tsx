@@ -96,7 +96,7 @@ type ImageSubmitState =
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 function isUploadResponse(value: unknown): value is {
-	files?: Array<{ signedUrl?: string; headers?: Record<string, string> }>;
+	files?: { signedUrl?: string; headers?: Record<string, string> }[];
 	error?: { message?: string };
 } {
 	return typeof value === "object" && value !== null;

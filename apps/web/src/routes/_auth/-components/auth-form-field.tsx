@@ -10,10 +10,10 @@ interface AuthFormFieldProps extends Omit<ComponentProps<typeof Input>, "id" | "
 	label: string;
 	value: string;
 	onValueChange: (value: string) => void;
-	errors: ReadonlyArray<FieldError>;
+	errors: readonly FieldError[];
 }
 
-export function AuthFieldErrors({ errors }: { errors: ReadonlyArray<FieldError> }) {
+export function AuthFieldErrors({ errors }: { errors: readonly FieldError[] }) {
 	return errors.map((error) => {
 		const message = typeof error === "string" ? error : error?.message;
 		return (
@@ -45,7 +45,7 @@ interface AuthEmailFieldProps {
 	value: string;
 	onValueChange: (value: string) => void;
 	onBlur: () => void;
-	errors: ReadonlyArray<FieldError>;
+	errors: readonly FieldError[];
 }
 
 export function AuthEmailField({ name, value, onValueChange, onBlur, errors }: AuthEmailFieldProps) {

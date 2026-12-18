@@ -19,13 +19,13 @@ interface LinkedQuestion {
 	content: unknown;
 	discussion: unknown;
 	tags: string[];
-	choices: Array<{
+	choices: {
 		id: number;
 		questionId: number;
 		code: string;
 		content: string;
 		isCorrect: boolean;
-	}>;
+	}[];
 }
 
 interface LinkedQuestionsListProps {

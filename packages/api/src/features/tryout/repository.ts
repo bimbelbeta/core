@@ -54,7 +54,7 @@ type AccessCodeInsert = typeof tryoutAccessCode.$inferInsert;
 type SubtestQuestionInsert = typeof tryoutSubtestQuestion.$inferInsert;
 type TryoutWithSubtests = TryoutRow & { subtests: SubtestRow[] };
 
-export type PublishedTryout = TryoutRow & { subtests: Array<SubtestRow & { questionCount: number }> };
+export type PublishedTryout = TryoutRow & { subtests: (SubtestRow & { questionCount: number })[] };
 
 export type SubmissionAttempt = AttemptRow & {
 	tryout: TryoutWithSubtests | null;
@@ -74,8 +74,8 @@ export type ActiveAnswerScope = {
 };
 
 export type TimelineWrites = {
-	finishedSubtests: Array<{ id: number; completedAt: Date; autoSubmitted: boolean }>;
-	insertedSubtests: Array<Omit<SubtestAttemptInsert, "tryoutAttemptId">>;
+	finishedSubtests: { id: number; completedAt: Date; autoSubmitted: boolean }[];
+	insertedSubtests: Omit<SubtestAttemptInsert, "tryoutAttemptId">[];
 	breakAndDeadline: { breakEndsAt: Date | null; deadline: Date } | null;
 	finishedAttempt: { completedAt: Date; autoSubmitted: boolean } | null;
 };
@@ -1124,7 +1124,7 @@ export function createTryoutRepository(client: DbClient) {
 
 	async function getSubtestAttemptScoreInputsByAttemptId(
 		attemptId: number,
-	): Promise<Array<Pick<SubtestAttemptRow, "id" | "subtestId"> & { scoringMap: SubtestRow["scoringMap"] }>> {
+	): Promise<(Pick<SubtestAttemptRow, "id" | "subtestId"> & { scoringMap: SubtestRow["scoringMap"] })[]> {
 		return client
 			.select({
 				id: tryoutSubtestAttempt.id,
@@ -1162,7 +1162,7 @@ export function createTryoutRepository(client: DbClient) {
 				selectedChoiceIds: tryoutUserAnswer.selectedChoiceIds,
 				essayAnswer: tryoutUserAnswer.essayAnswer,
 				selectedChoiceCorrect: questionChoice.isCorrect,
-				complexChoices: sql<Array<{ id: number; isCorrect: boolean }> | null>`case
+				complexChoices: sql<{ id: number; isCorrect: boolean }[] | null>`case
 					when ${question.type} = 'multiple_choice_complex' then (
 						select coalesce(json_agg(json_build_object('id', choice.id, 'isCorrect', choice.is_correct)), '[]'::json)
 						from ${questionChoice} as choice
@@ -1424,8 +1424,8 @@ export function createTryoutRepository(client: DbClient) {
 	}
 
 	async function updateBatchAttemptScores(
-		subtestUpdates: Array<{ id: number; score: number }>,
-		attemptUpdates: Array<{ id: number; score: number }>,
+		subtestUpdates: { id: number; score: number }[],
+		attemptUpdates: { id: number; score: number }[],
 	): Promise<void> {
 		for (let i = 0; i < subtestUpdates.length; i += BATCH_UPDATE_CHUNK_SIZE) {
 			const chunk = subtestUpdates.slice(i, i + BATCH_UPDATE_CHUNK_SIZE);
@@ -1530,7 +1530,7 @@ export function createTryoutRepository(client: DbClient) {
 		return row;
 	}
 
-	async function getSubtestQuestionIdsBySubtestId(subtestId: number): Promise<Array<{ questionId: number }>> {
+	async function getSubtestQuestionIdsBySubtestId(subtestId: number): Promise<{ questionId: number }[]> {
 		return client
 			.select({ questionId: tryoutSubtestQuestion.questionId })
 			.from(tryoutSubtestQuestion)

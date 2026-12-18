@@ -62,7 +62,7 @@ export function hasInvalidChoiceIds(
 		content: string;
 		isCorrect: boolean;
 	}[],
-	existingChoices: Array<{ id: number; isCorrect: boolean }>,
+	existingChoices: { id: number; isCorrect: boolean }[],
 ) {
 	const existingIds = new Set(existingChoices.map((choice) => choice.id));
 	const receivedIds = new Set<number>();
@@ -82,7 +82,7 @@ export function didChoicesAffectScoring(
 				isCorrect: boolean;
 		  }[]
 		| undefined,
-	existingChoices: Array<{ id: number; isCorrect: boolean }>,
+	existingChoices: { id: number; isCorrect: boolean }[],
 ) {
 	if (incomingChoices === undefined) return false;
 	const existingById = new Map(existingChoices.map((choice) => [choice.id, choice]));

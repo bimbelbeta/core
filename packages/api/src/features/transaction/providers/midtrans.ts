@@ -28,7 +28,7 @@ const failed = new Set(["deny", "cancel", "expire", "failure"]);
  * `unknown` rather than paid, while a denied one is final and therefore `failed`. Anything not
  * recognised stays `unknown` so the caller can ignore it instead of guessing.
  */
-const messageHints: Array<[RegExp, PaymentFailureCode]> = [
+const messageHints: [RegExp, PaymentFailureCode][] = [
 	[/insufficient|saldo tidak cukup|dana tidak cukup/i, "insufficient_balance"],
 	[/limit/i, "limit_exceeded"],
 	[/expired|kadaluarsa/i, "payment_expired"],

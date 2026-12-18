@@ -36,7 +36,7 @@ interface AuthCardProps {
 	panel: {
 		title: string;
 		description: string;
-		highlights: ReadonlyArray<string>;
+		highlights: readonly string[];
 	};
 	mobileTitle: {
 		lead: string;

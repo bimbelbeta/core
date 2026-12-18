@@ -84,7 +84,7 @@ import {
 } from "./domain";
 import type { RecalculationScoringData, ScoringAnswer, ScoringQuestion, SubtestMaxScoreInput } from "./domain";
 
-function findObservation(observations: ReadonlyArray<Observation>, checkpoint: string) {
+function findObservation(observations: readonly Observation[], checkpoint: string) {
 	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;
 }
 
@@ -96,7 +96,7 @@ function runSafely(observe: (checkpoint: string, value: unknown) => void, fn: ()
 	}
 }
 
-function checkNoError(observations: ReadonlyArray<Observation>, law: string) {
+function checkNoError(observations: readonly Observation[], law: string) {
 	const err = findObservation(observations, "error");
 	if (err !== undefined) {
 		// oxlint-disable-next-line typescript/no-base-to-string -- the observed error is reported as-is
@@ -120,7 +120,7 @@ function modelScoreFromMap(
 
 type ScoreMapHistory = {
 	mapKind: "null" | "undefined" | "record";
-	entries: Array<{ key: number; score: number }>;
+	entries: { key: number; score: number }[];
 	totalCount: number;
 	correctOffset: number;
 };
@@ -923,7 +923,7 @@ type AttemptScoringHistory = {
 	includeTryoutRow: boolean;
 	questions: GeneratedQuestionSpec[];
 	subtests: GeneratedSubtestSpec[];
-	attemptAnswers: Array<GeneratedAnswerSpec[] | null>;
+	attemptAnswers: (GeneratedAnswerSpec[] | null)[];
 };
 
 const attemptScoringHistoryArb: fc.Arbitrary<AttemptScoringHistory> = fc.record({
@@ -993,7 +993,7 @@ function modelTotalScore(scores: number[], category: TryoutCategory) {
 function modelIsAnswerCorrect(
 	questionData: ScoringQuestion,
 	answer: ScoringAnswer,
-	choices: Array<{ id: number; isCorrect: boolean }>,
+	choices: { id: number; isCorrect: boolean }[],
 ) {
 	if (questionData.type === "multiple_choice") return answer.selectedChoiceCorrect === true;
 	if (questionData.type === "multiple_choice_complex") {
@@ -1151,7 +1151,7 @@ oracleProperty({
 		const questions: RecalculationScoringData["questions"] = [];
 		const complexChoices: RecalculationScoringData["complexChoices"] = [];
 		const questionById = new Map<number, ScoringQuestion>();
-		const choicesByQuestion = new Map<number, Array<{ id: number; isCorrect: boolean }>>();
+		const choicesByQuestion = new Map<number, { id: number; isCorrect: boolean }[]>();
 
 		history.questions.forEach((spec, index) => {
 			const questionId = index + 1;
@@ -1192,15 +1192,15 @@ oracleProperty({
 		const finishedAttempts: RecalculationScoringData["finishedAttempts"] = [];
 		const subtestAttempts: RecalculationScoringData["subtestAttempts"] = [];
 		const userAnswers: RecalculationScoringData["userAnswers"] = [];
-		const perAttemptInputs: Array<{
+		const perAttemptInputs: {
 			attemptId: number;
-			subtests: Array<{
+			subtests: {
 				subtestId: number;
 				subtestAttemptId?: number;
 				scoringMap: Record<string, number> | null;
-			}>;
+			}[];
 			answerByQuestion: Map<number, ScoringAnswer> | undefined;
-		}> = [];
+		}[] = [];
 
 		let nextSubtestAttemptId = 1000;
 		history.attemptAnswers.forEach((answersSpec, attemptIndex) => {
@@ -1264,13 +1264,13 @@ oracleProperty({
 	},
 	model: (plan) => {
 		const submitResults = plan.perAttemptInputs.map((attempt) => {
-			const subtests: Array<{
+			const subtests: {
 				subtestAttemptId: number;
 				subtestId: number;
 				score: number;
 				correct: number;
 				total: number;
-			}> = [];
+			}[] = [];
 			const scoresForTotal: number[] = [];
 
 			for (const subtest of attempt.subtests) {
