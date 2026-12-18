@@ -1,6 +1,5 @@
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
 import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { isValidCategory } from "./classes-constants";
@@ -29,19 +28,16 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 		}),
 	);
 
-	const defaultValues = useMemo(
-		() => ({
-			name: "",
-			shortName: "",
-			description: "",
-			category:
-				defaultCategory && defaultCategory !== "all" && isValidCategory(defaultCategory)
-					? defaultCategory
-					: ("" as const),
-			gradeLevel: "",
-		}),
-		[defaultCategory],
-	);
+	const defaultValues = {
+		name: "",
+		shortName: "",
+		description: "",
+		category:
+			defaultCategory && defaultCategory !== "all" && isValidCategory(defaultCategory)
+				? defaultCategory
+				: ("" as const),
+		gradeLevel: "",
+	};
 
 	return (
 		<SubjectFormDialog

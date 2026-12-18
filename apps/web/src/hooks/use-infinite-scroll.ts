@@ -1,6 +1,6 @@
 import type { QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useCallback, useRef } from "react";
+import { useRef } from "react";
 import { orpc } from "@/lib/orpc";
 
 const initialPageParam = (): string | undefined => undefined;
@@ -37,13 +37,13 @@ export function useInfiniteQuestions({
 
 	const questions = data?.pages.flatMap((page) => page.items) ?? [];
 
-	const handleScroll = useCallback(() => {
+	const handleScroll = () => {
 		const el = scrollRef.current;
 		if (!el || isFetchingNextPage || !hasNextPage) return;
 		if (el.scrollHeight - el.scrollTop - el.clientHeight < threshold) {
 			void fetchNextPage();
 		}
-	}, [isFetchingNextPage, hasNextPage, fetchNextPage, threshold]);
+	};
 
 	return { questions, isPending, isFetchingNextPage, scrollRef, handleScroll };
 }

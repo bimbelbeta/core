@@ -1,6 +1,6 @@
 import { SmileySadIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { SearchInput } from "@/components/ui/search-input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
@@ -27,13 +27,13 @@ export function PassingGradeTable() {
 
 	const programs = data?.pages.flatMap((page) => page.items) ?? [];
 
-	const handleScroll = useCallback(() => {
+	const handleScroll = () => {
 		const el = scrollRef.current;
 		if (!el || isFetchingNextPage || !hasNextPage) return;
 		if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) {
 			void fetchNextPage();
 		}
-	}, [isFetchingNextPage, hasNextPage, fetchNextPage]);
+	};
 
 	return (
 		<section className="flex flex-col gap-4">
