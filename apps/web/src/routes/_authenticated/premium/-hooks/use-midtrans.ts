@@ -56,7 +56,7 @@ export function useMidtrans() {
 			const data = await transactionMutation.mutateAsync({ slug });
 			if (data.token) {
 				const snap = window.snap;
-				if (!snap?.pay) {
+				if (!snap) {
 					toast.error("Layanan pembayaran belum siap. Muat ulang halaman dan coba lagi.");
 					return;
 				}

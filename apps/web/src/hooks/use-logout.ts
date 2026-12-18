@@ -15,9 +15,11 @@ export function useLogout() {
 			await authClient.signOut();
 			queryClient.removeQueries();
 			await navigate({ to: "/" });
-		} finally {
+		} catch (error) {
 			setPending(false);
+			throw error;
 		}
+		setPending(false);
 	};
 
 	return { logout, pending };
