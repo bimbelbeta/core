@@ -218,8 +218,9 @@ export function createQuestionService({
 				});
 				if (!updated) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
 				if (type === "essay") {
-					if (existingChoices.length > 0)
+					if (existingChoices.length > 0) {
 						await questionRepository.deleteChoices(existingChoices.map((choice) => choice.id));
+					}
 				} else if (input.choices !== undefined) {
 					await reconcileChoices(questionRepository, input.id, input.choices, existingChoices);
 				}

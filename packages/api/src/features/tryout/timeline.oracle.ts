@@ -781,8 +781,9 @@ oracleProperty({
 						state === null ||
 						!("attemptDeadlineMs" in state) ||
 						typeof state.attemptDeadlineMs !== "number"
-					)
+					) {
 						return observation;
+					}
 					return { ...observation, value: { ...state, attemptDeadlineMs: state.attemptDeadlineMs + 1000 } };
 				}),
 		},
@@ -1214,8 +1215,9 @@ oracleProperty({
 						typeof result !== "object" ||
 						result === null ||
 						!("overallDeadlineMs" in result)
-					)
+					) {
 						return observation;
+					}
 					return {
 						...observation,
 						value: { ...result, overallDeadlineMs: Number(result.overallDeadlineMs) + BREAK_MS },

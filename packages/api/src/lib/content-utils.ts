@@ -53,8 +53,9 @@ function textToTiptap(text: string): TiptapDocument {
 			"type" in parsed &&
 			parsed.type === "doc" &&
 			!("content" in parsed)
-		)
+		) {
 			return { type: "doc", content: [] };
+		}
 	} catch {
 		// Not JSON: wrap it as plain text below.
 	}

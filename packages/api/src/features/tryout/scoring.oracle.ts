@@ -867,9 +867,11 @@ oracleProperty({
 		return { total, maxScore };
 	},
 	driver: (plan, observe) => {
-		if (plan.scores.length === 0 && plan.subtests.every((subtest) => subtest.questionCount === 0))
+		if (plan.scores.length === 0 && plan.subtests.every((subtest) => subtest.questionCount === 0)) {
 			observe("reach", "empty");
-		else if (plan.subtests.some((subtest) => subtest.questionCount > 0)) observe("reach", "active-tka-max-100");
+		} else if (plan.subtests.some((subtest) => subtest.questionCount > 0)) {
+			observe("reach", "active-tka-max-100");
+		}
 		runSafely(observe, () => {
 			observe("result", {
 				total: calcTotalScore(plan.scores, plan.category),

@@ -111,11 +111,13 @@ export function createReferralService({ referralRepository }: ReferralServiceDep
 				const codeRow = await referralRepository.lockReferralCodeByCode(code);
 				if (!codeRow) throw new DomainError("NOT_FOUND", "Kode tidak ditemukan / salah.");
 
-				if (!codeRow.status)
+				if (!codeRow.status) {
 					throw new DomainError("UNPROCESSABLE_CONTENT", "Kode tidak valid atau sudah dinonaktifkan.");
+				}
 
-				if (codeRow.validUntil && codeRow.validUntil < new Date())
+				if (codeRow.validUntil && codeRow.validUntil < new Date()) {
 					throw new DomainError("UNPROCESSABLE_CONTENT", "Kode sudah kedaluwarsa.");
+				}
 
 				if (codeRow.maxUsages !== null && codeRow.usageCount >= codeRow.maxUsages) {
 					throw new DomainError("UNPROCESSABLE_CONTENT", "Kuota kode sudah habis.");

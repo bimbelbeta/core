@@ -33,17 +33,18 @@ export const queryClient = new QueryClient({
 		onError: (error, query) => {
 			if (query.meta?.skipErrorToast) return;
 			const errorMessage = error.message;
-			if (isDefinedError(error))
+			if (isDefinedError(error)) {
 				toast.error(errorMessage, {
 					action: {
 						label: "Coba lagi",
 						onAction: () => queryClient.invalidateQueries({ queryKey: query.queryKey }),
 					},
 				});
-			else
+			} else {
 				toast.error("Terjadi kesalahan tak terduga", {
 					description: errorMessage,
 				});
+			}
 		},
 	}),
 	defaultOptions: {

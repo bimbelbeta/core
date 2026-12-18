@@ -32,8 +32,9 @@ const sortable = definePrimitive({
 				set: (value, details) => change("value", value, details),
 				label: (key) => context.options().label?.(key),
 				message: (message) => {
-					if (message.type === "grab")
+					if (message.type === "grab") {
 						return `${message.label} diangkat, posisi ${message.position} dari ${message.total}.`;
+					}
 					if (message.type === "move") return `${message.label}, posisi ${message.position} dari ${message.total}.`;
 					if (message.type === "drop") return `${message.label} diletakkan di posisi ${message.position}.`;
 					return `${message.label} dikembalikan.`;

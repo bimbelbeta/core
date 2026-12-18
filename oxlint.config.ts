@@ -23,9 +23,8 @@ export default defineConfig({
 		correctness: "error",
 	},
 	rules: {
-		// One-line guard clauses are this codebase's style, and the formatter keeps their
-		// indentation honest.
-		curly: "off",
+		// One-line guard clauses are this codebase's style; bodies that span lines get braces.
+		curly: ["error", "multi-line"],
 		"typescript/array-type": ["error", { default: "array" }],
 		// DOM element, Date, Error and arktype error narrowing use instanceof, and no value here
 		// crosses realms.

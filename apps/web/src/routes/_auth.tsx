@@ -9,10 +9,11 @@ export const Route = createFileRoute("/_auth")({
 		return { session };
 	},
 	loader: ({ context }) => {
-		if (context.session)
+		if (context.session) {
 			throw redirect({
 				to: "/dashboard",
 			});
+		}
 	},
 	component: AuthLayout,
 });
