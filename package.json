@@ -48,13 +48,16 @@
 		"db:down": "turbo -F @bimbelbeta/db db:down",
 		"db:seed": "turbo -F @bimbelbeta/db db:seed",
 		"db:reset": "turbo -F @bimbelbeta/db db:reset",
-		"auth:generate": "turbo -F @bimbelbeta/auth auth:generate"
+		"auth:generate": "turbo -F @bimbelbeta/auth auth:generate",
+		"test:e2e": "bunx playwright test -c e2e/playwright.config.ts",
+		"test:e2e:ui": "bunx playwright test -c e2e/playwright.config.ts --ui"
 	},
 	"dependencies": {
 		"typescript": "^7.0.2"
 	},
 	"devDependencies": {
 		"@cloudflare/oxlint-config": "0.3.0",
+		"@playwright/test": "^1.59.0",
 		"@shadcn/lint": "^0.2.5",
 		"@tanstack/oracles": "^0.0.7",
 		"@types/bun": "^1.4.5",
