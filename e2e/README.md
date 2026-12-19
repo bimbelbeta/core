@@ -10,7 +10,7 @@ See [`docs/agents/testing.md`](../docs/agents/testing.md) for what belongs in E2
    ```
 2. Build packages and apps (Playwright runs the built server and web bundle, not dev mode):
    ```bash
-   bun run build
+   VITE_SERVER_URL=http://localhost:3001 bun run build
    ```
 3. Have a throwaway Postgres database ready whose name contains `e2e` or `test` (for example `bimbelbeta_e2e`). `global-setup.ts` runs migrations and `packages/db/src/seed/index.ts` automatically.
 
