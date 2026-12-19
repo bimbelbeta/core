@@ -2,11 +2,11 @@
 
 Choose the lightest layer that proves the behavior:
 
-| Layer | Location | Use for |
-| --- | --- | --- |
+| Layer                     | Location                                                  | Use for                                                                                        |
+| ------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | **API integration tests** | `packages/api/src/features/<feature>/integration.test.ts` | Business rules, DB constraints, transactions, auth/role enforcement, pagination, error mapping |
-| **Oracles** | `packages/api/src/features/<feature>/*.oracle.ts` | Combinatorial laws and edge cases (e.g. tryout scoring, timeline transitions) |
-| **E2E tests** | `e2e/features/<feature>/` | Critical cross-stack user journeys that need a real browser, real HTTP/cookies, and real DB |
+| **Oracles**               | `packages/api/src/features/<feature>/*.oracle.ts`         | Combinatorial laws and edge cases (e.g. tryout scoring, timeline transitions)                  |
+| **E2E tests**             | `e2e/features/<feature>/`                                 | Critical cross-stack user journeys that need a real browser, real HTTP/cookies, and real DB    |
 
 ## E2E folder & file naming (strict)
 
@@ -14,13 +14,13 @@ See `docs/adr/0004-fixed-file-names-per-e2e-feature.md`. Mirrors `packages/api/s
 
 Every folder under `e2e/features/<feature>/` uses the feature name from `packages/api/src/features/` (or `auth` for authentication flows) and may contain **only** these fixed file names:
 
-| File | Responsibility |
-| --- | --- |
-| `public.spec.ts` | Unauthenticated user journeys (only `auth/public.spec.ts` clicks through `/login`) |
-| `student.spec.ts` | Authenticated student journeys (reuses `storageState`) |
-| `admin.spec.ts` | Authenticated admin/superadmin journeys (reuses `storageState`) |
-| `page.ts` | Feature Page Object helpers & semantic locators (optional) |
-| `data.ts` | Feature API/DB precondition builders — no UI clicks (optional) |
+| File              | Responsibility                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| `public.spec.ts`  | Unauthenticated user journeys (only `auth/public.spec.ts` clicks through `/login`) |
+| `student.spec.ts` | Authenticated student journeys (reuses `storageState`)                             |
+| `admin.spec.ts`   | Authenticated admin/superadmin journeys (reuses `storageState`)                    |
+| `page.ts`         | Feature Page Object helpers & semantic locators (optional)                         |
+| `data.ts`         | Feature API/DB precondition builders — no UI clicks (optional)                     |
 
 ## E2E rules
 

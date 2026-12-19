@@ -68,6 +68,7 @@ export default defineConfig({
 						CORS_ORIGIN: E2E_WEB_URL,
 						BETTER_AUTH_URL: E2E_SERVER_URL,
 						MIDTRANS_SERVER_KEY: process.env.MIDTRANS_SERVER_KEY ?? "test-server-key",
+						RESEND_API_KEY: process.env.RESEND_API_KEY ?? "re_test_e2e_placeholder",
 					},
 				},
 				{

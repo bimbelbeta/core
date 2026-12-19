@@ -3,6 +3,9 @@
 	"ignore": ["**/dist/**"],
 	"ignoreDependencies": ["shadcn"],
 	"workspaces": {
+		".": {
+			"entry": ["e2e/fixtures/auth.setup.ts"]
+		},
 		"packages/auth": {
 			"ignoreDependencies": ["zod"]
 		},

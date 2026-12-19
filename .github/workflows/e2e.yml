@@ -30,6 +30,7 @@ jobs:
       E2E_DATABASE_URL: postgresql://postgres:password@localhost:5432/bimbelbeta_e2e
       DATABASE_URL: postgresql://postgres:password@localhost:5432/bimbelbeta_e2e
       MIDTRANS_SERVER_KEY: test-server-key
+      RESEND_API_KEY: re_test_e2e_placeholder
       BETTER_AUTH_SECRET: e2e-test-secret-please-override-in-prod-32chars
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
