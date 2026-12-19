@@ -22,8 +22,15 @@ Every folder under `e2e/features/<feature>/` uses the feature name from `package
 | `page.ts` | Feature Page Object helpers & semantic locators (optional) |
 | `data.ts` | Feature API/DB precondition builders — no UI clicks (optional) |
 
+## E2E rules
+
+- **Strict rule: high-value tests only.** Every E2E test costs precious CI/CD minutes. Only add an E2E test if it guards a critical, revenue- or core-learning-path journey that requires a real browser, real cookies/routing, and a real database (e.g., auth, tryout start/submit/results, checkout/payment flow, admin access gates).
+- **Reject low-value E2E tests** — do **not** add Playwright specs for:
+  - Copy/typo checks, static marketing pages, or minor styling/layout tweaks
+  - Individual form field validation permutations or error-message matrices
+  - Scoring math, timeline transitions, pagination edge cases, or pure business rules (use `packages/api` integration tests and `@tanstack/oracles`)
+  - Redundant smoke checks already covered by a broader critical-path journey
 - **Never invent sub-feature file names** (e.g. `question-choices.spec.ts`, `tryout-ranking.spec.ts`, `helpers.ts`). Put sub-features in `test.describe("<sub-feature>", ...)` blocks inside the matching fixed file.
-- **No duplicate logic across layers:** don't re-test scoring math, timeline permutations, or validation edge cases in Playwright — those belong in API integration tests and `@tanstack/oracles`.
 - **Use semantic locators** (`getByRole`, `getByLabel`, `getByText`). Avoid brittle CSS/XPath selectors.
 - **Use a throwaway DB** (`bimbelbeta_e2e`). `e2e/global-setup.ts` refuses DB names that don't match `e2e` or `test`.
 - **Keep artifacts lightweight:** `trace: "on-first-retry"`, `screenshot: "only-on-failure"`, `video: "off"`.
