@@ -1,15 +1,19 @@
-import { type RefObject, useEffect } from "react";
+import type { RefObject } from "react";
+import { useEffect } from "react";
+
+const SUPPORTS_VIEW_TIMELINE = "(animation-timeline: view()) and (animation-range: entry)";
 
 export function useRevealOnScroll(rootRef: RefObject<HTMLElement | null>) {
 	useEffect(() => {
 		const root = rootRef.current;
 		if (!root) return;
 
-		const targets = root.querySelectorAll("[data-reveal]");
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			for (const target of targets) target.setAttribute("data-revealed", "");
+		if (CSS.supports(SUPPORTS_VIEW_TIMELINE) || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
 			return;
 		}
+
+		root.setAttribute("data-reveal-ready", "");
+		const targets = root.querySelectorAll("[data-reveal]");
 
 		const observer = new IntersectionObserver(
 			(entries) => {
@@ -22,8 +26,17 @@ export function useRevealOnScroll(rootRef: RefObject<HTMLElement | null>) {
 			{ rootMargin: "0px 0px -4% 0px", threshold: 0.05 },
 		);
 
-		for (const target of targets) observer.observe(target);
+		for (const target of targets) {
+			if (target.getBoundingClientRect().top < window.innerHeight) {
+				target.setAttribute("data-revealed", "");
+				continue;
+			}
+			observer.observe(target);
+		}
 
-		return () => observer.disconnect();
+		return () => {
+			observer.disconnect();
+			root.removeAttribute("data-reveal-ready");
+		};
 	}, [rootRef]);
 }
