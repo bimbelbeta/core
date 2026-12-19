@@ -22,6 +22,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminSuperadminRouteImport } from './routes/admin/_superadmin'
 import { Route as AuthenticatedClassesIndexRouteImport } from './routes/_authenticated/classes/index'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
+import { Route as AuthenticatedProfileIndexRouteImport } from './routes/_authenticated/profile/index'
 import { Route as AuthenticatedTryoutIndexRouteImport } from './routes/_authenticated/tryout/index'
 import { Route as AuthenticatedTryoutTryoutIdRouteImport } from './routes/_authenticated/tryout/$tryoutId'
 import { Route as AdminClassesIndexRouteImport } from './routes/admin/classes/index'
@@ -117,6 +118,12 @@ const AuthenticatedDashboardIndexRoute =
   AuthenticatedDashboardIndexRouteImport.update({
     id: '/dashboard/',
     path: '/dashboard/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedProfileIndexRoute =
+  AuthenticatedProfileIndexRouteImport.update({
+    id: '/profile/',
+    path: '/profile/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedTryoutIndexRoute =
@@ -321,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/admin/questions/create': typeof AdminQuestionsCreateRoute
   '/classes/': typeof AuthenticatedClassesIndexRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/profile/': typeof AuthenticatedProfileIndexRoute
   '/tryout/': typeof AuthenticatedTryoutIndexRoute
   '/admin/classes/': typeof AdminClassesIndexRoute
   '/admin/dashboard/': typeof AdminDashboardIndexRoute
@@ -364,6 +372,7 @@ export interface FileRoutesByTo {
   '/admin/questions/create': typeof AdminQuestionsCreateRoute
   '/classes': typeof AuthenticatedClassesIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/profile': typeof AuthenticatedProfileIndexRoute
   '/tryout': typeof AuthenticatedTryoutIndexRoute
   '/admin/classes': typeof AdminClassesIndexRoute
   '/admin/dashboard': typeof AdminDashboardIndexRoute
@@ -412,6 +421,7 @@ export interface FileRoutesById {
   '/admin/questions/create': typeof AdminQuestionsCreateRoute
   '/_authenticated/classes/': typeof AuthenticatedClassesIndexRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/_authenticated/profile/': typeof AuthenticatedProfileIndexRoute
   '/_authenticated/tryout/': typeof AuthenticatedTryoutIndexRoute
   '/admin/classes/': typeof AdminClassesIndexRoute
   '/admin/dashboard/': typeof AdminDashboardIndexRoute
@@ -458,6 +468,7 @@ export interface FileRouteTypes {
     | '/admin/questions/create'
     | '/classes/'
     | '/dashboard/'
+    | '/profile/'
     | '/tryout/'
     | '/admin/classes/'
     | '/admin/dashboard/'
@@ -501,6 +512,7 @@ export interface FileRouteTypes {
     | '/admin/questions/create'
     | '/classes'
     | '/dashboard'
+    | '/profile'
     | '/tryout'
     | '/admin/classes'
     | '/admin/dashboard'
@@ -548,6 +560,7 @@ export interface FileRouteTypes {
     | '/admin/questions/create'
     | '/_authenticated/classes/'
     | '/_authenticated/dashboard/'
+    | '/_authenticated/profile/'
     | '/_authenticated/tryout/'
     | '/admin/classes/'
     | '/admin/dashboard/'
@@ -676,6 +689,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard/'
       preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/profile/': {
+      id: '/_authenticated/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof AuthenticatedProfileIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/tryout/': {
@@ -947,6 +967,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedTryoutTryoutIdRoute: typeof AuthenticatedTryoutTryoutIdRoute
   AuthenticatedClassesIndexRoute: typeof AuthenticatedClassesIndexRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedProfileIndexRoute: typeof AuthenticatedProfileIndexRoute
   AuthenticatedTryoutIndexRoute: typeof AuthenticatedTryoutIndexRoute
   AuthenticatedClassesSubjectIdContentIdRoute: typeof AuthenticatedClassesSubjectIdContentIdRouteWithChildren
   AuthenticatedTryoutDaftarSubtesTryoutIdRoute: typeof AuthenticatedTryoutDaftarSubtesTryoutIdRoute
@@ -960,6 +981,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedTryoutTryoutIdRoute: AuthenticatedTryoutTryoutIdRoute,
   AuthenticatedClassesIndexRoute: AuthenticatedClassesIndexRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+  AuthenticatedProfileIndexRoute: AuthenticatedProfileIndexRoute,
   AuthenticatedTryoutIndexRoute: AuthenticatedTryoutIndexRoute,
   AuthenticatedClassesSubjectIdContentIdRoute:
     AuthenticatedClassesSubjectIdContentIdRouteWithChildren,
