@@ -56,7 +56,7 @@ export default defineConfig({
 		? undefined
 		: [
 				{
-					command: "bun ./dist/index.js",
+					command: "bun ./src/index.ts",
 					cwd: path.join(rootDir, "apps", "server"),
 					url: E2E_SERVER_URL,
 					reuseExistingServer: !isCI,
