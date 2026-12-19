@@ -5,7 +5,7 @@ test.describe("login flow", () => {
 	test("shows an error for invalid credentials", async ({ page }) => {
 		await page.goto("/login");
 		await page.getByLabel("Email").fill(E2E_ACCOUNTS.student.email);
-		await page.getByLabel("Password").fill("wrong-password");
+		await page.getByLabel("Password", { exact: true }).fill("wrong-password");
 		await page.getByRole("button", { name: "Masuk" }).click();
 
 		await expect(page.getByText("Email atau password salah.")).toBeVisible();
@@ -15,7 +15,7 @@ test.describe("login flow", () => {
 	test("redirects student to /dashboard after login", async ({ page }) => {
 		await page.goto("/login");
 		await page.getByLabel("Email").fill(E2E_ACCOUNTS.student.email);
-		await page.getByLabel("Password").fill(E2E_ACCOUNTS.student.password);
+		await page.getByLabel("Password", { exact: true }).fill(E2E_ACCOUNTS.student.password);
 		await page.getByRole("button", { name: "Masuk" }).click();
 
 		await expect(page).toHaveURL(/\/dashboard/);
