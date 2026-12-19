@@ -16,9 +16,18 @@ import { PasswordField } from "@/routes/_auth/-components/password-field";
 
 const PASSWORD_MISMATCH_MESSAGE = "Password tidak sama. Silakan cek ulang.";
 
+const CHANGE_PASSWORD_ERROR_MESSAGES: Record<string, string> = {
+	INVALID_PASSWORD: "Password saat ini salah.",
+	CREDENTIAL_ACCOUNT_NOT_FOUND: "Akun ini masuk menggunakan Google dan belum memiliki password.",
+	PASSWORD_TOO_SHORT: "Password baru harus memiliki minimal 8 karakter.",
+	PASSWORD_TOO_LONG: "Password baru maksimal 128 karakter.",
+};
+
 const changePasswordSchema = type({
 	currentPassword: type("string > 0").configure({ message: "Password saat ini wajib diisi" }),
-	newPassword: type("string >= 8").configure({ message: "Password baru harus memiliki minimal 8 karakter" }),
+	newPassword: type("8 <= string <= 128").configure({
+		message: "Password baru harus memiliki 8 hingga 128 karakter",
+	}),
 	confirmPassword: type("string >= 8").configure({ message: "Konfirmasi password harus memiliki minimal 8 karakter" }),
 }).narrow((data, ctx) => {
 	if (data.newPassword === data.confirmPassword) return true;
@@ -59,11 +68,10 @@ function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
 				revokeOtherSessions: true,
 			});
 			if (error) {
-				toast.error(
-					error.code === "INVALID_PASSWORD"
-						? "Password saat ini salah."
-						: error.message || "Gagal mengubah password. Silakan coba lagi.",
-				);
+				const message =
+					(error.code ? CHANGE_PASSWORD_ERROR_MESSAGES[error.code] : undefined) ??
+					"Gagal mengubah password. Silakan coba lagi.";
+				toast.error(message);
 				return;
 			}
 			toast.success("Password berhasil diubah");
@@ -74,7 +82,7 @@ function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
 	return (
 		<form
 			action={() => {
-				form.handleSubmit();
+				void form.handleSubmit();
 			}}
 		>
 			<DialogBody>

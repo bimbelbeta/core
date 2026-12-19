@@ -18,9 +18,13 @@ import { refreshSession } from "@/lib/get-user";
 import { AuthFormField } from "@/routes/_auth/-components/auth-form-field";
 
 const editProfileSchema = type({
-	name: type("string.trim").to("1 <= string <= 100").configure({
-		message: "Nama lengkap wajib diisi (maksimal 100 karakter)",
-	}),
+	name: type("string.trim").to(
+		type("1 <= string <= 100")
+			.and(/^[^<>\p{Cc}]*$/u)
+			.configure({
+				message: "Nama lengkap wajib diisi (maksimal 100 karakter, tanpa < atau >)",
+			}),
+	),
 });
 
 interface EditProfileDialogProps {
@@ -65,7 +69,7 @@ function EditProfileForm({ onSaved }: { onSaved: () => void }) {
 	return (
 		<form
 			action={() => {
-				form.handleSubmit();
+				void form.handleSubmit();
 			}}
 		>
 			<DialogBody>

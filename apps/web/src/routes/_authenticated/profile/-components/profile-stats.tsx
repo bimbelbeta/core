@@ -31,7 +31,7 @@ function FollowedClassesStat() {
 function FinishedTryoutsStat() {
 	const { data, isPending } = useQuery(orpc.tryout.history.queryOptions());
 	const finishedTryouts = new Set(
-		data?.filter((attempt) => attempt.status === "finished").map((attempt) => attempt.tryout.id),
+		data?.flatMap((attempt) => (attempt.status === "finished" ? [attempt.tryout.id] : [])),
 	).size;
 
 	return (
