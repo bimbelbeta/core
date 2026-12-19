@@ -13,6 +13,7 @@ import { onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Hono } from "hono";
+import type { MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 
@@ -111,32 +112,31 @@ app.post("/upload", async (context) => {
 	return handleRequest(context.req.raw, getS3Router());
 });
 
-app.use("/*", async (requestContext, next) => {
-	const context = await createContext({
-		headers: requestContext.req.raw.headers,
-		setCookie: (cookie) => requestContext.header("set-cookie", cookie, { append: true }),
-	});
+function createOrpcHandler(
+	handler: Pick<typeof rpcHandler | typeof apiHandler, "handle">,
+	prefix: `/${string}`,
+): MiddlewareHandler {
+	return async (requestContext, next) => {
+		const context = await createContext({
+			headers: requestContext.req.raw.headers,
+			setCookie: (cookie) => requestContext.header("set-cookie", cookie, { append: true }),
+		});
 
-	const rpcResult = await rpcHandler.handle(requestContext.req.raw, {
-		prefix: "/rpc",
-		context,
-	});
+		const result = await handler.handle(requestContext.req.raw, {
+			prefix,
+			context,
+		});
 
-	if (rpcResult.matched) {
-		return requestContext.newResponse(rpcResult.response.body, rpcResult.response);
-	}
+		if (result.matched) {
+			return requestContext.newResponse(result.response.body, result.response);
+		}
 
-	const apiResult = await apiHandler.handle(requestContext.req.raw, {
-		prefix: "/api-reference",
-		context,
-	});
+		await next();
+	};
+}
 
-	if (apiResult.matched) {
-		return requestContext.newResponse(apiResult.response.body, apiResult.response);
-	}
-
-	await next();
-});
+app.use("/rpc/*", createOrpcHandler(rpcHandler, "/rpc"));
+app.use("/api-reference/*", createOrpcHandler(apiHandler, "/api-reference"));
 
 if (process.env.NODE_ENV === "production") {
 	await migrate(db, { migrationsFolder: "./migrations" });
@@ -144,11 +144,5 @@ if (process.env.NODE_ENV === "production") {
 
 export default {
 	port: process.env.PORT || 3001,
-	fetch: (req: Request) => {
-		const url = new URL(req.url);
-		if (req.headers.get("x-forwarded-proto") === "https") {
-			url.protocol = "https:";
-		}
-		return app.fetch(new Request(url, req));
-	},
+	fetch: app.fetch,
 };
