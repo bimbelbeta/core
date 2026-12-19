@@ -10,7 +10,7 @@ export const HOME_PAGE_CONTENT = {
 		{
 			id: 2,
 			value: "+120 Poin",
-			desc: "Rata-rata kenaikan skor tryout",
+			desc: "Rata-rata kenaikan skor Tryout",
 		},
 		{
 			id: 3,

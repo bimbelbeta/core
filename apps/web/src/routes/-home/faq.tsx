@@ -7,12 +7,12 @@ export function FAQ() {
 	const midPoint = Math.ceil(HOME_PAGE_CONTENT.faq.length / 2);
 
 	return (
-		<Container className="max-w-6xl">
-			<Typography variant="display" as="h2" className="mb-2 text-center">
+		<Container render={<section id="faq" />} className="max-w-6xl scroll-mt-20">
+			<Typography variant="display" as="h2" className="mb-2 text-center" data-reveal>
 				Paling <span className="text-secondary-700 font-semibold">Sering</span> Ditanyakan
 			</Typography>
 			<Accordion collapsible>
-				<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:gap-6">
+				<div data-reveal="2" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:gap-6">
 					<div className="space-y-4 xl:space-y-6">
 						{HOME_PAGE_CONTENT.faq.slice(0, midPoint).map((item) => (
 							<AccordionItem key={item.id} value={item.id.toString()}>
