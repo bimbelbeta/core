@@ -150,7 +150,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Date);
 }
 
-// oxlint-disable-next-line quality/no-unknown-returns -- rewrites any decoded oRPC response, which the interceptor types as unknown
+// eslint-disable-next-line quality/no-unknown-returns -- rewrites any decoded oRPC response, which the interceptor types as unknown
 function worst(value: unknown, index: number, personPath: boolean): unknown {
 	if (Array.isArray(value)) return value.map((item, itemIndex) => worst(item, itemIndex, personPath));
 	if (!isRecord(value)) return value;
@@ -167,7 +167,7 @@ function worst(value: unknown, index: number, personPath: boolean): unknown {
 	);
 }
 
-// oxlint-disable-next-line quality/no-unknown-returns -- rewrites any decoded oRPC response, which the interceptor types as unknown
+// eslint-disable-next-line quality/no-unknown-returns -- rewrites any decoded oRPC response, which the interceptor types as unknown
 function shapeCollections(value: unknown, mode: "empty" | "one" | "huge"): unknown {
 	if (Array.isArray(value)) {
 		const items = value.map((item) => shapeCollections(item, mode));

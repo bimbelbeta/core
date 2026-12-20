@@ -94,7 +94,7 @@ function RouteComponent() {
 				<ClassHeaderSkeleton />
 				<div className="space-y-2">
 					{Array.from({ length: 4 }).map((_, i) => (
-						// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+						// eslint-disable-next-line react/no-array-index-key -- skeleton items
 						<ContentCardSkeleton key={i.toString()} index={i} />
 					))}
 				</div>

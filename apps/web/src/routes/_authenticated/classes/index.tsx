@@ -61,7 +61,7 @@ function RouteComponent() {
 				{!subjectsQuery.data && subjectsQuery.isPending && (
 					<div className="space-y-3.5">
 						{Array.from({ length: 6 }).map((_, i) => (
-							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+							// eslint-disable-next-line react/no-array-index-key -- skeleton items
 							<SubjectCardSkeleton key={i.toString()} />
 						))}
 					</div>

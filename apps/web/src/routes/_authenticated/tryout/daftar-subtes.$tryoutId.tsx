@@ -248,7 +248,7 @@ function DaftarSubtesSkeleton() {
 				<div className="bg-primary-100 h-10" />
 				{Array.from({ length: 4 }).map((_, i) => (
 					<div
-						// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+						// eslint-disable-next-line react/no-array-index-key -- skeleton items
 						key={i.toString()}
 						className="flex h-12 items-center gap-10 border-t border-neutral-200 px-5"
 					>
@@ -265,7 +265,7 @@ function DaftarSubtesSkeleton() {
 				<ol className="flex flex-col gap-2.5">
 					{Array.from({ length: 4 }).map((_, i) => (
 						<li
-							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+							// eslint-disable-next-line react/no-array-index-key -- skeleton items
 							key={i.toString()}
 							className="border-primary-200 flex items-center gap-3 rounded-xl border bg-white px-4 py-3.5"
 						>

@@ -2,24 +2,23 @@
 	"name": "@bimbelbeta/api",
 	"exports": {
 		"./*": {
-			"types": "./dist/*.d.mts",
-			"default": "./dist/*.mjs"
+			"types": "./dist/*.d.ts",
+			"default": "./dist/*.js"
 		}
 	},
 	"type": "module",
 	"scripts": {
-		"build": "tsdown",
-		"check-types": "tsc --noEmit",
+		"build": "rm -rf dist && bun build src/routers/index.ts src/context.ts src/cron.ts src/lib/openapi.ts --root=src --outdir=dist --target=node --packages=external --splitting --sourcemap=linked --dts",
+		"check-types": "bun check",
 		"test": "bun test src",
 		"test:oracles": "vitest run --config vitest.oracle.config.ts"
 	},
 	"devDependencies": {
 		"@bimbelbeta/config": "workspace:*",
-		"esbuild": "^0.28.2",
-		"tsdown": "catalog:"
+		"esbuild": "^0.28.2"
 	},
 	"peerDependencies": {
-		"typescript": "^7.0.2"
+		"typescript": "^7.1.2"
 	},
 	"dependencies": {
 		"@bimbelbeta/auth": "workspace:*",

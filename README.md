@@ -57,7 +57,7 @@ Write for someone who has never set up a backend project before. Assume they kno
 │  /rpc             oRPC RPC handler  ← the web app talks here          │
 │  /api-reference   OpenAPI docs (Scalar UI, explore by hand)           │
 │  /upload          S3 presigned uploads                                │
-│  src/cron.ts      one-shot scheduled jobs                             │
+│  Bun.cron         scheduled jobs, every 5 minutes                     │
 └───────────────────────────────────┬───────────────────────────────────┘
                                     │  calls appRouter in-process
 ┌───────────────────────────────────▼───────────────────────────────────┐
@@ -107,13 +107,13 @@ Two databases, on purpose. See [Two databases](#two-databases).
 
 Install these three things. Nothing else is required.
 
-### 1. Bun 1.4.4
+### 1. Bun 1.5.0
 
 The package manager and the runtime. Both apps run on Bun — there is no Node here.
 
 ```sh
 curl -fsSL https://bun.sh/install | bash
-bun --version          # expect 1.4.4
+bun --version          # expect 1.5.0
 ```
 
 The version is pinned in `package.json` (`packageManager`). Bun is what makes `bun test`, `bun --hot`, and the isolated `node_modules` layout work. Do not substitute npm, pnpm, or yarn — the workspace uses Bun's `catalog:` and `workspace:*` protocol.
@@ -248,13 +248,7 @@ Restarts on save. The OpenAPI docs live at <http://localhost:3001/api-reference>
 
 ### The scheduled jobs
 
-Background work is a **one-shot script**, not a scheduler inside the API process. It finalizes tryout attempts past their deadline, revokes lapsed premium, and fails stale pending payments.
-
-```sh
-cd apps/server && bun run cron
-```
-
-It runs once and exits. In production it is a Coolify scheduled task (`scheduled-jobs` on the `api` application, command `bun ./cron.js`, every 5 minutes). It is created **disabled** and only works once an image containing `cron.js` is deployed. See [patch notes](patch_notes.md#scheduled-jobs) for the enable command.
+The server runs its background work in-process with `Bun.cron`, every 5 minutes: it finalizes tryout attempts past their deadline and fails stale pending payments. `bun dev:server` runs it too. Each run logs its counts, or its error, with a `[cron]` prefix. See [patch notes](patch_notes.md#in-process-scheduled-jobs-and-compiled-server).
 
 ### The production simulation
 
@@ -520,12 +514,12 @@ bun db:down      # docker compose down (keeps the volume)
 
 ### Quality
 
-| Command           | What it does                                                |
-| ----------------- | ----------------------------------------------------------- |
-| `bun lint`        | Oxlint plus `bun fmt --check`                               |
-| `bun lint:fix`    | Apply Oxlint fixes and format with `bun fmt`                |
-| `bun check-types` | `tsc --noEmit` across the workspace (builds packages first) |
-| `bun test`        | Bun's test runner over the whole repo                       |
+| Command           | What it does                                             |
+| ----------------- | -------------------------------------------------------- |
+| `bun lint`        | Bun's linter (`oxlint.config.ts`) plus `bun fmt --check` |
+| `bun lint:fix`    | Apply lint fixes and format with `bun fmt`               |
+| `bun check-types` | `bun check` across the workspace (builds packages first) |
+| `bun test`        | Bun's test runner over the whole repo, except `e2e/`     |
 
 ### Database
 
@@ -622,28 +616,28 @@ Open a GitHub issue on `bimbelbeta/core`. For "is this broken or am I broken", `
 
 ## Troubleshooting
 
-| Symptom                                               | Cause and fix                                                                                                              |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `Failed to start server. Is port 3001 in use?`        | A previous dev server is still alive. `lsof -ti :3001 \| xargs kill`, then `bun dev` again.                                |
-| Web loads on `:3002` and login does nothing           | Vite fell back to another port, so `CORS_ORIGIN` no longer matches. Free port 3000.                                        |
-| `DATABASE_URL is required` from `bun db:seed`         | The seed reads `apps/server/.env`, not your shell. Create that file from the example.                                      |
-| `ECONNREFUSED 127.0.0.1:6767`                         | Postgres is not running. `bun db:start`, then `docker ps --filter name=bimbelbeta-postgres`.                               |
-| `relation "app.user" does not exist`                  | Tables were never created. `bun db:push`.                                                                                  |
-| `bun db:push` connects but creates nothing            | You are pointing at the other database. `DATABASE_URL` should say **6767** for dev, **6969** for the prod simulation.      |
-| Data you just seeded is not there                     | Same cause. You are on the other database. Check the port in `DATABASE_URL`.                                               |
-| `docker compose up` fails: container name in use      | The dev database is running. `bun db:down` first — the two share `container_name: bimbelbeta-postgres`.                    |
-| Login redirects to `/login` forever                   | `BETTER_AUTH_SECRET` is empty, or `BETTER_AUTH_URL` / `CORS_ORIGIN` do not match the URL in your address bar.              |
-| `/admin` bounces you to `/dashboard`                  | Your user's role is `user`. Promote it with the SQL in [step 7](#step-7--get-into-the-admin-console).                      |
-| `UPDATE "user"` fails with "relation does not exist"  | Everything lives in the `app` schema. Use `app."user"`.                                                                    |
-| Types are wrong after an API change                   | `bun build:packages`, then restart the dev server.                                                                         |
-| `bun lint` fails on a `.tsx` file with a line count   | The 500-line cap. Split the component; do not raise `MAX_LINES`.                                                           |
-| Integration tests all say `(skip)`                    | `TEST_DATABASE_URL` is unset or differs from `DATABASE_URL`. See [Tests](#tests).                                          |
-| `drizzle-kit generate` produces a diff in CI          | You changed the schema without committing the generated migration. `bun db:generate`, commit `packages/db/src/migrations`. |
-| Google login button errors                            | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are empty. Use email + password locally.                                       |
-| Password reset email never arrives                    | `RESEND_API_KEY` is empty. Expected locally.                                                                               |
-| Checkout button says "Segera Hadir"                   | `VITE_PAYMENTS_ENABLED` is not `true`. It is a **build-time** value — rebuild, do not just restart.                        |
-| Uploads fail                                          | `S3_*` variables are empty. Expected locally.                                                                              |
-| Premium status does not update after redeeming a code | Session caching. Hard reload. See [patch notes](patch_notes.md).                                                           |
+| Symptom                                               | Cause and fix                                                                                                                          |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Failed to start server. Is port 3001 in use?`        | A previous dev server is still alive. `lsof -ti :3001 \| xargs kill`, then `bun dev` again.                                            |
+| Web loads on `:3002` and login does nothing           | Vite fell back to another port, so `CORS_ORIGIN` no longer matches. Free port 3000.                                                    |
+| `DATABASE_URL is required` from `bun db:seed`         | The seed reads `apps/server/.env`, not your shell. Create that file from the example.                                                  |
+| `ECONNREFUSED 127.0.0.1:6767`                         | Postgres is not running. `bun db:start`, then `docker ps --filter name=bimbelbeta-postgres`.                                           |
+| `relation "app.user" does not exist`                  | Tables were never created. `bun db:push`.                                                                                              |
+| `bun db:push` connects but creates nothing            | You are pointing at the other database. `DATABASE_URL` should say **6767** for dev, **6969** for the prod simulation.                  |
+| Data you just seeded is not there                     | Same cause. You are on the other database. Check the port in `DATABASE_URL`.                                                           |
+| `docker compose up` fails: container name in use      | The dev database is running. `bun db:down` first — the two share `container_name: bimbelbeta-postgres`.                                |
+| Login redirects to `/login` forever                   | `BETTER_AUTH_SECRET` is empty, or `BETTER_AUTH_URL` / `CORS_ORIGIN` do not match the URL in your address bar.                          |
+| `/admin` bounces you to `/dashboard`                  | Your user's role is `user`. Promote it with the SQL in [step 7](#step-7--get-into-the-admin-console).                                  |
+| `UPDATE "user"` fails with "relation does not exist"  | Everything lives in the `app` schema. Use `app."user"`.                                                                                |
+| Types are wrong after an API change                   | `bun build:packages`, then restart the dev server.                                                                                     |
+| `bun lint` fails on a `.tsx` file with a line count   | The 500-line cap. Split the component; do not raise `max-lines` in `oxlint.config.ts`. Only the vendored tiptap components are exempt. |
+| Integration tests all say `(skip)`                    | `TEST_DATABASE_URL` is unset or differs from `DATABASE_URL`. See [Tests](#tests).                                                      |
+| `drizzle-kit generate` produces a diff in CI          | You changed the schema without committing the generated migration. `bun db:generate`, commit `packages/db/src/migrations`.             |
+| Google login button errors                            | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are empty. Use email + password locally.                                                   |
+| Password reset email never arrives                    | `RESEND_API_KEY` is empty. Expected locally.                                                                                           |
+| Checkout button says "Segera Hadir"                   | `VITE_PAYMENTS_ENABLED` is not `true`. It is a **build-time** value — rebuild, do not just restart.                                    |
+| Uploads fail                                          | `S3_*` variables are empty. Expected locally.                                                                                          |
+| Premium status does not update after redeeming a code | Session caching. Hard reload. See [patch notes](patch_notes.md).                                                                       |
 
 <hr>
 
@@ -659,11 +653,11 @@ Open a GitHub issue on `bimbelbeta/core`. For "is this broken or am I broken", `
 
 What CI runs on your PR:
 
-| Workflow                         | What it checks                                                                    |
-| -------------------------------- | --------------------------------------------------------------------------------- |
-| `Test`                           | migrations apply, schema matches migrations, packages build, types, Oxlint, tests |
-| `Build`                          | both Docker images build                                                          |
-| `pr-size` / `pr-vouch` / `label` | PR hygiene                                                                        |
+| Workflow                         | What it checks                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------- |
+| `Test`                           | migrations apply, schema matches migrations, packages build, types, lint, tests |
+| `Build`                          | both Docker images build                                                        |
+| `pr-size` / `pr-vouch` / `label` | PR hygiene                                                                      |
 
 Merging to `main` builds and pushes `ghcr.io/bimbelbeta/web:latest` and `ghcr.io/bimbelbeta/server:latest`, then triggers a Coolify deploy webhook. Production migrations run when the new server container starts.
 
@@ -689,7 +683,7 @@ If you are an agent, [`AGENTS.md`](./AGENTS.md) is the source of truth. Read it 
 
 - **No comments.** Code must be self-documenting. The only allowed form is `shortcut: <limit>, <when to upgrade>`.
 - **No prop drilling.** Use `useQuery` in the child (auto-cached, no duplicate request), or zustand, or router context.
-- **No `as` assertions**, ever. And no explicit types where TypeScript can infer them — Oxlint's `typescript/no-inferrable-types` rejects those. Use `as const` for literals.
+- **No `as` assertions**, ever. And no explicit types where TypeScript can infer them — `bun lint`'s `typescript/no-inferrable-types` rejects those. Use `as const` for literals.
 - **Layers are not negotiable.** Repositories touch the DB. Services hold rules. Handlers know oRPC. Middleware may import repositories, never services.
 - **Cross-feature imports go through repositories**, never services.
 - **All list endpoints are cursor-paginated**, returning `{ items, pageInfo }`, via `buildIdCursorPage` / `parseIdCursor`.

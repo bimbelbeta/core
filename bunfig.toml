@@ -20,3 +20,6 @@ ignorePatterns = [
 [fmt.sortImports]
 newlinesBetween = false
 partitionByNewline = true
+
+[test]
+pathIgnorePatterns = ["e2e/**"]

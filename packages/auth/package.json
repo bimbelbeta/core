@@ -2,32 +2,31 @@
 	"name": "@bimbelbeta/auth",
 	"exports": {
 		".": {
-			"types": "./dist/index.d.mts",
-			"default": "./dist/index.mjs"
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
 		},
 		"./*": {
-			"types": "./dist/*.d.mts",
-			"default": "./dist/*.mjs"
+			"types": "./dist/*.d.ts",
+			"default": "./dist/*.js"
 		}
 	},
 	"type": "module",
 	"scripts": {
-		"build": "tsdown",
+		"build": "rm -rf dist && bun build src/index.ts --root=src --outdir=dist --target=node --packages=external --splitting --sourcemap=linked --dts",
 		"auth:generate": "bunx @better-auth/cli@latest generate --output ../db/src/schema/auth.ts --config ./src/index.ts --yes",
-		"check-types": "tsc --noEmit"
+		"check-types": "bun check"
 	},
 	"devDependencies": {
-		"tsdown": "catalog:",
 		"@bimbelbeta/config": "workspace:*"
 	},
 	"peerDependencies": {
-		"typescript": "^7.0.2"
+		"typescript": "^7.1.2"
 	},
 	"dependencies": {
 		"@bimbelbeta/db": "workspace:*",
 		"arktype": "catalog:",
 		"better-auth": "catalog:",
-		"resend": "^6.44.0",
+		"resend": "^6.50.0",
 		"zod": "^4.6.7"
 	}
 }

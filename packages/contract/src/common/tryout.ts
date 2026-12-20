@@ -2,8 +2,8 @@ import { tryoutAttempt, tryoutSubtest } from "@bimbelbeta/db/schema/tryout";
 import { createSelectSchema } from "drizzle-orm/arktype";
 
 export const TryoutSubtestSchema = createSelectSchema(tryoutSubtest)
-	.pick("tryoutId", "name", "description", "duration", "questionOrder", "order", "scoringMap")
-	.merge({ id: "number", questionCount: "number" });
+	.pick("tryoutId", "name", "description", "duration", "questionOrder", "order")
+	.merge({ id: "number", questionCount: "number", scoringMap: "Record<string, number> | null" });
 
 export const TryoutAttemptBaseSchema = createSelectSchema(tryoutAttempt)
 	.pick(
