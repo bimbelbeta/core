@@ -2,6 +2,7 @@ import { handleRequest, RejectUpload, route } from "@better-upload/server";
 import type { Router } from "@better-upload/server";
 import { custom } from "@better-upload/server/clients";
 import { createContext } from "@bimbelbeta/api/context";
+import { runScheduledJobs } from "@bimbelbeta/api/cron";
 import { arkTypeToJsonSchemaConverter } from "@bimbelbeta/api/lib/openapi";
 import { appRouter } from "@bimbelbeta/api/routers/index";
 import { auth } from "@bimbelbeta/auth";
@@ -141,6 +142,16 @@ app.use("/api-reference/*", createOrpcHandler(apiHandler, "/api-reference"));
 if (process.env.NODE_ENV === "production") {
 	await migrate(db, { migrationsFolder: "./migrations" });
 }
+
+Bun.cron("*/5 * * * *", async () => {
+	try {
+		const summary = await runScheduledJobs();
+		const log = summary.failedAttemptIds.length > 0 ? console.error : console.log;
+		log("[cron]", JSON.stringify(summary));
+	} catch (error) {
+		console.error("[cron]", error);
+	}
+});
 
 export default {
 	port: process.env.PORT || 3001,

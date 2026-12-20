@@ -28,8 +28,8 @@ This repo uses a single-context layout. See `docs/agents/domain.md`.
 ## Build Commands
 
 ```bash
-bun lint              # Oxlint + bun fmt --check
-bun lint:fix          # oxlint --fix + bun fmt
+bun lint              # Bun's linter (oxlint.config.ts) + bun fmt --check
+bun lint:fix          # bun lint --fix + bun fmt
 bun check-types       # Type check all (build packages first)
 bun run build         # Build all packages + apps
 bun build:packages    # Build packages only
@@ -41,7 +41,7 @@ bun test              # Run all tests
 
 ### TypeScript
 
-- No explicit types when inferrable (oxlint enforced). Never `as something` annotation
+- No explicit types when inferrable (bun lint enforced). Never `as something` annotation
 - `as const` for literal types where needed
 
 ### Query Conventions
@@ -183,9 +183,13 @@ optimization project.
 - Before you act on review findings, read
   `node_modules/@tanstack/oracles/skills/oracles-evaluate-review/SKILL.md` in
   full.
-- Lint: not available here (`@typescript-eslint/parser` does not yet support TypeScript 7, and this repository uses `oxlint` rather than ESLint).
+- Lint: not available here (`@typescript-eslint/parser` does not yet support TypeScript 7, and this repository uses `bun lint` rather than ESLint).
 - Typecheck each oracle file after you edit it (Vitest strips types without
   checking them).
 - Oracle files: `packages/api/src/**/*.oracle.ts`. Gap check: `bunx oracle-gaps --package packages/api --config vitest.oracle.config.ts --seed 1 --source src/features/tryout/domain.ts` (only the last `--source` is used).
 
 <!-- END @tanstack/oracles -->
+
+## Lessons
+
+- When proposing how apps consume workspace package types, keep the packages build-first (apps read `dist/*.d.ts`); never point `types` at `src`, because nested oRPC router types make the editor LSP slow as the project grows.

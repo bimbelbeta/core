@@ -4,6 +4,29 @@ This document contains incremental updates, patch logs, and developer instructio
 
 ---
 
+## In-process Scheduled Jobs and Compiled Server
+
+### Goal
+
+Ship the API as one compiled Bun binary and run the scheduled jobs inside it, so production no longer depends on a Coolify scheduled task. This supersedes the "Scheduled Jobs" section below.
+
+### Action Required for Developers / Admins
+
+After the first deploy of this change, delete the `scheduled-jobs` task (`mfuhmnlo5cunqrozeyn6u6q7`) on the **api** application. The image no longer contains `cron.js`, so the task only produces failed runs:
+
+```bash
+coolify app task delete hd4fnowsbqiopn52b4nkz5lh mfuhmnlo5cunqrozeyn6u6q7
+```
+
+### Code Changes & Logic
+
+- **Scheduler**: `apps/server/src/index.ts` registers `Bun.cron("*/5 * * * *")`, which runs `runScheduledJobs()` and logs its counts with a `[cron]` prefix. A run where an attempt fails to finalize logs at error level and names the attempt ids; this replaces the red Coolify run the old task produced by exiting non-zero. Bun never overlaps two runs. An error is logged rather than thrown, because a rejected run would stop the whole server; the next run retries. The jobs run only while the server runs, as before.
+- **Database pool**: `packages/db` logs pool errors with a `[db pool]` prefix. An idle connection that drops, for example when Postgres restarts, used to emit an unhandled error that exited the server; the pool now replaces it on the next query.
+- **Binary**: `bun run build` in `apps/server` compiles `dist/server`, a standalone executable with ESM bytecode. The runtime image is plain Alpine with `libstdc++` and `libgcc`, and runs `./server` with the migrations beside it.
+- **Removed**: `apps/server/src/cron.ts`, the `cron` script, and the unused `Dockerfile.prune`.
+
+---
+
 ## Username Column
 
 ### Goal

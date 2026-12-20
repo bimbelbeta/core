@@ -1,13 +1,12 @@
 {
 	"include": ["**/*.ts", "**/*.tsx"],
-	"exclude": ["node_modules", ".output", ".tanstack", ".turbo", ".tsbuildinfo"],
+	"exclude": ["node_modules", ".output", ".tanstack", ".turbo"],
 	"compilerOptions": {
 		"target": "ES2022",
 		"jsx": "react-jsx",
 		"module": "ESNext",
 		"lib": ["ES2022", "DOM", "DOM.Iterable"],
 		"types": ["vite/client"],
-		"tsBuildInfoFile": "dist/.tsbuildinfo",
 		"moduleResolution": "bundler",
 		"allowImportingTsExtensions": true,
 		"verbatimModuleSyntax": true,

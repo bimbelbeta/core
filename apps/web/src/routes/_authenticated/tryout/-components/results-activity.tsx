@@ -39,7 +39,7 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 				<ul className="flex flex-col gap-2.5 sm:gap-3" aria-hidden>
 					{Array.from({ length: 3 }).map((_, i) => (
 						<li
-							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+							// eslint-disable-next-line react/no-array-index-key -- skeleton items
 							key={i.toString()}
 							className="border-secondary-500 bg-secondary-100 flex flex-wrap items-center gap-x-2 gap-y-2.5 rounded-xl border p-3.5 sm:flex-nowrap sm:gap-x-4 sm:rounded-lg sm:px-5 sm:py-4"
 						>

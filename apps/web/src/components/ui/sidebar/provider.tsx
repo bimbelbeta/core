@@ -38,7 +38,7 @@ function SidebarProvider({
 			_setOpen(openState);
 		}
 
-		// oxlint-disable-next-line unicorn/no-document-cookie -- Cookie needed for persistence
+		// eslint-disable-next-line unicorn/no-document-cookie -- Cookie needed for persistence
 		document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
 	};
 

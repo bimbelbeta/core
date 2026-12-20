@@ -52,7 +52,7 @@ function RouteComponent() {
 				<ol className="flex flex-col gap-2 sm:gap-5">
 					{Array.from({ length: 5 }).map((_, i) => (
 						<li
-							// oxlint-disable-next-line react/no-array-index-key -- skeleton items
+							// eslint-disable-next-line react/no-array-index-key -- skeleton items
 							key={i.toString()}
 							className="flex min-h-20.25 w-full items-center gap-4.5 rounded-lg bg-neutral-100 px-4 py-2"
 						>

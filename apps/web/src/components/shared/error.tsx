@@ -8,7 +8,7 @@ export default function ErrorComponent({ error }: { error: unknown }) {
 	const message = error instanceof Error ? error.message : String(error);
 
 	useEffect(() => {
-		// oxlint-disable-next-line no-console -- the error boundary leaves a trace for debugging
+		// eslint-disable-next-line no-console -- the error boundary leaves a trace for debugging
 		console.error(error);
 	}, [error]);
 

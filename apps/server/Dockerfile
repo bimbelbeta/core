@@ -1,11 +1,5 @@
 FROM oven/bun:1-alpine AS base
 
-FROM base AS configs
-ENV NODE_ENV=production \
-    PORT=3001 \
-    HOSTNAME="0.0.0.0" \
-    BETTER_AUTH_URL=https://api.bimbelbeta.com
-
 FROM base AS installer
 WORKDIR /usr/src/app
 
@@ -19,7 +13,7 @@ COPY packages/db/package.json ./packages/db/
 
 RUN bun install
 
-FROM configs AS builder
+FROM base AS builder
 ARG TURBO_TEAM
 ARG TURBO_TOKEN
 ENV TURBO_TEAM=${TURBO_TEAM}
@@ -30,10 +24,15 @@ COPY --from=installer /usr/src/app/ .
 COPY . .
 RUN bunx turbo build --filter=server
 
-FROM configs AS runner
+FROM alpine:3.24 AS runner
+RUN apk add --no-cache libstdc++ libgcc
+ENV NODE_ENV=production \
+    PORT=3001 \
+    HOSTNAME="0.0.0.0" \
+    BETTER_AUTH_URL=https://api.bimbelbeta.com
 WORKDIR /app
-COPY --from=builder /usr/src/app/apps/server/dist/ .
+COPY --from=builder /usr/src/app/apps/server/dist/server .
 COPY --from=builder /usr/src/app/packages/db/src/migrations ./migrations
 
 EXPOSE 3001
-CMD ["bun", "./index.js"]
+CMD ["./server"]

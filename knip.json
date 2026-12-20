@@ -1,10 +1,10 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
-	"ignore": ["**/dist/**"],
 	"ignoreDependencies": ["shadcn"],
 	"workspaces": {
 		".": {
-			"entry": ["e2e/fixtures/auth.setup.ts"]
+			"entry": ["e2e/fixtures/auth.setup.ts"],
+			"oxlint": true
 		},
 		"packages/auth": {
 			"ignoreDependencies": ["zod"]

@@ -9,25 +9,24 @@
 		],
 		"catalog": {
 			"hono": "^5.0.3",
-			"@orpc/server": "^1.17.3",
-			"@orpc/openapi": "^1.17.3",
-			"@orpc/arktype": "^1.17.3",
-			"@orpc/experimental-ratelimit": "^1.17.3",
-			"better-auth": "^1.7.30",
+			"@orpc/server": "^1.17.4",
+			"@orpc/openapi": "^1.17.4",
+			"@orpc/arktype": "^1.17.4",
+			"@orpc/experimental-ratelimit": "^1.17.4",
+			"better-auth": "^1.7.31",
 			"dotenv": "^18.0.10",
 			"drizzle-orm": "1.0.0-rc.6",
 			"arktype": "^2.2.10",
-			"typescript": "^7.0.2",
+			"typescript": "^7.1.2",
 			"midtrans-client": "^1.4.3",
-			"vite": "^8.4.3",
-			"tsdown": "^0.23.10",
-			"@orpc/client": "^1.17.3",
-			"@orpc/contract": "^1.17.3"
+			"vite": "^8.4.4",
+			"@orpc/client": "^1.17.4",
+			"@orpc/contract": "^1.17.4"
 		}
 	},
 	"scripts": {
-		"lint": "bun run build:packages && oxlint && bun fmt --check .",
-		"lint:fix": "bun run build:packages && oxlint --fix && bun fmt .",
+		"lint": "bun run build:packages && bun lint --no-script && bun fmt --check .",
+		"lint:fix": "bun run build:packages && bun lint --no-script --fix && bun fmt .",
 		"knip": "knip",
 		"jscpd": "jscpd",
 		"dev": "turbo dev",
@@ -53,23 +52,21 @@
 		"test:e2e:ui": "bunx playwright test -c e2e/playwright.config.ts --ui"
 	},
 	"dependencies": {
-		"typescript": "^7.0.2"
+		"typescript": "^7.1.2"
 	},
 	"devDependencies": {
 		"@cloudflare/oxlint-config": "0.3.0",
 		"@playwright/test": "^1.59.0",
 		"@shadcn/lint": "^0.2.5",
 		"@tanstack/oracles": "^0.0.7",
-		"@types/bun": "^1.4.5",
-		"fast-check": "^4",
-		"jscpd": "^5.4.3",
-		"knip": "^6.56.0",
-		"oxlint": "^1.98.0",
+		"@types/bun": "^1.5.0",
+		"fast-check": "^4.11.1",
+		"jscpd": "^5.4.4",
+		"knip": "^6.57.0",
 		"shadcn": "^4.24.1",
-		"tsrs": "^7.1.0-rc.3",
-		"turbo": "^2.11.14",
+		"turbo": "^2.11.17",
 		"vite": "catalog:",
 		"vitest": "^5.1"
 	},
-	"packageManager": "bun@1.4.5"
+	"packageManager": "bun@1.5.0"
 }

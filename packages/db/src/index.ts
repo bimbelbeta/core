@@ -98,4 +98,6 @@ export const db = drizzle({
 	},
 });
 
+db.$client.on("error", (error) => console.error("[db pool]", error));
+
 export type DbClient = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];

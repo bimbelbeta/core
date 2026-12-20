@@ -32,21 +32,19 @@ export function extractTextFromTiptap(content: unknown): string {
 	return typeof content === "number" || typeof content === "boolean" ? String(content) : "";
 }
 
+function hasMedia(node: unknown): boolean {
+	if (typeof node !== "object" || node === null) return false;
+	if ("type" in node && node.type === "image") return true;
+	if ("content" in node && Array.isArray(node.content)) {
+		return node.content.some(hasMedia);
+	}
+	return false;
+}
+
 export function hasTiptapContent(content: unknown): boolean {
 	if (extractTextFromTiptap(content).length > 0) return true;
 	if (typeof content === "string") {
 		return /<img\b/i.test(content);
 	}
-	if (typeof content === "object" && content !== null) {
-		const hasMedia = (node: unknown): boolean => {
-			if (typeof node !== "object" || node === null) return false;
-			if ("type" in node && node.type === "image") return true;
-			if ("content" in node && Array.isArray(node.content)) {
-				return node.content.some(hasMedia);
-			}
-			return false;
-		};
-		return hasMedia(content);
-	}
-	return false;
+	return hasMedia(content);
 }

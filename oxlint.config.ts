@@ -1,9 +1,8 @@
 import cloudflare from "@cloudflare/oxlint-config";
-import { defineConfig } from "oxlint";
 
-export default defineConfig({
-	extends: [cloudflare],
-	env: cloudflare.env,
+// The preset is merged in rather than extended: bun lint validates `extends` entries as ESLint flat config.
+export default {
+	...cloudflare,
 	ignorePatterns: [
 		...cloudflare.ignorePatterns,
 		"**/routeTree.gen.ts",
@@ -19,13 +18,17 @@ export default defineConfig({
 		".plan/**",
 		".desloppify/**",
 	],
-	// tsc runs the type check in check-types.
-	options: { typeAware: true, typeCheck: false },
-	jsPlugins: ["@shadcn/lint", "./tooling/oxlint/typography.mjs"],
+	// bun check runs the type check in check-types.
+	options: { ...cloudflare.options, typeCheck: false },
+	jsPlugins: [...cloudflare.jsPlugins, "@shadcn/lint", "./tooling/lint/typography.mjs"],
 	categories: {
+		...cloudflare.categories,
 		correctness: "error",
 	},
 	rules: {
+		...cloudflare.rules,
+		// bun lint accepts no options for this rule, and no code here awaits a mixed promise array.
+		"@typescript-eslint/await-thenable": "error",
 		// One-line guard clauses are this codebase's style; bodies that span lines get braces.
 		curly: ["error", "multi-line"],
 		"typescript/array-type": ["error", { default: "array" }],
@@ -95,6 +98,16 @@ export default defineConfig({
 		],
 	},
 	overrides: [
+		...cloudflare.overrides,
+		{
+			// The preset's types import its `oxlint` peer, which bun lint replaces, so they resolve to an error type here.
+			files: ["oxlint.config.ts"],
+			rules: { "typescript/no-unsafe-assignment": "off", "typescript/no-unsafe-member-access": "off" },
+		},
+		{
+			files: ["**/*.tsx"],
+			rules: { "max-lines": ["error", { max: 500 }] },
+		},
 		{
 			files: [
 				"apps/web/src/components/tiptap*/**",
@@ -122,6 +135,7 @@ export default defineConfig({
 				"jsx-a11y/no-autofocus": "off",
 				"no-restricted-imports": "off",
 				"typography/no-raw-headings": "off",
+				"max-lines": "off",
 			},
 		},
 		{
@@ -178,4 +192,4 @@ export default defineConfig({
 			rules: { "typescript/no-non-null-assertion": "off" },
 		},
 	],
-});
+};
