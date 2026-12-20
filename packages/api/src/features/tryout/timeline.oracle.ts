@@ -253,7 +253,7 @@ function makeInitialState(
 			subtestAttempts: finishedAttempts,
 		};
 	}
-	const first = ordered[0]!;
+	const first = requireAt(ordered, 0, "ordered subtests");
 	const firstDeadlineMs = startMs + first.durationMinutes * MINUTE_MS;
 	return {
 		attemptStatus: alreadyFinished ? "finished" : "ongoing",
@@ -276,6 +276,14 @@ function makeInitialState(
 
 function findObservation(observations: readonly Observation[], checkpoint: string) {
 	return observations.find((observation) => observation.checkpoint === checkpoint)?.value;
+}
+
+function requireAt<T>(list: readonly T[], index: number, label: string): T {
+	const item = list[index];
+	if (item === undefined) {
+		throw new Error(`Expected ${label} at index ${index} (length ${list.length})`);
+	}
+	return item;
 }
 
 function runSafely(observe: (checkpoint: string, value: unknown) => void, fn: () => void) {
@@ -499,7 +507,7 @@ oracleProperty({
 									{ order: 1, durationMinutes: 10 },
 									{ order: 2, durationMinutes: 10 },
 								];
-					const first = sortSchedule(buildSubtests(subtests))[0]!;
+					const first = requireAt(sortSchedule(buildSubtests(subtests)), 0, "ordered subtests");
 					return {
 						...base,
 						subtests,
@@ -522,7 +530,11 @@ oracleProperty({
 									{ order: 3, durationMinutes: 10 },
 								];
 					const ordered = sortSchedule(buildSubtests(subtests));
-					const exactSec = (ordered[0]!.durationMinutes + 1 + ordered[1]!.durationMinutes) * 60;
+					const exactSec =
+						(requireAt(ordered, 0, "ordered subtests").durationMinutes +
+							1 +
+							requireAt(ordered, 1, "ordered subtests").durationMinutes) *
+						60;
 					return {
 						...base,
 						subtests,
@@ -543,7 +555,7 @@ oracleProperty({
 									{ order: 1, durationMinutes: 10 },
 									{ order: 2, durationMinutes: 10 },
 								];
-					const first = sortSchedule(buildSubtests(subtests))[0]!;
+					const first = requireAt(sortSchedule(buildSubtests(subtests)), 0, "ordered subtests");
 					return {
 						...base,
 						subtests,
@@ -579,7 +591,11 @@ oracleProperty({
 		const ordered = sortSchedule(subtests);
 		const secondDeadlineMs =
 			ordered.length >= 2
-				? startMs + (ordered[0]!.durationMinutes + 1 + ordered[1]!.durationMinutes) * MINUTE_MS
+				? startMs +
+					(requireAt(ordered, 0, "ordered subtests").durationMinutes +
+						1 +
+						requireAt(ordered, 1, "ordered subtests").durationMinutes) *
+						MINUTE_MS
 				: null;
 		return {
 			initial,
@@ -709,7 +725,7 @@ oracleProperty({
 									{ order: 1, durationMinutes: 10 },
 									{ order: 2, durationMinutes: 10 },
 								];
-					const first = sortSchedule(buildSubtests(subtests))[0]!;
+					const first = requireAt(sortSchedule(buildSubtests(subtests)), 0, "ordered subtests");
 					return {
 						...base,
 						subtests,
@@ -854,7 +870,10 @@ oracleProperty({
 	},
 	driver: (plan, observe) => {
 		const rawOrders = plan.initial.subtests.map((subtest) => subtest.order);
-		const hasUnsorted = rawOrders.some((order, i) => i > 0 && order < rawOrders[i - 1]!);
+		const hasUnsorted = rawOrders.some((order, i) => {
+			const previous = rawOrders[i - 1];
+			return previous !== undefined && order < previous;
+		});
 		const hasTie = new Set(rawOrders).size < rawOrders.length;
 		if (hasUnsorted) observe("reach", "unsorted-input");
 		if (hasTie) observe("reach", "equal-order-tiebreak");
@@ -992,7 +1011,7 @@ oracleProperty({
 			subtests.length === 1
 				? { ...baseInitial, breakEndsAt: new Date(baseInitial.attemptDeadline.getTime() + BREAK_MS) }
 				: baseInitial;
-		const first = initial.subtestAttempts[0]!;
+		const first = requireAt(initial.subtestAttempts, 0, "initial subtestAttempts");
 		const nowMs = first.deadline.getTime() + history.t1Seconds * 1000;
 		return {
 			initial,
@@ -1109,8 +1128,8 @@ oracleProperty({
 		const subtests = buildSubtests(history.subtests);
 		const ordered = sortSchedule(subtests);
 		const startMs = BASE_MS + history.startOffsetMinutes * MINUTE_MS;
-		const first = ordered[0]!;
-		const second = ordered[1]!;
+		const first = requireAt(ordered, 0, "ordered subtests");
+		const second = requireAt(ordered, 1, "ordered subtests");
 		const remaining = ordered.slice(1);
 		if (history.skipFromExpiredOngoing) {
 			const initial = makeInitialState(subtests, false, startMs);
@@ -1367,8 +1386,8 @@ oracleProperty({
 		const subtests = buildSubtests(history.subtests);
 		const ordered = sortSchedule(subtests);
 		const startMs = BASE_MS + history.startOffsetMinutes * MINUTE_MS;
-		const first = ordered[0]!;
-		const second = ordered[1]!;
+		const first = requireAt(ordered, 0, "ordered subtests");
+		const second = requireAt(ordered, 1, "ordered subtests");
 		const completedAtMs = startMs + first.durationMinutes * MINUTE_MS;
 		const breakEndsAtMs = completedAtMs + BREAK_MS;
 		const remaining = ordered.slice(1);
@@ -1574,8 +1593,8 @@ oracleProperty({
 		const subtests = buildSubtests(history.subtests);
 		const ordered = sortSchedule(subtests);
 		const startMs = BASE_MS + history.startOffsetMinutes * MINUTE_MS;
-		const first = ordered[0]!;
-		const second = ordered[1]!;
+		const first = requireAt(ordered, 0, "ordered subtests");
+		const second = requireAt(ordered, 1, "ordered subtests");
 		const isFinished =
 			history.caseKind === "finished-attempt-existing" || history.caseKind === "finished-attempt-unstarted";
 		const firstDeadlineMs = startMs + first.durationMinutes * MINUTE_MS;
@@ -1711,13 +1730,15 @@ oracleProperty({
 		const subtests = buildSubtests(history.subtests);
 		const ordered = sortSchedule(subtests);
 		const startMs = BASE_MS + history.startOffsetMinutes * MINUTE_MS;
-		const first = ordered[0]!;
+		const first = requireAt(ordered, 0, "ordered subtests");
 		const base = makeInitialState(subtests, false, startMs);
 		const state: AttemptTimelineInput =
 			history.invalidKind === "not-started-row"
 				? {
 						...base,
-						subtestAttempts: [{ ...base.subtestAttempts[0]!, status: "not_started" }],
+						subtestAttempts: [
+							{ ...requireAt(base.subtestAttempts, 0, "base subtestAttempts"), status: "not_started" },
+						],
 					}
 				: history.invalidKind === "finished-attempt-ongoing-row"
 					? { ...base, attemptStatus: "finished" }
