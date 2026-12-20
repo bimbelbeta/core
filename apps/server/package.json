@@ -9,7 +9,6 @@
 		"check-types": "bun check"
 	},
 	"dependencies": {
-		"@better-upload/server": "^3.0.20",
 		"@bimbelbeta/api": "workspace:*",
 		"@bimbelbeta/auth": "workspace:*",
 		"@bimbelbeta/db": "workspace:*",

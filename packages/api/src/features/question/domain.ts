@@ -2,6 +2,26 @@ import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 
 export const CHOICE_CODES = ["A", "B", "C", "D", "E", "F", "G"] as const;
 
+export type ImageUpload = {
+	uploadUrl: string;
+	url: string;
+};
+
+/** The port an object storage vendor must satisfy to accept question image uploads. */
+export type ImageStorage = {
+	createUpload(key: string): ImageUpload;
+};
+
+export function buildImageKey(id: string, fileName: string) {
+	const slug = fileName
+		.normalize("NFD")
+		.replaceAll(/[\u0300-\u036f]/g, "")
+		.toLowerCase()
+		.replaceAll(/[^a-z0-9.]+/g, "-")
+		.replaceAll(/^-+|-+$/g, "");
+	return slug ? `${id}-${slug}` : id;
+}
+
 export type QuestionValidation =
 	| {
 			status: "too_few_choices";

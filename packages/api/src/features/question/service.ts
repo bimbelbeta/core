@@ -11,12 +11,15 @@ import {
 	encodeCursor,
 } from "@/lib/pagination/cursor";
 import {
+	buildImageKey,
 	CHOICE_CODES,
 	didChoicesAffectScoring,
 	hasInvalidChoiceIds,
 	QUESTION_VALIDATION_MESSAGES,
 	validateQuestion,
 } from "./domain";
+import type { ImageStorage } from "./domain";
+import { createS3ClientFromEnv, createS3ImageStorage } from "./providers/s3";
 import { createQuestionRepository, runQuestionTransaction } from "./repository";
 import type {
 	ChoiceRow,
@@ -118,12 +121,14 @@ async function recalculateTryoutScores(tryoutRepository: QuestionTryoutRepositor
 
 export type QuestionServiceDependencies = {
 	questionRepository: QuestionRepository;
+	imageStorage: ImageStorage;
 	tryoutRepository?: QuestionTryoutRepository;
 	withTransaction?: <T>(fn: (tx: QuestionTransaction) => Promise<T>) => Promise<T>;
 };
 
 export function createQuestionService({
 	questionRepository,
+	imageStorage,
 	tryoutRepository = noopQuestionTryoutRepository,
 	withTransaction = (fn) =>
 		questionRepository.transaction((questionRepository) => fn({ questionRepository, tryoutRepository })),
@@ -340,10 +345,14 @@ export function createQuestionService({
 				choices,
 			};
 		},
+		createImageUpload(input: { name: string }) {
+			return imageStorage.createUpload(buildImageKey(crypto.randomUUID(), input.name));
+		},
 	};
 }
 export const questionService = createQuestionService({
 	questionRepository: createQuestionRepository(db),
+	imageStorage: createS3ImageStorage(createS3ClientFromEnv),
 	tryoutRepository: createTryoutRepository(db),
 	withTransaction: runQuestionTransaction,
 });
