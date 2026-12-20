@@ -100,6 +100,11 @@ export default {
 	overrides: [
 		...cloudflare.overrides,
 		{
+			// The preset's types import its `oxlint` peer, which bun lint replaces, so they resolve to an error type here.
+			files: ["oxlint.config.ts"],
+			rules: { "typescript/no-unsafe-assignment": "off", "typescript/no-unsafe-member-access": "off" },
+		},
+		{
 			files: ["**/*.tsx"],
 			rules: { "max-lines": ["error", { max: 500 }] },
 		},
