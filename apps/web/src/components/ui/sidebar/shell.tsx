@@ -1,9 +1,10 @@
 import { SidebarSimpleIcon } from "@phosphor-icons/react";
+import { useShortcutHint } from "@ui-sdk/react/shortcuts";
 import type { ComponentProps, CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { SIDEBAR_WIDTH_MOBILE, useSidebar } from "./shared";
+import { SIDEBAR_KEYBOARD_SHORTCUT, SIDEBAR_WIDTH_MOBILE, useSidebar } from "./shared";
 
 function Sidebar({
 	side = "left",
@@ -100,8 +101,10 @@ function Sidebar({
 	);
 }
 
-function SidebarTrigger({ className, onClick, ...props }: ComponentProps<typeof Button>) {
+function SidebarTrigger({ className, onClick, title, ...props }: ComponentProps<typeof Button>) {
 	const { toggleSidebar } = useSidebar();
+	const shortcutHint = useShortcutHint(`mod+${SIDEBAR_KEYBOARD_SHORTCUT}`);
+	const label = title ?? "Buka tutup sidebar";
 
 	return (
 		<Button
@@ -109,6 +112,8 @@ function SidebarTrigger({ className, onClick, ...props }: ComponentProps<typeof 
 			data-slot="sidebar-trigger"
 			variant="ghost"
 			size="icon"
+			aria-keyshortcuts={shortcutHint.ariaKeyshortcuts}
+			title={`${label} (${shortcutHint.text})`}
 			className={cn("text-muted-foreground hover:bg-muted hover:text-foreground size-8 rounded-md", className)}
 			onClick={(event, details) => {
 				onClick?.(event, details);
@@ -117,7 +122,7 @@ function SidebarTrigger({ className, onClick, ...props }: ComponentProps<typeof 
 			{...props}
 		>
 			<SidebarSimpleIcon />
-			<span className="sr-only">Buka tutup sidebar</span>
+			<span className="sr-only">{label}</span>
 		</Button>
 	);
 }

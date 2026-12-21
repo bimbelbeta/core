@@ -44,7 +44,7 @@ export function LastContentViewedCard({
 				</div>
 			</div>
 
-			<ContentActionLinks item={item} basePath="/classes" params={params} />
+			<ContentActionLinks item={item} basePath="/classes" params={params} search={{ from: "dashboard" }} />
 		</Card>
 	);
 }

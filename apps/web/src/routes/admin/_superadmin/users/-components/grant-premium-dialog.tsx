@@ -89,6 +89,7 @@ export function GrantPremiumDialog({
 					<div className="flex flex-col gap-2">
 						<Label id="grant-premium-duration">Durasi</Label>
 						<ToggleGroup
+							variant="card"
 							aria-labelledby="grant-premium-duration"
 							value={preset}
 							onValueChange={(value) => {
@@ -100,7 +101,7 @@ export function GrantPremiumDialog({
 							className="grid grid-cols-2 sm:grid-cols-4"
 						>
 							{PRESETS.map((item) => (
-								<ToggleGroupItem key={item.value} value={item.value} variant="card">
+								<ToggleGroupItem key={item.value} value={item.value}>
 									<span className="text-sm font-semibold">+{item.label}</span>
 									<span className="text-muted-foreground text-xs font-normal group-data-checked/toggle-card:text-white/80">
 										{formatDateMedium(localDateFromISO(addMonths(extendFrom, item.months)))}

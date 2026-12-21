@@ -18,7 +18,7 @@ import { TryoutGreeting } from "./-components/tryout-greeting";
 import { TryoutInfoBar } from "./-components/tryout-info-bar";
 import { TryoutQuestions } from "./-components/tryout-questions";
 import useCountdown from "./-hooks/use-countdown";
-import { useTryoutStore } from "./-hooks/use-tryout-store";
+import { flushPendingChoice, useTryoutStore } from "./-hooks/use-tryout-store";
 
 export const Route = createFileRoute("/_authenticated/tryout/$tryoutId")({
 	component: RouteComponent,
@@ -114,14 +114,21 @@ function RouteComponent() {
 			return;
 		}
 		autoSubmittedForSubtestIdRef.current = subtestId;
-		submitExpiredSubtest(
-			{ tryoutId, subtestId },
-			{
-				onError: () => {
-					autoSubmittedForSubtestIdRef.current = null;
+		void Promise.race([
+			flushPendingChoice(),
+			new Promise<void>((resolve) => {
+				setTimeout(resolve, 2000);
+			}),
+		]).finally(() => {
+			submitExpiredSubtest(
+				{ tryoutId, subtestId },
+				{
+					onError: () => {
+						autoSubmittedForSubtestIdRef.current = null;
+					},
 				},
-			},
-		);
+			);
+		});
 	}, [isExpired, canAutoSubmit, isSubmittingExpired, data?.currentSubtest?.id, submitExpiredSubtest, tryoutId]);
 
 	const handleTimeUpContinue = () => {

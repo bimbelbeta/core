@@ -15,11 +15,19 @@ type SubjectHeaderProps = {
 	hasViewed?: boolean;
 };
 
-export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
+function ClassBackButton({ category }: { category?: SubjectCategory }) {
+	return (
+		<BackButton to="/classes" search={category ? { category } : undefined}>
+			Kembali ke kelas
+		</BackButton>
+	);
+}
+
+export function ClassHeader({ subject, category }: { subject: SubjectHeaderProps; category?: SubjectCategory }) {
 	return (
 		<Card variant="content">
 			<div className="flex items-start justify-between gap-4">
-				<BackButton to="/classes" />
+				<ClassBackButton category={category} />
 				<div className="hidden gap-4.5 sm:flex">
 					<Badge variant="navy">{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>
 					{subject.hasViewed && <Badge variant="navy">Sudah Pernah Dibuka</Badge>}
@@ -38,11 +46,11 @@ export function ClassHeader({ subject }: { subject: SubjectHeaderProps }) {
 	);
 }
 
-export function ClassHeaderSkeleton() {
+export function ClassHeaderSkeleton({ category }: { category?: SubjectCategory }) {
 	return (
 		<Card variant="content">
 			<div className="flex items-start justify-between gap-4">
-				<BackButton to="/classes" />
+				<ClassBackButton category={category} />
 				<Skeleton className="hidden h-5.5 w-14 sm:block" />
 			</div>
 

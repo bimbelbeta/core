@@ -1,17 +1,14 @@
 import { ListIcon, XCircleIcon } from "@phosphor-icons/react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 
 export function QuestionGridToggle() {
-	const [open, setOpen] = useState(false);
-
 	return (
-		<Popover open={open} onOpenChange={setOpen}>
+		<Popover>
 			<PopoverTrigger render={<Button size="xs" />}>
 				<ListIcon className="size-5" />
 				Daftar Soal
@@ -19,14 +16,9 @@ export function QuestionGridToggle() {
 			<PopoverContent align="end" className="w-auto">
 				<div className="flex items-center justify-between gap-4">
 					<Typography variant="subtitle3">Daftar Soal</Typography>
-					<button
-						type="button"
-						aria-label="Tutup daftar soal"
-						onClick={() => setOpen(false)}
-						className="hover:text-secondary-700 rounded-full transition duration-150 ease-(--ease-out) active:scale-90"
-					>
+					<PopoverClose aria-label="Tutup daftar soal">
 						<XCircleIcon className="size-6" />
-					</button>
+					</PopoverClose>
 				</div>
 				<Separator className="my-3" />
 				<QuestionGrid />

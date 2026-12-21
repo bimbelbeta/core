@@ -81,6 +81,7 @@ function RouteComponent() {
 				{subjectsQuery.data && subjectsQuery.data.items.length > 0 && (
 					<SubjectList
 						items={subjectsQuery.data.items}
+						category={category}
 						isLoading={subjectsQuery.isPending}
 						error={subjectsQuery.isError ? subjectsQuery.error.message : undefined}
 					/>

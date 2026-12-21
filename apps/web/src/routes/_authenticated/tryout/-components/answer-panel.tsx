@@ -1,14 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { useEffect, useId } from "react";
+import { useEffect, useRef } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Item } from "@/components/ui/item";
+import { Radio, RadioGroup } from "@/components/ui/radio-group";
 import { toast } from "@/components/ui/toast";
 import { useDebouncedMutation } from "@/hooks/use-debounced-mutation";
 import type { BodyOutputs } from "@/lib/orpc";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
-import { updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
+import { registerPendingChoiceFlusher, updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
 import { EssayForm } from "./essay-form";
 
 type TryoutQuestion = NonNullable<NonNullable<BodyOutputs["tryout"]["find"]>["currentSubtest"]>["questions"][number];
@@ -17,11 +19,83 @@ type Choice = TryoutQuestion["choices"][number];
 interface QuestionMutationState {
 	requestSeq: number;
 	confirmedSeq: number;
+	inFlightCount: number;
+	pendingCleanup: boolean;
 	confirmedChoiceId: number | null;
 	confirmedComplexIds: number[] | null;
 }
 
 const mutationStateMap = new Map<string, QuestionMutationState>();
+
+function usePendingChoiceSave({
+	tryoutId,
+	questionId,
+	saveAnswerAsync,
+	saveAnswer,
+	setAnswer,
+}: {
+	tryoutId: number;
+	questionId: number | undefined;
+	saveAnswerAsync: (variables: {
+		tryoutId: number;
+		questionId: number;
+		answerType: "choice";
+		selectedChoiceId: number;
+	}) => Promise<void>;
+	saveAnswer: (variables: {
+		tryoutId: number;
+		questionId: number;
+		answerType: "choice";
+		selectedChoiceId: number;
+	}) => void;
+	setAnswer: (questionId: number, choiceId: number) => void;
+}) {
+	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const pendingRef = useRef<{ tryoutId: number; questionId: number; selectedChoiceId: number } | null>(null);
+	const flushRef = useRef<() => Promise<void>>(() => Promise.resolve());
+
+	useEffect(() => {
+		const flusher = () => flushRef.current();
+		const unregister = registerPendingChoiceFlusher(flusher);
+		return () => {
+			void flusher();
+			unregister();
+		};
+	}, [questionId]);
+
+	useEffect(() => {
+		flushRef.current = () => {
+			if (timerRef.current !== null) {
+				clearTimeout(timerRef.current);
+				timerRef.current = null;
+			}
+			const pending = pendingRef.current;
+			if (!pending) return Promise.resolve();
+			pendingRef.current = null;
+			return saveAnswerAsync({ ...pending, answerType: "choice" }).then(
+				() => undefined,
+				() => undefined,
+			);
+		};
+	}, [saveAnswerAsync]);
+
+	return (choiceId: number, debounce = false) => {
+		if (!questionId) return;
+		if (debounce) {
+			setAnswer(questionId, choiceId);
+			pendingRef.current = { tryoutId, questionId, selectedChoiceId: choiceId };
+			if (timerRef.current !== null) clearTimeout(timerRef.current);
+			timerRef.current = setTimeout(() => void flushRef.current(), 250);
+			return;
+		}
+		if (timerRef.current !== null) {
+			clearTimeout(timerRef.current);
+			timerRef.current = null;
+		}
+		pendingRef.current = null;
+		saveAnswer({ tryoutId, questionId, answerType: "choice", selectedChoiceId: choiceId });
+	};
+}
 
 export function AnswerPanel() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
@@ -41,8 +115,11 @@ export function AnswerPanel() {
 	useEffect(() => {
 		const prefix = `${tryoutId}:`;
 		return () => {
-			for (const key of mutationStateMap.keys()) {
-				if (key.startsWith(prefix)) {
+			for (const [key, state] of mutationStateMap.entries()) {
+				if (!key.startsWith(prefix)) continue;
+				if (state.inFlightCount > 0) {
+					mutationStateMap.set(key, { ...state, pendingCleanup: true });
+				} else {
 					mutationStateMap.delete(key);
 				}
 			}
@@ -60,6 +137,8 @@ export function AnswerPanel() {
 				const current = mutationStateMap.get(key) ?? {
 					requestSeq: 0,
 					confirmedSeq: 0,
+					inFlightCount: 0,
+					pendingCleanup: false,
 					confirmedChoiceId: currentQuestion?.userAnswer?.selectedChoiceId ?? null,
 					confirmedComplexIds: currentQuestion?.userAnswer?.selectedChoiceIds ?? null,
 				};
@@ -67,6 +146,8 @@ export function AnswerPanel() {
 				mutationStateMap.set(key, {
 					...current,
 					requestSeq: seq,
+					inFlightCount: current.inFlightCount + 1,
+					pendingCleanup: false,
 				});
 
 				if (variables.answerType === "choice") {
@@ -126,6 +207,17 @@ export function AnswerPanel() {
 
 				toast.error(`Gagal menyimpan jawaban: ${error.message}`);
 			},
+			onSettled: (_data, _error, variables) => {
+				const key = `${tryoutId}:${variables.questionId}`;
+				const state = mutationStateMap.get(key);
+				if (!state) return;
+				const nextInFlight = Math.max(0, state.inFlightCount - 1);
+				if (nextInFlight === 0 && state.pendingCleanup) {
+					mutationStateMap.delete(key);
+				} else {
+					mutationStateMap.set(key, { ...state, inFlightCount: nextInFlight });
+				}
+			},
 		}),
 	);
 
@@ -148,16 +240,17 @@ export function AnswerPanel() {
 	);
 
 	const selectedAnswerId = questionId ? (storedAnswerId ?? currentQuestion?.userAnswer?.selectedChoiceId) : undefined;
-
-	const handleSelectAnswer = (choiceId: number) => {
-		if (!questionId) return;
-		saveAnswerMutation.mutate({
-			tryoutId,
-			questionId,
-			answerType: "choice",
-			selectedChoiceId: choiceId,
-		});
-	};
+	const handleSelectAnswer = usePendingChoiceSave({
+		tryoutId,
+		questionId,
+		saveAnswerAsync: (variables) =>
+			saveAnswerMutation.mutateAsync(variables).then(
+				() => undefined,
+				() => undefined,
+			),
+		saveAnswer: saveAnswerMutation.mutate,
+		setAnswer,
+	});
 
 	const handleSaveEssayAnswer = (data: { tryoutId: number; questionId: number; essayAnswer: string }) => {
 		debouncedSaveAnswerMutation.debouncedMutate({ ...data, answerType: "essay" as const });
@@ -192,62 +285,30 @@ export function AnswerPanel() {
 		<div className="flex h-full min-h-0 flex-col">
 			<div className={cn("flex flex-col gap-2", isComplexQuestion && "min-h-0 flex-1 overflow-y-auto pr-1")}>
 				{currentQuestion?.type === "multiple_choice" ? (
-					<fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-						<legend className="sr-only">Pilih satu jawaban</legend>
+					<RadioGroup
+						aria-label="Pilih satu jawaban"
+						value={selectedAnswerId !== undefined && selectedAnswerId !== null ? String(selectedAnswerId) : null}
+						onValueChange={(nextValue, details) => {
+							if (!nextValue) return;
+							handleSelectAnswer(Number(nextValue), details.reason === "list-navigation");
+						}}
+					>
 						{choices.map((choice) => (
 							<AnswerOption
 								key={choice.id}
-								name={`question-${questionId}`}
+								choiceId={choice.id}
 								code={choice.code}
 								content={choice.content}
 								selected={selectedAnswerId === choice.id}
-								onSelect={() => handleSelectAnswer(choice.id)}
 							/>
 						))}
-					</fieldset>
+					</RadioGroup>
 				) : currentQuestion?.type === "multiple_choice_complex" ? (
-					<div className="flex flex-col gap-3">
-						{choices.map((choice) => {
-							const isSelected = selectedComplexIdSet.has(choice.id);
-
-							return (
-								<Item
-									key={choice.id}
-									variant="outline"
-									selected={isSelected}
-									size="lg"
-									className="w-full touch-manipulation flex-nowrap items-start justify-between text-left"
-									render={(props) => (
-										<button
-											{...props}
-											type="button"
-											aria-pressed={isSelected}
-											onClick={() => handleToggleComplexCorrect(choice.id)}
-										/>
-									)}
-								>
-									<span className="min-w-0 flex-1 break-words whitespace-normal">{choice.content}</span>
-									<span
-										className={cn(
-											"flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition duration-150 ease-(--ease-out) active:scale-95",
-											isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background",
-										)}
-									>
-										{isSelected && (
-											<svg className="size-4" fill="currentColor" viewBox="0 0 20 20">
-												<title>Selected</title>
-												<path
-													fillRule="evenodd"
-													d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-													clipRule="evenodd"
-												/>
-											</svg>
-										)}
-									</span>
-								</Item>
-							);
-						})}
-					</div>
+					<ComplexAnswerOptions
+						choices={choices}
+						selectedIds={selectedComplexIdSet}
+						onToggle={handleToggleComplexCorrect}
+					/>
 				) : questionId ? (
 					<EssayForm
 						key={questionId}
@@ -262,41 +323,61 @@ export function AnswerPanel() {
 	);
 }
 
+function ComplexAnswerOptions({
+	choices,
+	selectedIds,
+	onToggle,
+}: {
+	choices: Choice[];
+	selectedIds: Set<number>;
+	onToggle: (choiceId: number) => void;
+}) {
+	return (
+		<div className="flex flex-col gap-3">
+			{choices.map((choice) => {
+				const isSelected = selectedIds.has(choice.id);
+				return (
+					<Item
+						key={choice.id}
+						variant="outline"
+						selected={isSelected}
+						size="lg"
+						className="relative w-full cursor-(--cursor-interactive) touch-manipulation flex-nowrap items-start justify-between text-left"
+						render={(props) => <label {...props}>{props.children}</label>}
+					>
+						<span className="min-w-0 flex-1 break-words whitespace-normal">{choice.content}</span>
+						<Checkbox
+							variant="circle"
+							checked={isSelected}
+							onCheckedChange={() => onToggle(choice.id)}
+							className="shrink-0"
+						/>
+					</Item>
+				);
+			})}
+		</div>
+	);
+}
+
 function AnswerOption({
-	name,
+	choiceId,
 	code,
 	content,
 	selected,
-	onSelect,
 }: {
-	name: string;
+	choiceId: number;
 	code: string;
 	content: string;
 	selected: boolean;
-	onSelect: () => void;
 }) {
-	const id = useId();
 	return (
 		<Item
 			variant="outline"
 			selected={selected}
 			size="lg"
 			className="w-full cursor-(--cursor-interactive) touch-manipulation flex-nowrap text-start"
-			render={(props) => (
-				<label {...props} id={`${id}-label`} htmlFor={id}>
-					{props.children}
-				</label>
-			)}
+			render={(props) => <Radio {...props} data-slot="radio" value={String(choiceId)} />}
 		>
-			<input
-				id={id}
-				type="radio"
-				name={name}
-				aria-labelledby={`${id}-label`}
-				className="sr-only"
-				checked={selected}
-				onChange={onSelect}
-			/>
 			<span
 				className={cn(
 					"border-foreground/20 rounded-xs border px-2.5 py-0.5 text-sm font-medium",

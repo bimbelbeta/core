@@ -1,7 +1,15 @@
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { Image } from "@unpic/react";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import {
+	Carousel,
+	CarouselContent,
+	CarouselIndicator,
+	CarouselIndicatorGroup,
+	CarouselItem,
+	CarouselNext,
+	CarouselPrevious,
+	CarouselViewport,
+} from "@/components/ui/carousel";
 import { Container } from "@/components/ui/container";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
@@ -10,14 +18,7 @@ import { HOME_PAGE_CONTENT } from "./data";
 const testimonials = HOME_PAGE_CONTENT.testimonials;
 const avatarPlaceholder = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=400";
 
-const wrapIndex = (index: number) => (index + testimonials.length) % testimonials.length;
-
 export default function Testimonial() {
-	const [activeIndex, setActiveIndex] = useState(0);
-
-	const showPrevious = () => setActiveIndex((index) => wrapIndex(index - 1));
-	const showNext = () => setActiveIndex((index) => wrapIndex(index + 1));
-
 	return (
 		<section id="testimoni" className="bg-background scroll-mt-20 py-12 lg:py-20">
 			<Container variant="flush" className="max-w-7xl">
@@ -37,120 +38,86 @@ export default function Testimonial() {
 						))}
 					</div>
 
-					<div className="relative mx-auto mt-8 hidden w-full max-w-292 grid-cols-10 items-center gap-6 lg:mt-17 lg:grid">
-						<TestimonialSlot activeIndex={wrapIndex(activeIndex - 1)} className="col-span-3" />
-						<TestimonialSlot activeIndex={activeIndex} featured className="col-span-4" />
-						<TestimonialSlot activeIndex={wrapIndex(activeIndex + 1)} className="col-span-3" />
+					<Carousel
+						aria-label="Testimoni siswa"
+						aria-roledescription="karusel"
+						align="center"
+						defaultPage={2}
+						slidesPerPage={1}
+						loop
+						className="mx-auto mt-8 max-w-292 lg:mt-17"
+					>
+						<CarouselViewport>
+							<CarouselContent>
+								{testimonials.map((testimonial) => (
+									<CarouselItem
+										key={testimonial.id}
+										aria-roledescription="slide"
+										className="group/slide w-full lg:w-1/2"
+									>
+										<TestimonialCard testimonial={testimonial} />
+									</CarouselItem>
+								))}
+							</CarouselContent>
+						</CarouselViewport>
 
-						<CarouselArrow
-							direction="previous"
-							onClick={showPrevious}
-							className="absolute top-1/2 -left-7.5 -translate-y-1/2"
-						/>
-						<CarouselArrow
-							direction="next"
-							onClick={showNext}
-							className="absolute top-1/2 -right-7.5 -translate-y-1/2"
-						/>
-					</div>
+						<div className="mt-4 flex items-center justify-between lg:mt-6 lg:justify-center">
+							<CarouselPrevious
+								aria-label="Testimoni sebelumnya"
+								className="lg:absolute lg:top-1/2 lg:left-0 lg:-mt-4 lg:-translate-y-1/2"
+							>
+								<ArrowLeftIcon className="size-5" />
+							</CarouselPrevious>
 
-					<div className="mt-8 lg:hidden">
-						<TestimonialSlot activeIndex={activeIndex} featured />
-						<div className="mt-3 flex justify-between">
-							<CarouselArrow direction="previous" onClick={showPrevious} />
-							<CarouselArrow direction="next" onClick={showNext} />
+							<CarouselIndicatorGroup aria-label="Pilih testimoni">
+								{testimonials.map((testimonial, index) => (
+									<CarouselIndicator
+										key={testimonial.id}
+										page={index + 1}
+										aria-label={`Lihat testimoni ${index + 1}`}
+									/>
+								))}
+							</CarouselIndicatorGroup>
+
+							<CarouselNext
+								aria-label="Testimoni berikutnya"
+								className="lg:absolute lg:top-1/2 lg:right-0 lg:-mt-4 lg:-translate-y-1/2"
+							>
+								<ArrowRightIcon className="size-5" />
+							</CarouselNext>
 						</div>
-					</div>
+					</Carousel>
 				</div>
 			</Container>
 		</section>
 	);
 }
 
-function CarouselArrow({
-	direction,
-	onClick,
-	className,
-}: {
-	direction: "previous" | "next";
-	onClick: () => void;
-	className?: string;
-}) {
-	const Icon = direction === "previous" ? ArrowLeftIcon : ArrowRightIcon;
-
-	return (
-		<Button
-			variant="auth"
-			size="icon"
-			aria-label={direction === "previous" ? "Testimoni sebelumnya" : "Testimoni berikutnya"}
-			onClick={onClick}
-			className={className}
-		>
-			<Icon className="size-5" />
-		</Button>
-	);
-}
-
-function TestimonialSlot({
-	activeIndex,
-	featured = false,
-	className,
-}: {
-	activeIndex: number;
-	featured?: boolean;
-	className?: string;
-}) {
-	return (
-		<div className={cn("grid", className)}>
-			{testimonials.map((testimonial, index) => (
-				<TestimonialCard
-					key={testimonial.id}
-					testimonial={testimonial}
-					featured={featured}
-					active={index === activeIndex}
-				/>
-			))}
-		</div>
-	);
-}
-
-function TestimonialCard({
-	testimonial,
-	featured,
-	active,
-}: {
-	testimonial: (typeof testimonials)[number];
-	featured: boolean;
-	active: boolean;
-}) {
+function TestimonialCard({ testimonial }: { testimonial: (typeof testimonials)[number] }) {
 	return (
 		<article
-			aria-hidden={!active}
 			className={cn(
-				"col-start-1 row-start-1 flex flex-col border transition duration-200 ease-(--ease-out) motion-reduce:transition-none",
-				active ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
-				featured
-					? "bg-primary-300 border-primary-400 min-h-64 gap-5.5 rounded-md p-4 lg:min-h-67 lg:rounded-lg lg:p-6"
-					: "min-h-50 gap-4 rounded-sm border-neutral-200 bg-white p-4.5",
+				"flex min-h-64 flex-col gap-5.5 rounded-md border border-neutral-200 bg-white p-5 transition-colors duration-200 ease-(--ease-out) motion-reduce:transition-none lg:min-h-67 lg:rounded-lg lg:p-6",
+				"group-data-active/slide:bg-primary-300 group-data-active/slide:border-primary-400",
 			)}
 		>
-			<div className={cn("flex items-center", featured ? "gap-4" : "gap-3")}>
+			<div className="flex items-center gap-4">
 				<Image
 					src={testimonial.avatar ?? avatarPlaceholder}
 					alt={`Foto ${testimonial.name || testimonial.title}`}
-					width={featured ? 53 : 40}
-					height={featured ? 53 : 40}
-					className={cn("shrink-0 rounded-full object-cover object-top", featured ? "size-13.25" : "size-10")}
+					width={53}
+					height={53}
+					className="size-12 shrink-0 rounded-full object-cover object-top lg:size-13.25"
 				/>
 				<div>
-					<p className={featured ? "text-primary-900 text-base" : "text-foreground text-xs"}>{testimonial.name}</p>
-					<p className={cn("text-foreground", featured ? "text-sm" : "text-xs")}>{testimonial.title}</p>
+					<p className="text-foreground group-data-active/slide:text-primary-900 text-sm font-medium lg:text-base">
+						{testimonial.name}
+					</p>
+					<p className="text-foreground text-xs lg:text-sm">{testimonial.title}</p>
 				</div>
 			</div>
 
-			<p className={cn("text-foreground", featured ? "text-sm lg:text-base" : "text-xs leading-normal")}>
-				{testimonial.desc}
-			</p>
+			<p className="text-foreground text-sm leading-normal lg:text-base">{testimonial.desc}</p>
 		</article>
 	);
 }

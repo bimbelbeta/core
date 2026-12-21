@@ -9,9 +9,9 @@ import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId")({
 	staticData: {
-		breadcrumb: "Content",
+		breadcrumb: "Materi",
 		breadcrumbParents: [{ label: "Kelas", to: "/admin/classes" }],
-		breadcrumbParent: { label: "Subject", to: "/admin/classes/$subjectId" },
+		breadcrumbParent: { label: "Detail kelas", to: "/admin/classes/$subjectId" },
 	},
 	component: RouteComponent,
 });
@@ -37,6 +37,7 @@ function RouteComponent() {
 			: "video";
 
 	const handleTabChange = (value: string | null) => {
+		if (!value) return;
 		void navigate({
 			to:
 				value === "video"
@@ -45,6 +46,7 @@ function RouteComponent() {
 						? "/admin/classes/$subjectId/$contentId/notes"
 						: "/admin/classes/$subjectId/$contentId/latihan-soal",
 			params: { subjectId: subjectId.toString(), contentId: contentId.toString() },
+			replace: true,
 		});
 	};
 
@@ -56,7 +58,7 @@ function RouteComponent() {
 		<AdminPageRoot>
 			<AdminPageHeader>
 				<AdminBackLink to="/admin/classes/$subjectId" params={{ subjectId: subjectId.toString() }}>
-					Kembali ke kelas
+					Kembali ke detail kelas
 				</AdminBackLink>
 				{content.isPending ? (
 					<Skeleton className="h-7 w-48" />

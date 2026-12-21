@@ -1,4 +1,7 @@
-import { PopoverContent as PopoverContentPrimitive } from "@ui-sdk/react/popover";
+import {
+	PopoverClose as PopoverClosePrimitive,
+	PopoverContent as PopoverContentPrimitive,
+} from "@ui-sdk/react/popover";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
@@ -22,5 +25,21 @@ function PopoverContent({
 	);
 }
 
-export { PopoverContent };
+function PopoverClose({
+	className,
+	...props
+}: Omit<ComponentProps<typeof PopoverClosePrimitive>, "className"> & { className?: string }) {
+	return (
+		<PopoverClosePrimitive
+			data-slot="popover-close"
+			className={cn(
+				"hover:text-secondary-700 rounded-full transition duration-150 ease-(--ease-out) active:scale-90",
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+export { PopoverClose, PopoverContent };
 export { Popover, PopoverTrigger } from "@ui-sdk/react/popover";
