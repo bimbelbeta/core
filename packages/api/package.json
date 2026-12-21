@@ -29,7 +29,6 @@
 		"@orpc/server": "catalog:",
 		"arktype": "catalog:",
 		"drizzle-orm": "catalog:",
-		"hono": "catalog:",
 		"midtrans-client": "catalog:"
 	}
 }

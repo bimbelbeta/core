@@ -2,7 +2,6 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { db } from "@bimbelbeta/db";
 import { session, user } from "@bimbelbeta/db/schema/auth";
 import { eq } from "drizzle-orm";
-import { Hono } from "hono";
 
 process.env.RESEND_API_KEY ??= "re_test";
 const { auth } = await import("@bimbelbeta/auth");
@@ -11,14 +10,6 @@ const { createContext } = await import("./context");
 const enabled = !!process.env.TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.TEST_DATABASE_URL;
 const marker = crypto.randomUUID().slice(0, 8);
 const emailDomain = `${marker}.context-test.example`;
-
-const app = new Hono().get("/whoami", async (honoContext) => {
-	const { session: current } = await createContext({
-		headers: honoContext.req.raw.headers,
-		setCookie: (cookie) => honoContext.header("set-cookie", cookie, { append: true }),
-	});
-	return honoContext.json({ role: current?.user.role ?? null });
-});
 
 function cookieNames(response: Response) {
 	return response.headers.getSetCookie().map((cookie) => cookie.split("=")[0]);
@@ -47,8 +38,13 @@ async function signUpAdmin(label: string) {
 	return { userId: response.user.id, tokenOnly };
 }
 
-function whoami(cookieHeader: string) {
-	return app.request("/whoami", { headers: { cookie: cookieHeader } });
+async function whoami(cookieHeader: string) {
+	const headers = new Headers();
+	const { session: current } = await createContext({
+		headers: new Headers({ cookie: cookieHeader }),
+		setCookie: (cookie) => headers.append("set-cookie", cookie),
+	});
+	return Response.json({ role: current?.user.role ?? null }, { headers });
 }
 
 describe.skipIf(!enabled)("createContext with the session cookie cache", () => {
