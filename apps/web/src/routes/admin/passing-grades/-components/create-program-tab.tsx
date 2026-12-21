@@ -62,7 +62,7 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 
 	return (
 		<form.AppForm>
-			<form.Form className="space-y-3">
+			<form.Form className="space-y-3 pt-2">
 				<form.AppField
 					name="name"
 					listeners={{
@@ -71,7 +71,7 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 						},
 					}}
 				>
-					{(field) => <field.TextField label="Nama Program Studi *" placeholder="Contoh: Teknik Informatika" />}
+					{(field) => <field.TextField label="Nama program studi *" placeholder="Contoh: Teknik Informatika" />}
 				</form.AppField>
 				<form.AppField
 					name="autoGenerateSlug"
@@ -81,7 +81,7 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 						},
 					}}
 				>
-					{(field) => <field.CheckboxField label="Autogenerate Slug" />}
+					{(field) => <field.CheckboxField label="Buat slug otomatis" />}
 				</form.AppField>
 				<form.Subscribe selector={(state) => state.values.autoGenerateSlug}>
 					{(autoGenerateSlug) => (
@@ -94,13 +94,11 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 					{(field) => <field.SelectField label="Kategori *" placeholder="Pilih kategori" options={categoryOptions} />}
 				</form.AppField>
 				<form.AppField name="description">
-					{(field) => (
-						<field.TextareaField label="Deskripsi" optional placeholder="Deskripsi singkat program studi..." rows={2} />
-					)}
+					{(field) => <field.TextareaField label="Deskripsi" optional placeholder="Ringkasan program studi" rows={2} />}
 				</form.AppField>
 
 				<DialogFooter>
-					<form.SubmitButton>Buat Program Studi</form.SubmitButton>
+					<form.SubmitButton>Buat program studi</form.SubmitButton>
 				</DialogFooter>
 			</form.Form>
 		</form.AppForm>

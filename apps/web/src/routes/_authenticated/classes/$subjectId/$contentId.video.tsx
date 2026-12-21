@@ -31,8 +31,11 @@ function RouteComponent() {
 	if (!video) {
 		return (
 			<div className="space-y-4">
-				<Typography as="p">Video Materi</Typography>
-				<EmptyState />
+				<Typography as="p">Video materi</Typography>
+				<EmptyState
+					title="Belum ada video materi"
+					desc="Video pembahasan untuk materi ini akan muncul di sini setelah tersedia."
+				/>
 			</div>
 		);
 	}
@@ -41,7 +44,7 @@ function RouteComponent() {
 
 	return (
 		<div className="space-y-6">
-			<Typography as="p">Video Materi</Typography>
+			<Typography as="p">Video materi</Typography>
 
 			<div className="aspect-video w-full">
 				<YouTubePlayer videoId={videoId} />

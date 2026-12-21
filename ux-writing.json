@@ -1,0 +1,45 @@
+{
+	"terms": {
+		"masuk": ["login", "log in", "log-in", "sign in", "signin"],
+		"keluar": ["logout", "log out", "log-out", "sign out", "signout"],
+		"password": ["kata sandi"],
+		"subtest": ["subtes"],
+		"produk": ["product"],
+		"kredit": ["credit", "credits"],
+		"kelas": ["subject"],
+		"program studi": ["prodi"],
+		"Bimbel Beta": ["BimbelBeta"]
+	},
+	"names": [
+		"Bimbel Beta",
+		"UTBK",
+		"SNBT",
+		"TKA",
+		"SD",
+		"SMP",
+		"SMA",
+		"PTN",
+		"YouTube",
+		"URL",
+		"CSV",
+		"PDF",
+		"HTML",
+		"JSON",
+		"Midtrans",
+		"WhatsApp",
+		"Instagram",
+		"TikTok",
+		"Google"
+	],
+	"ignore": [
+		"**/node_modules/**",
+		"**/dist/**",
+		"apps/web/src/components/ui/**",
+		"apps/web/src/components/tiptap/tiptap-icons/**",
+		"packages/db/**",
+		"packages/api/src/**/*.oracle.ts",
+		"**/*.test.ts",
+		"**/*.test.tsx",
+		"**/*.spec.ts"
+	]
+}

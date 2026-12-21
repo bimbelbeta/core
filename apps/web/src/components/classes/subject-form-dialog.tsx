@@ -58,7 +58,7 @@ export function SubjectFormDialog({
 			if (value.gradeLevel.trim()) {
 				const parsed = Number.parseInt(value.gradeLevel.trim(), 10);
 				if (Number.isNaN(parsed)) {
-					toast.error("Grade level harus berupa angka");
+					toast.error("Tingkat kelas harus berupa angka, misalnya 10, 11, atau 12.");
 					return;
 				}
 				if (category && category !== "utbk") {
@@ -112,7 +112,7 @@ export function SubjectFormDialog({
 						<DialogBody>
 							{description && <DialogDescription>{description}</DialogDescription>}
 							<form.AppField name="name">
-								{(field) => <field.TextField label="Nama Kelas *" placeholder="Contoh: Matematika Wajib" />}
+								{(field) => <field.TextField label="Nama kelas *" placeholder="Contoh: Matematika Wajib" />}
 							</form.AppField>
 							<form.AppField name="shortName">
 								{(field) => <field.TextField label="Singkatan *" placeholder="Contoh: MAT W" />}
@@ -137,7 +137,7 @@ export function SubjectFormDialog({
 									<form.AppField name="gradeLevel">
 										{(field) => (
 											<field.TextField
-												label="Grade Level"
+												label="Tingkat kelas"
 												hint={isUtbk ? "Tidak berlaku untuk UTBK" : undefined}
 												type="number"
 												placeholder={isUtbk ? "Tidak perlu diisi untuk UTBK" : "Contoh: 10, 11, 12"}

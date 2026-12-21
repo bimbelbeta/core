@@ -105,7 +105,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 					className="flex items-center gap-2.5 overflow-hidden"
 				>
 					<span className="text-foreground truncate px-2 py-1.5 text-sm font-semibold group-data-[collapsible=icon]:hidden">
-						BimbelBeta Admin
+						Bimbel Beta Admin
 					</span>
 				</Link>
 			</SidebarHeader>

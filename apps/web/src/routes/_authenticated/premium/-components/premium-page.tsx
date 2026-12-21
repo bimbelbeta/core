@@ -18,9 +18,12 @@ export function PremiumPage() {
 				{productsQuery.isLoading ? (
 					<PlanTableSkeleton />
 				) : productsQuery.isError ? (
-					<EmptyState title="Gagal memuat paket" desc="Coba muat ulang halaman." />
+					<EmptyState title="Gagal memuat paket" desc="Periksa koneksi internet lalu muat ulang halaman." />
 				) : plans.length === 0 ? (
-					<EmptyState title="Paket belum tersedia saat ini" />
+					<EmptyState
+						title="Belum ada paket tersedia"
+						desc="Paket langganan dan kredit tryout akan tampil di sini saat sudah tersedia."
+					/>
 				) : (
 					<div className="bg-card overflow-hidden rounded-xl border">
 						<PlanTable />

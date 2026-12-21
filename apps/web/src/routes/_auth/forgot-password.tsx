@@ -20,8 +20,8 @@ export const Route = createFileRoute("/_auth/forgot-password")({
 	validateSearch: resetPasswordSearchSchema,
 	head: () => ({
 		meta: createMeta({
-			title: "Lupa Password",
-			description: "Lupa password akun bimbelbeta? Reset password kamu melalui email yang terdaftar.",
+			title: "Lupa password",
+			description: "Lupa password akun Bimbel Beta? Atur ulang password kamu melalui email yang terdaftar.",
 		}),
 	}),
 	component: RouteComponent,
@@ -44,7 +44,7 @@ function RouteComponent() {
 			if (error) {
 				setStatus({
 					kind: "error",
-					message: error.message || "Terjadi kesalahan. Silakan coba lagi.",
+					message: "Gagal mengirim link reset. Periksa koneksi internet dan coba lagi.",
 				});
 				return;
 			}
@@ -54,7 +54,7 @@ function RouteComponent() {
 			onSubmit: type({
 				email: type("string.trim").to(
 					type("string.email").configure({
-						message: "Email tidak valid",
+						message: "Masukkan alamat email lengkap, misalnya nama@email.com.",
 					}),
 				),
 			}),
@@ -65,14 +65,14 @@ function RouteComponent() {
 		<AuthShell backTo="/login">
 			<AuthCard
 				panel={{
-					title: "Tenang, Kami Bantu!",
-					description: "Pulihkan akunmu dalam beberapa langkah",
+					title: "Pulihkan akunmu",
+					description: "Atur ulang password dalam beberapa langkah.",
 					highlights: HIGHLIGHTS,
 				}}
-				mobileTitle={{ lead: "Lupa", rest: "Password?" }}
+				mobileTitle={{ lead: "Lupa", rest: "password?" }}
 				mobileDescription="Masukkan email terdaftar untuk menerima link reset."
-				title="Lupa Password?"
-				description="Masukkan email terdaftar, kami kirim link untuk reset password."
+				title="Lupa password?"
+				description="Masukkan email terdaftar. Kami akan mengirim link untuk reset password."
 			>
 				<form
 					onChange={() => setStatus(null)}
@@ -111,13 +111,13 @@ function RouteComponent() {
 								className="w-full"
 								disabled={!state.canSubmit || state.isSubmitting}
 							>
-								{status?.kind === "sent" ? "Kirim Ulang" : "Kirim"}
+								{status?.kind === "sent" ? "Kirim ulang link" : "Kirim link reset"}
 							</Button>
 						)}
 					</form.Subscribe>
 				</form>
 
-				<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk Sekarang" />
+				<AuthAlternateLink prompt="Ingat password kamu?" to="/login" label="Masuk sekarang" />
 			</AuthCard>
 		</AuthShell>
 	);

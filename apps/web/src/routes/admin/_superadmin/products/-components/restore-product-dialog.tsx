@@ -24,7 +24,7 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 	const restoreMutation = useMutation(
 		orpc.admin.products.restore.mutationOptions({
 			onSuccess: () => {
-				toast.success("Product berhasil dipulihkan");
+				toast.success("Produk berhasil dipulihkan");
 				onSuccess();
 				onOpenChange(false);
 			},
@@ -38,12 +38,10 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent size="xs">
 				<DialogHeader>
-					<DialogTitle>Restore Product</DialogTitle>
+					<DialogTitle>Pulihkan produk</DialogTitle>
 				</DialogHeader>
 				<DialogBody>
-					<DialogDescription>
-						Product ini akan dipulihkan dan akan muncul kembali di daftar product aktif.
-					</DialogDescription>
+					<DialogDescription>Produk ini akan muncul kembali di daftar produk aktif.</DialogDescription>
 				</DialogBody>
 				<DialogFooter>
 					<Button size="xs" variant="outline" onClick={() => onOpenChange(false)}>
@@ -56,7 +54,7 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 						variant="outline"
 						onClick={() => restoreMutation.mutate({ productId })}
 					>
-						Restore
+						Pulihkan
 					</Button>
 				</DialogFooter>
 			</DialogContent>

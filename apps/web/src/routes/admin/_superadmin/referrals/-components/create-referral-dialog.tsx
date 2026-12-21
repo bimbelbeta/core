@@ -73,7 +73,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 									onChange={(event) => setCode(event.target.value.toUpperCase().replaceAll(/[^A-Z0-9]/g, ""))}
 								/>
 							</AdminFieldRow>
-							<AdminFieldRow label="Durasi Premium (hari) *" htmlFor="ref-premium-days">
+							<AdminFieldRow label="Durasi premium (hari) *" htmlFor="ref-premium-days">
 								<Input
 									id="ref-premium-days"
 									type="number"
@@ -85,7 +85,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 								/>
 							</AdminFieldRow>
 							<AdminFieldRow
-								label="Maks. Penggunaan"
+								label="Maks. penggunaan"
 								htmlFor="ref-max-usages"
 								optional
 								hint="Kosongkan untuk tak terbatas"
@@ -100,7 +100,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 								/>
 							</AdminFieldRow>
 							<AdminFieldRow
-								label="Berlaku Hingga"
+								label="Berlaku hingga"
 								htmlFor="ref-valid-until"
 								optional
 								hint="Kosongkan untuk tanpa batas waktu"

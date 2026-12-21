@@ -25,7 +25,7 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 	);
 
 	return (
-		<div className="flex min-h-0 flex-1 flex-col gap-3">
+		<div className="flex min-h-0 flex-1 flex-col gap-3 pt-2">
 			<SearchInput
 				value={searchProgram}
 				onChange={setSearchProgram}

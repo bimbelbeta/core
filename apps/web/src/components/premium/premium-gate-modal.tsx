@@ -30,18 +30,18 @@ export function PremiumGateModal({ isOpen, onClose, contentType = "content" }: P
 		<Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
 			<DialogContent size="sm" showCloseButton={false}>
 				<DialogHeader>
-					<DialogTitle>Ups, belum premium!</DialogTitle>
+					<DialogTitle>Konten khusus premium</DialogTitle>
 				</DialogHeader>
 				<DialogBody>
 					<DialogDescription>
-						Maaf, Anda perlu berlangganan premium untuk mengakses {contentTypeLabels[contentType]}.
+						Berlangganan paket premium untuk membuka akses ke {contentTypeLabels[contentType]}.
 					</DialogDescription>
 				</DialogBody>
 				<DialogFooter>
 					<Button variant="outline" onClick={onClose}>
-						Kembali
+						Tutup
 					</Button>
-					<Button onClick={() => navigate({ to: "/premium" })}>Lihat Paket Premium</Button>
+					<Button onClick={() => navigate({ to: "/premium" })}>Lihat paket premium</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

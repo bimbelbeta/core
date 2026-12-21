@@ -14,7 +14,7 @@ export function DeleteProductDialog({ productId, open, onOpenChange, onSuccess }
 	const deleteMutation = useMutation(
 		orpc.admin.products.remove.mutationOptions({
 			onSuccess: () => {
-				toast.success("Product berhasil dihapus");
+				toast.success("Produk berhasil dihapus");
 				onSuccess();
 				onOpenChange(false);
 			},
@@ -28,8 +28,8 @@ export function DeleteProductDialog({ productId, open, onOpenChange, onSuccess }
 		<AdminDeleteConfirm
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Hapus Produk"
-			description="Produk akan dihapus secara soft delete dan dapat dipulihkan kembali."
+			title="Hapus produk?"
+			description="Produk ini disembunyikan dari daftar aktif dan dapat dipulihkan kembali."
 			onConfirm={async () => {
 				await deleteMutation.mutateAsync({ productId });
 			}}

@@ -96,10 +96,10 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						</span>
 					}
 					title="Belum ada peringkat"
-					desc={`Selesaikan TryOut ${level.toUpperCase()} untuk melihat posisimu dibanding peserta lain.`}
+					desc={`Selesaikan tryout ${level.toUpperCase()} untuk melihat posisimu dibanding peserta lain.`}
 					action={
 						<Button render={<Link to="/tryout" search={{ level, tab: "daftar" }} resetScroll={false} />}>
-							Lihat Daftar Tryout
+							Lihat daftar tryout
 						</Button>
 					}
 				/>
@@ -254,10 +254,10 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 				</div>
 
 				<div className="bg-primary-100 border-primary-200 flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl border p-3 sm:p-4">
-					<div className="text-primary-800 flex h-11 items-center gap-3 pr-4 pl-3 text-xs">
+					<div className="text-primary-800 flex h-11 items-center gap-4 pr-4 pl-3 text-xs">
 						<span className="flex w-11 justify-center">Rank</span>
 						<span className="flex-1">Nama</span>
-						<span>Skor</span>
+						<span className="min-w-10 text-right">Skor</span>
 					</div>
 
 					{ranking.isPending ? (
@@ -371,7 +371,7 @@ function RankingRow({ rank, name, score, target, isSelf }: RankingRowProps) {
 	return (
 		<li
 			aria-current={isSelf ? "true" : undefined}
-			className={cn("flex min-h-11 items-center gap-3 rounded-xl border py-2 pr-4 pl-3 text-sm", style.row)}
+			className={cn("flex min-h-11 items-center gap-4 rounded-xl border py-2 pr-4 pl-3 text-sm", style.row)}
 		>
 			<span className="flex min-w-11 shrink-0 justify-center">
 				<span
@@ -388,7 +388,7 @@ function RankingRow({ rank, name, score, target, isSelf }: RankingRowProps) {
 				<span className="truncate">{name}</span>
 				{target && <span className="text-muted-foreground truncate text-xs">{target}</span>}
 			</span>
-			<span className="shrink-0 tabular-nums">{formatCount(score)}</span>
+			<span className="min-w-10 shrink-0 text-right font-medium tabular-nums">{formatCount(score)}</span>
 		</li>
 	);
 }

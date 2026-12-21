@@ -71,7 +71,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 		const parsedMaxUses = maxUses.trim() ? Number(maxUses) : undefined;
 
 		if (parsedMaxUses !== undefined && (Number.isNaN(parsedMaxUses) || parsedMaxUses <= 0)) {
-			toast.error("Maksimal penggunaan harus berupa angka lebih dari 0");
+			toast.error("Masukkan angka lebih dari 0 untuk maksimal penggunaan.");
 			return;
 		}
 
@@ -96,12 +96,12 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							placeholder="Contoh: Gelombang 1"
 						/>
 					</AdminFieldRow>
-					<AdminFieldRow label="Kode" htmlFor="access-code-value" hint="Kosongkan untuk generate otomatis.">
+					<AdminFieldRow label="Kode" htmlFor="access-code-value" hint="Kosongkan untuk dibuat otomatis.">
 						<Input
 							id="access-code-value"
 							value={code}
 							onChange={(event) => setCode(event.target.value.toUpperCase())}
-							placeholder="Kosongkan untuk generate otomatis"
+							placeholder="Contoh: TRYOUT2026"
 						/>
 					</AdminFieldRow>
 					<AdminFieldRow label="Maksimal penggunaan" htmlFor="access-code-max-uses" optional>

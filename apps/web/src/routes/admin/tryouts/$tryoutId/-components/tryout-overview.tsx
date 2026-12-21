@@ -75,7 +75,7 @@ export function TryoutHeaderActions({
 				disabled={!canSave}
 				isPending={isSaving}
 			>
-				Simpan Perubahan
+				Simpan perubahan
 			</Button>
 			{tryout.status !== "published" && (
 				<Button
@@ -121,7 +121,7 @@ export function TryoutSummaryCard({ tryoutId }: { tryoutId: number }) {
 					{adminStatusLabel(tryout.status)}
 				</SummaryItem>
 				<SummaryItem label="Kategori">{SUBJECT_CATEGORY_LABELS[tryout.category]}</SummaryItem>
-				<SummaryItem label="Jumlah Subtest">
+				<SummaryItem label="Jumlah subtest">
 					<span className="tabular-nums">{subtestCount}</span>
 				</SummaryItem>
 				<SummaryItem label="Jadwal">{schedule}</SummaryItem>

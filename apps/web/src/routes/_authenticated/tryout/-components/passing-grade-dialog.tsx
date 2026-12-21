@@ -40,8 +40,8 @@ export function PassingGradeTable() {
 			<SearchInput
 				value={searchQuery}
 				onChange={setSearchQuery}
-				placeholder="Filter ..."
-				aria-label="Cari universitas atau prodi"
+				placeholder="Cari nama kampus atau jurusan"
+				aria-label="Cari program studi"
 				debounceMs={300}
 				className="sm:max-w-md"
 			/>
@@ -56,8 +56,8 @@ export function PassingGradeTable() {
 						<TableRow>
 							<TableHead className="min-w-48">Universitas</TableHead>
 							<TableHead className="w-24 text-right">Rank</TableHead>
-							<TableHead className="w-32 text-right">Passing Grade</TableHead>
-							<TableHead className="min-w-48 text-right">Prodi</TableHead>
+							<TableHead className="w-32 text-right">Passing grade</TableHead>
+							<TableHead className="min-w-48 text-right">Program studi</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -66,7 +66,10 @@ export function PassingGradeTable() {
 						) : programs.length === 0 ? (
 							<TableRow>
 								<TableCell colSpan={4} className="text-center">
-									Gagal menemukan Prodi/Universitas. Silakan coba kata kunci lain. <SmileySadIcon className="inline" />
+									{searchQuery
+										? `Tidak ada program studi untuk "${searchQuery}". Coba kata kunci lain.`
+										: "Belum ada daftar program studi."}{" "}
+									<SmileySadIcon className="inline" />
 								</TableCell>
 							</TableRow>
 						) : (

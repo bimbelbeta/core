@@ -19,15 +19,16 @@ export default function ErrorComponent({ error }: { error: unknown }) {
 					<WarningOctagonIcon className="text-destructive size-12" weight="fill" />
 				</div>
 				<Typography variant="display" className="mt-4">
-					Terjadi Kesalahan
+					Halaman gagal dimuat
 				</Typography>
 				<Typography variant="body" tone="muted" className="mt-2 max-w-md">
-					Maaf, sepertinya terjadi masalah saat memuat halaman ini. Silakan coba lagi nanti atau hubungi bantuan jika
-					masalah berlanjut.
+					Coba muat ulang halaman ini. Jika masalah masih terjadi, hubungi tim bantuan.
 				</Typography>
-				<pre className="mt-4 line-clamp-6 max-w-full overflow-auto rounded-lg bg-neutral-100 p-4 text-left text-xs">
-					{message}
-				</pre>
+				{import.meta.env.DEV ? (
+					<pre className="mt-4 line-clamp-6 max-w-full overflow-auto rounded-lg bg-neutral-100 p-4 text-left text-xs">
+						{message}
+					</pre>
+				) : null}
 				<div className="mt-8 flex gap-4">
 					<Button
 						variant="outline"
@@ -35,14 +36,14 @@ export default function ErrorComponent({ error }: { error: unknown }) {
 							window.location.reload();
 						}}
 					>
-						Coba Lagi
+						Muat ulang
 					</Button>
 					<Button
 						onClick={() => {
 							window.location.href = "/";
 						}}
 					>
-						Kembali ke Beranda
+						Kembali ke beranda
 					</Button>
 				</div>
 			</div>

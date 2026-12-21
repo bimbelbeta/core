@@ -350,7 +350,7 @@ export function QuestionForm({
 		>
 			{(field) => (
 				<div className="flex flex-col gap-1.5">
-					<Label htmlFor={field.name}>Kunci Jawaban</Label>
+					<Label htmlFor={field.name}>Kunci jawaban</Label>
 					<Input
 						id={field.name}
 						value={field.state.value}

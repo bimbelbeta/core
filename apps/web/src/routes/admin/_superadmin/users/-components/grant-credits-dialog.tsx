@@ -58,14 +58,14 @@ export function GrantCreditsDialog({
 		>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Add Credits</DialogTitle>
+					<DialogTitle>Tambah kredit</DialogTitle>
 				</DialogHeader>
 				<DialogBody>
-					<DialogDescription>Tambahkan tryout credits untuk user "{userName}"</DialogDescription>
+					<DialogDescription>Tambahkan kredit tryout untuk "{userName}".</DialogDescription>
 					<AdminFieldRow
-						label="Jumlah credits"
+						label="Jumlah kredit"
 						htmlFor="grant-credits"
-						hint={`Saldo saat ini ${currentCredits ?? 0} credits`}
+						hint={`Saldo saat ini ${currentCredits ?? 0} kredit`}
 					>
 						<Input
 							id="grant-credits"
@@ -83,7 +83,7 @@ export function GrantCreditsDialog({
 						onClick={() => adjustCreditsMutation.mutate({ userId, amount })}
 						disabled={!amount || amount < 1}
 					>
-						Add Credits
+						Tambah kredit
 					</Button>
 				</DialogFooter>
 			</DialogContent>

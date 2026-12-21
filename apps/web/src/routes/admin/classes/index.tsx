@@ -262,14 +262,14 @@ function SubjectRow({
 						<DropdownMenuItem
 							render={<Link to="/admin/classes/$subjectId" params={{ subjectId: subject.id.toString() }} />}
 						>
-							Buka subject
+							Buka kelas
 						</DropdownMenuItem>
 						{isAdmin && (
 							<>
 								<DropdownMenuItem onSelect={onEdit}>
-									<PencilSimpleIcon className="size-4" /> Edit subject
+									<PencilSimpleIcon className="size-4" /> Edit kelas
 								</DropdownMenuItem>
-								<AdminRowDeleteItem onSelect={onDelete}>Hapus subject</AdminRowDeleteItem>
+								<AdminRowDeleteItem onSelect={onDelete}>Hapus kelas</AdminRowDeleteItem>
 							</>
 						)}
 					</AdminRowActions>

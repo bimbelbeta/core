@@ -120,16 +120,16 @@ function VideoEditorForm({
 
 	return (
 		<div className="flex flex-col gap-3">
-			<AdminContentEditorHeader title="Edit Video Materi">
+			<AdminContentEditorHeader title="Edit video materi">
 				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
 					Simpan
 				</Button>
 				{hasVideo && (
 					<AdminContentDeleteDialog
 						triggerLabel="Hapus"
-						title="Hapus Video?"
-						description="Apakah Anda yakin ingin menghapus video ini? Tindakan ini tidak dapat dibatalkan."
-						confirmLabel="Hapus"
+						title="Hapus video ini?"
+						description="Video materi ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
+						confirmLabel="Hapus video"
 						onConfirm={async () => {
 							await deleteMutation.mutateAsync({ id: contentId });
 						}}
@@ -143,7 +143,7 @@ function VideoEditorForm({
 						{(field) => (
 							<div className="space-y-2">
 								<div className="flex items-center justify-between">
-									<Label htmlFor={field.name}>URL Video (YouTube)</Label>
+									<Label htmlFor={field.name}>URL video (YouTube)</Label>
 									<div className="flex items-center gap-2">
 										{showPreview ? <VideoCamera className="size-4" /> : <VideoCameraSlash className="size-4" />}
 										<Switch checked={showPreview} onCheckedChange={setShowPreview} aria-label="Pratinjau video" />
@@ -170,9 +170,9 @@ function VideoEditorForm({
 					)}
 
 					<div className="space-y-2">
-						<Label>Konten Video (Deskripsi)</Label>
+						<Label>Konten video (deskripsi)</Label>
 						<form.AppField name="content">
-							{() => <ContentEditorField label="Konten Video (Deskripsi)" />}
+							{() => <ContentEditorField label="Konten video (deskripsi)" />}
 						</form.AppField>
 					</div>
 				</form.Form>

@@ -172,8 +172,8 @@ export function TryoutsListPage() {
 										<AdminDeleteConfirm
 											open={deleteDialogOpen === tryout.id}
 											onOpenChange={(open) => setDeleteDialogOpen(open ? tryout.id : null)}
-											title="Hapus Tryout"
-											description={`Apakah Anda yakin ingin menghapus tryout "${tryout.title}"? Tindakan ini tidak dapat dibatalkan.`}
+											title={`Hapus “${tryout.title}”?`}
+											description="Tryout ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
 											onConfirm={() => handleDelete(tryout.id)}
 										/>
 									</AdminTableCell>

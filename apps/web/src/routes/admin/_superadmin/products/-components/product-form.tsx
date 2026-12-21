@@ -144,7 +144,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 		<form.AppForm>
 			<form.Form className="flex flex-col gap-4">
 				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama Produk" placeholder="Contoh: Premium Package" />}
+					{(field) => <field.TextField label="Nama produk" placeholder="Contoh: Premium Package" />}
 				</form.AppField>
 				<form.AppField name="slug">
 					{(field) => (
@@ -191,16 +191,16 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 						<>
 							{variant === "credits" && (
 								<form.AppField name="credits">
-									{(field) => <field.NumberField label="Jumlah Credits" min={1} />}
+									{(field) => <field.NumberField label="Jumlah kredit" min={1} />}
 								</form.AppField>
 							)}
 							{variant === "fixed_date" && (
 								<>
 									<form.AppField name="fixedExpiryMonth">
-										{(field) => <field.SelectField label="Bulan Expired" options={monthOptions} />}
+										{(field) => <field.SelectField label="Bulan berakhir" options={monthOptions} />}
 									</form.AppField>
 									<form.AppField name="fixedExpiryDay">
-										{(field) => <field.NumberField label="Tanggal Expired" min={1} max={31} />}
+										{(field) => <field.NumberField label="Tanggal berakhir" min={1} max={31} />}
 									</form.AppField>
 								</>
 							)}

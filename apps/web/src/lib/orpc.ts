@@ -41,8 +41,13 @@ export const queryClient = new QueryClient({
 					},
 				});
 			} else {
-				toast.error("Terjadi kesalahan tak terduga", {
-					description: errorMessage,
+				// eslint-disable-next-line no-console -- keep the raw message for debugging, not the toast
+				console.error(error);
+				toast.error("Gagal memuat data. Periksa koneksi internet dan coba lagi.", {
+					action: {
+						label: "Coba lagi",
+						onAction: () => queryClient.invalidateQueries({ queryKey: query.queryKey }),
+					},
 				});
 			}
 		},

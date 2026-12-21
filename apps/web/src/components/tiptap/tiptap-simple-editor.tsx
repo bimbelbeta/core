@@ -368,7 +368,7 @@ function ImagePopover({ editor }: { editor: Editor }) {
 						onClick={() => fileInputRef.current?.click()}
 					>
 						<UploadSimpleIcon className="size-3.5" />
-						{imageSubmitState.status === "uploading" ? "Mengunggah..." : "Unggah Gambar (Maks. 5 MB)"}
+						{imageSubmitState.status === "uploading" ? "Mengunggah..." : "Unggah gambar (maks. 5 MB)"}
 					</Button>
 				</div>
 				{imageSubmitState.status === "error" && (
@@ -441,13 +441,13 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start">
 					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleBulletList().run()}>
-						<ListBulletsIcon /> Bullet List
+						<ListBulletsIcon /> Daftar poin
 					</DropdownMenuItem>
 					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleOrderedList().run()}>
-						<ListNumbersIcon /> Ordered List
+						<ListNumbersIcon /> Daftar bernomor
 					</DropdownMenuItem>
 					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleTaskList().run()}>
-						<CheckSquareIcon /> Task List
+						<CheckSquareIcon /> Daftar tugas
 					</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>
@@ -460,7 +460,7 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 				<QuotesIcon />
 			</ToolbarButton>
 			<ToolbarButton
-				label="Code Block"
+				label="Blok kode"
 				active={editor.isActive("codeBlock")}
 				onClick={() => editor.chain().focus().toggleCodeBlock().run()}
 			>
