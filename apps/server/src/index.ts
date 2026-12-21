@@ -14,18 +14,26 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 const CORS_ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const CORS_ALLOW_HEADERS = "Content-Type, Authorization, Content-Length";
 
-function createCorsOrigins(): Set<string> {
-	return new Set([
-		process.env.CORS_ORIGIN || "http://localhost:3000",
-		...(process.env.TRUSTED_ORIGINS
-			? process.env.TRUSTED_ORIGINS.split(",")
-					.map((origin) => origin.trim())
-					.filter(Boolean)
-			: []),
-	]);
-}
+const allowedOrigins = new Set([
+	process.env.CORS_ORIGIN || "http://localhost:3000",
+	...(process.env.TRUSTED_ORIGINS
+		? process.env.TRUSTED_ORIGINS.split(",")
+				.map((origin) => origin.trim())
+				.filter(Boolean)
+		: []),
+]);
 
-const allowedOrigins = createCorsOrigins();
+function setCorsHeaders(headers: Headers, origin: string, isPreflight = false) {
+	headers.set("Access-Control-Allow-Origin", origin);
+	headers.set("Access-Control-Allow-Credentials", "true");
+	if (isPreflight) {
+		headers.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
+		headers.set("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);
+	}
+	if (!headers.get("vary")?.includes("Origin")) {
+		headers.append("Vary", "Origin");
+	}
+}
 
 function applyCors(request: Request, response: Response): Response {
 	const origin = request.headers.get("origin");
@@ -33,17 +41,12 @@ function applyCors(request: Request, response: Response): Response {
 		return response;
 	}
 
-	const mutable = response.headers;
 	try {
-		mutable.set("Access-Control-Allow-Origin", origin);
-		mutable.set("Access-Control-Allow-Credentials", "true");
-		mutable.append("Vary", "Origin");
+		setCorsHeaders(response.headers, origin);
 		return response;
 	} catch {
 		const cloned = new Response(response.body, response);
-		cloned.headers.set("Access-Control-Allow-Origin", origin);
-		cloned.headers.set("Access-Control-Allow-Credentials", "true");
-		cloned.headers.append("Vary", "Origin");
+		setCorsHeaders(cloned.headers, origin);
 		return cloned;
 	}
 }
@@ -52,11 +55,7 @@ function handlePreflight(request: Request): Response {
 	const response = new Response(null, { status: 204 });
 	const origin = request.headers.get("origin");
 	if (origin && allowedOrigins.has(origin)) {
-		response.headers.set("Access-Control-Allow-Origin", origin);
-		response.headers.set("Access-Control-Allow-Credentials", "true");
-		response.headers.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
-		response.headers.set("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);
-		response.headers.append("Vary", "Origin");
+		setCorsHeaders(response.headers, origin, true);
 	}
 	return response;
 }
