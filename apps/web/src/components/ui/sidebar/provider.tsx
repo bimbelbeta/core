@@ -1,5 +1,6 @@
+import { useShortcut } from "@ui-sdk/react/shortcuts";
 import type { ComponentProps, CSSProperties } from "react";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import {
@@ -46,17 +47,10 @@ function SidebarProvider({
 		return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
 	};
 
-	const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-		if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
-			event.preventDefault();
-			toggleSidebar();
-		}
+	useShortcut(`mod+${SIDEBAR_KEYBOARD_SHORTCUT}`, (event) => {
+		event.preventDefault();
+		toggleSidebar();
 	});
-
-	useEffect(() => {
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, []);
 
 	const state = open ? "expanded" : "collapsed";
 

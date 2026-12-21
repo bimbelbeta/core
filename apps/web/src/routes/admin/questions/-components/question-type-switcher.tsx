@@ -17,6 +17,7 @@ export function QuestionTypeSwitcher({
 }) {
 	return (
 		<ToggleGroup
+			variant="brand"
 			value={value}
 			onValueChange={(next) => {
 				if (QuestionTypeSchema.allows(next)) onChange(next);
@@ -25,7 +26,7 @@ export function QuestionTypeSwitcher({
 			className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3"
 		>
 			{QUESTION_TYPE_OPTIONS.map((option) => (
-				<ToggleGroupItem key={option.value} value={option.value} variant="brand" className="sm:min-w-40">
+				<ToggleGroupItem key={option.value} value={option.value} className="sm:min-w-40">
 					{option.label}
 				</ToggleGroupItem>
 			))}

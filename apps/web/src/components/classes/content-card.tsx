@@ -1,3 +1,4 @@
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import { BookIcon, CaretRightIcon, FileIcon, LockIcon, VideoCameraIcon } from "@phosphor-icons/react";
 import { Link, useParams } from "@tanstack/react-router";
@@ -34,6 +35,7 @@ const CONTENT_ACTIONS = [
 export function ContentCard({
 	item,
 	index,
+	category,
 	completed,
 	userIsPremium,
 	userRole,
@@ -41,6 +43,7 @@ export function ContentCard({
 }: {
 	item: ContentListItem;
 	index: number;
+	category?: SubjectCategory;
 	completed?: boolean;
 	userIsPremium?: boolean;
 	userRole?: string;
@@ -53,6 +56,7 @@ export function ContentCard({
 		subjectId,
 		contentId: item.id.toString(),
 	};
+	const linkSearch = category ? { category } : undefined;
 
 	const showCompleted = Boolean(completed) && !isPremiumContent;
 
@@ -82,6 +86,7 @@ export function ContentCard({
 				item={item}
 				basePath="/classes"
 				params={params}
+				search={linkSearch}
 				isPremiumContent={isPremiumContent}
 				cardCompleted={showCompleted}
 			/>
@@ -93,12 +98,14 @@ export function ContentActionLinks({
 	item,
 	basePath,
 	params,
+	search,
 	isPremiumContent = false,
 	cardCompleted = false,
 }: {
 	item: ContentActionItem;
 	basePath: "/admin/classes" | "/classes";
 	params: { subjectId: string; contentId: string };
+	search?: { from?: "dashboard"; category?: SubjectCategory };
 	isPremiumContent?: boolean;
 	cardCompleted?: boolean;
 }) {
@@ -111,6 +118,7 @@ export function ContentActionLinks({
 						key={key}
 						to={`${basePath}/$subjectId/$contentId/${key}`}
 						params={params}
+						search={basePath === "/classes" ? search : undefined}
 						tabIndex={isPremiumContent ? -1 : undefined}
 						aria-disabled={isPremiumContent || undefined}
 						className={cn(

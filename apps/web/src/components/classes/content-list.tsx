@@ -1,10 +1,11 @@
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import type { ContentListItem } from "./classes-types";
 import { ContentCard } from "./content-card";
 
-function isContentCompleted(item: ContentListItem): boolean {
+export function isContentCompleted(item: ContentListItem): boolean {
 	const checks: boolean[] = [];
 	if (item.hasVideo) checks.push(item.videoCompleted === true);
 	if (item.hasNote) checks.push(item.noteCompleted === true);
@@ -15,6 +16,7 @@ function isContentCompleted(item: ContentListItem): boolean {
 interface ContentListProps {
 	title?: string;
 	items?: ContentListItem[];
+	category?: SubjectCategory;
 	isLoading?: boolean;
 	error?: string;
 	userIsPremium?: boolean;
@@ -29,6 +31,7 @@ interface ContentListProps {
 export function ContentList({
 	title,
 	items,
+	category,
 	isLoading,
 	error,
 	userIsPremium,
@@ -73,6 +76,7 @@ export function ContentList({
 							key={item.id}
 							item={item}
 							index={index}
+							category={category}
 							completed={isContentCompleted(item)}
 							userIsPremium={userIsPremium}
 							userRole={userRole}

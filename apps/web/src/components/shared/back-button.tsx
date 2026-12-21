@@ -7,13 +7,13 @@ import { navButtonClassName } from "./nav-button-styles";
 function BackButtonAnchor({
 	className,
 	appearance = "solid",
-	children: _children,
+	children,
 	...props
 }: ComponentProps<"a"> & { appearance?: "solid" | "outline" }) {
 	return (
 		<a {...props} className={cn(navButtonClassName(appearance), className)}>
 			<ArrowLeftIcon size={20} weight="bold" />
-			Kembali
+			{children ?? "Kembali"}
 		</a>
 	);
 }

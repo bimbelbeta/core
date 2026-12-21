@@ -14,10 +14,12 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
+import { Toggle } from "@/components/ui/toggle";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamUnit } from "../-hooks/use-exam-unit";
 import { updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
+import { flushPendingChoice } from "./answer-panel";
 
 export function QuestionFooter() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
@@ -108,6 +110,7 @@ export function QuestionFooter() {
 	);
 
 	const handleNext = () => {
+		void flushPendingChoice();
 		if (isLastQuestion) {
 			if (document.activeElement instanceof HTMLElement) {
 				document.activeElement.blur();
@@ -119,7 +122,9 @@ export function QuestionFooter() {
 	};
 
 	const handleConfirmSubmit = () => {
-		if (!subtestId || isSavingAnswer) return;
+		void flushPendingChoice();
+		const hasPendingSave = queryClient.isMutating({ mutationKey: orpc.tryout.saveAnswer.mutationKey() }) > 0;
+		if (!subtestId || hasPendingSave) return;
 		submitSubtestMutation.mutate({ tryoutId, subtestId });
 	};
 
@@ -128,9 +133,8 @@ export function QuestionFooter() {
 	};
 
 	const handleRaguRagu = () => {
-		if (currentQuestionId) {
-			toggleRaguRaguMutation.mutate({ tryoutId, questionId: currentQuestionId });
-		}
+		if (!currentQuestionId || toggleRaguRaguMutation.isPending) return;
+		toggleRaguRaguMutation.mutate({ tryoutId, questionId: currentQuestionId });
 	};
 
 	return (
@@ -147,16 +151,16 @@ export function QuestionFooter() {
 				</Button>
 
 				<div className="max-sm:order-last max-sm:basis-full">
-					<Button
-						className="w-full"
-						isPending={toggleRaguRaguMutation.isPending}
+					<Toggle
 						variant="warning"
-						onClick={handleRaguRagu}
-						disabled={toggleRaguRaguMutation.isPending}
+						pressed={isDoubtful}
+						onPressedChange={() => handleRaguRagu()}
+						aria-busy={toggleRaguRaguMutation.isPending || undefined}
+						className="w-full"
 					>
 						{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
 						Ragu-Ragu
-					</Button>
+					</Toggle>
 				</div>
 
 				<Button className="min-w-34" onClick={handleNext} isPending={submitSubtestMutation.isPending}>

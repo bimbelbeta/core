@@ -1,3 +1,5 @@
+import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
@@ -5,7 +7,7 @@ import { type } from "arktype";
 import { useEffect } from "react";
 import { ClassHeader, ClassHeaderSkeleton } from "@/components/classes/class-header";
 import { ContentCardSkeleton } from "@/components/classes/content-card";
-import { ContentList } from "@/components/classes/content-list";
+import { ContentList, isContentCompleted } from "@/components/classes/content-list";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -14,6 +16,8 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { Card } from "@/components/ui/card";
+import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
@@ -21,14 +25,24 @@ import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
-const searchSchema = type({
-	"q?": "string",
-	"after?": "string",
-});
+type SubjectContentSearch = {
+	q?: string;
+	after?: string;
+	category?: SubjectCategory;
+};
+
+const validateSearch = (search: Record<string, unknown>): SubjectContentSearch => {
+	const parsedCategory = SubjectCategorySchema(search.category);
+	return {
+		q: typeof search.q === "string" ? search.q : undefined,
+		after: typeof search.after === "string" ? search.after : undefined,
+		category: parsedCategory instanceof type.errors ? undefined : parsedCategory,
+	};
+};
 
 export const Route = createFileRoute("/_authenticated/classes/$subjectId/")({
 	component: RouteComponent,
-	validateSearch: searchSchema,
+	validateSearch,
 });
 
 const initialPageParam = (): string | undefined => undefined;
@@ -40,7 +54,7 @@ function RouteComponent() {
 	const userIsPremium = hasActivePremium(session.data?.user?.premiumExpiresAt);
 	const userRole = session.data?.user?.role;
 
-	const { q: query = "" } = Route.useSearch();
+	const { q: query = "", category } = Route.useSearch();
 	const searchQuery = query;
 
 	const contents = useInfiniteQuery({
@@ -91,7 +105,7 @@ function RouteComponent() {
 						</BreadcrumbItem>
 					</BreadcrumbList>
 				</Breadcrumb>
-				<ClassHeaderSkeleton />
+				<ClassHeaderSkeleton category={category} />
 				<div className="space-y-2">
 					{Array.from({ length: 4 }).map((_, i) => (
 						// eslint-disable-next-line react/no-array-index-key -- skeleton items
@@ -106,6 +120,8 @@ function RouteComponent() {
 		return <Typography tone="destructive">Error: {contents.error.message}</Typography>;
 	}
 	if (!firstPage) throw notFound();
+
+	const completedCount = allItems.filter(isContentCompleted).length;
 
 	return (
 		<>
@@ -127,10 +143,32 @@ function RouteComponent() {
 				</BreadcrumbList>
 			</Breadcrumb>
 
-			<ClassHeader subject={firstPage.subject} />
+			<ClassHeader subject={firstPage.subject} category={category} />
+
+			{!searchQuery && allItems.length > 0 && !contents.hasNextPage && (
+				<Card variant="content">
+					<Progress
+						value={completedCount}
+						min={0}
+						max={allItems.length}
+						getValueLabel={(_, { max }) => `${completedCount}/${max} materi selesai`}
+					>
+						<div className="flex items-center justify-between gap-4">
+							<ProgressLabel>Progres belajar</ProgressLabel>
+							<ProgressValue>
+								{completedCount}/{allItems.length} materi selesai
+							</ProgressValue>
+						</div>
+						<ProgressTrack>
+							<ProgressIndicator />
+						</ProgressTrack>
+					</Progress>
+				</Card>
+			)}
 
 			<ContentList
 				items={allItems}
+				category={category}
 				isLoading={contents.isPending}
 				error={undefined}
 				searchQuery={searchQuery}

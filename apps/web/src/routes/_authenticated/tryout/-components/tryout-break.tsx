@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
+import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
@@ -49,9 +49,7 @@ export function TryoutBreak() {
 	const breakDeadlineMs = data?.breakDeadline ? new Date(data.breakDeadline).getTime() : null;
 	const remainingMs = breakDeadlineMs === null ? 0 : Math.max(breakDeadlineMs - now, 0);
 	const isBreakOver = breakDeadlineMs !== null && remainingMs === 0;
-	const progressStyle: CSSProperties & Record<"--break-remaining", string> = {
-		"--break-remaining": `${Math.min(remainingMs / BREAK_DURATION_MS, 1)}`,
-	};
+	const remainingPercent = Math.min((remainingMs / BREAK_DURATION_MS) * 100, 100);
 
 	useEffect(() => {
 		if (!isBreakOver || !nextSubtest || autoStartedSubtestIdRef.current === nextSubtest.id) return;
@@ -84,12 +82,17 @@ export function TryoutBreak() {
 				<p role="timer" className="text-secondary-700 text-6xl font-bold tabular-nums sm:text-7xl">
 					{formatBreakCountdown(remainingMs)}
 				</p>
-				<div aria-hidden className="bg-primary-100 h-2 w-full overflow-hidden rounded-sm">
-					<div
-						className="bg-secondary-700 h-full w-full origin-left scale-x-(--break-remaining) transition-transform duration-300 ease-linear"
-						style={progressStyle}
-					/>
-				</div>
+				<Progress
+					value={remainingPercent}
+					min={0}
+					max={100}
+					aria-label={`Progres waktu jeda ${unitLower}`}
+					getValueLabel={() => formatBreakCountdown(remainingMs)}
+				>
+					<ProgressTrack variant="timer">
+						<ProgressIndicator variant="timer" />
+					</ProgressTrack>
+				</Progress>
 				<Typography variant="caption">
 					{isBreakOver
 						? `Waktu jeda habis. Memulai ${unitLower} berikutnya secara otomatis...`

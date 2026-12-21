@@ -1,3 +1,4 @@
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Typography } from "@/components/ui/typography";
 import type { SubjectListItem } from "./classes-types";
@@ -5,11 +6,13 @@ import { SubjectCard } from "./subject-card";
 
 export function SubjectList({
 	items,
+	category,
 	isLoading,
 	error,
 	searchQuery,
 }: {
 	items?: SubjectListItem[];
+	category?: SubjectCategory;
 	isLoading?: boolean;
 	error?: string;
 	searchQuery?: string;
@@ -33,7 +36,7 @@ export function SubjectList({
 			{items && items.length > 0 ? (
 				<div className="space-y-3.5">
 					{items.map((item) => (
-						<SubjectCard key={item.id} subject={item} />
+						<SubjectCard key={item.id} subject={item} category={category} />
 					))}
 				</div>
 			) : (

@@ -1,3 +1,4 @@
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { isSubjectPremium } from "@bimbelbeta/contract/common/feature-flags";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { ArrowRightIcon, LockIcon, LockKeyIcon } from "@phosphor-icons/react";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import type { SubjectListItem } from "./classes-types";
 
-export function SubjectCard({ subject }: { subject: SubjectListItem }) {
+export function SubjectCard({ subject, category }: { subject: SubjectListItem; category?: SubjectCategory }) {
 	const session = authClient.useSession();
 	const userIsPremium = hasActivePremium(session.data?.user?.premiumExpiresAt);
 	const isLocked = isSubjectPremium(subject?.order ?? 1, session.data?.user?.role, userIsPremium);
@@ -60,6 +61,7 @@ export function SubjectCard({ subject }: { subject: SubjectListItem }) {
 						<Link
 							to="/classes/$subjectId"
 							params={{ subjectId: subject.id.toString() }}
+							search={category ? { category } : undefined}
 							aria-label={`Buka ${subject.name}`}
 							className={cn(
 								buttonVariants({ size: "icon-md" }),
