@@ -10,36 +10,67 @@ import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { Hono } from "hono";
-import type { MiddlewareHandler } from "hono";
-import { cors } from "hono/cors";
-import { logger } from "hono/logger";
 
-function getCorsOrigins(): string[] {
-	return [
-		process.env.CORS_ORIGIN || "http://localhost:3000",
-		...(process.env.TRUSTED_ORIGINS
-			? process.env.TRUSTED_ORIGINS.split(",")
-					.map((origin) => origin.trim())
-					.filter(Boolean)
-			: []),
-	];
+const CORS_ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
+const CORS_ALLOW_HEADERS = "Content-Type, Authorization, Content-Length";
+const CORS_MAX_AGE = "86400";
+
+const allowedOrigins = new Set([
+	process.env.CORS_ORIGIN || "http://localhost:3000",
+	...(process.env.TRUSTED_ORIGINS
+		? process.env.TRUSTED_ORIGINS.split(",")
+				.map((origin) => origin.trim())
+				.filter(Boolean)
+		: []),
+]);
+
+function setCorsHeaders(headers: Headers, origin: string, isPreflight = false) {
+	headers.set("Access-Control-Allow-Origin", origin);
+	headers.set("Access-Control-Allow-Credentials", "true");
+	if (isPreflight) {
+		headers.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
+		headers.set("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);
+		headers.set("Access-Control-Max-Age", CORS_MAX_AGE);
+	}
+	if (!headers.get("vary")?.toLowerCase().includes("origin")) {
+		headers.append("Vary", "Origin");
+	}
 }
 
-const app = new Hono();
+function applyCors(request: Request, response: Response): Response {
+	const origin = request.headers.get("origin");
+	if (!origin || !allowedOrigins.has(origin)) {
+		return response;
+	}
 
-app.use(logger());
-app.use(
-	"/*",
-	cors({
-		origin: getCorsOrigins(),
-		allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-		allowHeaders: ["Content-Type", "Authorization", "Content-Length"],
-		credentials: true,
-	}),
-);
+	try {
+		setCorsHeaders(response.headers, origin);
+		return response;
+	} catch {
+		const cloned = new Response(response.body, response);
+		setCorsHeaders(cloned.headers, origin);
+		return cloned;
+	}
+}
 
-app.on(["POST", "GET"], "/api/auth/*", (context) => auth.handler(context.req.raw));
+function handlePreflight(request: Request): Response {
+	const response = new Response(null, { status: 204 });
+	const origin = request.headers.get("origin");
+	if (origin && allowedOrigins.has(origin)) {
+		setCorsHeaders(response.headers, origin, true);
+	}
+	return response;
+}
+
+function getPathname(url: string): string {
+	const schemeEnd = url.indexOf("://");
+	const pathStart = schemeEnd === -1 ? 0 : url.indexOf("/", schemeEnd + 3);
+	if (pathStart === -1) return "/";
+	const queryStart = url.indexOf("?", pathStart);
+	const hashStart = url.indexOf("#", pathStart);
+	const pathEnd = queryStart === -1 ? hashStart : hashStart === -1 ? queryStart : Math.min(queryStart, hashStart);
+	return pathEnd === -1 ? url.slice(pathStart) : url.slice(pathStart, pathEnd);
+}
 
 function logUnexpectedError(error: unknown) {
 	if (!(error instanceof ORPCError)) {
@@ -62,35 +93,61 @@ export const rpcHandler = new RPCHandler(appRouter, {
 	interceptors: [onError(logUnexpectedError)],
 });
 
-app.get("/", (context) => {
-	return context.text("OK");
-});
-
-function createOrpcHandler(
+async function handleOrpc(
+	request: Request,
 	handler: Pick<typeof rpcHandler | typeof apiHandler, "handle">,
 	prefix: `/${string}`,
-): MiddlewareHandler {
-	return async (requestContext, next) => {
-		const context = await createContext({
-			headers: requestContext.req.raw.headers,
-			setCookie: (cookie) => requestContext.header("set-cookie", cookie, { append: true }),
-		});
+): Promise<Response | undefined> {
+	const setCookies: string[] = [];
+	const context = await createContext({
+		headers: request.headers,
+		setCookie: (cookie) => setCookies.push(cookie),
+	});
 
-		const result = await handler.handle(requestContext.req.raw, {
-			prefix,
-			context,
-		});
+	const result = await handler.handle(request, {
+		prefix,
+		context,
+	});
 
-		if (result.matched) {
-			return requestContext.newResponse(result.response.body, result.response);
-		}
+	if (!result.matched) {
+		return undefined;
+	}
 
-		await next();
-	};
+	const response = result.response;
+	if (setCookies.length === 0) {
+		return response;
+	}
+
+	const mutable = new Response(response.body, response);
+	for (const cookie of setCookies) {
+		mutable.headers.append("set-cookie", cookie);
+	}
+	return mutable;
 }
 
-app.use("/rpc/*", createOrpcHandler(rpcHandler, "/rpc"));
-app.use("/api-reference/*", createOrpcHandler(apiHandler, "/api-reference"));
+async function routeRequest(request: Request, pathname: string): Promise<Response> {
+	const { method } = request;
+
+	if (pathname === "/" && method === "GET") {
+		return new Response("OK");
+	}
+
+	if (pathname.startsWith("/api/auth/") && (method === "GET" || method === "POST")) {
+		return auth.handler(request);
+	}
+
+	if (pathname === "/rpc" || pathname.startsWith("/rpc/")) {
+		const response = await handleOrpc(request, rpcHandler, "/rpc");
+		if (response) return response;
+	}
+
+	if (pathname === "/api-reference" || pathname.startsWith("/api-reference/")) {
+		const response = await handleOrpc(request, apiHandler, "/api-reference");
+		if (response) return response;
+	}
+
+	return new Response("Not Found", { status: 404 });
+}
 
 if (process.env.NODE_ENV === "production") {
 	await migrate(db, { migrationsFolder: "./migrations" });
@@ -106,7 +163,21 @@ Bun.cron("*/5 * * * *", async () => {
 	}
 });
 
-export default {
-	port: process.env.PORT || 3001,
-	fetch: app.fetch,
-};
+const port = Number(process.env.PORT) || 3001;
+
+const server = Bun.serve({
+	port,
+	async fetch(request) {
+		const start = performance.now();
+		const pathname = getPathname(request.url);
+		const response =
+			request.method === "OPTIONS"
+				? handlePreflight(request)
+				: applyCors(request, await routeRequest(request, pathname));
+		const durationMs = (performance.now() - start).toFixed(1);
+		console.log(`${request.method} ${pathname} ${response.status} ${durationMs}ms`);
+		return response;
+	},
+});
+
+console.log(`Server listening on http://localhost:${server.port}`);
