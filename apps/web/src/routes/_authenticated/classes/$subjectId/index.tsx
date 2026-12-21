@@ -6,8 +6,9 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useEffect } from "react";
 import { ClassHeader, ClassHeaderSkeleton } from "@/components/classes/class-header";
+import { isContentCompleted } from "@/components/classes/classes-constants";
 import { ContentCardSkeleton } from "@/components/classes/content-card";
-import { ContentList, isContentCompleted } from "@/components/classes/content-list";
+import { ContentList } from "@/components/classes/content-list";
 import {
 	Breadcrumb,
 	BreadcrumbItem,

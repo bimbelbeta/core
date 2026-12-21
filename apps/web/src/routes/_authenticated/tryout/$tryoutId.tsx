@@ -11,7 +11,6 @@ import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
-import { flushPendingChoice } from "./-components/answer-panel";
 import { QuestionGridToggle } from "./-components/question-grid";
 import { TimeUpDialog } from "./-components/time-up-dialog";
 import { TryoutBreak } from "./-components/tryout-break";
@@ -19,7 +18,7 @@ import { TryoutGreeting } from "./-components/tryout-greeting";
 import { TryoutInfoBar } from "./-components/tryout-info-bar";
 import { TryoutQuestions } from "./-components/tryout-questions";
 import useCountdown from "./-hooks/use-countdown";
-import { useTryoutStore } from "./-hooks/use-tryout-store";
+import { flushPendingChoice, useTryoutStore } from "./-hooks/use-tryout-store";
 
 export const Route = createFileRoute("/_authenticated/tryout/$tryoutId")({
 	component: RouteComponent,

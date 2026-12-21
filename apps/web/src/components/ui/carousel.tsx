@@ -5,7 +5,6 @@ import {
 	CarouselIndicatorGroup as CarouselIndicatorGroupPrimitive,
 	CarouselItem as CarouselItemPrimitive,
 	CarouselNext as CarouselNextPrimitive,
-	CarouselPlayToggle,
 	CarouselPrevious as CarouselPreviousPrimitive,
 	CarouselViewport as CarouselViewportPrimitive,
 } from "@ui-sdk/react/carousel";
@@ -95,7 +94,6 @@ export {
 	CarouselIndicatorGroup,
 	CarouselItem,
 	CarouselNext,
-	CarouselPlayToggle,
 	CarouselPrevious,
 	CarouselViewport,
 };

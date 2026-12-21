@@ -10,7 +10,7 @@ import type { BodyOutputs } from "@/lib/orpc";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
-import { updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
+import { registerPendingChoiceFlusher, updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
 import { EssayForm } from "./essay-form";
 
 type TryoutQuestion = NonNullable<NonNullable<BodyOutputs["tryout"]["find"]>["currentSubtest"]>["questions"][number];
@@ -26,10 +26,75 @@ interface QuestionMutationState {
 }
 
 const mutationStateMap = new Map<string, QuestionMutationState>();
-let pendingChoiceFlusher: (() => Promise<void>) | null = null;
 
-export function flushPendingChoice(): Promise<void> {
-	return pendingChoiceFlusher ? pendingChoiceFlusher() : Promise.resolve();
+function usePendingChoiceSave({
+	tryoutId,
+	questionId,
+	saveAnswerAsync,
+	saveAnswer,
+	setAnswer,
+}: {
+	tryoutId: number;
+	questionId: number | undefined;
+	saveAnswerAsync: (variables: {
+		tryoutId: number;
+		questionId: number;
+		answerType: "choice";
+		selectedChoiceId: number;
+	}) => Promise<void>;
+	saveAnswer: (variables: {
+		tryoutId: number;
+		questionId: number;
+		answerType: "choice";
+		selectedChoiceId: number;
+	}) => void;
+	setAnswer: (questionId: number, choiceId: number) => void;
+}) {
+	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const pendingRef = useRef<{ tryoutId: number; questionId: number; selectedChoiceId: number } | null>(null);
+	const flushRef = useRef<() => Promise<void>>(() => Promise.resolve());
+
+	useEffect(() => {
+		const flusher = () => flushRef.current();
+		const unregister = registerPendingChoiceFlusher(flusher);
+		return () => {
+			void flusher();
+			unregister();
+		};
+	}, [questionId]);
+
+	useEffect(() => {
+		flushRef.current = () => {
+			if (timerRef.current !== null) {
+				clearTimeout(timerRef.current);
+				timerRef.current = null;
+			}
+			const pending = pendingRef.current;
+			if (!pending) return Promise.resolve();
+			pendingRef.current = null;
+			return saveAnswerAsync({ ...pending, answerType: "choice" }).then(
+				() => undefined,
+				() => undefined,
+			);
+		};
+	}, [saveAnswerAsync]);
+
+	return (choiceId: number, debounce = false) => {
+		if (!questionId) return;
+		if (debounce) {
+			setAnswer(questionId, choiceId);
+			pendingRef.current = { tryoutId, questionId, selectedChoiceId: choiceId };
+			if (timerRef.current !== null) clearTimeout(timerRef.current);
+			timerRef.current = setTimeout(() => void flushRef.current(), 250);
+			return;
+		}
+		if (timerRef.current !== null) {
+			clearTimeout(timerRef.current);
+			timerRef.current = null;
+		}
+		pendingRef.current = null;
+		saveAnswer({ tryoutId, questionId, answerType: "choice", selectedChoiceId: choiceId });
+	};
 }
 
 export function AnswerPanel() {
@@ -46,21 +111,6 @@ export function AnswerPanel() {
 	const setComplexAnswer = useTryoutStore((state) => state.setComplexAnswer);
 	const removeComplexAnswer = useTryoutStore((state) => state.removeComplexAnswer);
 	const setEssayAnswer = useTryoutStore((state) => state.setEssayAnswer);
-
-	const pendingChoiceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-	const pendingChoiceRef = useRef<{ tryoutId: number; questionId: number; selectedChoiceId: number } | null>(null);
-	const flushRef = useRef<() => Promise<void>>(() => Promise.resolve());
-
-	useEffect(() => {
-		const flusher = () => flushRef.current();
-		pendingChoiceFlusher = flusher;
-		return () => {
-			void flusher();
-			if (pendingChoiceFlusher === flusher) {
-				pendingChoiceFlusher = null;
-			}
-		};
-	}, [questionId]);
 
 	useEffect(() => {
 		const prefix = `${tryoutId}:`;
@@ -190,49 +240,17 @@ export function AnswerPanel() {
 	);
 
 	const selectedAnswerId = questionId ? (storedAnswerId ?? currentQuestion?.userAnswer?.selectedChoiceId) : undefined;
-
-	const { mutateAsync: saveAnswerAsync } = saveAnswerMutation;
-
-	useEffect(() => {
-		flushRef.current = () => {
-			if (pendingChoiceTimerRef.current !== null) {
-				clearTimeout(pendingChoiceTimerRef.current);
-				pendingChoiceTimerRef.current = null;
-			}
-			const pending = pendingChoiceRef.current;
-			if (!pending) return Promise.resolve();
-			pendingChoiceRef.current = null;
-			return saveAnswerAsync({
-				...pending,
-				answerType: "choice",
-			}).then(
+	const handleSelectAnswer = usePendingChoiceSave({
+		tryoutId,
+		questionId,
+		saveAnswerAsync: (variables) =>
+			saveAnswerMutation.mutateAsync(variables).then(
 				() => undefined,
 				() => undefined,
-			);
-		};
-	}, [saveAnswerAsync]);
-
-	const handleSelectAnswer = (choiceId: number, debounce = false) => {
-		if (!questionId) return;
-		if (debounce) {
-			setAnswer(questionId, choiceId);
-			pendingChoiceRef.current = { tryoutId, questionId, selectedChoiceId: choiceId };
-			if (pendingChoiceTimerRef.current !== null) clearTimeout(pendingChoiceTimerRef.current);
-			pendingChoiceTimerRef.current = setTimeout(() => void flushRef.current(), 250);
-			return;
-		}
-		if (pendingChoiceTimerRef.current !== null) {
-			clearTimeout(pendingChoiceTimerRef.current);
-			pendingChoiceTimerRef.current = null;
-		}
-		pendingChoiceRef.current = null;
-		saveAnswerMutation.mutate({
-			tryoutId,
-			questionId,
-			answerType: "choice",
-			selectedChoiceId: choiceId,
-		});
-	};
+			),
+		saveAnswer: saveAnswerMutation.mutate,
+		setAnswer,
+	});
 
 	const handleSaveEssayAnswer = (data: { tryoutId: number; questionId: number; essayAnswer: string }) => {
 		debouncedSaveAnswerMutation.debouncedMutate({ ...data, answerType: "essay" as const });
@@ -286,30 +304,11 @@ export function AnswerPanel() {
 						))}
 					</RadioGroup>
 				) : currentQuestion?.type === "multiple_choice_complex" ? (
-					<div className="flex flex-col gap-3">
-						{choices.map((choice) => {
-							const isSelected = selectedComplexIdSet.has(choice.id);
-
-							return (
-								<Item
-									key={choice.id}
-									variant="outline"
-									selected={isSelected}
-									size="lg"
-									className="relative w-full cursor-(--cursor-interactive) touch-manipulation flex-nowrap items-start justify-between text-left"
-									render={(props) => <label {...props}>{props.children}</label>}
-								>
-									<span className="min-w-0 flex-1 break-words whitespace-normal">{choice.content}</span>
-									<Checkbox
-										variant="circle"
-										checked={isSelected}
-										onCheckedChange={() => handleToggleComplexCorrect(choice.id)}
-										className="shrink-0"
-									/>
-								</Item>
-							);
-						})}
-					</div>
+					<ComplexAnswerOptions
+						choices={choices}
+						selectedIds={selectedComplexIdSet}
+						onToggle={handleToggleComplexCorrect}
+					/>
 				) : questionId ? (
 					<EssayForm
 						key={questionId}
@@ -320,6 +319,42 @@ export function AnswerPanel() {
 					/>
 				) : null}
 			</div>
+		</div>
+	);
+}
+
+function ComplexAnswerOptions({
+	choices,
+	selectedIds,
+	onToggle,
+}: {
+	choices: Choice[];
+	selectedIds: Set<number>;
+	onToggle: (choiceId: number) => void;
+}) {
+	return (
+		<div className="flex flex-col gap-3">
+			{choices.map((choice) => {
+				const isSelected = selectedIds.has(choice.id);
+				return (
+					<Item
+						key={choice.id}
+						variant="outline"
+						selected={isSelected}
+						size="lg"
+						className="relative w-full cursor-(--cursor-interactive) touch-manipulation flex-nowrap items-start justify-between text-left"
+						render={(props) => <label {...props}>{props.children}</label>}
+					>
+						<span className="min-w-0 flex-1 break-words whitespace-normal">{choice.content}</span>
+						<Checkbox
+							variant="circle"
+							checked={isSelected}
+							onCheckedChange={() => onToggle(choice.id)}
+							className="shrink-0"
+						/>
+					</Item>
+				);
+			})}
 		</div>
 	);
 }

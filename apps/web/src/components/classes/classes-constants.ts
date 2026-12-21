@@ -1,5 +1,6 @@
 import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
+import type { ContentListItem } from "./classes-types";
 
 const gradeRanges: Record<Exclude<SubjectCategory, "utbk">, [number, number]> = {
 	sd: [1, 6],
@@ -18,4 +19,12 @@ export function validateGradeLevel(category: Exclude<SubjectCategory, "utbk">, g
 		return `Grade level harus antara ${min} dan ${max} untuk kategori ${category.toUpperCase()}`;
 	}
 	return null;
+}
+
+export function isContentCompleted(item: ContentListItem): boolean {
+	const checks: boolean[] = [];
+	if (item.hasVideo) checks.push(item.videoCompleted === true);
+	if (item.hasNote) checks.push(item.noteCompleted === true);
+	if (item.hasPracticeQuestions) checks.push(item.practiceQuestionsCompleted === true);
+	return checks.length > 0 && checks.every(Boolean);
 }

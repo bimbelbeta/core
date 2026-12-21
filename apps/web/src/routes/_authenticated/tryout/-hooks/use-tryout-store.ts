@@ -193,3 +193,18 @@ export function updateTryoutAnswerCache<
 		},
 	};
 }
+
+let pendingChoiceFlusher: (() => Promise<void>) | null = null;
+
+export function registerPendingChoiceFlusher(flusher: () => Promise<void>) {
+	pendingChoiceFlusher = flusher;
+	return () => {
+		if (pendingChoiceFlusher === flusher) {
+			pendingChoiceFlusher = null;
+		}
+	};
+}
+
+export function flushPendingChoice(): Promise<void> {
+	return pendingChoiceFlusher ? pendingChoiceFlusher() : Promise.resolve();
+}

@@ -18,8 +18,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamUnit } from "../-hooks/use-exam-unit";
-import { updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
-import { flushPendingChoice } from "./answer-panel";
+import { flushPendingChoice, updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
 
 export function QuestionFooter() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });

@@ -1,4 +1,4 @@
-import { Radio, RadioGroup as RadioGroupPrimitive, RadioIndicator } from "@ui-sdk/react/radio";
+import { Radio, RadioGroup as RadioGroupPrimitive } from "@ui-sdk/react/radio";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import type { WithClassName } from "./surfaces";
@@ -16,4 +16,4 @@ function RadioGroup<T extends string>({
 	);
 }
 
-export { Radio, RadioGroup, RadioIndicator };
+export { Radio, RadioGroup };
