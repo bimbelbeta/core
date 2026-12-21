@@ -13,6 +13,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 
 const CORS_ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const CORS_ALLOW_HEADERS = "Content-Type, Authorization, Content-Length";
+const CORS_MAX_AGE = "86400";
 
 const allowedOrigins = new Set([
 	process.env.CORS_ORIGIN || "http://localhost:3000",
@@ -29,8 +30,9 @@ function setCorsHeaders(headers: Headers, origin: string, isPreflight = false) {
 	if (isPreflight) {
 		headers.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
 		headers.set("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);
+		headers.set("Access-Control-Max-Age", CORS_MAX_AGE);
 	}
-	if (!headers.get("vary")?.includes("Origin")) {
+	if (!headers.get("vary")?.toLowerCase().includes("origin")) {
 		headers.append("Vary", "Origin");
 	}
 }
@@ -65,7 +67,9 @@ function getPathname(url: string): string {
 	const pathStart = schemeEnd === -1 ? 0 : url.indexOf("/", schemeEnd + 3);
 	if (pathStart === -1) return "/";
 	const queryStart = url.indexOf("?", pathStart);
-	return queryStart === -1 ? url.slice(pathStart) : url.slice(pathStart, queryStart);
+	const hashStart = url.indexOf("#", pathStart);
+	const pathEnd = queryStart === -1 ? hashStart : hashStart === -1 ? queryStart : Math.min(queryStart, hashStart);
+	return pathEnd === -1 ? url.slice(pathStart) : url.slice(pathStart, pathEnd);
 }
 
 function logUnexpectedError(error: unknown) {
