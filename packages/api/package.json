@@ -14,8 +14,7 @@
 		"test:oracles": "vitest run --config vitest.oracle.config.ts"
 	},
 	"devDependencies": {
-		"@bimbelbeta/config": "workspace:*",
-		"esbuild": "^0.28.2"
+		"@bimbelbeta/config": "workspace:*"
 	},
 	"peerDependencies": {
 		"typescript": "^7.1.2"
