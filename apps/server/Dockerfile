@@ -24,7 +24,7 @@ COPY --from=installer /usr/src/app/ .
 COPY . .
 RUN bunx turbo build --filter=server
 
-FROM alpine:3.24 AS runner
+FROM alpine:3.25 AS runner
 RUN apk add --no-cache libstdc++ libgcc
 ENV NODE_ENV=production \
     PORT=3001 \
