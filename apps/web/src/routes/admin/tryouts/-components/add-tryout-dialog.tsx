@@ -106,7 +106,7 @@ export function AddTryoutDialog({
 									</AdminFieldRow>
 								)}
 							</form.AppField>
-							<AdminFieldRow label="Periode Tryout">
+							<AdminFieldRow label="Periode tryout">
 								<DateRangePicker value={dateRange} onValueChange={setDateRange} />
 							</AdminFieldRow>
 						</DialogBody>

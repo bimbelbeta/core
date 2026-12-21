@@ -40,12 +40,12 @@ export function TryoutStartConfirmation({
 			/>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Masukkan Target Universitas</DialogTitle>
+					<DialogTitle>Pilih target universitas</DialogTitle>
 				</DialogHeader>
 				<TargetSelectionForm
-					description="Nantinya, akan kita bandingkan passing grade"
+					description="Skor tryout kamu akan dibandingkan dengan passing grade target ini."
 					onSaved={openSubtestList}
-					submitLabel="Mulai Sekarang"
+					submitLabel="Mulai tryout"
 				/>
 			</DialogContent>
 		</Dialog>

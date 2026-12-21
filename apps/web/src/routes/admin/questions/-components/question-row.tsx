@@ -77,8 +77,8 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 				<AdminDeleteConfirm
 					open={deleteOpen}
 					onOpenChange={setDeleteOpen}
-					title="Hapus Soal"
-					description={`Apakah Anda yakin ingin menghapus soal #${question.id}? Tindakan ini tidak dapat dibatalkan.`}
+					title={`Hapus soal #${question.id}?`}
+					description="Soal ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
 					onConfirm={async () => {
 						await deleteMutation.mutateAsync({ id: question.id });
 					}}

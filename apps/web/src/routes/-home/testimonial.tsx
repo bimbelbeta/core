@@ -22,13 +22,13 @@ export default function Testimonial() {
 		<section id="testimoni" className="bg-background scroll-mt-20 py-12 lg:py-20">
 			<Container variant="flush" className="max-w-7xl">
 				<div className="flex flex-col">
-					<Typography variant="display" as="h2" weight="bold" className="text-center" data-reveal>
+					<Typography variant="display" as="h2" weight="bold" className="text-center">
 						Hasil Nyata dari Strategi Belajar <span className="text-secondary-700">Bimbel Beta</span>
 					</Typography>
 
 					<div className="mt-8 flex flex-wrap justify-center gap-x-10 gap-y-5 lg:mt-6 lg:gap-x-36">
-						{HOME_PAGE_CONTENT.stats.map((stat, index) => (
-							<div key={stat.id} data-reveal={index + 2} className="flex flex-col items-center gap-1 text-center">
+						{HOME_PAGE_CONTENT.stats.map((stat) => (
+							<div key={stat.id} className="flex flex-col items-center gap-1 text-center">
 								<p className="text-secondary-700 text-4xl leading-normal font-bold tabular-nums lg:text-5xl lg:leading-normal">
 									{stat.value}
 								</p>
@@ -37,10 +37,7 @@ export default function Testimonial() {
 						))}
 					</div>
 
-					<div
-						data-reveal
-						className="relative mx-auto mt-8 hidden w-full max-w-292 grid-cols-10 items-center gap-6 lg:mt-17 lg:grid"
-					>
+					<div className="relative mx-auto mt-8 hidden w-full max-w-292 grid-cols-10 items-center gap-6 lg:mt-17 lg:grid">
 						<TestimonialSlot activeIndex={wrapIndex(activeIndex - 1)} className="col-span-3" />
 						<TestimonialSlot activeIndex={activeIndex} featured className="col-span-4" />
 						<TestimonialSlot activeIndex={wrapIndex(activeIndex + 1)} className="col-span-3" />
@@ -57,7 +54,7 @@ export default function Testimonial() {
 						/>
 					</div>
 
-					<div data-reveal className="mt-8 lg:hidden">
+					<div className="mt-8 lg:hidden">
 						<TestimonialSlot activeIndex={activeIndex} featured />
 						<div className="mt-3 flex justify-between">
 							<CarouselArrow direction="previous" onClick={showPrevious} />
@@ -130,7 +127,7 @@ function TestimonialCard({
 		<article
 			aria-hidden={!active}
 			className={cn(
-				"col-start-1 row-start-1 flex flex-col border transition duration-300 ease-out motion-reduce:transition-none",
+				"col-start-1 row-start-1 flex flex-col border transition duration-200 ease-(--ease-out) motion-reduce:transition-none",
 				active ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
 				featured
 					? "bg-primary-300 border-primary-400 min-h-64 gap-5.5 rounded-md p-4 lg:min-h-67 lg:rounded-lg lg:p-6"

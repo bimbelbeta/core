@@ -56,13 +56,13 @@ function RouteComponent() {
 		<AdminPageRoot>
 			<AdminPageHeader>
 				<AdminBackLink to="/admin/classes/$subjectId" params={{ subjectId: subjectId.toString() }}>
-					Kembali ke subject
+					Kembali ke kelas
 				</AdminBackLink>
 				{content.isPending ? (
 					<Skeleton className="h-7 w-48" />
 				) : content.isError ? (
 					<Typography variant="title" tone="destructive">
-						Error: {content.error.message}
+						Gagal memuat konten. Muat ulang halaman dan coba lagi.
 					</Typography>
 				) : (
 					<Typography variant="title">{displayTitle}</Typography>
@@ -74,7 +74,7 @@ function RouteComponent() {
 					<TabsList>
 						<TabsTrigger value="video">Video</TabsTrigger>
 						<TabsTrigger value="notes">Catatan</TabsTrigger>
-						<TabsTrigger value="latihan-soal">Latihan Soal</TabsTrigger>
+						<TabsTrigger value="latihan-soal">Latihan soal</TabsTrigger>
 					</TabsList>
 
 					<TabsContent value={currentTab}>

@@ -2,7 +2,7 @@ import { CaretDownIcon, CheckIcon, CheckSquareIcon, SquareIcon, XCircleIcon } fr
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Typography } from "@/components/ui/typography";
-import { hasTiptapContent } from "@/lib/content-text";
+import { extractTextFromTiptap, hasTiptapContent } from "@/lib/content-text";
 import type { BodyOutputs } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +37,7 @@ function isAnsweredCorrectly(question: ReviewQuestion) {
 export function QuestionReviewItem({ number, question }: { number: number; question: ReviewQuestion }) {
 	const isCorrect = isAnsweredCorrectly(question);
 	const hasDiscussion = hasTiptapContent(question.discussion);
+	const previewText = extractTextFromTiptap(question.content).replaceAll(/\s+/g, " ");
 	const correctChoices = question.choices.filter((choice) => choice.isCorrect);
 	const selectedChoiceIds = new Set(
 		question.userAnswer.selectedChoiceIds ??
@@ -68,8 +69,8 @@ export function QuestionReviewItem({ number, question }: { number: number; quest
 					>
 						{number}
 					</span>
-					<div className="line-clamp-3 min-w-0 flex-1 text-sm sm:line-clamp-2 sm:text-base">
-						<TiptapRenderer content={question.content} className="[&_p]:m-0" />
+					<div className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-medium">
+						{previewText || `Soal ${number}`}
 					</div>
 					{isCorrect ? (
 						<CheckIcon className="size-6 shrink-0" weight="bold" />
@@ -79,7 +80,10 @@ export function QuestionReviewItem({ number, question }: { number: number; quest
 				</div>
 				<div className="text-neutral-1000 mx-2.25 flex h-11.25 items-center justify-between self-stretch rounded-b-sm border border-t-0 border-neutral-200 bg-white px-4.25 text-xs group-data-open/review:rounded-none">
 					Penjelasan
-					<CaretDownIcon className="size-5 transition-transform group-data-open/review:rotate-180" weight="bold" />
+					<CaretDownIcon
+						className="size-5 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
+						weight="bold"
+					/>
 				</div>
 			</CollapsibleTrigger>
 

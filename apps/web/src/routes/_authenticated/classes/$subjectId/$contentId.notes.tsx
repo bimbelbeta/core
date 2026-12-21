@@ -30,9 +30,12 @@ function RouteComponent() {
 		return (
 			<div className="space-y-4">
 				<Typography variant="subtitle3" as="p">
-					Catatan Materi
+					Catatan materi
 				</Typography>
-				<EmptyState />
+				<EmptyState
+					title="Belum ada catatan materi"
+					desc="Catatan untuk materi ini akan muncul di sini setelah tersedia."
+				/>
 			</div>
 		);
 	}
@@ -40,7 +43,7 @@ function RouteComponent() {
 	return (
 		<div className="space-y-6">
 			<Typography variant="subtitle3" as="p">
-				Catatan Materi
+				Catatan materi
 			</Typography>
 
 			<Typography variant="subtitle1" weight="bold" as="h2">

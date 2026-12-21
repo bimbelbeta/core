@@ -126,13 +126,13 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 									)}
 								</form.AppField>
 								<form.AppField name="averageScore">
-									{(field) => <field.TextField label="Skor Rata-rata" optional type="number" placeholder="500" />}
+									{(field) => <field.TextField label="Skor rata-rata" optional type="number" placeholder="500" />}
 								</form.AppField>
 								<form.AppField name="isActive">{(field) => <field.SwitchField label="Status aktif" />}</form.AppField>
 							</DialogBody>
 
 							<DialogFooter>
-								<form.SubmitButton>Simpan Perubahan</form.SubmitButton>
+								<form.SubmitButton>Simpan perubahan</form.SubmitButton>
 							</DialogFooter>
 						</form.Form>
 					</form.AppForm>

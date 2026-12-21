@@ -90,8 +90,8 @@ function LinkedQuestionItem({
 						<Trash className="size-4" />
 					</Button>
 				}
-				title="Hapus Soal?"
-				description="Apakah Anda yakin ingin menghapus soal ini dari konten? Soal tidak akan dihapus dari bank soal."
+				title={`Lepas soal #${question.questionId}?`}
+				description="Soal ini akan dilepas dari konten. Soal di bank soal tetap tersimpan."
 				onConfirm={async () => {
 					await removeMutation.mutateAsync({ id: contentId, questionId: question.questionId });
 				}}

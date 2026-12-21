@@ -58,10 +58,10 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogTrigger render={<Button size="xs" />}>Tambah prodi</DialogTrigger>
+			<DialogTrigger render={<Button size="xs" />}>Tambah program studi</DialogTrigger>
 			<DialogContent size="xl">
 				<DialogHeader>
-					<DialogTitle>Tambah Program Studi</DialogTitle>
+					<DialogTitle>Tambah program studi</DialogTitle>
 					<DialogDescription className="sr-only">Tambah program studi ke universitas ini.</DialogDescription>
 
 					<div className="flex flex-col gap-1 pt-1">
@@ -95,8 +95,8 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 							className="flex min-h-0 flex-1 flex-col"
 						>
 							<TabsList className="shrink-0">
-								<TabsTrigger value="search">Cari Program</TabsTrigger>
-								<TabsTrigger value="create">Buat Baru</TabsTrigger>
+								<TabsTrigger value="search">Cari program</TabsTrigger>
+								<TabsTrigger value="create">Buat baru</TabsTrigger>
 							</TabsList>
 							<TabsContent value="search" className="flex min-h-0 flex-1 flex-col">
 								<SearchProgramTab onProgramSelect={handleProgramSelect} />

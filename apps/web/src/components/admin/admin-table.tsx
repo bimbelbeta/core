@@ -1,4 +1,6 @@
+import { FolderOpenIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { cn } from "@/lib/utils";
@@ -54,6 +56,8 @@ interface AdminTableBodyProps {
 	isError?: boolean;
 	onRetry?: () => void;
 	emptyMessage?: string;
+	emptyDescription?: string;
+	emptyIcon?: React.ReactNode;
 	emptyAction?: React.ReactNode;
 	onResetFilters?: () => void;
 	columns?: number;
@@ -67,7 +71,9 @@ export function AdminTableBody({
 	isEmpty,
 	isError,
 	onRetry,
-	emptyMessage = "Tidak ada data ditemukan.",
+	emptyMessage = "Belum ada data untuk ditampilkan.",
+	emptyDescription,
+	emptyIcon,
 	emptyAction,
 	onResetFilters,
 	columns = 6,
@@ -79,14 +85,20 @@ export function AdminTableBody({
 	if (isError) {
 		return (
 			<TableBody>
-				<TableRow>
-					<TableCell colSpan={colSpan} className="h-32 text-center">
-						<p className="text-destructive">Data gagal dimuat.</p>
-						<div className="mt-3 flex justify-center">
+				<TableRow className="hover:bg-transparent">
+					<TableCell colSpan={colSpan} className="p-0">
+						<Empty className="min-h-48">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<WarningCircleIcon className="text-destructive" />
+								</EmptyMedia>
+								<EmptyTitle className="text-destructive">Data gagal dimuat</EmptyTitle>
+								<EmptyDescription>Periksa koneksi internet lalu coba lagi.</EmptyDescription>
+							</EmptyHeader>
 							<Button variant="outline" size="xs" onClick={onRetry} disabled={!onRetry}>
 								Coba lagi
 							</Button>
-						</div>
+						</Empty>
 					</TableCell>
 				</TableRow>
 			</TableBody>
@@ -111,10 +123,16 @@ export function AdminTableBody({
 			));
 		return (
 			<TableBody>
-				<TableRow>
-					<TableCell colSpan={colSpan} className="h-32 text-center">
-						<p>{emptyMessage}</p>
-						{action && <div className="mt-3 flex justify-center">{action}</div>}
+				<TableRow className="hover:bg-transparent">
+					<TableCell colSpan={colSpan} className="p-0">
+						<Empty className="min-h-48">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">{emptyIcon ?? <FolderOpenIcon />}</EmptyMedia>
+								<EmptyTitle>{emptyMessage}</EmptyTitle>
+								{emptyDescription && <EmptyDescription>{emptyDescription}</EmptyDescription>}
+							</EmptyHeader>
+							{action}
+						</Empty>
 					</TableCell>
 				</TableRow>
 			</TableBody>

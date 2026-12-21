@@ -1,7 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef } from "react";
 import Header from "@/components/shared/header";
-import { useRevealOnScroll } from "@/hooks/use-reveal-on-scroll";
 import { createMeta } from "@/lib/seo-utils";
 import { FAQ } from "./-home/faq";
 import { Features } from "./-home/features";
@@ -23,11 +21,8 @@ export const Route = createFileRoute("/")({
 });
 
 function HomeComponent() {
-	const mainRef = useRef<HTMLElement>(null);
-	useRevealOnScroll(mainRef);
-
 	return (
-		<main ref={mainRef} className="bg-background">
+		<main className="bg-background">
 			<Header />
 			<Hero />
 			<Statement />

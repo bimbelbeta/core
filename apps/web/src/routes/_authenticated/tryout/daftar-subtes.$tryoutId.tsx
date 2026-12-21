@@ -34,8 +34,8 @@ function RouteComponent() {
 		meta: { skipErrorToast: true },
 	});
 	const isTka = tryout !== undefined && tryout.category !== "utbk";
-	const unit = isTka ? "Mapel TKA" : "Subtes";
-	const emptySubtestsMessage = `Belum ada ${isTka ? "mapel TKA" : "subtes"} pada tryout ini.`;
+	const unit = isTka ? "Mapel TKA" : "Subtest";
+	const emptySubtestsMessage = `Belum ada ${isTka ? "mapel TKA" : "subtest"} pada tryout ini.`;
 
 	const startMutation = useMutation(
 		orpc.tryout.start.mutationOptions({

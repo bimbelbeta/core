@@ -70,7 +70,7 @@ function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
 			if (error) {
 				const message =
 					(error.code ? CHANGE_PASSWORD_ERROR_MESSAGES[error.code] : undefined) ??
-					"Gagal mengubah password. Silakan coba lagi.";
+					"Gagal mengubah password. Periksa password saat ini dan coba lagi.";
 				toast.error(message);
 				return;
 			}
@@ -92,7 +92,7 @@ function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
 						{(field) => (
 							<PasswordField
 								name={field.name}
-								label="Password Saat Ini"
+								label="Password saat ini"
 								autoComplete="current-password"
 								value={field.state.value}
 								onBlur={field.handleBlur}
@@ -105,7 +105,7 @@ function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
 						{(field) => (
 							<PasswordField
 								name={field.name}
-								label="Password Baru"
+								label="Password baru"
 								placeholder="Minimal 8 karakter"
 								autoComplete="new-password"
 								value={field.state.value}
@@ -126,7 +126,7 @@ function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
 						{(field) => (
 							<PasswordField
 								name={field.name}
-								label="Ulangi Password Baru"
+								label="Ulangi password baru"
 								placeholder="Ulangi password baru"
 								autoComplete="new-password"
 								value={field.state.value}

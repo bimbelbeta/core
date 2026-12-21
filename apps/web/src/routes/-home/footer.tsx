@@ -26,7 +26,7 @@ export default function Footer() {
 
 			{/* CTA Section */}
 			<div className="relative z-10 flex flex-col items-center gap-7 px-4 py-20">
-				<div data-reveal className="flex flex-col items-center text-center">
+				<div className="flex flex-col items-center text-center">
 					{/* Heading */}
 					<Typography variant="display" as="h2">
 						Satu <span className="text-secondary-700 font-bold">Langkah Kecil</span> Menuju
@@ -41,7 +41,7 @@ export default function Footer() {
 				</div>
 
 				{/* CTA Button */}
-				<Button data-reveal="2" render={<Link to="/login" />}>
+				<Button render={<Link to="/login" />}>
 					Mulai Bersama Bimbel Beta
 					<ArrowRightIcon size={20} weight="bold" />
 				</Button>
@@ -52,7 +52,7 @@ export default function Footer() {
 			<div className="from-primary-400 via-primary-200 pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-linear-to-t to-transparent" />
 
 			{/* Footer Content */}
-			<div data-reveal className="relative z-10 px-10 pt-30 pb-10">
+			<div className="relative z-10 px-10 pt-30 pb-10">
 				<Container className="justify-between sm:flex-row sm:items-end">
 					<div className="flex flex-col gap-3">
 						<div className="flex items-center gap-2.5">

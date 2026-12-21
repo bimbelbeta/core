@@ -15,11 +15,11 @@ import {
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { toast } from "@/components/ui/toast";
 
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
-import { Typography } from "@/components/ui/typography";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { AddSubtestDialog } from "./add-subtest-dialog";
@@ -85,19 +85,22 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 				)}
 
 				{subtests.length === 0 ? (
-					<div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-10 text-center">
-						<div className="bg-muted mb-4 flex size-12 items-center justify-center rounded-full">
-							<FileTextIcon className="text-muted-foreground size-6" />
-						</div>
-						<Typography variant="subtitle2">Belum ada subtest</Typography>
-						<Typography variant="body" tone="muted" className="mt-1 mb-6 max-w-sm">
-							Tryout ini belum memiliki subtest. Tambahkan subtest untuk mulai membuat soal dan mengatur durasi
-							pengerjaan.
-						</Typography>
-						<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
-							Buat Subtest Pertama
-						</Button>
-					</div>
+					<AdminTableRoot>
+						<Empty className="min-h-48">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<FileTextIcon />
+								</EmptyMedia>
+								<EmptyTitle>Belum ada subtest</EmptyTitle>
+								<EmptyDescription>
+									Tambahkan subtest untuk mulai mengisi soal dan mengatur durasi pengerjaan.
+								</EmptyDescription>
+							</EmptyHeader>
+							<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
+								Buat subtest pertama
+							</Button>
+						</Empty>
+					</AdminTableRoot>
 				) : (
 					<AdminTableRoot>
 						<AdminTable>
@@ -150,8 +153,8 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 														<TrashIcon className="size-4" />
 													</Button>
 												}
-												title="Hapus Subtest"
-												description={`Apakah Anda yakin ingin menghapus subtest "${subtest.name}"? Tindakan ini tidak dapat dibatalkan dan semua soal di dalamnya akan terhapus.`}
+												title={`Hapus “${subtest.name}”?`}
+												description="Semua soal di dalam subtest ini ikut terhapus. Kamu tidak dapat membatalkan tindakan ini."
 												onConfirm={async () => {
 													await deleteMutation.mutateAsync({ id: subtest.id });
 												}}

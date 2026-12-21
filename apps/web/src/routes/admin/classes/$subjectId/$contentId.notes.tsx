@@ -80,16 +80,16 @@ function NotesEditorForm({
 
 	return (
 		<div className="flex flex-col gap-3">
-			<AdminContentEditorHeader title="Edit Catatan Materi">
+			<AdminContentEditorHeader title="Edit catatan materi">
 				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
 					Simpan
 				</Button>
 				{hasNote && (
 					<AdminContentDeleteDialog
 						triggerLabel="Hapus"
-						title="Hapus Catatan?"
-						description="Apakah Anda yakin ingin menghapus catatan ini? Tindakan ini tidak dapat dibatalkan."
-						confirmLabel="Hapus"
+						title="Hapus catatan ini?"
+						description="Catatan materi ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
+						confirmLabel="Hapus catatan"
 						onConfirm={async () => {
 							await deleteMutation.mutateAsync({ id: contentId });
 						}}
@@ -99,7 +99,7 @@ function NotesEditorForm({
 
 			<form.AppForm>
 				<form.Form className="space-y-3">
-					<form.AppField name="content">{() => <ContentEditorField label="Catatan Materi" />}</form.AppField>
+					<form.AppField name="content">{() => <ContentEditorField label="Catatan materi" />}</form.AppField>
 				</form.Form>
 			</form.AppForm>
 		</div>

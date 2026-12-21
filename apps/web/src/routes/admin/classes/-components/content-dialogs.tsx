@@ -145,8 +145,8 @@ export function DeleteContentDialog({ item, open, onOpenChange }: DialogProps & 
 		<AdminDeleteConfirm
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Hapus Konten?"
-			description={`Apakah Anda yakin ingin menghapus konten "${item?.title}"? Tindakan ini tidak dapat dibatalkan.`}
+			title={item ? `Hapus “${item.title}”?` : "Hapus konten?"}
+			description="Konten ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
 			onConfirm={async () => {
 				if (item) await mutation.mutateAsync({ id: item.id });
 			}}

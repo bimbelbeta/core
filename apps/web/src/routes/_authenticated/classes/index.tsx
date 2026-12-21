@@ -67,10 +67,15 @@ function RouteComponent() {
 					</div>
 				)}
 
-				{subjectsQuery.isError && <Typography tone="destructive">Error: {subjectsQuery.error.message}</Typography>}
+				{subjectsQuery.isError && (
+					<Typography tone="destructive">Gagal memuat daftar kelas. Muat ulang halaman lalu coba lagi.</Typography>
+				)}
 
 				{subjectsQuery.data && subjectsQuery.data.items.length === 0 && (
-					<EmptyState title="Hasil tidak ditemukan," desc="Coba gunakan keyword lain" />
+					<EmptyState
+						title="Tidak ada kelas ditemukan"
+						desc="Coba ubah kata kunci pencarian atau pilih kategori lain."
+					/>
 				)}
 
 				{subjectsQuery.data && subjectsQuery.data.items.length > 0 && (

@@ -81,7 +81,7 @@ export function HeaderDashboard() {
 	return (
 		<header
 			className={cn(
-				"pt-safe fixed inset-x-0 top-0 z-50 transition duration-200 ease-(--ease-out)",
+				"pt-safe fixed inset-x-0 top-0 z-50 transition-colors duration-200 ease-(--ease-out)",
 				scrolled ? "bg-white/70 shadow-xs backdrop-blur-md" : "bg-transparent",
 			)}
 		>

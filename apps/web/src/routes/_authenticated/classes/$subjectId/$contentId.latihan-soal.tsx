@@ -32,14 +32,17 @@ function RouteComponent() {
 		return (
 			<div className="space-y-4">
 				<Typography variant="subtitle4" as="p" tone="accent">
-					Latihan Soal
+					Latihan soal
 				</Typography>
 
 				<PracticeQuestionHeader content={content.data.title} />
 
 				<hr />
 
-				<EmptyState />
+				<EmptyState
+					title="Belum ada latihan soal"
+					desc="Latihan soal untuk materi ini akan muncul di sini setelah tersedia."
+				/>
 			</div>
 		);
 	}
@@ -47,7 +50,7 @@ function RouteComponent() {
 	return (
 		<div className="space-y-4">
 			<Typography variant="subtitle4" as="p" tone="accent">
-				Latihan Soal
+				Latihan soal
 			</Typography>
 
 			<Typography variant="title" as="h2">

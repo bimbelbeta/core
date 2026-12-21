@@ -106,7 +106,7 @@ export function AddUniversityDialog({
 									},
 								}}
 							>
-								{(field) => <field.CheckboxField label="Autogenerate Slug" />}
+								{(field) => <field.CheckboxField label="Buat slug otomatis" />}
 							</form.AppField>
 							<form.Subscribe selector={(state) => state.values.autoGenerateSlug}>
 								{(autoGenerateSlug) => (

@@ -46,7 +46,7 @@ function SecurityAction({
 			<span className={cn(destructive ? "text-red-200" : "text-foreground")}>{label}</span>
 			<CaretRightIcon
 				weight="bold"
-				className="size-3.5 text-neutral-600 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
+				className="size-3.5 text-neutral-600 transition-transform duration-150 ease-(--ease-out) group-hover:translate-x-0.5"
 			/>
 		</button>
 	);

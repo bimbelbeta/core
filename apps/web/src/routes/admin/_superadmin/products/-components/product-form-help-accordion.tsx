@@ -8,7 +8,7 @@ export function ProductFormHelpAccordion() {
 				<AccordionTrigger className="[&>svg]:hidden">
 					<span className="flex items-start gap-2">
 						<Info className="mt-0.5 size-3.5 shrink-0" />
-						Panduan Varian Produk
+						Panduan varian produk
 					</span>
 				</AccordionTrigger>
 				<AccordionContent>
@@ -22,8 +22,8 @@ export function ProductFormHelpAccordion() {
 							sejak tanggal pembelian.
 						</p>
 						<p>
-							<strong>Credits:</strong> Hanya menambah saldo credits untuk mengerjakan tryout. Tidak memberikan akses
-							premium, dan credits tidak pernah kedaluwarsa.
+							<strong>Kredit:</strong> Hanya menambah saldo kredit untuk mengerjakan tryout. Tidak memberikan akses
+							premium, dan kredit tidak pernah kedaluwarsa.
 						</p>
 					</div>
 				</AccordionContent>
@@ -33,7 +33,7 @@ export function ProductFormHelpAccordion() {
 				<AccordionTrigger className="[&>svg]:hidden">
 					<span className="flex items-start gap-2">
 						<Warning className="text-destructive mt-0.5 size-3.5 shrink-0" />
-						Penting: Pemrosesan Transaksi
+						Pemrosesan transaksi
 					</span>
 				</AccordionTrigger>
 				<AccordionContent>
@@ -44,7 +44,7 @@ export function ProductFormHelpAccordion() {
 							berakhirnya dihitung otomatis sesuai varian.
 						</p>
 						<p>
-							<strong>Credits:</strong> Saldo credits pelanggan langsung bertambah, tanpa mengubah status premiumnya.
+							<strong>Kredit:</strong> Saldo kredit pelanggan langsung bertambah, tanpa mengubah status premiumnya.
 						</p>
 					</div>
 				</AccordionContent>

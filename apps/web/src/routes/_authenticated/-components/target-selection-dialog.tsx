@@ -141,7 +141,7 @@ export function TargetSelectionForm({
 		defaultValues,
 		onSubmit: async ({ value }) => {
 			if (!value.universityId || !value.studyProgramId) {
-				toast.error("Mohon pilih universitas dan program studi");
+				toast.error("Pilih universitas dan program studi terlebih dahulu.");
 				return;
 			}
 			await updateMutation.mutateAsync({
@@ -198,7 +198,7 @@ export function TargetSelectionForm({
 								</Select>
 								{universities?.items && universities.items.length < 1 && (
 									<Typography variant="caption" tone="destructive">
-										Belum ada data Universitas. Silahkan coba lagi nanti
+										Belum ada daftar universitas. Coba muat ulang halaman nanti.
 									</Typography>
 								)}
 							</div>
@@ -271,7 +271,7 @@ function StudyProgramField({
 	return (
 		<div className="space-y-2">
 			<Label htmlFor={name}>
-				Program Studi
+				Program studi
 				{isFetching && <Spinner className="inline size-3" />}
 			</Label>
 			<Select
@@ -292,7 +292,7 @@ function StudyProgramField({
 			</Select>
 			{studyPrograms?.items && studyPrograms.items.length < 1 && (
 				<Typography variant="caption" tone="destructive">
-					Belum ada data Program Studi untuk Universitas ini. Silahkan coba lagi nanti
+					Belum ada daftar program studi untuk universitas ini. Pilih universitas lain atau coba lagi nanti.
 				</Typography>
 			)}
 		</div>

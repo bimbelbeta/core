@@ -24,7 +24,7 @@ export function TryoutTabs({ level, activeTab }: { level: "tka" | "utbk"; active
 						resetScroll={false}
 						aria-current={tab.value === activeTab ? "page" : undefined}
 						className={cn(
-							"rounded-default inline-flex h-10 items-center border px-4 text-sm font-medium transition-colors",
+							"rounded-default inline-flex h-10 items-center border px-4 text-sm font-medium transition duration-150 ease-(--ease-out) active:scale-97",
 							tab.value === activeTab
 								? "border-secondary-700 bg-secondary-700 text-white"
 								: "border-primary-300 text-primary-800 hover:bg-primary-100 bg-white",

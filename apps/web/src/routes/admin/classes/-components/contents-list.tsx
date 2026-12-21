@@ -1,11 +1,11 @@
-import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { FileTextIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
-import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemActions, ItemContent, ItemHeader, ItemTitle } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
@@ -149,12 +149,21 @@ export function ContentsList({
 			)}
 
 			{(!items || items.length === 0) && (
-				<EmptyState
-					title={searchQuery ? "Tidak ada hasil" : "Belum ada konten"}
-					desc={
-						searchQuery ? `Tidak ada konten yang cocok dengan "${searchQuery}".` : "Tambahkan konten untuk subject ini."
-					}
-				/>
+				<div className="bg-card rounded-lg border">
+					<Empty className="min-h-48">
+						<EmptyHeader>
+							<EmptyMedia variant="icon">
+								<FileTextIcon />
+							</EmptyMedia>
+							<EmptyTitle>{searchQuery ? "Tidak ada hasil" : "Belum ada konten"}</EmptyTitle>
+							<EmptyDescription>
+								{searchQuery
+									? `Tidak ada konten yang cocok dengan "${searchQuery}".`
+									: "Tambahkan konten untuk kelas ini."}
+							</EmptyDescription>
+						</EmptyHeader>
+					</Empty>
+				</div>
 			)}
 
 			{items.length > 0 && (
@@ -173,7 +182,7 @@ export function ContentsList({
 			{hasMore && onLoadMore && (
 				<div className="flex justify-center">
 					<Button size="xs" type="button" variant="outline" onClick={onLoadMore}>
-						Muat Lebih Banyak
+						Muat lebih banyak
 					</Button>
 				</div>
 			)}

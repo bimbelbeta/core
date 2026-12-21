@@ -48,7 +48,7 @@ export function useMidtrans() {
 
 	const handlePurchase = async (slug: string) => {
 		if (!FEATURE_FLAGS.payments) {
-			toast.info("Pembayaran belum tersedia. Segera hadir.");
+			toast.info("Fitur pembayaran segera hadir.");
 			return;
 		}
 
@@ -57,7 +57,7 @@ export function useMidtrans() {
 			if (data.token) {
 				const snap = window.snap;
 				if (!snap) {
-					toast.error("Layanan pembayaran belum siap. Muat ulang halaman dan coba lagi.");
+					toast.error("Layanan pembayaran belum siap. Muat ulang halaman lalu coba lagi.");
 					return;
 				}
 				snap.pay(data.token, {
@@ -70,7 +70,7 @@ export function useMidtrans() {
 						toast.info("Menunggu pembayaran...");
 					},
 					onError: () => {
-						toast.error("Pembayaran gagal. Silakan coba lagi.");
+						toast.error("Pembayaran gagal diproses. Coba metode pembayaran lain atau ulangi.");
 					},
 					onClose: () => {
 						toast.warning("Pembayaran dibatalkan.");
@@ -79,12 +79,8 @@ export function useMidtrans() {
 			} else {
 				window.location.assign(data.redirectUrl);
 			}
-		} catch (error) {
-			if (error instanceof Error) {
-				toast.error(error.message);
-			} else {
-				toast.error("Terjadi kesalahan. Silakan coba lagi.");
-			}
+		} catch {
+			toast.error("Gagal memproses pembayaran. Periksa koneksi internet dan coba lagi.");
 		}
 	};
 

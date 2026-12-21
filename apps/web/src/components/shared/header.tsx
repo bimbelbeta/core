@@ -33,7 +33,7 @@ export default function Header() {
 	return (
 		<header
 			className={cn(
-				"pt-safe fixed inset-x-0 top-0 z-50 transition-colors duration-200 ease-out",
+				"pt-safe fixed inset-x-0 top-0 z-50 transition-colors duration-200 ease-(--ease-out)",
 				scrolled ? "bg-white/80 shadow-xs backdrop-blur-md" : "bg-transparent",
 			)}
 		>

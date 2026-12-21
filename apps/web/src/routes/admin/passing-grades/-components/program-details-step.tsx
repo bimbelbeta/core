@@ -87,7 +87,7 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack,
 					</Select>
 				</AdminFieldRow>
 
-				<AdminFieldRow label="Skor Rata-rata" htmlFor="averageScore" optional>
+				<AdminFieldRow label="Skor rata-rata" htmlFor="averageScore" optional>
 					<Input
 						id="averageScore"
 						type="number"
@@ -104,7 +104,7 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack,
 					Kembali
 				</Button>
 				<Button size="xs" isPending={isLinking} onClick={handleSubmit}>
-					Tambah prodi
+					Tambah program studi
 				</Button>
 			</DialogFooter>
 		</>

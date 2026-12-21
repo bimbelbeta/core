@@ -4,8 +4,8 @@ import { Typography } from "@/components/ui/typography";
 
 export function EmptyState({
 	icon,
-	title = "Ups, kontennya belum tersedia",
-	desc = "Tunggu kontennya diracik dulu ya!",
+	title = "Belum ada konten",
+	desc = "Konten akan muncul di sini setelah tersedia.",
 	action,
 }: {
 	icon?: ReactNode;

@@ -37,7 +37,7 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 						<button
 							type="button"
 							onClick={() => onPick(image.url)}
-							className="hover:border-secondary-700 focus-visible:ring-ring/50 flex w-full cursor-(--cursor-interactive) flex-col overflow-hidden rounded-lg border bg-white text-left transition duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-97"
+							className="hover:border-secondary-700 focus-visible:ring-ring/50 flex w-full cursor-(--cursor-interactive) flex-col overflow-hidden rounded-lg border bg-white text-left transition-[border-color,transform] duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-97"
 						>
 							<img
 								src={image.url}
@@ -46,7 +46,7 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 								referrerPolicy="no-referrer"
 								className="bg-muted aspect-video w-full object-contain"
 							/>
-							<span className="text-muted-foreground line-clamp-2 px-2 py-1.5 text-xs">
+							<span className="text-muted-foreground line-clamp-2 px-2 py-1.5 text-xs tabular-nums">
 								#{image.questionId} · {image.questionPreview}
 							</span>
 						</button>
@@ -95,7 +95,7 @@ export function ImageGalleryDialog({ editor }: { editor: Editor }) {
 						<Input
 							value={search}
 							onChange={(event) => setSearch(event.target.value)}
-							placeholder="Cari berdasarkan isi soal atau URL..."
+							placeholder="Cari soal atau URL"
 							className="pl-9"
 						/>
 					</div>

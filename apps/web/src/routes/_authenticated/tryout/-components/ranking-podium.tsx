@@ -12,7 +12,7 @@ const MEDAL_STYLES = {
 		disc: "/images/ranking/disc-gold.svg",
 		ring: "/images/ranking/ring-gold.svg",
 		digit: "text-gold-600",
-		pillar: "from-gold-100 to-gold-200 h-36 sm:h-92",
+		pillar: "from-gold-100 to-gold-200 h-36 sm:h-68",
 		name: "text-gold-800",
 		plate: "text-gold-800",
 		base: "bg-gold-300",
@@ -60,11 +60,19 @@ export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 						<MedalBadge medal={medal} rank={entry.rank} />
 						<div
 							className={cn(
-								"flex w-22 flex-col items-center gap-2.5 rounded-t-md bg-linear-to-b px-2.5 pt-4 sm:w-28",
+								"flex w-22 flex-col items-center gap-2.5 rounded-t-md bg-linear-to-b px-2 pt-4 sm:w-30 sm:px-2.5",
 								style.pillar,
 							)}
 						>
-							<span className={cn("max-w-full truncate text-sm", style.name)}>{entry.name}</span>
+							<span
+								title={entry.name}
+								className={cn(
+									"line-clamp-2 w-full text-center text-xs leading-tight break-words sm:text-sm",
+									style.name,
+								)}
+							>
+								{entry.name}
+							</span>
 							<span
 								className={cn(
 									"flex w-full items-center justify-center rounded-lg bg-white/70 px-2 py-0.5 text-base font-bold tabular-nums sm:text-xl",
@@ -95,7 +103,7 @@ export function RankingPodiumSkeleton() {
 						<MedalBadge medal={medal} rank={rank} />
 						<div
 							className={cn(
-								"flex w-22 flex-col items-center gap-2.5 rounded-t-md bg-linear-to-b px-2.5 pt-4 sm:w-28",
+								"flex w-22 flex-col items-center gap-2.5 rounded-t-md bg-linear-to-b px-2 pt-4 sm:w-30 sm:px-2.5",
 								style.pillar,
 							)}
 						>

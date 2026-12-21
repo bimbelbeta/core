@@ -43,7 +43,7 @@ function DialogContent({
 			>
 				{children}
 				{showCloseButton && (
-					<DialogClosePrimitive className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring absolute top-2.5 right-2.5 inline-flex size-7 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+					<DialogClosePrimitive className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring absolute top-2.5 right-2.5 inline-flex size-7 items-center justify-center rounded-lg transition-[color,background-color,transform] duration-150 ease-(--ease-out) focus-visible:ring-2 focus-visible:outline-hidden active:scale-95 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
 						<XIcon weight="bold" />
 						<span className="sr-only">Tutup</span>
 					</DialogClosePrimitive>

@@ -6,7 +6,7 @@ export function Features() {
 	return (
 		<section id="features" className="bg-background scroll-mt-20 overflow-x-hidden pb-20 xl:pb-40">
 			<Container variant="flush">
-				<Typography variant="display" as="h2" className="text-center" data-reveal>
+				<Typography variant="display" as="h2" className="text-center">
 					<span className="text-secondary-700 font-semibold">Bimbel Beta</span> Punya Solusinya
 				</Typography>
 				<div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
@@ -21,10 +21,7 @@ export function Features() {
 
 function FeatureOne() {
 	return (
-		<div
-			data-reveal="2"
-			className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-t from-neutral-100 via-66% p-5 text-center transition-transform duration-200 ease-out hover:-translate-y-1 md:mx-0 md:max-w-none md:p-6"
-		>
+		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-t from-neutral-100 via-66% p-5 text-center md:mx-0 md:max-w-none md:p-6">
 			<Typography variant="subtitle2" as="h3">
 				{" "}
 				<span className="text-primary-900 font-semibold">Latihan Soal</span> dengan{" "}
@@ -45,10 +42,7 @@ function FeatureOne() {
 
 function FeatureTwo() {
 	return (
-		<div
-			data-reveal="3"
-			className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-t from-neutral-100 via-66% p-5 text-center transition-transform duration-200 ease-out hover:-translate-y-1 md:mx-0 md:max-w-none md:p-6"
-		>
+		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-t from-neutral-100 via-66% p-5 text-center md:mx-0 md:max-w-none md:p-6">
 			<Typography variant="subtitle2" as="h3">
 				Simulasi <span className="text-primary-900 font-semibold">UTBK & Ranking</span> Nasional
 			</Typography>
@@ -69,10 +63,7 @@ function FeatureTwo() {
 
 function FeatureThree() {
 	return (
-		<div
-			className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-r from-neutral-100 via-66% p-5 text-center transition-transform duration-200 ease-out hover:-translate-y-1 md:mx-0 md:max-w-none md:p-6 last:md:col-span-2 last:md:text-left"
-			data-reveal
-		>
+		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-r from-neutral-100 via-66% p-5 text-center md:mx-0 md:max-w-none md:p-6 last:md:col-span-2 last:md:text-left">
 			<Typography variant="subtitle2" as="h3" className="md:max-w-xs">
 				<span className="text-primary-900 font-semibold">Materi Video & Modul</span> yang Terstruktur Rapi
 			</Typography>

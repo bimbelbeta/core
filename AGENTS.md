@@ -80,6 +80,10 @@ See `docs/adr/0001-feature-sliced-api-layers.md` and `docs/adr/0003-fixed-file-n
 - **Indonesian** for all user-facing errors, consistent across routers
 - Arktype handles input validation at contract level; no ad-hoc `if` checks in handlers
 
+### UI writing
+
+Buttons are the verb and the thing ("Simpan perubahan", "Hapus tryout"), errors say what happened and how to fix it (no raw `error.message` or codes on screen), destructive confirmations name the thing and repeat the verb (no "Apakah Anda yakin?"), empty states say what goes here and offer the next step, toasts lead with the thing and a past-tense verb, Sentence case, numerals, no "mohon"/"silakan" in controls. Terms, names, and glossary rules (aligned with `GLOSSARY.md`: **Tryout availability**, **Tryout level**): `ux-writing.json`. Check with `node ~/.agents/skills/ux-writing/scripts/check-ux-writing.mjs apps packages`.
+
 ### Pagination
 
 - **All list endpoints: cursor-based pagination**, `{ items, pageInfo }` response

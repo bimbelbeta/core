@@ -1,11 +1,11 @@
-import { Plus } from "@phosphor-icons/react";
+import { ListChecksIcon, Plus } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
-import { EmptyState } from "@/components/shared/empty-state";
 import Loader from "@/components/shared/loader";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
@@ -90,17 +90,17 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col gap-3">
-			<AdminContentEditorHeader title="Edit Latihan Soal">
+			<AdminContentEditorHeader title="Edit latihan soal">
 				<Button type="button" variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
 					<Plus className="mr-1 size-4" />
 					Tambah soal
 				</Button>
 				{hasQuestions && (
 					<AdminContentDeleteDialog
-						triggerLabel="Hapus Semua"
-						title="Hapus Semua Latihan Soal?"
-						description="Apakah Anda yakin ingin menghapus semua latihan soal dari konten ini? Soal tidak akan dihapus dari bank soal."
-						confirmLabel="Hapus Semua"
+						triggerLabel="Hapus semua"
+						title="Hapus semua latihan soal?"
+						description="Semua tautan latihan soal akan dilepas dari konten ini. Soal di bank soal tetap tersimpan."
+						confirmLabel="Hapus semua"
 						onConfirm={async () => {
 							await unlinkAllMutation.mutateAsync({ id: contentId });
 						}}
@@ -113,12 +113,20 @@ function RouteComponent() {
 			{hasQuestions ? (
 				<LinkedQuestionsList contentId={contentId} questions={questions} />
 			) : (
-				<div className="flex flex-col items-center justify-center gap-3 py-10">
-					<EmptyState title="Belum ada latihan soal" desc="Tambahkan soal dari bank soal untuk konten ini" />
-					<Button size="xs" type="button" onClick={() => setPickerOpen(true)}>
-						<Plus className="mr-1 size-4" />
-						Tambah soal
-					</Button>
+				<div className="bg-card rounded-lg border">
+					<Empty className="min-h-48">
+						<EmptyHeader>
+							<EmptyMedia variant="icon">
+								<ListChecksIcon />
+							</EmptyMedia>
+							<EmptyTitle>Belum ada latihan soal</EmptyTitle>
+							<EmptyDescription>Tambahkan soal dari bank soal untuk konten ini.</EmptyDescription>
+						</EmptyHeader>
+						<Button size="xs" type="button" onClick={() => setPickerOpen(true)}>
+							<Plus className="mr-1 size-4" />
+							Tambah soal
+						</Button>
+					</Empty>
 				</div>
 			)}
 

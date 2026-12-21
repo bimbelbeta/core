@@ -232,8 +232,8 @@ function RouteComponent() {
 				onOpenChange={(open) => {
 					if (!open) setDeleteProgramId(null);
 				}}
-				title="Hapus Program Studi?"
-				description="Anda yakin ingin menghapus program studi dari universitas ini? Tindakan ini tidak dapat dibatalkan."
+				title="Hapus program studi?"
+				description="Program studi ini akan dihapus dari universitas. Kamu tidak dapat membatalkan tindakan ini."
 				onConfirm={async () => {
 					if (deleteProgramId !== null) await deleteProgram.mutateAsync({ id: deleteProgramId });
 				}}

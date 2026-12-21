@@ -40,8 +40,12 @@ export function SubjectList({
 				!isLoading &&
 				!error && (
 					<EmptyState
-						title="Tidak ada subject yang ditemukan"
-						desc="Coba cari dengan kata kunci lain atau hubungi admin."
+						title={searchQuery ? `Tidak ada kelas untuk "${searchQuery}"` : "Belum ada kelas"}
+						desc={
+							searchQuery
+								? "Coba kata kunci lain atau hapus pencarian."
+								: "Kelas belajar yang tersedia akan muncul di sini."
+						}
 					/>
 				)
 			)}

@@ -12,6 +12,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Item } from "@/components/ui/item";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -150,12 +151,19 @@ export function AdminQuestionPickerDialog({
 								<Spinner />
 							</div>
 						) : questions.length === 0 ? (
-							<div className="text-muted-foreground flex flex-col items-center justify-center py-8">
-								<p>Tidak ada soal ditemukan</p>
-								{excludeIds && excludeIds.length > 0 && (
-									<p className="text-meta mt-1">({excludeIds.length} soal sudah ditambahkan)</p>
-								)}
-							</div>
+							<Empty className="min-h-40">
+								<EmptyHeader>
+									<EmptyMedia variant="icon">
+										<MagnifyingGlassIcon />
+									</EmptyMedia>
+									<EmptyTitle>Tidak ada soal ditemukan</EmptyTitle>
+									<EmptyDescription>
+										{excludeIds && excludeIds.length > 0
+											? `${excludeIds.length} soal sudah ditambahkan. Coba kata kunci atau filter lain.`
+											: "Coba ubah kata kunci pencarian atau filter."}
+									</EmptyDescription>
+								</EmptyHeader>
+							</Empty>
 						) : (
 							<div className="space-y-2">
 								{questions.map((question) => {

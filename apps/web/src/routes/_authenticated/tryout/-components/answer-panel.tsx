@@ -229,7 +229,7 @@ export function AnswerPanel() {
 									<span className="min-w-0 flex-1 break-words whitespace-normal">{choice.content}</span>
 									<span
 										className={cn(
-											"flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+											"flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition duration-150 ease-(--ease-out) active:scale-95",
 											isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background",
 										)}
 									>

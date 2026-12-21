@@ -53,7 +53,7 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 		>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Edit Role</DialogTitle>
+					<DialogTitle>Edit role</DialogTitle>
 				</DialogHeader>
 				<DialogBody>
 					<DialogDescription>Ubah role untuk user "{userName}"</DialogDescription>

@@ -69,7 +69,7 @@ export function AddSubtestDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent size="lg" aria-describedby={undefined}>
 				<DialogHeader>
-					<DialogTitle>Tambah Subtest</DialogTitle>
+					<DialogTitle>Tambah subtest</DialogTitle>
 				</DialogHeader>
 				<form.AppForm>
 					<form.Form className="flex min-h-0 flex-1 flex-col">
@@ -81,13 +81,13 @@ export function AddSubtestDialog({
 							<form.AppField name="duration">{(field) => <field.NumberField label="Durasi (menit)" />}</form.AppField>
 							<form.AppField name="questionOrder">
 								{(field) => (
-									<field.SelectField label="Urutan Soal" placeholder="Pilih urutan" options={questionOrderOptions} />
+									<field.SelectField label="Urutan soal" placeholder="Pilih urutan" options={questionOrderOptions} />
 								)}
 							</form.AppField>
 						</DialogBody>
 
 						<DialogFooter>
-							<form.SubmitButton>Tambah Subtest</form.SubmitButton>
+							<form.SubmitButton>Tambah subtest</form.SubmitButton>
 						</DialogFooter>
 					</form.Form>
 				</form.AppForm>

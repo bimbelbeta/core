@@ -64,7 +64,7 @@ export function ContentList({
 
 			{!items || items.length === 0 ? (
 				!isLoading && !error ? (
-					<EmptyState />
+					<EmptyState title="Belum ada materi" desc="Materi untuk kelas ini akan muncul di sini setelah tersedia." />
 				) : null
 			) : (
 				<div className="space-y-2">
@@ -85,7 +85,7 @@ export function ContentList({
 			{hasMore && onLoadMore && (
 				<div className="flex justify-center pt-4">
 					<Button type="button" variant="outline" onClick={onLoadMore}>
-						Muat Lebih Banyak
+						Muat lebih banyak
 					</Button>
 				</div>
 			)}

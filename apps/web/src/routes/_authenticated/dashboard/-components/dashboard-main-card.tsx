@@ -70,7 +70,7 @@ export function DashboardMainCard({
 				<span
 					aria-hidden
 					className={cn(
-						"text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-full shadow-xs transition-transform group-hover:translate-x-0.5 sm:size-10",
+						"text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-full shadow-xs transition-transform duration-150 ease-(--ease-out) group-hover:translate-x-0.5 sm:size-10",
 						ACCENT_BUTTON_CLASSES[accent],
 					)}
 				>

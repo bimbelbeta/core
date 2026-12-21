@@ -89,7 +89,7 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 							aria-pressed={filter === option.value}
 							onClick={() => setFilter(option.value)}
 							className={cn(
-								"rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+								"rounded-full border px-3 py-1.5 text-xs font-medium transition duration-150 ease-(--ease-out) active:scale-97",
 								filter === option.value
 									? "border-secondary-700 bg-secondary-100/50 text-secondary-800"
 									: "text-muted-foreground hover:border-secondary-700 border-neutral-200 bg-white",
@@ -115,11 +115,11 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 								<TrayIcon className="size-8" />
 							</span>
 						}
-						title={`Belum ada TryOut ${level.toUpperCase()} yang tersedia`}
-						desc={`Paket TryOut ${level.toUpperCase()} baru sedang disiapkan. Cek kembali jadwal berikutnya atau lihat riwayat hasil tryoutmu.`}
+						title={`Belum ada tryout ${level.toUpperCase()} yang tersedia`}
+						desc={`Paket tryout ${level.toUpperCase()} baru sedang disiapkan. Cek kembali jadwal berikutnya atau lihat riwayat hasilmu.`}
 						action={
 							<Button render={<Link to="/tryout" search={{ level, tab: "hasil" }} resetScroll={false} />}>
-								Lihat Hasil TryOut
+								Lihat hasil tryout
 							</Button>
 						}
 					/>

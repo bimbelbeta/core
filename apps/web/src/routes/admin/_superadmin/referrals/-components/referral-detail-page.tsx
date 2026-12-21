@@ -1,5 +1,5 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
-import { CrownIcon } from "@phosphor-icons/react";
+import { CrownIcon, UsersIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import {
@@ -23,6 +23,7 @@ import {
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
 import { Copyable } from "@/components/ui/copyable";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { Typography } from "@/components/ui/typography";
@@ -55,22 +56,22 @@ export function ReferralDetailPage() {
 				</AdminPageHeader>
 				<AdminPageContent>
 					<div className="grid gap-4 md:grid-cols-2">
-						<AdminSection title="Informasi Kode">
-							<AdminInfoListSkeleton labels={["Penggunaan", "Durasi Premium", "Berlaku Hingga"]} />
+						<AdminSection title="Informasi kode">
+							<AdminInfoListSkeleton labels={["Penggunaan", "Durasi premium", "Berlaku hingga"]} />
 						</AdminSection>
 						<AdminSection title="Ringkasan">
 							<AdminInfoListSkeleton labels={["Total pengguna", "Pengguna premium aktif"]} />
 						</AdminSection>
 					</div>
-					<AdminSection title="Pengguna yang Menukarkan Kode">
+					<AdminSection title="Pengguna yang menukarkan kode">
 						<AdminTableRoot>
 							<AdminTable>
 								<AdminTableHeader>
 									<AdminTableHead>Nama</AdminTableHead>
 									<AdminTableHead>Email</AdminTableHead>
-									<AdminTableHead>Status Premium</AdminTableHead>
-									<AdminTableHead>Premium Berakhir</AdminTableHead>
-									<AdminTableHead>Ditukar Pada</AdminTableHead>
+									<AdminTableHead>Status premium</AdminTableHead>
+									<AdminTableHead>Premium berakhir</AdminTableHead>
+									<AdminTableHead>Ditukar pada</AdminTableHead>
 								</AdminTableHeader>
 								<AdminTableBody columns={5} isLoading loadingRows={4}>
 									{null}
@@ -112,7 +113,7 @@ export function ReferralDetailPage() {
 
 			<AdminPageContent>
 				<div className="grid gap-4 md:grid-cols-2">
-					<AdminSection title="Informasi Kode">
+					<AdminSection title="Informasi kode">
 						<div className="bg-card text-meta flex flex-col gap-2 rounded-lg border p-3">
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Penggunaan</span>
@@ -148,20 +149,28 @@ export function ReferralDetailPage() {
 					</AdminSection>
 				</div>
 
-				<AdminSection title="Pengguna yang Menukarkan Kode">
+				<AdminSection title="Pengguna yang menukarkan kode">
 					{items.length === 0 ? (
-						<div className="bg-card flex min-h-48 items-center justify-center rounded-lg border">
-							<Typography tone="muted">Belum ada pengguna yang menukarkan kode ini.</Typography>
-						</div>
+						<AdminTableRoot>
+							<Empty className="min-h-48">
+								<EmptyHeader>
+									<EmptyMedia variant="icon">
+										<UsersIcon />
+									</EmptyMedia>
+									<EmptyTitle>Belum ada pengguna</EmptyTitle>
+									<EmptyDescription>Pengguna yang menukarkan kode referal ini akan tampil di sini.</EmptyDescription>
+								</EmptyHeader>
+							</Empty>
+						</AdminTableRoot>
 					) : (
 						<AdminTableRoot>
 							<AdminTable>
 								<AdminTableHeader>
 									<AdminTableHead>Nama</AdminTableHead>
 									<AdminTableHead>Email</AdminTableHead>
-									<AdminTableHead>Status Premium</AdminTableHead>
-									<AdminTableHead>Premium Berakhir</AdminTableHead>
-									<AdminTableHead>Ditukar Pada</AdminTableHead>
+									<AdminTableHead>Status premium</AdminTableHead>
+									<AdminTableHead>Premium berakhir</AdminTableHead>
+									<AdminTableHead>Ditukar pada</AdminTableHead>
 								</AdminTableHeader>
 								<AdminTableBody columns={5}>
 									{items.map((item) => (
