@@ -1736,9 +1736,7 @@ oracleProperty({
 			history.invalidKind === "not-started-row"
 				? {
 						...base,
-						subtestAttempts: [
-							{ ...requireAt(base.subtestAttempts, 0, "base subtestAttempts"), status: "not_started" },
-						],
+						subtestAttempts: [{ ...requireAt(base.subtestAttempts, 0, "base subtestAttempts"), status: "not_started" }],
 					}
 				: history.invalidKind === "finished-attempt-ongoing-row"
 					? { ...base, attemptStatus: "finished" }
