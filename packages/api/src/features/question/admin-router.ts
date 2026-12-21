@@ -30,6 +30,10 @@ const listImages = admin.admin.tryout.questions.listImages.handler(async ({ inpu
 	return await questionService.getQuestionImages(input);
 });
 
+const createImageUpload = admin.admin.tryout.questions.createImageUpload.handler(({ input }) => {
+	return questionService.createImageUpload(input);
+});
+
 const createChoice = admin.admin.tryout.questions.createChoice.handler(async ({ input }) => {
 	const { id } = await questionService.createChoice(input);
 	return { message: "Choice berhasil dibuat", id };
@@ -52,6 +56,7 @@ export const questionAdminRouter = {
 	update,
 	remove,
 	listImages,
+	createImageUpload,
 	createChoice,
 	updateChoice,
 	removeChoice,

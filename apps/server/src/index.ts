@@ -1,6 +1,3 @@
-import { handleRequest, RejectUpload, route } from "@better-upload/server";
-import type { Router } from "@better-upload/server";
-import { custom } from "@better-upload/server/clients";
 import { createContext } from "@bimbelbeta/api/context";
 import { runScheduledJobs } from "@bimbelbeta/api/cron";
 import { arkTypeToJsonSchemaConverter } from "@bimbelbeta/api/lib/openapi";
@@ -17,40 +14,6 @@ import { Hono } from "hono";
 import type { MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
-
-async function requireAdminUpload({ req }: { req: Request }) {
-	const session = await auth.api.getSession({ headers: req.headers, query: { disableCookieCache: true } });
-	const role = session?.user.role;
-	if (role !== "admin" && role !== "superadmin") {
-		throw new RejectUpload("Akses ditolak");
-	}
-}
-
-function createS3Router(): Router {
-	return {
-		client: custom({
-			host: process.env.S3_ENDPOINT || "",
-			region: "us-east-1",
-			accessKeyId: process.env.S3_ACCESS_KEY || "",
-			secretAccessKey: process.env.S3_SECRET_KEY || "",
-			secure: process.env.S3_SECURE === "true",
-			forcePathStyle: true,
-		}),
-		bucketName: process.env.S3_BUCKET || "temp",
-		routes: {
-			tryout: route({
-				fileTypes: ["image/*"],
-				maxFileSize: 1024 * 1024 * 5,
-				onBeforeUpload: requireAdminUpload,
-			}),
-			question: route({
-				fileTypes: ["image/*"],
-				maxFileSize: 1024 * 1024 * 5,
-				onBeforeUpload: requireAdminUpload,
-			}),
-		},
-	};
-}
 
 function getCorsOrigins(): string[] {
 	return [
@@ -99,18 +62,8 @@ export const rpcHandler = new RPCHandler(appRouter, {
 	interceptors: [onError(logUnexpectedError)],
 });
 
-let cachedS3Router: ReturnType<typeof createS3Router> | null = null;
-function getS3Router() {
-	cachedS3Router ??= createS3Router();
-	return cachedS3Router;
-}
-
 app.get("/", (context) => {
 	return context.text("OK");
-});
-
-app.post("/upload", async (context) => {
-	return handleRequest(context.req.raw, getS3Router());
 });
 
 function createOrpcHandler(

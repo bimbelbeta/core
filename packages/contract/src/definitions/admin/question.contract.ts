@@ -115,6 +115,16 @@ export const adminQuestionContract = {
 				pageInfo: PageInfoSchema,
 			}),
 		),
+	createImageUpload: oc
+		.route({ path: "/admin/questions/images/uploads", method: "POST", tags: ["Admin - Questions"] })
+		.input(
+			type({
+				name: "0 < string <= 255",
+				type: /^image\/[\w.+-]+$/,
+				size: "0 < number.integer <= 5242880",
+			}),
+		)
+		.output(type({ uploadUrl: "string", url: "string" })),
 	createChoice: oc
 		.route({ path: "/admin/questions/{questionId}/choices", method: "POST", tags: ["Admin - Questions"] })
 		.input(type({ questionId: "number", content: "string", isCorrect: "boolean" }))

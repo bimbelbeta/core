@@ -37,7 +37,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { getApiUrl } from "@/lib/orpc";
+import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { createTiptapExtensions } from "./extensions";
 import { ImageGalleryDialog } from "./image-gallery-dialog";
@@ -95,13 +95,6 @@ type ImageSubmitState =
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
-function isUploadResponse(value: unknown): value is {
-	files?: { signedUrl?: string; headers?: Record<string, string> }[];
-	error?: { message?: string };
-} {
-	return typeof value === "object" && value !== null;
-}
-
 async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
 	if (!file.type.startsWith("image/")) {
 		return { ok: false, error: "File harus berupa gambar." };
@@ -110,39 +103,16 @@ async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string 
 		return { ok: false, error: "Ukuran gambar maksimal 5 MB." };
 	}
 
-	const signResponse = await fetch(`${getApiUrl()}/upload`, {
-		method: "POST",
-		credentials: "include",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({
-			route: "question",
-			files: [{ name: file.name, size: file.size, type: file.type }],
-		}),
-	});
-
-	let payload: unknown;
-	try {
-		payload = await signResponse.json();
-	} catch {
-		payload = null;
+	const upload = await orpc.admin.tryout.questions.createImageUpload
+		.call({ name: file.name, size: file.size, type: file.type })
+		.catch(() => undefined);
+	if (!upload) {
+		return { ok: false, error: "Gagal menyiapkan unggahan gambar." };
 	}
 
-	if (!signResponse.ok || !isUploadResponse(payload)) {
-		const message = isUploadResponse(payload) ? payload.error?.message : undefined;
-		return { ok: false, error: message || "Gagal menyiapkan unggahan gambar." };
-	}
-
-	const entry = payload.files?.[0];
-	if (!entry?.signedUrl) {
-		return { ok: false, error: "URL unggahan gambar tidak tersedia." };
-	}
-
-	const putResponse = await fetch(entry.signedUrl, {
+	const putResponse = await fetch(upload.uploadUrl, {
 		method: "PUT",
-		headers: {
-			"Content-Type": file.type,
-			...entry.headers,
-		},
+		headers: { "Content-Type": file.type },
 		body: file,
 	});
 
@@ -150,8 +120,7 @@ async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string 
 		return { ok: false, error: "Gagal mengunggah gambar ke server penyimpanan." };
 	}
 
-	const parsed = new URL(entry.signedUrl);
-	return { ok: true, url: `${parsed.origin}${parsed.pathname}` };
+	return { ok: true, url: upload.url };
 }
 
 function HighlightPopover({ editor }: { editor: Editor }) {
