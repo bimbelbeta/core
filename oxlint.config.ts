@@ -185,11 +185,5 @@ export default {
 			files: ["**/*.test.ts"],
 			rules: { "unicorn/consistent-function-scoping": "off" },
 		},
-		{
-			// Tryout timeline and scoring code, and its oracles, assert index invariants under
-			// noUncheckedIndexedAccess. Replacing those assertions is tracked in #244.
-			files: ["packages/api/src/features/tryout/domain.ts", "packages/api/src/features/tryout/*.oracle.ts"],
-			rules: { "typescript/no-non-null-assertion": "off" },
-		},
 	],
 };

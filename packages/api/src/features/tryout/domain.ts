@@ -269,7 +269,8 @@ export function planSubmitSubtest(input: AttemptTimelineInput, targetSubtestId: 
 
 	const remaining = remainingUnfinished(orderedSubtests, attemptBySubtestId, currentIndex + 1);
 	if (existing.status === "finished") {
-		if (input.attemptStatus === "finished" || remaining.length === 0) {
+		const [nextUnfinished] = remaining;
+		if (input.attemptStatus === "finished" || !nextUnfinished) {
 			return { kind: "completed", autoCompletedByTimer: existing.autoSubmitted, mutations: [] };
 		}
 		if (now.getTime() >= input.attemptDeadline.getTime()) {
@@ -278,7 +279,6 @@ export function planSubmitSubtest(input: AttemptTimelineInput, targetSubtestId: 
 				return { kind: "completed", autoCompletedByTimer: existing.autoSubmitted, mutations: reconciled.mutations };
 			}
 		}
-		const nextUnfinished = remaining[0]!;
 		const nextAttempt = attemptBySubtestId.get(nextUnfinished.id);
 		const inBreak =
 			nextAttempt?.status !== "ongoing" && input.breakEndsAt !== null && now.getTime() < input.breakEndsAt.getTime();
@@ -333,8 +333,7 @@ function advanceFromBreak(
 	let breakEndsAt = initialBreakEndsAt;
 	let autoSubmittedId = initialAutoSubmittedId;
 
-	for (let index = 0; index < remainingSubtests.length; index++) {
-		const subtest = remainingSubtests[index]!;
+	for (const [index, subtest] of remainingSubtests.entries()) {
 		const remaining = remainingSubtests.slice(index);
 		if (now.getTime() < breakEndsAt.getTime()) {
 			const overallDeadline = computeOverallDeadline(breakEndsAt, remaining);
@@ -414,7 +413,8 @@ export function reconcileTimeline(input: AttemptTimelineInput, now: Date): Timel
 
 	const nextIndex = orderedSubtests.findIndex((subtest) => attemptBySubtestId.get(subtest.id)?.status !== "finished");
 	if (nextIndex === -1) {
-		const lastAttempt = attemptBySubtestId.get(orderedSubtests.at(-1)!.id);
+		const lastSubtest = orderedSubtests.at(-1);
+		const lastAttempt = lastSubtest ? attemptBySubtestId.get(lastSubtest.id) : undefined;
 		const completedAt = lastAttempt?.completedAt ?? lastAttempt?.deadline ?? now;
 		return {
 			mutations: finalizeAttemptMutations(completedAt, true),
@@ -424,7 +424,9 @@ export function reconcileTimeline(input: AttemptTimelineInput, now: Date): Timel
 
 	let autoSubmittedId: number | null = null;
 	for (let index = nextIndex - 1; index >= 0; index--) {
-		const previous = attemptBySubtestId.get(orderedSubtests[index]!.id);
+		const previousSubtest = orderedSubtests[index];
+		if (!previousSubtest) continue;
+		const previous = attemptBySubtestId.get(previousSubtest.id);
 		if (previous?.status === "finished") {
 			autoSubmittedId = previous.autoSubmitted ? previous.subtestId : null;
 			break;
@@ -438,7 +440,8 @@ export function reconcileTimeline(input: AttemptTimelineInput, now: Date): Timel
 export function planStartSubtest(input: AttemptTimelineInput, targetSubtestId: number, now: Date): StartSubtestPlan {
 	const { orderedSubtests, attemptBySubtestId } = prepareContext(input);
 	const targetIndex = orderedSubtests.findIndex((subtest) => subtest.id === targetSubtestId);
-	if (targetIndex === -1) return { kind: "invalid", reason: "subtest_not_found" };
+	const target = orderedSubtests[targetIndex];
+	if (!target) return { kind: "invalid", reason: "subtest_not_found" };
 	if (input.attemptStatus === "finished") return { kind: "invalid", reason: "attempt_finished" };
 
 	const existing = attemptBySubtestId.get(targetSubtestId);
@@ -454,7 +457,6 @@ export function planStartSubtest(input: AttemptTimelineInput, targetSubtestId: n
 	}
 
 	if (reconciled.phase.phase === "break" && reconciled.phase.nextSubtestId === targetSubtestId) {
-		const target = orderedSubtests[targetIndex]!;
 		const subtestDeadline = new Date(now.getTime() + target.durationMinutes * MS_PER_MINUTE);
 		const openMutation = openSubtestMutation(target.id, now, subtestDeadline);
 		const remaining = remainingUnfinished(orderedSubtests, attemptBySubtestId, targetIndex);
@@ -547,14 +549,20 @@ function groupSubtestQuestions<
 	TRow extends ActiveSubtestQuestionRow,
 	TQuestion extends { choices: TChoice[] },
 	TChoice,
->(rows: TRow[], createQuestion: (row: TRow) => TQuestion, createChoice: (row: TRow) => TChoice): TQuestion[] {
+>(
+	rows: TRow[],
+	createQuestion: (row: TRow) => TQuestion,
+	createChoice: (row: TRow, choice: { id: number; content: string; code: string }) => TChoice,
+): TQuestion[] {
 	const map = new Map<number, TQuestion>();
 	for (const row of rows) {
 		if (!map.has(row.questionId)) {
 			map.set(row.questionId, createQuestion(row));
 		}
-		if (row.choiceId) {
-			map.get(row.questionId)?.choices.push(createChoice(row));
+		if (row.choiceId && row.choiceContent !== null && row.choiceCode !== null) {
+			map
+				.get(row.questionId)
+				?.choices.push(createChoice(row, { id: row.choiceId, content: row.choiceContent, code: row.choiceCode }));
 		}
 	}
 	return Array.from(map.values());
@@ -564,11 +572,7 @@ export function flattenTryoutQuestions(rows: ActiveSubtestQuestionRow[]): Tryout
 	return groupSubtestQuestions(
 		rows,
 		(row) => ({ ...buildBaseQuestion(row), choices: [] }),
-		(row) => ({
-			id: row.choiceId!,
-			content: row.choiceContent!,
-			code: row.choiceCode!,
-		}),
+		(_row, choice) => choice,
 	);
 }
 
@@ -581,10 +585,8 @@ export function flattenReviewQuestions(rows: SubtestQuestionRow[]): ReviewQuesti
 			essayCorrectAnswer: row.essayCorrectAnswer ?? null,
 			choices: [],
 		}),
-		(row) => ({
-			id: row.choiceId!,
-			content: row.choiceContent!,
-			code: row.choiceCode!,
+		(row, choice) => ({
+			...choice,
 			isCorrect: row.isCorrectChoice ?? false,
 		}),
 	);

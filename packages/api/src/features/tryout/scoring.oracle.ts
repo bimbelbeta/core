@@ -209,12 +209,14 @@ oracleProperty({
 	},
 	model: (plan) => modelScoreFromMap(plan.scoringMap, plan.correctCount, plan.totalCount),
 	driver: (plan, observe) => {
-		const hasMapped =
+		const mappedValue =
 			plan.scoringMap !== null &&
 			plan.scoringMap !== undefined &&
-			Object.hasOwn(plan.scoringMap, String(plan.correctCount));
-		if (hasMapped) {
-			observe("reach", plan.scoringMap![String(plan.correctCount)] === 0 ? "mapped-zero-value" : "mapped-hit");
+			Object.hasOwn(plan.scoringMap, String(plan.correctCount))
+				? plan.scoringMap[String(plan.correctCount)]
+				: undefined;
+		if (mappedValue !== undefined) {
+			observe("reach", mappedValue === 0 ? "mapped-zero-value" : "mapped-hit");
 		} else if (plan.totalCount === 0) {
 			observe("reach", "zero-total");
 		} else {
