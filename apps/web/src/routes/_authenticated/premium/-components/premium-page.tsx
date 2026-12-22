@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { Card } from "@/components/ui/card";
 import { usePremium } from "../-hooks/use-premium";
 import { PlanTable } from "./plan-table";
@@ -18,8 +19,8 @@ export function PremiumPage() {
 			<section className="flex flex-col gap-2">
 				{productsQuery.isLoading ? (
 					<PlanTableSkeleton />
-				) : productsQuery.isError ? (
-					<EmptyState title="Gagal memuat paket" desc="Periksa koneksi internet lalu muat ulang halaman." />
+				) : productsQuery.isLoadingError ? (
+					<ErrorState title="Paket gagal dimuat" error={productsQuery.error} onRetry={productsQuery.refetch} />
 				) : plans.length === 0 ? (
 					<EmptyState
 						title="Belum ada paket tersedia"

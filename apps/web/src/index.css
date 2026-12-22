@@ -376,6 +376,10 @@
 	}
 }
 
+@utility w-cq {
+	width: 100cqw;
+}
+
 @utility grid-cols-detail {
 	grid-template-columns: minmax(0, 1fr) 14rem;
 }

@@ -2,6 +2,7 @@ import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,11 +14,7 @@ import { RetakeButton } from "./retake-button";
 
 export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 	const attempts = useQuery(orpc.tryout.history.queryOptions());
-	const tryoutsQuery = useQuery({
-		...orpc.tryout.list.queryOptions({ input: { limit: 100, level } }),
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
+	const tryoutsQuery = useQuery(orpc.tryout.list.queryOptions({ input: { limit: 100, level } }));
 	const isOpenByTryoutId = new Map((tryoutsQuery.data?.items ?? []).map((item) => [item.id, item.isOpen]));
 	const levelAttempts = (attempts.data ?? []).filter(
 		(attempt) => (attempt.tryout.category === "utbk") === (level === "utbk"),
@@ -72,6 +69,8 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 						</Card>
 					))}
 				</ul>
+			) : attempts.isLoadingError ? (
+				<ErrorState title="Hasil tryout gagal dimuat" error={attempts.error} onRetry={attempts.refetch} />
 			) : officialAttempts.length === 0 ? (
 				<EmptyState
 					title="Kamu belum mengikuti tryout apapun"

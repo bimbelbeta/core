@@ -12,6 +12,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Copyable } from "@/components/ui/copyable";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -140,6 +141,14 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 					<Typography variant="body" tone="muted">
 						Memuat kode akses...
 					</Typography>
+				) : accessCodesQuery.isLoadingError ? (
+					<AdminTableRoot>
+						<ErrorState
+							title="Kode akses gagal dimuat"
+							error={accessCodesQuery.error}
+							onRetry={accessCodesQuery.refetch}
+						/>
+					</AdminTableRoot>
 				) : accessCodesQuery.data && accessCodesQuery.data.length > 0 ? (
 					<AdminTableRoot>
 						<AdminTable>

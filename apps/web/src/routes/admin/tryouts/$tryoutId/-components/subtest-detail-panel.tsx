@@ -2,7 +2,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminBackLink } from "@/components/admin/admin-page";
+import { AdminTableRoot } from "@/components/admin/admin-table";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
@@ -70,6 +72,8 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 	const detail = subtestData ?? subtest;
 	const isPending = questionsQuery.isPending || subtestQuery.isPending;
 
+	const failedQuery = [questionsQuery, subtestQuery].find((query) => query.isLoadingError);
+
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex flex-wrap items-center gap-3">
@@ -85,7 +89,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 						{detail.name}
 					</Typography>
 					<Typography variant="body" tone="muted" tabularNums>
-						{isPending ? subtest.questionCount : questions.length} soal
+						{questionsQuery.data?.questions.length ?? subtest.questionCount} soal
 						{detail.duration ? ` · ${detail.duration} menit` : ""}
 						{detail.questionOrder === "random" ? " · soal acak" : " · soal berurutan"}
 					</Typography>
@@ -108,32 +112,46 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 				</div>
 			</div>
 
-			<Tabs orientation="vertical" defaultValue="soal" className="w-full sm:flex-row">
-				<TabsList>
-					<TabsTrigger value="soal">Soal</TabsTrigger>
-					<TabsTrigger value="skoring">Skoring</TabsTrigger>
-				</TabsList>
-				<TabsContent value="soal">
-					<SubtestQuestionsTable
-						questions={questions}
-						tryoutId={tryoutId}
-						subtestId={subtestId}
-						isPending={isPending}
-						isRemoving={removeMutation.isPending}
-						onRemove={(questionId) => removeMutation.mutate({ subtestId, questionId })}
+			{failedQuery ? (
+				<AdminTableRoot>
+					<ErrorState
+						title="Soal subtest gagal dimuat"
+						error={failedQuery.error}
+						onRetry={() => {
+							for (const query of [questionsQuery, subtestQuery]) {
+								if (query.isLoadingError) void query.refetch();
+							}
+						}}
 					/>
-				</TabsContent>
-				<TabsContent value="skoring">
-					{!isPending && (
-						<ScoringMapEditor
+				</AdminTableRoot>
+			) : (
+				<Tabs orientation="vertical" defaultValue="soal" className="w-full sm:flex-row">
+					<TabsList>
+						<TabsTrigger value="soal">Soal</TabsTrigger>
+						<TabsTrigger value="skoring">Skoring</TabsTrigger>
+					</TabsList>
+					<TabsContent value="soal">
+						<SubtestQuestionsTable
+							questions={questions}
+							tryoutId={tryoutId}
 							subtestId={subtestId}
-							questionCount={questions.length}
-							initialScoringMap={subtestData?.scoringMap}
-							onSaveSuccess={() => subtestQuery.refetch()}
+							isPending={isPending}
+							isRemoving={removeMutation.isPending}
+							onRemove={(questionId) => removeMutation.mutate({ subtestId, questionId })}
 						/>
-					)}
-				</TabsContent>
-			</Tabs>
+					</TabsContent>
+					<TabsContent value="skoring">
+						{!isPending && (
+							<ScoringMapEditor
+								subtestId={subtestId}
+								questionCount={questions.length}
+								initialScoringMap={subtestData?.scoringMap}
+								onSaveSuccess={() => subtestQuery.refetch()}
+							/>
+						)}
+					</TabsContent>
+				</Tabs>
+			)}
 
 			<AdminQuestionPickerDialog
 				open={isAttachOpen}

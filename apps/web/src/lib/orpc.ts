@@ -1,5 +1,5 @@
 import type { appRouter } from "@bimbelbeta/api/routers/index";
-import { createORPCClient, isDefinedError } from "@orpc/client";
+import { createORPCClient, isDefinedError, ORPCError } from "@orpc/client";
 import type { InferClientBodyOutputs } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { StandardRPCJsonSerializer } from "@orpc/client/standard";
@@ -31,30 +31,26 @@ const serializer = new StandardRPCJsonSerializer();
 export const queryClient = new QueryClient({
 	queryCache: new QueryCache({
 		onError: (error, query) => {
-			if (query.meta?.skipErrorToast) return;
-			const errorMessage = error.message;
-			if (isDefinedError(error)) {
-				toast.error(errorMessage, {
-					action: {
-						label: "Coba lagi",
-						onAction: () => queryClient.invalidateQueries({ queryKey: query.queryKey }),
-					},
-				});
-			} else {
+			if (!isDefinedError(error)) {
 				// eslint-disable-next-line no-console -- keep the raw message for debugging, not the toast
 				console.error(error);
-				toast.error("Gagal memuat data. Periksa koneksi internet dan coba lagi.", {
-					action: {
-						label: "Coba lagi",
-						onAction: () => queryClient.invalidateQueries({ queryKey: query.queryKey }),
-					},
-				});
 			}
+			// A first load has nothing on screen yet, so its component renders ErrorState instead.
+			if (query.state.data === undefined) return;
+			toast.error("Data gagal diperbarui. Periksa koneksi internet lalu coba lagi.", {
+				id: "query-refresh-failed",
+				action: {
+					label: "Coba lagi",
+					onAction: () =>
+						queryClient.refetchQueries({ type: "active", predicate: ({ state }) => state.status === "error" }),
+				},
+			});
 		},
 	}),
 	defaultOptions: {
 		queries: {
-			retry: false,
+			retry: (failureCount, error) =>
+				typeof window !== "undefined" && failureCount < 2 && !(error instanceof ORPCError && error.status < 500),
 			queryKeyHashFn(queryKey) {
 				const [json, meta] = serializer.serialize(queryKey);
 				return JSON.stringify({ json, meta });

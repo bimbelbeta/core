@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState, InlineError } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/search-input";
@@ -32,11 +33,7 @@ const ROW_STYLES: Record<Medal | "self" | "default", { row: string; badge: strin
 };
 
 function useFinishedTryouts(level: TryoutLevel) {
-	const query = useQuery({
-		...orpc.tryout.list.queryOptions({ input: { limit: 100, level } }),
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
+	const query = useQuery(orpc.tryout.list.queryOptions({ input: { limit: 100, level } }));
 	return {
 		...query,
 		finished: (query.data?.items ?? []).filter(
@@ -46,7 +43,7 @@ function useFinishedTryouts(level: TryoutLevel) {
 }
 
 export function TryoutRanking({ level }: { level: TryoutLevel }) {
-	const { finished, isPending } = useFinishedTryouts(level);
+	const { finished, isPending, isLoadingError, error, refetch } = useFinishedTryouts(level);
 	const [selectedTryoutId, setSelectedTryoutId] = useState<number | null>(null);
 	const tryout = finished.find((item) => item.id === selectedTryoutId) ?? finished[0];
 
@@ -84,6 +81,14 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 					</div>
 				</Card>
 			</section>
+		);
+	}
+
+	if (isLoadingError) {
+		return (
+			<Card variant="section">
+				<ErrorState title="Peringkat gagal dimuat" error={error} onRetry={refetch} />
+			</Card>
 		);
 	}
 
@@ -131,7 +136,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 }
 
 function RankingPosition({ tryoutId }: { tryoutId: number }) {
-	const { data, isPending } = useRankingOverview(tryoutId);
+	const { data, isPending, isLoadingError, refetch } = useRankingOverview(tryoutId);
 	const myRank = data?.myRank;
 
 	return (
@@ -145,6 +150,8 @@ function RankingPosition({ tryoutId }: { tryoutId: number }) {
 						</div>
 						<Skeleton className="h-4 w-28" />
 					</>
+				) : isLoadingError ? (
+					<InlineError title="Posisimu gagal dimuat" onRetry={refetch} />
 				) : (
 					<>
 						<p className="text-primary-800 text-xl font-bold tabular-nums sm:text-3xl">
@@ -195,8 +202,6 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 			input: { id: tryoutId, limit: RANKING_PAGE_SIZE, search: search || undefined, universityId, ...cursor },
 		}),
 		placeholderData: keepPreviousData,
-		retry: false,
-		meta: { skipErrorToast: true },
 	});
 
 	const session = authClient.useSession();
@@ -246,11 +251,14 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 							</SelectContent>
 						</Select>
 					)}
+					{universities.isLoadingError && (
+						<InlineError title="Daftar PTN gagal dimuat" onRetry={universities.refetch} />
+					)}
 				</div>
 			</div>
 
 			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
-				<div className="lg:shrink-0">
+				<div className="empty:hidden lg:shrink-0">
 					<RankingPodium tryoutId={tryoutId} />
 				</div>
 
@@ -263,6 +271,8 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 
 					{ranking.isPending ? (
 						<RankingRowsSkeleton withTarget={level === "utbk"} />
+					) : ranking.isLoadingError ? (
+						<ErrorState title="Papan peringkat gagal dimuat" error={ranking.error} onRetry={ranking.refetch} />
 					) : items.length === 0 ? (
 						<div className="px-3 py-8">
 							<Typography tone="muted" className="text-center">

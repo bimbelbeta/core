@@ -96,10 +96,11 @@ function RouteComponent() {
 				isAdmin={isAdmin}
 				items={items}
 				isLoading={subjectsQuery.isPending && !subjectsQuery.data}
-				isError={subjectsQuery.isError}
-				isEmpty={!subjectsQuery.isPending && !subjectsQuery.isError && items.length === 0}
+				isError={subjectsQuery.isLoadingError}
+				error={subjectsQuery.error}
+				isEmpty={subjectsQuery.data?.items.length === 0}
 				onUpdateSearch={updateSearch}
-				onRetry={() => subjectsQuery.refetch()}
+				onRetry={subjectsQuery.refetch}
 				onOpenCreate={() => setCreateOpen(true)}
 				onEdit={setEditingSubject}
 				onDelete={setDeletingSubject}
@@ -128,6 +129,7 @@ function ClassesTableContent({
 	items,
 	isLoading,
 	isError,
+	error,
 	isEmpty,
 	onUpdateSearch,
 	onRetry,
@@ -142,6 +144,7 @@ function ClassesTableContent({
 	items: SubjectListItem[];
 	isLoading: boolean;
 	isError: boolean;
+	error: Error | null;
 	isEmpty: boolean;
 	onUpdateSearch: (updates: { q?: string; category?: SubjectCategory }) => void;
 	onRetry: () => void;
@@ -188,6 +191,7 @@ function ClassesTableContent({
 					<AdminTableBody
 						isLoading={isLoading}
 						isError={isError}
+						error={error}
 						onRetry={onRetry}
 						isEmpty={isEmpty}
 						emptyMessage={hasFilters ? "Tidak ada kelas yang cocok dengan filter ini." : "Belum ada kelas."}

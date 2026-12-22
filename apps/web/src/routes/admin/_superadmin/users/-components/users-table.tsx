@@ -29,7 +29,7 @@ import { GrantPremiumDialog } from "./grant-premium-dialog";
 
 export function UsersTable() {
 	const now = useNow(60_000);
-	const { data, isLoading, isError, refetch, handleNext, handlePrevious } = useUsersList();
+	const { data, isLoading, isLoadingError, error, refetch, handleNext, handlePrevious } = useUsersList();
 	const pageInfo = data?.pageInfo;
 	const [editRoleUserId, setEditRoleUserId] = useState<string | null>(null);
 	const [grantCreditsUserId, setGrantCreditsUserId] = useState<string | null>(null);
@@ -53,9 +53,10 @@ export function UsersTable() {
 				</AdminTableHeader>
 				<AdminTableBody
 					isLoading={isLoading}
-					isError={isError}
-					onRetry={() => refetch()}
-					isEmpty={!isLoading && !isError && data?.items.length === 0}
+					isError={isLoadingError}
+					error={error}
+					onRetry={refetch}
+					isEmpty={!isLoading && data?.items.length === 0}
 					emptyMessage="Tidak ada user ditemukan."
 					columns={5}
 				>

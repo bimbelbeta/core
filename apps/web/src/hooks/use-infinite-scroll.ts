@@ -20,20 +20,21 @@ export function useInfiniteQuestions({
 }) {
 	const scrollRef = useRef<HTMLDivElement>(null);
 
-	const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
-		orpc.admin.tryout.questions.list.infiniteOptions({
-			input: (pageParam) => ({
-				after: pageParam,
-				limit: 20,
-				search: search || undefined,
-				category,
-				type,
-				excludeIds: excludeIds && excludeIds.length > 0 ? excludeIds : undefined,
+	const { data, isPending, isLoadingError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
+		useInfiniteQuery(
+			orpc.admin.tryout.questions.list.infiniteOptions({
+				input: (pageParam) => ({
+					after: pageParam,
+					limit: 20,
+					search: search || undefined,
+					category,
+					type,
+					excludeIds: excludeIds && excludeIds.length > 0 ? excludeIds : undefined,
+				}),
+				getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
+				initialPageParam: initialPageParam(),
 			}),
-			getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
-			initialPageParam: initialPageParam(),
-		}),
-	);
+		);
 
 	const questions = data?.pages.flatMap((page) => page.items) ?? [];
 
@@ -45,5 +46,5 @@ export function useInfiniteQuestions({
 		}
 	};
 
-	return { questions, isPending, isFetchingNextPage, scrollRef, handleScroll };
+	return { questions, isPending, isLoadingError, error, refetch, isFetchingNextPage, scrollRef, handleScroll };
 }

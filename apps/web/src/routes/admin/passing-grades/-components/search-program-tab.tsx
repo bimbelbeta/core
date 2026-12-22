@@ -1,6 +1,7 @@
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Item } from "@/components/ui/item";
 import { SearchInput } from "@/components/ui/search-input";
@@ -15,7 +16,13 @@ interface SearchProgramTabProps {
 export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 	const [searchProgram, setSearchProgram] = useState("");
 
-	const { data: searchResults, isLoading: isSearchLoading } = useQuery(
+	const {
+		data: searchResults,
+		isLoading: isSearchLoading,
+		isLoadingError,
+		error,
+		refetch,
+	} = useQuery(
 		orpc.admin.university.studyPrograms.list.queryOptions({
 			input: {
 				search: searchProgram,
@@ -41,6 +48,8 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 							<Skeleton className="h-4 w-16 shrink-0" />
 						</div>
 					))
+				) : isLoadingError ? (
+					<ErrorState title="Program studi gagal dimuat" error={error} onRetry={refetch} />
 				) : searchResults?.items?.length === 0 ? (
 					<div className="flex flex-col items-center gap-2 py-8 text-center">
 						<div className="bg-muted flex size-10 items-center justify-center rounded-lg">

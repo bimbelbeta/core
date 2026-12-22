@@ -4,6 +4,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { type } from "arktype";
 import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";
+import { InlineError } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -150,7 +151,12 @@ export function TargetSelectionForm({
 			});
 		},
 	});
-	const { data: universities, isPending } = useQuery(orpc.university.list.queryOptions({ input: {} }));
+	const {
+		data: universities,
+		isPending,
+		isLoadingError,
+		refetch,
+	} = useQuery(orpc.university.list.queryOptions({ input: {} }));
 
 	return (
 		<form.AppForm>
@@ -170,7 +176,7 @@ export function TargetSelectionForm({
 									{isPending && <Spinner className="inline size-3" />}
 								</Label>
 								<Select
-									value={field.state.value?.toString() ?? ""}
+									value={(universities && field.state.value?.toString()) ?? ""}
 									onValueChange={(value) => {
 										const prevUniversityId = field.state.value;
 										field.handleChange(Number.parseInt(value, 10));
@@ -183,7 +189,7 @@ export function TargetSelectionForm({
 											});
 										}
 									}}
-									disabled={isPending || (universities?.items && universities.items.length < 1)}
+									disabled={!universities?.items.length}
 								>
 									<SelectTrigger id={field.name} className="w-full">
 										<SelectValue placeholder="Pilih universitas" />
@@ -196,6 +202,7 @@ export function TargetSelectionForm({
 										))}
 									</SelectContent>
 								</Select>
+								{isLoadingError && <InlineError title="Daftar universitas gagal dimuat" onRetry={refetch} />}
 								{universities?.items && universities.items.length < 1 && (
 									<Typography variant="caption" tone="destructive">
 										Belum ada daftar universitas. Coba muat ulang halaman nanti.
@@ -261,7 +268,12 @@ function StudyProgramField({
 	value: number | null;
 	onChange: (value: number) => void;
 }) {
-	const { data: studyPrograms, isFetching } = useQuery(
+	const {
+		data: studyPrograms,
+		isFetching,
+		isLoadingError,
+		refetch,
+	} = useQuery(
 		orpc.university.listProgramsByUniversity.queryOptions({
 			input: { universityId: universityId ?? 0 },
 			enabled: universityId !== null,
@@ -275,12 +287,12 @@ function StudyProgramField({
 				{isFetching && <Spinner className="inline size-3" />}
 			</Label>
 			<Select
-				value={value?.toString() ?? ""}
+				value={(studyPrograms && value?.toString()) ?? ""}
 				onValueChange={(val) => onChange(Number.parseInt(val, 10))}
 				disabled={isFetching || !studyPrograms?.items}
 			>
 				<SelectTrigger id={name} className="w-full">
-					<SelectValue placeholder={!studyPrograms?.items ? "Pilih universitas dulu" : "Pilih program studi"} />
+					<SelectValue placeholder={universityId === null ? "Pilih universitas dulu" : "Pilih program studi"} />
 				</SelectTrigger>
 				<SelectContent>
 					{studyPrograms?.items?.map((program) => (
@@ -290,6 +302,7 @@ function StudyProgramField({
 					))}
 				</SelectContent>
 			</Select>
+			{isLoadingError && <InlineError title="Daftar program studi gagal dimuat" onRetry={refetch} />}
 			{studyPrograms?.items && studyPrograms.items.length < 1 && (
 				<Typography variant="caption" tone="destructive">
 					Belum ada daftar program studi untuk universitas ini. Pilih universitas lain atau coba lagi nanti.

@@ -2,6 +2,7 @@ import { ImagesIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/react";
 import { useState } from "react";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/search-input";
@@ -11,19 +12,20 @@ import { orpc } from "@/lib/orpc";
 const LABEL = "Pilih Gambar dari Bank Soal";
 
 function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: string) => void }) {
-	const { data, isPending, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
-		orpc.admin.tryout.questions.listImages.infiniteOptions({
-			input: (pageParam) => ({ after: pageParam || undefined, limit: 24, search: search || undefined }),
-			getNextPageParam: (lastPage) =>
-				lastPage.pageInfo.hasNextPage ? (lastPage.pageInfo.endCursor ?? undefined) : undefined,
-			initialPageParam: "",
-		}),
-	);
+	const { data, isPending, isLoadingError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
+		useInfiniteQuery(
+			orpc.admin.tryout.questions.listImages.infiniteOptions({
+				input: (pageParam) => ({ after: pageParam || undefined, limit: 24, search: search || undefined }),
+				getNextPageParam: (lastPage) =>
+					lastPage.pageInfo.hasNextPage ? (lastPage.pageInfo.endCursor ?? undefined) : undefined,
+				initialPageParam: "",
+			}),
+		);
 
 	const images = data?.pages.flatMap((page) => page.items) ?? [];
 
 	if (isPending) return <Spinner className="mx-auto my-10" />;
-	if (isError) return <p className="text-destructive py-10 text-center text-sm">Gagal memuat gambar bank soal.</p>;
+	if (isLoadingError) return <ErrorState title="Gambar gagal dimuat" error={error} onRetry={refetch} />;
 	if (images.length === 0) {
 		return (
 			<p className="text-muted-foreground py-10 text-center text-sm">

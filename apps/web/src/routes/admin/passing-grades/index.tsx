@@ -42,7 +42,7 @@ function RouteComponent() {
 	const navigate = Route.useNavigate();
 	const { after, before, limit = 10, search, isActive } = Route.useSearch();
 
-	const { data, isLoading, refetch } = useQuery(
+	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.university.universities.list.queryOptions({
 			input: {
 				after,
@@ -121,6 +121,9 @@ function RouteComponent() {
 						</AdminTableHeader>
 						<AdminTableBody
 							isLoading={isLoading}
+							isError={isLoadingError}
+							error={error}
+							onRetry={refetch}
 							isEmpty={!isLoading && data?.items.length === 0}
 							columns={6}
 							emptyMessage={

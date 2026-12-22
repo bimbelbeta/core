@@ -10,6 +10,7 @@ import {
 } from "@/components/admin/admin-page";
 import { AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import type { ContentListItem } from "@/components/classes/classes-types";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
@@ -56,17 +57,14 @@ function RouteComponent() {
 		);
 	}
 
-	if (contents.isError) {
+	if (contents.isLoadingError) {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<Typography variant="title">Subject tidak ditemukan</Typography>
+					<AdminBackLink to="/admin/classes">Kembali ke kelas</AdminBackLink>
 				</AdminPageHeader>
 				<AdminPageContent>
-					<Typography tone="destructive">Error: {contents.error.message}</Typography>
-					<Button variant="outline" size="xs" onClick={() => contents.refetch()}>
-						Coba lagi
-					</Button>
+					<ErrorState title="Kelas gagal dimuat" error={contents.error} onRetry={contents.refetch} />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);

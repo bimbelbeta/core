@@ -1,6 +1,7 @@
 import { SmileySadIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
+import { ErrorState } from "@/components/shared/error-state";
 import { SearchInput } from "@/components/ui/search-input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
@@ -13,17 +14,18 @@ export function PassingGradeTable() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const scrollRef = useRef<HTMLDivElement>(null);
 
-	const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
-		orpc.university.listPrograms.infiniteOptions({
-			input: (pageParam) => ({
-				after: pageParam,
-				limit: 20,
-				search: searchQuery || undefined,
+	const { data, isPending, isLoadingError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
+		useInfiniteQuery(
+			orpc.university.listPrograms.infiniteOptions({
+				input: (pageParam) => ({
+					after: pageParam,
+					limit: 20,
+					search: searchQuery || undefined,
+				}),
+				getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
+				initialPageParam: initialPageParam(),
 			}),
-			getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
-			initialPageParam: initialPageParam(),
-		}),
-	);
+		);
 
 	const programs = data?.pages.flatMap((page) => page.items) ?? [];
 
@@ -49,7 +51,7 @@ export function PassingGradeTable() {
 			<div
 				ref={scrollRef}
 				onScroll={handleScroll}
-				className="border-input max-h-160 overflow-auto rounded-lg border bg-white"
+				className="border-input @container max-h-160 overflow-auto rounded-lg border bg-white"
 			>
 				<Table>
 					<TableHeader>
@@ -63,6 +65,14 @@ export function PassingGradeTable() {
 					<TableBody>
 						{isPending ? (
 							<TableSkeleton columns={4} />
+						) : isLoadingError ? (
+							<TableRow>
+								<TableCell colSpan={4}>
+									<div className="w-cq sticky left-0 -m-2">
+										<ErrorState title="Passing grade gagal dimuat" error={error} onRetry={refetch} />
+									</div>
+								</TableCell>
+							</TableRow>
 						) : programs.length === 0 ? (
 							<TableRow>
 								<TableCell colSpan={4} className="text-center">

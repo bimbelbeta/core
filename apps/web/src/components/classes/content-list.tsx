@@ -11,7 +11,6 @@ interface ContentListProps {
 	items?: ContentListItem[];
 	category?: SubjectCategory;
 	isLoading?: boolean;
-	error?: string;
 	userIsPremium?: boolean;
 	userRole?: string;
 	subtestOrder?: number;
@@ -26,7 +25,6 @@ export function ContentList({
 	items,
 	category,
 	isLoading,
-	error,
 	userIsPremium,
 	userRole,
 	subtestOrder,
@@ -52,14 +50,8 @@ export function ContentList({
 				</Typography>
 			)}
 
-			{error && (
-				<Typography variant="body" tone="destructive">
-					{error}
-				</Typography>
-			)}
-
 			{!items || items.length === 0 ? (
-				!isLoading && !error ? (
+				!isLoading ? (
 					<EmptyState title="Belum ada materi" desc="Materi untuk kelas ini akan muncul di sini setelah tersedia." />
 				) : null
 			) : (

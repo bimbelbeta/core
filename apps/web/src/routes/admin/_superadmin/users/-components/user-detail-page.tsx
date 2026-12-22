@@ -20,6 +20,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
+import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -33,7 +34,7 @@ import { GrantCreditsDialog } from "./grant-credits-dialog";
 import { GrantPremiumDialog } from "./grant-premium-dialog";
 
 export function UserDetailPage() {
-	const { data, isLoading, refetch } = useUserDetail();
+	const { data, isLoading, isLoadingError, error, refetch } = useUserDetail();
 	const navigate = useNavigate({ from: "/admin/users/$userId" });
 	const handleBack = () => navigate({ to: "/admin/users" });
 
@@ -88,6 +89,19 @@ export function UserDetailPage() {
 							</AdminTableRoot>
 						</AdminSection>
 					</div>
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
+	}
+
+	if (isLoadingError) {
+		return (
+			<AdminPageRoot>
+				<AdminPageHeader>
+					<AdminBackButton onClick={handleBack}>Kembali ke pengguna</AdminBackButton>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<ErrorState title="Data pengguna gagal dimuat" error={error} onRetry={refetch} />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);

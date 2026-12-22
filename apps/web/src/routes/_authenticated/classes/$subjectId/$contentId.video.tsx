@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
@@ -21,8 +22,8 @@ function RouteComponent() {
 		return <Loader />;
 	}
 
-	if (content.isError) {
-		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
+	if (content.isLoadingError) {
+		return <ErrorState title="Video materi gagal dimuat" error={content.error} onRetry={content.refetch} />;
 	}
 
 	if (!content.data) throw notFound();

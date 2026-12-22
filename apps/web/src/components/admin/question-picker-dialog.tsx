@@ -2,6 +2,7 @@ import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/
 import type { QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { CheckCircleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import { ErrorState } from "@/components/shared/error-state";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -56,12 +57,13 @@ export function AdminQuestionPickerDialog({
 	const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
 	const [addedIds, setAddedIds] = useState<number[]>([]);
 
-	const { questions, isPending, isFetchingNextPage, scrollRef, handleScroll } = useInfiniteQuestions({
-		search,
-		category: categoryFilter !== "all" ? categoryFilter : undefined,
-		type: typeFilter !== "all" ? typeFilter : undefined,
-		excludeIds,
-	});
+	const { questions, isPending, isLoadingError, error, refetch, isFetchingNextPage, scrollRef, handleScroll } =
+		useInfiniteQuestions({
+			search,
+			category: categoryFilter !== "all" ? categoryFilter : undefined,
+			type: typeFilter !== "all" ? typeFilter : undefined,
+			excludeIds,
+		});
 
 	const handleAttach = async (questionId: number) => {
 		if (isAttaching) return;
@@ -141,6 +143,8 @@ export function AdminQuestionPickerDialog({
 							<div className="text-muted-foreground flex items-center justify-center py-8">
 								<Spinner />
 							</div>
+						) : isLoadingError ? (
+							<ErrorState title="Soal gagal dimuat" error={error} onRetry={refetch} />
 						) : questions.length === 0 ? (
 							<Empty className="min-h-40">
 								<EmptyHeader>

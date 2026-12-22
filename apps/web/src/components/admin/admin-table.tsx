@@ -1,4 +1,5 @@
-import { FolderOpenIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { FolderOpenIcon } from "@phosphor-icons/react";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -12,7 +13,12 @@ interface AdminTableRootProps {
 
 export function AdminTableRoot({ children, className }: AdminTableRootProps) {
 	return (
-		<div className={cn("bg-card flex min-h-0 flex-col overflow-clip rounded-xl border max-sm:flex-none", className)}>
+		<div
+			className={cn(
+				"bg-card @container flex min-h-0 flex-col overflow-clip rounded-xl border max-sm:flex-none",
+				className,
+			)}
+		>
 			{children}
 		</div>
 	);
@@ -49,12 +55,13 @@ export function AdminTableHead({ children, className }: AdminTableHeadProps) {
 	return <TableHead className={className}>{children}</TableHead>;
 }
 
-interface AdminTableBodyProps {
+type AdminTableBodyProps = (
+	| { isError?: undefined; error?: undefined; onRetry?: undefined }
+	| { isError: boolean; error: Error | null; onRetry: () => void }
+) & {
 	children: React.ReactNode;
 	isLoading?: boolean;
 	isEmpty?: boolean;
-	isError?: boolean;
-	onRetry?: () => void;
 	emptyMessage?: string;
 	emptyDescription?: string;
 	emptyIcon?: React.ReactNode;
@@ -63,13 +70,14 @@ interface AdminTableBodyProps {
 	columns?: number;
 	loadingRows?: number;
 	className?: string;
-}
+};
 
 export function AdminTableBody({
 	children,
 	isLoading,
 	isEmpty,
 	isError,
+	error,
 	onRetry,
 	emptyMessage = "Belum ada data untuk ditampilkan.",
 	emptyDescription,
@@ -87,18 +95,9 @@ export function AdminTableBody({
 			<TableBody>
 				<TableRow className="hover:bg-transparent">
 					<TableCell colSpan={colSpan} className="p-0">
-						<Empty className="min-h-48">
-							<EmptyHeader>
-								<EmptyMedia variant="icon">
-									<WarningCircleIcon className="text-destructive" />
-								</EmptyMedia>
-								<EmptyTitle className="text-destructive">Data gagal dimuat</EmptyTitle>
-								<EmptyDescription>Periksa koneksi internet lalu coba lagi.</EmptyDescription>
-							</EmptyHeader>
-							<Button variant="outline" size="xs" onClick={onRetry} disabled={!onRetry}>
-								Coba lagi
-							</Button>
-						</Empty>
+						<div className="w-cq sticky left-0">
+							<ErrorState error={error} onRetry={onRetry} />
+						</div>
 					</TableCell>
 				</TableRow>
 			</TableBody>
@@ -125,7 +124,7 @@ export function AdminTableBody({
 			<TableBody>
 				<TableRow className="hover:bg-transparent">
 					<TableCell colSpan={colSpan} className="p-0">
-						<Empty className="min-h-48">
+						<Empty className="w-cq sticky left-0 min-h-48">
 							<EmptyHeader>
 								<EmptyMedia variant="icon">{emptyIcon ?? <FolderOpenIcon />}</EmptyMedia>
 								<EmptyTitle>{emptyMessage}</EmptyTitle>

@@ -38,7 +38,8 @@ export function TryoutsListPage() {
 		setDeleteDialogOpen,
 		data,
 		isLoading,
-		isError,
+		isLoadingError,
+		error,
 		refetch,
 		pageInfo,
 		handleSearch,
@@ -113,9 +114,10 @@ export function TryoutsListPage() {
 						</AdminTableHeader>
 						<AdminTableBody
 							isLoading={isLoading}
-							isError={isError}
-							onRetry={() => refetch()}
-							isEmpty={!isLoading && !isError && data?.items.length === 0}
+							isError={isLoadingError}
+							error={error}
+							onRetry={refetch}
+							isEmpty={!isLoading && data?.items.length === 0}
 							emptyMessage={hasFilters ? "Tidak ada tryout yang cocok dengan filter ini." : "Belum ada tryout."}
 							emptyAction={
 								hasFilters ? (
