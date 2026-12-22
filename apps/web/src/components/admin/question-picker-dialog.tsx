@@ -13,8 +13,8 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Item } from "@/components/ui/item";
+import { SearchInput } from "@/components/ui/search-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { useInfiniteQuestions } from "@/hooks/use-infinite-scroll";
@@ -96,16 +96,7 @@ export function AdminQuestionPickerDialog({
 					{description && <DialogDescription>{description}</DialogDescription>}
 					<div className="flex flex-wrap items-center gap-3">
 						<div className="flex-1">
-							<InputGroup className="w-full">
-								<InputGroupAddon>
-									<MagnifyingGlassIcon />
-								</InputGroupAddon>
-								<InputGroupInput
-									value={search}
-									onChange={(event) => setSearch(event.target.value)}
-									placeholder="Cari soal..."
-								/>
-							</InputGroup>
+							<SearchInput value={search} onChange={setSearch} debounceMs={300} placeholder="Cari soal..." />
 						</div>
 						<Select
 							value={categoryFilter}

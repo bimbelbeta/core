@@ -1,12 +1,11 @@
-import { ImagesIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { ImagesIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { Spinner } from "@/components/ui/spinner";
-import { useDebounceValue } from "@/hooks/use-debounce-value";
 import { orpc } from "@/lib/orpc";
 
 const LABEL = "Pilih Gambar dari Bank Soal";
@@ -26,7 +25,11 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 	if (isPending) return <Spinner className="mx-auto my-10" />;
 	if (isError) return <p className="text-destructive py-10 text-center text-sm">Gagal memuat gambar bank soal.</p>;
 	if (images.length === 0) {
-		return <p className="text-muted-foreground py-10 text-center text-sm">Belum ada gambar di bank soal.</p>;
+		return (
+			<p className="text-muted-foreground py-10 text-center text-sm">
+				{search ? `Tidak ada gambar untuk "${search}". Coba kata kunci lain.` : "Belum ada gambar di bank soal."}
+			</p>
+		);
 	}
 
 	return (
@@ -72,7 +75,6 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 export function ImageGalleryDialog({ editor }: { editor: Editor }) {
 	const [open, setOpen] = useState(false);
 	const [search, setSearch] = useState("");
-	const debouncedSearch = useDebounceValue(search.trim(), 300);
 
 	const handlePick = (url: string) => {
 		editor.chain().focus().setImage({ src: url }).run();
@@ -90,16 +92,14 @@ export function ImageGalleryDialog({ editor }: { editor: Editor }) {
 					<DialogTitle>{LABEL}</DialogTitle>
 				</DialogHeader>
 				<DialogBody className="overflow-hidden">
-					<div className="relative shrink-0">
-						<MagnifyingGlassIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-						<Input
-							value={search}
-							onChange={(event) => setSearch(event.target.value)}
-							placeholder="Cari soal atau URL"
-							className="pl-9"
-						/>
-					</div>
-					{open && <ImageGalleryGrid search={debouncedSearch} onPick={handlePick} />}
+					<SearchInput
+						value={search}
+						onChange={setSearch}
+						debounceMs={300}
+						placeholder="Cari soal atau URL"
+						className="shrink-0"
+					/>
+					{open && <ImageGalleryGrid search={search.trim()} onPick={handlePick} />}
 				</DialogBody>
 			</DialogContent>
 		</Dialog>

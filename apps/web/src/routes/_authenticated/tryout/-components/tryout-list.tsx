@@ -28,6 +28,12 @@ const FILTERS = [
 	{ value: "selesai", label: "Selesai" },
 ] as const;
 
+const FILTER_EMPTY_DESC = {
+	dibuka: "Tryout yang siap dikerjakan akan muncul di sini.",
+	berlangsung: "Tryout yang sedang kamu kerjakan akan muncul di sini.",
+	selesai: "Tryout yang sudah kamu selesaikan akan muncul di sini.",
+} as const;
+
 const STATUS_BADGE = {
 	dibuka: { label: "Dibuka", variant: "accent" },
 	berlangsung: { label: "Berlangsung", variant: "default" },
@@ -50,6 +56,12 @@ const LEVEL_COPY = {
 		berlangsung: "Progres tersimpan. Lanjutkan mapel yang sedang berjalan.",
 	},
 } as const;
+
+const EMPTY_ICON = (
+	<span className="bg-secondary-100/50 text-secondary-700 flex size-16 items-center justify-center rounded-full">
+		<TrayIcon className="size-8" />
+	</span>
+);
 
 export function TryoutList({ level }: { level: TryoutLevel }) {
 	const now = useNow(60_000);
@@ -104,14 +116,19 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 					<TryoutCardSkeleton />
 					<TryoutCardSkeleton />
 				</div>
+			) : tryouts.length === 0 && filter !== "semua" && data?.items.length ? (
+				<Card variant="section">
+					<EmptyState
+						icon={EMPTY_ICON}
+						title={`Belum ada tryout ${level.toUpperCase()} yang ${filter}`}
+						desc={FILTER_EMPTY_DESC[filter]}
+						action={<Button onClick={() => setFilter("semua")}>Lihat semua tryout</Button>}
+					/>
+				</Card>
 			) : tryouts.length === 0 ? (
 				<Card variant="section">
 					<EmptyState
-						icon={
-							<span className="bg-secondary-100/50 text-secondary-700 flex size-16 items-center justify-center rounded-full">
-								<TrayIcon className="size-8" />
-							</span>
-						}
+						icon={EMPTY_ICON}
 						title={`Belum ada tryout ${level.toUpperCase()} yang tersedia`}
 						desc={`Paket tryout ${level.toUpperCase()} baru sedang disiapkan. Cek kembali jadwal berikutnya atau lihat riwayat hasilmu.`}
 						action={
