@@ -30,6 +30,7 @@ function Select({
 				if (typeof next === "string") onValueChange?.(next);
 			}}
 			disabled={disabled}
+			modal={false}
 		>
 			{children}
 		</SelectPrimitive>

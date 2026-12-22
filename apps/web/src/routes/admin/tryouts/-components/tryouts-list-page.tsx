@@ -1,4 +1,5 @@
 import { TRYOUT_STATUSES } from "@bimbelbeta/contract/common/enums";
+import { ArrowsDownUpIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
@@ -73,7 +74,10 @@ export function TryoutsListPage() {
 					trailing={
 						<Select value={sort ?? "terbaru"} onValueChange={handleSortChange}>
 							<SelectTrigger size="sm" className="w-full sm:w-44" aria-label="Urutkan tryout">
-								<SelectValue />
+								<span className="flex min-w-0 items-center gap-2">
+									<ArrowsDownUpIcon className="text-foreground" />
+									<SelectValue />
+								</span>
 							</SelectTrigger>
 							<SelectContent>
 								<SelectItem value="terbaru">Terbaru</SelectItem>
