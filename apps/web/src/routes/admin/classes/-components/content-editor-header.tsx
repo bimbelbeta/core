@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
+import { ErrorState } from "@/components/shared/error-state";
 import Loader from "@/components/shared/loader";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
@@ -85,8 +86,8 @@ export function AdminContentEditorLoader({
 		return <Loader />;
 	}
 
-	if (content.isError) {
-		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
+	if (content.isLoadingError) {
+		return <ErrorState title="Konten gagal dimuat" error={content.error} onRetry={content.refetch} />;
 	}
 
 	if (!content.data) throw notFound();

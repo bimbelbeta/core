@@ -21,6 +21,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
+import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Copyable } from "@/components/ui/copyable";
@@ -38,7 +39,7 @@ export function ReferralDetailPage() {
 	const now = useNow(60_000);
 	const { codeId } = useParams({ from: "/admin/_superadmin/referrals/$codeId" });
 	const navigate = useNavigate({ from: "/admin/referrals/$codeId" });
-	const { data, isLoading } = useQuery(
+	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.referral.getUsages.queryOptions({
 			input: { codeId, limit: 50 },
 		}),
@@ -80,6 +81,19 @@ export function ReferralDetailPage() {
 							</AdminTable>
 						</AdminTableRoot>
 					</AdminSection>
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
+	}
+
+	if (isLoadingError) {
+		return (
+			<AdminPageRoot>
+				<AdminPageHeader>
+					<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<ErrorState title="Kode referral gagal dimuat" error={error} onRetry={refetch} />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);

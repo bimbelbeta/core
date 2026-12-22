@@ -3,12 +3,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
+import { ErrorState } from "@/components/shared/error-state";
 import Loader from "@/components/shared/loader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
@@ -79,8 +79,18 @@ function RouteComponent() {
 		return <Loader />;
 	}
 
-	if (content.isError) {
-		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
+	if (content.isLoadingError) {
+		return <ErrorState title="Konten gagal dimuat" error={content.error} onRetry={content.refetch} />;
+	}
+
+	if (practiceQuestions.isLoadingError) {
+		return (
+			<ErrorState
+				title="Latihan soal gagal dimuat"
+				error={practiceQuestions.error}
+				onRetry={practiceQuestions.refetch}
+			/>
+		);
 	}
 
 	if (!content.data) throw notFound();

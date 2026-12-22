@@ -8,6 +8,7 @@ import {
 	AdminPageHeader,
 	AdminPageRoot,
 } from "@/components/admin/admin-page";
+import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
@@ -17,7 +18,7 @@ import { ProductFormHelpAccordion } from "./product-form-help-accordion";
 export function ProductDetailPage() {
 	const { productId } = useParams({ from: "/admin/_superadmin/products/$productId" });
 	const navigate = useNavigate();
-	const { data, isLoading } = useQuery(
+	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.products.find.queryOptions({
 			input: { productId },
 		}),
@@ -48,6 +49,19 @@ export function ProductDetailPage() {
 							<ProductFormHelpAccordion />
 						</aside>
 					</div>
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
+	}
+
+	if (isLoadingError) {
+		return (
+			<AdminPageRoot>
+				<AdminPageHeader>
+					<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<ErrorState title="Produk gagal dimuat" error={error} onRetry={refetch} />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);

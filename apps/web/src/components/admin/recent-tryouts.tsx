@@ -21,7 +21,7 @@ import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 
 export function RecentTryouts() {
-	const { data, isLoading, isError, refetch } = useQuery(orpc.admin.dashboard.stats.queryOptions());
+	const { data, isLoading, isLoadingError, error, refetch } = useQuery(orpc.admin.dashboard.stats.queryOptions());
 	const tryouts = data?.recentTryouts ?? [];
 
 	return (
@@ -49,9 +49,10 @@ export function RecentTryouts() {
 					<AdminTableBody
 						loadingRows={6}
 						isLoading={isLoading}
-						isError={isError}
-						onRetry={() => refetch()}
-						isEmpty={!isLoading && !isError && tryouts.length === 0}
+						isError={isLoadingError}
+						error={error}
+						onRetry={refetch}
+						isEmpty={!isLoading && tryouts.length === 0}
 						emptyMessage="Belum ada tryout."
 						emptyAction={
 							<Button size="xs" render={<Link to="/admin/tryouts" />}>

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -66,11 +67,9 @@ const EMPTY_ICON = (
 export function TryoutList({ level }: { level: TryoutLevel }) {
 	const now = useNow(60_000);
 	const [filter, setFilter] = useState<(typeof FILTERS)[number]["value"]>("semua");
-	const { data, isPending } = useQuery({
-		...orpc.tryout.list.queryOptions({ input: { limit: 100, level } }),
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
+	const { data, isPending, isLoadingError, error, refetch } = useQuery(
+		orpc.tryout.list.queryOptions({ input: { limit: 100, level } }),
+	);
 
 	const tryouts = (data?.items ?? [])
 		.map((tryout) => {
@@ -116,7 +115,11 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 					<TryoutCardSkeleton />
 					<TryoutCardSkeleton />
 				</div>
-			) : tryouts.length === 0 && filter !== "semua" && data?.items.length ? (
+			) : isLoadingError ? (
+				<Card variant="section">
+					<ErrorState title="Daftar tryout gagal dimuat" error={error} onRetry={refetch} />
+				</Card>
+			) : tryouts.length === 0 && filter !== "semua" && data.items.length > 0 ? (
 				<Card variant="section">
 					<EmptyState
 						icon={EMPTY_ICON}

@@ -19,6 +19,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
@@ -71,7 +72,13 @@ function RouteComponent() {
 		}),
 	);
 
-	const { data: university, isLoading: isUniversityLoading } = useQuery(
+	const {
+		data: university,
+		isLoading: isUniversityLoading,
+		isLoadingError,
+		error,
+		refetch,
+	} = useQuery(
 		orpc.admin.university.universities.find.queryOptions({
 			input: {
 				id: universityId,
@@ -79,7 +86,7 @@ function RouteComponent() {
 		}),
 	);
 
-	const { data: programs, isPending: isProgramsLoading } = useQuery(
+	const programsQuery = useQuery(
 		orpc.admin.university.universityPrograms.list.queryOptions({
 			input: {
 				universityId,
@@ -87,6 +94,8 @@ function RouteComponent() {
 			},
 		}),
 	);
+
+	const programs = programsQuery.data;
 
 	if (isUniversityLoading) {
 		return (
@@ -99,6 +108,19 @@ function RouteComponent() {
 				</AdminPageHeader>
 				<AdminPageContent>
 					<Skeleton className="h-80 w-full" />
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
+	}
+
+	if (isLoadingError) {
+		return (
+			<AdminPageRoot>
+				<AdminPageHeader>
+					<AdminBackLink to="/admin/passing-grades">Kembali ke passing grade</AdminBackLink>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<ErrorState title="Universitas gagal dimuat" error={error} onRetry={refetch} />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);
@@ -159,8 +181,11 @@ function RouteComponent() {
 								</AdminTableHead>
 							</AdminTableHeader>
 							<AdminTableBody
-								isLoading={isProgramsLoading}
-								isEmpty={!isProgramsLoading && (!programs?.items || programs.items.length === 0)}
+								isLoading={programsQuery.isPending}
+								isError={programsQuery.isLoadingError}
+								error={programsQuery.error}
+								onRetry={programsQuery.refetch}
+								isEmpty={programs?.items.length === 0}
 								emptyMessage="Belum ada program studi yang ditautkan."
 								columns={8}
 							>

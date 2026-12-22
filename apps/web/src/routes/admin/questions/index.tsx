@@ -36,7 +36,8 @@ function QuestionsListPage() {
 	const {
 		data,
 		isLoading,
-		isError,
+		isLoadingError,
+		error,
 		refetch,
 		pageInfo,
 		searchParams,
@@ -106,9 +107,10 @@ function QuestionsListPage() {
 						</AdminTableHeader>
 						<AdminTableBody
 							isLoading={isLoading}
-							isError={isError}
-							onRetry={() => refetch()}
-							isEmpty={!isLoading && !isError && data?.items.length === 0}
+							isError={isLoadingError}
+							error={error}
+							onRetry={refetch}
+							isEmpty={!isLoading && data?.items.length === 0}
 							emptyMessage={hasFilters ? "Tidak ada soal yang cocok dengan filter ini." : "Bank soal masih kosong."}
 							emptyAction={
 								hasFilters ? (

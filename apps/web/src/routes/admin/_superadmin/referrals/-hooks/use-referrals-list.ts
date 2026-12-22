@@ -9,7 +9,7 @@ export function useReferralsList() {
 	const navigate = useNavigate({ from: "/admin/referrals/" });
 	const { after, before, limit = 10, search, status } = useSearch({ from: "/admin/_superadmin/referrals/" });
 
-	const { data, isLoading, refetch } = useQuery(
+	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.referral.list.queryOptions({
 			input: { after, before, limit, search, status },
 		}),
@@ -37,6 +37,8 @@ export function useReferralsList() {
 	return {
 		data,
 		isLoading,
+		isLoadingError,
+		error,
 		refetch,
 		pageInfo,
 		search,

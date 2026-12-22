@@ -18,7 +18,7 @@ export function useProductsList() {
 	const [deleteProductId, setDeleteProductId] = useState<string | null>(null);
 	const [restoreProductId, setRestoreProductId] = useState<string | null>(null);
 
-	const { data, isLoading, refetch } = useQuery(
+	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.products.list.queryOptions({
 			input: {
 				after,
@@ -47,6 +47,8 @@ export function useProductsList() {
 	return {
 		data,
 		isLoading,
+		isLoadingError,
+		error,
 		refetch,
 		pageInfo,
 		searchInput: search ?? "",

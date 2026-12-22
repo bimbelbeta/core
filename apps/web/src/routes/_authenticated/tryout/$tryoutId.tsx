@@ -2,7 +2,7 @@ import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import ErrorComponent from "@/components/shared/error";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -43,7 +43,7 @@ function RouteComponent() {
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const findQueryKey = orpc.tryout.find.key({ input: { id: tryoutId } });
-	const { data, isPending, error } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
+	const { data, isPending, error, refetch } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
 
 	const view = useTryoutStore((state) => state.view);
 	const reset = useTryoutStore((state) => state.reset);
@@ -169,8 +169,19 @@ function RouteComponent() {
 		);
 	}
 
-	if (error || !data) {
-		return <ErrorComponent error={error} />;
+	if (!data) {
+		return (
+			<ErrorState
+				title="Tryout gagal dimuat"
+				error={error}
+				onRetry={refetch}
+				action={
+					<Button variant="outline" size="sm" render={<Link to="/tryout" />}>
+						Kembali ke tryout
+					</Button>
+				}
+			/>
+		);
 	}
 
 	return (

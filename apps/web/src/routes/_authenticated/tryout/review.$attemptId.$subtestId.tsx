@@ -2,7 +2,7 @@ import { ArrowCounterClockwiseIcon, ArrowLeftIcon } from "@phosphor-icons/react"
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import ErrorComponent from "@/components/shared/error";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,7 +21,9 @@ function RouteComponent() {
 	const { attemptId: rawAttemptId, subtestId: rawSubtestId } = Route.useParams();
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
 	const subtestId = parseRouteParamToNumber(rawSubtestId);
-	const { data, isPending, error } = useQuery(orpc.tryout.review.queryOptions({ input: { attemptId, subtestId } }));
+	const { data, isPending, error, refetch } = useQuery(
+		orpc.tryout.review.queryOptions({ input: { attemptId, subtestId } }),
+	);
 
 	if (isPending) {
 		return (
@@ -71,8 +73,23 @@ function RouteComponent() {
 		);
 	}
 
-	if (error || !data) {
-		return <ErrorComponent error={error} />;
+	if (!data) {
+		return (
+			<ErrorState
+				title="Pembahasan gagal dimuat"
+				error={error}
+				onRetry={refetch}
+				action={
+					<Button
+						variant="outline"
+						size="sm"
+						render={<Link to="/tryout/results/$attemptId" params={{ attemptId: rawAttemptId }} />}
+					>
+						Kembali ke hasil
+					</Button>
+				}
+			/>
+		);
 	}
 
 	return (

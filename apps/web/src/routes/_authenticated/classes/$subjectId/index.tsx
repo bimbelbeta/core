@@ -9,6 +9,7 @@ import { ClassHeader, ClassHeaderSkeleton } from "@/components/classes/class-hea
 import { isContentCompleted } from "@/components/classes/classes-constants";
 import { ContentCardSkeleton } from "@/components/classes/content-card";
 import { ContentList } from "@/components/classes/content-list";
+import { ErrorState } from "@/components/shared/error-state";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -17,10 +18,10 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
@@ -117,8 +118,19 @@ function RouteComponent() {
 		);
 	}
 
-	if (contents.isError) {
-		return <Typography tone="destructive">Error: {contents.error.message}</Typography>;
+	if (contents.isLoadingError) {
+		return (
+			<ErrorState
+				title="Kelas gagal dimuat"
+				error={contents.error}
+				onRetry={contents.refetch}
+				action={
+					<Button variant="outline" size="sm" render={<Link to="/classes" />}>
+						Lihat semua kelas
+					</Button>
+				}
+			/>
+		);
 	}
 	if (!firstPage) throw notFound();
 
@@ -171,7 +183,6 @@ function RouteComponent() {
 				items={allItems}
 				category={category}
 				isLoading={contents.isPending}
-				error={undefined}
 				searchQuery={searchQuery}
 				showCount={Boolean(searchQuery)}
 				hasMore={contents.hasNextPage}

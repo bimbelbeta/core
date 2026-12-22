@@ -4,12 +4,13 @@ import { Link } from "@tanstack/react-router";
 import { ContentCardSkeleton } from "@/components/classes/content-card";
 import { LastContentViewedCard } from "@/components/classes/last-content-viewed-card";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 
 export const LastClasses = () => {
-	const { data, isPending } = useQuery(orpc.subject.listRecentViews.queryOptions());
+	const { data, isPending, isLoadingError, error, refetch } = useQuery(orpc.subject.listRecentViews.queryOptions());
 
 	if (isPending) {
 		return (
@@ -21,6 +22,17 @@ export const LastClasses = () => {
 					<ContentCardSkeleton index={0} />
 					<ContentCardSkeleton index={1} />
 				</div>
+			</section>
+		);
+	}
+
+	if (isLoadingError) {
+		return (
+			<section>
+				<Typography variant="subtitle2" className="mb-4">
+					Kelas terakhirmu
+				</Typography>
+				<ErrorState title="Kelas terakhirmu gagal dimuat" error={error} onRetry={refetch} />
 			</section>
 		);
 	}

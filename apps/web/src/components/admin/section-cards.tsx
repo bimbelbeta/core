@@ -1,6 +1,7 @@
 import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { ErrorState } from "@/components/shared/error-state";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatRupiah } from "@/lib/formatter";
@@ -72,7 +73,21 @@ function Stat({
 }
 
 export function SectionCards() {
-	const { data: stats, isLoading } = useQuery(orpc.admin.dashboard.stats.queryOptions());
+	const {
+		data: stats,
+		isLoading,
+		isLoadingError,
+		error,
+		refetch,
+	} = useQuery(orpc.admin.dashboard.stats.queryOptions());
+
+	if (isLoadingError) {
+		return (
+			<Card variant="flush">
+				<ErrorState title="Statistik gagal dimuat" error={error} onRetry={refetch} />
+			</Card>
+		);
+	}
 
 	if (isLoading || !stats) {
 		return (

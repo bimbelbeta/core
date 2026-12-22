@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { InlineError } from "@/components/shared/error-state";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCount } from "@/lib/formatter";
@@ -19,35 +20,43 @@ export function ProfileStats() {
 }
 
 function FollowedClassesStat() {
-	const { data, isPending } = useQuery(orpc.subject.list.queryOptions({ input: { limit: SUBJECT_PAGE_LIMIT } }));
+	const { data, isPending, isLoadingError, refetch } = useQuery(
+		orpc.subject.list.queryOptions({ input: { limit: SUBJECT_PAGE_LIMIT } }),
+	);
 	const followedClasses = data?.items.filter((subject) => subject.hasViewed).length ?? 0;
 
 	return (
 		<StatTile label="Kelas diikuti" valueClassName="text-secondary-800">
-			{isPending ? <StatSkeleton /> : formatCount(followedClasses)}
+			{isPending ? <StatSkeleton /> : isLoadingError ? <InlineError onRetry={refetch} /> : formatCount(followedClasses)}
 		</StatTile>
 	);
 }
 
 function FinishedTryoutsStat() {
-	const { data, isPending } = useQuery(orpc.tryout.history.queryOptions());
+	const { data, isPending, isLoadingError, refetch } = useQuery(orpc.tryout.history.queryOptions());
 	const finishedTryouts = new Set(
 		data?.flatMap((attempt) => (attempt.status === "finished" ? [attempt.tryout.id] : [])),
 	).size;
 
 	return (
 		<StatTile label="Tryout selesai" valueClassName="text-primary-700">
-			{isPending ? <StatSkeleton /> : formatCount(finishedTryouts)}
+			{isPending ? <StatSkeleton /> : isLoadingError ? <InlineError onRetry={refetch} /> : formatCount(finishedTryouts)}
 		</StatTile>
 	);
 }
 
 function CompletedMaterialsStat() {
-	const { data, isPending } = useQuery(orpc.subject.stats.queryOptions());
+	const { data, isPending, isLoadingError, refetch } = useQuery(orpc.subject.stats.queryOptions());
 
 	return (
 		<StatTile label="Materi dipelajari" valueClassName="text-tertiary-600">
-			{isPending ? <StatSkeleton /> : formatCount(data?.materialsCompleted ?? 0)}
+			{isPending ? (
+				<StatSkeleton />
+			) : isLoadingError ? (
+				<InlineError onRetry={refetch} />
+			) : (
+				formatCount(data?.materialsCompleted ?? 0)
+			)}
 		</StatTile>
 	);
 }

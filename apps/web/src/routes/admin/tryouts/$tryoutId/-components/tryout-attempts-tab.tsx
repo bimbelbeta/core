@@ -58,7 +58,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const [after, setAfter] = useState<string | undefined>();
 	const [before, setBefore] = useState<string | undefined>();
 
-	const { data, isPending } = useQuery(
+	const { data, isPending, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.tryout.attempts.list.queryOptions({
 			input: {
 				id: Number(id),
@@ -128,7 +128,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 							<AdminTableHead className="min-w-44">Mulai</AdminTableHead>
 							<AdminTableHead className="min-w-44">Selesai</AdminTableHead>
 						</AdminTableHeader>
-						<AdminTableBody columns={tableColumnCount}>
+						<AdminTableBody columns={tableColumnCount} isError={isLoadingError} error={error} onRetry={refetch}>
 							{isPending ? (
 								<TableSkeleton columns={tableColumnCount} />
 							) : (

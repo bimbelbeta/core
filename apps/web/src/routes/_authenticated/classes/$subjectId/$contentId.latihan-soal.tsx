@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PracticeQuestion } from "@/components/classes/practice-question";
 import { PracticeQuestionHeader } from "@/components/classes/practice-question-header";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import Loader from "@/components/shared/loader";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Typography } from "@/components/ui/typography";
@@ -21,8 +22,8 @@ function RouteComponent() {
 		return <Loader />;
 	}
 
-	if (content.isError) {
-		return <Typography tone="destructive">Error: {content.error.message}</Typography>;
+	if (content.isLoadingError) {
+		return <ErrorState title="Latihan soal gagal dimuat" error={content.error} onRetry={content.refetch} />;
 	}
 
 	if (!content.data) throw notFound();

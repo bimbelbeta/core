@@ -7,7 +7,7 @@ import {
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import ErrorComponent from "@/components/shared/error";
+import { ErrorState, InlineError } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/tryout/results/$attemptId"
 function RouteComponent() {
 	const { attemptId: rawAttemptId } = Route.useParams();
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
-	const { data, isPending, error } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
+	const { data, isPending, error, refetch } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
 
 	if (isPending) {
 		return (
@@ -95,8 +95,19 @@ function RouteComponent() {
 		);
 	}
 
-	if (error || !data) {
-		return <ErrorComponent error={error} />;
+	if (!data) {
+		return (
+			<ErrorState
+				title="Hasil tryout gagal dimuat"
+				error={error}
+				onRetry={refetch}
+				action={
+					<Button variant="outline" size="sm" render={<Link to="/tryout" />}>
+						Kembali ke tryout
+					</Button>
+				}
+			/>
+		);
 	}
 
 	const isTka = data.tryout.category !== "utbk";
@@ -278,8 +289,17 @@ function OfficialRankCard({ attemptId }: { attemptId: number }) {
 	const { data: result } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
 	const tryoutId = result?.tryout.id ?? 0;
 	const level = result?.tryout.category === "utbk" ? "utbk" : "tka";
-	const { data, isPending } = useRankingOverview(tryoutId);
+	const { data, isPending, isLoadingError, refetch } = useRankingOverview(tryoutId);
 	const myRank = data?.myRank;
+
+	if (isLoadingError) {
+		return (
+			<Card variant="stat" tone="accent">
+				<Typography weight="medium">Peringkat</Typography>
+				<InlineError onRetry={refetch} />
+			</Card>
+		);
+	}
 
 	return (
 		<Card variant="stat" tone="accent" render={<Link to="/tryout" search={{ level, tab: "ranking" }} />}>

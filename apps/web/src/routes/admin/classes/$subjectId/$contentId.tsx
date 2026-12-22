@@ -50,9 +50,7 @@ function RouteComponent() {
 		});
 	};
 
-	const displayTitle = content.data?.title || contentId;
-
-	if (!content.isPending && !content.data) throw notFound();
+	if (content.isSuccess && !content.data) throw notFound();
 
 	return (
 		<AdminPageRoot>
@@ -62,12 +60,8 @@ function RouteComponent() {
 				</AdminBackLink>
 				{content.isPending ? (
 					<Skeleton className="h-7 w-48" />
-				) : content.isError ? (
-					<Typography variant="title" tone="destructive">
-						Gagal memuat konten. Muat ulang halaman dan coba lagi.
-					</Typography>
 				) : (
-					<Typography variant="title">{displayTitle}</Typography>
+					content.data && <Typography variant="title">{content.data.title}</Typography>
 				)}
 			</AdminPageHeader>
 

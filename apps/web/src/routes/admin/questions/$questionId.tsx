@@ -13,6 +13,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
+import { ErrorState } from "@/components/shared/error-state";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ function QuestionDetailPage() {
 	const { tryoutId, subtestId } = Route.useSearch();
 	const [isEditing, setIsEditing] = useState(false);
 
-	const { data, isPending } = useQuery(
+	const { data, isPending, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.tryout.questions.find.queryOptions({
 			input: { id: questionId },
 		}),
@@ -112,6 +113,21 @@ function QuestionDetailPage() {
 							</div>
 						</AdminSection>
 					</Card>
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
+	}
+
+	if (isLoadingError) {
+		return (
+			<AdminPageRoot className="max-w-none sm:gap-5">
+				<AdminPageHeader>
+					<Button variant="ghost" size="icon-xs" aria-label="Kembali" render={backLink}>
+						<ArrowLeftIcon />
+					</Button>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<ErrorState title="Soal gagal dimuat" error={error} onRetry={refetch} />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);

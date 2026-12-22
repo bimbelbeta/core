@@ -10,7 +10,7 @@ export function useTryoutsList() {
 	const navigate = useNavigate({ from: "/admin/tryouts/" });
 	const { after, before, limit = 10, search, category, status, sort } = useSearch({ from: "/admin/tryouts/" });
 
-	const { data, isLoading, isError, refetch } = useQuery(
+	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.tryout.list.queryOptions({
 			input: {
 				after,
@@ -71,7 +71,8 @@ export function useTryoutsList() {
 		setDeleteDialogOpen,
 		data,
 		isLoading,
-		isError,
+		isLoadingError,
+		error,
 		refetch,
 		pageInfo,
 		handleSearch,

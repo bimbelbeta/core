@@ -8,6 +8,7 @@ import { SubjectFilters } from "@/components/classes/subject-filters";
 import { SubjectHeader } from "@/components/classes/subject-header";
 import { SubjectList } from "@/components/classes/subject-list";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subject-list";
@@ -67,8 +68,8 @@ function RouteComponent() {
 					</div>
 				)}
 
-				{subjectsQuery.isError && (
-					<Typography tone="destructive">Gagal memuat daftar kelas. Muat ulang halaman lalu coba lagi.</Typography>
+				{subjectsQuery.isLoadingError && (
+					<ErrorState title="Daftar kelas gagal dimuat" error={subjectsQuery.error} onRetry={subjectsQuery.refetch} />
 				)}
 
 				{subjectsQuery.data && subjectsQuery.data.items.length === 0 && (
@@ -79,12 +80,7 @@ function RouteComponent() {
 				)}
 
 				{subjectsQuery.data && subjectsQuery.data.items.length > 0 && (
-					<SubjectList
-						items={subjectsQuery.data.items}
-						category={category}
-						isLoading={subjectsQuery.isPending}
-						error={subjectsQuery.isError ? subjectsQuery.error.message : undefined}
-					/>
+					<SubjectList items={subjectsQuery.data.items} category={category} />
 				)}
 			</div>
 		</>

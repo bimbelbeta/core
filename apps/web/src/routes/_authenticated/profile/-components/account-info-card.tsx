@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { InlineError } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,17 +43,23 @@ export function AccountInfoCard({ className }: { className?: string }) {
 
 function TargetRow() {
 	const [isTargetOpen, setIsTargetOpen] = useState(false);
-	const { data, isPending } = useQuery(orpc.userSettings.findTarget.queryOptions());
+	const { data, isPending, isLoadingError, refetch } = useQuery(orpc.userSettings.findTarget.queryOptions());
 	const target =
 		data?.studyProgram && data.university ? `${data.studyProgram.name}, ${data.university.name}` : "Belum dipilih";
 
 	return (
 		<InfoRow label="Target jurusan">
 			<span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-				{isPending ? <Skeleton className="h-5 w-48" /> : target}
-				<Button variant="link" size="none" onClick={() => setIsTargetOpen(true)}>
-					{data?.studyProgram ? "Ganti" : "Pilih target"}
-				</Button>
+				{isLoadingError ? (
+					<InlineError onRetry={refetch} />
+				) : (
+					<>
+						{isPending ? <Skeleton className="h-5 w-48" /> : target}
+						<Button variant="link" size="none" onClick={() => setIsTargetOpen(true)}>
+							{data?.studyProgram ? "Ganti" : "Pilih target"}
+						</Button>
+					</>
+				)}
 			</span>
 			<TargetSelectionDialog open={isTargetOpen} onOpenChange={setIsTargetOpen} />
 		</InfoRow>

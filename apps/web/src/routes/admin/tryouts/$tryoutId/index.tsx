@@ -4,12 +4,14 @@ import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
 import {
+	AdminBackLink,
 	AdminFieldRow,
 	AdminPageContent,
 	AdminPageHeader,
 	AdminPageRoot,
 	AdminSection,
 } from "@/components/admin/admin-page";
+import { ErrorState } from "@/components/shared/error-state";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -51,11 +53,24 @@ function TryoutDetailPage() {
 		isSubmitting: false,
 	});
 
-	const { data, isPending, refetch } = useQuery(
+	const { data, isPending, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.tryout.find.queryOptions({
 			input: { id: tryoutId },
 		}),
 	);
+
+	if (isLoadingError) {
+		return (
+			<AdminPageRoot className="max-w-none sm:gap-5">
+				<AdminPageHeader>
+					<AdminBackLink to="/admin/tryouts">Kembali ke tryout</AdminBackLink>
+				</AdminPageHeader>
+				<AdminPageContent>
+					<ErrorState title="Tryout gagal dimuat" error={error} onRetry={refetch} />
+				</AdminPageContent>
+			</AdminPageRoot>
+		);
+	}
 
 	if (!isPending && !data?.tryout) throw notFound();
 

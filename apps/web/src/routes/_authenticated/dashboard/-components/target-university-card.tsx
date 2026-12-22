@@ -1,6 +1,7 @@
 import { GraduationCapIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,21 +15,26 @@ const UTBK_SCORE_SCALE = 1000;
 export function TargetUniversityCard() {
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-	const targetQuery = useQuery({
-		...orpc.userSettings.findTarget.queryOptions(),
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
-	const historyQuery = useQuery({
-		...orpc.tryout.history.queryOptions(),
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
-	const activeQuery = useQuery({
-		...orpc.tryout.active.queryOptions(),
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
+	const targetQuery = useQuery(orpc.userSettings.findTarget.queryOptions());
+	const historyQuery = useQuery(orpc.tryout.history.queryOptions());
+	const activeQuery = useQuery(orpc.tryout.active.queryOptions());
+
+	const failedQuery = [targetQuery, historyQuery, activeQuery].find((query) => query.isLoadingError);
+	if (failedQuery) {
+		return (
+			<Card variant="panel" tone="info">
+				<ErrorState
+					title="Target PTN gagal dimuat"
+					error={failedQuery.error}
+					onRetry={() => {
+						for (const query of [targetQuery, historyQuery, activeQuery]) {
+							if (query.isLoadingError) void query.refetch();
+						}
+					}}
+				/>
+			</Card>
+		);
+	}
 
 	const isPending = targetQuery.isPending || historyQuery.isPending || activeQuery.isPending;
 

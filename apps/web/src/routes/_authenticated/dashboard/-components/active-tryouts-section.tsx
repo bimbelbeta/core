@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { InlineError } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,13 +24,13 @@ function ActiveTryoutCountdown({ deadline }: { deadline: string | Date | null | 
 }
 
 export function ActiveTryoutsSection() {
-	const activeTryoutsQuery = useQuery({
-		...orpc.tryout.active.queryOptions(),
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
+	const activeTryoutsQuery = useQuery(orpc.tryout.active.queryOptions());
 
 	const activeItems = activeTryoutsQuery.data ?? [];
+
+	if (activeTryoutsQuery.isLoadingError) {
+		return <InlineError title="Tryout yang sedang berjalan gagal dimuat" onRetry={activeTryoutsQuery.refetch} />;
+	}
 
 	if (activeTryoutsQuery.isPending || activeItems.length === 0) return null;
 

@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState, InlineError } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,11 +30,13 @@ function RouteComponent() {
 	const router = useRouter();
 	const queryClient = useQueryClient();
 
-	const { data: tryout, isPending } = useQuery({
-		...orpc.tryout.preview.queryOptions({ input: { id: tryoutId } }),
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
+	const {
+		data: tryout,
+		isPending,
+		isLoadingError,
+		error,
+		refetch,
+	} = useQuery(orpc.tryout.preview.queryOptions({ input: { id: tryoutId } }));
 	const isTka = tryout !== undefined && tryout.category !== "utbk";
 	const unit = isTka ? "Mapel TKA" : "Subtest";
 	const emptySubtestsMessage = `Belum ada ${isTka ? "mapel TKA" : "subtest"} pada tryout ini.`;
@@ -61,6 +64,10 @@ function RouteComponent() {
 
 			{isPending ? (
 				<DaftarSubtesSkeleton />
+			) : isLoadingError ? (
+				<Card variant="section">
+					<ErrorState title="Tryout gagal dimuat" error={error} onRetry={refetch} />
+				</Card>
 			) : !tryout ? (
 				<EmptyState
 					icon={<CalendarBlankIcon size={80} />}
@@ -167,11 +174,7 @@ function RouteComponent() {
 
 function TargetUniversitySummary() {
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
-	const targetQuery = useQuery({
-		...orpc.userSettings.findTarget.queryOptions(),
-		retry: false,
-		meta: { skipErrorToast: true },
-	});
+	const targetQuery = useQuery(orpc.userSettings.findTarget.queryOptions());
 
 	const university = targetQuery.data?.university;
 	const studyProgram = targetQuery.data?.studyProgram;
@@ -196,6 +199,8 @@ function TargetUniversitySummary() {
 									<Skeleton className="h-3 w-64 max-w-full" />
 								</div>
 							</>
+						) : targetQuery.isLoadingError ? (
+							<InlineError onRetry={targetQuery.refetch} />
 						) : university && studyProgram ? (
 							<>
 								<Typography variant="subtitle4">{studyProgram.name}</Typography>
@@ -215,7 +220,7 @@ function TargetUniversitySummary() {
 					variant="outline"
 					size="sm"
 					className="self-start sm:self-center"
-					disabled={targetQuery.isPending}
+					disabled={!targetQuery.data}
 					onClick={() => setIsDialogOpen(true)}
 				>
 					<PencilSimpleIcon weight="bold" />

@@ -16,14 +16,10 @@ export function useTryoutRouteLevel(pathname: string) {
 	const result = useQuery({
 		...orpc.tryout.result.queryOptions({ input: { attemptId: attemptId ?? 0 } }),
 		enabled: attemptId !== null,
-		retry: false,
-		meta: { skipErrorToast: true },
 	});
 	const list = useQuery({
 		...orpc.tryout.list.queryOptions({ input: { limit: 100 } }),
 		enabled: tryoutId !== null,
-		retry: false,
-		meta: { skipErrorToast: true },
 	});
 
 	const listedCategory =
