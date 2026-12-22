@@ -357,6 +357,25 @@
 	letter-spacing: -0.008em;
 }
 
+@utility enter-view {
+	transition:
+		opacity 200ms var(--ease-out),
+		translate 200ms var(--ease-out);
+
+	@starting-style {
+		opacity: 0;
+		translate: 0 0.5rem;
+	}
+}
+
+@utility enter-fade {
+	transition: opacity 150ms var(--ease-out);
+
+	@starting-style {
+		opacity: 0;
+	}
+}
+
 @utility grid-cols-detail {
 	grid-template-columns: minmax(0, 1fr) 14rem;
 }

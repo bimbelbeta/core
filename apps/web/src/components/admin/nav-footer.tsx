@@ -13,14 +13,14 @@ export function NavFooter() {
 
 	return (
 		<SidebarFooter>
-			<div className="flex min-w-0 items-center gap-2.5 px-2 py-1.5">
+			<div className="flex min-w-0 items-center gap-2.5 px-0.75 py-1.5">
 				<span
 					aria-hidden
 					className="text-foreground flex size-8 shrink-0 items-center justify-center rounded-full bg-yellow-200 text-sm font-semibold"
 				>
 					{initial}
 				</span>
-				<div className="grid min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
+				<div className="grid min-w-0 leading-tight transition-opacity duration-200 ease-(--ease-drawer) group-data-[collapsible=icon]:opacity-0">
 					<span className="text-foreground truncate text-sm font-medium">{name}</span>
 					<span className="text-muted-foreground truncate text-xs">{session?.user?.email}</span>
 				</div>

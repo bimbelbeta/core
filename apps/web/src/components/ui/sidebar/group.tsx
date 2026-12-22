@@ -25,8 +25,8 @@ function SidebarGroupLabel({
 			"data-slot": "sidebar-group-label",
 			"data-sidebar": "group-label",
 			className: cn(
-				"text-muted-foreground ring-sidebar-ring flex h-6 shrink-0 items-center rounded-md px-2.5 text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-(--ease-out) focus-visible:ring-2 [&>svg]:size-[18px] [&>svg]:shrink-0",
-				"group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
+				"text-muted-foreground ring-sidebar-ring flex h-6 shrink-0 items-center rounded-md px-2.5 text-xs font-medium outline-hidden transition-opacity duration-200 ease-(--ease-drawer) focus-visible:ring-2 [&>svg]:size-[18px] [&>svg]:shrink-0",
+				"group-data-[collapsible=icon]:opacity-0",
 				className,
 			),
 			...props,

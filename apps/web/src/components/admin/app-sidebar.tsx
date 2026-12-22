@@ -104,7 +104,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 					onClick={() => setOpenMobile(false)}
 					className="flex items-center gap-2.5 overflow-hidden"
 				>
-					<span className="text-foreground truncate px-2 py-1.5 text-sm font-semibold group-data-[collapsible=icon]:hidden">
+					<span className="text-foreground truncate px-2 py-1.5 text-sm font-semibold transition-opacity duration-200 ease-(--ease-drawer) group-data-[collapsible=icon]:opacity-0">
 						Bimbel Beta Admin
 					</span>
 				</Link>

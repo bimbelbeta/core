@@ -14,7 +14,7 @@ export function QuestionPanel() {
 				isComplexQuestion ? "border-b pb-4" : "max-lg:border-b max-lg:pb-4 lg:border-r lg:pr-4",
 			)}
 		>
-			<div className="flex-1 overflow-y-auto">
+			<div key={currentQuestion?.id} className="enter-fade flex-1 overflow-y-auto">
 				{currentQuestion ? (
 					<TiptapRenderer content={currentQuestion.content} />
 				) : (

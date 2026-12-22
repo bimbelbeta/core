@@ -74,10 +74,12 @@ export function TryoutQuestions() {
 	}
 
 	return (
-		<Card variant="panel" className="flex-1">
-			<QuestionHeader />
-			<QuestionBody />
-			<QuestionFooter />
-		</Card>
+		<div className="enter-view flex min-h-0 flex-1 flex-col">
+			<Card variant="panel" className="flex-1">
+				<QuestionHeader />
+				<QuestionBody />
+				<QuestionFooter />
+			</Card>
+		</div>
 	);
 }

@@ -68,7 +68,7 @@ export function TryoutBreak() {
 	if (!data || !nextSubtest) return null;
 
 	return (
-		<div className="flex justify-center py-6 sm:py-16">
+		<div className="enter-view flex justify-center py-6 sm:py-16">
 			<section className="bg-card flex w-full max-w-140 flex-col items-center gap-4.5 rounded-xl px-6 py-8 text-center shadow-lg sm:px-12 sm:py-10">
 				<Badge variant="accent">Jeda antar {unitLower}</Badge>
 				<Typography as="h2" variant="subtitle1" tabularNums>
