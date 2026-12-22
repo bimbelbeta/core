@@ -73,9 +73,14 @@ export default {
 				allow: ["layout"],
 				contracts: [
 					{
-						pattern: "^(Button|Badge|Item|InputGroupButton|SidebarMenuButton)$",
+						pattern: "^(Badge|Item|InputGroupButton|SidebarMenuButton)$",
 						allow: ["layout"],
 						deny: ["h-*", "min-h-*", "size-*"],
+					},
+					{
+						pattern: "^Button$",
+						allow: ["layout"],
+						deny: ["h-*", "min-h-*", "size-*", ...Array.from({ length: 9 }, (_, i) => `w-${i + 1}*`)],
 					},
 				],
 			},
@@ -92,6 +97,10 @@ export default {
 						group: ["@ui-sdk/**"],
 						message:
 							"Import the primitive from @/components/ui instead. Only components/ui wraps @ui-sdk (docs/adr/0002).",
+					},
+					{
+						group: ["**/button-variants"],
+						message: "Render <Button variant size render={<Link />}> instead, so shadcn/no-restyle can check it.",
 					},
 				],
 			},

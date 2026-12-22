@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/search-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -52,7 +53,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	if (isPending) {
 		return (
 			<section className="flex flex-col gap-4" aria-busy>
-				<div className="border-secondary-500 bg-secondary-100 flex items-center gap-4 rounded-lg border px-5 py-5 sm:px-7 sm:py-6.5">
+				<Card variant="section" tone="secondary" className="flex-row items-center">
 					<div className="flex min-w-0 flex-1 flex-col gap-1">
 						<Typography>Posisimu saat ini</Typography>
 						<div className="flex h-7 items-center sm:h-9">
@@ -60,8 +61,8 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						</div>
 						<Skeleton className="h-4 w-28" />
 					</div>
-				</div>
-				<div className="border-primary-200 flex flex-col gap-6 rounded-lg border bg-white px-4 py-6 sm:px-7.5 sm:pt-7 sm:pb-7.5">
+				</Card>
+				<Card variant="section">
 					<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
 						<div className="flex h-7 items-center max-sm:justify-center">
 							<Skeleton className="h-5 w-64 max-w-full" />
@@ -72,23 +73,23 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						<div className="lg:shrink-0">
 							<RankingPodiumSkeleton />
 						</div>
-						<div className="bg-primary-100 border-primary-200 flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl border p-3 sm:p-4">
+						<Card variant="list" tone="primary" className="min-w-0 flex-1">
 							<div className="text-primary-800 flex h-11 items-center gap-3 pr-4 pl-3 text-xs">
 								<span className="flex w-11 justify-center">Rank</span>
 								<span className="flex-1">Nama</span>
 								<span>Skor</span>
 							</div>
 							<RankingRowsSkeleton withTarget={level === "utbk"} />
-						</div>
+						</Card>
 					</div>
-				</div>
+				</Card>
 			</section>
 		);
 	}
 
 	if (!tryout) {
 		return (
-			<div className="rounded-2xl border border-neutral-200 bg-white px-6 py-8">
+			<Card variant="section">
 				<EmptyState
 					icon={
 						<span className="bg-secondary-100/50 text-secondary-700 flex size-16 items-center justify-center rounded-full">
@@ -103,7 +104,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						</Button>
 					}
 				/>
-			</div>
+			</Card>
 		);
 	}
 
@@ -134,7 +135,7 @@ function RankingPosition({ tryoutId }: { tryoutId: number }) {
 	const myRank = data?.myRank;
 
 	return (
-		<div className="border-secondary-500 bg-secondary-100 flex items-center gap-4 rounded-lg border px-5 py-5 sm:px-7 sm:py-6.5">
+		<Card variant="section" tone="secondary" className="flex-row items-center">
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<Typography>Posisimu saat ini</Typography>
 				{isPending ? (
@@ -172,7 +173,7 @@ function RankingPosition({ tryoutId }: { tryoutId: number }) {
 					</div>
 				)
 			)}
-		</div>
+		</Card>
 	);
 }
 
@@ -206,7 +207,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 	const showOwnRow = !isFiltered && myRank && !items.some((item) => item.userId === userId);
 
 	return (
-		<div className="border-primary-200 flex flex-col gap-6 rounded-lg border bg-white px-4 py-6 sm:px-7.5 sm:pt-7 sm:pb-7.5">
+		<Card variant="section">
 			<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
 				<div className="min-w-0 flex-1">
 					<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
@@ -253,7 +254,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 					<RankingPodium tryoutId={tryoutId} />
 				</div>
 
-				<div className="bg-primary-100 border-primary-200 flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl border p-3 sm:p-4">
+				<Card variant="list" tone="primary" className="min-w-0 flex-1">
 					<div className="text-primary-800 flex h-11 items-center gap-4 pr-4 pl-3 text-xs">
 						<span className="flex w-11 justify-center">Rank</span>
 						<span className="flex-1">Nama</span>
@@ -328,9 +329,9 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 							</Button>
 						</div>
 					)}
-				</div>
+				</Card>
 			</div>
-		</div>
+		</Card>
 	);
 }
 
@@ -340,7 +341,7 @@ function RankingRowsSkeleton({ withTarget = false }: { withTarget?: boolean }) {
 			{ROW_SKELETON_KEYS.map((key) => (
 				<li
 					key={key}
-					className={cn("flex min-h-11 items-center gap-3 rounded-xl border py-2 pr-4 pl-3", ROW_STYLES.default.row)}
+					className={cn("flex min-h-11 items-center gap-3 rounded-md border py-2 pr-4 pl-3", ROW_STYLES.default.row)}
 				>
 					<span className="flex min-w-11 shrink-0 justify-center">
 						<Skeleton className="size-7" />
@@ -371,7 +372,7 @@ function RankingRow({ rank, name, score, target, isSelf }: RankingRowProps) {
 	return (
 		<li
 			aria-current={isSelf ? "true" : undefined}
-			className={cn("flex min-h-11 items-center gap-4 rounded-xl border py-2 pr-4 pl-3 text-sm", style.row)}
+			className={cn("flex min-h-11 items-center gap-4 rounded-md border py-2 pr-4 pl-3 text-sm", style.row)}
 		>
 			<span className="flex min-w-11 shrink-0 justify-center">
 				<span

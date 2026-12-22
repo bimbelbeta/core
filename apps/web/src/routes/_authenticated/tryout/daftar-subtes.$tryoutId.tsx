@@ -10,6 +10,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatCount } from "@/lib/formatter";
@@ -68,7 +69,7 @@ function RouteComponent() {
 				/>
 			) : (
 				<>
-					<section className="border-primary-200 flex flex-col gap-4 rounded-2xl border bg-white px-5 py-5 sm:flex-row sm:items-center sm:gap-6 sm:px-7 sm:py-6.5">
+					<Card variant="section" className="sm:flex-row sm:items-center">
 						<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 							<Typography tone="muted">Daftar {unit}</Typography>
 							<Typography variant="display">{tryout.title}</Typography>
@@ -99,11 +100,11 @@ function RouteComponent() {
 								<ArrowRightIcon className="size-5" weight="bold" />
 							</Button>
 						)}
-					</section>
+					</Card>
 
 					{!isTka && <TargetUniversitySummary />}
 
-					<section className="border-primary-200 overflow-hidden rounded-2xl border bg-white max-sm:hidden">
+					<Card variant="flush" className="max-sm:hidden">
 						<table className="w-full text-left text-sm">
 							<thead className="bg-primary-100 text-primary-800 text-xs">
 								<tr>
@@ -132,21 +133,18 @@ function RouteComponent() {
 								)}
 							</tbody>
 						</table>
-					</section>
+					</Card>
 
 					<section className="flex flex-col gap-3 sm:hidden">
 						<Typography variant="subtitle2">{unit} yang dikerjakan</Typography>
 						{tryout.subtests.length === 0 ? (
-							<div className="border-primary-200 rounded-2xl border bg-white px-4 py-6 text-center">
+							<Card className="text-center">
 								<Typography tone="muted">{emptySubtestsMessage}</Typography>
-							</div>
+							</Card>
 						) : (
 							<ol className="flex flex-col gap-2.5">
 								{tryout.subtests.map((subtest, index) => (
-									<li
-										key={subtest.id}
-										className="border-primary-200 flex items-center gap-3 rounded-xl border bg-white px-4 py-3.5"
-									>
+									<Card key={subtest.id} variant="row" render={<li />}>
 										<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums">
 											{index + 1}
 										</span>
@@ -156,7 +154,7 @@ function RouteComponent() {
 												{formatCount(subtest.questionCount)} Soal · {formatCount(subtest.duration)} Menit
 											</Typography>
 										</div>
-									</li>
+									</Card>
 								))}
 							</ol>
 						)}
@@ -180,7 +178,7 @@ function TargetUniversitySummary() {
 
 	return (
 		<>
-			<section className="border-primary-200 bg-primary-100/50 flex flex-col justify-between gap-3 rounded-2xl border px-5 py-4 sm:flex-row sm:items-center sm:px-7">
+			<Card tone="info" className="justify-between sm:flex-row sm:items-center">
 				<div className="flex items-start gap-3">
 					<span className="bg-primary-navy-200/60 text-primary-navy-700 flex size-10 shrink-0 items-center justify-center rounded-lg">
 						<GraduationCapIcon className="size-5" weight="fill" />
@@ -223,7 +221,7 @@ function TargetUniversitySummary() {
 					<PencilSimpleIcon weight="bold" />
 					{university && studyProgram ? "Ubah Target" : "Atur Target"}
 				</Button>
-			</section>
+			</Card>
 			<TargetSelectionDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
 		</>
 	);
@@ -232,7 +230,7 @@ function TargetUniversitySummary() {
 function DaftarSubtesSkeleton() {
 	return (
 		<>
-			<section className="border-primary-200 flex flex-col gap-4 rounded-2xl border bg-white px-5 py-5 sm:flex-row sm:items-center sm:gap-6 sm:px-7 sm:py-6.5">
+			<Card variant="section" className="sm:flex-row sm:items-center">
 				<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 					<div className="flex h-5 items-center">
 						<Skeleton className="h-3.5 w-28" />
@@ -242,9 +240,9 @@ function DaftarSubtesSkeleton() {
 					</div>
 				</div>
 				<Skeleton className="h-10 w-28 self-start sm:self-center" />
-			</section>
+			</Card>
 
-			<section className="border-primary-200 overflow-hidden rounded-2xl border bg-white max-sm:hidden">
+			<Card variant="flush" className="max-sm:hidden">
 				<div className="bg-primary-100 h-10" />
 				{Array.from({ length: 4 }).map((_, i) => (
 					<div
@@ -256,7 +254,7 @@ function DaftarSubtesSkeleton() {
 						<Skeleton className="h-4 w-64" />
 					</div>
 				))}
-			</section>
+			</Card>
 
 			<section className="flex flex-col gap-3 sm:hidden">
 				<div className="flex h-7 items-center">
@@ -264,10 +262,11 @@ function DaftarSubtesSkeleton() {
 				</div>
 				<ol className="flex flex-col gap-2.5">
 					{Array.from({ length: 4 }).map((_, i) => (
-						<li
+						<Card
 							// eslint-disable-next-line react/no-array-index-key -- skeleton items
 							key={i.toString()}
-							className="border-primary-200 flex items-center gap-3 rounded-xl border bg-white px-4 py-3.5"
+							variant="row"
+							render={<li />}
 						>
 							<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums">
 								{i + 1}
@@ -280,7 +279,7 @@ function DaftarSubtesSkeleton() {
 									<Skeleton className="h-3 w-28" />
 								</div>
 							</div>
-						</li>
+						</Card>
 					))}
 				</ol>
 			</section>

@@ -197,3 +197,4 @@ optimization project.
 ## Lessons
 
 - When proposing how apps consume workspace package types, keep the packages build-first (apps read `dist/*.d.ts`); never point `types` at `src`, because nested oRPC router types make the editor LSP slow as the project grows.
+- When animating a sliding or shrinking container, keep its content at full width and stationary and let the moving edge cover it (see `components/ui/sidebar/shell.tsx`); never resize, hide, or re-pad the content while the container moves.

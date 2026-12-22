@@ -1,6 +1,7 @@
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { LogoutDialog } from "@/components/shared/logout-dialog";
+import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { ChangePasswordDialog } from "./change-password-dialog";
@@ -10,7 +11,7 @@ export function SecurityCard({ className }: { className?: string }) {
 	const [isLogoutOpen, setIsLogoutOpen] = useState(false);
 
 	return (
-		<section className={cn("flex flex-col rounded-2xl bg-white px-5 py-4 shadow-xs", className)}>
+		<Card className={className}>
 			<div className="border-b border-neutral-200 pb-1.5">
 				<Typography variant="title" as="h2" weight="bold">
 					Keamanan
@@ -24,7 +25,7 @@ export function SecurityCard({ className }: { className?: string }) {
 
 			<ChangePasswordDialog open={isPasswordOpen} onOpenChange={setIsPasswordOpen} />
 			<LogoutDialog open={isLogoutOpen} onOpenChange={setIsLogoutOpen} />
-		</section>
+		</Card>
 	);
 }
 

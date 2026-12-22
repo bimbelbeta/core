@@ -22,6 +22,7 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Copyable } from "@/components/ui/copyable";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -114,7 +115,7 @@ export function ReferralDetailPage() {
 			<AdminPageContent>
 				<div className="grid gap-4 md:grid-cols-2">
 					<AdminSection title="Informasi kode">
-						<div className="bg-card text-meta flex flex-col gap-2 rounded-lg border p-3">
+						<Card variant="list">
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Penggunaan</span>
 								<span className="font-semibold tabular-nums">
@@ -130,11 +131,11 @@ export function ReferralDetailPage() {
 								<span className="text-muted-foreground">Berlaku Hingga</span>
 								<span className="tabular-nums">{formatTimestamp(referralCode.validUntil)}</span>
 							</div>
-						</div>
+						</Card>
 					</AdminSection>
 
 					<AdminSection title="Ringkasan">
-						<div className="bg-card text-meta flex flex-col gap-2 rounded-lg border p-3">
+						<Card variant="list">
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Total pengguna</span>
 								<span className="font-semibold tabular-nums">{items.length}</span>
@@ -145,7 +146,7 @@ export function ReferralDetailPage() {
 									{items.filter((user) => hasActivePremium(user.premiumExpiresAt)).length}
 								</span>
 							</div>
-						</div>
+						</Card>
 					</AdminSection>
 				</div>
 

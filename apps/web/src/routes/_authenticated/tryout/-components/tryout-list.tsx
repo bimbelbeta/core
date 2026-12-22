@@ -4,16 +4,18 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
 import { TryoutStartConfirmation } from "./tryout-start-confirmation";
 
 type TryoutLevel = "tka" | "utbk";
@@ -26,13 +28,19 @@ const FILTERS = [
 	{ value: "selesai", label: "Selesai" },
 ] as const;
 
-const STATUS_BADGE: Record<TryoutStatus, { label: string; className: string }> = {
-	dibuka: { label: "Dibuka", className: "bg-secondary-100/50 text-secondary-800" },
-	berlangsung: { label: "Berlangsung", className: "bg-secondary-700 text-white" },
-	selesai: { label: "Selesai", className: "bg-secondary-100/50 text-secondary-800" },
-	segera: { label: "Segera", className: "bg-neutral-200/60 text-neutral-700" },
-	berakhir: { label: "Berakhir", className: "bg-neutral-200/60 text-neutral-700" },
-};
+const FILTER_EMPTY_DESC = {
+	dibuka: "Tryout yang siap dikerjakan akan muncul di sini.",
+	berlangsung: "Tryout yang sedang kamu kerjakan akan muncul di sini.",
+	selesai: "Tryout yang sudah kamu selesaikan akan muncul di sini.",
+} as const;
+
+const STATUS_BADGE = {
+	dibuka: { label: "Dibuka", variant: "accent" },
+	berlangsung: { label: "Berlangsung", variant: "default" },
+	selesai: { label: "Selesai", variant: "accent" },
+	segera: { label: "Segera", variant: "secondary" },
+	berakhir: { label: "Berakhir", variant: "secondary" },
+} as const satisfies Record<TryoutStatus, unknown>;
 
 const LEVEL_COPY = {
 	utbk: {
@@ -48,6 +56,12 @@ const LEVEL_COPY = {
 		berlangsung: "Progres tersimpan. Lanjutkan mapel yang sedang berjalan.",
 	},
 } as const;
+
+const EMPTY_ICON = (
+	<span className="bg-secondary-100/50 text-secondary-700 flex size-16 items-center justify-center rounded-full">
+		<TrayIcon className="size-8" />
+	</span>
+);
 
 export function TryoutList({ level }: { level: TryoutLevel }) {
 	const now = useNow(60_000);
@@ -81,24 +95,19 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 					<Typography variant="subtitle2">Tryout yang Tersedia</Typography>
 					<Typography tone="muted">{LEVEL_COPY[level].subtitle}</Typography>
 				</div>
-				<div className="flex flex-wrap gap-1.5">
+				<ToggleGroup
+					variant="pill"
+					value={filter}
+					onValueChange={(value) => value && setFilter(value)}
+					aria-label="Status tryout"
+					className="flex-wrap"
+				>
 					{FILTERS.map((option) => (
-						<button
-							key={option.value}
-							type="button"
-							aria-pressed={filter === option.value}
-							onClick={() => setFilter(option.value)}
-							className={cn(
-								"rounded-full border px-3 py-1.5 text-xs font-medium transition duration-150 ease-(--ease-out) active:scale-97",
-								filter === option.value
-									? "border-secondary-700 bg-secondary-100/50 text-secondary-800"
-									: "text-muted-foreground hover:border-secondary-700 border-neutral-200 bg-white",
-							)}
-						>
+						<ToggleGroupItem key={option.value} value={option.value}>
 							{option.label}
-						</button>
+						</ToggleGroupItem>
 					))}
-				</div>
+				</ToggleGroup>
 			</div>
 
 			{isPending ? (
@@ -107,14 +116,19 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 					<TryoutCardSkeleton />
 					<TryoutCardSkeleton />
 				</div>
-			) : tryouts.length === 0 ? (
-				<div className="rounded-2xl border border-neutral-200 bg-white px-6 py-8">
+			) : tryouts.length === 0 && filter !== "semua" && data?.items.length ? (
+				<Card variant="section">
 					<EmptyState
-						icon={
-							<span className="bg-secondary-100/50 text-secondary-700 flex size-16 items-center justify-center rounded-full">
-								<TrayIcon className="size-8" />
-							</span>
-						}
+						icon={EMPTY_ICON}
+						title={`Belum ada tryout ${level.toUpperCase()} yang ${filter}`}
+						desc={FILTER_EMPTY_DESC[filter]}
+						action={<Button onClick={() => setFilter("semua")}>Lihat semua tryout</Button>}
+					/>
+				</Card>
+			) : tryouts.length === 0 ? (
+				<Card variant="section">
+					<EmptyState
+						icon={EMPTY_ICON}
 						title={`Belum ada tryout ${level.toUpperCase()} yang tersedia`}
 						desc={`Paket tryout ${level.toUpperCase()} baru sedang disiapkan. Cek kembali jadwal berikutnya atau lihat riwayat hasilmu.`}
 						action={
@@ -123,7 +137,7 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 							</Button>
 						}
 					/>
-				</div>
+				</Card>
 			) : (
 				<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 					{tryouts.map((tryout) => (
@@ -182,11 +196,10 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 	const isMuted = tryout.status === "segera" || tryout.status === "berakhir";
 
 	return (
-		<article
-			className={cn(
-				"flex flex-col justify-between gap-5 rounded-2xl border bg-white p-5 shadow-sm",
-				tryout.status === "berlangsung" ? "border-secondary-700" : "border-neutral-200",
-			)}
+		<Card
+			tone={tryout.status === "berlangsung" ? "active" : "default"}
+			className="justify-between"
+			render={<article />}
 		>
 			<div className="flex flex-col gap-3.5">
 				<div className="flex items-start justify-between gap-3">
@@ -194,28 +207,16 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 						<Typography variant="subtitle4">{tryout.title}</Typography>
 						<Typography variant="caption">{categoryLabel}</Typography>
 					</div>
-					<span
-						className={cn(
-							"shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
-							STATUS_BADGE[tryout.status].className,
-						)}
-					>
-						{STATUS_BADGE[tryout.status].label}
-					</span>
+					<Badge variant={STATUS_BADGE[tryout.status].variant}>{STATUS_BADGE[tryout.status].label}</Badge>
 				</div>
 				<Separator />
 				<Typography tone="muted">{description[tryout.status]}</Typography>
-				<div className="min-h-7">
+				<div className="min-h-8">
 					{metaLabel && (
-						<span
-							className={cn(
-								"inline-flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium tabular-nums",
-								isMuted ? "bg-neutral-200/40 text-neutral-700" : "bg-secondary-100/40 text-secondary-800",
-							)}
-						>
-							<MetaIcon className="size-3.5" />
+						<Badge size="lg" variant={isMuted ? "secondary" : "accent"}>
+							<MetaIcon />
 							{metaLabel}
-						</span>
+						</Badge>
 					)}
 				</div>
 			</div>
@@ -248,16 +249,13 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 					{tryout.status === "segera" ? "Belum Dibuka" : "Tryout Berakhir"}
 				</Button>
 			)}
-		</article>
+		</Card>
 	);
 }
 
 function TryoutCardSkeleton() {
 	return (
-		<article
-			aria-hidden
-			className="flex flex-col justify-between gap-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm"
-		>
+		<Card aria-hidden className="justify-between">
 			<div className="flex flex-col gap-3.5">
 				<div className="flex items-start justify-between gap-3">
 					<div className="min-w-0 flex-1 space-y-1">
@@ -278,6 +276,6 @@ function TryoutCardSkeleton() {
 				<Skeleton className="h-7 w-36" />
 			</div>
 			<Skeleton className="h-10 w-full" />
-		</article>
+		</Card>
 	);
 }

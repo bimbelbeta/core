@@ -40,17 +40,12 @@ export function Hero() {
 
 					<div className="flex w-full flex-wrap items-center justify-center gap-2 *:max-sm:text-xs">
 						<div>
-							<Button size="lg" className="flex-1 sm:w-auto sm:flex-initial" render={<Link to="/login" />}>
+							<Button size="lg" render={<Link to="/login" />}>
 								Mulai Perjalananmu <ArrowRightIcon size={20} weight="bold" />
 							</Button>
 						</div>
 						<div>
-							<Button
-								variant="white"
-								size="lg"
-								className="flex-1 sm:w-auto sm:flex-initial"
-								render={<Link to="/" hash="features" />}
-							>
+							<Button variant="white" size="lg" render={<Link to="/" hash="features" />}>
 								Pelajari Tentang Bimbel Beta
 							</Button>
 						</div>

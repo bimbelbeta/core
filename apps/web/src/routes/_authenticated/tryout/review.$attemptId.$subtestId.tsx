@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import ErrorComponent from "@/components/shared/error";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
@@ -25,7 +26,7 @@ function RouteComponent() {
 	if (isPending) {
 		return (
 			<div className="flex flex-col gap-4 sm:gap-10" aria-busy>
-				<header className="flex flex-col gap-4.5 rounded-lg border border-neutral-400 bg-white px-5.5 pt-5.5 pb-7.5 sm:gap-5.5">
+				<Card variant="section" render={<header />}>
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<Button
 							variant="outline-secondary"
@@ -47,7 +48,7 @@ function RouteComponent() {
 							<Skeleton className="h-6 w-64 max-w-full" />
 						</div>
 					</div>
-				</header>
+				</Card>
 
 				<ol className="flex flex-col gap-2 sm:gap-5">
 					{Array.from({ length: 5 }).map((_, i) => (
@@ -76,7 +77,7 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col gap-4 sm:gap-10">
-			<header className="flex flex-col gap-4.5 rounded-lg border border-neutral-400 bg-white px-5.5 pt-5.5 pb-7.5 sm:gap-5.5">
+			<Card variant="section" render={<header />}>
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<Button
 						variant="outline-secondary"
@@ -96,7 +97,7 @@ function RouteComponent() {
 						{data.subtest.name}
 					</Typography>
 				</div>
-			</header>
+			</Card>
 
 			<ol className="flex flex-col gap-2 sm:gap-5">
 				{data.questions.map((question, index) => (

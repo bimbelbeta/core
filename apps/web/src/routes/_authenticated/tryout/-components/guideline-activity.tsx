@@ -1,5 +1,6 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
+import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +13,7 @@ export function GuidelineActivity({ level }: { level: "tka" | "utbk" }) {
 				to="/tryout"
 				search={{ level, tab: "daftar" }}
 				resetScroll={false}
-				className="rounded-default border-secondary-500 bg-secondary-100 hover:border-secondary-700 flex min-h-21.5 w-full items-center justify-between gap-4 border-2 px-5 py-4 transition duration-150 ease-(--ease-out) active:scale-99 sm:px-7"
+				className="border-secondary-500 bg-secondary-100 hover:border-secondary-700 flex min-h-21.5 w-full items-center justify-between gap-4 rounded-xl border-2 px-5 py-4 transition duration-150 ease-(--ease-out) active:scale-99 sm:px-7"
 			>
 				<Typography variant="subtitle1" tone="accent" as="span">
 					Mulai Tryout Sekarang
@@ -48,7 +49,7 @@ export function GuidelineActivity({ level }: { level: "tka" | "utbk" }) {
 						]}
 					/>
 				</div>
-				<div className="bg-primary-600 rounded-2xl px-6 py-4.5 text-center">
+				<div className="bg-primary-600 rounded-xl px-6 py-4.5 text-center">
 					<Typography variant="subtitle3" tone="inverse">
 						Siap? Yuk mulai tryoutnya! Semangat!
 					</Typography>
@@ -60,7 +61,7 @@ export function GuidelineActivity({ level }: { level: "tka" | "utbk" }) {
 
 function GuidelineCard({ title, tone, items }: { title: string; tone: "primary" | "secondary"; items: string[] }) {
 	return (
-		<section className="border-primary-200 overflow-hidden rounded-2xl border bg-white">
+		<Card variant="flush">
 			<div className={cn("px-5 py-3.5", tone === "primary" ? "bg-primary-600" : "bg-secondary-700")}>
 				<Typography variant="subtitle3" tone="inverse">
 					{title}
@@ -81,6 +82,6 @@ function GuidelineCard({ title, tone, items }: { title: string; tone: "primary" 
 					</li>
 				))}
 			</ul>
-		</section>
+		</Card>
 	);
 }

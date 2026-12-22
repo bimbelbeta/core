@@ -93,7 +93,7 @@ function EditProfileForm({ onSaved }: { onSaved: () => void }) {
 			<DialogFooter>
 				<form.Subscribe selector={(state) => state.isSubmitting}>
 					{(isSubmitting) => (
-						<Button type="submit" variant="auth" isPending={isSubmitting}>
+						<Button type="submit" isPending={isSubmitting}>
 							Simpan
 						</Button>
 					)}

@@ -283,7 +283,10 @@ export function AnswerPanel() {
 
 	return (
 		<div className="flex h-full min-h-0 flex-col">
-			<div className={cn("flex flex-col gap-2", isComplexQuestion && "min-h-0 flex-1 overflow-y-auto pr-1")}>
+			<div
+				key={questionId}
+				className={cn("enter-fade flex flex-col gap-2", isComplexQuestion && "min-h-0 flex-1 overflow-y-auto pr-1")}
+			>
 				{currentQuestion?.type === "multiple_choice" ? (
 					<RadioGroup
 						aria-label="Pilih satu jawaban"
@@ -380,7 +383,7 @@ function AnswerOption({
 		>
 			<span
 				className={cn(
-					"border-foreground/20 rounded-xs border px-2.5 py-0.5 text-sm font-medium",
+					"border-foreground/20 rounded-xs border px-2.5 py-0.5 text-sm font-medium transition-colors duration-100",
 					selected && "bg-primary text-primary-foreground",
 				)}
 			>

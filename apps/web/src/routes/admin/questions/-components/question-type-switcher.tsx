@@ -17,7 +17,6 @@ export function QuestionTypeSwitcher({
 }) {
 	return (
 		<ToggleGroup
-			variant="brand"
 			value={value}
 			onValueChange={(next) => {
 				if (QuestionTypeSchema.allows(next)) onChange(next);

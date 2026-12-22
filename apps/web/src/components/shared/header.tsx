@@ -28,6 +28,15 @@ export default function Header() {
 
 	const user = session.data?.user;
 	const isAdmin = user?.role === ROLES.ADMIN || user?.role === ROLES.SUPER_ADMIN;
+	const actions = user
+		? [
+				{ label: "Lanjut Belajar", to: "/dashboard" } as const,
+				...(isAdmin ? [{ label: "Sini, min!", to: "/admin" } as const] : []),
+			]
+		: ([
+				{ label: "Daftar", to: "/register" },
+				{ label: "Masuk", to: "/login" },
+			] as const);
 	const closeMenu = () => setMobileMenuOpen(false);
 
 	return (
@@ -44,27 +53,16 @@ export default function Header() {
 				</Link>
 
 				<div className="hidden items-center gap-2.5 md:flex">
-					{user ? (
-						<>
-							{isAdmin && (
-								<Button variant="default" render={<Link to="/admin" />}>
-									Sini, min!
-								</Button>
-							)}
-							<Button variant="outline" render={<Link to="/dashboard" />}>
-								Lanjut Belajar
-							</Button>
-						</>
-					) : (
-						<>
-							<Button variant="auth" size="xl" className="w-40 lg:w-51" render={<Link to="/register" />}>
-								Daftar
-							</Button>
-							<Button variant="outline-subtle" size="xl" className="w-40 lg:w-51" render={<Link to="/login" />}>
-								Masuk
-							</Button>
-						</>
-					)}
+					{actions.map((action, i) => (
+						<Button
+							key={action.to}
+							variant={i === 0 ? "default" : "outline-subtle"}
+							size="cta"
+							render={<Link to={action.to} />}
+						>
+							{action.label}
+						</Button>
+					))}
 				</div>
 
 				<Button
@@ -106,37 +104,17 @@ export default function Header() {
 					</nav>
 
 					<div className="mt-auto flex flex-col gap-2.5 border-t border-neutral-200 pt-5">
-						{user ? (
-							<>
-								{isAdmin && (
-									<Button variant="default" className="w-full" render={<Link to="/admin" onClick={closeMenu} />}>
-										Sini, min!
-									</Button>
-								)}
-								<Button variant="outline" className="w-full" render={<Link to="/dashboard" onClick={closeMenu} />}>
-									Lanjut Belajar
-								</Button>
-							</>
-						) : (
-							<>
-								<Button
-									variant="auth"
-									size="lg"
-									className="w-full"
-									render={<Link to="/register" onClick={closeMenu} />}
-								>
-									Daftar
-								</Button>
-								<Button
-									variant="outline-subtle"
-									size="lg"
-									className="w-full"
-									render={<Link to="/login" onClick={closeMenu} />}
-								>
-									Masuk
-								</Button>
-							</>
-						)}
+						{actions.map((action, i) => (
+							<Button
+								key={action.to}
+								variant={i === 0 ? "default" : "outline-subtle"}
+								size="xl"
+								className="w-full"
+								render={<Link to={action.to} onClick={closeMenu} />}
+							>
+								{action.label}
+							</Button>
+						))}
 					</div>
 				</SheetContent>
 			</Sheet>

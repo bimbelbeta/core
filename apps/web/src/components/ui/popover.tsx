@@ -19,7 +19,11 @@ function PopoverContent({
 		<PopoverContentPrimitive
 			align={align}
 			sideOffset={sideOffset}
-			className={cn(popupSurface, "w-72 p-4", className)}
+			className={cn(
+				popupSurface,
+				"w-72 p-4 duration-200 data-ending-style:scale-90 data-starting-style:scale-90",
+				className,
+			)}
 			{...props}
 		/>
 	);
@@ -33,7 +37,7 @@ function PopoverClose({
 		<PopoverClosePrimitive
 			data-slot="popover-close"
 			className={cn(
-				"hover:text-secondary-700 rounded-full transition duration-150 ease-(--ease-out) active:scale-90",
+				"hover:text-secondary-700 rounded-full transition-[color,scale] duration-150 ease-(--ease-out) active:scale-90",
 				className,
 			)}
 			{...props}

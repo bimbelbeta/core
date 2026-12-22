@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import ErrorComponent from "@/components/shared/error";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
@@ -47,15 +48,12 @@ function RouteComponent() {
 					</div>
 					<div className="grid grid-cols-2 gap-3 sm:gap-4">
 						{["Skor", "Peringkat"].map((label) => (
-							<div
-								key={label}
-								className="border-primary-600 bg-primary-100 flex min-w-0 flex-col gap-2.5 rounded-2xl border px-3.5 py-4 sm:px-5.5 sm:py-5"
-							>
+							<Card key={label} variant="stat" tone="accent">
 								<Typography weight="medium">{label}</Typography>
 								<div className="flex h-9 items-center sm:h-12">
 									<Skeleton className="h-7 w-24 sm:h-10 sm:w-32" />
 								</div>
-							</div>
+							</Card>
 						))}
 					</div>
 				</section>
@@ -71,10 +69,11 @@ function RouteComponent() {
 					</div>
 					<ol className="flex flex-col gap-3">
 						{Array.from({ length: 4 }).map((_, i) => (
-							<li
+							<Card
 								// eslint-disable-next-line react/no-array-index-key -- skeleton items
 								key={i.toString()}
-								className="border-primary-200 flex items-center gap-3 rounded-lg border bg-white px-3 py-3.5 sm:px-4"
+								variant="row"
+								render={<li />}
 							>
 								<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs tabular-nums">
 									{i + 1}
@@ -88,7 +87,7 @@ function RouteComponent() {
 									</div>
 								</div>
 								<Skeleton className="size-9 shrink-0" />
-							</li>
+							</Card>
 						))}
 					</ol>
 				</section>
@@ -138,13 +137,13 @@ function RouteComponent() {
 					</div>
 				</div>
 				{data.isRetake && (
-					<div className="border-primary-200 bg-primary-100 text-neutral-1000 flex items-start gap-3 rounded-lg border px-4 py-3 text-sm">
+					<Card variant="row" tone="primary">
 						<InfoIcon weight="fill" className="text-primary-700 size-5 shrink-0" />
 						Hasil pengerjaan ulang bersifat latihan dan tidak mempengaruhi peringkat resmi pada Leaderboard.
-					</div>
+					</Card>
 				)}
 				<div className="grid grid-cols-2 gap-3 sm:gap-4">
-					<div className="border-primary-600 bg-primary-100 flex min-w-0 flex-col gap-2.5 rounded-2xl border px-3.5 py-4 sm:px-5.5 sm:py-5">
+					<Card variant="stat" tone="accent">
 						<Typography weight="medium">Skor</Typography>
 						<div className="flex flex-wrap items-end gap-x-2">
 							<span className="text-primary-800 text-3xl font-bold tabular-nums sm:text-5xl">
@@ -154,7 +153,7 @@ function RouteComponent() {
 								/ {formatCount(data.maxScore)}
 							</Typography>
 						</div>
-					</div>
+					</Card>
 					<RankCard attemptId={attemptId} />
 				</div>
 			</section>
@@ -167,7 +166,7 @@ function RouteComponent() {
 					<Typography tone="muted">Buka untuk melihat jawaban dan pembahasan tiap {unit.toLowerCase()}</Typography>
 				</div>
 
-				<div className="overflow-hidden rounded-lg border border-neutral-300 bg-white max-sm:hidden">
+				<Card variant="flush" className="max-sm:hidden">
 					<table className="w-full text-left">
 						<thead className="bg-primary-100 text-primary-600">
 							<tr>
@@ -201,14 +200,11 @@ function RouteComponent() {
 							))}
 						</tbody>
 					</table>
-				</div>
+				</Card>
 
 				<ol className="flex flex-col gap-3 sm:hidden">
 					{subtests.map((subtest) => (
-						<li
-							key={subtest.id}
-							className="border-primary-200 flex items-center gap-3 rounded-lg border bg-white px-3 py-3.5"
-						>
+						<Card key={subtest.id} variant="row" render={<li />}>
 							<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs tabular-nums">
 								{subtest.number}
 							</span>
@@ -220,7 +216,7 @@ function RouteComponent() {
 								</Typography>
 							</div>
 							<ReviewLink attemptId={rawAttemptId} subtestId={subtest.id} name={subtest.name} />
-						</li>
+						</Card>
 					))}
 				</ol>
 			</section>
@@ -264,10 +260,7 @@ function RankCard({ attemptId }: { attemptId: number }) {
 
 function LockedRankCard() {
 	return (
-		<div
-			aria-disabled
-			className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-neutral-300 bg-neutral-200/60 px-3.5 py-4 sm:px-5.5 sm:py-5"
-		>
+		<Card variant="stat" tone="disabled" aria-disabled>
 			<Typography weight="medium" tone="muted">
 				Peringkat
 			</Typography>
@@ -277,7 +270,7 @@ function LockedRankCard() {
 					Tidak dihitung untuk latihan
 				</Typography>
 			</div>
-		</div>
+		</Card>
 	);
 }
 
@@ -289,11 +282,7 @@ function OfficialRankCard({ attemptId }: { attemptId: number }) {
 	const myRank = data?.myRank;
 
 	return (
-		<Link
-			to="/tryout"
-			search={{ level, tab: "ranking" }}
-			className="bg-primary-100 hover:bg-primary-200/40 flex min-w-0 flex-col gap-2.5 rounded-2xl border border-green-200 px-3.5 py-4 transition duration-150 ease-(--ease-out) active:scale-99 sm:px-5.5 sm:py-5"
-		>
+		<Card variant="stat" tone="accent" render={<Link to="/tryout" search={{ level, tab: "ranking" }} />}>
 			<Typography weight="medium">Peringkat</Typography>
 			{isPending ? (
 				<Skeleton className="h-9 w-32 sm:h-12" />
@@ -307,7 +296,7 @@ function OfficialRankCard({ attemptId }: { attemptId: number }) {
 					</Typography>
 				</div>
 			)}
-		</Link>
+		</Card>
 	);
 }
 

@@ -3,14 +3,13 @@ import { isSubjectPremium } from "@bimbelbeta/contract/common/feature-flags";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { ArrowRightIcon, LockIcon, LockKeyIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import { buttonVariants } from "@/components/ui/button-variants";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
 import { gradeLabel } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import type { SubjectListItem } from "./classes-types";
 
@@ -51,25 +50,29 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 				</div>
 
 				{isLocked ? (
-					<div className={cn(buttonVariants({ size: "icon-md" }), "z-10 shrink-0 cursor-not-allowed opacity-50")}>
-						<LockIcon size={20} weight="bold" />
+					<div inert className="z-10 shrink-0 opacity-50">
+						<Button size="icon-md" aria-label="Terkunci">
+							<LockIcon size={20} weight="bold" />
+						</Button>
 					</div>
 				) : (
 					<div className="flex shrink-0 flex-col items-end gap-4">
 						<div className="hidden gap-4.5 sm:flex">{badges}</div>
 
-						<Link
-							to="/classes/$subjectId"
-							params={{ subjectId: subject.id.toString() }}
-							search={category ? { category } : undefined}
+						<Button
+							size="icon-md"
 							aria-label={`Buka ${subject.name}`}
-							className={cn(
-								buttonVariants({ size: "icon-md" }),
-								"bg-secondary-700 hover:bg-secondary-800 z-10 rounded-lg",
-							)}
+							className="z-10"
+							render={
+								<Link
+									to="/classes/$subjectId"
+									params={{ subjectId: subject.id.toString() }}
+									search={category ? { category } : undefined}
+								/>
+							}
 						>
 							<ArrowRightIcon size={20} weight="bold" />
-						</Link>
+						</Button>
 					</div>
 				)}
 			</div>
@@ -79,7 +82,7 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 
 export function SubjectCardSkeleton() {
 	return (
-		<Card variant="subject" aria-hidden>
+		<Card variant="subject" aria-hidden inert>
 			<div className="flex justify-end sm:hidden">
 				<Skeleton className="h-5.5 w-14" />
 			</div>
@@ -96,9 +99,9 @@ export function SubjectCardSkeleton() {
 
 				<div className="flex shrink-0 flex-col items-end gap-4">
 					<Skeleton className="hidden h-5.5 w-14 sm:block" />
-					<div className={cn(buttonVariants({ size: "icon-md" }), "bg-secondary-700 rounded-lg text-white")}>
+					<Button size="icon-md" aria-label="Buka kelas">
 						<ArrowRightIcon size={20} weight="bold" />
-					</div>
+					</Button>
 				</div>
 			</div>
 		</Card>

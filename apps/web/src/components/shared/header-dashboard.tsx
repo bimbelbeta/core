@@ -107,7 +107,7 @@ export function HeaderDashboard() {
 					<div className="hidden md:flex md:items-center md:gap-4">
 						<DropdownMenu>
 							<DropdownMenuTrigger aria-label="Menu akun">
-								<div className="rounded-default bg-secondary-800 hover:bg-secondary-700 flex size-10 items-center justify-center text-sm font-normal text-white transition duration-150 ease-(--ease-out) active:scale-97">
+								<div className="bg-secondary-800 hover:bg-secondary-700 flex size-10 items-center justify-center rounded-lg text-sm font-normal text-white transition duration-150 ease-(--ease-out) active:scale-97">
 									{userInitials}
 								</div>
 							</DropdownMenuTrigger>
@@ -118,11 +118,11 @@ export function HeaderDashboard() {
 									</span>
 								</DropdownMenuLabel>
 								<DropdownMenuItem render={<Link to="/profile" />}>
-									<UserCircleIcon className="mr-2 size-4" />
+									<UserCircleIcon />
 									Profil
 								</DropdownMenuItem>
 								<DropdownMenuItem variant="destructive" onSelect={() => setOpen(true)}>
-									<SignOutIcon className="mr-2 size-4" />
+									<SignOutIcon />
 									Keluar
 								</DropdownMenuItem>
 							</DropdownMenuContent>
@@ -181,7 +181,7 @@ export function HeaderDashboard() {
 							className="hover:bg-accent mb-4 flex items-center gap-3 rounded-md p-2"
 							onClick={() => setMobileMenuOpen(false)}
 						>
-							<div className="rounded-default bg-secondary-800 flex size-10 shrink-0 items-center justify-center text-sm font-normal text-white">
+							<div className="bg-secondary-800 flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-normal text-white">
 								{userInitials}
 							</div>
 							<span className="flex min-w-0 flex-col">
@@ -199,7 +199,7 @@ export function HeaderDashboard() {
 								setOpen(true);
 							}}
 						>
-							<SignOutIcon className="mr-2 size-4" />
+							<SignOutIcon />
 							Keluar
 						</Button>
 					</div>

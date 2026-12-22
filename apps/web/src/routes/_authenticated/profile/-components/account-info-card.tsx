@@ -3,11 +3,11 @@ import { useRouteContext } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import { cn } from "@/lib/utils";
 import { TargetSelectionDialog } from "../../-components/target-selection-dialog";
 import { EditProfileDialog } from "./edit-profile-dialog";
 
@@ -17,7 +17,7 @@ export function AccountInfoCard({ className }: { className?: string }) {
 	const createdAt = session?.user.createdAt;
 
 	return (
-		<section className={cn("flex flex-col rounded-2xl bg-white p-5 shadow-xs md:px-6", className)}>
+		<Card className={className}>
 			<div className="flex items-center justify-between border-b border-neutral-200 py-1.5">
 				<Typography variant="title" as="h2" weight="bold">
 					Informasi akun
@@ -36,7 +36,7 @@ export function AccountInfoCard({ className }: { className?: string }) {
 			</dl>
 
 			<EditProfileDialog open={isEditOpen} onOpenChange={setIsEditOpen} />
-		</section>
+		</Card>
 	);
 }
 

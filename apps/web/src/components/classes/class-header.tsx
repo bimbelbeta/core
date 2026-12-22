@@ -1,10 +1,12 @@
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
-import { BackButton } from "../shared/back-button";
 import { Badge } from "../ui/badge";
 
 type SubjectHeaderProps = {
@@ -17,9 +19,10 @@ type SubjectHeaderProps = {
 
 function ClassBackButton({ category }: { category?: SubjectCategory }) {
 	return (
-		<BackButton to="/classes" search={category ? { category } : undefined}>
+		<Button variant="outline-secondary" render={<Link to="/classes" search={category ? { category } : undefined} />}>
+			<ArrowLeftIcon weight="bold" />
 			Kembali ke kelas
-		</BackButton>
+		</Button>
 	);
 }
 

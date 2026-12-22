@@ -1,4 +1,5 @@
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { useShortcut } from "@ui-sdk/react/shortcuts";
 import { useEffect, useRef, useState } from "react";
 import { InputGroup, InputGroupAddon, InputGroupClear, InputGroupInput } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ interface SearchInputProps extends Omit<
 export function SearchInput({ value, onChange, debounceMs = 500, className, ...props }: SearchInputProps) {
 	const [localValue, setLocalValue] = useState(value);
 	const [syncedValue, setSyncedValue] = useState(value);
+	const inputRef = useRef<HTMLInputElement>(null);
 	const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	if (value !== syncedValue) {
@@ -26,6 +28,8 @@ export function SearchInput({ value, onChange, debounceMs = 500, className, ...p
 		if (timeoutRef.current) clearTimeout(timeoutRef.current);
 	};
 
+	useShortcut("/", () => inputRef.current?.focus(), { layer: inputRef, description: "Cari" });
+
 	useEffect(cancel, [value]);
 	useEffect(() => cancel, []);
 
@@ -35,7 +39,9 @@ export function SearchInput({ value, onChange, debounceMs = 500, className, ...p
 				<MagnifyingGlassIcon className="size-4" />
 			</InputGroupAddon>
 			<InputGroupInput
+				ref={inputRef}
 				type="search"
+				aria-keyshortcuts="/"
 				enterKeyHint="search"
 				placeholder="Cari konten..."
 				{...props}
@@ -50,6 +56,15 @@ export function SearchInput({ value, onChange, debounceMs = 500, className, ...p
 					timeoutRef.current = setTimeout(() => onChange(next), debounceMs);
 				}}
 			/>
+			{!localValue && (
+				<InputGroupAddon
+					align="inline-end"
+					aria-hidden
+					className="group-has-[input:focus]/input-group:hidden pointer-coarse:hidden"
+				>
+					<kbd className="bg-muted flex size-5 items-center justify-center border font-sans text-xs">/</kbd>
+				</InputGroupAddon>
+			)}
 			<InputGroupClear aria-label="Hapus pencarian">
 				<XIcon weight="bold" />
 			</InputGroupClear>

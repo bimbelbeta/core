@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
@@ -31,17 +32,20 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 	const officialAttempts = [...officialByTryout.values()];
 
 	return (
-		<section className="border-primary-200 flex flex-col gap-2.5 rounded-xl border bg-white px-3.5 py-4 sm:gap-3 sm:rounded-lg sm:px-7 sm:py-6.5">
+		<Card variant="section">
 			<Typography variant="subtitle3" as="h2">
 				Hasil TryOut
 			</Typography>
 			{attempts.isPending ? (
 				<ul className="flex flex-col gap-2.5 sm:gap-3" aria-hidden>
 					{Array.from({ length: 3 }).map((_, i) => (
-						<li
+						<Card
 							// eslint-disable-next-line react/no-array-index-key -- skeleton items
 							key={i.toString()}
-							className="border-secondary-500 bg-secondary-100 flex flex-wrap items-center gap-x-2 gap-y-2.5 rounded-xl border p-3.5 sm:flex-nowrap sm:gap-x-4 sm:rounded-lg sm:px-5 sm:py-4"
+							variant="row"
+							tone="secondary"
+							className="flex-wrap sm:flex-nowrap"
+							render={<li />}
 						>
 							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 								<div className="flex h-5 items-center sm:h-6">
@@ -65,7 +69,7 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 									Kerjakan Ulang
 								</Button>
 							</div>
-						</li>
+						</Card>
 					))}
 				</ul>
 			) : officialAttempts.length === 0 ? (
@@ -81,9 +85,12 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 			) : (
 				<ul className="flex flex-col gap-2.5 sm:gap-3">
 					{officialAttempts.map((attempt) => (
-						<li
+						<Card
 							key={attempt.tryout.id}
-							className="border-secondary-500 bg-secondary-100 flex flex-wrap items-center gap-x-2 gap-y-2.5 rounded-xl border p-3.5 sm:flex-nowrap sm:gap-x-4 sm:rounded-lg sm:px-5 sm:py-4"
+							variant="row"
+							tone="secondary"
+							className="flex-wrap sm:flex-nowrap"
+							render={<li />}
 						>
 							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 								<p className="text-neutral-1000 truncate text-sm sm:text-base">{attempt.tryout.title}</p>
@@ -112,10 +119,10 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 									className="flex-1 sm:flex-none"
 								/>
 							</div>
-						</li>
+						</Card>
 					))}
 				</ul>
 			)}
-		</section>
+		</Card>
 	);
 }

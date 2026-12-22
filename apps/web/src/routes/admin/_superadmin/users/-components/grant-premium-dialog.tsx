@@ -127,13 +127,13 @@ export function GrantPremiumDialog({
 				<DialogFooter>
 					<DialogClose
 						render={
-							<Button variant="outline" size="sm">
+							<Button variant="outline" size="xs">
 								Batal
 							</Button>
 						}
 					/>
 					<Button
-						size="sm"
+						size="xs"
 						isPending={updateMutation.isPending}
 						onClick={() =>
 							updateMutation.mutate({

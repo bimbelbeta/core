@@ -1,6 +1,7 @@
 import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatRupiah } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -75,7 +76,7 @@ export function SectionCards() {
 
 	if (isLoading || !stats) {
 		return (
-			<div className="bg-card rounded-xl border">
+			<Card variant="flush">
 				<div className="grid gap-px sm:grid-cols-3">
 					{["Total pengguna", "Total soal", "Pendapatan bulan ini"].map((label) => (
 						<Stat
@@ -86,12 +87,12 @@ export function SectionCards() {
 						/>
 					))}
 				</div>
-			</div>
+			</Card>
 		);
 	}
 
 	return (
-		<div className="bg-card rounded-xl border">
+		<Card variant="flush">
 			<div className="grid gap-px sm:grid-cols-3">
 				<Stat
 					label="Total pengguna"
@@ -119,6 +120,6 @@ export function SectionCards() {
 					meta={stats.monthlyRevenue > 0 ? "Dari transaksi sukses bulan berjalan" : "Belum ada transaksi bulan ini"}
 				/>
 			</div>
-		</div>
+		</Card>
 	);
 }

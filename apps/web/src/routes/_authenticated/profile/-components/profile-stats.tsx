@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -53,10 +54,10 @@ function CompletedMaterialsStat() {
 
 function StatTile({ label, valueClassName, children }: { label: string; valueClassName: string; children: ReactNode }) {
 	return (
-		<div className="flex flex-col gap-0.5 rounded-2xl bg-white p-3.5 shadow-xs md:p-5">
+		<Card variant="stat">
 			<p className={cn("text-2xl leading-normal font-bold tabular-nums md:text-3xl", valueClassName)}>{children}</p>
 			<p className="text-xs text-neutral-800">{label}</p>
-		</div>
+		</Card>
 	);
 }
 

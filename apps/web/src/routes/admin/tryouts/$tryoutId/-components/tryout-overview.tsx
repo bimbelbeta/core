@@ -3,6 +3,7 @@ import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { adminStatusLabel } from "@/components/admin/admin-status-labels";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,9 +34,7 @@ export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 			<Typography variant="title" weight="bold">
 				<span className="uppercase">{tryout.title}</span>
 			</Typography>
-			<span className="text-foreground rounded-full border bg-white px-2 py-0.5 text-xs font-medium">
-				{SUBJECT_CATEGORY_LABELS[tryout.category]}
-			</span>
+			<Badge variant="outline">{SUBJECT_CATEGORY_LABELS[tryout.category]}</Badge>
 		</div>
 	);
 }
@@ -70,8 +69,8 @@ export function TryoutHeaderActions({
 			<Button
 				type="submit"
 				form="tryout-settings-form"
-				variant="lightBlue"
-				size="sm"
+				variant="outline"
+				size="xs"
 				disabled={!canSave}
 				isPending={isSaving}
 			>
@@ -79,8 +78,7 @@ export function TryoutHeaderActions({
 			</Button>
 			{tryout.status !== "published" && (
 				<Button
-					variant="brand"
-					size="sm"
+					size="xs"
 					isPending={publishMutation.isPending}
 					onClick={() => publishMutation.mutate({ id: tryoutId, status: "published" })}
 				>

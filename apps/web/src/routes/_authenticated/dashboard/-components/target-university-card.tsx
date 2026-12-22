@@ -103,7 +103,7 @@ export function TargetUniversityCard() {
 				</div>
 
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<div className="border-primary-navy-200 bg-card rounded-lg border p-3.5">
+					<Card variant="inset">
 						<Typography variant="caption" tone="muted">
 							Passing Grade Target
 						</Typography>
@@ -124,9 +124,9 @@ export function TargetUniversityCard() {
 								</Typography>
 							</>
 						)}
-					</div>
+					</Card>
 
-					<div className="border-primary-navy-200 bg-card rounded-lg border p-3.5">
+					<Card variant="inset">
 						<Typography variant="caption" tone="muted">
 							Rata-rata Skor UTBK Kamu
 						</Typography>
@@ -147,7 +147,7 @@ export function TargetUniversityCard() {
 								</Typography>
 							</>
 						)}
-					</div>
+					</Card>
 				</div>
 			</Card>
 

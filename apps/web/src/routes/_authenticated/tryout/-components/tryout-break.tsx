@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 import { toast } from "@/components/ui/toast";
@@ -67,11 +68,9 @@ export function TryoutBreak() {
 	if (!data || !nextSubtest) return null;
 
 	return (
-		<div className="flex justify-center py-6 sm:py-16">
-			<section className="bg-card flex w-full max-w-140 flex-col items-center gap-4.5 rounded-2xl px-6 py-8 text-center shadow-lg sm:px-12 sm:py-10">
-				<span className="bg-primary-100 text-secondary-800 rounded-full px-3.5 py-1.5 text-xs">
-					Jeda antar {unitLower}
-				</span>
+		<div className="enter-view flex justify-center py-6 sm:py-16">
+			<section className="bg-card flex w-full max-w-140 flex-col items-center gap-4.5 rounded-xl px-6 py-8 text-center shadow-lg sm:px-12 sm:py-10">
+				<Badge variant="accent">Jeda antar {unitLower}</Badge>
 				<Typography as="h2" variant="subtitle1" tabularNums>
 					{unit} {data.completedSubtests} selesai, istirahat sebentar
 				</Typography>

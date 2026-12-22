@@ -48,8 +48,7 @@ export function ExportAttemptsButton({ tryoutId }: { tryoutId: number }) {
 			<DropdownMenuTrigger
 				render={
 					<Button
-						variant="brand"
-						size="sm"
+						size="xs"
 						isPending={exportMutation.isPending}
 						pendingText="Mengekspor..."
 						disabled={exportMutation.isPending}
@@ -57,7 +56,7 @@ export function ExportAttemptsButton({ tryoutId }: { tryoutId: number }) {
 					/>
 				}
 			>
-				<DownloadSimpleIcon className="size-5" />
+				<DownloadSimpleIcon />
 				Ekspor Hasil CSV atau XLSX
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">

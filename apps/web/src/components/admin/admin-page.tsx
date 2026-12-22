@@ -2,6 +2,7 @@ import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import type { LinkComponentProps } from "@tanstack/react-router";
 import type { ComponentProps, HTMLAttributes, ReactNode } from "react";
+import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
@@ -121,14 +122,14 @@ function AdminFormShell({ className, ...props }: ComponentProps<"div">) {
 
 function AdminInfoListSkeleton({ labels }: { labels: string[] }) {
 	return (
-		<div className="bg-card text-meta flex flex-col gap-2 rounded-lg border p-3">
+		<Card variant="list">
 			{labels.map((label) => (
 				<div key={label} className="flex items-center justify-between">
 					<span className="text-muted-foreground">{label}</span>
 					<Skeleton className="h-3 w-20" />
 				</div>
 			))}
-		</div>
+		</Card>
 	);
 }
 

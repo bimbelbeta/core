@@ -1,13 +1,13 @@
 import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { isDefinedError } from "@orpc/client";
+import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useEffect, useState } from "react";
 import { PremiumGateModal } from "@/components/premium/premium-gate-modal";
-import { BackButton } from "@/components/shared/back-button";
-import { NextButton } from "@/components/shared/next-button";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { orpc } from "@/lib/orpc";
@@ -102,15 +102,25 @@ function RouteComponent() {
 		<Container variant="sheet">
 			<div className="flex items-center justify-between">
 				{backToDashboard ? (
-					<BackButton appearance="outline" to="/dashboard">
+					<Button variant="outline-secondary" render={<Link to="/dashboard" />}>
+						<ArrowLeftIcon weight="bold" />
 						Kembali ke dashboard
-					</BackButton>
+					</Button>
 				) : (
-					<BackButton appearance="outline" to="/classes/$subjectId" params={{ subjectId }} search={subjectSearch}>
+					<Button
+						variant="outline-secondary"
+						render={<Link to="/classes/$subjectId" params={{ subjectId }} search={subjectSearch} />}
+					>
+						<ArrowLeftIcon weight="bold" />
 						Kembali ke detail kelas
-					</BackButton>
+					</Button>
 				)}
-				{nextTab && <NextButton to={nextTab} params={params} search={preservedSearch} replace />}
+				{nextTab && (
+					<Button render={<Link to={nextTab} params={params} search={preservedSearch} replace />}>
+						Selanjutnya
+						<ArrowRightIcon weight="bold" />
+					</Button>
+				)}
 			</div>
 
 			<Tabs
