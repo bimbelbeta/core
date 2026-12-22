@@ -112,12 +112,10 @@
 		scrollbar-gutter: stable;
 		-webkit-tap-highlight-color: transparent;
 		-webkit-text-size-adjust: 100%;
-		overscroll-behavior: none;
 		scrollbar-gutter: stable;
 	}
 	body {
 		@apply bg-background text-foreground;
-		overscroll-behavior: none;
 		overflow-wrap: break-word;
 	}
 	button,

@@ -59,7 +59,7 @@ function FilterMenu({ fields }: { fields: FilterField[] }) {
 					</button>
 				</span>
 			))}
-			<Menu>
+			<Menu modal={false}>
 				<MenuTrigger
 					className={cn(buttonVariants({ variant: "outline", size: "xs" }), "border-input bg-white font-normal")}
 				>

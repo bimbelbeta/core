@@ -41,6 +41,7 @@ export function SearchInput({ value, onChange, debounceMs = 500, className, ...p
 			<InputGroupInput
 				ref={inputRef}
 				type="search"
+				className="[&::-webkit-search-cancel-button]:hidden"
 				aria-keyshortcuts="/"
 				enterKeyHint="search"
 				placeholder="Cari konten..."
