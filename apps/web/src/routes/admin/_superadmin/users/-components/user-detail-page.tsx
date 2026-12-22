@@ -24,7 +24,6 @@ import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatDateTime } from "@/lib/format-date";
@@ -209,45 +208,39 @@ export function UserDetailPage() {
 					</AdminSection>
 
 					<AdminSection title="Riwayat kredit">
-						{creditHistory.length === 0 ? (
-							<Empty className="min-h-48">
-								<EmptyHeader>
-									<EmptyMedia variant="icon">
-										<CreditCardIcon />
-									</EmptyMedia>
-									<EmptyTitle>Belum ada transaksi kredit</EmptyTitle>
-									<EmptyDescription>Kredit pembelian dan pemakaian tryout akan tampil di sini.</EmptyDescription>
-								</EmptyHeader>
-							</Empty>
-						) : (
-							<AdminTableRoot>
-								<AdminTable>
-									<AdminTableHeader>
-										<AdminTableHead>Tanggal</AdminTableHead>
-										<AdminTableHead>Jumlah</AdminTableHead>
-										<AdminTableHead>Saldo Setelah</AdminTableHead>
-										<AdminTableHead>Catatan</AdminTableHead>
-									</AdminTableHeader>
-									<AdminTableBody columns={4}>
-										{creditHistory.map((tx) => (
-											<AdminTableRow key={tx.id}>
-												<AdminTableCell variant="muted" className="whitespace-nowrap">
-													{formatDateTime(tx.createdAt)}
-												</AdminTableCell>
-												<AdminTableCell>
-													<span className={tx.amount < 0 ? "text-destructive font-medium" : "font-medium"}>
-														{tx.amount > 0 ? "+" : ""}
-														{tx.amount}
-													</span>
-												</AdminTableCell>
-												<AdminTableCell>{tx.balanceAfter}</AdminTableCell>
-												<AdminTableCell>{tx.note || "-"}</AdminTableCell>
-											</AdminTableRow>
-										))}
-									</AdminTableBody>
-								</AdminTable>
-							</AdminTableRoot>
-						)}
+						<AdminTableRoot>
+							<AdminTable>
+								<AdminTableHeader>
+									<AdminTableHead>Tanggal</AdminTableHead>
+									<AdminTableHead>Jumlah</AdminTableHead>
+									<AdminTableHead>Saldo Setelah</AdminTableHead>
+									<AdminTableHead>Catatan</AdminTableHead>
+								</AdminTableHeader>
+								<AdminTableBody
+									columns={4}
+									isEmpty={creditHistory.length === 0}
+									emptyIcon={<CreditCardIcon />}
+									emptyMessage="Belum ada transaksi kredit"
+									emptyDescription="Kredit pembelian dan pemakaian tryout akan tampil di sini."
+								>
+									{creditHistory.map((tx) => (
+										<AdminTableRow key={tx.id}>
+											<AdminTableCell variant="muted" className="whitespace-nowrap">
+												{formatDateTime(tx.createdAt)}
+											</AdminTableCell>
+											<AdminTableCell>
+												<span className={tx.amount < 0 ? "text-destructive font-medium" : "font-medium"}>
+													{tx.amount > 0 ? "+" : ""}
+													{tx.amount}
+												</span>
+											</AdminTableCell>
+											<AdminTableCell>{tx.balanceAfter}</AdminTableCell>
+											<AdminTableCell>{tx.note || "-"}</AdminTableCell>
+										</AdminTableRow>
+									))}
+								</AdminTableBody>
+							</AdminTable>
+						</AdminTableRoot>
 					</AdminSection>
 				</div>
 			</AdminPageContent>

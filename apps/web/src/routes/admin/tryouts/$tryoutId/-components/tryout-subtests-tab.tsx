@@ -15,7 +15,6 @@ import {
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { toast } from "@/components/ui/toast";
 
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
@@ -84,88 +83,76 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 					</div>
 				)}
 
-				{subtests.length === 0 ? (
-					<AdminTableRoot>
-						<Empty className="min-h-48">
-							<EmptyHeader>
-								<EmptyMedia variant="icon">
-									<FileTextIcon />
-								</EmptyMedia>
-								<EmptyTitle>Belum ada subtest</EmptyTitle>
-								<EmptyDescription>
-									Tambahkan subtest untuk mulai mengisi soal dan mengatur durasi pengerjaan.
-								</EmptyDescription>
-							</EmptyHeader>
-							<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
-								Buat subtest pertama
-							</Button>
-						</Empty>
-					</AdminTableRoot>
-				) : (
-					<AdminTableRoot>
-						<AdminTable>
-							<AdminTableHeader>
-								<AdminTableHead>Nama subtest</AdminTableHead>
-								<AdminTableHead className="w-24 text-right">Soal</AdminTableHead>
-								<AdminTableHead className="w-28 text-right">Durasi (menit)</AdminTableHead>
-								<AdminTableHead className="hidden w-32 sm:table-cell">Urutan soal</AdminTableHead>
-								<AdminTableHead className="w-16 text-right">
-									<span className="sr-only">Aksi</span>
-								</AdminTableHead>
-							</AdminTableHeader>
-							<AdminTableBody columns={5}>
-								{subtests.map((subtest) => (
-									<AdminTableRow key={subtest.id} className="group">
-										<AdminTableCell>
-											<TableRowStack
-												title={
-													<Link
-														to="/admin/tryouts/$tryoutId"
-														params={{ tryoutId: tryoutId.toString() }}
-														search={{ tab: "subtests", subtest: subtest.id }}
-														className={tableRowLinkClass}
-													>
-														{subtest.name}
-													</Link>
-												}
-												subtitle={subtest.description && <span className="truncate">{subtest.description}</span>}
-											/>
-										</AdminTableCell>
-										<AdminTableCell variant="muted" className="text-right">
-											{formatCount(subtest.questionCount)}
-										</AdminTableCell>
-										<AdminTableCell variant="muted" className="text-right">
-											{subtest.duration}
-										</AdminTableCell>
-										<AdminTableCell className="hidden sm:table-cell">
-											<Badge variant="outline">{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}</Badge>
-										</AdminTableCell>
-										<AdminTableCell className="relative z-10 text-right">
-											<AdminDeleteConfirm
-												open={deleteDialogOpen === subtest.id}
-												onOpenChange={(open) => setDeleteDialogOpen(open ? subtest.id : null)}
-												trigger={
-													<Button
-														variant="ghost-destructive"
-														size="icon-xs"
-														aria-label={`Hapus subtest ${subtest.name}`}
-													>
-														<TrashIcon className="size-4" />
-													</Button>
-												}
-												title={`Hapus “${subtest.name}”?`}
-												description="Semua soal di dalam subtest ini ikut terhapus. Kamu tidak dapat membatalkan tindakan ini."
-												onConfirm={async () => {
-													await deleteMutation.mutateAsync({ id: subtest.id });
-												}}
-											/>
-										</AdminTableCell>
-									</AdminTableRow>
-								))}
-							</AdminTableBody>
-						</AdminTable>
-					</AdminTableRoot>
-				)}
+				<AdminTableRoot>
+					<AdminTable>
+						<AdminTableHeader>
+							<AdminTableHead>Nama subtest</AdminTableHead>
+							<AdminTableHead className="w-24 text-right">Soal</AdminTableHead>
+							<AdminTableHead className="w-28 text-right">Durasi (menit)</AdminTableHead>
+							<AdminTableHead className="hidden w-32 sm:table-cell">Urutan soal</AdminTableHead>
+							<AdminTableHead className="w-16 text-right">
+								<span className="sr-only">Aksi</span>
+							</AdminTableHead>
+						</AdminTableHeader>
+						<AdminTableBody
+							columns={5}
+							isEmpty={subtests.length === 0}
+							emptyIcon={<FileTextIcon />}
+							emptyMessage="Belum ada subtest"
+							emptyDescription="Tambahkan subtest untuk mulai mengisi soal dan mengatur durasi pengerjaan."
+							emptyAction={
+								<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
+									Buat subtest pertama
+								</Button>
+							}
+						>
+							{subtests.map((subtest) => (
+								<AdminTableRow key={subtest.id} className="group">
+									<AdminTableCell>
+										<TableRowStack
+											title={
+												<Link
+													to="/admin/tryouts/$tryoutId"
+													params={{ tryoutId: tryoutId.toString() }}
+													search={{ tab: "subtests", subtest: subtest.id }}
+													className={tableRowLinkClass}
+												>
+													{subtest.name}
+												</Link>
+											}
+											subtitle={subtest.description && <span className="truncate">{subtest.description}</span>}
+										/>
+									</AdminTableCell>
+									<AdminTableCell variant="muted" className="text-right">
+										{formatCount(subtest.questionCount)}
+									</AdminTableCell>
+									<AdminTableCell variant="muted" className="text-right">
+										{subtest.duration}
+									</AdminTableCell>
+									<AdminTableCell className="hidden sm:table-cell">
+										<Badge variant="outline">{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}</Badge>
+									</AdminTableCell>
+									<AdminTableCell className="relative z-10 text-right">
+										<AdminDeleteConfirm
+											open={deleteDialogOpen === subtest.id}
+											onOpenChange={(open) => setDeleteDialogOpen(open ? subtest.id : null)}
+											trigger={
+												<Button variant="ghost-destructive" size="icon-xs" aria-label={`Hapus subtest ${subtest.name}`}>
+													<TrashIcon className="size-4" />
+												</Button>
+											}
+											title={`Hapus “${subtest.name}”?`}
+											description="Semua soal di dalam subtest ini ikut terhapus. Kamu tidak dapat membatalkan tindakan ini."
+											onConfirm={async () => {
+												await deleteMutation.mutateAsync({ id: subtest.id });
+											}}
+										/>
+									</AdminTableCell>
+								</AdminTableRow>
+							))}
+						</AdminTableBody>
+					</AdminTable>
+				</AdminTableRoot>
 
 				{subtests.length > 0 && (
 					<div className="flex items-center justify-end gap-1">

@@ -15,11 +15,9 @@ import {
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Copyable } from "@/components/ui/copyable";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { formatDateTime } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -137,11 +135,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 			</AdminSection>
 
 			<AdminSection title="Daftar kode" description="Kode yang sudah dibuat untuk tryout ini.">
-				{accessCodesQuery.isPending ? (
-					<Typography variant="body" tone="muted">
-						Memuat kode akses...
-					</Typography>
-				) : accessCodesQuery.isLoadingError ? (
+				{accessCodesQuery.isLoadingError ? (
 					<AdminTableRoot>
 						<ErrorState
 							title="Kode akses gagal dimuat"
@@ -149,7 +143,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							onRetry={accessCodesQuery.refetch}
 						/>
 					</AdminTableRoot>
-				) : accessCodesQuery.data && accessCodesQuery.data.length > 0 ? (
+				) : (
 					<AdminTableRoot>
 						<AdminTable>
 							<AdminTableHeader>
@@ -159,8 +153,15 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 								<AdminTableHead className="w-44">Kadaluarsa</AdminTableHead>
 								<AdminTableHead className="w-28 text-right">Status</AdminTableHead>
 							</AdminTableHeader>
-							<AdminTableBody columns={5}>
-								{accessCodesQuery.data.map((accessCodeItem) => (
+							<AdminTableBody
+								columns={5}
+								isLoading={accessCodesQuery.isPending}
+								isEmpty={accessCodesQuery.data?.length === 0}
+								emptyIcon={<KeyIcon />}
+								emptyMessage="Belum ada kode akses"
+								emptyDescription="Kode akses yang dibuat akan muncul di sini."
+							>
+								{accessCodesQuery.data?.map((accessCodeItem) => (
 									<AdminTableRow key={accessCodeItem.id}>
 										<AdminTableCell>
 											<Copyable value={accessCodeItem.codePreview}>
@@ -198,18 +199,6 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 								))}
 							</AdminTableBody>
 						</AdminTable>
-					</AdminTableRoot>
-				) : (
-					<AdminTableRoot>
-						<Empty className="min-h-40">
-							<EmptyHeader>
-								<EmptyMedia variant="icon">
-									<KeyIcon />
-								</EmptyMedia>
-								<EmptyTitle>Belum ada kode akses</EmptyTitle>
-								<EmptyDescription>Kode akses yang dibuat akan muncul di sini.</EmptyDescription>
-							</EmptyHeader>
-						</Empty>
 					</AdminTableRoot>
 				)}
 			</AdminSection>
