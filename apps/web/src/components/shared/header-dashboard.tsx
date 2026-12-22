@@ -118,11 +118,11 @@ export function HeaderDashboard() {
 									</span>
 								</DropdownMenuLabel>
 								<DropdownMenuItem render={<Link to="/profile" />}>
-									<UserCircleIcon className="mr-2 size-4" />
+									<UserCircleIcon />
 									Profil
 								</DropdownMenuItem>
 								<DropdownMenuItem variant="destructive" onSelect={() => setOpen(true)}>
-									<SignOutIcon className="mr-2 size-4" />
+									<SignOutIcon />
 									Keluar
 								</DropdownMenuItem>
 							</DropdownMenuContent>
@@ -199,7 +199,7 @@ export function HeaderDashboard() {
 								setOpen(true);
 							}}
 						>
-							<SignOutIcon className="mr-2 size-4" />
+							<SignOutIcon />
 							Keluar
 						</Button>
 					</div>

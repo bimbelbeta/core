@@ -9,6 +9,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 
 interface ExamNoticeDialogProps {
@@ -30,14 +31,9 @@ export function ExamNoticeDialog({ open, subtitle, description, onClose, action 
 							<Typography variant="caption">{subtitle}</Typography>
 						</div>
 						{onClose && (
-							<button
-								type="button"
-								aria-label="Tutup pemberitahuan"
-								onClick={onClose}
-								className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring inline-flex size-7 shrink-0 items-center justify-center rounded-lg transition duration-150 ease-(--ease-out) focus-visible:ring-2 focus-visible:outline-hidden active:scale-90"
-							>
-								<XIcon weight="bold" className="size-4" />
-							</button>
+							<Button variant="ghost-muted" size="icon-xs" aria-label="Tutup pemberitahuan" onClick={onClose}>
+								<XIcon weight="bold" />
+							</Button>
 						)}
 					</div>
 				</AlertDialogHeader>

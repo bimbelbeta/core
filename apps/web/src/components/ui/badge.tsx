@@ -21,9 +21,14 @@ const badgeVariants = cva(
 				danger: "border-red-200 bg-red-100/40 text-red-800 [a&]:hover:bg-red-100/60",
 				navy: "bg-primary-900 rounded-md border-transparent px-2.5 py-1 font-normal text-white",
 			},
+			size: {
+				default: "",
+				lg: "h-8 gap-2 rounded-md text-[0.8125rem]",
+			},
 		},
 		defaultVariants: {
 			variant: "default",
+			size: "default",
 		},
 	},
 );
@@ -31,12 +36,13 @@ const badgeVariants = cva(
 function Badge({
 	className,
 	variant,
+	size,
 	render,
 	...props
 }: Omit<PartProps<"span">, "className"> & VariantProps<typeof badgeVariants> & { className?: string }) {
 	return renderElement(
 		"span",
-		{ "data-slot": "badge", className: cn(badgeVariants({ variant }), className), ...props },
+		{ "data-slot": "badge", className: cn(badgeVariants({ variant, size }), className), ...props },
 		render,
 	);
 }

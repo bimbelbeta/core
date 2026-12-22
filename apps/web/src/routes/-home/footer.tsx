@@ -2,10 +2,8 @@ import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { Button } from "@/components/ui/button";
-import { buttonVariants } from "@/components/ui/button-variants";
 import { Container } from "@/components/ui/container";
 import { Typography } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
 import { HOME_PAGE_CONTENT } from "./data";
 
 const BACKGROUND_IMAGE = "/footer.png";
@@ -67,16 +65,13 @@ export default function Footer() {
 					<div className="mt-6 flex flex-col items-center justify-end gap-5 sm:mt-0 sm:items-end">
 						<div className="flex items-center gap-4">
 							{HOME_PAGE_CONTENT.footer.socials.map((social) => (
-								<a
+								<Button
 									key={social.label}
-									href={social.url}
-									target="_blank"
-									rel="noopener noreferrer"
-									aria-label={social.label}
-									className={cn(buttonVariants({ size: "icon" }), "bg-secondary-800 hover:bg-secondary-900")}
+									size="icon"
+									render={<a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.label} />}
 								>
 									<social.icon className="size-5" weight="bold" />
-								</a>
+								</Button>
 							))}
 						</div>
 						<div className="text-neutral-1000 flex items-center gap-3 text-base">

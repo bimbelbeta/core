@@ -107,7 +107,6 @@ function RouteComponent() {
 							<Button
 								isPending={state.isSubmitting}
 								type="submit"
-								variant="auth"
 								className="w-full"
 								disabled={!state.canSubmit || state.isSubmitting}
 							>

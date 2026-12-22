@@ -72,7 +72,7 @@ function InvalidResetLink() {
 					<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
 				</Alert>
 
-				<Button variant="auth" className="w-full" render={<Link to="/forgot-password" />}>
+				<Button className="w-full" render={<Link to="/forgot-password" />}>
 					Minta Link Baru
 				</Button>
 			</div>
@@ -168,7 +168,6 @@ function ResetPasswordForm({ token }: { token: string }) {
 						<Button
 							isPending={state.isSubmitting}
 							type="submit"
-							variant="auth"
 							className="w-full"
 							disabled={!state.canSubmit || state.isSubmitting}
 						>

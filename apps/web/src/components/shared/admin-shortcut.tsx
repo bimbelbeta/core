@@ -1,8 +1,7 @@
 import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { GaugeIcon } from "@phosphor-icons/react";
 import { Link, useRouteContext } from "@tanstack/react-router";
-import { buttonVariants } from "@/components/ui/button-variants";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export function AdminShortcut() {
 	const { session } = useRouteContext({ from: "/_authenticated" });
@@ -11,15 +10,9 @@ export function AdminShortcut() {
 	if (role !== ROLES.ADMIN && role !== ROLES.SUPER_ADMIN) return null;
 
 	return (
-		<Link
-			to="/admin"
-			className={cn(
-				buttonVariants({ variant: "brand", size: "lg" }),
-				"bottom-safe-4 fixed right-4 z-40 rounded-full pr-5 pl-4 shadow-lg",
-			)}
-		>
+		<Button size="fab" className="bottom-safe-4 fixed right-4 z-40" render={<Link to="/admin" />}>
 			<GaugeIcon weight="bold" className="size-5" />
 			Admin
-		</Link>
+		</Button>
 	);
 }

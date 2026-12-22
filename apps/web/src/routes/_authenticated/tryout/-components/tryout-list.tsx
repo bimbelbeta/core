@@ -4,9 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
 import { formatDateMedium } from "@/lib/format-date";
@@ -26,13 +28,13 @@ const FILTERS = [
 	{ value: "selesai", label: "Selesai" },
 ] as const;
 
-const STATUS_BADGE: Record<TryoutStatus, { label: string; className: string }> = {
-	dibuka: { label: "Dibuka", className: "bg-secondary-100/50 text-secondary-800" },
-	berlangsung: { label: "Berlangsung", className: "bg-secondary-700 text-white" },
-	selesai: { label: "Selesai", className: "bg-secondary-100/50 text-secondary-800" },
-	segera: { label: "Segera", className: "bg-neutral-200/60 text-neutral-700" },
-	berakhir: { label: "Berakhir", className: "bg-neutral-200/60 text-neutral-700" },
-};
+const STATUS_BADGE = {
+	dibuka: { label: "Dibuka", variant: "info" },
+	berlangsung: { label: "Berlangsung", variant: "warning" },
+	selesai: { label: "Selesai", variant: "success" },
+	segera: { label: "Segera", variant: "secondary" },
+	berakhir: { label: "Berakhir", variant: "secondary" },
+} as const satisfies Record<TryoutStatus, unknown>;
 
 const LEVEL_COPY = {
 	utbk: {
@@ -81,24 +83,18 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 					<Typography variant="subtitle2">Tryout yang Tersedia</Typography>
 					<Typography tone="muted">{LEVEL_COPY[level].subtitle}</Typography>
 				</div>
-				<div className="flex flex-wrap gap-1.5">
+				<ToggleGroup
+					value={filter}
+					onValueChange={(value) => value && setFilter(value)}
+					aria-label="Status tryout"
+					className="flex-wrap"
+				>
 					{FILTERS.map((option) => (
-						<button
-							key={option.value}
-							type="button"
-							aria-pressed={filter === option.value}
-							onClick={() => setFilter(option.value)}
-							className={cn(
-								"rounded-full border px-3 py-1.5 text-xs font-medium transition duration-150 ease-(--ease-out) active:scale-97",
-								filter === option.value
-									? "border-secondary-700 bg-secondary-100/50 text-secondary-800"
-									: "text-muted-foreground hover:border-secondary-700 border-neutral-200 bg-white",
-							)}
-						>
+						<ToggleGroupItem key={option.value} value={option.value}>
 							{option.label}
-						</button>
+						</ToggleGroupItem>
 					))}
-				</div>
+				</ToggleGroup>
 			</div>
 
 			{isPending ? (
@@ -194,14 +190,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 						<Typography variant="subtitle4">{tryout.title}</Typography>
 						<Typography variant="caption">{categoryLabel}</Typography>
 					</div>
-					<span
-						className={cn(
-							"shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
-							STATUS_BADGE[tryout.status].className,
-						)}
-					>
-						{STATUS_BADGE[tryout.status].label}
-					</span>
+					<Badge variant={STATUS_BADGE[tryout.status].variant}>{STATUS_BADGE[tryout.status].label}</Badge>
 				</div>
 				<Separator />
 				<Typography tone="muted">{description[tryout.status]}</Typography>

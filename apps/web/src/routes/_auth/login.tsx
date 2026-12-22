@@ -221,7 +221,6 @@ function SignInForm() {
 						<Button
 							isPending={state.isSubmitting || submitted}
 							type="submit"
-							variant="auth"
 							className="w-full"
 							disabled={!state.canSubmit || state.isSubmitting}
 						>

@@ -370,11 +370,11 @@ export function QuestionForm({
 			<AdminPageHeader
 				actions={
 					<>
-						<Button type="button" variant="outline" size="sm" onClick={onCancel}>
+						<Button type="button" variant="outline" size="xs" onClick={onCancel}>
 							Batal
 						</Button>
 						<form.AppForm>
-							<form.SubmitButton form="question-form" variant="brand" size="sm">
+							<form.SubmitButton form="question-form">
 								{question ? "Simpan Perubahan" : "Simpan Soal"}
 							</form.SubmitButton>
 						</form.AppForm>

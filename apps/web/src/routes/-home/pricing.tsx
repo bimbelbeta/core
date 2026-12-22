@@ -1,12 +1,11 @@
 import { CheckIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import { buttonVariants } from "@/components/ui/button-variants";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Highlight } from "@/components/ui/highlight";
 import { Typography } from "@/components/ui/typography";
 import { formatRupiah } from "@/lib/formatter";
-import { cn } from "@/lib/utils";
 import { HOME_PAGE_CONTENT } from "./data";
 
 export function Pricing() {
@@ -86,9 +85,9 @@ function ProgramPricingCard({
 			</ul>
 
 			<div className="mt-auto">
-				<Link to="/register" className={cn(buttonVariants(), "w-full")}>
+				<Button className="w-full" render={<Link to="/register" />}>
 					Daftar Akun
-				</Link>
+				</Button>
 			</div>
 		</Card>
 	);
@@ -121,9 +120,9 @@ function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 				))}
 			</ul>
 
-			<Link to="/register" className={cn(buttonVariants({ size: "sm" }), "w-full")}>
+			<Button size="sm" className="w-full" render={<Link to="/register" />}>
 				Daftar Akun
-			</Link>
+			</Button>
 		</Card>
 	);
 }

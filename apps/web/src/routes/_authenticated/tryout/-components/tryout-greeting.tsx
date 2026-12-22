@@ -1,8 +1,8 @@
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
@@ -31,18 +31,12 @@ export function TryoutGreeting() {
 					{unit} {data.completedSubtests + 1} dari {data.totalSubtests}
 				</Typography>
 				{currentSubtest.deadline && (
-					<div
-						className={buttonVariants({
-							variant: "outline",
-							size: "sm",
-							className: "pointer-events-none shrink-0 border border-neutral-500 font-normal",
-						})}
-					>
+					<Badge size="lg" variant={isExpired ? "danger" : "outline"}>
 						Sisa waktu:
 						<span className="font-semibold tabular-nums">
 							{hours}:{minutes}:{seconds}
 						</span>
-					</div>
+					</Badge>
 				)}
 			</div>
 

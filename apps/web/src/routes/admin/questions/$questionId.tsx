@@ -66,7 +66,7 @@ function QuestionDetailPage() {
 			<AdminPageRoot className="max-w-none sm:gap-5">
 				<AdminPageHeader
 					actions={
-						<Button variant="brand" size="sm" disabled>
+						<Button size="xs" disabled>
 							<PencilSimpleIcon className="size-4" />
 							Edit Soal
 						</Button>
@@ -147,7 +147,7 @@ function QuestionDetailPage() {
 		<AdminPageRoot className="max-w-none sm:gap-5">
 			<AdminPageHeader
 				actions={
-					<Button variant="brand" size="sm" onClick={() => setIsEditing(true)}>
+					<Button size="xs" onClick={() => setIsEditing(true)}>
 						<PencilSimpleIcon className="size-4" />
 						Edit Soal
 					</Button>
