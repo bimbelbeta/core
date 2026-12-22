@@ -18,6 +18,7 @@ export const buttonVariants = cva(
 					"border-secondary-700 text-secondary-700 hover:bg-secondary-100 border bg-white font-normal shadow-xs disabled:opacity-50",
 				"outline-subtle":
 					"bg-primary-100 text-primary-800 hover:bg-primary-200 border border-transparent disabled:opacity-50",
+				choice: "border-primary-300 text-primary-800 hover:bg-primary-100 border bg-white disabled:opacity-50",
 				ghost: "hover:bg-muted disabled:text-muted-foreground/60 disabled:bg-transparent",
 				"ghost-muted": "text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50",
 				"ghost-destructive": "text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50",

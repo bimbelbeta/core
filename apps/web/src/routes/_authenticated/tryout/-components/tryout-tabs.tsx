@@ -19,7 +19,7 @@ export function TryoutTabs({ level, activeTab }: { level: "tka" | "utbk"; active
 				return (
 					<Button
 						key={tab.value}
-						variant={tab.value === activeTab ? "default" : "outline"}
+						variant={tab.value === activeTab ? "default" : "choice"}
 						aria-current={tab.value === activeTab ? "page" : undefined}
 						render={<Link to="/tryout" search={{ level, tab: tab.value }} resetScroll={false} />}
 					>

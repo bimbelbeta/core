@@ -4,6 +4,7 @@ import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-ro
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemActions, ItemContent, ItemHeader, ItemTitle } from "@/components/ui/item";
@@ -149,7 +150,7 @@ export function ContentsList({
 			)}
 
 			{(!items || items.length === 0) && (
-				<div className="bg-card rounded-lg border">
+				<Card variant="flush">
 					<Empty className="min-h-48">
 						<EmptyHeader>
 							<EmptyMedia variant="icon">
@@ -163,7 +164,7 @@ export function ContentsList({
 							</EmptyDescription>
 						</EmptyHeader>
 					</Empty>
-				</div>
+				</Card>
 			)}
 
 			{items.length > 0 && (

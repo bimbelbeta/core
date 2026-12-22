@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
 import Loader from "@/components/shared/loader";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
@@ -113,7 +114,7 @@ function RouteComponent() {
 			{hasQuestions ? (
 				<LinkedQuestionsList contentId={contentId} questions={questions} />
 			) : (
-				<div className="bg-card rounded-lg border">
+				<Card variant="flush">
 					<Empty className="min-h-48">
 						<EmptyHeader>
 							<EmptyMedia variant="icon">
@@ -127,7 +128,7 @@ function RouteComponent() {
 							Tambah soal
 						</Button>
 					</Empty>
-				</div>
+				</Card>
 			)}
 
 			<AdminQuestionPickerDialog

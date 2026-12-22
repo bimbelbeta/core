@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/shared/empty-state";
+import { Card } from "@/components/ui/card";
 import { usePremium } from "../-hooks/use-premium";
 import { PlanTable } from "./plan-table";
 import { PlanTableSkeleton } from "./plan-table-skeleton";
@@ -25,10 +26,10 @@ export function PremiumPage() {
 						desc="Paket langganan dan kredit tryout akan tampil di sini saat sudah tersedia."
 					/>
 				) : (
-					<div className="bg-card overflow-hidden rounded-xl border">
+					<Card variant="flush">
 						<PlanTable />
 						<ReferralRow />
-					</div>
+					</Card>
 				)}
 			</section>
 		</>

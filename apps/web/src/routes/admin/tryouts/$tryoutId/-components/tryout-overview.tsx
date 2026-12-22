@@ -34,7 +34,7 @@ export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 			<Typography variant="title" weight="bold">
 				<span className="uppercase">{tryout.title}</span>
 			</Typography>
-			<Badge variant="info">{SUBJECT_CATEGORY_LABELS[tryout.category]}</Badge>
+			<Badge variant="outline">{SUBJECT_CATEGORY_LABELS[tryout.category]}</Badge>
 		</div>
 	);
 }

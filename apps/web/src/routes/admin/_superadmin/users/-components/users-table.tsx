@@ -80,11 +80,8 @@ export function UsersTable() {
 												{premiumDate && (
 													<Tooltip>
 														<TooltipTrigger render={<span className="relative z-10 inline-flex" />}>
-															<AdminStatus
-																tone="positive"
-																className={cn(isPremiumExpired && "line-through decoration-1")}
-															>
-																Premium
+															<AdminStatus tone="positive">
+																<span className={cn(isPremiumExpired && "line-through decoration-1")}>Premium</span>
 															</AdminStatus>
 														</TooltipTrigger>
 														<TooltipContent>

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const SKELETON_PLAN_COUNT = 3;
@@ -7,7 +8,7 @@ export function PlanTableSkeleton() {
 	const gridStyle: CSSProperties & Record<"--plan-count", number> = { "--plan-count": SKELETON_PLAN_COUNT };
 
 	return (
-		<div className="bg-card overflow-hidden rounded-xl border">
+		<Card variant="flush">
 			<div className="overflow-x-auto">
 				<div className="grid-cols-plan grid min-w-136" style={gridStyle}>
 					<div className="flex flex-col border-b px-4 py-3">
@@ -51,6 +52,6 @@ export function PlanTableSkeleton() {
 				</div>
 				<Skeleton className="h-9 w-full shrink-0 sm:w-72" />
 			</div>
-		</div>
+		</Card>
 	);
 }

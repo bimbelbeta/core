@@ -51,7 +51,7 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 
 				{isLocked ? (
 					<div inert className="z-10 shrink-0 opacity-50">
-						<Button size="icon-md">
+						<Button size="icon-md" aria-label="Terkunci">
 							<LockIcon size={20} weight="bold" />
 						</Button>
 					</div>
@@ -99,7 +99,7 @@ export function SubjectCardSkeleton() {
 
 				<div className="flex shrink-0 flex-col items-end gap-4">
 					<Skeleton className="hidden h-5.5 w-14 sm:block" />
-					<Button size="icon-md">
+					<Button size="icon-md" aria-label="Buka kelas">
 						<ArrowRightIcon size={20} weight="bold" />
 					</Button>
 				</div>

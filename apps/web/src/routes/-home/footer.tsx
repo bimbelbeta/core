@@ -68,6 +68,7 @@ export default function Footer() {
 								<Button
 									key={social.label}
 									size="icon"
+									aria-label={social.label}
 									render={<a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.label} />}
 								>
 									<social.icon className="size-5" weight="bold" />

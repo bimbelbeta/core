@@ -23,7 +23,7 @@ export function TryoutBanner({ level }: { level: keyof typeof BANNERS }) {
 		<section className="relative pt-6">
 			<div
 				className={cn(
-					"rounded-default from-primary-500 to-secondary-400 flex min-h-22 flex-col justify-center gap-1 bg-linear-to-r py-5 sm:min-h-38.5 sm:gap-0",
+					"from-primary-500 to-secondary-400 flex min-h-22 flex-col justify-center gap-1 rounded-xl bg-linear-to-r py-5 sm:min-h-38.5 sm:gap-0",
 					isTka ? "pr-5 pl-36 sm:pl-66" : "pr-36 pl-5 sm:pr-72 sm:pl-14",
 				)}
 			>

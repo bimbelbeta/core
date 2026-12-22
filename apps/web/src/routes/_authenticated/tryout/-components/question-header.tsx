@@ -65,7 +65,7 @@ export function QuestionHeader() {
 				<div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
 					<Badge
 						size="lg"
-						variant="warning"
+						variant="highlight"
 						aria-hidden={!isDoubtful}
 						className={isDoubtful ? undefined : "invisible max-sm:hidden"}
 					>

@@ -7,6 +7,7 @@ import {
 } from "@ui-sdk/react/tabs";
 import type { ComponentProps } from "react";
 
+import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import type { WithClassName } from "./surfaces";
 
@@ -28,8 +29,9 @@ const tabsTriggerVariants: Record<TabsVariant, string> = {
 		"group-has-[>[data-slot=tabs-indicator][data-visible]]/tabs-list:data-selected:border-transparent",
 	),
 	pill: cn(
-		"border-primary-200 text-primary-400 hover:border-primary-300 relative z-10 rounded-lg border bg-white px-4 py-2 text-xs font-medium shadow-xs",
-		"data-selected:border-primary-300 data-selected:bg-primary-300 data-selected:text-white data-selected:shadow-none",
+		buttonVariants({ variant: "choice", size: "sm" }),
+		"relative z-10 text-xs",
+		"data-selected:border-primary data-selected:bg-primary data-selected:text-white",
 		"group-has-[>[data-slot=tabs-indicator][data-visible]]/tabs-list:data-selected:border-transparent group-has-[>[data-slot=tabs-indicator][data-visible]]/tabs-list:data-selected:bg-transparent",
 	),
 };
@@ -39,7 +41,7 @@ const tabsIndicatorVariants: Record<TabsVariant, string> = {
 		"bg-primary pointer-events-none absolute bottom-0 left-0 z-0 h-[3px] w-(--active-tab-width) translate-x-(--active-tab-left) transition-[translate,width,height,opacity] duration-200 ease-(--ease-out) not-data-visible:opacity-0 data-[activation-direction=none]:transition-none motion-reduce:transition-none",
 		"sm:data-[orientation=vertical]:top-0 sm:data-[orientation=vertical]:bottom-auto sm:data-[orientation=vertical]:-left-px sm:data-[orientation=vertical]:h-(--active-tab-height) sm:data-[orientation=vertical]:w-[2px] sm:data-[orientation=vertical]:translate-x-0 sm:data-[orientation=vertical]:translate-y-(--active-tab-top)",
 	),
-	pill: "bg-primary-300 pointer-events-none absolute top-(--active-tab-top) left-(--active-tab-left) z-0 h-(--active-tab-height) w-(--active-tab-width) rounded-lg shadow-xs transition-[top,left,width,height,opacity] duration-200 ease-(--ease-out) not-data-visible:opacity-0 data-[activation-direction=none]:transition-none motion-reduce:transition-none",
+	pill: "bg-primary pointer-events-none absolute top-(--active-tab-top) left-(--active-tab-left) z-0 h-(--active-tab-height) w-(--active-tab-width) rounded-md transition-[top,left,width,height,opacity] duration-200 ease-(--ease-out) not-data-visible:opacity-0 data-[activation-direction=none]:transition-none motion-reduce:transition-none",
 };
 
 function TabsList({

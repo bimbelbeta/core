@@ -17,7 +17,7 @@ function PageBanner({ title, description, image, backdrop, children }: PageBanne
 	return (
 		<section
 			data-slot="page-banner"
-			className="rounded-default from-primary-500 to-secondary-400 relative overflow-hidden bg-linear-to-r"
+			className="from-primary-500 to-secondary-400 relative overflow-hidden rounded-xl bg-linear-to-r"
 		>
 			{backdrop && (
 				<img

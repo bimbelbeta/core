@@ -22,6 +22,7 @@ import {
 } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
@@ -155,7 +156,7 @@ export function UserDetailPage() {
 			<AdminPageContent>
 				<div className="lg:grid-cols-split grid gap-4">
 					<AdminSection title="Informasi pengguna">
-						<div className="bg-card text-meta flex flex-col gap-2 rounded-lg border p-3">
+						<Card variant="list">
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Role</span>
 								<Badge variant="outline">{user.role}</Badge>
@@ -190,7 +191,7 @@ export function UserDetailPage() {
 								<span className="text-muted-foreground">Diupdate</span>
 								<span className="tabular-nums">{user.updatedAt ? formatDateTime(user.updatedAt) : "-"}</span>
 							</div>
-						</div>
+						</Card>
 					</AdminSection>
 
 					<AdminSection title="Riwayat kredit">

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
+import { Badge } from "@/components/ui/badge";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -18,9 +19,7 @@ export function TryoutInfoBar() {
 				<Typography as="h1" variant="subtitle2" tone="accent" truncate>
 					{data.title}
 				</Typography>
-				<span className="bg-secondary-100 text-secondary-800 shrink-0 rounded-full px-3 py-0.5 text-xs">
-					{levelLabel}
-				</span>
+				<Badge variant="accent">{levelLabel}</Badge>
 			</div>
 			{data.currentSubtest && (
 				<>
