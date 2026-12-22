@@ -25,7 +25,6 @@ import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Copyable } from "@/components/ui/copyable";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { Typography } from "@/components/ui/typography";
@@ -165,59 +164,51 @@ export function ReferralDetailPage() {
 				</div>
 
 				<AdminSection title="Pengguna yang menukarkan kode">
-					{items.length === 0 ? (
-						<AdminTableRoot>
-							<Empty className="min-h-48">
-								<EmptyHeader>
-									<EmptyMedia variant="icon">
-										<UsersIcon />
-									</EmptyMedia>
-									<EmptyTitle>Belum ada pengguna</EmptyTitle>
-									<EmptyDescription>Pengguna yang menukarkan kode referal ini akan tampil di sini.</EmptyDescription>
-								</EmptyHeader>
-							</Empty>
-						</AdminTableRoot>
-					) : (
-						<AdminTableRoot>
-							<AdminTable>
-								<AdminTableHeader>
-									<AdminTableHead>Nama</AdminTableHead>
-									<AdminTableHead>Email</AdminTableHead>
-									<AdminTableHead>Status premium</AdminTableHead>
-									<AdminTableHead>Premium berakhir</AdminTableHead>
-									<AdminTableHead>Ditukar pada</AdminTableHead>
-								</AdminTableHeader>
-								<AdminTableBody columns={5}>
-									{items.map((item) => (
-										<AdminTableRow key={item.usageId}>
-											<AdminTableCell>
-												<Link
-													to="/admin/users/$userId"
-													params={{ userId: item.userId }}
-													className={cn(tableRowLinkClass, "font-medium")}
-												>
-													{item.userName}
-												</Link>
-											</AdminTableCell>
-											<AdminTableCell variant="muted">{item.userEmail}</AdminTableCell>
-											<AdminTableCell>
-												{hasActivePremium(item.premiumExpiresAt) ? (
-													<Badge variant="outline">
-														<CrownIcon className="size-3" weight="fill" />
-														Premium
-													</Badge>
-												) : (
-													<Badge variant="secondary">Non-Premium</Badge>
-												)}
-											</AdminTableCell>
-											<AdminTableCell variant="muted">{formatTimestamp(item.premiumExpiresAt)}</AdminTableCell>
-											<AdminTableCell variant="muted">{formatTimestamp(item.claimedAt)}</AdminTableCell>
-										</AdminTableRow>
-									))}
-								</AdminTableBody>
-							</AdminTable>
-						</AdminTableRoot>
-					)}
+					<AdminTableRoot>
+						<AdminTable>
+							<AdminTableHeader>
+								<AdminTableHead>Nama</AdminTableHead>
+								<AdminTableHead>Email</AdminTableHead>
+								<AdminTableHead>Status premium</AdminTableHead>
+								<AdminTableHead>Premium berakhir</AdminTableHead>
+								<AdminTableHead>Ditukar pada</AdminTableHead>
+							</AdminTableHeader>
+							<AdminTableBody
+								columns={5}
+								isEmpty={items.length === 0}
+								emptyIcon={<UsersIcon />}
+								emptyMessage="Belum ada pengguna"
+								emptyDescription="Pengguna yang menukarkan kode referal ini akan tampil di sini."
+							>
+								{items.map((item) => (
+									<AdminTableRow key={item.usageId}>
+										<AdminTableCell>
+											<Link
+												to="/admin/users/$userId"
+												params={{ userId: item.userId }}
+												className={cn(tableRowLinkClass, "font-medium")}
+											>
+												{item.userName}
+											</Link>
+										</AdminTableCell>
+										<AdminTableCell variant="muted">{item.userEmail}</AdminTableCell>
+										<AdminTableCell>
+											{hasActivePremium(item.premiumExpiresAt) ? (
+												<Badge variant="outline">
+													<CrownIcon className="size-3" weight="fill" />
+													Premium
+												</Badge>
+											) : (
+												<Badge variant="secondary">Non-Premium</Badge>
+											)}
+										</AdminTableCell>
+										<AdminTableCell variant="muted">{formatTimestamp(item.premiumExpiresAt)}</AdminTableCell>
+										<AdminTableCell variant="muted">{formatTimestamp(item.claimedAt)}</AdminTableCell>
+									</AdminTableRow>
+								))}
+							</AdminTableBody>
+						</AdminTable>
+					</AdminTableRoot>
 				</AdminSection>
 			</AdminPageContent>
 		</AdminPageRoot>

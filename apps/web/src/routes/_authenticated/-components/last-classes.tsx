@@ -6,6 +6,7 @@ import { LastContentViewedCard } from "@/components/classes/last-content-viewed-
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 
@@ -32,7 +33,9 @@ export const LastClasses = () => {
 				<Typography variant="subtitle2" className="mb-4">
 					Kelas terakhirmu
 				</Typography>
-				<ErrorState title="Kelas terakhirmu gagal dimuat" error={error} onRetry={refetch} />
+				<Card variant="section">
+					<ErrorState title="Kelas terakhirmu gagal dimuat" error={error} onRetry={refetch} />
+				</Card>
 			</section>
 		);
 	}
@@ -43,16 +46,18 @@ export const LastClasses = () => {
 				<Typography variant="subtitle2" className="mb-4">
 					Kelas terakhirmu
 				</Typography>
-				<EmptyState
-					icon={<BookOpenTextIcon className="text-muted-foreground size-14" weight="duotone" />}
-					title="Kamu belum melihat kelas apapun"
-					desc={null}
-					action={
-						<Button render={<Link to="/classes" />}>
-							Belajar Sekarang <ArrowRightIcon />
-						</Button>
-					}
-				/>
+				<Card variant="section">
+					<EmptyState
+						icon={<BookOpenTextIcon className="text-muted-foreground size-14" weight="duotone" />}
+						title="Kamu belum melihat kelas apapun"
+						desc={null}
+						action={
+							<Button render={<Link to="/classes" />}>
+								Belajar Sekarang <ArrowRightIcon />
+							</Button>
+						}
+					/>
+				</Card>
 			</section>
 		);
 	}

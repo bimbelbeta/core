@@ -1,6 +1,7 @@
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { isContentCompleted } from "./classes-constants";
 import type { ContentListItem } from "./classes-types";
@@ -52,7 +53,9 @@ export function ContentList({
 
 			{!items || items.length === 0 ? (
 				!isLoading ? (
-					<EmptyState title="Belum ada materi" desc="Materi untuk kelas ini akan muncul di sini setelah tersedia." />
+					<Card variant="section">
+						<EmptyState title="Belum ada materi" desc="Materi untuk kelas ini akan muncul di sini setelah tersedia." />
+					</Card>
 				) : null
 			) : (
 				<div className="space-y-2">

@@ -312,13 +312,9 @@ function QuestionAnswerSection({
 	if (questionType === "essay") {
 		return (
 			<AdminSection title="Jawaban benar" description="Acuan penilaian jawaban esai.">
-				{essayCorrectAnswer ? (
-					<p className="text-row-title rounded-md border p-3">{essayCorrectAnswer}</p>
-				) : (
-					<Typography variant="body" tone="muted">
-						Belum diisi.
-					</Typography>
-				)}
+				<p className={cn("text-row-title rounded-md border p-3", !essayCorrectAnswer && "text-muted-foreground")}>
+					{essayCorrectAnswer || "Belum diisi."}
+				</p>
 			</AdminSection>
 		);
 	}

@@ -1,6 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PracticeQuestion } from "@/components/classes/practice-question";
-import { PracticeQuestionHeader } from "@/components/classes/practice-question-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import Loader from "@/components/shared/loader";
@@ -28,25 +27,7 @@ function RouteComponent() {
 
 	if (!content.data) throw notFound();
 
-	const practiceQuestions = content.data.practiceQuestions;
-	if (!practiceQuestions) {
-		return (
-			<div className="space-y-4">
-				<Typography variant="subtitle4" as="p" tone="accent">
-					Latihan soal
-				</Typography>
-
-				<PracticeQuestionHeader content={content.data.title} />
-
-				<hr />
-
-				<EmptyState
-					title="Belum ada latihan soal"
-					desc="Latihan soal untuk materi ini akan muncul di sini setelah tersedia."
-				/>
-			</div>
-		);
-	}
+	const questions = content.data.practiceQuestions?.questions ?? [];
 
 	return (
 		<div className="space-y-4">
@@ -60,12 +41,12 @@ function RouteComponent() {
 
 			<hr />
 
-			{Array.isArray(practiceQuestions?.questions) && practiceQuestions.questions.length > 0 ? (
-				practiceQuestions.questions.map((practiceQuestion, index) => (
+			{questions.length > 0 ? (
+				questions.map((practiceQuestion, index) => (
 					<PracticeQuestion
 						key={practiceQuestion.questionId}
 						questionNumber={index + 1}
-						totalQuestions={practiceQuestions.questions.length}
+						totalQuestions={questions.length}
 						answerTitle={practiceQuestion.type === "essay" ? "Kunci Jawaban" : "Jawaban"}
 						question={<TiptapRenderer className="mt-4" content={practiceQuestion.question} />}
 						answer={
@@ -102,7 +83,10 @@ function RouteComponent() {
 					/>
 				))
 			) : (
-				<Typography tone="muted">Belum ada latihan soal untuk materi ini.</Typography>
+				<EmptyState
+					title="Belum ada latihan soal"
+					desc="Latihan soal untuk materi ini akan muncul di sini setelah tersedia."
+				/>
 			)}
 		</div>
 	);

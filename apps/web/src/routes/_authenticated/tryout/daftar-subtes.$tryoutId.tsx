@@ -69,11 +69,13 @@ function RouteComponent() {
 					<ErrorState title="Tryout gagal dimuat" error={error} onRetry={refetch} />
 				</Card>
 			) : !tryout ? (
-				<EmptyState
-					icon={<CalendarBlankIcon size={80} />}
-					title="Tryout tidak ditemukan"
-					desc="Tryout ini belum dibuka atau sudah tidak tersedia."
-				/>
+				<Card variant="section">
+					<EmptyState
+						icon={<CalendarBlankIcon size={80} />}
+						title="Tryout tidak ditemukan"
+						desc="Tryout ini belum dibuka atau sudah tidak tersedia."
+					/>
+				</Card>
 			) : (
 				<>
 					<Card variant="section" className="sm:flex-row sm:items-center">

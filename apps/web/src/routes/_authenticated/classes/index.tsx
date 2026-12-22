@@ -9,6 +9,7 @@ import { SubjectHeader } from "@/components/classes/subject-header";
 import { SubjectList } from "@/components/classes/subject-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subject-list";
@@ -69,14 +70,18 @@ function RouteComponent() {
 				)}
 
 				{subjectsQuery.isLoadingError && (
-					<ErrorState title="Daftar kelas gagal dimuat" error={subjectsQuery.error} onRetry={subjectsQuery.refetch} />
+					<Card variant="section">
+						<ErrorState title="Daftar kelas gagal dimuat" error={subjectsQuery.error} onRetry={subjectsQuery.refetch} />
+					</Card>
 				)}
 
 				{subjectsQuery.data && subjectsQuery.data.items.length === 0 && (
-					<EmptyState
-						title="Tidak ada kelas ditemukan"
-						desc="Coba ubah kata kunci pencarian atau pilih kategori lain."
-					/>
+					<Card variant="section">
+						<EmptyState
+							title="Tidak ada kelas ditemukan"
+							desc="Coba ubah kata kunci pencarian atau pilih kategori lain."
+						/>
+					</Card>
 				)}
 
 				{subjectsQuery.data && subjectsQuery.data.items.length > 0 && (
