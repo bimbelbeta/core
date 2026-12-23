@@ -71,14 +71,10 @@ jobs:
               ? fs.readFileSync("/tmp/knip-report.json", "utf8").trim()
               : "{}";
             const knip = knipRaw ? JSON.parse(knipRaw) : {};
-            const unusedFiles = knip.files ?? [];
             const knipIssues = [];
 
-            for (const file of unusedFiles) {
-              knipIssues.push({ kind: "Unused file", file, name: file });
-            }
-
             const categories = [
+              ["files", "Unused file"],
               ["dependencies", "Unused dependency"],
               ["devDependencies", "Unused devDependency"],
               ["unlisted", "Unlisted dependency"],
