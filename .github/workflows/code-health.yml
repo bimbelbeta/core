@@ -88,8 +88,10 @@ jobs:
             for (const entry of knip.issues ?? []) {
               for (const [key, label] of categories) {
                 for (const item of entry[key] ?? []) {
-                  const name = typeof item === "string" ? item : item.name;
-                  const line = typeof item === "object" && item.line ? `:${item.line}` : "";
+                  // Duplicate exports are arrays of the names that share one value.
+                  const symbols = [item].flat();
+                  const name = symbols.map((s) => (typeof s === "string" ? s : s.name)).join(", ");
+                  const line = symbols[0].line ? `:${symbols[0].line}` : "";
                   knipIssues.push({ kind: label, file: `${entry.file}${line}`, name });
                 }
               }
