@@ -247,8 +247,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								}
 							: undefined
 					}
-					placeholder="Cari nama peserta"
-					aria-label="Cari nama peserta"
+					placeholder="Cari peserta"
 					filters={
 						level === "utbk" && (
 							<Select

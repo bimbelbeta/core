@@ -70,7 +70,7 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 					<div className="flex shrink-0 flex-col items-end gap-4">
 						<div className="hidden gap-4.5 sm:flex">{badges}</div>
 
-						<Button size="icon-md" aria-hidden tabIndex={-1}>
+						<Button size="icon-md" aria-hidden tabIndex={-1} className="pointer-events-none">
 							<ArrowRightIcon size={20} weight="bold" />
 						</Button>
 					</div>
