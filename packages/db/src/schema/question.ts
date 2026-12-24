@@ -1,8 +1,9 @@
 import { defineRelationsPart } from "drizzle-orm";
 import { boolean, char, integer, jsonb, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
+import { QUESTION_TYPES } from "@/schema/enum-values";
 
-export const questionType = app.enum("question_type", ["multiple_choice", "multiple_choice_complex", "essay"]);
+export const questionType = app.enum("question_type", QUESTION_TYPES);
 
 export const question = app.table("question", {
 	id: integer().primaryKey().generatedAlwaysAsIdentity(),

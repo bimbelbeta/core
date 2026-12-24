@@ -1,8 +1,9 @@
 import { defineRelationsPart } from "drizzle-orm";
 import { boolean, integer, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
+import { STUDY_PROGRAM_CATEGORIES } from "@/schema/enum-values";
 
-export const studyProgramCategory = app.enum("study_program_category", ["SAINTEK", "SOSHUM"]);
+export const studyProgramCategory = app.enum("study_program_category", STUDY_PROGRAM_CATEGORIES);
 
 export const university = app.table(
 	"university",

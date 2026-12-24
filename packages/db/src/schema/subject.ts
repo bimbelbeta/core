@@ -2,12 +2,13 @@ import { defineRelationsPart } from "drizzle-orm";
 import { boolean, index, integer, jsonb, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
 import { user } from "@/schema/auth";
+import { SUBJECT_CATEGORIES } from "@/schema/enum-values";
 import { question } from "@/schema/question";
 
 /*
   Subject (Classes)
 */
-export const subjectCategoryEnum = app.enum("subject_category", ["sd", "smp", "sma", "utbk"]);
+export const subjectCategoryEnum = app.enum("subject_category", SUBJECT_CATEGORIES);
 
 export const subject = app.table("subject", {
 	id: integer().primaryKey().generatedAlwaysAsIdentity(),

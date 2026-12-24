@@ -1,28 +1,33 @@
-import { questionType } from "@bimbelbeta/db/schema/question";
-import { subjectCategoryEnum } from "@bimbelbeta/db/schema/subject";
-import { productVariantEnum, typeEnum } from "@bimbelbeta/db/schema/transaction";
-import { tryoutCategory, tryoutStatus } from "@bimbelbeta/db/schema/tryout";
-import { studyProgramCategory } from "@bimbelbeta/db/schema/university";
+import {
+	PRODUCT_TYPES,
+	PRODUCT_VARIANTS,
+	QUESTION_TYPES,
+	STUDY_PROGRAM_CATEGORIES,
+	SUBJECT_CATEGORIES,
+	TRYOUT_CATEGORIES,
+	TRYOUT_STATUSES,
+} from "@bimbelbeta/db/schema/enum-values";
 import { type } from "arktype";
 
-export const SubjectCategorySchema = type.enumerated(...subjectCategoryEnum.enumValues);
+export const SubjectCategorySchema = type.enumerated(...SUBJECT_CATEGORIES);
 export type SubjectCategory = typeof SubjectCategorySchema.infer;
 
-export const TryoutCategorySchema = type.enumerated(...tryoutCategory.enumValues);
+export const TryoutCategorySchema = type.enumerated(...TRYOUT_CATEGORIES);
 export type TryoutCategory = typeof TryoutCategorySchema.infer;
 
-export const TryoutStatusSchema = type.enumerated(...tryoutStatus.enumValues);
+export const TryoutStatusSchema = type.enumerated(...TRYOUT_STATUSES);
 export type TryoutStatus = typeof TryoutStatusSchema.infer;
 
-export const QuestionTypeSchema = type.enumerated(...questionType.enumValues);
+export const QuestionTypeSchema = type.enumerated(...QUESTION_TYPES);
 export type QuestionType = typeof QuestionTypeSchema.infer;
 
-export const ProductVariantSchema = type.enumerated(...productVariantEnum.enumValues);
+export const ProductVariantSchema = type.enumerated(...PRODUCT_VARIANTS);
 export type ProductVariant = typeof ProductVariantSchema.infer;
 
-export const ProductTypeSchema = type.enumerated(...typeEnum.enumValues);
+export const ProductTypeSchema = type.enumerated(...PRODUCT_TYPES);
 export type ProductType = typeof ProductTypeSchema.infer;
 
-export const StudyProgramCategorySchema = type.enumerated(...studyProgramCategory.enumValues);
+export const StudyProgramCategorySchema = type.enumerated(...STUDY_PROGRAM_CATEGORIES);
 export type StudyProgramCategory = typeof StudyProgramCategorySchema.infer;
-export const TRYOUT_STATUSES = tryoutStatus.enumValues;
+
+export { TRYOUT_STATUSES };
