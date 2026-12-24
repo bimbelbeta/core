@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 interface DeleteProductDialogProps {
@@ -19,7 +20,7 @@ export function DeleteProductDialog({ productId, open, onOpenChange, onSuccess }
 				onOpenChange(false);
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

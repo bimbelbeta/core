@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import type { SubjectListItem } from "./classes-types";
 
@@ -22,7 +23,7 @@ export function DeleteSubjectDialog({ open, onOpenChange, subject }: DeleteSubje
 				onOpenChange(false);
 			},
 			onError: (error) => {
-				toast.error(error.message || "Gagal menghapus kelas");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

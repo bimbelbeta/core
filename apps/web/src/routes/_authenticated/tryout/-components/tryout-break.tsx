@@ -7,6 +7,7 @@ import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/prog
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
+import { getErrorMessage } from "@/lib/error-message";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -40,7 +41,7 @@ export function TryoutBreak() {
 				return queryClient.invalidateQueries({ queryKey: findQueryKey });
 			},
 			onError: (error) => {
-				toast.error(error.message);
+				toast.error(getErrorMessage(error));
 				return queryClient.invalidateQueries({ queryKey: findQueryKey });
 			},
 		}),

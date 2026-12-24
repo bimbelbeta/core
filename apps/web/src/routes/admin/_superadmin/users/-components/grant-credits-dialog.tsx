@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 interface GrantCreditsDialogProps {
@@ -43,7 +44,7 @@ export function GrantCreditsDialog({
 				onOpenChange(false);
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 const universitySchema = type({
@@ -73,7 +74,7 @@ export function AddUniversityDialog({
 				onOpenChange(false);
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

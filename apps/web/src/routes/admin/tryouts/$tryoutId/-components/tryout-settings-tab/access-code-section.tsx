@@ -18,6 +18,7 @@ import { Copyable } from "@/components/ui/copyable";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { formatDateTime } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -48,7 +49,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 				});
 			},
 			onError: (error) => {
-				toast.error(error.message);
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);
@@ -61,7 +62,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 				});
 			},
 			onError: (error) => {
-				toast.error(error.message);
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

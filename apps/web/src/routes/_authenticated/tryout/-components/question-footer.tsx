@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { Toggle } from "@/components/ui/toggle";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
@@ -62,7 +63,7 @@ export function QuestionFooter() {
 				setView("greeting");
 			},
 			onError: (error: Error) => {
-				toast.error(error.message);
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);
@@ -81,7 +82,7 @@ export function QuestionFooter() {
 			},
 			onError: (error: Error, { questionId }) => {
 				flipDoubtful(questionId);
-				toast.error(error.message);
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

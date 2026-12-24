@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
+import { getErrorMessage } from "@/lib/error-message";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -82,7 +83,9 @@ function RouteComponent() {
 						<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 							<Typography tone="muted">Daftar {unit}</Typography>
 							<Typography variant="display">{tryout.title}</Typography>
-							{startMutation.error && <Typography tone="destructive">{startMutation.error.message}</Typography>}
+							{startMutation.error && (
+								<Typography tone="destructive">{getErrorMessage(startMutation.error)}</Typography>
+							)}
 						</div>
 						{tryout.attemptStatus === "finished" ? (
 							<div className="flex flex-wrap items-center gap-2 self-start sm:self-center">

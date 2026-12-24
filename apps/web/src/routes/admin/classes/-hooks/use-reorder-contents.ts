@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 export function useReorderContents(subjectId: number) {
@@ -13,7 +14,7 @@ export function useReorderContents(subjectId: number) {
 				void queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
 			},
 			onError: (error) => {
-				toast.error(error.message || "Gagal mengubah urutan konten");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

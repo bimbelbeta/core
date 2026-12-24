@@ -5,6 +5,7 @@ import { type } from "arktype";
 import { DialogFooter } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 interface CreateProgramTabProps {
@@ -55,7 +56,7 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 				onProgramCreate({ id: result.id, name: form.getFieldValue("name") });
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/error-message";
 import { createMeta } from "@/lib/seo-utils";
 import { AuthEmailField, AuthFormField } from "./-components/auth-form-field";
 import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
@@ -22,21 +23,9 @@ export const Route = createFileRoute("/_auth/register")({
 	component: RouteComponent,
 });
 
-const REGISTER_ERROR_MAP: Record<string, string> = {
-	"User already exists": "Email sudah terdaftar. Gunakan email yang lain.",
-	"Failed to create user": "Gagal membuat akun. Silakan coba lagi.",
-};
-
 const HIGHLIGHTS = ["Tryout UTBK & TKA lengkap", "Pembahasan untuk tiap soal", "Ranking & passing grade kampus"];
 
 const PASSWORD_MISMATCH_MESSAGE = "Password harus sama. Silakan cek ulang.";
-
-function translateRegisterError(msg: string): string {
-	for (const [key, value] of Object.entries(REGISTER_ERROR_MAP)) {
-		if (msg.includes(key)) return value;
-	}
-	return msg;
-}
 
 const signUpSchema = type({
 	name: type("string.trim").to(
@@ -105,7 +94,7 @@ function SignUpForm() {
 						},
 						onError: (ctx) => {
 							setSubmitted(false);
-							setError(translateRegisterError(ctx.error.message || ctx.error.statusText));
+							setError(getAuthErrorMessage(ctx.error));
 						},
 					},
 				);

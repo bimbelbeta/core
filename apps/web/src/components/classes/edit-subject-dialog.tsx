@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { isValidCategory } from "./classes-constants";
 import type { SubjectListItem } from "./classes-types";
@@ -23,7 +24,7 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 				onOpenChange(false);
 			},
 			onError: (error) => {
-				toast.error(error.message || "Gagal memperbarui kelas");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

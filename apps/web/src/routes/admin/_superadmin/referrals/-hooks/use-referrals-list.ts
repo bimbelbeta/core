@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "@/components/ui/toast";
 import { useListSearch } from "@/hooks/use-list-search";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { ReferralStatusSchema } from "../-utils";
 
@@ -24,7 +25,7 @@ export function useReferralsList() {
 				toast.success(res.message);
 				void refetch();
 			},
-			onError: (err) => toast.error(err.message),
+			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 

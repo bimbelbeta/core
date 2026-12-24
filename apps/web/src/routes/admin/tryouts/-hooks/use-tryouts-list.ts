@@ -4,6 +4,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { useListSearch } from "@/hooks/use-list-search";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 export function useTryoutsList() {
@@ -37,7 +38,7 @@ export function useTryoutsList() {
 				void refetch();
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

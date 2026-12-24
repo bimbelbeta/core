@@ -5,6 +5,7 @@ import { AdminSection } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { PasteScoresDialog } from "./paste-scores-dialog";
 
@@ -38,7 +39,7 @@ export function ScoringMapEditor({
 				onSaveSuccess?.();
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

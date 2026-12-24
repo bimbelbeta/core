@@ -15,6 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { getErrorMessage } from "@/lib/error-message";
 import { formatDateMedium, localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 
@@ -64,7 +65,7 @@ export function GrantPremiumDialog({
 				onOpenChange(false);
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

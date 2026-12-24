@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
@@ -25,7 +26,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 				setValidUntil("");
 				onSuccess();
 			},
-			onError: (err) => toast.error(err.message),
+			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 

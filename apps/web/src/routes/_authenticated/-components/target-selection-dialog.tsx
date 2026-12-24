@@ -22,6 +22,7 @@ import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
 import { useNow } from "@/hooks/use-now";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 const TIME_ELAPSED_BEFORE_SHOWING_AGAIN = 1000 * 60 * 5;
@@ -128,7 +129,7 @@ export function TargetSelectionForm({
 				onSaved();
 			},
 			onError: (error: Error) => {
-				toast.error(error.message || "Gagal menyimpan target");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

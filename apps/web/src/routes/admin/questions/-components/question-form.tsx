@@ -21,6 +21,7 @@ import { TagInput } from "@/components/ui/tag-input";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { parseQuestionSnapshot, serializeQuestionSnapshot } from "../-utils/question-clipboard";
 import { ChoiceEditItem } from "./choice-edit-item";
@@ -213,7 +214,7 @@ export function QuestionForm({
 					});
 				}
 			},
-			onError: (err) => toast.error(err.message),
+			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
@@ -227,7 +228,7 @@ export function QuestionForm({
 				}
 				onSuccess();
 			},
-			onError: (err) => toast.error(err.message),
+			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
@@ -242,7 +243,7 @@ export function QuestionForm({
 				toast.success("Soal berhasil diperbarui");
 				onSuccess();
 			},
-			onError: (err) => toast.error(err.message),
+			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 

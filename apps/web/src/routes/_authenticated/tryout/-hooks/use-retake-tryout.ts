@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 export function useRetakeTryout() {
@@ -14,7 +15,7 @@ export function useRetakeTryout() {
 				void router.navigate({ to: "/tryout/$tryoutId", params: { tryoutId: attempt.tryoutId.toString() } });
 			},
 			onError: (error) => {
-				toast.error(error.message);
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);
