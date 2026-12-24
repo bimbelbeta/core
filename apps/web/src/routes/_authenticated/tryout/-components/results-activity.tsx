@@ -60,10 +60,10 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 							</div>
 							<div className="flex w-full gap-2 sm:w-auto sm:gap-4">
 								<Button size="sm" className="flex-1 sm:flex-none" disabled>
-									Lihat Hasil
+									Lihat hasil
 								</Button>
 								<Button size="sm" variant="outline-secondary" className="flex-1 sm:flex-none" disabled>
-									Kerjakan Ulang
+									Kerjakan ulang
 								</Button>
 							</div>
 						</Card>
@@ -77,7 +77,7 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 					desc={null}
 					action={
 						<Button render={<Link to="/tryout" search={{ level, tab: "daftar" }} />}>
-							Mulai Tryout <ArrowRightIcon />
+							Mulai tryout <ArrowRightIcon />
 						</Button>
 					}
 				/>
@@ -109,7 +109,7 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 									className="flex-1 sm:flex-none"
 									render={<Link to="/tryout/results/$attemptId" params={{ attemptId: attempt.id.toString() }} />}
 								>
-									Lihat Hasil
+									Lihat hasil
 								</Button>
 								<RetakeButton
 									tryoutId={attempt.tryout.id}

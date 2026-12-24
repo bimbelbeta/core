@@ -39,7 +39,7 @@ function RouteComponent() {
 						</Button>
 						<Button variant="outline-secondary" disabled className="max-sm:flex-1">
 							<ArrowCounterClockwiseIcon className="size-4" weight="bold" />
-							Kerjakan Ulang
+							Kerjakan ulang
 						</Button>
 					</div>
 					<div className="flex flex-col">

@@ -52,7 +52,7 @@ export function AuthCard({ panel, mobileTitle, mobileDescription, title, descrip
 	return (
 		<div className="relative mt-28 w-full md:mt-0 md:max-w-5xl">
 			<div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-full scale-160 md:hidden">
-				<Image src="/images/tos.png" alt="Study Avatar" width={180} height={135} className="aspect-4/3" />
+				<Image src="/images/tos.webp" alt="Study Avatar" width={180} height={135} className="aspect-4/3" />
 			</div>
 
 			<Card variant="auth" className="relative z-10 w-full overflow-hidden">
@@ -86,7 +86,7 @@ function AuthHighlightPanel({ title, description, highlights }: AuthCardProps["p
 	return (
 		<div className="from-primary-300 to-primary-600 hidden flex-col justify-between bg-linear-to-b p-10 pb-0 text-white md:col-span-5 md:flex">
 			<div>
-				<p className="text-lg font-bold tracking-tight">BimbelBeta</p>
+				<p className="text-lg font-bold tracking-tight">Bimbel Beta</p>
 				<Typography as="h2" variant="display" weight="bold" className="mt-8">
 					{title}
 				</Typography>
@@ -106,7 +106,7 @@ function AuthHighlightPanel({ title, description, highlights }: AuthCardProps["p
 			</div>
 			<div className="mt-8 flex w-full justify-center">
 				<Image
-					src="/images/tos.png"
+					src="/images/tos.webp"
 					alt="Study Avatar"
 					layout="fullWidth"
 					aspectRatio={4 / 3}

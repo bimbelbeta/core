@@ -69,7 +69,7 @@ function QuestionDetailPage() {
 					actions={
 						<Button size="xs" disabled>
 							<PencilSimpleIcon className="size-4" />
-							Edit Soal
+							Edit soal
 						</Button>
 					}
 				>
@@ -165,7 +165,7 @@ function QuestionDetailPage() {
 				actions={
 					<Button size="xs" onClick={() => setIsEditing(true)}>
 						<PencilSimpleIcon className="size-4" />
-						Edit Soal
+						Edit soal
 					</Button>
 				}
 			>

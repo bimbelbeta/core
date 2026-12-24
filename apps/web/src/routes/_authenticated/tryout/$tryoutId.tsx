@@ -1,5 +1,5 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
 import { orpc } from "@/lib/orpc";
+import { getServerNow } from "@/lib/server-clock";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
 import { QuestionGridToggle } from "./-components/question-grid";
@@ -17,14 +17,13 @@ import { TryoutBreak } from "./-components/tryout-break";
 import { TryoutGreeting } from "./-components/tryout-greeting";
 import { TryoutInfoBar } from "./-components/tryout-info-bar";
 import { TryoutQuestions } from "./-components/tryout-questions";
-import useCountdown from "./-hooks/use-countdown";
-import { flushPendingChoice, useTryoutStore } from "./-hooks/use-tryout-store";
+import { useTryoutStore } from "./-hooks/use-tryout-store";
 
 export const Route = createFileRoute("/_authenticated/tryout/$tryoutId")({
 	component: RouteComponent,
 });
 
-const AUTO_SUBMIT_GRACE_MS = 3000;
+const DEADLINE_RECHECK_MS = 1000;
 
 type TimeUpNotice = { kind: "next" | "completed"; subtestId: number };
 
@@ -41,42 +40,25 @@ function RouteComponent() {
 	const { tryoutId: rawTryoutId } = Route.useParams();
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 	const router = useRouter();
-	const queryClient = useQueryClient();
-	const findQueryKey = orpc.tryout.find.key({ input: { id: tryoutId } });
-	const { data, isPending, error, refetch } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
+	const { data, isPending, error, refetch } = useQuery(
+		orpc.tryout.find.queryOptions({
+			input: { id: tryoutId },
+			// The server closes the subtest when its deadline passes, so the page only has to ask again at that moment.
+			refetchInterval: ({ state }) => {
+				const deadline = state.data?.currentSubtest?.deadline;
+				return deadline ? Math.max(deadline.getTime() - getServerNow(), DEADLINE_RECHECK_MS) : false;
+			},
+			refetchIntervalInBackground: true,
+		}),
+	);
 
 	const view = useTryoutStore((state) => state.view);
 	const reset = useTryoutStore((state) => state.reset);
 	const prevSubtestIdRef = useRef<number | null>(null);
-	const autoSubmittedForSubtestIdRef = useRef<number | null>(null);
 	const acknowledgedSubtestIdRef = useRef<number | null>(null);
 	const [timeUpNotice, setTimeUpNotice] = useState<TimeUpNotice | null>(null);
-	const [canAutoSubmit, setCanAutoSubmit] = useState(false);
 
-	useEffect(() => {
-		const timer = setTimeout(() => setCanAutoSubmit(true), AUTO_SUBMIT_GRACE_MS);
-		return () => clearTimeout(timer);
-	}, []);
-
-	const deadline = data?.currentSubtest?.deadline ?? null;
-	const { isExpired } = useCountdown(deadline);
 	const isOnBreak = data?.currentSubtest?.status === "not_started";
-
-	const { mutate: submitExpiredSubtest, isPending: isSubmittingExpired } = useMutation(
-		orpc.tryout.submitSubtest.mutationOptions({
-			onSuccess: (result, variables) => {
-				if (result.autoCompletedByTimer) {
-					setTimeUpNotice({ kind: result.tryoutCompleted ? "completed" : "next", subtestId: variables.subtestId });
-				}
-				void queryClient.invalidateQueries({ queryKey: orpc.tryout.result.key() });
-				return queryClient.invalidateQueries({ queryKey: findQueryKey });
-			},
-			onError: (error) => {
-				toast.error(error.message);
-				return queryClient.invalidateQueries({ queryKey: findQueryKey });
-			},
-		}),
-	);
 
 	useEffect(() => {
 		if (!data || timeUpNotice) return;
@@ -101,35 +83,6 @@ function RouteComponent() {
 			prevSubtestIdRef.current = currentSubtest.id;
 		}
 	}, [data, timeUpNotice, router, reset]);
-
-	useEffect(() => {
-		const subtestId = data?.currentSubtest?.id;
-		if (
-			!isExpired ||
-			!canAutoSubmit ||
-			isSubmittingExpired ||
-			subtestId === undefined ||
-			autoSubmittedForSubtestIdRef.current === subtestId
-		) {
-			return;
-		}
-		autoSubmittedForSubtestIdRef.current = subtestId;
-		void Promise.race([
-			flushPendingChoice(),
-			new Promise<void>((resolve) => {
-				setTimeout(resolve, 2000);
-			}),
-		]).finally(() => {
-			submitExpiredSubtest(
-				{ tryoutId, subtestId },
-				{
-					onError: () => {
-						autoSubmittedForSubtestIdRef.current = null;
-					},
-				},
-			);
-		});
-	}, [isExpired, canAutoSubmit, isSubmittingExpired, data?.currentSubtest?.id, submitExpiredSubtest, tryoutId]);
 
 	const handleTimeUpContinue = () => {
 		if (!timeUpNotice || !data) return;

@@ -43,7 +43,7 @@ function RouteComponent() {
 						</Typography>
 						<Button variant="outline-secondary" disabled className="max-sm:flex-1">
 							<ArrowCounterClockwiseIcon className="size-4" weight="bold" />
-							Kerjakan Ulang
+							Kerjakan ulang
 						</Button>
 					</div>
 					<div className="grid grid-cols-2 gap-3 sm:gap-4">

@@ -27,7 +27,7 @@ export function RetakeButton({
 			onClick={() => retake.mutate({ id: tryoutId, retake: true })}
 		>
 			{withIcon && <ArrowCounterClockwiseIcon className="size-4" weight="bold" />}
-			Kerjakan Ulang
+			Kerjakan ulang
 		</Button>
 	);
 }

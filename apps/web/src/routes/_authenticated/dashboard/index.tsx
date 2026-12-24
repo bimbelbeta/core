@@ -62,7 +62,7 @@ function RouteComponent() {
 						className="border-secondary-700/30 pointer-events-none absolute left-25 hidden size-8 rounded-full border-3 md:bottom-50 md:block md:size-4"
 					/>
 					<img
-						src="/images/dashboard-main.png"
+						src="/images/dashboard-main.webp"
 						width={176}
 						height={132}
 						alt=""
@@ -75,7 +75,7 @@ function RouteComponent() {
 						title="Lihat semua kelas!"
 						description="Gabung kelas untuk dapat mengikuti pelajaran"
 						to="/classes"
-						src="/images/dashboard-card-1.png"
+						src="/images/dashboard-card-1.webp"
 						accent="teal"
 						imageClassName="top-1/2 left-1/2 w-39/20 -translate-x-3/4 -translate-y-9/20"
 					/>
@@ -84,7 +84,7 @@ function RouteComponent() {
 						description="Yuk belajar bersama untuk sukses dalam UTBK!"
 						to="/tryout"
 						search={{ level: "utbk" }}
-						src="/images/dashboard-card-2.png"
+						src="/images/dashboard-card-2.webp"
 						accent="blue"
 						imageClassName="inset-0 size-full object-cover"
 					/>
@@ -93,7 +93,7 @@ function RouteComponent() {
 						description="Yuk belajar bersama untuk sukses dalam TKA!"
 						to="/tryout"
 						search={{ level: "tka" }}
-						src="/images/dashboard-card-3.png"
+						src="/images/dashboard-card-3.webp"
 						accent="purple"
 						imageClassName="inset-0 size-full -scale-x-100 object-cover"
 					/>

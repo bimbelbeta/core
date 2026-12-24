@@ -41,12 +41,12 @@ export function Hero() {
 					<div className="flex w-full flex-wrap items-center justify-center gap-2 *:max-sm:text-xs">
 						<div>
 							<Button size="lg" render={<Link to="/login" />}>
-								Mulai Perjalananmu <ArrowRightIcon size={20} weight="bold" />
+								Mulai perjalananmu <ArrowRightIcon size={20} weight="bold" />
 							</Button>
 						</div>
 						<div>
 							<Button variant="white" size="lg" render={<Link to="/" hash="features" />}>
-								Pelajari Tentang Bimbel Beta
+								Pelajari tentang Bimbel Beta
 							</Button>
 						</div>
 					</div>
@@ -55,7 +55,7 @@ export function Hero() {
 
 			<div className="animate-rise w-full -translate-y-1.5">
 				<Image
-					src="/images/home/Hero Image.png"
+					src="/images/home/hero.webp"
 					alt="Hero Illustration"
 					layout="fullWidth"
 					aspectRatio={1355 / 610}

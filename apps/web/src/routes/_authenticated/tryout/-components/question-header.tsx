@@ -6,6 +6,7 @@ import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import useCountdown from "../-hooks/use-countdown";
+import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { QuestionGridToggle } from "./question-grid";
 
@@ -37,9 +38,8 @@ export function QuestionHeader() {
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
 	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
-	const isDoubtful = useTryoutStore((state) =>
-		state.currentQuestion ? state.raguRaguIds.has(state.currentQuestion.id) : false,
-	);
+	const { questions, currentQuestion } = useExamQuestions();
+	const isDoubtful = currentQuestion?.userAnswer.isDoubtful ?? false;
 
 	const { data } = useQuery(
 		orpc.tryout.find.queryOptions({
@@ -47,15 +47,13 @@ export function QuestionHeader() {
 		}),
 	);
 
-	const totalQuestions = data?.currentSubtest?.questions.length ?? 0;
-
 	return (
-		<>
+		<div className="bg-card sticky top-20 z-10 -mt-4 flex flex-col gap-4 pt-4 sm:-mt-5 sm:pt-5">
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-col">
 					<Typography tabularNums variant="subtitle2" as="p">
 						Soal Nomor {currentQuestionIndex + 1}
-						<span className="sr-only"> dari {totalQuestions}</span>
+						<span className="sr-only"> dari {questions.length}</span>
 					</Typography>
 					<Typography variant="caption" tone="default" truncate title={data?.currentSubtest?.name}>
 						{data?.currentSubtest?.name}
@@ -69,7 +67,7 @@ export function QuestionHeader() {
 						aria-hidden={!isDoubtful}
 						className={isDoubtful ? undefined : "invisible max-sm:hidden"}
 					>
-						Ragu-Ragu
+						Ragu-ragu
 					</Badge>
 					<SubtestCountdownBadge />
 					<div className="max-sm:hidden">
@@ -78,6 +76,6 @@ export function QuestionHeader() {
 				</div>
 			</div>
 			<Separator className="w-full" />
-		</>
+		</div>
 	);
 }

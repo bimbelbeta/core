@@ -129,7 +129,7 @@ function SignInForm() {
 				}
 			} catch {
 				setSubmitted(false);
-				setError("Terjadi kesalahan saat login. Silakan coba lagi.");
+				setError("Terjadi kesalahan saat masuk. Silakan coba lagi.");
 			}
 		},
 		validators: {
@@ -239,7 +239,7 @@ function SignInForm() {
 				</Alert>
 			)}
 
-			<AuthAlternateLink prompt="Belum punya akun?" to="/register" label="Daftar Sekarang" />
+			<AuthAlternateLink prompt="Belum punya akun?" to="/register" label="Daftar sekarang" />
 		</AuthCard>
 	);
 }

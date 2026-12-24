@@ -53,7 +53,7 @@ export const LastClasses = () => {
 						desc={null}
 						action={
 							<Button render={<Link to="/classes" />}>
-								Belajar Sekarang <ArrowRightIcon />
+								Belajar sekarang <ArrowRightIcon />
 							</Button>
 						}
 					/>

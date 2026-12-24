@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
-import { useTryoutStore } from "../-hooks/use-tryout-store";
+import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { AnswerPanel } from "./answer-panel";
 import { QuestionPanel } from "./question-panel";
 
 export function QuestionBody() {
-	const isComplexQuestion = useTryoutStore((state) => state.currentQuestion?.type === "multiple_choice_complex");
+	const { currentQuestion } = useExamQuestions();
+	const isComplexQuestion = currentQuestion?.type === "multiple_choice_complex";
 
 	return (
 		<div

@@ -1,81 +1,52 @@
 import { CheckIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useParams } from "@tanstack/react-router";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 
-export function EssayForm({
-	tryoutId,
-	questionId,
-	saveAnswer,
-	isPending,
-}: {
-	tryoutId: number;
-	questionId: number;
-	saveAnswer: (data: { tryoutId: number; questionId: number; essayAnswer: string }) => void;
-	isPending: boolean;
-}) {
-	const defaultAnswer = useTryoutStore((state) => state.essayAnswers[questionId] ?? "");
+const MAX_CHARACTERS = 15;
 
-	const [value, setValue] = useState(defaultAnswer);
-	const [showSaved, setShowSaved] = useState(false);
-	const [wasPending, setWasPending] = useState(isPending);
+export function EssayForm() {
+	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
+	const tryoutId = parseRouteParamToNumber(rawTryoutId);
+	const { currentQuestion } = useExamQuestions();
+	const setDraft = useTryoutStore((state) => state.setDraft);
+	const isSaving = useTryoutStore((state) => currentQuestion !== undefined && currentQuestion.id in state.drafts);
 
-	if (wasPending !== isPending) {
-		setWasPending(isPending);
-		if (wasPending && !isPending) {
-			setShowSaved(true);
-		}
-	}
+	if (!currentQuestion) return null;
 
-	const MAX_CHARACTERS = 15;
-	const isOverLimit = value.length > MAX_CHARACTERS;
-
-	useEffect(() => {
-		if (!showSaved) return;
-		const timer = setTimeout(() => setShowSaved(false), 2500);
-		return () => clearTimeout(timer);
-	}, [showSaved]);
-
-	const handleBlur = () => {
-		const trimmedValue = value.trim();
-		if (trimmedValue.length >= 1 && trimmedValue.length <= MAX_CHARACTERS && trimmedValue !== defaultAnswer) {
-			saveAnswer({
-				tryoutId,
-				questionId,
-				essayAnswer: value,
-			});
-		}
-	};
+	const value = currentQuestion.userAnswer.essayAnswer ?? "";
 
 	return (
 		<div className="flex flex-col gap-1.5">
 			<Textarea
+				aria-label="Jawaban"
 				placeholder="Tuliskan jawabanmu di sini"
 				value={value}
-				onBlur={handleBlur}
-				onChange={(event) => setValue(event.target.value.trimStart())}
+				maxLength={MAX_CHARACTERS}
+				onChange={(event) =>
+					setDraft({
+						tryoutId,
+						questionId: currentQuestion.id,
+						answerType: "essay",
+						essayAnswer: event.target.value.trimStart(),
+					})
+				}
 				className="min-h-37.5"
 			/>
 			<div className="text-muted-foreground flex items-center justify-between text-xs">
-				<span className={cn("tabular-nums", isOverLimit && "text-destructive")}>
+				<span className="tabular-nums">
 					{value.length}/{MAX_CHARACTERS} karakter
 				</span>
-				<span
-					className={cn(
-						"flex items-center gap-1 transition-opacity duration-200 ease-(--ease-out)",
-						isPending || showSaved ? "opacity-100" : "opacity-0",
-					)}
-				>
-					{isPending ? (
-						"Menyimpan..."
-					) : (
-						<>
-							<CheckIcon className="size-3.5" weight="bold" />
-							Tersimpan
-						</>
-					)}
-				</span>
+				{isSaving ? (
+					<span>Menyimpan...</span>
+				) : value ? (
+					<span className="flex items-center gap-1">
+						<CheckIcon className="size-3.5" weight="bold" />
+						Tersimpan
+					</span>
+				) : null}
 			</div>
 		</div>
 	);

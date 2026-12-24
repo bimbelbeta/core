@@ -86,7 +86,7 @@ function ProgramPricingCard({
 
 			<div className="mt-auto">
 				<Button className="w-full" render={<Link to="/register" />}>
-					Daftar Akun
+					Daftar akun
 				</Button>
 			</div>
 		</Card>
@@ -121,7 +121,7 @@ function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 			</ul>
 
 			<Button size="sm" className="w-full" render={<Link to="/register" />}>
-				Daftar Akun
+				Daftar akun
 			</Button>
 		</Card>
 	);

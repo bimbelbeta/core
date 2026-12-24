@@ -103,7 +103,7 @@ export function TryoutBreak() {
 					pendingText="Memulai..."
 					onClick={() => startSubtest({ tryoutId, subtestId: nextSubtest.id })}
 				>
-					Mulai Sekarang
+					Mulai sekarang
 				</Button>
 			</section>
 		</div>

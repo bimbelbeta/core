@@ -6,7 +6,7 @@ import { Container } from "@/components/ui/container";
 import { Typography } from "@/components/ui/typography";
 import { HOME_PAGE_CONTENT } from "./data";
 
-const BACKGROUND_IMAGE = "/footer.png";
+const BACKGROUND_IMAGE = "/footer.webp";
 
 export default function Footer() {
 	return (
@@ -40,7 +40,7 @@ export default function Footer() {
 
 				{/* CTA Button */}
 				<Button render={<Link to="/login" />}>
-					Mulai Bersama Bimbel Beta
+					Mulai bersama Bimbel Beta
 					<ArrowRightIcon size={20} weight="bold" />
 				</Button>
 

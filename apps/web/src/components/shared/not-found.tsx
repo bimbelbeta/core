@@ -16,7 +16,7 @@ export default function NotFound() {
 					Ups! Sepertinya halaman yang kamu cari sudah pindah atau tidak ada.
 				</Typography>
 				<Button className="mt-8" render={<Link to="/" />}>
-					Kembali ke Beranda
+					Kembali ke beranda
 				</Button>
 			</div>
 		</Container>

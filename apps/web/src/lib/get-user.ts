@@ -5,6 +5,8 @@ import { authClient } from "./auth-client";
 import type { Session } from "./auth-client";
 
 const SESSION_RETRY_DELAYS_MS = [300, 700] as const;
+/** Covers all attempts, and leaves time to render the error page before the server drops the request at 10s. */
+const SERVER_SESSION_TIMEOUT_MS = 6000;
 
 type SessionRequestOptions = Parameters<typeof authClient.getSession>[0];
 
@@ -127,6 +129,7 @@ export const $getSession = createIsomorphicFn()
 		const session = await fetchSessionWithRetry({
 			fetchOptions: {
 				headers: headersToForward,
+				signal: AbortSignal.timeout(SERVER_SESSION_TIMEOUT_MS),
 			},
 		});
 

@@ -104,7 +104,7 @@ export function TargetUniversityCard() {
 
 					<Button variant="outline" size="sm" onClick={() => setIsDialogOpen(true)} className="w-full sm:w-auto">
 						<PencilSimpleIcon weight="bold" />
-						Edit Target
+						Edit target
 					</Button>
 				</div>
 
