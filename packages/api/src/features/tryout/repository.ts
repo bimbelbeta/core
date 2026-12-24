@@ -54,7 +54,7 @@ type AccessCodeInsert = typeof tryoutAccessCode.$inferInsert;
 type SubtestQuestionInsert = typeof tryoutSubtestQuestion.$inferInsert;
 type TryoutWithSubtests = TryoutRow & { subtests: SubtestRow[] };
 
-export type PublishedTryout = TryoutRow & { subtests: (SubtestRow & { questionCount: number })[] };
+export type TryoutWithSubtestCounts = TryoutRow & { subtests: (SubtestRow & { questionCount: number })[] };
 
 export type SubmissionAttempt = AttemptRow & {
 	tryout: TryoutWithSubtests | null;
@@ -194,9 +194,9 @@ const accessCodeViewColumns = {
 };
 
 export function createTryoutRepository(client: DbClient) {
-	async function getPublishedTryoutWithSubtestsById(id: number): Promise<PublishedTryout | undefined> {
+	async function getTryoutWithSubtestsById(id: number): Promise<TryoutWithSubtestCounts | undefined> {
 		return client.query.tryout.findFirst({
-			where: { id: { eq: id }, status: { eq: "published" } },
+			where: { id: { eq: id } },
 			with: {
 				subtests: {
 					orderBy: (subtests, { asc }) => [asc(subtests.order)],
@@ -245,6 +245,7 @@ export function createTryoutRepository(client: DbClient) {
 		return { ...tryoutRow, subtests };
 	}
 
+	/** Published tryouts, plus unpublished ones the member already attempted, so their exam, result, and rank stay reachable. */
 	async function getTryoutsForMember({ userId, limit, cursorStartsAt, backward, level, category }: MemberListQuery) {
 		const latestAttempt = client
 			.selectDistinctOn([tryoutAttempt.tryoutId], {
@@ -263,6 +264,7 @@ export function createTryoutRepository(client: DbClient) {
 				id: tryout.id,
 				title: tryout.title,
 				passingGrade: tryout.passingGrade,
+				status: tryout.status,
 				startsAt: tryout.startsAt,
 				endsAt: tryout.endsAt,
 				attemptId: latestAttempt.id,
@@ -274,7 +276,7 @@ export function createTryoutRepository(client: DbClient) {
 			.leftJoin(latestAttempt, eq(latestAttempt.tryoutId, tryout.id))
 			.where(
 				and(
-					eq(tryout.status, "published"),
+					or(eq(tryout.status, "published"), isNotNull(latestAttempt.id)),
 					category ? eq(tryout.category, category) : undefined,
 					level === "utbk"
 						? eq(tryout.category, "utbk")
@@ -295,7 +297,7 @@ export function createTryoutRepository(client: DbClient) {
 			orderBy: { startedAt: "desc" },
 			with: {
 				tryout: {
-					columns: { id: true, title: true, category: true, status: true },
+					columns: { id: true, title: true, category: true },
 					with: {
 						subtests: {
 							orderBy: (subtests, { asc }) => [asc(subtests.order)],
@@ -1562,7 +1564,7 @@ export function createTryoutRepository(client: DbClient) {
 
 	return {
 		getTryoutById,
-		getPublishedTryoutWithSubtestsById,
+		getTryoutWithSubtestsById,
 		getPublishedTryoutPreviewById,
 		getTryoutsForMember,
 		getActiveAttemptsByUserId,

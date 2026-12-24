@@ -95,6 +95,14 @@ function RouteComponent() {
 								)}
 								{tryout.isOpen && <RetakeButton tryoutId={tryoutId} disabled={!tryout.isOpen} withIcon />}
 							</div>
+						) : tryout.attemptStatus === "ongoing" ? (
+							<Button
+								className="self-start sm:self-center"
+								render={<Link to="/tryout/$tryoutId" params={{ tryoutId: rawTryoutId }} />}
+							>
+								Lanjutkan
+								<ArrowRightIcon className="size-5" weight="bold" />
+							</Button>
 						) : (
 							<Button
 								className="self-start sm:self-center"
@@ -102,7 +110,7 @@ function RouteComponent() {
 								disabled={!tryout.isOpen || startMutation.isPending}
 								onClick={() => startMutation.mutate({ id: tryoutId })}
 							>
-								{tryout.attemptStatus === "ongoing" ? "Lanjutkan" : "Mulai"}
+								Mulai
 								<ArrowRightIcon className="size-5" weight="bold" />
 							</Button>
 						)}

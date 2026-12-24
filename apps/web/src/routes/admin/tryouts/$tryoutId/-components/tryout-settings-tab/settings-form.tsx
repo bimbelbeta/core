@@ -10,7 +10,7 @@ import { DateRangePicker, toISODate } from "@/components/ui/date-picker";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
-import { localDateFromISO } from "@/lib/format-date";
+import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
@@ -73,7 +73,7 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 				category: value.category,
 				status: value.status,
 				startsAt: value.dateRange ? localDateFromISO(value.dateRange[0]).toISOString() : "",
-				endsAt: value.dateRange ? localDateFromISO(value.dateRange[1]).toISOString() : "",
+				endsAt: value.dateRange ? localEndOfDayFromISO(value.dateRange[1]).toISOString() : "",
 			});
 		},
 		validators: {

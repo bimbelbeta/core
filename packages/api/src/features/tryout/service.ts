@@ -749,9 +749,9 @@ export function createTryoutService({
 			const { items, pageInfo } = buildDateIdCursorPage(rows, limit, isBackward, hasCursor);
 
 			return {
-				items: items.map((tryout) => ({
+				items: items.map(({ status, ...tryout }) => ({
 					...tryout,
-					isOpen: availabilityOf(tryout, now) === "open",
+					isOpen: isTryoutOpen({ ...tryout, status }, now),
 				})),
 				pageInfo,
 			};
@@ -761,7 +761,7 @@ export function createTryoutService({
 			const now = new Date();
 			const rows = await tryoutRepository.getActiveAttemptsByUserId(caller.id, now);
 			return rows.flatMap((row) => {
-				if (row.tryout?.status !== "published") return [];
+				if (!row.tryout) return [];
 				const tryoutData = row.tryout;
 				const completedSubtestIds = new Set(
 					row.subtestAttempts
@@ -822,11 +822,14 @@ export function createTryoutService({
 
 		async getTryout(input: { id: number }, caller: Session["user"]) {
 			const [tryoutData, initialAttempt] = await Promise.all([
-				tryoutRepository.getPublishedTryoutWithSubtestsById(input.id),
+				tryoutRepository.getTryoutWithSubtestsById(input.id),
 				tryoutRepository.getAttemptWithSubtestAttemptsByTryoutIdAndUserId(input.id, caller.id),
 			]);
-			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
-			if (!initialAttempt || initialAttempt.isRevoked) {
+			const hasAttempt = initialAttempt !== undefined && !initialAttempt.isRevoked;
+			if (!tryoutData || (tryoutData.status !== "published" && !hasAttempt)) {
+				throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
+			}
+			if (!hasAttempt) {
 				throw new DomainError("UNAUTHORIZED", "Gagal menemukan pengerjaan tryout.");
 			}
 
@@ -1061,10 +1064,10 @@ export function createTryoutService({
 
 		async startTryout(input: StartTryoutInput, caller: Session["user"]) {
 			const [tryoutData, initialAttempt] = await Promise.all([
-				tryoutRepository.getPublishedTryoutWithSubtestsById(input.id),
+				tryoutRepository.getTryoutWithSubtestsById(input.id),
 				tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id),
 			]);
-			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+			if (tryoutData?.status !== "published") throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 			const now = new Date();
 			const availability = availabilityOf(tryoutData, now);

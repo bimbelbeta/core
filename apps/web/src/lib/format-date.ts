@@ -28,6 +28,11 @@ export function localDateFromISO(isoDate: string): Date {
 	return new Date(`${isoDate}T00:00:00`);
 }
 
+/** For periods that include their last day. */
+export function localEndOfDayFromISO(isoDate: string): Date {
+	return new Date(`${isoDate}T23:59:59`);
+}
+
 const relativeTimeFormatter = new Intl.RelativeTimeFormat("id-ID", { numeric: "auto" });
 
 /** Counts calendar days, so an evening attempt already reads "kemarin" the next morning. */
