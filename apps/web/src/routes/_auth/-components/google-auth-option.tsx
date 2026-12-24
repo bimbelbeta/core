@@ -5,6 +5,9 @@ import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/error-message";
 import { cn } from "@/lib/utils";
 
+// Flip to true once the Google OAuth redirect address is registered.
+const GOOGLE_AUTH_ENABLED = false;
+
 interface GoogleAuthOptionProps {
 	label: string;
 	dividerLabel: string;
@@ -14,6 +17,8 @@ interface GoogleAuthOptionProps {
 }
 
 export function GoogleAuthOption({ label, dividerLabel, placement, redirectTo, onError }: GoogleAuthOptionProps) {
+	if (!GOOGLE_AUTH_ENABLED) return null;
+
 	const divider = (
 		<div className={cn("flex items-center gap-4", placement === "desktop" ? "pt-5" : "py-4")}>
 			<Separator className="flex-1" />
