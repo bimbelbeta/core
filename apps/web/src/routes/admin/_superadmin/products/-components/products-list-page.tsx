@@ -12,10 +12,11 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
+import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
+import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
@@ -64,43 +65,44 @@ export function ProductsListPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent>
-				<AdminTableToolbar
-					searchValue={searchInput}
-					onSearchChange={handleSearch}
-					searchPlaceholder="Cari nama produk..."
+				<SearchInput
+					value={searchInput}
+					onChange={handleSearch}
+					placeholder="Cari nama produk..."
 					onReset={hasFilters ? handleReset : undefined}
-				>
-					<FilterMenu
-						fields={[
-							{
-								key: "variant",
-								label: "Varian",
-								value: variant ?? "all",
-								onValueChange: handleVariantChange,
-								options: Object.entries(variantConfig).map(([value, config]) => {
-									const VariantIcon = config.icon;
-									return {
-										value,
-										label: (
-											<span className="text-muted-foreground inline-flex items-center gap-1.5">
-												<VariantIcon className="size-3.5 shrink-0" />
-												{config.label}
-											</span>
-										),
-									};
-								}),
-							},
-							{
-								key: "includeDeleted",
-								label: "Produk",
-								value: includeDeleted ? "true" : "false",
-								emptyValue: "false",
-								onValueChange: handleIncludeDeletedChange,
-								options: [{ value: "true", label: "Termasuk yang dihapus" }],
-							},
-						]}
-					/>
-				</AdminTableToolbar>
+					filters={
+						<FilterMenu
+							fields={[
+								{
+									key: "variant",
+									label: "Varian",
+									value: variant ?? "all",
+									onValueChange: handleVariantChange,
+									options: Object.entries(variantConfig).map(([value, config]) => {
+										const VariantIcon = config.icon;
+										return {
+											value,
+											label: (
+												<span className="text-muted-foreground inline-flex items-center gap-1.5">
+													<VariantIcon className="size-3.5 shrink-0" />
+													{config.label}
+												</span>
+											),
+										};
+									}),
+								},
+								{
+									key: "includeDeleted",
+									label: "Produk",
+									value: includeDeleted ? "true" : "false",
+									emptyValue: "false",
+									onValueChange: handleIncludeDeletedChange,
+									options: [{ value: "true", label: "Termasuk yang dihapus" }],
+								},
+							]}
+						/>
+					}
+				/>
 
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">

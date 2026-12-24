@@ -15,8 +15,9 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
+import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 import { FilterMenu } from "@/components/ui/filter-menu";
+import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
@@ -85,27 +86,28 @@ function RouteComponent() {
 			</AdminPageHeader>
 
 			<AdminPageContent>
-				<AdminTableToolbar
-					searchValue={search ?? ""}
-					onSearchChange={handleSearch}
-					searchPlaceholder="Cari universitas..."
+				<SearchInput
+					value={search ?? ""}
+					onChange={handleSearch}
+					placeholder="Cari universitas..."
 					onReset={search || isActive !== undefined ? handleReset : undefined}
-				>
-					<FilterMenu
-						fields={[
-							{
-								key: "status",
-								label: "Status",
-								value: isActive === undefined ? "all" : isActive ? "true" : "false",
-								onValueChange: handleStatusChange,
-								options: [
-									{ value: "true", label: <AdminStatusLabel status="active" /> },
-									{ value: "false", label: <AdminStatusLabel status="inactive" /> },
-								],
-							},
-						]}
-					/>
-				</AdminTableToolbar>
+					filters={
+						<FilterMenu
+							fields={[
+								{
+									key: "status",
+									label: "Status",
+									value: isActive === undefined ? "all" : isActive ? "true" : "false",
+									onValueChange: handleStatusChange,
+									options: [
+										{ value: "true", label: <AdminStatusLabel status="active" /> },
+										{ value: "false", label: <AdminStatusLabel status="inactive" /> },
+									],
+								},
+							]}
+						/>
+					}
+				/>
 
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">

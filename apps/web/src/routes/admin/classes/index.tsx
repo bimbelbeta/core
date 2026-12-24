@@ -17,7 +17,6 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import type { SubjectFilter, SubjectListItem } from "@/components/classes/classes-types";
 import { CreateSubjectDialog } from "@/components/classes/create-subject-dialog";
 import { DeleteSubjectDialog } from "@/components/classes/delete-subject-dialog";
@@ -25,6 +24,7 @@ import { EditSubjectDialog } from "@/components/classes/edit-subject-dialog";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
+import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
@@ -154,28 +154,29 @@ function ClassesTableContent({
 }) {
 	return (
 		<AdminPageContent>
-			<AdminTableToolbar
-				searchValue={searchQuery}
-				onSearchChange={(value) => onUpdateSearch({ q: value })}
-				searchPlaceholder="Cari kelas..."
+			<SearchInput
+				value={searchQuery}
+				onChange={(value) => onUpdateSearch({ q: value })}
+				placeholder="Cari kelas..."
 				onReset={hasFilters ? () => onUpdateSearch({ q: undefined, category: undefined }) : undefined}
-			>
-				<FilterMenu
-					fields={[
-						{
-							key: "category",
-							label: "Kategori",
-							value: activeFilter,
-							onValueChange: (value) =>
-								onUpdateSearch({ category: SubjectCategorySchema.allows(value) ? value : undefined }),
-							options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({
-								value,
-								label: <AdminChip>{label}</AdminChip>,
-							})),
-						},
-					]}
-				/>
-			</AdminTableToolbar>
+				filters={
+					<FilterMenu
+						fields={[
+							{
+								key: "category",
+								label: "Kategori",
+								value: activeFilter,
+								onValueChange: (value) =>
+									onUpdateSearch({ category: SubjectCategorySchema.allows(value) ? value : undefined }),
+								options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({
+									value,
+									label: <AdminChip>{label}</AdminChip>,
+								})),
+							},
+						]}
+					/>
+				}
+			/>
 
 			<AdminTableRoot>
 				<AdminTable>

@@ -228,52 +228,58 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 
 	return (
 		<Card variant="section">
-			<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
-				<div className="min-w-0 flex-1">
-					<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
-						Papan Peringkat {title}
-					</Typography>
-				</div>
-				<div className="flex flex-col gap-2 lg:w-72 lg:shrink-0">
-					<SearchInput
-						value={search}
-						onChange={(value) => {
-							setSearch(value);
-							setCursor({});
-						}}
-						placeholder="Cari nama peserta"
-						aria-label="Cari nama peserta"
-						className="w-full"
-					/>
-					{level === "utbk" && (
-						<Select
-							value={universityId?.toString() ?? ALL_UNIVERSITIES}
-							onValueChange={(value) => {
-								setUniversityId(value === ALL_UNIVERSITIES ? undefined : Number(value));
-								setCursor({});
-							}}
-						>
-							<SelectTrigger aria-label="Filter target PTN" className="w-full">
-								<SelectValue placeholder="Semua PTN" />
-							</SelectTrigger>
-							<SelectContent search={{ placeholder: "Cari PTN", empty: "PTN tidak ditemukan." }}>
-								<SelectItem value={ALL_UNIVERSITIES}>Semua PTN</SelectItem>
-								{universities.data?.items.map((university) => (
-									<SelectItem
-										key={university.id}
-										value={university.id.toString()}
-										description={university.location ?? undefined}
-									>
-										{university.name}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					)}
-					{universities.isLoadingError && (
-						<InlineError title="Daftar PTN gagal dimuat" onRetry={universities.refetch} />
-					)}
-				</div>
+			<div className="flex flex-col gap-3">
+				<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
+					Papan Peringkat {title}
+				</Typography>
+				<SearchInput
+					value={search}
+					onChange={(value) => {
+						setSearch(value);
+						setCursor({});
+					}}
+					onReset={
+						isFiltered
+							? () => {
+									setSearch("");
+									setUniversityId(undefined);
+									setCursor({});
+								}
+							: undefined
+					}
+					placeholder="Cari nama peserta"
+					aria-label="Cari nama peserta"
+					filters={
+						level === "utbk" && (
+							<Select
+								value={universityId?.toString() ?? ALL_UNIVERSITIES}
+								onValueChange={(value) => {
+									setUniversityId(value === ALL_UNIVERSITIES ? undefined : Number(value));
+									setCursor({});
+								}}
+							>
+								<SelectTrigger aria-label="Filter target PTN" variant="segment">
+									<span className="max-w-20 truncate sm:max-w-60">
+										{universities.data?.items.find((university) => university.id === universityId)?.name ?? "Semua PTN"}
+									</span>
+								</SelectTrigger>
+								<SelectContent search={{ placeholder: "Cari PTN", empty: "PTN tidak ditemukan." }}>
+									<SelectItem value={ALL_UNIVERSITIES}>Semua PTN</SelectItem>
+									{universities.data?.items.map((university) => (
+										<SelectItem
+											key={university.id}
+											value={university.id.toString()}
+											description={university.location ?? undefined}
+										>
+											{university.name}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						)
+					}
+				/>
+				{universities.isLoadingError && <InlineError title="Daftar PTN gagal dimuat" onRetry={universities.refetch} />}
 			</div>
 
 			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">

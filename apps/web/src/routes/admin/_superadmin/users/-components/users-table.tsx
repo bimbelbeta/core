@@ -13,7 +13,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { AdminTablePagination } from "@/components/admin/admin-table-toolbar";
+import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";

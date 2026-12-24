@@ -10,9 +10,10 @@ import {
 	AdminTableHeader,
 	AdminTableRoot,
 } from "@/components/admin/admin-table";
-import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
+import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 import { Button } from "@/components/ui/button";
 import { FilterMenu } from "@/components/ui/filter-menu";
+import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { QuestionRow } from "./-components/question-row";
@@ -64,10 +65,10 @@ function QuestionsListPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent>
-				<AdminTableToolbar
-					searchValue={search ?? ""}
-					onSearchChange={handleSearch}
-					searchPlaceholder="Cari soal..."
+				<SearchInput
+					value={search ?? ""}
+					onChange={handleSearch}
+					placeholder="Cari soal..."
 					onReset={
 						hasFilters
 							? () => {
@@ -75,26 +76,27 @@ function QuestionsListPage() {
 								}
 							: undefined
 					}
-				>
-					<FilterMenu
-						fields={[
-							{
-								key: "type",
-								label: "Tipe",
-								value: questionType ?? "all",
-								onValueChange: handleTypeChange,
-								options: Object.entries(QUESTION_TYPE_LABELS).map(([value, label]) => ({ value, label })),
-							},
-							{
-								key: "category",
-								label: "Kategori",
-								value: category ?? "all",
-								onValueChange: handleCategoryChange,
-								options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
-							},
-						]}
-					/>
-				</AdminTableToolbar>
+					filters={
+						<FilterMenu
+							fields={[
+								{
+									key: "type",
+									label: "Tipe",
+									value: questionType ?? "all",
+									onValueChange: handleTypeChange,
+									options: Object.entries(QUESTION_TYPE_LABELS).map(([value, label]) => ({ value, label })),
+								},
+								{
+									key: "category",
+									label: "Kategori",
+									value: category ?? "all",
+									onValueChange: handleCategoryChange,
+									options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
+								},
+							]}
+						/>
+					}
+				/>
 
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">

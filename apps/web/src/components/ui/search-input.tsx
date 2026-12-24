@@ -1,8 +1,10 @@
-import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useShortcut } from "@ui-sdk/react/shortcuts";
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { InputGroup, InputGroupAddon, InputGroupClear, InputGroupInput } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
+import { searchSegment } from "./surfaces";
 
 interface SearchInputProps extends Omit<
 	React.ComponentProps<typeof InputGroupInput>,
@@ -11,9 +13,21 @@ interface SearchInputProps extends Omit<
 	value: string;
 	onChange: (value: string) => void;
 	debounceMs?: number;
+	/** Filter controls shown at the end of the bar, followed by a reset button. */
+	filters?: ReactNode;
+	/** Clears search and filters. Leave it out while there is nothing to clear. */
+	onReset?: () => void;
 }
 
-export function SearchInput({ value, onChange, debounceMs = 500, className, ...props }: SearchInputProps) {
+export function SearchInput({
+	value,
+	onChange,
+	debounceMs = 500,
+	filters,
+	onReset,
+	className,
+	...props
+}: SearchInputProps) {
 	const [localValue, setLocalValue] = useState(value);
 	const [syncedValue, setSyncedValue] = useState(value);
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -41,7 +55,7 @@ export function SearchInput({ value, onChange, debounceMs = 500, className, ...p
 			<InputGroupInput
 				ref={inputRef}
 				type="search"
-				className="[&::-webkit-search-cancel-button]:hidden"
+				className="text-ellipsis [&::-webkit-search-cancel-button]:hidden"
 				aria-keyshortcuts="/"
 				enterKeyHint="search"
 				placeholder="Cari konten..."
@@ -69,6 +83,28 @@ export function SearchInput({ value, onChange, debounceMs = 500, className, ...p
 			<InputGroupClear aria-label="Hapus pencarian">
 				<XIcon weight="bold" />
 			</InputGroupClear>
+			{filters && (
+				<div className="order-last flex h-full shrink-0 items-center">
+					{filters}
+					<button
+						type="button"
+						aria-label="Hapus pencarian dan filter"
+						title="Hapus pencarian dan filter"
+						disabled={!onReset && !localValue}
+						onClick={() => {
+							cancel();
+							setLocalValue("");
+							onReset?.();
+						}}
+						className={cn(
+							searchSegment,
+							"disabled:text-muted-foreground/50 w-9 justify-center rounded-r-[5px] px-0 [&_svg]:size-4",
+						)}
+					>
+						<ArrowCounterClockwiseIcon />
+					</button>
+				</div>
+			)}
 		</InputGroup>
 	);
 }

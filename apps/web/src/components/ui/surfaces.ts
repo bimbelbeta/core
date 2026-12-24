@@ -22,3 +22,7 @@ export const modalBodySurface =
 
 export const modalFooterSurface =
 	"flex shrink-0 flex-col-reverse gap-2 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-end";
+
+/** A control that sits inside the search bar, separated from its neighbour by a line. */
+export const searchSegment =
+	"hover:bg-muted focus-visible:ring-ring/50 data-popup-open:bg-muted flex h-full shrink-0 cursor-(--cursor-interactive) items-center gap-2 border-0 border-l bg-transparent px-3 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset disabled:pointer-events-none";

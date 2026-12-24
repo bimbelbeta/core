@@ -12,9 +12,10 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
-import { AdminTablePagination, AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
+import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
+import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
@@ -54,27 +55,28 @@ export function ReferralListPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent>
-				<AdminTableToolbar
-					searchValue={search ?? ""}
-					onSearchChange={handleSearch}
-					searchPlaceholder="Cari kode referral..."
+				<SearchInput
+					value={search ?? ""}
+					onChange={handleSearch}
+					placeholder="Cari kode referral..."
 					onReset={hasFilters ? handleReset : undefined}
-				>
-					<FilterMenu
-						fields={[
-							{
-								key: "status",
-								label: "Status",
-								value: status ?? "all",
-								onValueChange: handleStatusChange,
-								options: REFERRAL_STATUS_FILTERS.map(({ value, status }) => ({
-									value,
-									label: <AdminStatusLabel status={status} />,
-								})),
-							},
-						]}
-					/>
-				</AdminTableToolbar>
+					filters={
+						<FilterMenu
+							fields={[
+								{
+									key: "status",
+									label: "Status",
+									value: status ?? "all",
+									onValueChange: handleStatusChange,
+									options: REFERRAL_STATUS_FILTERS.map(({ value, status }) => ({
+										value,
+										label: <AdminStatusLabel status={status} />,
+									})),
+								},
+							]}
+						/>
+					}
+				/>
 
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
