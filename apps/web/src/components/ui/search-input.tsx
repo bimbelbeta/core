@@ -26,6 +26,7 @@ export function SearchInput({
 	filters,
 	onReset,
 	className,
+	placeholder = "Cari konten...",
 	...props
 }: SearchInputProps) {
 	const [localValue, setLocalValue] = useState(value);
@@ -58,7 +59,8 @@ export function SearchInput({
 				className="text-ellipsis [&::-webkit-search-cancel-button]:hidden"
 				aria-keyshortcuts="/"
 				enterKeyHint="search"
-				placeholder="Cari konten..."
+				placeholder={placeholder}
+				aria-label={placeholder}
 				{...props}
 				value={localValue}
 				onValueChange={(next, details) => {

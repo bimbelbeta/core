@@ -49,7 +49,7 @@ describe("admin router", () => {
 
 		test("creates a question and manages its choices through every admin handler", async () => {
 			const created = await createQuestion("multiple_choice", 2);
-			expect(created.message).toBe("Question berhasil dibuat");
+			expect(created.message).toBe("Soal berhasil dibuat");
 
 			const initialChoices = await entryChoiceIds(created.id);
 			expect(initialChoices.map((choice) => choice.code).sort()).toEqual(["A", "B"]);
@@ -128,7 +128,7 @@ describe("admin router", () => {
 		test("still returns NOT_FOUND for a bad question or choice id", async () => {
 			await expect(call(appRouter.admin.tryout.questions.find, { id: MISSING_ID }, options)).rejects.toMatchObject({
 				code: "NOT_FOUND",
-				message: "Question tidak ditemukan",
+				message: "Soal tidak ditemukan",
 			});
 			await expect(
 				call(
@@ -136,10 +136,10 @@ describe("admin router", () => {
 					{ id: MISSING_ID, content: "Soal", discussion: "Pembahasan" },
 					options,
 				),
-			).rejects.toMatchObject({ code: "NOT_FOUND", message: "Question tidak ditemukan" });
+			).rejects.toMatchObject({ code: "NOT_FOUND", message: "Soal tidak ditemukan" });
 			await expect(call(appRouter.admin.tryout.questions.remove, { id: MISSING_ID }, options)).rejects.toMatchObject({
 				code: "NOT_FOUND",
-				message: "Question tidak ditemukan",
+				message: "Soal tidak ditemukan",
 			});
 			await expect(
 				call(appRouter.admin.tryout.questions.updateChoice, { id: MISSING_ID, content: "Pilihan" }, options),

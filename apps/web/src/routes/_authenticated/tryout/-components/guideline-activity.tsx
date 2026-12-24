@@ -5,7 +5,7 @@ import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 export function GuidelineActivity({ level }: { level: "tka" | "utbk" }) {
-	const unit = level === "tka" ? "mapel TKA" : "subtes";
+	const unit = level === "tka" ? "mapel TKA" : "subtest";
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -23,10 +23,10 @@ export function GuidelineActivity({ level }: { level: "tka" | "utbk" }) {
 				</span>
 			</Link>
 			<section className="flex flex-col gap-4">
-				<Typography variant="subtitle2">Petunjuk Pengerjaan Try Out</Typography>
+				<Typography variant="subtitle2">Petunjuk pengerjaan tryout</Typography>
 				<div className="grid gap-4 md:grid-cols-2">
 					<GuidelineCard
-						title="Aturan Pengerjaan"
+						title="Aturan pengerjaan"
 						tone="primary"
 						items={[
 							`Setiap ${unit} hanya bisa dikerjakan sekali selama masa aktif tryout berlangsung.`,

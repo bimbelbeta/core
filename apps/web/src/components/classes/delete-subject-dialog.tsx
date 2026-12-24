@@ -32,8 +32,8 @@ export function DeleteSubjectDialog({ open, onOpenChange, subject }: DeleteSubje
 		<AdminDeleteConfirm
 			open={open}
 			onOpenChange={onOpenChange}
-			title={`Hapus Subject "${subject.name}"?`}
-			description="Tindakan ini tidak dapat dibatalkan. Semua konten yang terkait dengan subject ini juga akan dihapus."
+			title={`Hapus kelas “${subject.name}”?`}
+			description="Semua konten di kelas ini ikut terhapus. Tindakan ini tidak dapat dibatalkan."
 			onConfirm={async () => {
 				await deleteMutation.mutateAsync({ id: subject.id });
 			}}

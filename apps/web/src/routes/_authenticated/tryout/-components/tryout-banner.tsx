@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 
 const BANNERS = {
 	utbk: {
-		title: "TryOut UTBK",
+		title: "Tryout UTBK",
 		description: "Yuk belajar bersama untuk sukses dalam UTBK!",
 		image: "/stock/tryout-utbk.webp",
 	},
 	tka: {
-		title: "TryOut TKA",
+		title: "Tryout TKA",
 		description: "Yuk berlatih untuk Tes Kemampuan Akademik!",
 		image: "/stock/tryout-tka.webp",
 	},

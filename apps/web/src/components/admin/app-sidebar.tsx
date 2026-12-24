@@ -63,7 +63,7 @@ const allAdminNavLinks = [
 		superadminOnly: true,
 	},
 	{
-		title: "Kode Referral",
+		title: "Kode referal",
 		url: "/admin/referrals",
 		icon: TicketIcon,
 		group: "Menu",

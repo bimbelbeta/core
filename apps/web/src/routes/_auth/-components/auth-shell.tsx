@@ -109,7 +109,6 @@ function AuthHighlightPanel({ title, description, highlights }: AuthCardProps["p
 					src="/images/tos.webp"
 					alt="Study Avatar"
 					layout="fullWidth"
-					aspectRatio={4 / 3}
 					className="block aspect-4/3 h-auto w-full translate-y-6 scale-125 object-cover object-bottom"
 				/>
 			</div>

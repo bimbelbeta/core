@@ -30,7 +30,7 @@ export function ProductDetailPage() {
 			<AdminPageRoot>
 				<AdminPageHeader>
 					<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
-					<Typography variant="title">Edit Produk</Typography>
+					<Typography variant="title">Edit produk</Typography>
 				</AdminPageHeader>
 				<AdminPageContent className="max-w-none">
 					<div className="xl:grid-cols-detail grid gap-4">
@@ -83,7 +83,7 @@ export function ProductDetailPage() {
 		<AdminPageRoot>
 			<AdminPageHeader>
 				<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
-				<Typography variant="title">Edit Produk</Typography>
+				<Typography variant="title">Edit produk</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent className="max-w-none">

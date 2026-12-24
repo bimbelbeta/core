@@ -112,12 +112,12 @@ function RouteComponent() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-9/25">Universitas</AdminTableHead>
-							<AdminTableHead className="w-1/10 text-right">Prodi</AdminTableHead>
+							<AdminTableHead className="w-3/5 sm:w-9/25">Universitas</AdminTableHead>
+							<AdminTableHead className="hidden w-1/10 text-right sm:table-cell">Program</AdminTableHead>
 							<AdminTableHead className="hidden w-13/100 text-right sm:table-cell">Skor</AdminTableHead>
-							<AdminTableHead className="w-13/100">Status</AdminTableHead>
+							<AdminTableHead className="w-1/4 sm:w-13/100">Status</AdminTableHead>
 							<AdminTableHead className="hidden w-11/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/50 text-right">
+							<AdminTableHead className="w-3/20 text-right sm:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -146,10 +146,15 @@ function RouteComponent() {
 													{uni.name}
 												</Link>
 											}
-											subtitle={<span className="truncate">{uni.location ?? "Lokasi belum diisi"}</span>}
+											subtitle={
+												<span className="truncate">
+													{uni.location ?? "Lokasi belum diisi"}
+													<span className="tabular-nums sm:hidden"> · {formatCount(uni.programCount)} program</span>
+												</span>
+											}
 										/>
 									</AdminTableCell>
-									<AdminTableCell className="text-right">
+									<AdminTableCell className="hidden text-right sm:table-cell">
 										<span className="tabular-nums">{formatCount(uni.programCount)}</span>
 									</AdminTableCell>
 									<AdminTableCell className="hidden text-right sm:table-cell">

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { SearchInput } from "@/components/ui/search-input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -56,18 +57,17 @@ export function PassingGradeTable() {
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead className="min-w-48">Universitas</TableHead>
-							<TableHead className="w-24 text-right">Rank</TableHead>
+							<TableHead>Program studi</TableHead>
+							<TableHead className="w-16 text-right sm:w-24">Rank</TableHead>
 							<TableHead className="w-32 text-right">Passing grade</TableHead>
-							<TableHead className="min-w-48 text-right">Program studi</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
 						{isPending ? (
-							<TableSkeleton columns={4} />
+							<TableSkeleton columns={3} />
 						) : isLoadingError ? (
 							<TableRow>
-								<TableCell colSpan={4}>
+								<TableCell colSpan={3}>
 									<div className="w-cq sticky left-0 -m-2">
 										<ErrorState title="Passing grade gagal dimuat" error={error} onRetry={refetch} />
 									</div>
@@ -75,7 +75,7 @@ export function PassingGradeTable() {
 							</TableRow>
 						) : programs.length === 0 ? (
 							<TableRow>
-								<TableCell colSpan={4} className="text-center">
+								<TableCell colSpan={3} className="text-center">
 									{searchQuery
 										? `Tidak ada program studi untuk "${searchQuery}". Coba kata kunci lain.`
 										: "Belum ada daftar program studi."}{" "}
@@ -86,17 +86,18 @@ export function PassingGradeTable() {
 							<>
 								{programs.map((program) => (
 									<TableRow key={`${program.id}-${program.studyProgram}`}>
-										<TableCell className="min-w-48 whitespace-normal">{program.name}</TableCell>
+										<TableCell className="whitespace-normal">
+											<TableRowStack title={program.studyProgram} subtitle={program.name} />
+										</TableCell>
 										<TableCell className="text-right">
 											<span className="tabular-nums">{program.rank === null ? "–" : formatCount(program.rank)}</span>
 										</TableCell>
 										<TableCell className="text-right">
 											<span className="tabular-nums">{program.score === null ? "–" : formatScore(program.score)}</span>
 										</TableCell>
-										<TableCell className="min-w-48 text-right whitespace-normal">{program.studyProgram}</TableCell>
 									</TableRow>
 								))}
-								{isFetchingNextPage && <TableSkeleton columns={4} rows={2} />}
+								{isFetchingNextPage && <TableSkeleton columns={3} rows={2} />}
 							</>
 						)}
 					</TableBody>

@@ -58,7 +58,6 @@ export function Hero() {
 					src="/images/home/hero.webp"
 					alt="Hero Illustration"
 					layout="fullWidth"
-					aspectRatio={1355 / 610}
 					loading="eager"
 					fetchPriority="high"
 					className="aspect-1355/610 w-full"

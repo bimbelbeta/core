@@ -14,7 +14,7 @@ export function TimeUpDialog({ kind, onContinue }: TimeUpDialogProps) {
 	return (
 		<ExamNoticeDialog
 			open={kind !== null}
-			subtitle="Waktu Habis"
+			subtitle="Waktu habis"
 			description={
 				isCompleted
 					? "Waktu tryout sudah habis. Semua jawabanmu dikumpulkan otomatis dan statusmu menjadi selesai."

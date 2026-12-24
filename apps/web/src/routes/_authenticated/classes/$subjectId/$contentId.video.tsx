@@ -6,6 +6,7 @@ import YouTubePlayer from "@/components/shared/youtube-player";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Typography } from "@/components/ui/typography";
 import { useContentWithProgress } from "@/hooks/use-content-progress";
+import { hasTiptapContent } from "@/lib/content-text";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { extractYouTubeId } from "@/lib/youtube";
 
@@ -31,13 +32,10 @@ function RouteComponent() {
 	const video = content.data.video;
 	if (!video) {
 		return (
-			<div className="space-y-4">
-				<Typography as="p">Video materi</Typography>
-				<EmptyState
-					title="Belum ada video materi"
-					desc="Video pembahasan untuk materi ini akan muncul di sini setelah tersedia."
-				/>
-			</div>
+			<EmptyState
+				title="Belum ada video materi"
+				desc="Video pembahasan untuk materi ini akan muncul di sini setelah tersedia."
+			/>
 		);
 	}
 
@@ -45,8 +43,6 @@ function RouteComponent() {
 
 	return (
 		<div className="space-y-6">
-			<Typography as="p">Video materi</Typography>
-
 			<div className="aspect-video w-full">
 				<YouTubePlayer videoId={videoId} />
 			</div>
@@ -54,12 +50,12 @@ function RouteComponent() {
 			<Typography variant="subtitle1" weight="bold" as="h2">
 				{content.data.title}
 			</Typography>
-			<hr className="border-neutral-300" />
-
-			<Typography variant="subtitle3" as="h3">
-				Tentang Video
-			</Typography>
-			<TiptapRenderer content={video.content} />
+			{hasTiptapContent(video.content) && (
+				<>
+					<hr className="border-neutral-300" />
+					<TiptapRenderer content={video.content} />
+				</>
+			)}
 		</div>
 	);
 }

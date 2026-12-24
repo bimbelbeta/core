@@ -397,7 +397,7 @@
 }
 
 @utility grid-cols-plan {
-	grid-template-columns: minmax(10rem, 1.1fr) repeat(var(--plan-count), minmax(7rem, 1fr));
+	grid-template-columns: minmax(7rem, 1.1fr) repeat(var(--plan-count), minmax(9rem, 1fr));
 }
 
 @utility h-screen-inset {

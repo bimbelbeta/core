@@ -655,7 +655,7 @@ export function createTryoutService({
 				}
 			});
 
-			return { message: "Question berhasil ditambahkan ke subtest" };
+			return { message: "Soal berhasil ditambahkan ke subtest" };
 		},
 
 		async bulkAddQuestionsToSubtest(input: BulkQuestionsInput) {
@@ -669,7 +669,7 @@ export function createTryoutService({
 				const newQuestionIds = [...new Set(input.questionIds)].filter((id) => !existingIds.has(id));
 
 				if (newQuestionIds.length === 0) {
-					throw new DomainError("BAD_REQUEST", "Semua question sudah ada di subtest ini");
+					throw new DomainError("BAD_REQUEST", "Semua soal sudah ada di subtest ini");
 				}
 
 				const maxOrder = await tryoutRepository.getMaxSubtestQuestionOrderBySubtestId(input.subtestId);
@@ -726,7 +726,7 @@ export function createTryoutService({
 					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}
 			});
-			return { message: "Question berhasil dihapus dari subtest" };
+			return { message: "Soal berhasil dihapus dari subtest" };
 		},
 
 		async getTryouts(

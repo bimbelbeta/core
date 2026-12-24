@@ -51,14 +51,14 @@ export function ReferralListPage() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader actions={<CreateReferralDialog onSuccess={() => refetch()} />}>
-				<Typography variant="title">Kode referral</Typography>
+				<Typography variant="title">Kode referal</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>
 				<SearchInput
 					value={search ?? ""}
 					onChange={handleSearch}
-					placeholder="Cari kode referral..."
+					placeholder="Cari kode referal..."
 					onReset={hasFilters ? handleReset : undefined}
 					filters={
 						<FilterMenu
@@ -81,12 +81,12 @@ export function ReferralListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-19/50 sm:w-9/25">Kode</AdminTableHead>
+							<AdminTableHead className="w-7/20 sm:w-9/25">Kode</AdminTableHead>
 							<AdminTableHead className="w-3/10 sm:w-7/50">Status</AdminTableHead>
-							<AdminTableHead className="w-1/5 text-right sm:w-7/50">Penggunaan</AdminTableHead>
+							<AdminTableHead className="w-1/5 text-right sm:w-7/50">Dipakai</AdminTableHead>
 							<AdminTableHead className="hidden w-11/100 text-right sm:table-cell">Durasi</AdminTableHead>
 							<AdminTableHead className="hidden w-19/100 text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/25 text-right sm:w-3/50">
+							<AdminTableHead className="w-3/20 text-right sm:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>

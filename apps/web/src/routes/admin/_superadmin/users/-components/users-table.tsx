@@ -43,11 +43,11 @@ export function UsersTable() {
 		<AdminTableRoot>
 			<AdminTable className="table-fixed">
 				<AdminTableHeader>
-					<AdminTableHead className="w-23/50">Nama</AdminTableHead>
-					<AdminTableHead className="w-17/100">Role</AdminTableHead>
+					<AdminTableHead className="w-14/25 sm:w-23/50">Nama</AdminTableHead>
+					<AdminTableHead className="w-29/100 sm:w-17/100">Role</AdminTableHead>
 					<AdminTableHead className="hidden w-11/100 text-right sm:table-cell">Kredit</AdminTableHead>
-					<AdminTableHead className="hidden w-1/5 text-right sm:table-cell">Tanggal Pendaftaran</AdminTableHead>
-					<AdminTableHead className="w-3/50 text-right">
+					<AdminTableHead className="hidden w-1/5 text-right sm:table-cell">Terdaftar</AdminTableHead>
+					<AdminTableHead className="w-3/20 text-right sm:w-3/50">
 						<span className="sr-only">Aksi</span>
 					</AdminTableHead>
 				</AdminTableHeader>
@@ -57,7 +57,7 @@ export function UsersTable() {
 					error={error}
 					onRetry={refetch}
 					isEmpty={!isLoading && data?.items.length === 0}
-					emptyMessage="Tidak ada user ditemukan."
+					emptyMessage="Tidak ada pengguna yang cocok."
 					columns={5}
 				>
 					{data?.items.map((user) => {

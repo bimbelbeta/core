@@ -10,7 +10,7 @@ export function useExamUnit() {
 
 	return {
 		levelLabel: isTka ? "Tryout TKA" : "Tryout UTBK",
-		unit: isTka ? "Mapel TKA" : "Subtes",
-		unitLower: isTka ? "mapel TKA" : "subtes",
+		unit: isTka ? "Mapel TKA" : "Subtest",
+		unitLower: isTka ? "mapel TKA" : "subtest",
 	};
 }

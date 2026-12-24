@@ -60,7 +60,7 @@ export function ActiveTryoutsSection() {
 									<div className="tabular-nums">
 										<Typography variant="caption" tone="muted">
 											<span className="hidden sm:inline">Sedang dikerjakan: </span>
-											Subtes {currentSubtestNumber} dari {item.totalSubtests} · Sisa waktu{" "}
+											Subtest {currentSubtestNumber} dari {item.totalSubtests} · Sisa waktu{" "}
 											<ActiveTryoutCountdown deadline={activeDeadline} />
 										</Typography>
 									</div>

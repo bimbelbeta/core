@@ -59,9 +59,9 @@ test.describe("attempt lifecycle", () => {
 		await page.getByRole("button", { name: "Ya, selesaikan" }).click();
 
 		await expect(page).toHaveURL(/\/tryout\/results\/\d+/);
-		await expect(page.getByRole("heading", { name: "Berikut Hasil Tryoutmu!" })).toBeVisible();
+		await expect(page.getByRole("heading", { name: /Tryout/, level: 1 })).toBeVisible();
 		await expect(page.getByText("/ 100")).toBeVisible();
-		await expect(page.getByText("2 / 2 Benar").first()).toBeVisible();
+		await expect(page.getByText("2 / 2 benar").first()).toBeVisible();
 
 		await page.getByRole("link", { name: "Lihat pembahasan Matematika SMP" }).first().click();
 		await expect(page.getByRole("heading", { name: "Matematika SMP" })).toBeVisible();

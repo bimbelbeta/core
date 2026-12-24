@@ -124,7 +124,7 @@ function RouteComponent() {
 								<tr>
 									<th className="w-14 px-5 py-3 font-medium">No</th>
 									<th className="px-5 py-3 font-medium">Nama {unit}</th>
-									<th className="w-38 px-5 py-3 font-medium">Jumlah Soal</th>
+									<th className="w-38 px-5 py-3 font-medium">Jumlah soal</th>
 									<th className="w-38 px-5 py-3 font-medium">Durasi</th>
 								</tr>
 							</thead>

@@ -10,15 +10,15 @@ export function PlanTableSkeleton() {
 	return (
 		<Card variant="flush">
 			<div className="overflow-x-auto">
-				<div className="grid-cols-plan grid min-w-136" style={gridStyle}>
+				<div className="grid-cols-plan grid" style={gridStyle}>
 					<div className="flex flex-col border-b px-4 py-3">
 						<Skeleton className="h-5 w-14" />
 					</div>
 					{[1, 2, 3].map((planIndex) => (
 						<div key={planIndex} className="flex flex-col gap-1.5 border-b border-l px-4 py-3">
 							<Skeleton className="h-5 w-20" />
-							<Skeleton className="h-6 w-28" />
-							<Skeleton className="h-4 w-32" />
+							<Skeleton className="h-6 w-28 max-w-full" />
+							<Skeleton className="h-4 w-32 max-w-full" />
 							<Skeleton className="mt-2 h-8 w-full" />
 						</div>
 					))}
@@ -30,7 +30,7 @@ export function PlanTableSkeleton() {
 					{[1, 2, 3, 4, 5].map((row, rowIndex) => (
 						<div key={row} className="contents">
 							<div className={`flex items-center px-4 py-2 ${rowIndex < 4 ? "border-b" : ""}`}>
-								<Skeleton className="h-4 w-28" />
+								<Skeleton className="h-4 w-28 max-w-full" />
 							</div>
 							{[1, 2, 3].map((col) => (
 								<div

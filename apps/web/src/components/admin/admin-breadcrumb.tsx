@@ -8,6 +8,7 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { cn } from "@/lib/utils";
 
 export function AdminBreadcrumb() {
 	const matches = useMatches();
@@ -35,10 +36,11 @@ export function AdminBreadcrumb() {
 			<BreadcrumbList className="flex-nowrap">
 				{items.map((item, index) => {
 					const isLast = index === items.length - 1;
+					const phoneHidden = index < items.length - 2 && "max-sm:hidden";
 
 					return (
 						<Fragment key={item.to}>
-							<BreadcrumbItem className={isLast ? "min-w-0" : "shrink-0"}>
+							<BreadcrumbItem className={cn(isLast ? "min-w-0" : "shrink-0", phoneHidden)}>
 								{isLast ? (
 									<BreadcrumbPage className="min-w-0">
 										<span className="block truncate">{item.label}</span>
@@ -47,7 +49,7 @@ export function AdminBreadcrumb() {
 									<BreadcrumbLink render={<Link to={item.to} />}>{item.label}</BreadcrumbLink>
 								)}
 							</BreadcrumbItem>
-							{!isLast && <BreadcrumbSeparator className="shrink-0" />}
+							{!isLast && <BreadcrumbSeparator className={cn("shrink-0", phoneHidden)} />}
 						</Fragment>
 					);
 				})}

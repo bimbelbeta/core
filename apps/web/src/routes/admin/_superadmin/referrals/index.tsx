@@ -11,7 +11,7 @@ const searchSchema = type({
 });
 
 export const Route = createFileRoute("/admin/_superadmin/referrals/")({
-	staticData: { breadcrumb: "Kode referral" },
+	staticData: { breadcrumb: "Kode referal" },
 	component: ReferralListPage,
 	validateSearch: searchSchema,
 });

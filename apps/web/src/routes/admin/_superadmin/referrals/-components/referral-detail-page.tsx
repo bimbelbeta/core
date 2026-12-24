@@ -92,7 +92,7 @@ export function ReferralDetailPage() {
 					<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
 				</AdminPageHeader>
 				<AdminPageContent>
-					<ErrorState title="Kode referral gagal dimuat" error={error} onRetry={refetch} />
+					<ErrorState title="Kode referal gagal dimuat" error={error} onRetry={refetch} />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);
@@ -137,11 +137,11 @@ export function ReferralDetailPage() {
 								</span>
 							</div>
 							<div className="flex justify-between">
-								<span className="text-muted-foreground">Durasi Premium</span>
+								<span className="text-muted-foreground">Durasi premium</span>
 								<span className="font-semibold">{referralCode.premiumDays} hari</span>
 							</div>
 							<div className="flex justify-between">
-								<span className="text-muted-foreground">Berlaku Hingga</span>
+								<span className="text-muted-foreground">Berlaku hingga</span>
 								<span className="tabular-nums">{formatTimestamp(referralCode.validUntil)}</span>
 							</div>
 						</Card>

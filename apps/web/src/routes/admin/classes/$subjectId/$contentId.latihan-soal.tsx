@@ -145,7 +145,7 @@ function RouteComponent() {
 			<AdminQuestionPickerDialog
 				open={pickerOpen}
 				onOpenChange={setPickerOpen}
-				title="Tambah Latihan Soal"
+				title="Tambah latihan soal"
 				attachedIds={excludeIds}
 				excludeIds={excludeIds}
 				isAttaching={addMutation.isPending}

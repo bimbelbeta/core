@@ -31,15 +31,11 @@ function RouteComponent() {
 
 	return (
 		<div className="space-y-4">
-			<Typography variant="subtitle4" as="p" tone="accent">
-				Latihan soal
-			</Typography>
-
-			<Typography variant="title" as="h2">
+			<Typography variant="subtitle1" weight="bold" as="h2">
 				{content.data.title}
 			</Typography>
 
-			<hr />
+			<hr className="border-neutral-300" />
 
 			{questions.length > 0 ? (
 				questions.map((practiceQuestion, index) => (

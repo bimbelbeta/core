@@ -31,7 +31,7 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 	return (
 		<Card variant="section">
 			<Typography variant="subtitle3" as="h2">
-				Hasil TryOut
+				Hasil tryout
 			</Typography>
 			{attempts.isPending ? (
 				<ul className="flex flex-col gap-2.5 sm:gap-3" aria-hidden>
@@ -53,7 +53,7 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 								</div>
 							</div>
 							<div className="flex shrink-0 flex-col items-end">
-								<span className="text-xs text-neutral-700">Total Skor</span>
+								<span className="text-xs text-neutral-700">Total skor</span>
 								<div className="flex h-7 items-center sm:h-8">
 									<Skeleton className="h-5 w-20 sm:h-6" />
 								</div>
@@ -92,15 +92,15 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 							render={<li />}
 						>
 							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-								<p className="text-neutral-1000 truncate text-sm sm:text-base">{attempt.tryout.title}</p>
+								<p className="text-neutral-1000 line-clamp-2 text-sm sm:text-base">{attempt.tryout.title}</p>
 								<p className="text-xs text-neutral-700">
 									Dikerjakan {formatDateMedium(new Date(attempt.completedAt ?? attempt.startedAt))}
 								</p>
 							</div>
 							<div className="flex shrink-0 flex-col items-end">
-								<span className="text-xs text-neutral-700">Total Skor</span>
+								<span className="text-xs text-neutral-700">Total skor</span>
 								<span className="text-primary-800 text-xl font-bold tabular-nums sm:text-2xl">
-									{formatCount(attempt.score ?? 0)} /{formatCount(attempt.maxScore)}
+									{formatCount(attempt.score ?? 0)} / {formatCount(attempt.maxScore)}
 								</span>
 							</div>
 							<div className="flex w-full gap-2 sm:w-auto sm:gap-4">

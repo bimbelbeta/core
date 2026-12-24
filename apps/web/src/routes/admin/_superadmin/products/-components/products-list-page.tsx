@@ -107,12 +107,12 @@ export function ProductsListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-17/50 sm:w-9/25">Nama</AdminTableHead>
-							<AdminTableHead className="w-4/25">Varian</AdminTableHead>
-							<AdminTableHead className="w-11/50 text-right sm:w-7/50">Harga</AdminTableHead>
-							<AdminTableHead className="w-4/25">Tipe</AdminTableHead>
+							<AdminTableHead className="w-11/20 sm:w-9/25">Nama</AdminTableHead>
+							<AdminTableHead className="hidden w-4/25 sm:table-cell">Varian</AdminTableHead>
+							<AdminTableHead className="w-3/10 text-right sm:w-7/50">Harga</AdminTableHead>
+							<AdminTableHead className="hidden w-4/25 sm:table-cell">Tipe</AdminTableHead>
 							<AdminTableHead className="hidden w-7/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/25 text-right sm:w-3/50">
+							<AdminTableHead className="w-3/20 text-right sm:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -154,11 +154,18 @@ export function ProductsListPage() {
 														{product.name}
 													</Link>
 												}
-												subtitle={<span className="truncate font-mono">{product.slug}</span>}
+												subtitle={
+													<>
+														<span className="truncate font-mono max-sm:hidden">{product.slug}</span>
+														<span className="sm:hidden">
+															{product.type === "subscription" ? "Langganan" : "Sekali beli"} · {variantInfo.label}
+														</span>
+													</>
+												}
 											/>
 										</AdminTableCell>
 
-										<AdminTableCell>
+										<AdminTableCell className="hidden sm:table-cell">
 											<span className="text-muted-foreground inline-flex items-center gap-1.5">
 												<VariantIcon className="size-3.5 shrink-0" />
 												{variantInfo.label}
@@ -169,7 +176,7 @@ export function ProductsListPage() {
 											<span className="whitespace-nowrap tabular-nums">{formatRupiah(product.price)}</span>
 										</AdminTableCell>
 
-										<AdminTableCell>
+										<AdminTableCell className="hidden sm:table-cell">
 											{product.type === "subscription" ? (
 												<AdminChip tone="accent">Langganan</AdminChip>
 											) : (

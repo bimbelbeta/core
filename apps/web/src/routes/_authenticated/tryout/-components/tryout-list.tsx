@@ -45,13 +45,13 @@ const STATUS_BADGE = {
 
 const LEVEL_COPY = {
 	utbk: {
-		subtitle: "Pilih paket TryOut UTBK untuk langsung mulai persiapan soal.",
-		unit: "Subtes",
-		dibuka: "Siap dikerjakan. Langsung pilih target universitas lalu masuk daftar subtes.",
-		berlangsung: "Progres tersimpan. Lanjutkan sebelum timer subtes berakhir.",
+		subtitle: "Pilih paket tryout UTBK untuk langsung mulai persiapan soal.",
+		unit: "Subtest",
+		dibuka: "Siap dikerjakan. Langsung pilih target universitas lalu masuk daftar subtest.",
+		berlangsung: "Progres tersimpan. Lanjutkan sebelum timer subtest berakhir.",
 	},
 	tka: {
-		subtitle: "Pilih paket TryOut TKA untuk langsung masuk ke daftar mapel.",
+		subtitle: "Pilih paket tryout TKA untuk langsung masuk ke daftar mapel.",
 		unit: "Mapel",
 		dibuka: "Siap dikerjakan. Langsung masuk daftar mapel TKA tanpa pilih universitas.",
 		berlangsung: "Progres tersimpan. Lanjutkan mapel yang sedang berjalan.",

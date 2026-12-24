@@ -11,21 +11,21 @@ import type { ContentActionItem, ContentListItem } from "./classes-types";
 const CONTENT_ACTIONS = [
 	{
 		key: "video",
-		label: "Video Materi",
+		label: "Video materi",
 		icon: VideoCameraIcon,
 		enabled: (item: ContentActionItem) => item.hasVideo,
 		desktopClassName: (cardCompleted: boolean) => (cardCompleted ? "sm:bg-white" : "sm:bg-secondary-100"),
 	},
 	{
 		key: "notes",
-		label: "Catatan Materi",
+		label: "Catatan materi",
 		icon: BookIcon,
 		enabled: (item: ContentActionItem) => item.hasNote,
 		desktopClassName: () => "sm:bg-tertiary-500 sm:text-white",
 	},
 	{
 		key: "latihan-soal",
-		label: "Quiz",
+		label: "Latihan soal",
 		icon: FileIcon,
 		enabled: (item: ContentActionItem) => item.hasPracticeQuestions,
 		desktopClassName: (cardCompleted: boolean) => (cardCompleted ? "sm:bg-white" : "sm:bg-primary-100"),
@@ -75,7 +75,7 @@ export function ContentCard({
 					</div>
 
 					<div className="flex min-w-0 self-center pl-2 sm:pl-5">
-						<Typography variant="subtitle2" weight="bold" as="p">
+						<Typography variant="subtitle2" weight="bold" as="p" className="min-w-0 wrap-anywhere">
 							{item.title}
 						</Typography>
 					</div>
@@ -110,7 +110,7 @@ export function ContentActionLinks({
 	cardCompleted?: boolean;
 }) {
 	return (
-		<div className="flex gap-3.5 overflow-x-auto sm:gap-5">
+		<div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-5">
 			{CONTENT_ACTIONS.flatMap(({ key, label, enabled, icon: Icon, desktopClassName }) => {
 				if (!enabled(item)) return [];
 				return (
@@ -122,14 +122,14 @@ export function ContentActionLinks({
 						tabIndex={isPremiumContent ? -1 : undefined}
 						aria-disabled={isPremiumContent || undefined}
 						className={cn(
-							"text-neutral-1000 flex h-11 min-w-33 shrink-0 items-center gap-2.5 rounded-sm border border-neutral-300 bg-white px-4 text-xs transition-transform duration-150 ease-(--ease-out) active:scale-97 sm:min-w-46 sm:border-transparent sm:px-4.5",
+							"text-neutral-1000 flex h-11 min-w-0 items-center gap-2 rounded-sm border border-neutral-300 bg-white px-3 text-xs transition-transform duration-150 ease-(--ease-out) last:odd:col-span-2 active:scale-97 sm:min-w-46 sm:shrink-0 sm:gap-2.5 sm:border-transparent sm:px-4.5",
 							desktopClassName(cardCompleted),
 							isPremiumContent && "pointer-events-none opacity-60",
 						)}
 					>
 						<Icon className="size-4.5" />
 						<span className="whitespace-nowrap">{label}</span>
-						<CaretRightIcon className="ml-auto size-5" weight="bold" />
+						<CaretRightIcon className="ml-auto size-5 max-sm:hidden" weight="bold" />
 					</Link>
 				);
 			})}
@@ -163,9 +163,9 @@ export function ContentCardSkeleton({ index }: { index: number }) {
 				</div>
 			</div>
 
-			<div className="flex gap-3.5 overflow-hidden sm:gap-5">
-				<Skeleton className="h-11 w-33 shrink-0 sm:w-46" />
-				<Skeleton className="h-11 w-33 shrink-0 sm:w-46" />
+			<div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-5">
+				<Skeleton className="h-11 sm:w-46" />
+				<Skeleton className="h-11 sm:w-46" />
 			</div>
 		</Card>
 	);

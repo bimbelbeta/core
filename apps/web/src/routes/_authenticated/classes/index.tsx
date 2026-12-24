@@ -53,12 +53,16 @@ function RouteComponent() {
 					onChange={(category) => updateSearch({ category: category === "all" ? undefined : category })}
 				/>
 				<div className="w-full sm:w-62.5">
-					<SearchInput value={searchQuery} onChange={(query) => updateSearch({ q: query })} placeholder="Cari" />
+					<SearchInput
+						value={searchQuery}
+						onChange={(query) => updateSearch({ q: query })}
+						placeholder="Cari kelas..."
+					/>
 				</div>
 			</div>
 
 			<div className="space-y-3.5">
-				{searchQuery && <Typography>Hasil Pencarian “{searchQuery}”</Typography>}
+				{searchQuery && <Typography>Hasil pencarian “{searchQuery}”</Typography>}
 
 				{!subjectsQuery.data && subjectsQuery.isPending && (
 					<div className="space-y-3.5">

@@ -34,7 +34,7 @@ const searchSchema = type({
 });
 
 export const Route = createFileRoute("/admin/questions/$questionId")({
-	staticData: { breadcrumb: "Detail Soal" },
+	staticData: { breadcrumb: "Detail soal" },
 	validateSearch: searchSchema,
 	component: QuestionDetailPage,
 });

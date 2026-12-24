@@ -28,27 +28,19 @@ export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 	if (!tryout) return <Skeleton className="h-7 w-48" />;
 
 	return (
-		<div className="flex flex-wrap items-center gap-3">
+		<div className="flex items-start gap-2 sm:items-center">
 			<Button variant="ghost" size="icon-xs" aria-label="Kembali ke tryout" render={<Link to="/admin/tryouts" />}>
 				<ArrowLeftIcon />
 			</Button>
 			<Typography variant="title" weight="bold">
-				<span className="uppercase">{tryout.title}</span>
+				{tryout.title}
 			</Typography>
 			<Badge variant="outline">{SUBJECT_CATEGORY_LABELS[tryout.category]}</Badge>
 		</div>
 	);
 }
 
-export function TryoutHeaderActions({
-	tryoutId,
-	canSave,
-	isSaving,
-}: {
-	tryoutId: number;
-	canSave: boolean;
-	isSaving: boolean;
-}) {
+export function TryoutHeaderActions({ tryoutId }: { tryoutId: number }) {
 	const queryClient = useQueryClient();
 	const { data } = useQuery(orpc.admin.tryout.find.queryOptions({ input: { id: tryoutId } }));
 	const tryout = data?.tryout;
@@ -56,37 +48,23 @@ export function TryoutHeaderActions({
 	const publishMutation = useMutation(
 		orpc.admin.tryout.update.mutationOptions({
 			onSuccess: () => {
-				toast.success("Tryout berhasil dipublikasikan");
+				toast.success("Tryout berhasil diterbitkan");
 				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.find.queryKey({ input: { id: tryoutId } }) });
 			},
 			onError: (error) => toast.error(getErrorMessage(error)),
 		}),
 	);
 
-	if (!tryout) return null;
+	if (!tryout || tryout.status === "published") return null;
 
 	return (
-		<>
-			<Button
-				type="submit"
-				form="tryout-settings-form"
-				variant="outline"
-				size="xs"
-				disabled={!canSave}
-				isPending={isSaving}
-			>
-				Simpan perubahan
-			</Button>
-			{tryout.status !== "published" && (
-				<Button
-					size="xs"
-					isPending={publishMutation.isPending}
-					onClick={() => publishMutation.mutate({ id: tryoutId, status: "published" })}
-				>
-					Terbitkan
-				</Button>
-			)}
-		</>
+		<Button
+			size="xs"
+			isPending={publishMutation.isPending}
+			onClick={() => publishMutation.mutate({ id: tryoutId, status: "published" })}
+		>
+			Terbitkan tryout
+		</Button>
 	);
 }
 
@@ -134,7 +112,7 @@ export function TryoutSummaryCardSkeleton() {
 		<Card variant="panel" aria-hidden>
 			<Typography variant="subtitle4">Ringkasan</Typography>
 			<dl className="grid grid-cols-2 gap-4 pt-4 sm:grid-cols-4">
-				{["Status", "Kategori", "Jumlah Subtest", "Jadwal"].map((label) => (
+				{["Status", "Kategori", "Jumlah subtest", "Jadwal"].map((label) => (
 					<SummaryItem key={label} label={label}>
 						<span className="flex h-5 items-center">
 							<Skeleton className="h-3.5 w-20" />

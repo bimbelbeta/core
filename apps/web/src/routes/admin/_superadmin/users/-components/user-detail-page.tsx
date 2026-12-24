@@ -27,7 +27,9 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatDateTime } from "@/lib/format-date";
+import { formatCount } from "@/lib/formatter";
 import { useUserDetail } from "../-hooks/use-user-detail";
+import { roleConfig } from "../-utils";
 import { EditRoleDialog } from "./edit-role-dialog";
 import { GrantCreditsDialog } from "./grant-credits-dialog";
 import { GrantPremiumDialog } from "./grant-premium-dialog";
@@ -69,7 +71,7 @@ export function UserDetailPage() {
 					<div className="lg:grid-cols-split grid gap-4">
 						<AdminSection title="Informasi pengguna">
 							<AdminInfoListSkeleton
-								labels={["Role", "Email Verified", "Tryout Credits", "Premium Status", "Dibuat", "Diupdate"]}
+								labels={["Role", "Email", "Kredit tryout", "Premium", "Terdaftar", "Diperbarui"]}
 							/>
 						</AdminSection>
 						<AdminSection title="Riwayat kredit">
@@ -78,7 +80,7 @@ export function UserDetailPage() {
 									<AdminTableHeader>
 										<AdminTableHead>Tanggal</AdminTableHead>
 										<AdminTableHead>Jumlah</AdminTableHead>
-										<AdminTableHead>Saldo Setelah</AdminTableHead>
+										<AdminTableHead>Saldo akhir</AdminTableHead>
 										<AdminTableHead>Catatan</AdminTableHead>
 									</AdminTableHeader>
 									<AdminTableBody columns={4} isLoading loadingRows={4}>
@@ -110,7 +112,7 @@ export function UserDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<Typography variant="title">User tidak ditemukan</Typography>
+					<Typography variant="title">Pengguna tidak ditemukan</Typography>
 				</AdminPageHeader>
 			</AdminPageRoot>
 		);
@@ -170,38 +172,38 @@ export function UserDetailPage() {
 				<div className="lg:grid-cols-split grid gap-4">
 					<AdminSection title="Informasi pengguna">
 						<Card variant="list">
-							<div className="flex justify-between">
+							<div className="flex items-center justify-between">
 								<span className="text-muted-foreground">Role</span>
-								<Badge variant="outline">{user.role}</Badge>
+								<Badge variant="outline">{roleConfig[user.role].label}</Badge>
 							</div>
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Email Verified</span>
+							<div className="flex items-center justify-between">
+								<span className="text-muted-foreground">Email</span>
 								<Badge variant={user.emailVerified ? "default" : "secondary"}>
-									{user.emailVerified ? "Verified" : "Not Verified"}
+									{user.emailVerified ? "Terverifikasi" : "Belum terverifikasi"}
 								</Badge>
 							</div>
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Tryout Credits</span>
-								<span className="font-semibold tabular-nums">{user.tryoutCredits} credits</span>
+							<div className="flex items-center justify-between">
+								<span className="text-muted-foreground">Kredit tryout</span>
+								<span className="font-semibold tabular-nums">{formatCount(user.tryoutCredits ?? 0)}</span>
 							</div>
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Premium Status</span>
+							<div className="flex items-center justify-between">
+								<span className="text-muted-foreground">Premium</span>
 								<Badge variant={hasActivePremium(user.premiumExpiresAt) ? "default" : "secondary"}>
-									{hasActivePremium(user.premiumExpiresAt) ? "Premium" : "Non-Premium"}
+									{hasActivePremium(user.premiumExpiresAt) ? "Aktif" : "Tidak aktif"}
 								</Badge>
 							</div>
 							{user.premiumExpiresAt && (
-								<div className="flex justify-between">
-									<span className="text-muted-foreground">Premium Expired</span>
+								<div className="flex items-center justify-between">
+									<span className="text-muted-foreground">Berakhir</span>
 									<span className="font-semibold">{formatDateTime(user.premiumExpiresAt)}</span>
 								</div>
 							)}
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Dibuat</span>
+							<div className="flex items-center justify-between">
+								<span className="text-muted-foreground">Terdaftar</span>
 								<span className="tabular-nums">{user.createdAt ? formatDateTime(user.createdAt) : "-"}</span>
 							</div>
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Diupdate</span>
+							<div className="flex items-center justify-between">
+								<span className="text-muted-foreground">Diperbarui</span>
 								<span className="tabular-nums">{user.updatedAt ? formatDateTime(user.updatedAt) : "-"}</span>
 							</div>
 						</Card>
@@ -213,7 +215,7 @@ export function UserDetailPage() {
 								<AdminTableHeader>
 									<AdminTableHead>Tanggal</AdminTableHead>
 									<AdminTableHead>Jumlah</AdminTableHead>
-									<AdminTableHead>Saldo Setelah</AdminTableHead>
+									<AdminTableHead>Saldo akhir</AdminTableHead>
 									<AdminTableHead>Catatan</AdminTableHead>
 								</AdminTableHeader>
 								<AdminTableBody

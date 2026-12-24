@@ -3,7 +3,6 @@ import type { PartProps } from "@ui-sdk/react/primitive";
 import { Image } from "@unpic/react";
 import type { ReactNode } from "react";
 import { Typography } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
 
 type PageBannerProps = {
 	title: ReactNode;
@@ -26,12 +25,7 @@ function PageBanner({ title, description, image, backdrop, children }: PageBanne
 					className="absolute inset-y-0 right-0 hidden h-full w-1/2 mask-l-from-67% object-cover select-none sm:block"
 				/>
 			)}
-			<div
-				className={cn(
-					"grid grid-cols-1 gap-6 px-6 pt-8 sm:grid-cols-3 sm:items-center sm:px-10 sm:py-10",
-					image ? "pb-0" : "pb-8",
-				)}
-			>
+			<div className="grid grid-cols-1 gap-6 px-6 py-8 sm:grid-cols-3 sm:items-center sm:px-10 sm:py-10">
 				<div className="relative z-10 flex flex-col gap-2 sm:col-span-2">
 					<Typography tone="inverse" variant="subtitle1" weight="bold" as="h1">
 						{title}

@@ -167,7 +167,7 @@ function AnswerEditorSection({
 
 	return (
 		<div className="flex flex-col gap-3">
-			{!isEssay && <FieldHeading>Pilihan Jawaban</FieldHeading>}
+			{!isEssay && <FieldHeading>Pilihan jawaban</FieldHeading>}
 			{isEssay ? (
 				essayField
 			) : (
@@ -387,7 +387,7 @@ export function QuestionForm({
 						<ArrowLeftIcon />
 					</Button>
 					<Typography variant="title" weight="bold">
-						{question ? `Edit Soal #${question.id}` : "Buat Soal"}
+						{question ? `Edit soal #${question.id}` : "Buat soal"}
 					</Typography>
 				</div>
 				{!question && (
@@ -402,10 +402,10 @@ export function QuestionForm({
 					<form.Form id="question-form" className="flex flex-col gap-5">
 						<Card variant="panel">
 							<AdminSection
-								title={question ? "Edit Konten Soal" : "Buat Konten Soal"}
+								title={question ? "Edit konten soal" : "Buat konten soal"}
 								actions={<QuestionTypeSwitcher value={questionType} onChange={changeQuestionType} />}
 							>
-								<FieldHeading>Konten Soal *</FieldHeading>
+								<FieldHeading>Konten soal *</FieldHeading>
 								<form.Field name="content">
 									{(field) => (
 										<TiptapSimpleEditor

@@ -5,7 +5,7 @@ const admin = adminImplementer;
 
 const create = admin.admin.tryout.questions.create.handler(async ({ input }) => {
 	const { id } = await questionService.createQuestion(input);
-	return { message: "Question berhasil dibuat", id };
+	return { message: "Soal berhasil dibuat", id };
 });
 
 const list = admin.admin.tryout.questions.list.handler(async ({ input }) => {
@@ -18,12 +18,12 @@ const find = admin.admin.tryout.questions.find.handler(async ({ input }) => {
 
 const update = admin.admin.tryout.questions.update.handler(async ({ input }) => {
 	await questionService.updateQuestion(input);
-	return { message: "Question berhasil diperbarui" };
+	return { message: "Soal berhasil diperbarui" };
 });
 
 const remove = admin.admin.tryout.questions.remove.handler(async ({ input }) => {
 	await questionService.removeQuestion(input);
-	return { message: "Question berhasil dihapus" };
+	return { message: "Soal berhasil dihapus" };
 });
 
 const listImages = admin.admin.tryout.questions.listImages.handler(async ({ input }) => {

@@ -38,7 +38,7 @@ export function ChoiceEditItem({ choice, onUpdate, onDelete }: ChoiceEditItemPro
 						checked={choice.isCorrect}
 						onCheckedChange={(checked) => onUpdate(choice.content, checked === true)}
 					/>
-					<span className="text-meta">Jawaban Benar</span>
+					<span className="text-meta">Jawaban benar</span>
 				</label>
 			</div>
 			<Button type="button" variant="ghost-destructive" size="icon-xs" onClick={onDelete} className="mt-0.5 shrink-0">
