@@ -170,14 +170,14 @@ function RouteComponent() {
 					<AdminTableRoot>
 						<AdminTable className="table-fixed">
 							<AdminTableHeader>
-								<AdminTableHead className="w-17/20 sm:w-auto">Program studi</AdminTableHead>
-								<AdminTableHead className="hidden w-28 lg:table-cell">Kategori</AdminTableHead>
-								<AdminTableHead className="hidden w-36 text-right sm:table-cell">Skor rata-rata</AdminTableHead>
-								<AdminTableHead className="hidden w-32 text-right lg:table-cell">Biaya</AdminTableHead>
+								<AdminTableHead className="w-17/20 lg:w-auto">Program studi</AdminTableHead>
+								<AdminTableHead className="hidden w-28 xl:table-cell">Kategori</AdminTableHead>
+								<AdminTableHead className="hidden w-36 text-right lg:table-cell">Skor rata-rata</AdminTableHead>
+								<AdminTableHead className="hidden w-32 text-right xl:table-cell">Biaya</AdminTableHead>
 								<AdminTableHead className="hidden w-24 text-right lg:table-cell">Kapasitas</AdminTableHead>
-								<AdminTableHead className="hidden w-28 md:table-cell">Akreditasi</AdminTableHead>
-								<AdminTableHead className="hidden w-24 sm:table-cell">Status</AdminTableHead>
-								<AdminTableHead className="w-3/20 text-right sm:w-16">
+								<AdminTableHead className="hidden w-28 lg:table-cell">Akreditasi</AdminTableHead>
+								<AdminTableHead className="hidden w-24 lg:table-cell">Status</AdminTableHead>
+								<AdminTableHead className="w-3/20 text-right lg:w-16">
 									<span className="sr-only">Aksi</span>
 								</AdminTableHead>
 							</AdminTableHeader>
@@ -205,31 +205,31 @@ function RouteComponent() {
 											>
 												{prog.studyProgram.name}
 											</Button>
-											<div className="text-muted-foreground text-meta mt-0.5 flex flex-wrap items-center gap-x-2 sm:hidden">
+											<div className="text-muted-foreground text-meta mt-0.5 flex flex-wrap items-center gap-x-2 lg:hidden">
 												<span className="tabular-nums">
 													Skor {prog.averageScore === null ? "–" : formatScore(prog.averageScore)}
 												</span>
 												<AdminStatusLabel status={prog.isActive ? "active" : "inactive"} />
 											</div>
 										</AdminTableCell>
-										<AdminTableCell variant="muted" className="hidden lg:table-cell">
+										<AdminTableCell variant="muted" className="hidden xl:table-cell">
 											{prog.studyProgram.category ?? "—"}
 										</AdminTableCell>
-										<AdminTableCell className="hidden text-right sm:table-cell">
+										<AdminTableCell className="hidden text-right lg:table-cell">
 											<span className="font-semibold tabular-nums">
 												{prog.averageScore === null ? "–" : formatScore(prog.averageScore)}
 											</span>
 										</AdminTableCell>
-										<AdminTableCell className="hidden text-right lg:table-cell">
+										<AdminTableCell className="hidden text-right xl:table-cell">
 											<span className="tabular-nums">{prog.tuition ? formatRupiah(prog.tuition) : "—"}</span>
 										</AdminTableCell>
 										<AdminTableCell className="hidden text-right lg:table-cell">
 											<span className="tabular-nums">{prog.capacity ?? "—"}</span>
 										</AdminTableCell>
-										<AdminTableCell variant="muted" className="hidden md:table-cell">
+										<AdminTableCell variant="muted" className="hidden lg:table-cell">
 											{prog.accreditation ?? "—"}
 										</AdminTableCell>
-										<AdminTableCell className="hidden sm:table-cell">
+										<AdminTableCell className="hidden lg:table-cell">
 											<AdminStatusLabel status={prog.isActive ? "active" : "inactive"} />
 										</AdminTableCell>
 										<AdminTableCell className="relative z-10 text-right">

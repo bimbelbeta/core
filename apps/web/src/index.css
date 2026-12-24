@@ -404,7 +404,7 @@
 	min-height: calc(100dvh - 7rem);
 
 	@media (width >= 64rem) {
-		height: calc(100dvh - 8.5rem);
+		height: calc(100dvh - 11.5rem);
 		min-height: 0;
 	}
 }

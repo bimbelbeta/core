@@ -100,10 +100,10 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 			prevFormValuesRef.current = formValues;
 			// Publishing from the page header changes only the status, so the other edits stay.
 			const isPublishedFromHeader =
-				form.state.values.status === prev.status &&
 				prev.status !== formValues.status &&
 				prev.title === formValues.title &&
-				prev.description === formValues.description;
+				prev.description === formValues.description &&
+				form.state.values.status !== formValues.status;
 			if (isPublishedFromHeader) form.setFieldValue("status", formValues.status);
 			else form.reset(formValues);
 		}

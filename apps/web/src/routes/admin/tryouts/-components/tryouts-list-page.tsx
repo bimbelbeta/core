@@ -113,10 +113,10 @@ export function TryoutsListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-3/5 sm:w-9/25">Tryout</AdminTableHead>
-							<AdminTableHead className="w-1/4 sm:w-4/25">Status</AdminTableHead>
-							<AdminTableHead className="hidden w-21/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/20 text-right sm:w-3/50">
+							<AdminTableHead className="w-3/5 lg:w-9/25">Tryout</AdminTableHead>
+							<AdminTableHead className="w-1/4 lg:w-4/25">Status</AdminTableHead>
+							<AdminTableHead className="hidden w-21/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/20 text-right lg:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -165,7 +165,7 @@ export function TryoutsListPage() {
 									<AdminTableCell>
 										<AdminStatusLabel status={tryout.status} />
 									</AdminTableCell>
-									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 										{tryout.updatedAt ? formatDateMedium(new Date(tryout.updatedAt)) : "—"}
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">

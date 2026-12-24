@@ -26,7 +26,7 @@ export function CreateProductPage() {
 						<AdminFormShell>
 							<ProductForm
 								onSuccess={(productId) => {
-									void navigate({ to: "/admin/products/$productId", params: { productId } });
+									void navigate({ to: "/admin/products/$productId", params: { productId }, ignoreBlocker: true });
 								}}
 							/>
 						</AdminFormShell>

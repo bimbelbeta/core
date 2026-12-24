@@ -104,7 +104,7 @@ export function ProductDetailPage() {
 									durationDays: product.durationDays,
 									credits: product.credits,
 								}}
-								onSuccess={handleBack}
+								onSuccess={() => navigate({ to: "/admin/products", ignoreBlocker: true })}
 								onCancel={handleBack}
 							/>
 						</AdminFormShell>

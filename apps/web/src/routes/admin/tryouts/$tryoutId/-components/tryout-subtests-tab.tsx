@@ -81,11 +81,11 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-17/20 sm:w-auto">Nama subtest</AdminTableHead>
-							<AdminTableHead className="hidden w-24 text-right sm:table-cell">Soal</AdminTableHead>
-							<AdminTableHead className="hidden w-32 text-right sm:table-cell">Durasi (menit)</AdminTableHead>
-							<AdminTableHead className="hidden w-32 sm:table-cell">Urutan soal</AdminTableHead>
-							<AdminTableHead className="w-3/20 text-right sm:w-16">
+							<AdminTableHead className="w-17/20 lg:w-auto">Nama subtest</AdminTableHead>
+							<AdminTableHead className="hidden w-24 text-right lg:table-cell">Soal</AdminTableHead>
+							<AdminTableHead className="hidden w-32 text-right lg:table-cell">Durasi (menit)</AdminTableHead>
+							<AdminTableHead className="hidden w-32 lg:table-cell">Urutan soal</AdminTableHead>
+							<AdminTableHead className="w-3/20 text-right lg:w-16">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -118,21 +118,21 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 											}
 											subtitle={
 												<>
-													<span className="shrink-0 sm:hidden">
+													<span className="shrink-0 lg:hidden">
 														{formatCount(subtest.questionCount)} soal · {subtest.duration} menit
 													</span>
-													{subtest.description && <span className="truncate max-sm:hidden">{subtest.description}</span>}
+													{subtest.description && <span className="truncate max-lg:hidden">{subtest.description}</span>}
 												</>
 											}
 										/>
 									</AdminTableCell>
-									<AdminTableCell variant="muted" className="hidden text-right sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden text-right lg:table-cell">
 										{formatCount(subtest.questionCount)}
 									</AdminTableCell>
-									<AdminTableCell variant="muted" className="hidden text-right sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden text-right lg:table-cell">
 										{subtest.duration}
 									</AdminTableCell>
-									<AdminTableCell className="hidden sm:table-cell">
+									<AdminTableCell className="hidden lg:table-cell">
 										<Badge variant="outline">{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}</Badge>
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">

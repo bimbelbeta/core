@@ -91,7 +91,7 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 		<section className="flex flex-col gap-5">
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<div className="space-y-1">
-					<Typography variant="subtitle2">Tryout yang Tersedia</Typography>
+					<Typography variant="subtitle2">Tryout yang tersedia</Typography>
 					<Typography tone="muted">{LEVEL_COPY[level].subtitle}</Typography>
 				</div>
 				<ToggleGroup

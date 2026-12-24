@@ -112,12 +112,12 @@ function RouteComponent() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-3/5 sm:w-9/25">Universitas</AdminTableHead>
-							<AdminTableHead className="hidden w-1/10 text-right sm:table-cell">Program</AdminTableHead>
-							<AdminTableHead className="hidden w-13/100 text-right sm:table-cell">Skor</AdminTableHead>
-							<AdminTableHead className="w-1/4 sm:w-13/100">Status</AdminTableHead>
-							<AdminTableHead className="hidden w-11/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/20 text-right sm:w-3/50">
+							<AdminTableHead className="w-3/5 lg:w-9/25">Universitas</AdminTableHead>
+							<AdminTableHead className="hidden w-1/10 text-right lg:table-cell">Program</AdminTableHead>
+							<AdminTableHead className="hidden w-13/100 text-right lg:table-cell">Skor</AdminTableHead>
+							<AdminTableHead className="w-1/4 lg:w-13/100">Status</AdminTableHead>
+							<AdminTableHead className="hidden w-11/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/20 text-right lg:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -149,15 +149,15 @@ function RouteComponent() {
 											subtitle={
 												<span className="truncate">
 													{uni.location ?? "Lokasi belum diisi"}
-													<span className="tabular-nums sm:hidden"> · {formatCount(uni.programCount)} program</span>
+													<span className="tabular-nums lg:hidden"> · {formatCount(uni.programCount)} program</span>
 												</span>
 											}
 										/>
 									</AdminTableCell>
-									<AdminTableCell className="hidden text-right sm:table-cell">
+									<AdminTableCell className="hidden text-right lg:table-cell">
 										<span className="tabular-nums">{formatCount(uni.programCount)}</span>
 									</AdminTableCell>
-									<AdminTableCell className="hidden text-right sm:table-cell">
+									<AdminTableCell className="hidden text-right lg:table-cell">
 										<span className="tabular-nums">
 											{uni.scoreMin !== null && uni.scoreMax !== null
 												? uni.scoreMin === uni.scoreMax
@@ -169,7 +169,7 @@ function RouteComponent() {
 									<AdminTableCell>
 										<AdminStatusLabel status={uni.isActive ? "active" : "inactive"} />
 									</AdminTableCell>
-									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
+									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 										{uni.updatedAt ? formatDateMedium(new Date(uni.updatedAt)) : "—"}
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">

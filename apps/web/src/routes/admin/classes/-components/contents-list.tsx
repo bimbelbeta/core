@@ -76,7 +76,7 @@ function ContentRow({
 			</span>
 			<ItemContent className="min-w-0">
 				<ItemHeader className="justify-start">
-					<ItemTitle className="flex-1">
+					<ItemTitle className="min-w-0 flex-1">
 						<span className="truncate">{item.title}</span>
 					</ItemTitle>
 				</ItemHeader>

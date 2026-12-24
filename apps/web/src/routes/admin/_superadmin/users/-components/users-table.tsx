@@ -43,11 +43,11 @@ export function UsersTable() {
 		<AdminTableRoot>
 			<AdminTable className="table-fixed">
 				<AdminTableHeader>
-					<AdminTableHead className="w-14/25 sm:w-23/50">Nama</AdminTableHead>
-					<AdminTableHead className="w-29/100 sm:w-17/100">Role</AdminTableHead>
-					<AdminTableHead className="hidden w-11/100 text-right sm:table-cell">Kredit</AdminTableHead>
-					<AdminTableHead className="hidden w-1/5 text-right sm:table-cell">Terdaftar</AdminTableHead>
-					<AdminTableHead className="w-3/20 text-right sm:w-3/50">
+					<AdminTableHead className="w-14/25 lg:w-23/50">Nama</AdminTableHead>
+					<AdminTableHead className="w-29/100 lg:w-17/100">Role</AdminTableHead>
+					<AdminTableHead className="hidden w-11/100 text-right lg:table-cell">Kredit</AdminTableHead>
+					<AdminTableHead className="hidden w-1/5 text-right lg:table-cell">Terdaftar</AdminTableHead>
+					<AdminTableHead className="w-3/20 text-right lg:w-3/50">
 						<span className="sr-only">Aksi</span>
 					</AdminTableHead>
 				</AdminTableHeader>
@@ -103,13 +103,13 @@ export function UsersTable() {
 									)}
 								</AdminTableCell>
 
-								<AdminTableCell className="hidden text-right sm:table-cell">
+								<AdminTableCell className="hidden text-right lg:table-cell">
 									<span className={cn("tabular-nums", !user.tryoutCredits && "text-muted-foreground")}>
 										{user.tryoutCredits || "—"}
 									</span>
 								</AdminTableCell>
 
-								<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
+								<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 									<Tooltip>
 										<TooltipTrigger render={<span className="relative z-10" />}>
 											{formatDateMedium(registeredDate)}

@@ -81,12 +81,12 @@ export function ReferralListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-7/20 sm:w-9/25">Kode</AdminTableHead>
-							<AdminTableHead className="w-3/10 sm:w-7/50">Status</AdminTableHead>
-							<AdminTableHead className="w-1/5 text-right sm:w-7/50">Dipakai</AdminTableHead>
-							<AdminTableHead className="hidden w-11/100 text-right sm:table-cell">Durasi</AdminTableHead>
-							<AdminTableHead className="hidden w-19/100 text-right sm:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/20 text-right sm:w-3/50">
+							<AdminTableHead className="w-17/50 lg:w-9/25">Kode</AdminTableHead>
+							<AdminTableHead className="w-7/25 lg:w-7/50">Status</AdminTableHead>
+							<AdminTableHead className="w-23/100 text-right lg:w-7/50">Dipakai</AdminTableHead>
+							<AdminTableHead className="hidden w-11/100 text-right lg:table-cell">Durasi</AdminTableHead>
+							<AdminTableHead className="hidden w-19/100 text-right lg:table-cell">Diperbarui</AdminTableHead>
+							<AdminTableHead className="w-3/20 text-right lg:w-3/50">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
@@ -130,10 +130,10 @@ export function ReferralListPage() {
 												{item.maxUsages !== null ? ` / ${item.maxUsages}` : " / ∞"}
 											</span>
 										</AdminTableCell>
-										<AdminTableCell className="hidden text-right sm:table-cell">
+										<AdminTableCell className="hidden text-right lg:table-cell">
 											<span className="tabular-nums">{item.premiumDays} hari</span>
 										</AdminTableCell>
-										<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
+										<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 											{formatDateMedium(new Date(item.updatedAt))}
 										</AdminTableCell>
 										<AdminTableCell className="relative z-10 text-right">

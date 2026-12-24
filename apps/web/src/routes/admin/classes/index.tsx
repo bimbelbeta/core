@@ -183,11 +183,11 @@ function ClassesTableContent({
 			<AdminTableRoot>
 				<AdminTable className="table-fixed">
 					<AdminTableHeader>
-						<AdminTableHead className="w-1/2 sm:w-13/25">Kelas</AdminTableHead>
-						<AdminTableHead className="w-1/5 text-right sm:w-3/25">Konten</AdminTableHead>
-						<AdminTableHead className="w-3/20 text-right sm:w-3/25">Soal</AdminTableHead>
-						<AdminTableHead className="hidden w-9/50 text-right sm:table-cell">Diperbarui</AdminTableHead>
-						<AdminTableHead className="w-3/20 text-right sm:w-3/50">
+						<AdminTableHead className="w-1/2 lg:w-13/25">Kelas</AdminTableHead>
+						<AdminTableHead className="w-1/5 text-right lg:w-3/25">Konten</AdminTableHead>
+						<AdminTableHead className="w-3/20 text-right lg:w-3/25">Soal</AdminTableHead>
+						<AdminTableHead className="hidden w-9/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
+						<AdminTableHead className="w-3/20 text-right lg:w-3/50">
 							<span className="sr-only">Aksi</span>
 						</AdminTableHead>
 					</AdminTableHeader>
@@ -264,7 +264,7 @@ function SubjectRow({
 			<AdminTableCell className="text-right">
 				<span className="tabular-nums">{formatCount(subject.totalQuestions)}</span>
 			</AdminTableCell>
-			<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
+			<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 				{formatDateMedium(new Date(subject.updatedAt))}
 			</AdminTableCell>
 			<AdminTableCell className="relative z-10 text-right">
