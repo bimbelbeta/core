@@ -23,36 +23,27 @@ const TiptapImage = Image.extend({
 	},
 });
 
-export function createTiptapExtensions(editable: boolean) {
-	return [
-		StarterKit.configure({
-			horizontalRule: false,
-			link: editable
-				? {
-						openOnClick: false,
-						enableClickSelection: true,
-					}
-				: {
-						openOnClick: true,
-						HTMLAttributes: {
-							class: "text-primary-700 underline hover:text-blue-800",
-						},
-					},
-		}),
-		HorizontalRule,
-		Highlight.configure({ multicolor: true }),
-		TextAlign.configure({ types: ["heading", "paragraph"] }),
-		TiptapImage.configure({
-			HTMLAttributes: {
-				class: "max-w-full h-auto rounded-lg",
-				referrerpolicy: "no-referrer",
-			},
-		}),
-		TaskList,
-		TaskItem.configure({ nested: true }),
-		Superscript,
-		Subscript,
-		Typography,
-		...(editable ? [Selection] : []),
-	];
-}
+export const TIPTAP_EXTENSIONS = [
+	StarterKit.configure({
+		horizontalRule: false,
+		link: {
+			openOnClick: false,
+			enableClickSelection: true,
+		},
+	}),
+	HorizontalRule,
+	Highlight.configure({ multicolor: true }),
+	TextAlign.configure({ types: ["heading", "paragraph"] }),
+	TiptapImage.configure({
+		HTMLAttributes: {
+			class: "max-w-full h-auto rounded-lg",
+			referrerpolicy: "no-referrer",
+		},
+	}),
+	TaskList,
+	TaskItem.configure({ nested: true }),
+	Superscript,
+	Subscript,
+	Typography,
+	Selection,
+];

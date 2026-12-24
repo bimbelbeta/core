@@ -26,7 +26,7 @@ import {
 } from "@phosphor-icons/react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import type { Editor } from "@tiptap/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -39,7 +39,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Separator } from "@/components/ui/separator";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
-import { createTiptapExtensions } from "./extensions";
+import { TIPTAP_EXTENSIONS } from "./extensions";
 import { ImageGalleryDialog } from "./image-gallery-dialog";
 import { normalizeImageUrl, probeImageUrl } from "./image-url";
 import "./tiptap-styles.css";
@@ -572,7 +572,6 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 }
 
 export default function TiptapSimpleEditor({ content, onChange, label, toolbarActions }: TiptapSimpleEditorProps) {
-	const extensions = useMemo(() => createTiptapExtensions(true), []);
 	const editor = useEditor({
 		immediatelyRender: false,
 		editorProps: {
@@ -584,7 +583,7 @@ export default function TiptapSimpleEditor({ content, onChange, label, toolbarAc
 				class: "tiptap min-h-[200px] px-4 py-3 text-sm focus:outline-none",
 			},
 		},
-		extensions,
+		extensions: TIPTAP_EXTENSIONS,
 		content,
 		onUpdate: ({ editor: current }) => {
 			onChange?.(current.getJSON());
