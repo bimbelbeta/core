@@ -54,7 +54,9 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 	});
 
 	afterAll(async () => {
+		if (tryoutId) await db.delete(tryoutAttempt).where(eq(tryoutAttempt.tryoutId, tryoutId));
 		if (tryoutId) await db.delete(tryout).where(eq(tryout.id, tryoutId));
+		for (const extraId of extraTryouts) await db.delete(tryoutAttempt).where(eq(tryoutAttempt.tryoutId, extraId));
 		for (const extraId of extraTryouts) await db.delete(tryout).where(eq(tryout.id, extraId));
 		await db.delete(transaction).where(eq(transaction.userId, id));
 		for (const productId of products) await db.delete(product).where(eq(product.id, productId));

@@ -955,6 +955,11 @@ export function createTryoutRepository(client: DbClient) {
 		return row;
 	}
 
+	async function hasAttemptsByTryoutId(tryoutId: number): Promise<boolean> {
+		const row = await client.query.tryoutAttempt.findFirst({ where: { tryoutId }, columns: { id: true } });
+		return row !== undefined;
+	}
+
 	async function deleteTryout(id: number): Promise<TryoutRow | undefined> {
 		const [row] = await client.delete(tryout).where(eq(tryout.id, id)).returning();
 		return row;
@@ -1595,6 +1600,7 @@ export function createTryoutRepository(client: DbClient) {
 		getTryoutsForAdmin,
 		countTryoutsForAdmin,
 		updateTryout,
+		hasAttemptsByTryoutId,
 		deleteTryout,
 		getAttemptsWithUsersByTryoutId,
 		getSubtestAttemptScoresByAttemptIds,

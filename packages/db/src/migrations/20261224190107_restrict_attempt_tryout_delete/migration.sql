@@ -1,0 +1,1 @@
+ALTER TABLE "app"."tryout_attempt" DROP CONSTRAINT "tryout_attempt_tryout_id_tryout_id_fkey", ADD CONSTRAINT "tryout_attempt_tryout_id_tryout_id_fkey" FOREIGN KEY ("tryout_id") REFERENCES "app"."tryout"("id") ON DELETE RESTRICT;

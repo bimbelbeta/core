@@ -2,7 +2,7 @@ import { TRYOUT_STATUSES } from "@bimbelbeta/contract/common/enums";
 import { ArrowsDownUpIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
-import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
+import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
@@ -27,6 +27,7 @@ import { formatCount } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { useTryoutsList } from "../-hooks/use-tryouts-list";
 import { AddTryoutDialog } from "./add-tryout-dialog";
+import { DeleteTryoutDialog } from "./delete-tryout-dialog";
 
 export function TryoutsListPage() {
 	const {
@@ -51,7 +52,6 @@ export function TryoutsListPage() {
 		handleReset,
 		handleNext,
 		handlePrevious,
-		handleDelete,
 	} = useTryoutsList();
 
 	const hasFilters = Boolean(searchInput || category || status);
@@ -179,12 +179,10 @@ export function TryoutsListPage() {
 												Hapus tryout
 											</AdminRowDeleteItem>
 										</AdminRowActions>
-										<AdminDeleteConfirm
+										<DeleteTryoutDialog
+											tryout={tryout}
 											open={deleteDialogOpen === tryout.id}
 											onOpenChange={(open) => setDeleteDialogOpen(open ? tryout.id : null)}
-											title={`Hapus “${tryout.title}”?`}
-											description="Tryout ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
-											onConfirm={() => handleDelete(tryout.id)}
 										/>
 									</AdminTableCell>
 								</AdminTableRow>

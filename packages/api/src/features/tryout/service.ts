@@ -409,6 +409,13 @@ export function createTryoutService({
 		},
 
 		async removeTryout(input: { id: number }) {
+			if (await tryoutRepository.hasAttemptsByTryoutId(input.id)) {
+				throw new DomainError(
+					"BAD_REQUEST",
+					"Tryout ini sudah dikerjakan siswa. Arsipkan agar hasilnya tetap tersimpan.",
+				);
+			}
+
 			const removed = await tryoutRepository.deleteTryout(input.id);
 			if (!removed) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 			return { message: "Tryout berhasil dihapus" };

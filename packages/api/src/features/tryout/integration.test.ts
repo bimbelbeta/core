@@ -122,9 +122,13 @@ describe("tryout", () => {
 
 		afterAll(async () => {
 			await db.delete(transaction).where(eq(transaction.id, sweepTransactionId));
+			await db.delete(tryoutAttempt).where(eq(tryoutAttempt.tryoutId, closedTryoutId));
 			await db.delete(tryout).where(eq(tryout.id, closedTryoutId));
+			await db.delete(tryoutAttempt).where(eq(tryoutAttempt.tryoutId, openTryoutId));
 			await db.delete(tryout).where(eq(tryout.id, openTryoutId));
+			await db.delete(tryoutAttempt).where(eq(tryoutAttempt.tryoutId, scoredTryoutId));
 			await db.delete(tryout).where(eq(tryout.id, scoredTryoutId));
+			if (sweepTryoutId) await db.delete(tryoutAttempt).where(eq(tryoutAttempt.tryoutId, sweepTryoutId));
 			if (sweepTryoutId) await db.delete(tryout).where(eq(tryout.id, sweepTryoutId));
 			await db.delete(question).where(inArray(question.id, createdQuestionIds));
 			await db.delete(user).where(eq(user.id, id));
@@ -243,6 +247,7 @@ describe("tryout", () => {
 				);
 			} finally {
 				if (created.length > 0) {
+					await db.delete(tryoutAttempt).where(inArray(tryoutAttempt.tryoutId, createdIds));
 					await db.delete(tryout).where(inArray(tryout.id, createdIds));
 				}
 			}
@@ -301,6 +306,7 @@ describe("tryout", () => {
 					]),
 				);
 			} finally {
+				await db.delete(tryoutAttempt).where(eq(tryoutAttempt.tryoutId, freeTryout!.id));
 				await db.delete(tryout).where(eq(tryout.id, freeTryout!.id));
 			}
 		});
@@ -345,6 +351,7 @@ describe("tryout", () => {
 				const impossible = await call(appRouter.tryout.list, { limit: 50, level: "utbk", category: "smp" }, options);
 				expect(impossible.items).toEqual([]);
 			} finally {
+				await db.delete(tryoutAttempt).where(inArray(tryoutAttempt.tryoutId, createdIds));
 				await db.delete(tryout).where(inArray(tryout.id, createdIds));
 			}
 		});
@@ -501,6 +508,7 @@ describe("preview", () => {
 
 		afterAll(async () => {
 			if (createdTryoutIds.length > 0) {
+				await db.delete(tryoutAttempt).where(inArray(tryoutAttempt.tryoutId, createdTryoutIds));
 				await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
 			}
 			if (createdQuestionIds.length > 0) {
@@ -683,6 +691,7 @@ describe("load", () => {
 	describe.skipIf(!enabled)("tryout concurrency and load integration", () => {
 		afterAll(async () => {
 			if (createdTryoutIds.length > 0) {
+				await db.delete(tryoutAttempt).where(inArray(tryoutAttempt.tryoutId, createdTryoutIds));
 				await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
 			}
 			if (createdQuestionIds.length > 0) {
@@ -985,7 +994,10 @@ describe("timer", () => {
 		});
 
 		afterAll(async () => {
-			if (createdTryoutIds.length > 0) await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
+			if (createdTryoutIds.length > 0) {
+				await db.delete(tryoutAttempt).where(inArray(tryoutAttempt.tryoutId, createdTryoutIds));
+				await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
+			}
 			if (questionId) await db.delete(question).where(eq(question.id, questionId));
 			await db.delete(user).where(eq(user.id, id));
 		});
@@ -1388,7 +1400,10 @@ describe("break", () => {
 		});
 
 		afterAll(async () => {
-			if (createdTryoutIds.length > 0) await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
+			if (createdTryoutIds.length > 0) {
+				await db.delete(tryoutAttempt).where(inArray(tryoutAttempt.tryoutId, createdTryoutIds));
+				await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
+			}
 			if (createdQuestionIds.length > 0) await db.delete(question).where(inArray(question.id, createdQuestionIds));
 			await db.delete(user).where(eq(user.id, id));
 		});
@@ -1839,6 +1854,7 @@ describe("retake", () => {
 
 		afterAll(async () => {
 			if (createdTryoutIds.length > 0) {
+				await db.delete(tryoutAttempt).where(inArray(tryoutAttempt.tryoutId, createdTryoutIds));
 				await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
 			}
 			if (createdQuestionIds.length > 0) {
@@ -2232,7 +2248,10 @@ describe("ranking", () => {
 		});
 
 		afterAll(async () => {
-			if (createdTryoutIds.length > 0) await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
+			if (createdTryoutIds.length > 0) {
+				await db.delete(tryoutAttempt).where(inArray(tryoutAttempt.tryoutId, createdTryoutIds));
+				await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
+			}
 			await db.delete(user).where(inArray(user.id, [...userIds, adminUserId]));
 			if (createdUniversityIds.length > 0) {
 				await db.delete(university).where(inArray(university.id, createdUniversityIds));
@@ -2573,7 +2592,10 @@ describe("score recalculation", () => {
 		});
 
 		afterAll(async () => {
-			if (createdTryoutIds.length > 0) await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
+			if (createdTryoutIds.length > 0) {
+				await db.delete(tryoutAttempt).where(inArray(tryoutAttempt.tryoutId, createdTryoutIds));
+				await db.delete(tryout).where(inArray(tryout.id, createdTryoutIds));
+			}
 			if (createdQuestionIds.length > 0) await db.delete(question).where(inArray(question.id, createdQuestionIds));
 			await db.delete(user).where(inArray(user.id, [adminUserId, studentUserId, otherUserId]));
 		});
@@ -3136,6 +3158,7 @@ describe("admin export", () => {
 		});
 
 		afterAll(async () => {
+			if (tryoutId) await db.delete(tryoutAttempt).where(eq(tryoutAttempt.tryoutId, tryoutId));
 			if (tryoutId) await db.delete(tryout).where(eq(tryout.id, tryoutId));
 			if (questionIds.length > 0) await db.delete(question).where(inArray(question.id, questionIds));
 			await db.delete(user).where(inArray(user.id, participantIds));
