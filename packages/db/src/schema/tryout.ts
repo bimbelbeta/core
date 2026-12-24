@@ -122,7 +122,7 @@ export const tryoutAttempt = app.table(
 			.references(() => user.id, { onDelete: "restrict" }),
 		tryoutId: integer("tryout_id")
 			.notNull()
-			.references(() => tryout.id, { onDelete: "cascade" }),
+			.references(() => tryout.id, { onDelete: "restrict" }),
 		attemptNumber: integer("attempt_number").notNull().default(1),
 		startedAt: timestamp("started_at").notNull().defaultNow(),
 		deadline: timestamp("deadline").notNull(),

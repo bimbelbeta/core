@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
+import { DateTimePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
@@ -13,7 +14,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 	const [code, setCode] = useState("");
 	const [premiumDays, setPremiumDays] = useState("");
 	const [maxUsages, setMaxUsages] = useState("");
-	const [validUntil, setValidUntil] = useState("");
+	const [validUntil, setValidUntil] = useState<Date | null>(null);
 
 	const createMutation = useMutation(
 		orpc.admin.referral.create.mutationOptions({
@@ -23,7 +24,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 				setCode("");
 				setPremiumDays("");
 				setMaxUsages("");
-				setValidUntil("");
+				setValidUntil(null);
 				onSuccess();
 			},
 			onError: (err) => toast.error(getErrorMessage(err)),
@@ -45,7 +46,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 			code: code.toUpperCase() || undefined,
 			premiumDays: days,
 			maxUsages: maxUsages ? Number.parseInt(maxUsages, 10) : null,
-			validUntil: validUntil ? new Date(validUntil) : null,
+			validUntil,
 		});
 	};
 
@@ -106,12 +107,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 								optional
 								hint="Kosongkan untuk tanpa batas waktu"
 							>
-								<Input
-									id="ref-valid-until"
-									type="datetime-local"
-									value={validUntil}
-									onChange={(event) => setValidUntil(event.target.value)}
-								/>
+								<DateTimePicker id="ref-valid-until" value={validUntil} onValueChange={setValidUntil} />
 							</AdminFieldRow>
 						</DialogBody>
 						<DialogFooter>

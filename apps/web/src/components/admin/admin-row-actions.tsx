@@ -67,7 +67,7 @@ export function AdminDeleteConfirm({
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			{trigger && <AlertDialogTrigger render={trigger} />}
-			<AlertDialogContent onClick={(event) => event.stopPropagation()}>
+			<AlertDialogContent className="text-left" onClick={(event) => event.stopPropagation()}>
 				<AlertDialogHeader>
 					<AlertDialogTitle>{title}</AlertDialogTitle>
 				</AlertDialogHeader>

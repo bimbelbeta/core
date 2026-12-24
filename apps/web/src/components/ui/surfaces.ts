@@ -1,7 +1,12 @@
 export type WithClassName<T> = Omit<T, "className"> & { className?: string };
 
-export const popupSurface =
-	"bg-popover text-popover-foreground origin-(--transform-origin) rounded-md border shadow-md outline-hidden transition-[opacity,scale] duration-150 ease-(--ease-out) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
+/** Popups with `presentation="auto"` turn into a bottom sheet on phones, where ui-sdk animates them itself. */
+export const popupSurface = [
+	"bg-popover text-popover-foreground border shadow-md outline-hidden",
+	"not-sheet:origin-(--transform-origin) not-sheet:rounded-md not-sheet:transition-[opacity,scale] not-sheet:duration-150 not-sheet:ease-(--ease-out) not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0 not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0 not-sheet:motion-reduce:transition-none",
+	"sheet:pb-safe-6 sheet:max-h-[min(var(--available-height),85dvh)] sheet:w-full sheet:overflow-y-auto sheet:overscroll-contain sheet:rounded-t-2xl sheet:border-x-0 sheet:border-b-0 sheet:px-3 sheet:pt-3 sheet:shadow-[0_6rem_0_var(--popover)]",
+	"sheet:before:bg-border sheet:before:mx-auto sheet:before:mb-3 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full",
+].join(" ");
 
 export const modalBackdrop =
 	"bg-primary-1000/30 fixed inset-0 backdrop-blur-[4px] transition-opacity duration-200 ease-(--ease-out) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none";
@@ -17,3 +22,7 @@ export const modalBodySurface =
 
 export const modalFooterSurface =
 	"flex shrink-0 flex-col-reverse gap-2 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-end";
+
+/** A control that sits inside the search bar, separated from its neighbour by a line. */
+export const searchSegment =
+	"hover:bg-muted focus-visible:ring-ring/50 data-popup-open:bg-muted flex h-full shrink-0 cursor-(--cursor-interactive) items-center gap-2 border-0 border-l bg-transparent px-3 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset disabled:pointer-events-none";

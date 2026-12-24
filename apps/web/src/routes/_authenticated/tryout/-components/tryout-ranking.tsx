@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
+import { formatDaysAgo } from "@/lib/format-date";
 import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,10 @@ function useFinishedTryouts(level: TryoutLevel) {
 
 export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	const { finished, isPending, isLoadingError, error, refetch } = useFinishedTryouts(level);
+	const { data: history } = useQuery(orpc.tryout.history.queryOptions());
+	const officialAttempts = new Map(
+		history?.filter((attempt) => attempt.attemptNumber === 1).map((attempt) => [attempt.tryout.id, attempt]),
+	);
 	const [selectedTryoutId, setSelectedTryoutId] = useState<number | null>(null);
 	const tryout = finished.find((item) => item.id === selectedTryoutId) ?? finished[0];
 
@@ -121,11 +126,21 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						{finished.map((item) => (
-							<SelectItem key={item.id} value={item.id.toString()}>
-								{item.title}
-							</SelectItem>
-						))}
+						{finished.map((item) => {
+							const attempt = officialAttempts.get(item.id);
+							return (
+								<SelectItem
+									key={item.id}
+									value={item.id.toString()}
+									description={
+										attempt &&
+										`Dikerjakan ${formatDaysAgo(attempt.completedAt ?? attempt.startedAt)} · Skor ${formatCount(attempt.score ?? 0)}`
+									}
+								>
+									{item.title}
+								</SelectItem>
+							);
+						})}
 					</SelectContent>
 				</Select>
 			)}
@@ -213,48 +228,58 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 
 	return (
 		<Card variant="section">
-			<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
-				<div className="min-w-0 flex-1">
-					<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
-						Papan Peringkat {title}
-					</Typography>
-				</div>
-				<div className="flex flex-col gap-2 lg:w-72 lg:shrink-0">
-					<SearchInput
-						value={search}
-						onChange={(value) => {
-							setSearch(value);
-							setCursor({});
-						}}
-						placeholder="Cari nama peserta"
-						aria-label="Cari nama peserta"
-						className="w-full"
-					/>
-					{level === "utbk" && (
-						<Select
-							value={universityId?.toString() ?? ALL_UNIVERSITIES}
-							onValueChange={(value) => {
-								setUniversityId(value === ALL_UNIVERSITIES ? undefined : Number(value));
-								setCursor({});
-							}}
-						>
-							<SelectTrigger aria-label="Filter target PTN" className="w-full">
-								<SelectValue placeholder="Semua PTN" />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value={ALL_UNIVERSITIES}>Semua PTN</SelectItem>
-								{universities.data?.items.map((university) => (
-									<SelectItem key={university.id} value={university.id.toString()}>
-										{university.name}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					)}
-					{universities.isLoadingError && (
-						<InlineError title="Daftar PTN gagal dimuat" onRetry={universities.refetch} />
-					)}
-				</div>
+			<div className="flex flex-col gap-3">
+				<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
+					Papan Peringkat {title}
+				</Typography>
+				<SearchInput
+					value={search}
+					onChange={(value) => {
+						setSearch(value);
+						setCursor({});
+					}}
+					onReset={
+						isFiltered
+							? () => {
+									setSearch("");
+									setUniversityId(undefined);
+									setCursor({});
+								}
+							: undefined
+					}
+					placeholder="Cari nama peserta"
+					aria-label="Cari nama peserta"
+					filters={
+						level === "utbk" && (
+							<Select
+								value={universityId?.toString() ?? ALL_UNIVERSITIES}
+								onValueChange={(value) => {
+									setUniversityId(value === ALL_UNIVERSITIES ? undefined : Number(value));
+									setCursor({});
+								}}
+							>
+								<SelectTrigger aria-label="Filter target PTN" variant="segment">
+									<span className="max-w-20 truncate sm:max-w-60">
+										{universities.data?.items.find((university) => university.id === universityId)?.name ?? "Semua PTN"}
+									</span>
+								</SelectTrigger>
+								<SelectContent search={{ placeholder: "Cari PTN", empty: "PTN tidak ditemukan." }}>
+									<SelectItem value={ALL_UNIVERSITIES}>Semua PTN</SelectItem>
+									{universities.data?.items.map((university) => (
+										<SelectItem
+											key={university.id}
+											value={university.id.toString()}
+											description={university.location ?? undefined}
+										>
+											{university.name}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						)
+					}
+				/>
+				{universities.isLoadingError && <InlineError title="Daftar PTN gagal dimuat" onRetry={universities.refetch} />}
 			</div>
 
 			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">

@@ -1,9 +1,13 @@
-import { MenuContent, MenuItem } from "@ui-sdk/react/menu";
+import { Menu, MenuContent, MenuItem } from "@ui-sdk/react/menu";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 import { popupSurface } from "./surfaces";
 import type { WithClassName } from "./surfaces";
+
+function DropdownMenu(props: ComponentProps<typeof Menu>) {
+	return <Menu presentation="auto" {...props} />;
+}
 
 function DropdownMenuContent({
 	className,
@@ -37,7 +41,7 @@ function DropdownMenuItem({
 			destructive={variant === "destructive"}
 			data-inset={inset}
 			className={cn(
-				"data-highlighted:bg-accent data-highlighted:text-accent-foreground data-destructive:text-destructive data-destructive:data-highlighted:bg-destructive/10 data-destructive:data-highlighted:text-destructive [&_svg:not([class*='text-'])]:text-muted-foreground data-destructive:*:[svg]:text-destructive! relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+				"data-highlighted:bg-accent data-highlighted:text-accent-foreground data-destructive:text-destructive data-destructive:data-highlighted:bg-destructive/10 data-destructive:data-highlighted:text-destructive [&_svg:not([class*='text-'])]:text-muted-foreground data-destructive:*:[svg]:text-destructive! in-sheet:py-3 relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 				className,
 			)}
 			{...props}
@@ -56,5 +60,5 @@ function DropdownMenuLabel({ className, inset, ...props }: ComponentProps<"div">
 	);
 }
 
-export { DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel };
-export { Menu as DropdownMenu, MenuTrigger as DropdownMenuTrigger } from "@ui-sdk/react/menu";
+export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel };
+export { MenuTrigger as DropdownMenuTrigger } from "@ui-sdk/react/menu";

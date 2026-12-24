@@ -1,9 +1,8 @@
 import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import type { QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/enums";
-import { CheckCircleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, ImageIcon, MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
-import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import {
 	Dialog,
@@ -14,12 +13,14 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Item } from "@/components/ui/item";
+import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import { TableRowStack } from "@/components/ui/table-row-stack";
 import { useInfiniteQuestions } from "@/hooks/use-infinite-scroll";
-import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { extractTextFromTiptap, hasTiptapImage } from "@/lib/content-text";
+import { QUESTION_TYPE_SHORT_LABELS, SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
 
 type CategoryFilter = "all" | SubjectCategory;
 type TypeFilter = "all" | QuestionType;
@@ -75,11 +76,15 @@ export function AdminQuestionPickerDialog({
 		}
 	};
 
+	const resetFilters = () => {
+		setSearch("");
+		setCategoryFilter("all");
+		setTypeFilter("all");
+	};
+
 	const handleOpenChange = (nextOpen: boolean) => {
 		if (!nextOpen) {
-			setSearch("");
-			setCategoryFilter("all");
-			setTypeFilter("all");
+			resetFilters();
 			setAddedIds([]);
 		}
 		onOpenChange(nextOpen);
@@ -89,56 +94,47 @@ export function AdminQuestionPickerDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent size="full" aria-describedby={description ? undefined : undefined}>
+			<DialogContent size="full" aria-describedby={undefined} className="sm:max-w-5xl">
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
 				</DialogHeader>
 
 				<DialogBody className="overflow-hidden">
 					{description && <DialogDescription>{description}</DialogDescription>}
-					<div className="flex flex-wrap items-center gap-3">
-						<div className="flex-1">
-							<SearchInput value={search} onChange={setSearch} debounceMs={300} placeholder="Cari soal..." />
-						</div>
-						<Select
-							value={categoryFilter}
-							onValueChange={(value) => {
-								if (isCategoryFilter(value)) setCategoryFilter(value);
-							}}
-						>
-							<SelectTrigger className="w-28">
-								<SelectValue placeholder="Kategori" />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value="all">Semua</SelectItem>
-								{Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => (
-									<SelectItem key={value} value={value}>
-										{label}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-						<Select
-							value={typeFilter}
-							onValueChange={(value) => {
-								if (isTypeFilter(value)) setTypeFilter(value);
-							}}
-						>
-							<SelectTrigger className="w-36">
-								<SelectValue placeholder="Tipe" />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value="all">Semua tipe</SelectItem>
-								{Object.entries(QUESTION_TYPE_LABELS).map(([value, label]) => (
-									<SelectItem key={value} value={value}>
-										{label}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					</div>
+					<SearchInput
+						value={search}
+						onChange={setSearch}
+						debounceMs={300}
+						placeholder="Cari soal..."
+						className="shrink-0"
+						onReset={search || categoryFilter !== "all" || typeFilter !== "all" ? resetFilters : undefined}
+						filters={
+							<FilterMenu
+								fields={[
+									{
+										key: "category",
+										label: "Kategori",
+										value: categoryFilter,
+										onValueChange: (value) => {
+											if (isCategoryFilter(value)) setCategoryFilter(value);
+										},
+										options: SUBJECT_CATEGORY_OPTIONS,
+									},
+									{
+										key: "type",
+										label: "Tipe",
+										value: typeFilter,
+										onValueChange: (value) => {
+											if (isTypeFilter(value)) setTypeFilter(value);
+										},
+										options: Object.entries(QUESTION_TYPE_SHORT_LABELS).map(([value, label]) => ({ value, label })),
+									},
+								]}
+							/>
+						}
+					/>
 
-					<div ref={scrollRef} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto">
+					<div ref={scrollRef} onScroll={handleScroll} className="-mx-1 min-h-0 flex-1 overflow-y-auto">
 						{isPending ? (
 							<div className="text-muted-foreground flex items-center justify-center py-8">
 								<Spinner />
@@ -160,47 +156,59 @@ export function AdminQuestionPickerDialog({
 								</EmptyHeader>
 							</Empty>
 						) : (
-							<div className="space-y-2">
+							<div className="divide-y">
 								{questions.map((question) => {
 									const isAttached = attachedIdSet.has(question.id);
+									const text = extractTextFromTiptap(question.content);
+									const hasImage = hasTiptapImage(question.content);
 									return (
-										<Item
+										<button
 											key={question.id}
-											variant="outline"
-											size="sm"
-											selected={isAttached}
-											aria-disabled={isAttached}
-											className="flex-nowrap items-start text-left"
+											type="button"
+											disabled={isAttached || isAttaching}
+											onClick={() => handleAttach(question.id)}
+											aria-label={isAttached ? attachedLabel(question.id) : `Tambah soal #${question.id}`}
+											className={cn(
+												"group hover:bg-muted focus-visible:bg-muted flex w-full cursor-(--cursor-interactive) items-center gap-3 px-3 py-2.5 text-left outline-none disabled:cursor-default disabled:hover:bg-transparent",
+												isAttached && "opacity-60",
+											)}
 										>
-											<button
-												type="button"
-												disabled={isAttached || isAttaching}
-												onClick={() => handleAttach(question.id)}
-												aria-label={isAttached ? attachedLabel(question.id) : `Tambah soal #${question.id}`}
-												className="flex min-w-0 flex-1 items-start gap-3 text-left disabled:cursor-default"
-											>
-												<div className="min-w-0 flex-1 space-y-1">
-													<div className="line-clamp-2 min-w-0 text-sm [&_*]:!m-0 [&_p]:line-clamp-2">
-														<TiptapRenderer content={question.content} />
-													</div>
-													<div className="flex flex-wrap items-center gap-1.5">
-														<Badge variant={QUESTION_TYPE_BADGE[question.type]}>
-															{QUESTION_TYPE_LABELS[question.type]}
-														</Badge>
-														<span className="text-muted-foreground text-meta font-mono">#{question.id}</span>
+											<TableRowStack
+												className="flex-1"
+												title={
+													<span className="line-clamp-2">
+														{text || (hasImage ? "Soal ini hanya berisi gambar" : "(Konten kosong)")}
+													</span>
+												}
+												subtitle={
+													<>
+														<span className="font-mono">#{question.id}</span>
+														<span aria-hidden>·</span>
+														<span>{QUESTION_TYPE_SHORT_LABELS[question.type]}</span>
+														{text && hasImage && (
+															<>
+																<span aria-hidden>·</span>
+																<span className="inline-flex items-center gap-1">
+																	<ImageIcon className="size-3.5" />
+																	Bergambar
+																</span>
+															</>
+														)}
 														{question.tags?.slice(0, 3).map((tag) => (
-															<Badge key={tag} variant="secondary">
+															<Badge key={tag} variant="outline">
 																{tag}
 															</Badge>
 														))}
-														{question.tags && question.tags.length > 3 && (
-															<span className="text-muted-foreground text-xs">+{question.tags.length - 3}</span>
-														)}
-													</div>
-												</div>
-												{isAttached && <CheckCircleIcon className="size-4 shrink-0 text-green-800" weight="fill" />}
-											</button>
-										</Item>
+														{question.tags && question.tags.length > 3 && <span>+{question.tags.length - 3}</span>}
+													</>
+												}
+											/>
+											{isAttached ? (
+												<CheckCircleIcon className="size-5 shrink-0 text-green-800" weight="fill" />
+											) : (
+												<PlusIcon className="text-muted-foreground group-hover:text-foreground size-5 shrink-0" />
+											)}
+										</button>
 									);
 								})}
 								{isFetchingNextPage && (

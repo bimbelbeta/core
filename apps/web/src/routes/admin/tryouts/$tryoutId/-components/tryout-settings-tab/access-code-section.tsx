@@ -15,6 +15,7 @@ import {
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Copyable } from "@/components/ui/copyable";
+import { DateTimePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
@@ -28,7 +29,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 	const [label, setLabel] = useState("");
 	const [code, setCode] = useState("");
 	const [maxUses, setMaxUses] = useState("");
-	const [expiresAt, setExpiresAt] = useState("");
+	const [expiresAt, setExpiresAt] = useState<Date | null>(null);
 
 	const accessCodesQuery = useQuery(
 		orpc.admin.tryout.listAccessCodes.queryOptions({
@@ -43,7 +44,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 				setLabel("");
 				setCode("");
 				setMaxUses("");
-				setExpiresAt("");
+				setExpiresAt(null);
 				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.tryout.listAccessCodes.queryKey({ input: { id: tryoutId } }),
 				});
@@ -80,7 +81,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 			label: label.trim() || undefined,
 			code: code.trim() || undefined,
 			maxUses: parsedMaxUses,
-			expiresAt: expiresAt || undefined,
+			expiresAt: expiresAt?.toISOString(),
 		});
 	};
 
@@ -115,12 +116,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 						/>
 					</AdminFieldRow>
 					<AdminFieldRow label="Kadaluarsa" htmlFor="access-code-expires-at" optional>
-						<Input
-							id="access-code-expires-at"
-							type="datetime-local"
-							value={expiresAt}
-							onChange={(event) => setExpiresAt(event.target.value)}
-						/>
+						<DateTimePicker id="access-code-expires-at" value={expiresAt} onValueChange={setExpiresAt} />
 					</AdminFieldRow>
 					<div className="flex items-center justify-end gap-1">
 						<Button

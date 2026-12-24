@@ -8,10 +8,10 @@ import {
 	AdminPageRoot,
 	AdminTitleSkeleton,
 } from "@/components/admin/admin-page";
-import { AdminTableToolbar } from "@/components/admin/admin-table-toolbar";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
 import { CreateContentDialog, DeleteContentDialog, EditContentDialog } from "../-components/content-dialogs";
@@ -93,11 +93,10 @@ function RouteComponent() {
 			</AdminPageHeader>
 
 			<AdminPageContent>
-				<AdminTableToolbar
-					searchValue={searchQuery}
-					onSearchChange={(value) => updateSearch({ q: value })}
-					searchPlaceholder="Cari konten..."
-					onReset={searchQuery ? () => updateSearch({ q: "" }) : undefined}
+				<SearchInput
+					value={searchQuery}
+					onChange={(value) => updateSearch({ q: value })}
+					placeholder="Cari konten..."
 				/>
 
 				<ContentsList

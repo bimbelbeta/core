@@ -17,7 +17,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
-import { localDateFromISO } from "@/lib/format-date";
+import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { TryoutStatusSelect } from "./tryout-status-select";
@@ -56,7 +56,7 @@ export function AddTryoutDialog({
 				category: value.category,
 				status: value.status,
 				startsAt: dateRange ? localDateFromISO(dateRange[0]).toISOString() : undefined,
-				endsAt: dateRange ? localDateFromISO(dateRange[1]).toISOString() : undefined,
+				endsAt: dateRange ? localEndOfDayFromISO(dateRange[1]).toISOString() : undefined,
 			});
 		},
 		validators: {

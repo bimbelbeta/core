@@ -174,6 +174,7 @@ describe.skipIf(!enabled)("user feature", () => {
 			expect(listed?.user.createdAt).toBeInstanceOf(Date);
 			expect(listed?.user.createdAt).toEqual(registeredUser!.createdAt);
 		} finally {
+			await db.delete(tryoutAttempt).where(eq(tryoutAttempt.tryoutId, createdTryout!.id));
 			await db.delete(tryout).where(eq(tryout.id, createdTryout!.id));
 		}
 	});

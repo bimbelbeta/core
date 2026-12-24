@@ -113,7 +113,7 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 								</Button>
 								<RetakeButton
 									tryoutId={attempt.tryout.id}
-									disabled={isOpenByTryoutId.get(attempt.tryout.id) === false}
+									disabled={!isOpenByTryoutId.get(attempt.tryout.id)}
 									size="sm"
 									className="flex-1 sm:flex-none"
 								/>

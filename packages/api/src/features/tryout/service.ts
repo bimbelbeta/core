@@ -6,9 +6,11 @@ import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import {
 	buildDateIdCursorPage,
 	buildIdCursorPage,
+	buildOrderIdCursorPage,
 	buildRankingCursorPage,
 	decodeDateIdPage,
 	decodeIdPage,
+	decodeOrderIdPage,
 	decodeRankingPage,
 } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
@@ -407,6 +409,13 @@ export function createTryoutService({
 		},
 
 		async removeTryout(input: { id: number }) {
+			if (await tryoutRepository.hasAttemptsByTryoutId(input.id)) {
+				throw new DomainError(
+					"BAD_REQUEST",
+					"Tryout ini sudah dikerjakan siswa. Arsipkan agar hasilnya tetap tersimpan.",
+				);
+			}
+
 			const removed = await tryoutRepository.deleteTryout(input.id);
 			if (!removed) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 			return { message: "Tryout berhasil dihapus" };
@@ -453,53 +462,36 @@ export function createTryoutService({
 		},
 
 		async getAttempts(input: PaginatedByTryoutInput) {
-			const { limit, backward: isBackward, cursorId, hasCursor } = decodeIdPage(input, 10);
+			const { limit, backward: isBackward, cursorOrderId, hasCursor } = decodeOrderIdPage(input, 10);
 
 			const rows = await tryoutRepository.getAttemptsWithUsersByTryoutId(input.id, {
 				limit,
 				backward: isBackward,
-				cursorId,
+				cursor: cursorOrderId,
 			});
+			const { items: pagedItems, pageInfo } = buildOrderIdCursorPage(rows, limit, isBackward, hasCursor);
 
-			const mappedRows = rows.map((row) => ({
-				id: row.attempt.id,
-				attempt: { ...row.attempt, score: row.attempt.score, rank: null },
-				user: row.user,
-			}));
-
-			const { items: pagedItems, pageInfo } = buildIdCursorPage(mappedRows, limit, isBackward, hasCursor);
-			const attemptIds = pagedItems.map((row) => row.id);
 			const subtestAttemptsByAttemptId = new Map<number, { subtestId: number; score: number | null }[]>();
-			const rankByAttemptId = new Map<number, number>();
-
-			if (attemptIds.length > 0) {
-				const [subtestAttempts, attemptRanks] = await Promise.all([
-					tryoutRepository.getSubtestAttemptScoresByAttemptIds(attemptIds),
-					tryoutRepository.getAttemptRanksByTryoutId(input.id, attemptIds),
-				]);
-				for (const subtestAttempt of subtestAttempts) {
-					const attempts = subtestAttemptsByAttemptId.get(subtestAttempt.tryoutAttemptId) ?? [];
-					attempts.push({
-						subtestId: subtestAttempt.subtestId,
-						score: subtestAttempt.score,
-					});
-					subtestAttemptsByAttemptId.set(subtestAttempt.tryoutAttemptId, attempts);
-				}
-				for (const attemptRank of attemptRanks) {
-					rankByAttemptId.set(attemptRank.attemptId, attemptRank.rank);
+			if (pagedItems.length > 0) {
+				const subtestAttempts = await tryoutRepository.getSubtestAttemptScoresByAttemptIds(
+					pagedItems.map((row) => row.id),
+				);
+				for (const { tryoutAttemptId, subtestId, score } of subtestAttempts) {
+					const attempts = subtestAttemptsByAttemptId.get(tryoutAttemptId) ?? [];
+					attempts.push({ subtestId, score });
+					subtestAttemptsByAttemptId.set(tryoutAttemptId, attempts);
 				}
 			}
 
-			const items = pagedItems.map((row) => ({
-				...row,
-				attempt: {
-					...row.attempt,
-					rank: rankByAttemptId.get(row.id) ?? null,
-				},
-				subtestAttempts: subtestAttemptsByAttemptId.get(row.id) ?? [],
-			}));
-
-			return { items, pageInfo };
+			return {
+				items: pagedItems.map(({ id, attempt, rank, user }) => ({
+					id,
+					attempt: { ...attempt, rank },
+					user,
+					subtestAttempts: subtestAttemptsByAttemptId.get(id) ?? [],
+				})),
+				pageInfo,
+			};
 		},
 
 		async exportAttempts(input: { id: number; includeRetakes?: boolean }) {
@@ -764,9 +756,9 @@ export function createTryoutService({
 			const { items, pageInfo } = buildDateIdCursorPage(rows, limit, isBackward, hasCursor);
 
 			return {
-				items: items.map((tryout) => ({
+				items: items.map(({ status, ...tryout }) => ({
 					...tryout,
-					isOpen: availabilityOf(tryout, now) === "open",
+					isOpen: isTryoutOpen({ ...tryout, status }, now),
 				})),
 				pageInfo,
 			};
@@ -776,7 +768,7 @@ export function createTryoutService({
 			const now = new Date();
 			const rows = await tryoutRepository.getActiveAttemptsByUserId(caller.id, now);
 			return rows.flatMap((row) => {
-				if (row.tryout?.status !== "published") return [];
+				if (!row.tryout) return [];
 				const tryoutData = row.tryout;
 				const completedSubtestIds = new Set(
 					row.subtestAttempts
@@ -819,16 +811,19 @@ export function createTryoutService({
 		},
 
 		async getTryoutPreview(input: { id: number }, caller: Session["user"]) {
-			const [tryoutData, attempt] = await Promise.all([
-				tryoutRepository.getPublishedTryoutPreviewById(input.id),
+			const [tryoutRow, attempt] = await Promise.all([
+				tryoutRepository.getTryoutPreviewById(input.id),
 				tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id),
 			]);
-			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
-
 			const visibleAttempt = attempt && !attempt.isRevoked ? attempt : null;
+			if (!tryoutRow || (tryoutRow.status !== "published" && !visibleAttempt)) {
+				throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
+			}
+
+			const { status, ...tryoutData } = tryoutRow;
 			return {
 				...tryoutData,
-				isOpen: availabilityOf(tryoutData, new Date()) === "open",
+				isOpen: isTryoutOpen({ ...tryoutData, status }),
 				attemptId: visibleAttempt?.id ?? null,
 				attemptNumber: visibleAttempt?.attemptNumber ?? null,
 				attemptStatus: visibleAttempt?.status ?? null,
@@ -837,11 +832,14 @@ export function createTryoutService({
 
 		async getTryout(input: { id: number }, caller: Session["user"]) {
 			const [tryoutData, initialAttempt] = await Promise.all([
-				tryoutRepository.getPublishedTryoutWithSubtestsById(input.id),
+				tryoutRepository.getTryoutWithSubtestsById(input.id),
 				tryoutRepository.getAttemptWithSubtestAttemptsByTryoutIdAndUserId(input.id, caller.id),
 			]);
-			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
-			if (!initialAttempt || initialAttempt.isRevoked) {
+			const hasAttempt = initialAttempt !== undefined && !initialAttempt.isRevoked;
+			if (!tryoutData || (tryoutData.status !== "published" && !hasAttempt)) {
+				throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
+			}
+			if (!hasAttempt) {
 				throw new DomainError("UNAUTHORIZED", "Gagal menemukan pengerjaan tryout.");
 			}
 
@@ -991,14 +989,12 @@ export function createTryoutService({
 			input: { id: number; limit?: number; after?: string; before?: string; search?: string; universityId?: number },
 			caller: Session["user"],
 		) {
-			const [tryoutData, myRankRow] = await Promise.all([
-				tryoutRepository.getTryoutById(input.id),
-				tryoutRepository.getRankingByTryoutIdAndUserId(input.id, caller.id),
-			]);
-			if (!tryoutData || tryoutData.status === "draft") {
-				throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
-			}
+			const myRankRow = await tryoutRepository.getRankingByTryoutIdAndUserId(input.id, caller.id);
 			if (!myRankRow) {
+				const tryoutData = await tryoutRepository.getTryoutById(input.id);
+				if (!tryoutData || tryoutData.status === "draft") {
+					throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+				}
 				return {
 					items: [],
 					myRank: null,
@@ -1078,10 +1074,13 @@ export function createTryoutService({
 
 		async startTryout(input: StartTryoutInput, caller: Session["user"]) {
 			const [tryoutData, initialAttempt] = await Promise.all([
-				tryoutRepository.getPublishedTryoutWithSubtestsById(input.id),
+				tryoutRepository.getTryoutWithSubtestsById(input.id),
 				tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id),
 			]);
 			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+			if (tryoutData.status !== "published") {
+				throw new DomainError("NOT_FOUND", "Tryout ini sudah ditutup, jadi tidak bisa dimulai.");
+			}
 
 			const now = new Date();
 			const availability = availabilityOf(tryoutData, now);

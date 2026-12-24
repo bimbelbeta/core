@@ -4,7 +4,6 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { type } from "arktype";
 import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";
-import { InlineError } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -15,15 +14,12 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
-import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
 import { useNow } from "@/hooks/use-now";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import { StudyProgramField, UniversityField } from "./target-fields";
 
 const TIME_ELAPSED_BEFORE_SHOWING_AGAIN = 1000 * 60 * 5;
 
@@ -152,13 +148,6 @@ export function TargetSelectionForm({
 			});
 		},
 	});
-	const {
-		data: universities,
-		isPending,
-		isLoadingError,
-		refetch,
-	} = useQuery(orpc.university.list.queryOptions({ input: {} }));
-
 	return (
 		<form.AppForm>
 			<form.Form className="flex min-h-0 flex-1 flex-col">
@@ -171,45 +160,14 @@ export function TargetSelectionForm({
 						}}
 					>
 						{(field) => (
-							<div className="space-y-2">
-								<Label htmlFor={field.name}>
-									Universitas
-									{isPending && <Spinner className="inline size-3" />}
-								</Label>
-								<Select
-									value={(universities && field.state.value?.toString()) ?? ""}
-									onValueChange={(value) => {
-										const prevUniversityId = field.state.value;
-										field.handleChange(Number.parseInt(value, 10));
-										form.setFieldValue("studyProgramId", null);
-										if (prevUniversityId) {
-											queryClient.removeQueries({
-												queryKey: orpc.university.listProgramsByUniversity.queryKey({
-													input: { universityId: prevUniversityId },
-												}),
-											});
-										}
-									}}
-									disabled={!universities?.items.length}
-								>
-									<SelectTrigger id={field.name} className="w-full">
-										<SelectValue placeholder="Pilih universitas" />
-									</SelectTrigger>
-									<SelectContent>
-										{universities?.items?.map((uni) => (
-											<SelectItem key={uni.id} value={uni.id.toString()}>
-												{uni.name}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-								{isLoadingError && <InlineError title="Daftar universitas gagal dimuat" onRetry={refetch} />}
-								{universities?.items && universities.items.length < 1 && (
-									<Typography variant="caption" tone="destructive">
-										Belum ada daftar universitas. Coba muat ulang halaman nanti.
-									</Typography>
-								)}
-							</div>
+							<UniversityField
+								name={field.name}
+								value={field.state.value}
+								onChange={(universityId) => {
+									field.handleChange(universityId);
+									form.setFieldValue("studyProgramId", null);
+								}}
+							/>
 						)}
 					</form.Field>
 
@@ -255,60 +213,5 @@ export function TargetSelectionForm({
 				</DialogFooter>
 			</form.Form>
 		</form.AppForm>
-	);
-}
-
-function StudyProgramField({
-	universityId,
-	name,
-	value,
-	onChange,
-}: {
-	universityId: number | null;
-	name: string;
-	value: number | null;
-	onChange: (value: number) => void;
-}) {
-	const {
-		data: studyPrograms,
-		isFetching,
-		isLoadingError,
-		refetch,
-	} = useQuery(
-		orpc.university.listProgramsByUniversity.queryOptions({
-			input: { universityId: universityId ?? 0 },
-			enabled: universityId !== null,
-		}),
-	);
-
-	return (
-		<div className="space-y-2">
-			<Label htmlFor={name}>
-				Program studi
-				{isFetching && <Spinner className="inline size-3" />}
-			</Label>
-			<Select
-				value={(studyPrograms && value?.toString()) ?? ""}
-				onValueChange={(val) => onChange(Number.parseInt(val, 10))}
-				disabled={isFetching || !studyPrograms?.items}
-			>
-				<SelectTrigger id={name} className="w-full">
-					<SelectValue placeholder={universityId === null ? "Pilih universitas dulu" : "Pilih program studi"} />
-				</SelectTrigger>
-				<SelectContent>
-					{studyPrograms?.items?.map((program) => (
-						<SelectItem key={program.id} value={program.id.toString()}>
-							{program.name}
-						</SelectItem>
-					))}
-				</SelectContent>
-			</Select>
-			{isLoadingError && <InlineError title="Daftar program studi gagal dimuat" onRetry={refetch} />}
-			{studyPrograms?.items && studyPrograms.items.length < 1 && (
-				<Typography variant="caption" tone="destructive">
-					Belum ada daftar program studi untuk universitas ini. Pilih universitas lain atau coba lagi nanti.
-				</Typography>
-			)}
-		</div>
 	);
 }
