@@ -47,7 +47,7 @@ const getStatusConfig = (status: string) => {
 		case "ongoing":
 			return { variant: "warning" as const, label: "Berlangsung" };
 		default:
-			return { variant: "outline" as const, label: "Belum Mulai" };
+			return { variant: "outline" as const, label: "Belum mulai" };
 	}
 };
 
@@ -89,7 +89,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 			title={
 				<span className="flex items-center gap-2">
 					<UserIcon className="size-4" />
-					Daftar Percobaan
+					Daftar percobaan
 				</span>
 			}
 			description="Riwayat pengerjaan tryout oleh peserta"
@@ -99,7 +99,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 				<AdminTable>
 					<AdminTableHeader>
 						<AdminTableHead className="w-20">Peringkat</AdminTableHead>
-						<AdminTableHead>User</AdminTableHead>
+						<AdminTableHead>Peserta</AdminTableHead>
 						<AdminTableHead className="w-28">Status</AdminTableHead>
 						<AdminTableHead className="w-24">Skor</AdminTableHead>
 						{subtests.map((subtest) => (
@@ -137,8 +137,8 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 											{attempt.rank === null || attempt.rank === undefined ? (
 												<span className="text-muted-foreground text-meta">-</span>
 											) : (
-												<span className="text-foreground flex size-7 items-center justify-center rounded-full bg-neutral-200/60 text-xs font-semibold tabular-nums">
-													{attempt.rank === null ? "–" : formatCount(attempt.rank)}
+												<span className="text-foreground flex h-7 w-fit min-w-7 items-center justify-center rounded-full bg-neutral-200/60 px-1.5 text-xs font-semibold tabular-nums">
+													{formatCount(attempt.rank)}
 												</span>
 											)}
 										</AdminTableCell>
@@ -176,7 +176,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 															: "text-foreground",
 													)}
 												>
-													{attempt.score ?? "-"}
+													{attempt.score === null || attempt.score === undefined ? "-" : formatCount(attempt.score)}
 												</span>
 											</div>
 										</AdminTableCell>
@@ -193,7 +193,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 																: "text-foreground",
 														)}
 													>
-														{subtestScore ?? "-"}
+														{subtestScore === null || subtestScore === undefined ? "-" : formatCount(subtestScore)}
 													</span>
 												</AdminTableCell>
 											);

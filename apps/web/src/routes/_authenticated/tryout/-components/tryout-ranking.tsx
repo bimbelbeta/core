@@ -230,7 +230,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 		<Card variant="section">
 			<div className="flex flex-col gap-3">
 				<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
-					Papan Peringkat {title}
+					Papan peringkat {title}
 				</Typography>
 				<SearchInput
 					value={search}
@@ -247,8 +247,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								}
 							: undefined
 					}
-					placeholder="Cari nama peserta"
-					aria-label="Cari nama peserta"
+					placeholder="Cari peserta"
 					filters={
 						level === "utbk" && (
 							<Select

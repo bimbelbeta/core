@@ -39,9 +39,9 @@ function RouteComponent() {
 
 				<section className="flex flex-col gap-4">
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-						<Typography variant="subtitle1" as="h1" weight="bold">
-							Berikut Hasil Tryoutmu!
-						</Typography>
+						<div className="flex h-7.5 items-center">
+							<Skeleton className="h-6 w-64 max-w-full" />
+						</div>
 						<Button variant="outline-secondary" disabled className="max-sm:flex-1">
 							<ArrowCounterClockwiseIcon className="size-4" weight="bold" />
 							Kerjakan ulang
@@ -112,7 +112,7 @@ function RouteComponent() {
 	}
 
 	const isTka = data.tryout.category !== "utbk";
-	const unit = isTka ? "Mapel TKA" : "Subtes";
+	const unit = isTka ? "mapel" : "subtest";
 	const subtestAttempts = new Map(data.subtestAttempts.map((attempt) => [attempt.subtestId, attempt]));
 	const subtests = data.tryout.subtests.map((subtest, index) => {
 		const attempt = subtestAttempts.get(subtest.id);
@@ -121,9 +121,9 @@ function RouteComponent() {
 			number: index + 1,
 			score: attempt?.score ?? 0,
 			correctLabel: isTka
-				? `${formatCount(attempt?.correctCount ?? 0)} / ${formatCount(attempt?.questionCount ?? 0)} Benar`
+				? `${formatCount(attempt?.correctCount ?? 0)} / ${formatCount(attempt?.questionCount ?? 0)} benar`
 				: null,
-			durationLabel: `${formatCount(subtest.duration)} Menit`,
+			durationLabel: `${formatCount(subtest.duration)} menit`,
 		};
 	});
 
@@ -141,17 +141,22 @@ function RouteComponent() {
 			<section className="flex flex-col gap-4">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<Typography variant="subtitle1" as="h1" weight="bold">
-						Berikut Hasil Tryoutmu!
+						{data.tryout.title}
 					</Typography>
 					<div className="flex flex-wrap items-center gap-2 sm:gap-3">
 						<AttemptSelector attemptId={attemptId} />
-						<RetakeButton tryoutId={data.tryout.id} disabled={!data.tryout.isOpen} withIcon className="max-sm:flex-1" />
+						<RetakeButton
+							tryoutId={data.tryout.id}
+							disabled={!data.tryout.isOpen}
+							withIcon
+							className="max-sm:flex-auto"
+						/>
 					</div>
 				</div>
 				{data.isRetake && (
 					<Card variant="row" tone="primary">
 						<InfoIcon weight="fill" className="text-primary-700 size-5 shrink-0" />
-						Hasil pengerjaan ulang bersifat latihan dan tidak mempengaruhi peringkat resmi pada Leaderboard.
+						Hasil pengerjaan ulang bersifat latihan dan tidak mempengaruhi peringkat resmi di papan peringkat.
 					</Card>
 				)}
 				<div className="grid grid-cols-2 gap-3 sm:gap-4">
@@ -175,7 +180,7 @@ function RouteComponent() {
 					<Typography variant="subtitle2" as="h2" weight="bold">
 						Pembahasan per {unit}
 					</Typography>
-					<Typography tone="muted">Buka untuk melihat jawaban dan pembahasan tiap {unit.toLowerCase()}</Typography>
+					<Typography tone="muted">Buka untuk melihat jawaban dan pembahasan tiap {unit}</Typography>
 				</div>
 
 				<Card variant="flush" className="max-sm:hidden">
@@ -248,7 +253,7 @@ function AttemptSelector({ attemptId }: { attemptId: number }) {
 			value={attemptId.toString()}
 			onValueChange={(value) => navigate({ to: "/tryout/results/$attemptId", params: { attemptId: value } })}
 		>
-			<SelectTrigger aria-label="Pilih percobaan" className="h-10 max-sm:flex-1 sm:w-56">
+			<SelectTrigger aria-label="Pilih percobaan" className="h-10 max-sm:flex-auto sm:w-56">
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>

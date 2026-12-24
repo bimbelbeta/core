@@ -21,7 +21,7 @@ export function createCreditService({ creditRepository }: CreditServiceDependenc
 
 			return creditRepository.transaction(async (creditRepository) => {
 				const targetUser = await creditRepository.lockCreditBalanceByUserId(input.userId);
-				if (!targetUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+				if (!targetUser) throw new DomainError("NOT_FOUND", "Pengguna tidak ditemukan");
 
 				const previousBalance = targetUser.tryoutCredits;
 				if (previousBalance + input.amount < 0) {
@@ -33,7 +33,7 @@ export function createCreditService({ creditRepository }: CreditServiceDependenc
 					amount: input.amount,
 					note,
 				});
-				if (!write) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+				if (!write) throw new DomainError("NOT_FOUND", "Pengguna tidak ditemukan");
 
 				return {
 					userId: input.userId,
@@ -49,7 +49,7 @@ export function createCreditService({ creditRepository }: CreditServiceDependenc
 				creditRepository.getCreditSummaryByUserId(input.userId),
 				creditRepository.getCreditHistoryByUserId(input.userId),
 			]);
-			if (!targetUser) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+			if (!targetUser) throw new DomainError("NOT_FOUND", "Pengguna tidak ditemukan");
 
 			return { user: targetUser, history };
 		},

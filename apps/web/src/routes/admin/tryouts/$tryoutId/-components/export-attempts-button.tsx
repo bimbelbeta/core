@@ -61,7 +61,7 @@ export function ExportAttemptsButton({ tryoutId }: { tryoutId: number }) {
 				}
 			>
 				<DownloadSimpleIcon />
-				Ekspor Hasil CSV atau XLSX
+				Ekspor hasil
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
 				<DropdownMenuItem onSelect={() => exportMutation.mutate("csv")}>

@@ -90,7 +90,7 @@ export function AddTryoutDialog({
 					<form.Form className="flex min-h-0 flex-1 flex-col">
 						<DialogBody>
 							<form.AppField name="title">
-								{(field) => <field.TextField label="Judul" placeholder="Judul Tryoutmu..." />}
+								{(field) => <field.TextField label="Judul" placeholder="Judul tryoutmu..." />}
 							</form.AppField>
 							<form.AppField name="description">
 								{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi tryout..." rows={3} />}

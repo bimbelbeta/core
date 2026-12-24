@@ -3,9 +3,9 @@ import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const QUESTION_TYPE_OPTIONS = [
-	{ value: "multiple_choice", label: "Pilihan Ganda" },
-	{ value: "multiple_choice_complex", label: "Pilihan Ganda Kompleks" },
-	{ value: "essay", label: "Isian" },
+	{ value: "multiple_choice", label: "Pilihan ganda" },
+	{ value: "multiple_choice_complex", label: "Pilihan ganda kompleks" },
+	{ value: "essay", label: "Esai" },
 ] as const satisfies readonly { value: QuestionType; label: string }[];
 
 export function QuestionTypeSwitcher({

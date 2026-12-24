@@ -15,6 +15,7 @@ function CreateQuestionPage() {
 		navigate({
 			to: "/admin/tryouts/$tryoutId",
 			params: { tryoutId },
+			ignoreBlocker: true,
 			search: { tab: "subtests", subtest: subtestId },
 		});
 

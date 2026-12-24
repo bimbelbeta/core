@@ -19,7 +19,7 @@ export function PremiumHeader() {
 					<PageBannerPill>
 						<CoinsIcon weight="fill" className="text-yellow-300" />
 						<span className="tabular-nums">
-							Kredit Tryout: <strong>{formatCount(creditBalance)}</strong>
+							Kredit tryout: <strong>{formatCount(creditBalance)}</strong>
 						</span>
 					</PageBannerPill>
 				)}

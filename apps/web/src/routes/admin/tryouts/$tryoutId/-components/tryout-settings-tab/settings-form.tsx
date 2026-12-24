@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useEffect, useMemo, useRef } from "react";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
+import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker, toISODate } from "@/components/ui/date-picker";
 import { toast } from "@/components/ui/toast";
@@ -14,8 +15,6 @@ import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
-import { FormStateNotifier } from "./form-state";
-import type { TryoutSettingsFormState } from "./form-state";
 
 interface TryoutSettingsTabProps {
 	tryout: {
@@ -28,7 +27,6 @@ interface TryoutSettingsTabProps {
 		endsAt: Date | null;
 	};
 	onUpdate: () => void;
-	onFormStateChange?: (state: TryoutSettingsFormState) => void;
 }
 
 const statusHints: Record<TryoutStatusValue, string> = {
@@ -37,7 +35,7 @@ const statusHints: Record<TryoutStatusValue, string> = {
 	draft: "Tryout masih dalam pengembangan",
 };
 
-export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: TryoutSettingsTabProps) {
+export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) {
 	const formValues = useMemo(() => {
 		const startsAt = toISODate(tryout.startsAt ? new Date(tryout.startsAt) : null);
 		const endsAt = toISODate(tryout.endsAt ? new Date(tryout.endsAt) : null);
@@ -100,22 +98,21 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 
 		if (hasChanged) {
 			prevFormValuesRef.current = formValues;
-			form.reset(formValues);
+			// Publishing from the page header changes only the status, so the other edits stay.
+			const isPublishedFromHeader =
+				prev.status !== formValues.status &&
+				prev.title === formValues.title &&
+				prev.description === formValues.description &&
+				form.state.values.status !== formValues.status;
+			if (isPublishedFromHeader) form.setFieldValue("status", formValues.status);
+			else form.reset(formValues);
 		}
 	}, [form, formValues]);
 
 	return (
 		<form.AppForm>
-			<form.Form id="tryout-settings-form">
-				<form.Subscribe
-					selector={(state) => ({
-						isDirty: state.isDirty,
-						canSubmit: state.canSubmit,
-						isSubmitting: state.isSubmitting,
-					})}
-				>
-					{(state) => <FormStateNotifier state={state} onFormStateChange={onFormStateChange} />}
-				</form.Subscribe>
+			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
+			<form.Form>
 				<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
 					<AdminFormShell>
 						<div className="flex flex-col gap-4">
@@ -156,16 +153,22 @@ export function TryoutSettingsTab({ tryout, onUpdate, onFormStateChange }: Tryou
 									</AdminFieldRow>
 								)}
 							</form.Field>
-							<form.Subscribe selector={(state) => ({ isDirty: state.isDirty, isSubmitting: state.isSubmitting })}>
-								{({ isDirty, isSubmitting }) => (
+							<form.Subscribe
+								selector={(state) => ({
+									isDirty: !state.isDefaultValue,
+									canSubmit: state.canSubmit,
+									isSubmitting: state.isSubmitting,
+								})}
+							>
+								{({ isDirty, canSubmit, isSubmitting }) => (
 									<div className="flex items-center justify-end gap-1">
 										<Button type="button" variant="outline" size="xs" disabled={!isDirty} onClick={() => form.reset()}>
 											<ArrowCounterClockwiseIcon className="size-3.5" />
 											Batalkan
 										</Button>
-										<Button type="submit" size="xs" isPending={isSubmitting} disabled={!isDirty}>
+										<Button type="submit" size="xs" isPending={isSubmitting} disabled={!isDirty || !canSubmit}>
 											<FloppyDiskIcon className="size-3.5" />
-											Simpan
+											Simpan perubahan
 										</Button>
 									</div>
 								)}

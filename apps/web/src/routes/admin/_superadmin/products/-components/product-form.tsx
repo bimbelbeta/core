@@ -3,6 +3,7 @@ import type { ProductType, ProductVariant } from "@bimbelbeta/contract/common/en
 import { FloppyDiskIcon, XIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
+import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
@@ -36,10 +37,10 @@ const typeOptions = [
 
 const subscriptionVariantOptions = [
 	{ value: "monthly", label: "Bulanan" },
-	{ value: "fixed_date", label: "Tanggal Tetap" },
+	{ value: "fixed_date", label: "Tanggal tetap" },
 ];
 
-const productVariantOptions = [{ value: "credits", label: "Credits" }];
+const productVariantOptions = [{ value: "credits", label: "Kredit" }];
 
 const monthOptions = months.map((month) => ({ value: String(month.value), label: month.label }));
 
@@ -118,7 +119,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 				if (data.variant === "credits" && (typeof data.credits !== "number" || data.credits < 1)) {
 					return ctx.reject({
 						path: ["credits"],
-						message: "Jumlah credits minimal 1",
+						message: "Jumlah kredit minimal 1",
 					});
 				}
 				if (data.variant === "monthly" && (typeof data.durationDays !== "number" || data.durationDays < 1)) {
@@ -143,6 +144,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 
 	return (
 		<form.AppForm>
+			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
 			<form.Form className="flex flex-col gap-4">
 				<form.AppField name="name">
 					{(field) => <field.TextField label="Nama produk" placeholder="Contoh: Premium Package" />}

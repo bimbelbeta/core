@@ -30,7 +30,7 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
 import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subject-list";
 import { formatDateMedium } from "@/lib/format-date";
-import { gradeLabel } from "@/lib/formatter";
+import { formatCount, gradeLabel } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { createMeta } from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
@@ -81,7 +81,7 @@ function RouteComponent() {
 				actions={
 					isAdmin && (
 						<Button size="xs" onClick={() => setCreateOpen(true)}>
-							Tambah subject
+							Tambah kelas
 						</Button>
 					)
 				}
@@ -181,13 +181,13 @@ function ClassesTableContent({
 			/>
 
 			<AdminTableRoot>
-				<AdminTable>
+				<AdminTable className="table-fixed">
 					<AdminTableHeader>
-						<AdminTableHead>Subject</AdminTableHead>
-						<AdminTableHead className="w-24 text-right">Konten</AdminTableHead>
-						<AdminTableHead className="w-24 text-right">Soal</AdminTableHead>
-						<AdminTableHead className="hidden w-36 text-right sm:table-cell">Diperbarui</AdminTableHead>
-						<AdminTableHead className="text-right">
+						<AdminTableHead className="w-1/2 lg:w-13/25">Kelas</AdminTableHead>
+						<AdminTableHead className="w-1/5 text-right lg:w-3/25">Konten</AdminTableHead>
+						<AdminTableHead className="w-3/20 text-right lg:w-3/25">Soal</AdminTableHead>
+						<AdminTableHead className="hidden w-9/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
+						<AdminTableHead className="w-3/20 text-right lg:w-3/50">
 							<span className="sr-only">Aksi</span>
 						</AdminTableHead>
 					</AdminTableHeader>
@@ -205,7 +205,7 @@ function ClassesTableContent({
 								</Button>
 							) : isAdmin ? (
 								<Button size="xs" onClick={onOpenCreate}>
-									Tambah subject
+									Tambah kelas
 								</Button>
 							) : undefined
 						}
@@ -259,12 +259,12 @@ function SubjectRow({
 				/>
 			</AdminTableCell>
 			<AdminTableCell className="text-right">
-				<span className="tabular-nums">{subject.totalContent}</span>
+				<span className="tabular-nums">{formatCount(subject.totalContent)}</span>
 			</AdminTableCell>
 			<AdminTableCell className="text-right">
-				<span className="tabular-nums">{subject.totalQuestions}</span>
+				<span className="tabular-nums">{formatCount(subject.totalQuestions)}</span>
 			</AdminTableCell>
-			<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
+			<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 				{formatDateMedium(new Date(subject.updatedAt))}
 			</AdminTableCell>
 			<AdminTableCell className="relative z-10 text-right">

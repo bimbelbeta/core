@@ -80,9 +80,7 @@ export function TargetSelectionDialog({ open: controlledOpen, onOpenChange }: Ta
 		<Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && dismiss()}>
 			<DialogContent showCloseButton={true}>
 				<DialogHeader>
-					<DialogTitle>
-						{hasExistingTarget ? "Ubah target Universitas Kamu" : "Set Target Universitas Kamu"}
-					</DialogTitle>
+					<DialogTitle>{hasExistingTarget ? "Ubah target universitas" : "Pilih target universitas"}</DialogTitle>
 				</DialogHeader>
 
 				{open && (

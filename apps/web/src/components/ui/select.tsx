@@ -41,7 +41,7 @@ function Select({
 }
 
 function SelectValue(props: ComponentProps<typeof SelectValuePrimitive>) {
-	return <SelectValuePrimitive className="flex items-center gap-2 truncate" {...props} />;
+	return <SelectValuePrimitive className="block min-w-0 truncate" {...props} />;
 }
 
 function SelectTrigger({

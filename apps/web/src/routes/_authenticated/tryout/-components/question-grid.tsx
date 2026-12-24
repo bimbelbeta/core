@@ -1,4 +1,5 @@
 import { ListIcon, XCircleIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
@@ -9,8 +10,10 @@ import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { isAnswered } from "../-utils/answers";
 
 export function QuestionGridToggle() {
+	const [isOpen, setIsOpen] = useState(false);
+
 	return (
-		<Popover>
+		<Popover open={isOpen} onOpenChange={setIsOpen}>
 			<PopoverTrigger render={<Button size="xs" />}>
 				<ListIcon className="size-5" />
 				Daftar soal
@@ -23,13 +26,13 @@ export function QuestionGridToggle() {
 					</PopoverClose>
 				</div>
 				<Separator className="my-3" />
-				<QuestionGrid />
+				<QuestionGrid onSelect={() => setIsOpen(false)} />
 			</PopoverContent>
 		</Popover>
 	);
 }
 
-function QuestionGrid() {
+function QuestionGrid({ onSelect }: { onSelect: () => void }) {
 	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
 	const { questions } = useExamQuestions();
 	const setCurrentQuestionIndex = useTryoutStore((state) => state.setCurrentQuestionIndex);
@@ -42,7 +45,10 @@ function QuestionGrid() {
 						key={question.id}
 						type="button"
 						aria-current={index === currentQuestionIndex ? "step" : undefined}
-						onClick={() => setCurrentQuestionIndex(index)}
+						onClick={() => {
+							setCurrentQuestionIndex(index);
+							onSelect();
+						}}
 						className={cn(
 							"text-neutral-1000 flex h-10 min-w-11 items-center justify-center rounded-md border tabular-nums transition duration-150 ease-(--ease-out) active:scale-95",
 							question.userAnswer.isDoubtful

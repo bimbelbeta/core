@@ -34,11 +34,11 @@ export const Route = createFileRoute("/_authenticated/classes/$subjectId/$conten
 type LessonTab = "video" | "notes" | "latihan-soal";
 
 const ALL_LESSON_TABS = [
-	{ value: "video", label: "Video Materi", to: "/classes/$subjectId/$contentId/video", key: "video" },
-	{ value: "notes", label: "Catatan Materi", to: "/classes/$subjectId/$contentId/notes", key: "note" },
+	{ value: "video", label: "Video materi", to: "/classes/$subjectId/$contentId/video", key: "video" },
+	{ value: "notes", label: "Catatan materi", to: "/classes/$subjectId/$contentId/notes", key: "note" },
 	{
 		value: "latihan-soal",
-		label: "Latihan Soal",
+		label: "Latihan soal",
 		to: "/classes/$subjectId/$contentId/latihan-soal",
 		key: "practiceQuestions",
 	},
@@ -48,7 +48,9 @@ function resolveLessonNavigation(
 	currentTab: LessonTab,
 	data?: { video: unknown; note: unknown; practiceQuestions: unknown },
 ) {
-	const lessonTabs = data ? ALL_LESSON_TABS.filter((tab) => Boolean(data[tab.key])) : ALL_LESSON_TABS;
+	const lessonTabs = data
+		? ALL_LESSON_TABS.filter((tab) => tab.value === currentTab || Boolean(data[tab.key]))
+		: ALL_LESSON_TABS;
 	const currentIndex = lessonTabs.findIndex((tab) => tab.value === currentTab);
 	const nextTab = currentIndex >= 0 ? (lessonTabs[currentIndex + 1]?.to ?? null) : null;
 	return { lessonTabs, nextTab };

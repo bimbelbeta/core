@@ -45,6 +45,7 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 			open={open}
 			onOpenChange={onOpenChange}
 			title="Tambah kelas"
+			submitLabel="Tambah kelas"
 			defaultValues={defaultValues}
 			onSubmit={async (payload) => {
 				await createMutation.mutateAsync(payload);

@@ -148,7 +148,7 @@ export function createQuestionService({
 					tags: input.tags ?? [],
 					essayCorrectAnswer: input.essayCorrectAnswer,
 				});
-				if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat question");
+				if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat soal");
 				if ((input.type === "multiple_choice" || input.type === "multiple_choice_complex") && input.choices) {
 					await questionRepository.createChoices(
 						input.choices.map((choice, index) => ({
@@ -188,7 +188,7 @@ export function createQuestionService({
 			const content = normalizeQuestionContent(input);
 			await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const existing = await questionRepository.getQuestionById(input.id);
-				if (!existing) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
+				if (!existing) throw new DomainError("NOT_FOUND", "Soal tidak ditemukan");
 				const type = input.type ?? existing.type;
 				const isTypeChange = type !== existing.type;
 				const essayCorrectAnswer =
@@ -219,7 +219,7 @@ export function createQuestionService({
 					essayCorrectAnswer,
 					tags: input.tags ?? [],
 				});
-				if (!updated) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
+				if (!updated) throw new DomainError("NOT_FOUND", "Soal tidak ditemukan");
 				if (type === "essay") {
 					if (existingChoices.length > 0) {
 						await questionRepository.deleteChoices(existingChoices.map((choice) => choice.id));
@@ -241,7 +241,7 @@ export function createQuestionService({
 			await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(input.id);
 				const removed = await questionRepository.deleteQuestion(input.id);
-				if (!removed) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
+				if (!removed) throw new DomainError("NOT_FOUND", "Soal tidak ditemukan");
 				await recalculateTryoutScores(tryoutRepository, tryoutIds);
 			});
 		},
@@ -268,7 +268,7 @@ export function createQuestionService({
 		async createChoice(input: { questionId: number; content: string; isCorrect: boolean }) {
 			return await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const parentQuestion = await questionRepository.getQuestionById(input.questionId);
-				if (!parentQuestion) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
+				if (!parentQuestion) throw new DomainError("NOT_FOUND", "Soal tidak ditemukan");
 				const usedCodes = new Set(
 					(await questionRepository.getChoicesByQuestionId(input.questionId)).map((choice) => choice.code),
 				);
@@ -332,7 +332,7 @@ export function createQuestionService({
 				questionRepository.getQuestionById(input.id),
 				questionRepository.getChoicesByQuestionId(input.id),
 			]);
-			if (!row) throw new DomainError("NOT_FOUND", "Question tidak ditemukan");
+			if (!row) throw new DomainError("NOT_FOUND", "Soal tidak ditemukan");
 			return {
 				question: {
 					id: row.id,

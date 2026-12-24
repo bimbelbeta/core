@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
+import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -65,7 +66,7 @@ function VideoEditorForm({
 		orpc.admin.content.upsertVideo.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				void queryClient.invalidateQueries({
+				return queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: {
 							contentId,
@@ -103,11 +104,12 @@ function VideoEditorForm({
 			content: isRecord(initialVideo?.content) ? initialVideo.content : {},
 		},
 		onSubmit: async ({ value }) => {
-			saveMutation.mutate({
+			await saveMutation.mutateAsync({
 				id: contentId,
 				videoUrl: value.videoUrl,
 				content: value.content,
 			});
+			form.reset(value);
 		},
 		validators: {
 			onSubmit: type({
@@ -121,6 +123,7 @@ function VideoEditorForm({
 
 	return (
 		<div className="flex flex-col gap-3">
+			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
 			<AdminContentEditorHeader title="Edit video materi">
 				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
 					Simpan

@@ -94,7 +94,7 @@ export function PlanTable() {
 	return (
 		<div className="overflow-x-auto">
 			<div className="grid-cols-plan grid" style={gridStyle}>
-				<div className="flex flex-col border-b px-4 py-3">
+				<div className="sticky left-0 z-10 flex flex-col border-b bg-white px-4 py-3">
 					<Typography variant="subtitle4">Paket</Typography>
 				</div>
 				{plans.map((plan) => {
@@ -138,15 +138,15 @@ export function PlanTable() {
 					);
 				})}
 
-				<div className="text-foreground/80 bg-muted/40 col-span-full border-b px-4 py-2 text-sm font-medium">
-					Yang kamu dapatkan
+				<div className="text-foreground/80 bg-muted/40 col-span-full border-b text-sm font-medium">
+					<span className="sticky left-0 inline-block px-4 py-2">Yang kamu dapatkan</span>
 				</div>
 
 				{rows.map((row, rowIndex) => (
 					<div key={row.label} className="contents">
 						<div
 							className={cn(
-								"text-muted-foreground flex items-center px-4 py-2 text-sm",
+								"text-muted-foreground sticky left-0 z-10 flex items-center bg-white px-4 py-2 text-sm",
 								rowIndex < rows.length - 1 && "border-b",
 							)}
 						>

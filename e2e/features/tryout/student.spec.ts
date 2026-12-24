@@ -17,10 +17,10 @@ test.describe("attempt lifecycle", () => {
 			.getByRole("button", { name: "Kerjakan tryout" })
 			.click();
 		await page.getByRole("button", { name: "Mulai", exact: true }).click();
+		await page.getByRole("alertdialog").getByRole("button", { name: "Mulai sekarang" }).click();
 
-		await expect(page.getByRole("heading", { name: "Matematika SMP" })).toBeVisible();
+		await expect(page.getByText("Matematika SMP").first()).toBeVisible();
 		await expect(page.getByText(/00:1[45]:\d\d/)).toBeVisible();
-		await page.getByRole("button", { name: "Mulai", exact: true }).click();
 
 		await page.getByRole("radio", { name: "36 cm" }).click();
 		await page.getByRole("button", { name: "Ragu-ragu" }).click();
@@ -30,7 +30,6 @@ test.describe("attempt lifecycle", () => {
 		await expect(page.getByText("Tersimpan", { exact: true })).toBeVisible();
 
 		await page.reload();
-		await page.getByRole("button", { name: "Mulai", exact: true }).click();
 		await expect(page.getByRole("radio", { name: "36 cm" })).toBeChecked();
 		await expect(page.getByRole("button", { name: "Ragu-ragu" })).toHaveAttribute("aria-pressed", "true");
 		await page.getByRole("button", { name: "Selanjutnya" }).click();
@@ -41,7 +40,6 @@ test.describe("attempt lifecycle", () => {
 		await page.getByRole("textbox", { name: "Jawaban" }).fill("60 cm");
 		await page.reload();
 		await page.unroute("**/rpc/tryout/saveAnswer");
-		await page.getByRole("button", { name: "Mulai", exact: true }).click();
 		await page.getByRole("button", { name: "Selanjutnya" }).click();
 		await expect(page.getByRole("textbox", { name: "Jawaban" })).toHaveValue("60 cm");
 		await expect(page.getByText("Tersimpan", { exact: true })).toBeVisible();
@@ -59,9 +57,9 @@ test.describe("attempt lifecycle", () => {
 		await page.getByRole("button", { name: "Ya, selesaikan" }).click();
 
 		await expect(page).toHaveURL(/\/tryout\/results\/\d+/);
-		await expect(page.getByRole("heading", { name: "Berikut Hasil Tryoutmu!" })).toBeVisible();
+		await expect(page.getByRole("heading", { name: /Tryout/, level: 1 })).toBeVisible();
 		await expect(page.getByText("/ 100")).toBeVisible();
-		await expect(page.getByText("2 / 2 Benar").first()).toBeVisible();
+		await expect(page.getByText("2 / 2 benar").first()).toBeVisible();
 
 		await page.getByRole("link", { name: "Lihat pembahasan Matematika SMP" }).first().click();
 		await expect(page.getByRole("heading", { name: "Matematika SMP" })).toBeVisible();

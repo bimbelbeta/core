@@ -12,7 +12,6 @@ import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamUnit } from "../-hooks/use-exam-unit";
-import { useTryoutStore } from "../-hooks/use-tryout-store";
 
 const BREAK_DURATION_MS = 60_000;
 
@@ -29,17 +28,13 @@ export function TryoutBreak() {
 	const findQueryKey = orpc.tryout.find.key({ input: { id: tryoutId } });
 	const { data } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
 	const queryClient = useQueryClient();
-	const setView = useTryoutStore((state) => state.setView);
 	const { unit, unitLower } = useExamUnit();
 	const now = useNow(250);
 	const autoStartedSubtestIdRef = useRef<number | null>(null);
 
 	const { mutate: startSubtest, isPending } = useMutation(
 		orpc.tryout.startSubtest.mutationOptions({
-			onSuccess: () => {
-				setView("questions");
-				return queryClient.invalidateQueries({ queryKey: findQueryKey });
-			},
+			onSuccess: () => queryClient.invalidateQueries({ queryKey: findQueryKey }),
 			onError: (error) => {
 				toast.error(getErrorMessage(error));
 				return queryClient.invalidateQueries({ queryKey: findQueryKey });
@@ -79,6 +74,7 @@ export function TryoutBreak() {
 					{unit} berikutnya: {nextSubtest.name} ({formatCount(nextSubtest.questionCount)} soal · {nextSubtest.duration}{" "}
 					menit)
 				</Typography>
+				{nextSubtest.description && <Typography tone="muted">{nextSubtest.description}</Typography>}
 				<p role="timer" className="text-secondary-700 text-6xl font-bold tabular-nums sm:text-7xl">
 					{formatBreakCountdown(remainingMs)}
 				</p>

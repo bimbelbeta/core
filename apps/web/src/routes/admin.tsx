@@ -38,7 +38,7 @@ function AdminLayout() {
 			<SidebarInset className="h-svh">
 				<header className="bg-sidebar sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b px-4 sm:px-5">
 					<SidebarTrigger title="Buka/tutup navigasi" />
-					<Separator orientation="vertical" className="h-5" />
+					<Separator orientation="vertical" className="h-full" />
 					<AdminBreadcrumb />
 				</header>
 				<main className="bg-primary-100/40 flex min-h-0 flex-1 flex-col overflow-y-auto">

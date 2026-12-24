@@ -95,7 +95,7 @@ export function createUserService({
 				userRepository.getUserById(userId),
 				userRepository.getCreditHistoryByUserId(userId, 10),
 			]);
-			if (!userData) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+			if (!userData) throw new DomainError("NOT_FOUND", "Pengguna tidak ditemukan");
 
 			return {
 				user: userData,
@@ -118,9 +118,9 @@ export function createUserService({
 			}
 
 			const updated = await userRepository.updateUser(userId, updateData);
-			if (!updated) throw new DomainError("NOT_FOUND", "User tidak ditemukan");
+			if (!updated) throw new DomainError("NOT_FOUND", "Pengguna tidak ditemukan");
 
-			return { message: "User berhasil diperbarui" };
+			return { message: "Pengguna berhasil diperbarui" };
 		},
 	};
 }

@@ -37,10 +37,11 @@ interface TryoutSubtestsTabProps {
 		order: number;
 		questionCount: number;
 	}[];
+	isLoading: boolean;
 	onUpdate: () => void;
 }
 
-export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtestsTabProps) {
+export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: TryoutSubtestsTabProps) {
 	const { subtest: selectedSubtestId } = useSearch({ from: "/admin/tryouts/$tryoutId/" });
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState<number | null>(null);
@@ -69,14 +70,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 
 	return (
 		<div className="flex flex-col gap-3">
-			<AdminSection
-				title="Daftar subtest"
-				description={
-					subtests.length === 0
-						? "Belum ada subtest. Tambahkan subtest untuk mulai membuat soal."
-						: `Kelola ${subtests.length} subtest dalam tryout ini.`
-				}
-			>
+			<AdminSection title="Daftar subtest">
 				{subtests.length > 0 && (
 					<div className="text-muted-foreground text-meta flex items-center gap-1.5">
 						<ClockIcon className="size-3.5" />
@@ -85,18 +79,19 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 				)}
 
 				<AdminTableRoot>
-					<AdminTable>
+					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead>Nama subtest</AdminTableHead>
-							<AdminTableHead className="w-24 text-right">Soal</AdminTableHead>
-							<AdminTableHead className="w-28 text-right">Durasi (menit)</AdminTableHead>
-							<AdminTableHead className="hidden w-32 sm:table-cell">Urutan soal</AdminTableHead>
-							<AdminTableHead className="w-16 text-right">
+							<AdminTableHead className="w-17/20 lg:w-auto">Nama subtest</AdminTableHead>
+							<AdminTableHead className="hidden w-24 text-right lg:table-cell">Soal</AdminTableHead>
+							<AdminTableHead className="hidden w-32 text-right lg:table-cell">Durasi (menit)</AdminTableHead>
+							<AdminTableHead className="hidden w-32 lg:table-cell">Urutan soal</AdminTableHead>
+							<AdminTableHead className="w-3/20 text-right lg:w-16">
 								<span className="sr-only">Aksi</span>
 							</AdminTableHead>
 						</AdminTableHeader>
 						<AdminTableBody
 							columns={5}
+							isLoading={isLoading}
 							isEmpty={subtests.length === 0}
 							emptyIcon={<FileTextIcon />}
 							emptyMessage="Belum ada subtest"
@@ -121,16 +116,23 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 													{subtest.name}
 												</Link>
 											}
-											subtitle={subtest.description && <span className="truncate">{subtest.description}</span>}
+											subtitle={
+												<>
+													<span className="shrink-0 lg:hidden">
+														{formatCount(subtest.questionCount)} soal · {subtest.duration} menit
+													</span>
+													{subtest.description && <span className="truncate max-lg:hidden">{subtest.description}</span>}
+												</>
+											}
 										/>
 									</AdminTableCell>
-									<AdminTableCell variant="muted" className="text-right">
+									<AdminTableCell variant="muted" className="hidden text-right lg:table-cell">
 										{formatCount(subtest.questionCount)}
 									</AdminTableCell>
-									<AdminTableCell variant="muted" className="text-right">
+									<AdminTableCell variant="muted" className="hidden text-right lg:table-cell">
 										{subtest.duration}
 									</AdminTableCell>
-									<AdminTableCell className="hidden sm:table-cell">
+									<AdminTableCell className="hidden lg:table-cell">
 										<Badge variant="outline">{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}</Badge>
 									</AdminTableCell>
 									<AdminTableCell className="relative z-10 text-right">
@@ -143,7 +145,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, onUpdate }: TryoutSubtes
 												</Button>
 											}
 											title={`Hapus “${subtest.name}”?`}
-											description="Semua soal di dalam subtest ini ikut terhapus. Kamu tidak dapat membatalkan tindakan ini."
+											description="Soalnya tetap tersimpan di bank soal, tetapi jawaban dan nilai siswa untuk subtest ini ikut terhapus."
 											onConfirm={async () => {
 												await deleteMutation.mutateAsync({ id: subtest.id });
 											}}

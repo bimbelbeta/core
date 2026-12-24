@@ -107,7 +107,7 @@ function RouteComponent() {
 				</div>
 				<div className="text-neutral-1000 flex flex-col">
 					<p className="text-xs sm:text-xl sm:leading-7.5 sm:font-bold">
-						Review Hasil {data.tryout.title || "Tryout"}
+						Pembahasan {data.tryout.title || "Tryout"}
 						{data.isRetake && ` · Percobaan ${data.attemptNumber} (Latihan)`}
 					</p>
 					<Typography variant="subtitle1" as="h1">

@@ -49,7 +49,7 @@ export function ReferralDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+					<AdminBackButton onClick={handleBack}>Kembali ke kode referal</AdminBackButton>
 					<AdminTitleSkeleton />
 					<div className="flex h-5 items-center">
 						<Skeleton className="h-3.5 w-36" />
@@ -89,10 +89,10 @@ export function ReferralDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+					<AdminBackButton onClick={handleBack}>Kembali ke kode referal</AdminBackButton>
 				</AdminPageHeader>
 				<AdminPageContent>
-					<ErrorState title="Kode referral gagal dimuat" error={error} onRetry={refetch} />
+					<ErrorState title="Kode referal gagal dimuat" error={error} onRetry={refetch} />
 				</AdminPageContent>
 			</AdminPageRoot>
 		);
@@ -113,7 +113,7 @@ export function ReferralDetailPage() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+				<AdminBackButton onClick={handleBack}>Kembali ke kode referal</AdminBackButton>
 				<div className="flex flex-wrap items-center gap-2">
 					<Copyable value={referralCode.code}>
 						<Typography variant="title">{referralCode.code}</Typography>
@@ -137,11 +137,11 @@ export function ReferralDetailPage() {
 								</span>
 							</div>
 							<div className="flex justify-between">
-								<span className="text-muted-foreground">Durasi Premium</span>
+								<span className="text-muted-foreground">Durasi premium</span>
 								<span className="font-semibold">{referralCode.premiumDays} hari</span>
 							</div>
 							<div className="flex justify-between">
-								<span className="text-muted-foreground">Berlaku Hingga</span>
+								<span className="text-muted-foreground">Berlaku hingga</span>
 								<span className="tabular-nums">{formatTimestamp(referralCode.validUntil)}</span>
 							</div>
 						</Card>

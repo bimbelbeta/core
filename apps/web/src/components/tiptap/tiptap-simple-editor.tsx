@@ -383,7 +383,7 @@ function ImagePopover({ editor }: { editor: Editor }) {
 
 function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.ReactNode }) {
 	return (
-		<div className="border-border flex flex-wrap items-center gap-0.5 border-b bg-white px-2 py-1.5">
+		<div className="border-border flex shrink-0 flex-wrap items-center gap-0.5 border-b bg-white px-2 py-1.5">
 			<ToolbarButton label="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
 				<ArrowCounterClockwiseIcon />
 			</ToolbarButton>
@@ -604,7 +604,7 @@ export default function TiptapSimpleEditor({ content, onChange, label, toolbarAc
 			className="border-input m-0 flex max-h-[460px] min-h-[240px] w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-white p-0"
 		>
 			{editor && <EditorToolbar editor={editor} actions={toolbarActions} />}
-			<div className="flex-1 overflow-y-auto">
+			<div className="min-h-0 flex-1 overflow-y-auto">
 				<EditorContent editor={editor} />
 			</div>
 		</fieldset>

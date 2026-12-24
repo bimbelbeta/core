@@ -52,7 +52,7 @@ export function QuestionHeader() {
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-col">
 					<Typography tabularNums variant="subtitle2" as="p">
-						Soal Nomor {currentQuestionIndex + 1}
+						Soal {currentQuestionIndex + 1}
 						<span className="sr-only"> dari {questions.length}</span>
 					</Typography>
 					<Typography variant="caption" tone="default" truncate title={data?.currentSubtest?.name}>

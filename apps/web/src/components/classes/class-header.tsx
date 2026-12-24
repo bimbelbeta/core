@@ -33,7 +33,7 @@ export function ClassHeader({ subject, category }: { subject: SubjectHeaderProps
 				<ClassBackButton category={category} />
 				<div className="hidden gap-4.5 sm:flex">
 					<Badge variant="navy">{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>
-					{subject.hasViewed && <Badge variant="navy">Sudah Pernah Dibuka</Badge>}
+					{subject.hasViewed && <Badge variant="navy">Sudah dibuka</Badge>}
 				</div>
 			</div>
 

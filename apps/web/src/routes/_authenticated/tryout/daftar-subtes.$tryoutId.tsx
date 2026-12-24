@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
-import { getErrorMessage } from "@/lib/error-message";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { TargetSelectionDialog } from "../-components/target-selection-dialog";
 import { RetakeButton } from "./-components/retake-button";
+import { StartTryoutDialog } from "./-components/start-tryout-dialog";
 
 export const Route = createFileRoute("/_authenticated/tryout/daftar-subtes/$tryoutId")({
 	component: RouteComponent,
@@ -77,9 +77,6 @@ function RouteComponent() {
 						<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 							<Typography tone="muted">Daftar {unit}</Typography>
 							<Typography variant="display">{tryout.title}</Typography>
-							{startMutation.error && (
-								<Typography tone="destructive">{getErrorMessage(startMutation.error)}</Typography>
-							)}
 						</div>
 						{tryout.attemptStatus === "finished" ? (
 							<div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
@@ -104,15 +101,20 @@ function RouteComponent() {
 								<ArrowRightIcon className="size-5" weight="bold" />
 							</Button>
 						) : (
-							<Button
-								className="self-start sm:self-center"
-								isPending={startMutation.isPending}
-								disabled={!tryout.isOpen || startMutation.isPending}
-								onClick={() => startMutation.mutate({ id: tryoutId })}
-							>
-								Mulai
-								<ArrowRightIcon className="size-5" weight="bold" />
-							</Button>
+							<StartTryoutDialog
+								trigger={
+									<Button className="self-start sm:self-center" disabled={!tryout.isOpen}>
+										Mulai
+										<ArrowRightIcon className="size-5" weight="bold" />
+									</Button>
+								}
+								title={`Mulai “${tryout.title}”?`}
+								confirmLabel="Mulai sekarang"
+								error={startMutation.error}
+								onConfirm={async () => {
+									await startMutation.mutateAsync({ id: tryoutId });
+								}}
+							/>
 						)}
 					</Card>
 
@@ -124,7 +126,7 @@ function RouteComponent() {
 								<tr>
 									<th className="w-14 px-5 py-3 font-medium">No</th>
 									<th className="px-5 py-3 font-medium">Nama {unit}</th>
-									<th className="w-38 px-5 py-3 font-medium">Jumlah Soal</th>
+									<th className="w-38 px-5 py-3 font-medium">Jumlah soal</th>
 									<th className="w-38 px-5 py-3 font-medium">Durasi</th>
 								</tr>
 							</thead>
@@ -139,9 +141,16 @@ function RouteComponent() {
 									tryout.subtests.map((subtest, index) => (
 										<tr key={subtest.id} className="border-t border-neutral-200">
 											<td className="px-5 py-3.5 tabular-nums">{index + 1}</td>
-											<td className="px-5 py-3.5 font-medium">{subtest.name}</td>
-											<td className="px-5 py-3.5 tabular-nums">{formatCount(subtest.questionCount)} Soal</td>
-											<td className="px-5 py-3.5 tabular-nums">{formatCount(subtest.duration)} Menit</td>
+											<td className="px-5 py-3.5">
+												<Typography weight="medium">{subtest.name}</Typography>
+												{subtest.description && (
+													<Typography variant="caption" tone="muted">
+														{subtest.description}
+													</Typography>
+												)}
+											</td>
+											<td className="px-5 py-3.5 tabular-nums">{formatCount(subtest.questionCount)} soal</td>
+											<td className="px-5 py-3.5 tabular-nums">{formatCount(subtest.duration)} menit</td>
 										</tr>
 									))
 								)}
@@ -164,8 +173,13 @@ function RouteComponent() {
 										</span>
 										<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 											<Typography weight="medium">{subtest.name}</Typography>
+											{subtest.description && (
+												<Typography variant="caption" tone="muted">
+													{subtest.description}
+												</Typography>
+											)}
 											<Typography variant="caption" tone="muted" tabularNums>
-												{formatCount(subtest.questionCount)} Soal · {formatCount(subtest.duration)} Menit
+												{formatCount(subtest.questionCount)} soal · {formatCount(subtest.duration)} menit
 											</Typography>
 										</div>
 									</Card>

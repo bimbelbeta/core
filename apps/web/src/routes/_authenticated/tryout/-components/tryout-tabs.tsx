@@ -3,10 +3,10 @@ import { Button } from "@/components/ui/button";
 
 const TRYOUT_TABS = [
 	{ value: "guideline", label: "Guideline", utbkOnly: false },
-	{ value: "daftar", label: "Daftar Tryout", utbkOnly: false },
-	{ value: "passing-grade", label: "Passing Grade", utbkOnly: true },
+	{ value: "daftar", label: "Daftar tryout", utbkOnly: false },
+	{ value: "passing-grade", label: "Passing grade", utbkOnly: true },
 	{ value: "ranking", label: "Ranking", utbkOnly: false },
-	{ value: "hasil", label: "Hasil TryOut", utbkOnly: false },
+	{ value: "hasil", label: "Hasil tryout", utbkOnly: false },
 ] as const;
 
 type TryoutTab = (typeof TRYOUT_TABS)[number]["value"];

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
+import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
@@ -32,7 +33,7 @@ function NotesEditorForm({
 		orpc.admin.content.upsertNote.mutationOptions({
 			onSuccess: (data) => {
 				toast.success(data.message);
-				void queryClient.invalidateQueries({
+				return queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: { contentId },
 					}),
@@ -65,10 +66,11 @@ function NotesEditorForm({
 			content: isRecord(initialNote?.content) ? initialNote.content : {},
 		},
 		onSubmit: async ({ value }) => {
-			saveMutation.mutate({
+			await saveMutation.mutateAsync({
 				id: contentId,
 				content: value.content,
 			});
+			form.reset(value);
 		},
 		validators: {
 			onSubmit: type({
@@ -81,6 +83,7 @@ function NotesEditorForm({
 
 	return (
 		<div className="flex flex-col gap-3">
+			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
 			<AdminContentEditorHeader title="Edit catatan materi">
 				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
 					Simpan

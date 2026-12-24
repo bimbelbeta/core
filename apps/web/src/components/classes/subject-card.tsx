@@ -20,7 +20,7 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 	const badges = (
 		<>
 			<Badge variant="navy">{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>
-			{subject.hasViewed && <Badge variant="navy">Sudah Pernah Dibuka</Badge>}
+			{subject.hasViewed && <Badge variant="navy">Sudah dibuka</Badge>}
 		</>
 	);
 
@@ -42,7 +42,18 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 			<div className="flex items-end justify-between gap-4 sm:items-center">
 				<div className="min-w-0">
 					<Typography variant="subtitle1" weight="bold" title={subject.name} clampTwoLines>
-						{subject.name}
+						{isLocked ? (
+							subject.name
+						) : (
+							<Link
+								to="/classes/$subjectId"
+								params={{ subjectId: subject.id.toString() }}
+								search={category ? { category } : undefined}
+								className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-inset"
+							>
+								{subject.name}
+							</Link>
+						)}
 					</Typography>
 					<Typography variant="caption" tone="default">
 						{gradeLabel(subject.category, subject.gradeLevel)}
@@ -59,18 +70,7 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 					<div className="flex shrink-0 flex-col items-end gap-4">
 						<div className="hidden gap-4.5 sm:flex">{badges}</div>
 
-						<Button
-							size="icon-md"
-							aria-label={`Buka ${subject.name}`}
-							className="z-10"
-							render={
-								<Link
-									to="/classes/$subjectId"
-									params={{ subjectId: subject.id.toString() }}
-									search={category ? { category } : undefined}
-								/>
-							}
-						>
+						<Button size="icon-md" aria-hidden tabIndex={-1} className="pointer-events-none">
 							<ArrowRightIcon size={20} weight="bold" />
 						</Button>
 					</div>

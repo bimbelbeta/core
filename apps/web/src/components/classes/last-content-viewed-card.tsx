@@ -31,7 +31,7 @@ export function LastContentViewedCard({
 					</div>
 
 					<div className="min-w-0 self-center pl-2 sm:pl-5">
-						<Typography variant="subtitle2" weight="bold" as="p">
+						<Typography variant="subtitle2" weight="bold" as="p" className="wrap-anywhere">
 							{item.title}
 						</Typography>
 					</div>
@@ -39,7 +39,9 @@ export function LastContentViewedCard({
 
 				<div className="flex shrink-0 items-start gap-2 sm:flex-col sm:items-end">
 					{subjectLabel && (
-						<span className="text-muted-foreground text-xs whitespace-nowrap uppercase">{subjectLabel}</span>
+						<span className="text-muted-foreground max-w-24 truncate text-xs uppercase sm:max-w-48">
+							{subjectLabel}
+						</span>
 					)}
 				</div>
 			</div>

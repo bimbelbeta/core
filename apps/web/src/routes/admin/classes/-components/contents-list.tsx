@@ -27,7 +27,7 @@ const CONTENT_LINKS = [
 	},
 	{
 		key: "latihan-soal",
-		label: "Latihan Soal",
+		label: "Latihan soal",
 		enabled: (item: ContentListItem) => item.hasPracticeQuestions,
 		completed: (item: ContentListItem) => item.practiceQuestionsCompleted,
 	},
@@ -76,7 +76,7 @@ function ContentRow({
 			</span>
 			<ItemContent className="min-w-0">
 				<ItemHeader className="justify-start">
-					<ItemTitle className="flex-1">
+					<ItemTitle className="min-w-0 flex-1">
 						<span className="truncate">{item.title}</span>
 					</ItemTitle>
 				</ItemHeader>

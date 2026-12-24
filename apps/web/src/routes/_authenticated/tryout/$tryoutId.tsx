@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 import { QuestionGridToggle } from "./-components/question-grid";
 import { TimeUpDialog } from "./-components/time-up-dialog";
 import { TryoutBreak } from "./-components/tryout-break";
-import { TryoutGreeting } from "./-components/tryout-greeting";
 import { TryoutInfoBar } from "./-components/tryout-info-bar";
 import { TryoutQuestions } from "./-components/tryout-questions";
 import { useAnswerAutosave } from "./-hooks/use-answer-autosave";
@@ -53,7 +52,6 @@ function RouteComponent() {
 		}),
 	);
 
-	const view = useTryoutStore((state) => state.view);
 	const openSubtest = useTryoutStore((state) => state.openSubtest);
 	const forgetAttempt = useTryoutStore((state) => state.forgetAttempt);
 	const prevSubtestIdRef = useRef<number | null>(null);
@@ -100,28 +98,28 @@ function RouteComponent() {
 
 	if (isPending) {
 		return (
-			<div className="flex flex-col gap-4">
+			<div className="h-exam flex flex-col gap-4">
 				<div className="flex items-center justify-between gap-3">
 					<BackButton />
 					<Skeleton className="h-10 w-72" />
 				</div>
-				<Card variant="panel" className="w-full" aria-hidden>
+				<Card variant="panel" className="flex-1" aria-hidden>
 					<div className="flex items-center justify-between gap-4">
-						<div className="flex h-7 items-center">
-							<Skeleton className="h-4.5 w-28" />
+						<div className="flex flex-col gap-1.5">
+							<Skeleton className="h-5 w-16" />
+							<Skeleton className="h-3 w-28" />
 						</div>
-						<Skeleton className="h-9 w-40" />
+						<Skeleton className="h-8 w-38" />
 					</div>
 					<Separator />
-					<div className="space-y-2">
-						<div className="flex h-9.5 items-center sm:h-11">
-							<Skeleton className="h-7 w-72 max-w-full sm:h-8" />
-						</div>
-						<div className="flex h-5 items-center">
-							<Skeleton className="h-3.5 w-32" />
-						</div>
+					<div className="flex-1 space-y-3 rounded-lg border p-4">
+						<Skeleton className="h-5 w-full" />
+						<Skeleton className="h-5 w-2/3" />
 					</div>
-					<Skeleton className="mt-8 ml-auto h-11 w-28" />
+					<div className="flex justify-between gap-2">
+						<Skeleton className="h-10 w-36" />
+						<Skeleton className="h-10 w-36" />
+					</div>
 				</Card>
 			</div>
 		);
@@ -143,22 +141,20 @@ function RouteComponent() {
 	}
 
 	return (
-		<div className={cn("flex flex-col gap-4", view === "questions" && !isOnBreak && "h-screen-inset")}>
+		<div className={cn("flex flex-col gap-4", !isOnBreak && "h-exam")}>
 			{!isOnBreak && (
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<BackButton />
-					{view === "questions" && (
-						<div className="sm:hidden">
-							<QuestionGridToggle />
-						</div>
-					)}
+					<div className="sm:hidden">
+						<QuestionGridToggle />
+					</div>
 					<div className="min-w-0 max-sm:basis-full sm:ml-auto">
 						<TryoutInfoBar />
 					</div>
 				</div>
 			)}
 
-			{isOnBreak && !timeUpNotice ? <TryoutBreak /> : view === "greeting" ? <TryoutGreeting /> : <TryoutQuestions />}
+			{isOnBreak && !timeUpNotice ? <TryoutBreak /> : <TryoutQuestions />}
 
 			<TimeUpDialog kind={timeUpNotice?.kind ?? null} onContinue={handleTimeUpContinue} />
 		</div>

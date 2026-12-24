@@ -10,7 +10,7 @@ export default function NotFound() {
 			<div className="flex flex-col items-center text-center">
 				<CompassIcon size={120} weight="duotone" className="text-primary" />
 				<Typography variant="display" className="mt-4">
-					Halaman Tidak Ditemukan
+					Halaman tidak ditemukan
 				</Typography>
 				<Typography variant="body" tone="muted" className="mt-2">
 					Ups! Sepertinya halaman yang kamu cari sudah pindah atau tidak ada.

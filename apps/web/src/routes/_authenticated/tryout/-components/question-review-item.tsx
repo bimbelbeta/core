@@ -57,8 +57,8 @@ export function QuestionReviewItem({ number, question }: { number: number; quest
 			>
 				<div
 					className={cn(
-						"flex min-h-20.25 w-full items-center gap-4.5 rounded-lg px-4 py-2",
-						isCorrect ? "text-neutral-1000 bg-green-100" : "bg-red-100/70 text-white",
+						"text-neutral-1000 flex min-h-20.25 w-full items-center gap-4.5 rounded-lg px-4 py-2",
+						isCorrect ? "bg-green-100" : "bg-red-100/40",
 					)}
 				>
 					<span
@@ -94,7 +94,7 @@ export function QuestionReviewItem({ number, question }: { number: number; quest
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 						<div className="flex flex-col gap-3">
 							<Typography weight="medium" tone="muted">
-								Jawaban Kamu
+								Jawaban kamu
 							</Typography>
 							{question.type === "essay" ? (
 								<EssayAnswer answer={question.userAnswer.essayAnswer} isCorrect={isCorrect} />
@@ -125,7 +125,7 @@ export function QuestionReviewItem({ number, question }: { number: number; quest
 
 						<div className="flex flex-col gap-3">
 							<Typography weight="medium" tone="muted">
-								Kunci Jawaban{hasDiscussion && " & Pembahasan"}
+								Kunci jawaban{hasDiscussion && " & pembahasan"}
 							</Typography>
 							<div className="bg-primary-navy-50 flex flex-col gap-3 rounded-lg border p-3 sm:p-4">
 								{question.type === "essay" ? (

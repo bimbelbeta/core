@@ -198,7 +198,7 @@ describe.skipIf(!enabled)("user feature", () => {
 			{ userId: id, role: "admin", premiumExpiresAt: new Date("2030-01-01") },
 			options,
 		);
-		expect(result).toEqual({ message: "User berhasil diperbarui" });
+		expect(result).toEqual({ message: "Pengguna berhasil diperbarui" });
 
 		const [row] = await db.select().from(user).where(eq(user.id, id));
 		expect(row!.role).toBe("admin");
