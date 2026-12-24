@@ -9,6 +9,7 @@ COOLIFY_URL=https://cl.bimbelbeta.com COOLIFY_TOKEN=… MONITORING_SERVICE_UUID=
 The Grafana password and the settings below are environment variables of the `monitoring` service on Coolify.
 
 - `DISCORD_ALERT_WEBHOOK_URL`: where alerts are posted. Empty means alerts only show in Grafana.
+- `POSTGRES_HOST`: hostname of the database, which is its UUID on Coolify.
 - `SERVICE_PASSWORD_POSTGRES`: password of the read-only `monitoring` role. A new database needs it once:
 
   ```sql

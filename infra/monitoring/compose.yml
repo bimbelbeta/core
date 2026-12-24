@@ -38,9 +38,6 @@ services:
       - --web.enable-remote-write-receiver
     environment:
       GOMEMLIMIT: 280MiB
-    configs:
-      - source: prometheus
-        target: /etc/prometheus/prometheus.yml
     volumes:
       - prometheus-data:/prometheus
     mem_limit: 384m
@@ -81,7 +78,7 @@ services:
     command: ["run", "--storage.path=/var/lib/alloy", "--disable-reporting", "/etc/alloy/config.alloy"]
     environment:
       GOMEMLIMIT: 280MiB
-      POSTGRES_DSN: postgresql://monitoring:${SERVICE_PASSWORD_POSTGRES}@${POSTGRES_HOST:-postgres}:5432/postgres?sslmode=disable
+      POSTGRES_DSN: postgresql://monitoring:${SERVICE_PASSWORD_POSTGRES}@${POSTGRES_HOST}:5432/postgres?sslmode=disable
     configs:
       - source: alloy
         target: /etc/alloy/config.alloy
@@ -90,10 +87,8 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /:/rootfs:ro
       - /sys:/sys:ro
-      - /var/lib/docker:/var/lib/docker:ro
+      # Without this, cAdvisor finds no containers.
       - /run/containerd:/run/containerd:ro
-    # In its own cgroup namespace, cAdvisor cannot see the other containers.
-    cgroup: host
     networks:
       default:
       # The API reaches the collector here as http://monitoring-alloy:4318. The port is never published.
@@ -106,8 +101,6 @@ services:
 configs:
   alloy:
     file: ./config.alloy
-  prometheus:
-    file: ./prometheus.yml
   loki:
     file: ./loki.yml
   tempo:
