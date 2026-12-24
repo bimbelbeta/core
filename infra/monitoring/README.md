@@ -18,3 +18,16 @@ The Grafana password and the settings below are environment variables of the `mo
   ```
 
 The API sends traces when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, which is `http://monitoring-alloy:4318` in production.
+
+## Finding a request
+
+In Explore, pick Tempo and search with TraceQL. Every API call has a `call_procedure` span that carries the caller (`user.email`, `user.id`, `user.role`), `rpc.method`, and the ids it was about, such as `tryout.id`, `attempt.id`, `subtest.id`, `question.id`, and `order.id`. `target_user.id` is the user an admin acted on.
+
+```traceql
+{ span.user.email = "siswa@example.com" }
+{ span.user.email = "siswa@example.com" && span.tryout.id = 12 && status = error }
+{ span.attempt.id = 345 }
+{ span.rpc.method = "tryout.submitTryout" && status = error }
+```
+
+`tryout.startSubtest`, `submitSubtest`, `submitTryout`, and `toggleRaguRagu` do not carry `attempt.id`: search those by email and `tryout.id`.

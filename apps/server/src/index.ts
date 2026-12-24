@@ -16,6 +16,7 @@ import { RPCHandler } from "@orpc/server/fetch";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { reportError } from "./error-reporting";
 import { log } from "./logger";
+import { traceProcedure } from "./request-tracing";
 
 const CORS_ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const CORS_ALLOW_HEADERS = "Content-Type, Authorization, Content-Length";
@@ -92,12 +93,12 @@ export const apiHandler = new OpenAPIHandler(appRouter, {
 		}),
 		new RatelimitHandlerPlugin(),
 	],
-	clientInterceptors: [onError(reportProcedureError)],
+	clientInterceptors: [traceProcedure, onError(reportProcedureError)],
 });
 
 export const rpcHandler = new RPCHandler(appRouter, {
 	plugins: [new RatelimitHandlerPlugin()],
-	clientInterceptors: [onError(reportProcedureError)],
+	clientInterceptors: [traceProcedure, onError(reportProcedureError)],
 });
 
 async function handleOrpc(
@@ -132,7 +133,8 @@ async function handleOrpc(
 	return mutable;
 }
 
-async function routeRequest(request: Request, pathname: string): Promise<Response> {
+/** Returns `undefined` when no route matches. */
+async function routeRequest(request: Request, pathname: string): Promise<Response | undefined> {
 	const { method } = request;
 
 	if (pathname === "/" && method === "GET") {
@@ -156,7 +158,7 @@ async function routeRequest(request: Request, pathname: string): Promise<Respons
 		if (response) return response;
 	}
 
-	return new Response("Not Found", { status: 404 });
+	return undefined;
 }
 
 if (process.env.NODE_ENV === "production") {
@@ -179,7 +181,7 @@ Bun.cron("*/5 * * * *", () =>
 	}),
 );
 
-async function handleRequest(request: Request, pathname: string): Promise<Response> {
+async function handleRequest(request: Request, pathname: string): Promise<Response | undefined> {
 	try {
 		return await routeRequest(request, pathname);
 	} catch (error) {
@@ -194,28 +196,35 @@ function getSafePath(pathname: string) {
 }
 
 /** The route labels metrics, so ids and unknown paths must not create new values. */
-function getRoute(path: string, status: number) {
+function getRoute(path: string, response: Response | undefined) {
 	if (path.startsWith("/api-reference")) return "/api-reference";
-	return status === 404 ? "unmatched" : path;
+	// Better Auth answers its own unknown paths, so there a 404 also means no route matched.
+	const isUnknownAuthPath = path.startsWith("/api/auth/") && response?.status === 404;
+	return !response || isUnknownAuthPath ? "unmatched" : path;
+}
+
+function notFound() {
+	return new Response("Not Found", { status: 404 });
 }
 
 const port = Number(process.env.PORT) || 3001;
 
 const server = Bun.serve({
 	port,
-	fetch(request) {
+	async fetch(request) {
 		const { method } = request;
 		const pathname = getPathname(request.url);
 		if (method === "OPTIONS") return handlePreflight(request);
 		// Uptime checks hit this every few seconds and would drown out real traffic.
-		if (pathname === "/") return handleRequest(request, pathname);
+		if (pathname === "/") return (await handleRequest(request, pathname)) ?? notFound();
 
 		return tracer.startActiveSpan(method, { kind: SpanKind.SERVER }, async (span) => {
 			const start = performance.now();
-			const response = applyCors(request, await handleRequest(request, pathname));
+			const routed = await handleRequest(request, pathname);
+			const response = applyCors(request, routed ?? notFound());
 			const { status } = response;
 			const path = getSafePath(pathname);
-			const route = getRoute(path, status);
+			const route = getRoute(path, routed);
 			span.updateName(`${method} ${route}`);
 			span.setAttributes({
 				"http.request.method": method,

@@ -991,14 +991,12 @@ export function createTryoutService({
 			input: { id: number; limit?: number; after?: string; before?: string; search?: string; universityId?: number },
 			caller: Session["user"],
 		) {
-			const [tryoutData, myRankRow] = await Promise.all([
-				tryoutRepository.getTryoutById(input.id),
-				tryoutRepository.getRankingByTryoutIdAndUserId(input.id, caller.id),
-			]);
-			if (!tryoutData || tryoutData.status === "draft") {
-				throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
-			}
+			const myRankRow = await tryoutRepository.getRankingByTryoutIdAndUserId(input.id, caller.id);
 			if (!myRankRow) {
+				const tryoutData = await tryoutRepository.getTryoutById(input.id);
+				if (!tryoutData || tryoutData.status === "draft") {
+					throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+				}
 				return {
 					items: [],
 					myRank: null,

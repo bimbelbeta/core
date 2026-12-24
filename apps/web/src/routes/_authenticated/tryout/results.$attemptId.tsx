@@ -287,9 +287,8 @@ function LockedRankCard() {
 
 function OfficialRankCard({ attemptId }: { attemptId: number }) {
 	const { data: result } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
-	const tryoutId = result?.tryout.id ?? 0;
 	const level = result?.tryout.category === "utbk" ? "utbk" : "tka";
-	const { data, isPending, isLoadingError, refetch } = useRankingOverview(tryoutId);
+	const { data, isPending, isLoadingError, refetch } = useRankingOverview(result?.tryout.id);
 	const myRank = data?.myRank;
 
 	if (isLoadingError) {
