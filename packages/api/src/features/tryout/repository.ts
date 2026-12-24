@@ -61,7 +61,13 @@ export type SubmissionAttempt = AttemptRow & {
 	subtestAttempts: SubtestAttemptRow[];
 };
 
-export type ActiveAnswerTarget = { tryoutId: number; userId: string; questionId: number; now: Date };
+export type ActiveAnswerTarget = {
+	tryoutId: number;
+	attemptId?: number;
+	userId: string;
+	questionId: number;
+	now: Date;
+};
 
 export type ActiveAnswerWrite = { kind: "answer"; fields: AnswerFields } | { kind: "toggleDoubtful" };
 
@@ -679,6 +685,7 @@ export function createTryoutRepository(client: DbClient) {
 						eq(tryoutAttempt.userId, sql.placeholder("userId")),
 						eq(tryoutAttempt.status, "ongoing"),
 						eq(tryoutAttempt.isRevoked, false),
+						sql`coalesce(${sql.placeholder("attemptId")}::integer, ${tryoutAttempt.id}) = ${tryoutAttempt.id}`,
 					),
 				)
 				.orderBy(desc(tryoutAttempt.attemptNumber))
@@ -764,7 +771,7 @@ export function createTryoutRepository(client: DbClient) {
 	let activeAnswerWrites: Record<ActiveAnswerWrite["kind"], ReturnType<typeof activeAnswerWriteQuery>> | undefined;
 
 	async function writeAnswerInActiveSubtest(
-		{ tryoutId, userId, questionId, now }: ActiveAnswerTarget,
+		{ tryoutId, attemptId, userId, questionId, now }: ActiveAnswerTarget,
 		write: ActiveAnswerWrite,
 	): Promise<ActiveAnswerScope | undefined> {
 		activeAnswerWrites ??= {
@@ -772,7 +779,7 @@ export function createTryoutRepository(client: DbClient) {
 			toggleDoubtful: activeAnswerWriteQuery("toggleDoubtful"),
 		};
 		const driverNow: unknown = tryoutAttempt.deadline.mapToDriverValue(now);
-		const params = { tryoutId, userId, questionId, now: driverNow };
+		const params = { tryoutId, attemptId: attemptId ?? null, userId, questionId, now: driverNow };
 		const [row] = await activeAnswerWrites[write.kind].execute(
 			write.kind === "answer" ? { ...params, ...write.fields } : params,
 		);

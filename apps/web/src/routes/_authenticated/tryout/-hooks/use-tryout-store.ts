@@ -1,37 +1,85 @@
 import { create } from "zustand";
-import type { SaveAnswerInput } from "../-utils/answers";
+import { persist } from "zustand/middleware";
+import { answerKey, applyAnswer } from "../-utils/answers";
+import type { SaveAnswerInput, TryoutQuestion, UserAnswer } from "../-utils/answers";
+
+interface Draft {
+	input: SaveAnswerInput;
+	/** Every answer this draft replaced, plus its own. Any other answer on the server came from another tab or device. */
+	knownAnswers: string[];
+}
 
 interface TryoutStore {
 	view: "greeting" | "questions";
 	currentQuestionIndex: number;
 	/** Answers the server has not confirmed yet, by question id. Confirmed answers live in the `tryout.find` query. */
-	drafts: Record<number, SaveAnswerInput>;
+	drafts: Record<number, Draft>;
 
 	setView: (view: "greeting" | "questions") => void;
 	setCurrentQuestionIndex: (index: number) => void;
-	setDraft: (draft: SaveAnswerInput) => void;
+	setDraft: (input: SaveAnswerInput, replacedAnswer: UserAnswer) => void;
 	/** Drops the draft unless the student has changed the answer since it was sent. */
-	clearDraft: (draft: SaveAnswerInput) => void;
-	reset: () => void;
+	clearDraft: (input: SaveAnswerInput) => void;
+	/** Starts at the greeting and restores this attempt's drafts, except those the server has a different answer for. */
+	openSubtest: (attemptId: number, questions: TryoutQuestion[]) => void;
+	/** Deletes the stored drafts of a finished attempt. */
+	forgetAttempt: (attemptId: number) => void;
 }
 
-export const useTryoutStore = create<TryoutStore>((set) => ({
-	view: "greeting",
-	currentQuestionIndex: 0,
-	drafts: {},
+const draftStorageName = (attemptId: number) => `tryout-drafts-${attemptId}`;
 
-	setView: (view) => set({ view }),
+export const useTryoutStore = create<TryoutStore>()(
+	persist(
+		(set, _get, store) => ({
+			view: "greeting",
+			currentQuestionIndex: 0,
+			drafts: {},
 
-	setCurrentQuestionIndex: (index) => set({ currentQuestionIndex: index }),
+			setView: (view) => set({ view }),
 
-	setDraft: (draft) => set((state) => ({ drafts: { ...state.drafts, [draft.questionId]: draft } })),
+			setCurrentQuestionIndex: (index) => set({ currentQuestionIndex: index }),
 
-	clearDraft: (draft) =>
-		set((state) => {
-			if (state.drafts[draft.questionId] !== draft) return {};
-			const { [draft.questionId]: _, ...drafts } = state.drafts;
-			return { drafts };
+			setDraft: (input, replacedAnswer) =>
+				set((state) => {
+					const knownAnswers = state.drafts[input.questionId]?.knownAnswers ?? [answerKey(replacedAnswer)];
+					const draft = { input, knownAnswers: [...knownAnswers, answerKey(applyAnswer(replacedAnswer, input))] };
+					return { drafts: { ...state.drafts, [input.questionId]: draft } };
+				}),
+
+			clearDraft: (input) =>
+				set((state) => {
+					if (state.drafts[input.questionId]?.input !== input) return {};
+					const { [input.questionId]: _, ...drafts } = state.drafts;
+					return { drafts };
+				}),
+
+			openSubtest: (attemptId, questions) => {
+				store.persist.setOptions({ name: draftStorageName(attemptId) });
+				// localStorage is synchronous, so the drafts are in the state when this returns.
+				void store.persist.rehydrate();
+				set((state) => ({
+					view: "greeting",
+					currentQuestionIndex: 0,
+					drafts: Object.fromEntries(
+						questions.flatMap(({ id, userAnswer }) => {
+							const draft = state.drafts[id];
+							const isCurrent =
+								draft?.input.attemptId === attemptId && draft.knownAnswers.includes(answerKey(userAnswer));
+							return isCurrent ? [[id, draft]] : [];
+						}),
+					),
+				}));
+			},
+
+			forgetAttempt: (attemptId) => {
+				store.persist.setOptions({ name: draftStorageName(attemptId) });
+				store.persist.clearStorage();
+			},
 		}),
-
-	reset: () => set({ view: "greeting", currentQuestionIndex: 0, drafts: {} }),
-}));
+		{
+			name: "tryout-drafts",
+			partialize: ({ drafts }) => ({ drafts }),
+			skipHydration: true,
+		},
+	),
+);

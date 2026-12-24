@@ -14,7 +14,9 @@ export function useExamQuestions() {
 
 	const questions = (data?.currentSubtest?.questions ?? []).map((question) => {
 		const draft = drafts[question.id];
-		return draft ? { ...question, userAnswer: applyAnswer(question.userAnswer, draft) } : question;
+		return draft && draft.input.attemptId === data?.attempt.id
+			? { ...question, userAnswer: applyAnswer(question.userAnswer, draft.input) }
+			: question;
 	});
 
 	return { questions, currentQuestion: questions[currentQuestionIndex] };

@@ -1,7 +1,8 @@
 import { ORPCError } from "@orpc/client";
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { applyAnswer, updateUserAnswer } from "../-utils/answers";
 import type { SaveAnswerInput } from "../-utils/answers";
@@ -9,6 +10,8 @@ import { useTryoutStore } from "./use-tryout-store";
 
 const SAVE_DELAY_MS = 300;
 const MAX_SERVER_ERROR_RETRIES = 3;
+
+const sentAnswers = new WeakSet<SaveAnswerInput>();
 
 function isConnectionError(error: Error) {
 	return !(error instanceof ORPCError) || [429, 502, 503, 504].includes(error.status);
@@ -24,7 +27,6 @@ export function useAnswerAutosave(tryoutId: number) {
 	const queryClient = useQueryClient();
 	const drafts = useTryoutStore((state) => state.drafts);
 	const clearDraft = useTryoutStore((state) => state.clearDraft);
-	const sentDrafts = useRef(new WeakSet<SaveAnswerInput>());
 	const queryKey = orpc.tryout.find.queryKey({ input: { id: tryoutId } });
 
 	const { mutate } = useMutation(
@@ -44,16 +46,16 @@ export function useAnswerAutosave(tryoutId: number) {
 			},
 			onError: (error, input) => {
 				clearDraft(input);
-				toast.error(`Gagal menyimpan jawaban: ${error.message}`);
+				toast.error(`Gagal menyimpan jawaban: ${getErrorMessage(error)}`);
 			},
 		}),
 	);
 
 	const saveDrafts = useEffectEvent(() => {
-		for (const draft of Object.values(useTryoutStore.getState().drafts)) {
-			if (sentDrafts.current.has(draft)) continue;
-			sentDrafts.current.add(draft);
-			mutate(draft);
+		for (const { input } of Object.values(useTryoutStore.getState().drafts)) {
+			if (sentAnswers.has(input)) continue;
+			sentAnswers.add(input);
+			mutate(input);
 		}
 	});
 
@@ -63,11 +65,11 @@ export function useAnswerAutosave(tryoutId: number) {
 	}, [drafts]);
 
 	useEffect(() => () => saveDrafts(), []);
+}
 
-	const isReconnecting = useMutationState({
+export function useIsReconnecting() {
+	return useMutationState({
 		filters: { mutationKey: orpc.tryout.saveAnswer.mutationKey(), status: "pending" },
 		select: ({ state }) => state.failureReason !== null && isConnectionError(state.failureReason),
 	}).some(Boolean);
-
-	return { isReconnecting };
 }

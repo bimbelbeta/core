@@ -1,18 +1,15 @@
 import { WifiSlashIcon } from "@phosphor-icons/react";
-import { useParams } from "@tanstack/react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
-import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
-import { useAnswerAutosave } from "../-hooks/use-answer-autosave";
+import { useIsReconnecting } from "../-hooks/use-answer-autosave";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { QuestionBody } from "./question-body";
 import { QuestionFooter } from "./question-footer";
 import { QuestionHeader } from "./question-header";
 
 export function TryoutQuestions() {
-	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const { currentQuestion } = useExamQuestions();
-	const { isReconnecting } = useAnswerAutosave(parseRouteParamToNumber(rawTryoutId));
+	const isReconnecting = useIsReconnecting();
 
 	if (!currentQuestion) return null;
 

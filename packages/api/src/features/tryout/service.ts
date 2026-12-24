@@ -114,9 +114,9 @@ const INVALID_START_ERRORS = {
 } as const;
 
 export type SaveAnswerInput =
-	| { tryoutId: number; questionId: number; answerType: "choice"; selectedChoiceId: number }
-	| { tryoutId: number; questionId: number; answerType: "complex"; selectedChoiceIds: number[] }
-	| { tryoutId: number; questionId: number; answerType: "essay"; essayAnswer: string };
+	| { tryoutId: number; attemptId?: number; questionId: number; answerType: "choice"; selectedChoiceId: number }
+	| { tryoutId: number; attemptId?: number; questionId: number; answerType: "complex"; selectedChoiceIds: number[] }
+	| { tryoutId: number; attemptId?: number; questionId: number; answerType: "essay"; essayAnswer: string };
 
 type AttemptScoringContext = {
 	category?: TryoutCategory;
@@ -305,13 +305,13 @@ export function createTryoutService({
 	}
 
 	async function writeInActiveSubtest(
-		{ tryoutId, questionId }: { tryoutId: number; questionId: number },
+		{ tryoutId, attemptId, questionId }: { tryoutId: number; attemptId?: number; questionId: number },
 		userId: string,
 		write: ActiveAnswerWrite,
 		fallbackMessage: string,
 	) {
 		const scope = await withErrorFallback(fallbackMessage, () =>
-			tryoutRepository.writeAnswerInActiveSubtest({ tryoutId, questionId, userId, now: new Date() }, write),
+			tryoutRepository.writeAnswerInActiveSubtest({ tryoutId, attemptId, questionId, userId, now: new Date() }, write),
 		);
 		if (!scope) throw new DomainError("BAD_REQUEST", "Tidak ada pengerjaan yang aktif");
 		if (scope.breakActive) throw new DomainError("BAD_REQUEST", "Subtes belum dimulai");

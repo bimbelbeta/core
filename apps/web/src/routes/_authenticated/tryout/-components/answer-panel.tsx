@@ -1,7 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Item } from "@/components/ui/item";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
+import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { cn } from "@/lib/utils";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
@@ -14,23 +16,29 @@ type Choice = TryoutQuestion["choices"][number];
 export function AnswerPanel() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
+	const { data } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
 	const { currentQuestion } = useExamQuestions();
 	const setDraft = useTryoutStore((state) => state.setDraft);
 
-	if (!currentQuestion) return null;
+	if (!data || !currentQuestion) return null;
 
 	const { id: questionId, type, choices, userAnswer } = currentQuestion;
+	const attemptId = data.attempt.id;
 	const selectedComplexIds = userAnswer.selectedChoiceIds ?? [];
 
 	const handleToggleComplexCorrect = (choiceId: number) => {
-		setDraft({
-			tryoutId,
-			questionId,
-			answerType: "complex",
-			selectedChoiceIds: selectedComplexIds.includes(choiceId)
-				? selectedComplexIds.filter((id) => id !== choiceId)
-				: [...selectedComplexIds, choiceId],
-		});
+		setDraft(
+			{
+				tryoutId,
+				attemptId,
+				questionId,
+				answerType: "complex",
+				selectedChoiceIds: selectedComplexIds.includes(choiceId)
+					? selectedComplexIds.filter((id) => id !== choiceId)
+					: [...selectedComplexIds, choiceId],
+			},
+			userAnswer,
+		);
 	};
 
 	return (
@@ -48,7 +56,10 @@ export function AnswerPanel() {
 						value={userAnswer.selectedChoiceId === null ? null : String(userAnswer.selectedChoiceId)}
 						onValueChange={(nextValue) => {
 							if (!nextValue) return;
-							setDraft({ tryoutId, questionId, answerType: "choice", selectedChoiceId: Number(nextValue) });
+							setDraft(
+								{ tryoutId, attemptId, questionId, answerType: "choice", selectedChoiceId: Number(nextValue) },
+								userAnswer,
+							);
 						}}
 					>
 						{choices.map((choice) => (
