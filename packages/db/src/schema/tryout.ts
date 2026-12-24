@@ -13,13 +13,14 @@ import {
 } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
 import { user } from "@/schema/auth";
+import { TRYOUT_CATEGORIES, TRYOUT_STATUSES } from "@/schema/enum-values";
 import { question, questionChoice } from "@/schema/question";
 
 /*
   Tryout & Subtests
  */
-export const tryoutCategory = app.enum("tryout_category", ["sd", "smp", "sma", "utbk"]);
-export const tryoutStatus = app.enum("tryout_status", ["draft", "published", "archived"]);
+export const tryoutCategory = app.enum("tryout_category", TRYOUT_CATEGORIES);
+export const tryoutStatus = app.enum("tryout_status", TRYOUT_STATUSES);
 
 export const tryout = app.table(
 	"tryout",

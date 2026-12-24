@@ -375,7 +375,7 @@ export function QuestionForm({
 						</Button>
 						<form.AppForm>
 							<form.SubmitButton form="question-form">
-								{question ? "Simpan Perubahan" : "Simpan Soal"}
+								{question ? "Simpan perubahan" : "Simpan soal"}
 							</form.SubmitButton>
 						</form.AppForm>
 					</>
@@ -415,11 +415,11 @@ export function QuestionForm({
 												<>
 													<Button type="button" variant="ghost" size="xs" onClick={() => void copyQuestion()}>
 														<CopyIcon />
-														Salin Soal
+														Salin soal
 													</Button>
 													<Button type="button" variant="ghost" size="xs" onClick={() => void pasteQuestion()}>
 														<ClipboardTextIcon />
-														Tempel Soal
+														Tempel soal
 													</Button>
 												</>
 											}

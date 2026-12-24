@@ -92,7 +92,7 @@ function RouteComponent() {
 											<Link to="/tryout/results/$attemptId" params={{ attemptId: tryout.attemptId.toString() }} />
 										}
 									>
-										Lihat Hasil
+										Lihat hasil
 										<ArrowRightIcon className="size-5" weight="bold" />
 									</Button>
 								)}
@@ -226,7 +226,7 @@ function TargetUniversitySummary() {
 					onClick={() => setIsDialogOpen(true)}
 				>
 					<PencilSimpleIcon weight="bold" />
-					{university && studyProgram ? "Ubah Target" : "Atur Target"}
+					{university && studyProgram ? "Ubah target" : "Atur target"}
 				</Button>
 			</Card>
 			<TargetSelectionDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />

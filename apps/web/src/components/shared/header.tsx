@@ -30,7 +30,7 @@ export default function Header() {
 	const isAdmin = user?.role === ROLES.ADMIN || user?.role === ROLES.SUPER_ADMIN;
 	const actions = user
 		? [
-				{ label: "Lanjut Belajar", to: "/dashboard" } as const,
+				{ label: "Lanjut belajar", to: "/dashboard" } as const,
 				...(isAdmin ? [{ label: "Sini, min!", to: "/admin" } as const] : []),
 			]
 		: ([

@@ -1,5 +1,5 @@
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CheckSquareIcon, SquareIcon } from "@phosphor-icons/react";
-import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,10 @@ import { toast } from "@/components/ui/toast";
 import { Toggle } from "@/components/ui/toggle";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { useExamUnit } from "../-hooks/use-exam-unit";
-import { flushPendingChoice, updateTryoutAnswerCache, useTryoutStore } from "../-hooks/use-tryout-store";
+import { useTryoutStore } from "../-hooks/use-tryout-store";
+import { isAnswered, updateUserAnswer } from "../-utils/answers";
 
 export function QuestionFooter() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
@@ -28,17 +30,11 @@ export function QuestionFooter() {
 	const { unit, unitLower } = useExamUnit();
 	const queryClient = useQueryClient();
 	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
-	const currentQuestionId = useTryoutStore((state) => state.currentQuestion?.id);
-	const raguRaguIds = useTryoutStore((state) => state.raguRaguIds);
-	const answers = useTryoutStore((state) => state.answers);
-	const complexAnswers = useTryoutStore((state) => state.complexAnswers);
-	const essayAnswers = useTryoutStore((state) => state.essayAnswers);
-	const isDoubtful = currentQuestionId !== undefined && raguRaguIds.has(currentQuestionId);
+	const setCurrentQuestionIndex = useTryoutStore((state) => state.setCurrentQuestionIndex);
+	const isSavingAnswer = useTryoutStore((state) => Object.keys(state.drafts).length > 0);
+	const { questions, currentQuestion } = useExamQuestions();
+	const isDoubtful = currentQuestion?.userAnswer.isDoubtful ?? false;
 	const setView = useTryoutStore((state) => state.setView);
-	const nextQuestion = useTryoutStore((state) => state.nextQuestion);
-	const prevQuestion = useTryoutStore((state) => state.prevQuestion);
-	const savingAnswerCount = useIsMutating({ mutationKey: orpc.tryout.saveAnswer.mutationKey() });
-	const isSavingAnswer = savingAnswerCount > 0;
 
 	const { data } = useQuery(
 		orpc.tryout.find.queryOptions({
@@ -46,27 +42,14 @@ export function QuestionFooter() {
 		}),
 	);
 
-	const questions = data?.currentSubtest?.questions ?? [];
 	const subtestId = data?.currentSubtest?.id;
 	const subtests = data?.subtests ?? [];
 	const currentSubtestIndex = subtests.findIndex((subtest) => subtest.id === subtestId);
 	const nextSubtest = subtests[currentSubtestIndex + 1];
 	const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
-	const unansweredCount = questions.filter((question) => {
-		const hasChoice =
-			answers[question.id] !== undefined ||
-			(question.userAnswer?.selectedChoiceId !== null && question.userAnswer?.selectedChoiceId !== undefined);
-		const hasComplex =
-			(complexAnswers[question.id]?.length ?? 0) > 0 || (question.userAnswer?.selectedChoiceIds?.length ?? 0) > 0;
-		const hasEssay =
-			(essayAnswers[question.id]?.trim().length ?? 0) > 0 || (question.userAnswer?.essayAnswer?.trim().length ?? 0) > 0;
-		return !hasChoice && !hasComplex && !hasEssay;
-	}).length;
-
-	const doubtfulCount = questions.filter(
-		(question) => raguRaguIds.has(question.id) || question.userAnswer?.isDoubtful,
-	).length;
+	const unansweredCount = questions.filter((question) => !isAnswered(question.userAnswer)).length;
+	const doubtfulCount = questions.filter((question) => question.userAnswer.isDoubtful).length;
 
 	const submitSubtestMutation = useMutation(
 		orpc.tryout.submitSubtest.mutationOptions({
@@ -84,56 +67,38 @@ export function QuestionFooter() {
 		}),
 	);
 
+	const findQueryKey = orpc.tryout.find.queryKey({ input: { id: tryoutId } });
+	const flipDoubtful = (questionId: number) =>
+		queryClient.setQueryData(findQueryKey, (attempt) =>
+			updateUserAnswer(attempt, questionId, (userAnswer) => ({ ...userAnswer, isDoubtful: !userAnswer.isDoubtful })),
+		);
+
 	const toggleRaguRaguMutation = useMutation(
 		orpc.tryout.toggleRaguRagu.mutationOptions({
-			onMutate: async (variables) => {
-				const queryKey = orpc.tryout.find.queryKey({ input: { id: tryoutId } });
-				const wasDoubtful = useTryoutStore.getState().raguRaguIds.has(variables.questionId);
-				const nextDoubtful = !wasDoubtful;
-				useTryoutStore.getState().toggleRaguRagu(variables.questionId);
-				queryClient.setQueryData(queryKey, (old) =>
-					updateTryoutAnswerCache(old, { questionId: variables.questionId, isDoubtful: nextDoubtful }),
-				);
-				return { queryKey, wasDoubtful };
+			onMutate: async ({ questionId }) => {
+				await queryClient.cancelQueries({ queryKey: findQueryKey });
+				flipDoubtful(questionId);
 			},
-			onError: (error: Error, variables, context) => {
-				if (context) {
-					useTryoutStore.getState().toggleRaguRagu(variables.questionId);
-					queryClient.setQueryData(context.queryKey, (old) =>
-						updateTryoutAnswerCache(old, { questionId: variables.questionId, isDoubtful: context.wasDoubtful }),
-					);
-				}
+			onError: (error: Error, { questionId }) => {
+				flipDoubtful(questionId);
 				toast.error(error.message);
 			},
 		}),
 	);
 
 	const handleNext = () => {
-		void flushPendingChoice();
-		if (isLastQuestion) {
-			if (document.activeElement instanceof HTMLElement) {
-				document.activeElement.blur();
-			}
-			setIsFinishDialogOpen(true);
-		} else {
-			nextQuestion();
-		}
+		if (isLastQuestion) setIsFinishDialogOpen(true);
+		else setCurrentQuestionIndex(currentQuestionIndex + 1);
 	};
 
 	const handleConfirmSubmit = () => {
-		void flushPendingChoice();
-		const hasPendingSave = queryClient.isMutating({ mutationKey: orpc.tryout.saveAnswer.mutationKey() }) > 0;
-		if (!subtestId || hasPendingSave) return;
+		if (!subtestId || isSavingAnswer) return;
 		submitSubtestMutation.mutate({ tryoutId, subtestId });
 	};
 
-	const handlePrev = () => {
-		prevQuestion();
-	};
-
 	const handleRaguRagu = () => {
-		if (!currentQuestionId || toggleRaguRaguMutation.isPending) return;
-		toggleRaguRaguMutation.mutate({ tryoutId, questionId: currentQuestionId });
+		if (!currentQuestion || toggleRaguRaguMutation.isPending) return;
+		toggleRaguRaguMutation.mutate({ tryoutId, questionId: currentQuestion.id });
 	};
 
 	return (
@@ -141,7 +106,7 @@ export function QuestionFooter() {
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<Button
 					variant="outline-secondary"
-					onClick={handlePrev}
+					onClick={() => setCurrentQuestionIndex(currentQuestionIndex - 1)}
 					isPending={submitSubtestMutation.isPending}
 					disabled={currentQuestionIndex === 0}
 				>
@@ -158,7 +123,7 @@ export function QuestionFooter() {
 						className="w-full"
 					>
 						{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
-						Ragu-Ragu
+						Ragu-ragu
 					</Toggle>
 				</div>
 
@@ -208,13 +173,13 @@ export function QuestionFooter() {
 					</DialogBody>
 
 					<DialogFooter>
-						<DialogClose render={<Button variant="outline" />}>Cek Kembali</DialogClose>
+						<DialogClose render={<Button variant="outline" />}>Cek kembali</DialogClose>
 						<Button
 							isPending={submitSubtestMutation.isPending || isSavingAnswer}
 							pendingText={submitSubtestMutation.isPending ? "Mengumpulkan..." : "Menyimpan jawaban..."}
 							onClick={handleConfirmSubmit}
 						>
-							Ya, Selesaikan
+							Ya, selesaikan
 						</Button>
 					</DialogFooter>
 				</DialogContent>

@@ -1,8 +1,9 @@
 import { defineRelationsPart } from "drizzle-orm";
 import { boolean, index, integer, text, timestamp } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
+import { USER_ROLES } from "@/schema/enum-values";
 
-export const userRole = app.enum("user_role", ["user", "admin", "superadmin"]);
+export const userRole = app.enum("user_role", USER_ROLES);
 
 export const user = app.table("user", {
 	id: text("id").primaryKey(),

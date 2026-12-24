@@ -10,7 +10,7 @@ export function PremiumHeader() {
 
 	return (
 		<PageBanner
-			title="Premium & Paket Tryout"
+			title="Premium & paket tryout"
 			description="Investasikan masa depanmu sekarang! Dapatkan akses penuh ke semua fitur atau beli paket tryout sesuai kebutuhanmu."
 			image={{ src: "/images/main-card-kelas.webp", alt: "Premium Avatar" }}
 		>

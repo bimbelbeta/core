@@ -43,7 +43,7 @@ export const Route = createFileRoute("/_auth/reset-password")({
 	validateSearch: searchSchema,
 	head: () => ({
 		meta: createMeta({
-			title: "Reset Password",
+			title: "Reset password",
 			description: "Atur ulang password akun bimbelbeta kamu.",
 		}),
 	}),
@@ -62,22 +62,22 @@ function InvalidResetLink() {
 			panel={RESET_PANEL}
 			mobileTitle={{ lead: "Reset", rest: "Password" }}
 			mobileDescription="Link reset password tidak dapat digunakan."
-			title="Reset Password"
+			title="Reset password"
 			description="Link reset password tidak dapat digunakan."
 		>
 			<div className="mt-6 space-y-6">
 				<Alert variant="destructive">
 					<WarningCircleIcon className="h-5 w-5" weight="fill" />
-					<AlertTitle>Link Tidak Valid</AlertTitle>
+					<AlertTitle>Link tidak valid</AlertTitle>
 					<AlertDescription>Link reset password tidak valid atau sudah kedaluwarsa.</AlertDescription>
 				</Alert>
 
 				<Button className="w-full" render={<Link to="/forgot-password" />}>
-					Minta Link Baru
+					Minta link baru
 				</Button>
 			</div>
 
-			<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk Sekarang" />
+			<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk sekarang" />
 		</AuthCard>
 	);
 }
@@ -117,7 +117,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 			panel={RESET_PANEL}
 			mobileTitle={{ lead: "Reset", rest: "Password" }}
 			mobileDescription="Masukkan password baru kamu"
-			title="Reset Password"
+			title="Reset password"
 			description="Buat password baru untuk akunmu."
 		>
 			<form
@@ -130,7 +130,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 					{(field) => (
 						<PasswordField
 							name={field.name}
-							label="Password Baru"
+							label="Password baru"
 							placeholder="Minimal 8 karakter"
 							autoComplete="new-password"
 							value={field.state.value}
@@ -152,7 +152,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 					{(field) => (
 						<PasswordField
 							name={field.name}
-							label="Ulangi Password Baru"
+							label="Ulangi password baru"
 							placeholder="Ulangi password baru"
 							autoComplete="new-password"
 							value={field.state.value}
@@ -177,7 +177,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 				</form.Subscribe>
 			</form>
 
-			<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk Sekarang" />
+			<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk sekarang" />
 		</AuthCard>
 	);
 }

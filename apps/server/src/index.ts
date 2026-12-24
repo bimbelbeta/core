@@ -27,6 +27,8 @@ const allowedOrigins = new Set([
 function setCorsHeaders(headers: Headers, origin: string, isPreflight = false) {
 	headers.set("Access-Control-Allow-Origin", origin);
 	headers.set("Access-Control-Allow-Credentials", "true");
+	headers.set("Access-Control-Expose-Headers", "X-Server-Time");
+	headers.set("X-Server-Time", String(Date.now()));
 	if (isPreflight) {
 		headers.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
 		headers.set("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);

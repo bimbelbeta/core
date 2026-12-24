@@ -128,7 +128,7 @@ function SignUpForm() {
 			}}
 			mobileTitle={{ lead: "Mari", rest: "Mulai Bersama!" }}
 			mobileDescription="Bergabung bersama untuk memulai sukses"
-			title="Buat Akun Baru"
+			title="Buat akun baru"
 			description="Isi data berikut untuk mulai belajar"
 		>
 			<GoogleAuthOption
@@ -199,7 +199,7 @@ function SignUpForm() {
 					{(field) => (
 						<PasswordField
 							name={field.name}
-							label="Konfirmasi Password"
+							label="Konfirmasi password"
 							placeholder="Ulangi password"
 							autoComplete="new-password"
 							value={field.state.value}
@@ -233,7 +233,7 @@ function SignUpForm() {
 				</Alert>
 			)}
 
-			<AuthAlternateLink prompt="Sudah punya akun?" to="/login" label="Masuk Sekarang" />
+			<AuthAlternateLink prompt="Sudah punya akun?" to="/login" label="Masuk sekarang" />
 		</AuthCard>
 	);
 }

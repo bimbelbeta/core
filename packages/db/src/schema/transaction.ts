@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { check, decimal, index, integer, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
 import { user } from "@/schema/auth";
+import { PRODUCT_TYPES, PRODUCT_VARIANTS } from "@/schema/enum-values";
 
 /**
  * PRODUCT VARIANT ARCHITECTURE
@@ -12,9 +13,9 @@ import { user } from "@/schema/auth";
  * 3. CREDITS    - Credits only, no expiry
  */
 
-export const typeEnum = app.enum("product_type_enum", ["subscription", "product"]);
+export const typeEnum = app.enum("product_type_enum", PRODUCT_TYPES);
 export const statusEnum = app.enum("transaction_status_enum", ["pending", "success", "failed"]);
-export const productVariantEnum = app.enum("product_variant_enum", ["fixed_date", "monthly", "credits"]);
+export const productVariantEnum = app.enum("product_variant_enum", PRODUCT_VARIANTS);
 
 export const paymentFailureEnum = app.enum("payment_failure_code", [
 	"insufficient_balance",

@@ -192,7 +192,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 		dibuka: copy.dibuka,
 		berlangsung: copy.berlangsung,
 		selesai: "Tryout selesai dikerjakan. Skor & pembahasan sudah terbuka.",
-		segera: "Tryout belum dibuka. Nantikan jadwal pembukaan di BimbelBeta.",
+		segera: "Tryout belum dibuka. Nantikan jadwal pembukaan di Bimbel Beta.",
 		berakhir: "Masa aktif tryout telah berakhir dan tidak dapat dikerjakan lagi.",
 	};
 	const { icon: MetaIcon, label: metaLabel } = meta[tryout.status];
@@ -227,14 +227,14 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 			{tryout.status === "dibuka" && (
 				<TryoutStartConfirmation tryoutId={tryout.id} isUtbk={level === "utbk"}>
 					<Button className="w-full">
-						Kerjakan Tryout
+						Kerjakan tryout
 						<ArrowRightIcon weight="bold" />
 					</Button>
 				</TryoutStartConfirmation>
 			)}
 			{tryout.status === "berlangsung" && (
 				<Button className="w-full" render={<Link to="/tryout/$tryoutId" params={{ tryoutId: tryout.id.toString() }} />}>
-					Lanjutkan Tryout
+					Lanjutkan tryout
 					<ArrowRightIcon weight="bold" />
 				</Button>
 			)}
@@ -244,12 +244,12 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 					className="w-full"
 					render={<Link to="/tryout/results/$attemptId" params={{ attemptId: tryout.attemptId.toString() }} />}
 				>
-					Lihat Hasil & Pembahasan
+					Lihat hasil & pembahasan
 				</Button>
 			)}
 			{isMuted && (
 				<Button disabled className="w-full">
-					{tryout.status === "segera" ? "Belum Dibuka" : "Tryout Berakhir"}
+					{tryout.status === "segera" ? "Belum dibuka" : "Tryout berakhir"}
 				</Button>
 			)}
 		</Card>

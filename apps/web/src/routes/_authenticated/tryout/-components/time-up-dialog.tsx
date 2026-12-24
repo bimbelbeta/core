@@ -21,7 +21,7 @@ export function TimeUpDialog({ kind, onContinue }: TimeUpDialogProps) {
 					: `Waktu ${unitLower} ini sudah habis. Jawabanmu tersimpan otomatis, lanjut ke ${unitLower} berikutnya.`
 			}
 			action={
-				<AlertDialogAction onClick={onContinue}>{isCompleted ? "Lihat Hasil" : `${unit} Berikutnya`}</AlertDialogAction>
+				<AlertDialogAction onClick={onContinue}>{isCompleted ? "Lihat hasil" : `${unit} berikutnya`}</AlertDialogAction>
 			}
 		/>
 	);

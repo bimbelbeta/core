@@ -1,10 +1,10 @@
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useTryoutStore } from "../-hooks/use-tryout-store";
+import { useExamQuestions } from "../-hooks/use-exam-questions";
 
 export function QuestionPanel() {
-	const currentQuestion = useTryoutStore((state) => state.currentQuestion);
+	const { currentQuestion } = useExamQuestions();
 	const isComplexQuestion = currentQuestion?.type === "multiple_choice_complex";
 
 	return (

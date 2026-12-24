@@ -1,6 +1,6 @@
 import type { appRouter } from "@bimbelbeta/api/routers/index";
 import { createORPCClient, isDefinedError, ORPCError } from "@orpc/client";
-import type { InferClientBodyOutputs } from "@orpc/client";
+import type { InferClientBodyInputs, InferClientBodyOutputs } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { StandardRPCJsonSerializer } from "@orpc/client/standard";
 import type { StandardRPCJsonSerializedMetaItem } from "@orpc/client/standard";
@@ -9,6 +9,7 @@ import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
 import { applyDataMode } from "@/lib/data-mode";
+import { syncServerClock } from "@/lib/server-clock";
 
 export function getApiUrl() {
 	return (
@@ -74,16 +75,19 @@ export const queryClient = new QueryClient({
 const client: RouterClient<typeof appRouter> = createORPCClient(
 	new RPCLink({
 		url: `${getApiUrl()}/rpc`,
-		fetch(url, options) {
-			return fetch(url, {
+		async fetch(url, options) {
+			const response = await fetch(url, {
 				...options,
 				credentials: "include",
 			});
+			syncServerClock(response.headers);
+			return response;
 		},
 		interceptors: import.meta.env.DEV ? [async (options) => applyDataMode(await options.next(), options.path)] : [],
 	}),
 );
 
+export type BodyInputs = InferClientBodyInputs<typeof client>;
 export type BodyOutputs = InferClientBodyOutputs<typeof client>;
 
 export const orpc = createTanstackQueryUtils(client);

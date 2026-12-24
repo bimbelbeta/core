@@ -224,7 +224,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 					)}
 					<form.SubmitButton>
 						{initialData && <FloppyDiskIcon className="size-3.5" />}
-						{initialData ? "Simpan Perubahan" : "Buat Produk"}
+						{initialData ? "Simpan perubahan" : "Buat produk"}
 					</form.SubmitButton>
 				</div>
 			</form.Form>
