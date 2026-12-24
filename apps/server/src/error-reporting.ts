@@ -1,4 +1,6 @@
 import type { Context } from "@bimbelbeta/api/context";
+import { SpanStatusCode, trace } from "@opentelemetry/api";
+import { log } from "./logger";
 
 const QUIET_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
 const WEBHOOK_TIMEOUT_MS = 5000;
@@ -24,14 +26,19 @@ const incidents = new Map<string, Incident>();
  * @param source Where it happened, such as `tryout.find`. Must not contain user data.
  */
 export function reportError(source: string, error: unknown, user?: AffectedUser) {
-	console.error(`[server error] ${source}`, error);
-
-	const webhookUrl = process.env.DISCORD_ERROR_WEBHOOK_URL;
-	if (!webhookUrl) return;
+	trace.getActiveSpan()?.setStatus({ code: SpanStatusCode.ERROR });
 
 	const chain = getCauseChain(error);
 	const root = chain.at(-1);
 	const frames = root ? getStackFrames(root) : [];
+	log("error", source, {
+		errors: chain.map(({ name, message }) => `${name}: ${removeQueryParams(message)}`),
+		frames,
+	});
+
+	const webhookUrl = process.env.DISCORD_ERROR_WEBHOOK_URL;
+	if (!webhookUrl) return;
+
 	const fingerprint = [
 		source,
 		root?.name,

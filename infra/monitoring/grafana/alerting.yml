@@ -1,0 +1,191 @@
+apiVersion: 1
+
+contactPoints:
+  - name: discord
+    receivers:
+      - uid: discord
+        type: discord
+        settings:
+          url: $DISCORD_ALERT_WEBHOOK_URL
+          title: "{{ .CommonLabels.alertname }}"
+          message: '{{ range .Alerts }}{{ .Status }}: {{ .Annotations.summary }}{{ "\n" }}{{ end }}'
+
+policies:
+  - receiver: discord
+    group_by: [alertname]
+    repeat_interval: 12h
+
+groups:
+  - name: bimbelbeta
+    folder: Alerts
+    interval: 1m
+    rules:
+      - uid: site-down
+        title: Site is down
+        condition: threshold
+        for: 3m
+        noDataState: OK
+        annotations:
+          summary: "{{ $labels.job }} does not answer over HTTPS."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                min by (job) (probe_success)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+      - uid: api-5xx
+        title: API returns 5xx errors
+        condition: threshold
+        for: 5m
+        noDataState: OK
+        annotations:
+          summary: "More than 5% of requests failed in the last 5 minutes."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                sum(rate(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER",http_response_status_code=~"5.."}[5m])) / sum(rate(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m]))
+                and sum(increase(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m])) > 20
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0.05] }
+      - uid: api-slow
+        title: API is slow
+        condition: threshold
+        for: 10m
+        noDataState: OK
+        annotations:
+          summary: "p95 latency is above 1.5 seconds."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[10m])))
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [1500] }
+      - uid: cron-stopped
+        title: Scheduled jobs stopped
+        condition: threshold
+        for: 10m
+        noDataState: OK
+        annotations:
+          summary: "No scheduled job ran in the last 20 minutes."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                sum(increase(traces_spanmetrics_calls_total{span_name="cron"}[20m]))
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+      - uid: memory-high
+        title: Server memory is almost full
+        condition: threshold
+        for: 5m
+        noDataState: OK
+        annotations:
+          summary: "Less than 10% of memory is available, and the server has no swap."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0.9] }
+      - uid: disk-high
+        title: Server disk is almost full
+        condition: threshold
+        for: 10m
+        noDataState: OK
+        annotations:
+          summary: "Less than 15% of the disk is free."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0.85] }
+      - uid: container-oom
+        title: Container ran out of memory
+        condition: threshold
+        for: 0s
+        noDataState: OK
+        annotations:
+          summary: "{{ $labels.container_label_coolify_resourceName }} hit its memory limit."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                sum by (container_label_coolify_resourceName) (increase(container_oom_events_total[10m]))
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }

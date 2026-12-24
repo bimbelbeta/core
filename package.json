@@ -48,7 +48,8 @@
 		"db:reset": "turbo -F @bimbelbeta/db db:reset",
 		"auth:generate": "turbo -F @bimbelbeta/auth auth:generate",
 		"test:e2e": "bunx playwright test -c e2e/playwright.config.ts",
-		"test:e2e:ui": "bunx playwright test -c e2e/playwright.config.ts --ui"
+		"test:e2e:ui": "bunx playwright test -c e2e/playwright.config.ts --ui",
+		"monitoring:deploy": "bun infra/monitoring/deploy.ts"
 	},
 	"dependencies": {
 		"typescript": "^7.1.2"
