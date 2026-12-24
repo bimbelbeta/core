@@ -64,7 +64,7 @@ function CompletedMaterialsStat() {
 function StatTile({ label, valueClassName, children }: { label: string; valueClassName: string; children: ReactNode }) {
 	return (
 		<Card variant="stat">
-			<p className={cn("text-2xl leading-normal font-bold tabular-nums md:text-3xl", valueClassName)}>{children}</p>
+			<div className={cn("text-2xl leading-normal font-bold tabular-nums md:text-3xl", valueClassName)}>{children}</div>
 			<p className="text-xs text-neutral-800">{label}</p>
 		</Card>
 	);

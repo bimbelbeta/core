@@ -11,21 +11,23 @@ export function SecurityCard({ className }: { className?: string }) {
 	const [isLogoutOpen, setIsLogoutOpen] = useState(false);
 
 	return (
-		<Card className={className}>
-			<div className="border-b border-neutral-200 pb-1.5">
-				<Typography variant="title" as="h2" weight="bold">
+		<section className={className}>
+			<div className="mb-4 flex min-h-9 items-center">
+				<Typography variant="subtitle2" as="h2">
 					Keamanan
 				</Typography>
 			</div>
 
-			<div className="divide-y divide-neutral-200">
-				<SecurityAction label="Ubah password" onClick={() => setIsPasswordOpen(true)} />
-				<SecurityAction label="Keluar" destructive onClick={() => setIsLogoutOpen(true)} />
-			</div>
+			<Card variant="section">
+				<div className="divide-y">
+					<SecurityAction label="Ubah password" onClick={() => setIsPasswordOpen(true)} />
+					<SecurityAction label="Keluar" destructive onClick={() => setIsLogoutOpen(true)} />
+				</div>
+			</Card>
 
 			<ChangePasswordDialog open={isPasswordOpen} onOpenChange={setIsPasswordOpen} />
 			<LogoutDialog open={isLogoutOpen} onOpenChange={setIsLogoutOpen} />
-		</Card>
+		</section>
 	);
 }
 
@@ -42,12 +44,12 @@ function SecurityAction({
 		<button
 			type="button"
 			onClick={onClick}
-			className="group flex w-full cursor-pointer items-center justify-between py-3.5 text-left text-sm outline-none focus-visible:underline"
+			className="group flex w-full cursor-pointer items-center justify-between py-4 text-left text-sm outline-none first:pt-0 last:pb-0 focus-visible:underline"
 		>
 			<span className={cn(destructive ? "text-red-200" : "text-foreground")}>{label}</span>
 			<CaretRightIcon
 				weight="bold"
-				className="size-3.5 text-neutral-600 transition-transform duration-150 ease-(--ease-out) group-hover:translate-x-0.5"
+				className="text-muted-foreground size-3.5 transition-transform duration-150 ease-(--ease-out) group-hover:translate-x-0.5"
 			/>
 		</button>
 	);

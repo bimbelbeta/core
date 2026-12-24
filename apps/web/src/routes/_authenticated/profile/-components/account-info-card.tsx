@@ -1,3 +1,4 @@
+import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -9,68 +10,74 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
-import { TargetSelectionDialog } from "../../-components/target-selection-dialog";
 import { EditProfileDialog } from "./edit-profile-dialog";
 
 export function AccountInfoCard({ className }: { className?: string }) {
 	const { session } = useRouteContext({ from: "/_authenticated" });
+	const { isPending } = useQuery(orpc.userSettings.findTarget.queryOptions());
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const createdAt = session?.user.createdAt;
 
 	return (
-		<Card className={className}>
-			<div className="flex items-center justify-between border-b border-neutral-200 py-1.5">
-				<Typography variant="title" as="h2" weight="bold">
+		<section className={className}>
+			<div className="mb-4 flex min-h-9 items-center justify-between gap-4">
+				<Typography variant="subtitle2" as="h2">
 					Informasi akun
 				</Typography>
-				<Button variant="link" size="none" onClick={() => setIsEditOpen(true)}>
-					Ubah
+				<Button variant="outline" size="sm" disabled={isPending} onClick={() => setIsEditOpen(true)}>
+					<PencilSimpleIcon />
+					Ubah profil
 				</Button>
 			</div>
 
-			<dl className="divide-y divide-neutral-200">
-				<InfoRow label="Nama lengkap">{session?.user.name}</InfoRow>
-				<InfoRow label="Email">{session?.user.email}</InfoRow>
-				<InfoRow label="Username">{session?.user.username || "-"}</InfoRow>
-				<TargetRow />
-				<InfoRow label="Tanggal bergabung">{createdAt ? formatDateMedium(new Date(createdAt)) : "-"}</InfoRow>
-			</dl>
+			<Card variant="section">
+				<dl className="divide-y">
+					<InfoRow label="Nama lengkap">{session?.user.name}</InfoRow>
+					<InfoRow label="Email">{session?.user.email}</InfoRow>
+					<InfoRow label="Username">{session?.user.username || "-"}</InfoRow>
+					<InfoRow label="Target PTN">
+						<TargetValue />
+					</InfoRow>
+					<InfoRow label="Tanggal bergabung">{createdAt ? formatDateMedium(new Date(createdAt)) : "-"}</InfoRow>
+				</dl>
+			</Card>
 
 			<EditProfileDialog open={isEditOpen} onOpenChange={setIsEditOpen} />
-		</Card>
+		</section>
 	);
 }
 
-function TargetRow() {
-	const [isTargetOpen, setIsTargetOpen] = useState(false);
+function TargetValue() {
 	const { data, isPending, isLoadingError, refetch } = useQuery(orpc.userSettings.findTarget.queryOptions());
-	const target =
-		data?.studyProgram && data.university ? `${data.studyProgram.name}, ${data.university.name}` : "Belum dipilih";
+
+	if (isLoadingError) return <InlineError onRetry={refetch} />;
+	if (isPending) {
+		return (
+			<>
+				<Skeleton className="my-0.5 h-4 w-48 max-w-full" />
+				<Skeleton className="mt-1.5 h-3.5 w-36 max-w-full" />
+			</>
+		);
+	}
+	if (!data?.studyProgram || !data.university) return "Belum dipilih";
 
 	return (
-		<InfoRow label="Target jurusan">
-			<span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-				{isLoadingError ? (
-					<InlineError onRetry={refetch} />
-				) : (
-					<>
-						{isPending ? <Skeleton className="h-5 w-48" /> : target}
-						<Button variant="link" size="none" onClick={() => setIsTargetOpen(true)}>
-							{data?.studyProgram ? "Ganti" : "Pilih target"}
-						</Button>
-					</>
-				)}
-			</span>
-			<TargetSelectionDialog open={isTargetOpen} onOpenChange={setIsTargetOpen} />
-		</InfoRow>
+		<>
+			{data.studyProgram.name}
+			<Typography variant="caption" className="mt-0.5">
+				{data.university.name}
+			</Typography>
+		</>
 	);
 }
 
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
 	return (
-		<div className="flex flex-col gap-0.75 py-3 md:flex-row md:items-center md:py-3.5">
-			<dt className="shrink-0 text-xs text-neutral-700 md:w-37.5">{label}</dt>
-			<dd className="min-w-0 text-sm wrap-break-word">{children}</dd>
+		<div className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0 sm:flex-row sm:gap-4">
+			<Typography as="dt" tone="muted" className="shrink-0 sm:w-40">
+				{label}
+			</Typography>
+			<dd className="min-w-0 flex-1 text-sm wrap-break-word">{children}</dd>
 		</div>
 	);
 }
