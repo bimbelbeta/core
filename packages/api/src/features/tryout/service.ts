@@ -811,16 +811,19 @@ export function createTryoutService({
 		},
 
 		async getTryoutPreview(input: { id: number }, caller: Session["user"]) {
-			const [tryoutData, attempt] = await Promise.all([
-				tryoutRepository.getPublishedTryoutPreviewById(input.id),
+			const [tryoutRow, attempt] = await Promise.all([
+				tryoutRepository.getTryoutPreviewById(input.id),
 				tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id),
 			]);
-			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
-
 			const visibleAttempt = attempt && !attempt.isRevoked ? attempt : null;
+			if (!tryoutRow || (tryoutRow.status !== "published" && !visibleAttempt)) {
+				throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan.");
+			}
+
+			const { status, ...tryoutData } = tryoutRow;
 			return {
 				...tryoutData,
-				isOpen: availabilityOf(tryoutData, new Date()) === "open",
+				isOpen: isTryoutOpen({ ...tryoutData, status }),
 				attemptId: visibleAttempt?.id ?? null,
 				attemptNumber: visibleAttempt?.attemptNumber ?? null,
 				attemptStatus: visibleAttempt?.status ?? null,
@@ -1074,7 +1077,10 @@ export function createTryoutService({
 				tryoutRepository.getTryoutWithSubtestsById(input.id),
 				tryoutRepository.getAttemptByTryoutIdAndUserId(input.id, caller.id),
 			]);
-			if (tryoutData?.status !== "published") throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+			if (tryoutData.status !== "published") {
+				throw new DomainError("NOT_FOUND", "Tryout ini sudah ditutup, jadi tidak bisa dimulai.");
+			}
 
 			const now = new Date();
 			const availability = availabilityOf(tryoutData, now);

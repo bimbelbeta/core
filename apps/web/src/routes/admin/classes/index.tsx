@@ -152,13 +152,15 @@ function ClassesTableContent({
 	onEdit: (subject: SubjectListItem) => void;
 	onDelete: (subject: SubjectListItem) => void;
 }) {
+	const resetFilters = () => onUpdateSearch({ q: undefined, category: undefined });
+
 	return (
 		<AdminPageContent>
 			<SearchInput
 				value={searchQuery}
 				onChange={(value) => onUpdateSearch({ q: value })}
 				placeholder="Cari kelas..."
-				onReset={hasFilters ? () => onUpdateSearch({ q: undefined, category: undefined }) : undefined}
+				onReset={hasFilters ? resetFilters : undefined}
 				filters={
 					<FilterMenu
 						fields={[
@@ -197,7 +199,11 @@ function ClassesTableContent({
 						isEmpty={isEmpty}
 						emptyMessage={hasFilters ? "Tidak ada kelas yang cocok dengan filter ini." : "Belum ada kelas."}
 						emptyAction={
-							isAdmin && !hasFilters ? (
+							hasFilters ? (
+								<Button variant="outline" size="xs" onClick={resetFilters}>
+									Hapus filter
+								</Button>
+							) : isAdmin ? (
 								<Button size="xs" onClick={onOpenCreate}>
 									Tambah subject
 								</Button>

@@ -29,8 +29,10 @@ export function DeleteTryoutDialog({
 	const queryClient = useQueryClient();
 	const refreshTryouts = () => queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.key() });
 
+	// networkMode "always" fails right away offline. The default waits, then deletes unexpectedly on reconnect.
 	const deleteMutation = useMutation(
 		orpc.admin.tryout.remove.mutationOptions({
+			networkMode: "always",
 			onSuccess: () => {
 				toast.success("Tryout berhasil dihapus");
 				void refreshTryouts();
@@ -39,7 +41,9 @@ export function DeleteTryoutDialog({
 			onError: refreshTryouts,
 		}),
 	);
-	const archiveMutation = useMutation(orpc.admin.tryout.update.mutationOptions({ onSuccess: refreshTryouts }));
+	const archiveMutation = useMutation(
+		orpc.admin.tryout.update.mutationOptions({ networkMode: "always", onSuccess: refreshTryouts }),
+	);
 
 	const hasAttempts = tryout.attemptCount > 0;
 	const canArchive = hasAttempts && tryout.status !== "archived";
@@ -66,8 +70,8 @@ export function DeleteTryoutDialog({
 						{!hasAttempts
 							? "Tryout ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
 							: canArchive
-								? `Tryout ini sudah dikerjakan siswa (${formatCount(tryout.attemptCount)} percobaan). Arsipkan agar tidak bisa dimulai lagi. Nilai dan peringkat siswa tetap tersimpan.`
-								: `Tryout ini sudah dikerjakan siswa (${formatCount(tryout.attemptCount)} percobaan). Statusnya sudah diarsipkan, jadi tidak bisa dimulai lagi. Nilai dan peringkat siswa tetap tersimpan.`}
+								? `Tryout ini sudah dikerjakan siswa (${formatCount(tryout.attemptCount)} percobaan). Arsipkan agar tidak bisa dimulai lagi. Siswa yang sedang mengerjakan tetap bisa selesai, nilai tetap tersimpan, dan kamu bisa menerbitkannya lagi.`
+								: `Tryout ini sudah dikerjakan siswa (${formatCount(tryout.attemptCount)} percobaan). Tryout sudah diarsipkan, jadi tidak bisa dimulai lagi. Semua nilai tetap tersimpan.`}
 					</AlertDialogDescription>
 					{error && (
 						<p role="alert" className="text-destructive text-sm">

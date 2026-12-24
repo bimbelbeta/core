@@ -209,7 +209,7 @@ export function createTryoutRepository(client: DbClient) {
 		});
 	}
 
-	async function getPublishedTryoutPreviewById(id: number) {
+	async function getTryoutPreviewById(id: number) {
 		const [[tryoutRow], subtests] = await Promise.all([
 			client
 				.select({
@@ -218,11 +218,12 @@ export function createTryoutRepository(client: DbClient) {
 					description: tryout.description,
 					category: tryout.category,
 					passingGrade: tryout.passingGrade,
+					status: tryout.status,
 					startsAt: tryout.startsAt,
 					endsAt: tryout.endsAt,
 				})
 				.from(tryout)
-				.where(and(eq(tryout.id, id), eq(tryout.status, "published")))
+				.where(eq(tryout.id, id))
 				.limit(1),
 			client
 				.select({
@@ -1570,7 +1571,7 @@ export function createTryoutRepository(client: DbClient) {
 	return {
 		getTryoutById,
 		getTryoutWithSubtestsById,
-		getPublishedTryoutPreviewById,
+		getTryoutPreviewById,
 		getTryoutsForMember,
 		getActiveAttemptsByUserId,
 		getFeaturedTryoutByUserId,
