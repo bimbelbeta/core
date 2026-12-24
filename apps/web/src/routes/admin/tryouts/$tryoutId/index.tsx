@@ -86,51 +86,45 @@ function TryoutDetailPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent className="gap-5">
-				{isPending || !tryout ? (
-					<>
-						<TryoutSummaryCardSkeleton />
-						<Tabs value={tab} className="w-full">
-							<TryoutTabsList />
-						</Tabs>
-						<Card variant="panel" aria-hidden>
-							<AdminSection
-								title="Pengaturan tryout"
-								description="Kelola informasi dasar, klasifikasi, dan jadwal tryout"
-							>
-								<div className="flex flex-col gap-4">
-									{["Judul", "Kategori", "Deskripsi", "Status", "Periode tryout"].map((label) => (
-										<AdminFieldRow key={label} label={label}>
-											<Skeleton className={label === "Deskripsi" ? "h-20 w-full" : "h-9 w-full"} />
-										</AdminFieldRow>
-									))}
-								</div>
-							</AdminSection>
-						</Card>
-					</>
-				) : (
-					<>
-						<TryoutSummaryCard tryoutId={tryoutId} />
-						<Tabs value={tab} onValueChange={handleTabChange} className="w-full">
-							<TryoutTabsList subtestCount={subtests.length} />
-							<Card variant="panel">
-								<TabsContent value="settings">
-									<TryoutSettingsTab tryout={tryout} onUpdate={() => refetch()} />
-								</TabsContent>
-								<TabsContent value="subtests">
-									<TryoutSubtestsTab tryoutId={tryoutId} subtests={subtests} onUpdate={() => refetch()} />
-								</TabsContent>
-								<TabsContent value="attempts">
-									<TryoutAttemptsTab subtests={subtests} />
-								</TabsContent>
-								<TabsContent value="access">
-									<AccessCodeSection tryoutId={tryoutId} />
-								</TabsContent>
-							</Card>
-						</Tabs>
-					</>
-				)}
+				{tryout ? <TryoutSummaryCard tryoutId={tryoutId} /> : <TryoutSummaryCardSkeleton />}
+				<Tabs value={tab} onValueChange={handleTabChange} className="w-full">
+					<TryoutTabsList subtestCount={data?.subtests.length} />
+					<Card variant="panel">
+						<TabsContent value="settings">
+							{tryout ? <TryoutSettingsTab tryout={tryout} onUpdate={() => refetch()} /> : <TryoutSettingsSkeleton />}
+						</TabsContent>
+						<TabsContent value="subtests">
+							<TryoutSubtestsTab
+								tryoutId={tryoutId}
+								subtests={subtests}
+								isLoading={isPending}
+								onUpdate={() => refetch()}
+							/>
+						</TabsContent>
+						<TabsContent value="attempts">
+							<TryoutAttemptsTab subtests={subtests} />
+						</TabsContent>
+						<TabsContent value="access">
+							<AccessCodeSection tryoutId={tryoutId} />
+						</TabsContent>
+					</Card>
+				</Tabs>
 			</AdminPageContent>
 		</AdminPageRoot>
+	);
+}
+
+function TryoutSettingsSkeleton() {
+	return (
+		<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
+			<div aria-hidden className="flex flex-col gap-4">
+				{["Judul", "Kategori", "Deskripsi", "Status", "Periode tryout"].map((label) => (
+					<AdminFieldRow key={label} label={label}>
+						<Skeleton className={label === "Deskripsi" ? "h-20 w-full" : "h-9 w-full"} />
+					</AdminFieldRow>
+				))}
+			</div>
+		</AdminSection>
 	);
 }
 

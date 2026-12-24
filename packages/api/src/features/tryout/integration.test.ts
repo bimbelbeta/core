@@ -371,7 +371,7 @@ describe("tryout", () => {
 				),
 			).rejects.toMatchObject({
 				code: "BAD_REQUEST",
-				message: "Question IDs tidak boleh kosong",
+				message: "Pilih minimal 1 soal",
 			});
 		});
 
@@ -1246,10 +1246,10 @@ describe("timer", () => {
 					{ tryoutId, questionId, answerType: "choice", selectedChoiceId: correctChoiceId },
 					options,
 				),
-			).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Soal tidak termasuk dalam subtes yang sedang aktif" });
+			).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Soal tidak termasuk dalam subtest yang sedang aktif" });
 			await expect(call(appRouter.tryout.toggleRaguRagu, { tryoutId, questionId }, options)).rejects.toMatchObject({
 				code: "BAD_REQUEST",
-				message: "Soal tidak termasuk dalam subtes yang sedang aktif",
+				message: "Soal tidak termasuk dalam subtest yang sedang aktif",
 			});
 
 			expect(await db.select().from(tryoutUserAnswer).where(eq(tryoutUserAnswer.attemptId, started.id))).toHaveLength(
@@ -1274,10 +1274,10 @@ describe("timer", () => {
 					{ tryoutId, questionId, answerType: "choice", selectedChoiceId: correctChoiceId },
 					options,
 				),
-			).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Subtes belum dimulai" });
+			).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Subtest belum dimulai" });
 			await expect(call(appRouter.tryout.toggleRaguRagu, { tryoutId, questionId }, options)).rejects.toMatchObject({
 				code: "BAD_REQUEST",
-				message: "Subtes belum dimulai",
+				message: "Subtest belum dimulai",
 			});
 
 			expect(
@@ -1465,10 +1465,10 @@ describe("break", () => {
 					{ tryoutId, questionId: q2, answerType: "choice", selectedChoiceId: questionCorrectChoiceId.get(q2)! },
 					options,
 				),
-			).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Subtes belum dimulai" });
+			).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Subtest belum dimulai" });
 			await expect(call(appRouter.tryout.toggleRaguRagu, { tryoutId, questionId: q2 }, options)).rejects.toMatchObject({
 				code: "BAD_REQUEST",
-				message: "Subtes belum dimulai",
+				message: "Subtest belum dimulai",
 			});
 			expect(await db.select().from(tryoutUserAnswer).where(eq(tryoutUserAnswer.attemptId, started.id))).toHaveLength(
 				0,

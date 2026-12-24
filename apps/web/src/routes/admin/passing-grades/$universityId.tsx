@@ -168,16 +168,16 @@ function RouteComponent() {
 			<AdminPageContent>
 				<AdminSection title="Program studi">
 					<AdminTableRoot>
-						<AdminTable className="min-w-200">
+						<AdminTable className="table-fixed">
 							<AdminTableHeader>
-								<AdminTableHead>Program studi</AdminTableHead>
-								<AdminTableHead className="w-28">Kategori</AdminTableHead>
-								<AdminTableHead className="hidden w-24 text-right sm:table-cell">Skor rata-rata</AdminTableHead>
-								<AdminTableHead className="hidden w-32 text-right md:table-cell">Biaya</AdminTableHead>
-								<AdminTableHead className="hidden w-24 text-right md:table-cell">Kapasitas</AdminTableHead>
-								<AdminTableHead className="hidden w-28 sm:table-cell">Akreditasi</AdminTableHead>
-								<AdminTableHead className="w-24">Status</AdminTableHead>
-								<AdminTableHead className="w-16 text-right">
+								<AdminTableHead className="w-17/20 sm:w-auto">Program studi</AdminTableHead>
+								<AdminTableHead className="hidden w-28 lg:table-cell">Kategori</AdminTableHead>
+								<AdminTableHead className="hidden w-36 text-right sm:table-cell">Skor rata-rata</AdminTableHead>
+								<AdminTableHead className="hidden w-32 text-right lg:table-cell">Biaya</AdminTableHead>
+								<AdminTableHead className="hidden w-24 text-right lg:table-cell">Kapasitas</AdminTableHead>
+								<AdminTableHead className="hidden w-28 md:table-cell">Akreditasi</AdminTableHead>
+								<AdminTableHead className="hidden w-24 sm:table-cell">Status</AdminTableHead>
+								<AdminTableHead className="w-3/20 text-right sm:w-16">
 									<span className="sr-only">Aksi</span>
 								</AdminTableHead>
 							</AdminTableHeader>
@@ -192,7 +192,7 @@ function RouteComponent() {
 							>
 								{programs?.items.map((prog) => (
 									<AdminTableRow key={prog.id}>
-										<AdminTableCell className="min-w-60 whitespace-normal">
+										<AdminTableCell className="whitespace-normal">
 											<Button
 												type="button"
 												variant="link"
@@ -205,23 +205,31 @@ function RouteComponent() {
 											>
 												{prog.studyProgram.name}
 											</Button>
+											<div className="text-muted-foreground text-meta mt-0.5 flex flex-wrap items-center gap-x-2 sm:hidden">
+												<span className="tabular-nums">
+													Skor {prog.averageScore === null ? "–" : formatScore(prog.averageScore)}
+												</span>
+												<AdminStatusLabel status={prog.isActive ? "active" : "inactive"} />
+											</div>
 										</AdminTableCell>
-										<AdminTableCell variant="muted">{prog.studyProgram.category ?? "—"}</AdminTableCell>
+										<AdminTableCell variant="muted" className="hidden lg:table-cell">
+											{prog.studyProgram.category ?? "—"}
+										</AdminTableCell>
 										<AdminTableCell className="hidden text-right sm:table-cell">
 											<span className="font-semibold tabular-nums">
 												{prog.averageScore === null ? "–" : formatScore(prog.averageScore)}
 											</span>
 										</AdminTableCell>
-										<AdminTableCell className="hidden text-right md:table-cell">
+										<AdminTableCell className="hidden text-right lg:table-cell">
 											<span className="tabular-nums">{prog.tuition ? formatRupiah(prog.tuition) : "—"}</span>
 										</AdminTableCell>
-										<AdminTableCell className="hidden text-right md:table-cell">
+										<AdminTableCell className="hidden text-right lg:table-cell">
 											<span className="tabular-nums">{prog.capacity ?? "—"}</span>
 										</AdminTableCell>
-										<AdminTableCell variant="muted" className="hidden sm:table-cell">
+										<AdminTableCell variant="muted" className="hidden md:table-cell">
 											{prog.accreditation ?? "—"}
 										</AdminTableCell>
-										<AdminTableCell>
+										<AdminTableCell className="hidden sm:table-cell">
 											<AdminStatusLabel status={prog.isActive ? "active" : "inactive"} />
 										</AdminTableCell>
 										<AdminTableCell className="relative z-10 text-right">

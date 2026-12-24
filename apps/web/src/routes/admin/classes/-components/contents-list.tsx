@@ -27,7 +27,7 @@ const CONTENT_LINKS = [
 	},
 	{
 		key: "latihan-soal",
-		label: "Latihan Soal",
+		label: "Latihan soal",
 		enabled: (item: ContentListItem) => item.hasPracticeQuestions,
 		completed: (item: ContentListItem) => item.practiceQuestionsCompleted,
 	},

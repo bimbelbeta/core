@@ -54,11 +54,11 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 		>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Edit role</DialogTitle>
+					<DialogTitle>Ubah role</DialogTitle>
 				</DialogHeader>
 				<DialogBody>
-					<DialogDescription>Ubah role untuk user "{userName}"</DialogDescription>
-					<AdminFieldRow label="Role baru" htmlFor="edit-role" hint={`Saat ini ${currentRole}`}>
+					<DialogDescription>Role menentukan halaman yang bisa dibuka {userName}.</DialogDescription>
+					<AdminFieldRow label="Role" htmlFor="edit-role">
 						<Select
 							value={role}
 							onValueChange={(val) => {
@@ -83,7 +83,7 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 						onClick={() => updateMutation.mutate({ userId, role })}
 						disabled={role === currentRole}
 					>
-						Simpan
+						Simpan perubahan
 					</Button>
 				</DialogFooter>
 			</DialogContent>

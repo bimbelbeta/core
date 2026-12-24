@@ -9,7 +9,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Spinner } from "@/components/ui/spinner";
 import { orpc } from "@/lib/orpc";
 
-const LABEL = "Pilih Gambar dari Bank Soal";
+const LABEL = "Pilih gambar dari bank soal";
 
 function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: string) => void }) {
 	const { data, isPending, isLoadingError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =

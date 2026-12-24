@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useEffect, useMemo, useRef } from "react";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
+import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker, toISODate } from "@/components/ui/date-picker";
 import { toast } from "@/components/ui/toast";
@@ -97,12 +98,20 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 
 		if (hasChanged) {
 			prevFormValuesRef.current = formValues;
-			form.reset(formValues);
+			// Publishing from the page header changes only the status, so the other edits stay.
+			const isPublishedFromHeader =
+				form.state.values.status === prev.status &&
+				prev.status !== formValues.status &&
+				prev.title === formValues.title &&
+				prev.description === formValues.description;
+			if (isPublishedFromHeader) form.setFieldValue("status", formValues.status);
+			else form.reset(formValues);
 		}
 	}, [form, formValues]);
 
 	return (
 		<form.AppForm>
+			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
 			<form.Form>
 				<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
 					<AdminFormShell>
@@ -146,7 +155,7 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 							</form.Field>
 							<form.Subscribe
 								selector={(state) => ({
-									isDirty: state.isDirty,
+									isDirty: !state.isDefaultValue,
 									canSubmit: state.canSubmit,
 									isSubmitting: state.isSubmitting,
 								})}

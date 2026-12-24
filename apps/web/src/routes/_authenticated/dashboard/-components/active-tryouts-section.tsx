@@ -37,7 +37,7 @@ export function ActiveTryoutsSection() {
 	return (
 		<section className="space-y-3">
 			<Typography variant="subtitle2" tone="accent">
-				Tryout yang Sedang Berjalan
+				Tryout yang sedang berjalan
 			</Typography>
 
 			<div className="space-y-3">

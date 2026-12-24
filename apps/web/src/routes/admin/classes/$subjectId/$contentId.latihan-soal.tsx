@@ -16,7 +16,7 @@ import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-componen
 import { LinkedQuestionsList } from "../-components/linked-questions-list";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/latihan-soal")({
-	staticData: { breadcrumb: "Latihan Soal" },
+	staticData: { breadcrumb: "Latihan soal" },
 	component: RouteComponent,
 });
 
@@ -103,20 +103,22 @@ function RouteComponent() {
 	return (
 		<div className="flex flex-col gap-3">
 			<AdminContentEditorHeader title="Edit latihan soal">
-				<Button type="button" variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
-					<Plus className="mr-1 size-4" />
-					Tambah soal
-				</Button>
 				{hasQuestions && (
-					<AdminContentDeleteDialog
-						triggerLabel="Hapus semua"
-						title="Hapus semua latihan soal?"
-						description="Semua tautan latihan soal akan dilepas dari konten ini. Soal di bank soal tetap tersimpan."
-						confirmLabel="Hapus semua"
-						onConfirm={async () => {
-							await unlinkAllMutation.mutateAsync({ id: contentId });
-						}}
-					/>
+					<>
+						<Button type="button" variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
+							<Plus className="mr-1 size-4" />
+							Tambah soal
+						</Button>
+						<AdminContentDeleteDialog
+							triggerLabel="Hapus semua"
+							title="Hapus semua latihan soal?"
+							description="Semua tautan latihan soal akan dilepas dari konten ini. Soal di bank soal tetap tersimpan."
+							confirmLabel="Hapus semua"
+							onConfirm={async () => {
+								await unlinkAllMutation.mutateAsync({ id: contentId });
+							}}
+						/>
+					</>
 				)}
 			</AdminContentEditorHeader>
 

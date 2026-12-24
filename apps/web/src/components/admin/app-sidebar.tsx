@@ -31,7 +31,7 @@ const allAdminNavLinks = [
 		group: "Menu",
 	},
 	{
-		title: "Bank Soal",
+		title: "Bank soal",
 		url: "/admin/questions",
 		icon: ArchiveIcon,
 		group: "Menu",
@@ -43,7 +43,7 @@ const allAdminNavLinks = [
 		group: "Menu",
 	},
 	{
-		title: "Passing Grade",
+		title: "Passing grade",
 		url: "/admin/passing-grades",
 		icon: RankingIcon,
 		group: "Menu",
@@ -70,7 +70,7 @@ const allAdminNavLinks = [
 		superadminOnly: true,
 	},
 	{
-		title: "Dashboard Siswa",
+		title: "Dashboard siswa",
 		url: "/dashboard",
 		icon: UserFocusIcon,
 		group: "Lainnya",

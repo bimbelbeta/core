@@ -70,11 +70,11 @@ describe.skipIf(!enabled)("credit feature workflows", () => {
 			call(appRouter.admin.credit.adjust, { userId: "unknown-credit-user", amount: 1 }, options),
 		).rejects.toMatchObject({
 			code: "NOT_FOUND",
-			message: "User tidak ditemukan",
+			message: "Pengguna tidak ditemukan",
 		});
 		await expect(call(appRouter.admin.credit.find, { userId: "unknown-credit-user" }, options)).rejects.toMatchObject({
 			code: "NOT_FOUND",
-			message: "User tidak ditemukan",
+			message: "Pengguna tidak ditemukan",
 		});
 	});
 });

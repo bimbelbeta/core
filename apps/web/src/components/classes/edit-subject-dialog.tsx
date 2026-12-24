@@ -42,6 +42,7 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 			open={open}
 			onOpenChange={onOpenChange}
 			title="Edit kelas"
+			submitLabel="Simpan perubahan"
 			defaultValues={defaultValues}
 			onSubmit={async (payload) => {
 				await updateMutation.mutateAsync({ id: subject.id, ...payload });

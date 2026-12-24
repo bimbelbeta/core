@@ -49,7 +49,7 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 								to="/classes/$subjectId"
 								params={{ subjectId: subject.id.toString() }}
 								search={category ? { category } : undefined}
-								className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2"
+								className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-inset"
 							>
 								{subject.name}
 							</Link>

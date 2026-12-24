@@ -28,14 +28,13 @@ export function QuestionFooter() {
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
 	const [isFinishDialogOpen, setIsFinishDialogOpen] = useState(false);
-	const { unit, unitLower } = useExamUnit();
+	const { unitLower } = useExamUnit();
 	const queryClient = useQueryClient();
 	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
 	const setCurrentQuestionIndex = useTryoutStore((state) => state.setCurrentQuestionIndex);
 	const isSavingAnswer = useTryoutStore((state) => Object.keys(state.drafts).length > 0);
 	const { questions, currentQuestion } = useExamQuestions();
 	const isDoubtful = currentQuestion?.userAnswer.isDoubtful ?? false;
-	const setView = useTryoutStore((state) => state.setView);
 
 	const { data } = useQuery(
 		orpc.tryout.find.queryOptions({
@@ -54,13 +53,12 @@ export function QuestionFooter() {
 
 	const submitSubtestMutation = useMutation(
 		orpc.tryout.submitSubtest.mutationOptions({
-			onSuccess: (response) => {
-				void queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
+			onSuccess: async (response) => {
 				if (response.tryoutCompleted) {
 					toast.success("Selamat, kamu telah menyelesaikan tryout!");
 				}
+				await queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
 				setIsFinishDialogOpen(false);
-				setView("greeting");
 			},
 			onError: (error: Error) => {
 				toast.error(getErrorMessage(error));
@@ -104,7 +102,7 @@ export function QuestionFooter() {
 
 	return (
 		<>
-			<div className="flex flex-wrap items-center justify-between gap-2">
+			<div className="bg-card flex flex-wrap items-center justify-between gap-2 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mb-4 max-lg:pt-2 max-lg:pb-4">
 				<Button
 					variant="outline-secondary"
 					onClick={() => setCurrentQuestionIndex(currentQuestionIndex - 1)}
@@ -146,7 +144,7 @@ export function QuestionFooter() {
 			<Dialog open={isFinishDialogOpen} onOpenChange={setIsFinishDialogOpen}>
 				<DialogContent size="sm">
 					<DialogHeader>
-						<DialogTitle>Selesaikan {unit}?</DialogTitle>
+						<DialogTitle>Selesaikan {unitLower}?</DialogTitle>
 					</DialogHeader>
 
 					<DialogBody>

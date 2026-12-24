@@ -316,13 +316,13 @@ export function createTryoutService({
 			tryoutRepository.writeAnswerInActiveSubtest({ tryoutId, attemptId, questionId, userId, now: new Date() }, write),
 		);
 		if (!scope) throw new DomainError("BAD_REQUEST", "Tidak ada pengerjaan yang aktif");
-		if (scope.breakActive) throw new DomainError("BAD_REQUEST", "Subtes belum dimulai");
+		if (scope.breakActive) throw new DomainError("BAD_REQUEST", "Subtest belum dimulai");
 		if (scope.subtestId === null) {
-			throw new DomainError("BAD_REQUEST", scope.hasBreak ? "Subtes belum dimulai" : "Tidak ada subtest yang aktif");
+			throw new DomainError("BAD_REQUEST", scope.hasBreak ? "Subtest belum dimulai" : "Tidak ada subtest yang aktif");
 		}
 		if (scope.deadlinePassed) throw new DomainError("BAD_REQUEST", "Batas waktu subtest telah habis");
 		if (!scope.questionInSubtest) {
-			throw new DomainError("BAD_REQUEST", "Soal tidak termasuk dalam subtes yang sedang aktif");
+			throw new DomainError("BAD_REQUEST", "Soal tidak termasuk dalam subtest yang sedang aktif");
 		}
 		return { success: true as const };
 	}
@@ -643,7 +643,7 @@ export function createTryoutService({
 					input.subtestId,
 					input.questionId,
 				);
-				if (existing) throw new DomainError("BAD_REQUEST", "Question sudah ada di subtest ini");
+				if (existing) throw new DomainError("BAD_REQUEST", "Soal sudah ada di subtest ini");
 
 				const tryoutId = await tryoutRepository.getTryoutIdBySubtestId(input.subtestId);
 				await tryoutRepository.createSubtestQuestions([
@@ -660,7 +660,7 @@ export function createTryoutService({
 
 		async bulkAddQuestionsToSubtest(input: BulkQuestionsInput) {
 			if (!input.questionIds || input.questionIds.length === 0) {
-				throw new DomainError("BAD_REQUEST", "Question IDs tidak boleh kosong");
+				throw new DomainError("BAD_REQUEST", "Pilih minimal 1 soal");
 			}
 
 			const addedCount = await withTransaction(async ({ tryoutRepository }) => {
@@ -692,14 +692,14 @@ export function createTryoutService({
 			});
 
 			return {
-				message: "Questions berhasil ditambahkan ke subtest",
+				message: "Soal berhasil ditambahkan ke subtest",
 				addedCount,
 			};
 		},
 
 		async bulkRemoveQuestionsFromSubtest(input: BulkQuestionsInput) {
 			if (!input.questionIds || input.questionIds.length === 0) {
-				throw new DomainError("BAD_REQUEST", "Question IDs tidak boleh kosong");
+				throw new DomainError("BAD_REQUEST", "Pilih minimal 1 soal");
 			}
 
 			const removedCount = await withTransaction(async ({ tryoutRepository }) => {
@@ -712,7 +712,7 @@ export function createTryoutService({
 			});
 
 			return {
-				message: "Questions berhasil dihapus dari subtest",
+				message: "Soal berhasil dihapus dari subtest",
 				removedCount,
 			};
 		},
@@ -721,7 +721,7 @@ export function createTryoutService({
 			await withTransaction(async ({ tryoutRepository }) => {
 				const tryoutId = await tryoutRepository.getTryoutIdBySubtestId(input.subtestId);
 				const removed = await tryoutRepository.deleteSubtestQuestions(input.subtestId, [input.questionId]);
-				if (removed.length === 0) throw new DomainError("NOT_FOUND", "Question di subtest tidak ditemukan");
+				if (removed.length === 0) throw new DomainError("NOT_FOUND", "Soal tidak ditemukan di subtest ini");
 				if (tryoutId !== undefined) {
 					await recalculateTryoutScores(tryoutRepository, [tryoutId]);
 				}

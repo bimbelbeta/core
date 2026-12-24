@@ -49,7 +49,7 @@ export function ReferralDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+					<AdminBackButton onClick={handleBack}>Kembali ke kode referal</AdminBackButton>
 					<AdminTitleSkeleton />
 					<div className="flex h-5 items-center">
 						<Skeleton className="h-3.5 w-36" />
@@ -89,7 +89,7 @@ export function ReferralDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+					<AdminBackButton onClick={handleBack}>Kembali ke kode referal</AdminBackButton>
 				</AdminPageHeader>
 				<AdminPageContent>
 					<ErrorState title="Kode referal gagal dimuat" error={error} onRetry={refetch} />
@@ -113,7 +113,7 @@ export function ReferralDetailPage() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<AdminBackButton onClick={handleBack}>Kembali ke referral</AdminBackButton>
+				<AdminBackButton onClick={handleBack}>Kembali ke kode referal</AdminBackButton>
 				<div className="flex flex-wrap items-center gap-2">
 					<Copyable value={referralCode.code}>
 						<Typography variant="title">{referralCode.code}</Typography>

@@ -11,6 +11,7 @@ import {
 	AdminTableHeader,
 	AdminTableRoot,
 } from "@/components/admin/admin-table";
+import { UnsavedChangesDialog, UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -199,6 +200,8 @@ export function QuestionForm({
 	const [questionType, setQuestionType] = useState<QuestionType>(question?.type ?? initialType);
 	const [choices, setChoices] = useState<Choice[]>(initialChoices);
 
+	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
+
 	const changeQuestionType = (nextType: QuestionType) => {
 		setQuestionType(nextType);
 		if (nextType === "multiple_choice") setChoices(keepSingleCorrect);
@@ -297,6 +300,15 @@ export function QuestionForm({
 		},
 	});
 
+	const [initialAnswers] = useState({ questionType, choices });
+	const hasChanges = () =>
+		!form.state.isDefaultValue || questionType !== initialAnswers.questionType || choices !== initialAnswers.choices;
+
+	const handleCancel = () => {
+		if (hasChanges()) setIsDiscardOpen(true);
+		else onCancel();
+	};
+
 	const copyQuestion = async () => {
 		const { content, discussion, essayCorrectAnswer, tags } = form.state.values;
 		try {
@@ -368,10 +380,12 @@ export function QuestionForm({
 
 	return (
 		<AdminPageRoot className="max-w-none sm:gap-5">
+			<UnsavedChangesGuard hasChanges={hasChanges} />
+			<UnsavedChangesDialog open={isDiscardOpen} onKeepEditing={() => setIsDiscardOpen(false)} onDiscard={onCancel} />
 			<AdminPageHeader
 				actions={
 					<>
-						<Button type="button" variant="outline" size="xs" onClick={onCancel}>
+						<Button type="button" variant="outline" size="xs" onClick={handleCancel}>
 							Batal
 						</Button>
 						<form.AppForm>
@@ -383,7 +397,7 @@ export function QuestionForm({
 				}
 			>
 				<div className="flex items-center gap-2">
-					<Button type="button" variant="ghost" size="icon-xs" aria-label="Kembali" onClick={onCancel}>
+					<Button type="button" variant="ghost" size="icon-xs" aria-label="Kembali" onClick={handleCancel}>
 						<ArrowLeftIcon />
 					</Button>
 					<Typography variant="title" weight="bold">

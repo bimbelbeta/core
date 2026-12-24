@@ -1,8 +1,20 @@
 import type { TryoutStatus } from "@bimbelbeta/contract/common/enums";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { adminStatusLabel } from "@/components/admin/admin-status-labels";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogBody,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -41,6 +53,7 @@ export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 }
 
 export function TryoutHeaderActions({ tryoutId }: { tryoutId: number }) {
+	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const { data } = useQuery(orpc.admin.tryout.find.queryOptions({ input: { id: tryoutId } }));
 	const tryout = data?.tryout;
@@ -56,6 +69,39 @@ export function TryoutHeaderActions({ tryoutId }: { tryoutId: number }) {
 	);
 
 	if (!tryout || tryout.status === "published") return null;
+
+	if (data.subtests.length === 0) {
+		return (
+			<AlertDialog>
+				<AlertDialogTrigger render={<Button size="xs" />}>Terbitkan tryout</AlertDialogTrigger>
+				<AlertDialogContent className="text-left">
+					<AlertDialogHeader>
+						<AlertDialogTitle>“{tryout.title}” belum bisa diterbitkan</AlertDialogTitle>
+					</AlertDialogHeader>
+					<AlertDialogBody>
+						<AlertDialogDescription>
+							Tryout ini belum punya subtest, jadi siswa tidak bisa mengerjakannya. Tambahkan minimal 1 subtest dulu.
+						</AlertDialogDescription>
+					</AlertDialogBody>
+					<AlertDialogFooter>
+						<AlertDialogCancel size="xs">Tutup</AlertDialogCancel>
+						<AlertDialogAction
+							size="xs"
+							onClick={() =>
+								navigate({
+									to: "/admin/tryouts/$tryoutId",
+									params: { tryoutId: tryoutId.toString() },
+									search: { tab: "subtests" },
+								})
+							}
+						>
+							Buka tab subtest
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+		);
+	}
 
 	return (
 		<Button

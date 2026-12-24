@@ -10,17 +10,15 @@ interface Draft {
 }
 
 interface TryoutStore {
-	view: "greeting" | "questions";
 	currentQuestionIndex: number;
 	/** Answers the server has not confirmed yet, by question id. Confirmed answers live in the `tryout.find` query. */
 	drafts: Record<number, Draft>;
 
-	setView: (view: "greeting" | "questions") => void;
 	setCurrentQuestionIndex: (index: number) => void;
 	setDraft: (input: SaveAnswerInput, replacedAnswer: UserAnswer) => void;
 	/** Drops the draft unless the student has changed the answer since it was sent. */
 	clearDraft: (input: SaveAnswerInput) => void;
-	/** Starts at the greeting and restores this attempt's drafts, except those the server has a different answer for. */
+	/** Starts at the first question and restores this attempt's drafts, except those the server has a different answer for. */
 	openSubtest: (attemptId: number, questions: TryoutQuestion[]) => void;
 	/** Deletes the stored drafts of a finished attempt. */
 	forgetAttempt: (attemptId: number) => void;
@@ -31,11 +29,8 @@ const draftStorageName = (attemptId: number) => `tryout-drafts-${attemptId}`;
 export const useTryoutStore = create<TryoutStore>()(
 	persist(
 		(set, _get, store) => ({
-			view: "greeting",
 			currentQuestionIndex: 0,
 			drafts: {},
-
-			setView: (view) => set({ view }),
 
 			setCurrentQuestionIndex: (index) => set({ currentQuestionIndex: index }),
 
@@ -58,7 +53,6 @@ export const useTryoutStore = create<TryoutStore>()(
 				// localStorage is synchronous, so the drafts are in the state when this returns.
 				void store.persist.rehydrate();
 				set((state) => ({
-					view: "greeting",
 					currentQuestionIndex: 0,
 					drafts: Object.fromEntries(
 						questions.flatMap(({ id, userAnswer }) => {

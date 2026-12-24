@@ -400,8 +400,13 @@
 	grid-template-columns: minmax(7rem, 1.1fr) repeat(var(--plan-count), minmax(9rem, 1fr));
 }
 
-@utility h-screen-inset {
-	height: calc(100dvh - 2rem);
+@utility h-exam {
+	min-height: calc(100dvh - 7rem);
+
+	@media (width >= 64rem) {
+		height: calc(100dvh - 8.5rem);
+		min-height: 0;
+	}
 }
 
 @utility pt-safe {

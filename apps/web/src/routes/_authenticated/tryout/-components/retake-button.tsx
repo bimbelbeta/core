@@ -1,6 +1,7 @@
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { useRetakeTryout } from "../-hooks/use-retake-tryout";
+import { StartTryoutDialog } from "./start-tryout-dialog";
 
 export function RetakeButton({
 	tryoutId,
@@ -18,16 +19,19 @@ export function RetakeButton({
 	const retake = useRetakeTryout();
 
 	return (
-		<Button
-			variant="outline-secondary"
-			size={size}
-			className={className}
-			isPending={retake.isPending}
-			disabled={disabled || retake.isPending}
-			onClick={() => retake.mutate({ id: tryoutId, retake: true })}
-		>
-			{withIcon && <ArrowCounterClockwiseIcon className="size-4" weight="bold" />}
-			Kerjakan ulang
-		</Button>
+		<StartTryoutDialog
+			trigger={
+				<Button variant="outline-secondary" size={size} className={className} disabled={disabled}>
+					{withIcon && <ArrowCounterClockwiseIcon className="size-4" weight="bold" />}
+					Kerjakan ulang
+				</Button>
+			}
+			title="Kerjakan ulang tryout ini?"
+			confirmLabel="Kerjakan ulang"
+			error={retake.error}
+			onConfirm={async () => {
+				await retake.mutateAsync({ id: tryoutId, retake: true });
+			}}
+		/>
 	);
 }

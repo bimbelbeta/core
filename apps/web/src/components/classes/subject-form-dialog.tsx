@@ -36,6 +36,7 @@ interface SubjectFormDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	title: string;
+	submitLabel: string;
 	description?: string;
 	defaultValues: SubjectFormValues;
 	onSubmit: (payload: SubjectSubmitPayload) => Promise<void>;
@@ -45,6 +46,7 @@ export function SubjectFormDialog({
 	open,
 	onOpenChange,
 	title,
+	submitLabel,
 	description,
 	defaultValues,
 	onSubmit,
@@ -150,7 +152,7 @@ export function SubjectFormDialog({
 						</DialogBody>
 
 						<DialogFooter>
-							<form.SubmitButton>Simpan</form.SubmitButton>
+							<form.SubmitButton>{submitLabel}</form.SubmitButton>
 						</DialogFooter>
 					</form.Form>
 				</form.AppForm>

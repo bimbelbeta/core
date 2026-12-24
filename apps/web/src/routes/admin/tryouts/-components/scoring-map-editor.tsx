@@ -106,10 +106,6 @@ export function ScoringMapEditor({
 	};
 
 	const handleClear = () => {
-		updateMutation.mutate({
-			id: subtestId,
-			scoringMap: null,
-		});
 		const empty: Record<string, string> = {};
 		for (let i = 1; i <= questionCount; i++) {
 			empty[String(i)] = "";
