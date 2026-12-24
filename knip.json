@@ -5,6 +5,9 @@
 		".": {
 			"entry": ["e2e/fixtures/auth.setup.ts"],
 			"oxlint": true
+		},
+		"packages/auth": {
+			"ignoreDependencies": ["zod"]
 		}
 	}
 }

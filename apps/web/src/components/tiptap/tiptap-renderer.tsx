@@ -1,4 +1,3 @@
-import { createElement, Fragment } from "react";
 import type { ReactNode } from "react";
 import { TiptapImage } from "./tiptap-image";
 import "./tiptap-styles.css";
@@ -19,7 +18,7 @@ export function TiptapRenderer({ content, className }: TiptapRendererProps) {
 	return (
 		<div className={className}>
 			<div className="tiptap ProseMirror wrap-break-word whitespace-break-spaces">
-				{typeof content === "string" ? <p>{content}</p> : renderNode(content)}
+				{typeof content === "string" ? <p>{content}</p> : <TiptapNode node={content} />}
 			</div>
 		</div>
 	);
@@ -37,22 +36,23 @@ function getAttrs({ attrs }: Json): Json {
 	return isJson(attrs) ? attrs : {};
 }
 
-function renderChildren(node: Json) {
-	return createElement(Fragment, null, ...getItems(node.content).map(renderNode));
+function TiptapChildren({ node }: { node: Json }) {
+	// eslint-disable-next-line react/no-array-index-key -- saved nodes have no id and never reorder
+	return getItems(node.content).map((child, index) => <TiptapNode key={index} node={child} />);
 }
 
 /** The browser collapses an empty line, or one that ends in a line break, unless a `<br>` follows. */
-function renderLine(node: Json) {
+function TiptapLine({ node }: { node: Json }) {
 	const lastChild = getItems(node.content).at(-1);
 	return (
 		<>
-			{renderChildren(node)}
+			<TiptapChildren node={node} />
 			{(!lastChild || lastChild.type === "hardBreak") && <br />}
 		</>
 	);
 }
 
-function renderNode(node: unknown): ReactNode {
+function TiptapNode({ node }: { node: unknown }): ReactNode {
 	if (!isJson(node)) return null;
 	const attrs = getAttrs(node);
 
@@ -60,32 +60,64 @@ function renderNode(node: unknown): ReactNode {
 		case "text":
 			return getItems(node.marks).reduceRight(renderMark, typeof node.text === "string" ? node.text : null);
 		case "paragraph":
-			return <p style={getTextAlign(attrs)}>{renderLine(node)}</p>;
+			return (
+				<p style={getTextAlign(attrs)}>
+					<TiptapLine node={node} />
+				</p>
+			);
 		case "heading": {
 			const Heading = HEADING_TAGS[Number(attrs.level) - 1] ?? "h1";
-			return <Heading style={getTextAlign(attrs)}>{renderLine(node)}</Heading>;
+			return (
+				<Heading style={getTextAlign(attrs)}>
+					<TiptapLine node={node} />
+				</Heading>
+			);
 		}
 		case "bulletList":
-			return <ul>{renderChildren(node)}</ul>;
+			return (
+				<ul>
+					<TiptapChildren node={node} />
+				</ul>
+			);
 		case "orderedList":
-			return <ol start={typeof attrs.start === "number" ? attrs.start : undefined}>{renderChildren(node)}</ol>;
+			return (
+				<ol start={typeof attrs.start === "number" ? attrs.start : undefined}>
+					<TiptapChildren node={node} />
+				</ol>
+			);
 		case "listItem":
-			return <li>{renderChildren(node)}</li>;
+			return (
+				<li>
+					<TiptapChildren node={node} />
+				</li>
+			);
 		case "taskList":
-			return <ul data-type="taskList">{renderChildren(node)}</ul>;
+			return (
+				<ul data-type="taskList">
+					<TiptapChildren node={node} />
+				</ul>
+			);
 		case "taskItem":
 			return (
 				<li>
 					<input type="checkbox" checked={attrs.checked === true} readOnly disabled aria-label="Selesai" />
-					<div>{renderChildren(node)}</div>
+					<div>
+						<TiptapChildren node={node} />
+					</div>
 				</li>
 			);
 		case "blockquote":
-			return <blockquote>{renderChildren(node)}</blockquote>;
+			return (
+				<blockquote>
+					<TiptapChildren node={node} />
+				</blockquote>
+			);
 		case "codeBlock":
 			return (
 				<pre className="whitespace-pre-wrap">
-					<code>{renderLine(node)}</code>
+					<code>
+						<TiptapLine node={node} />
+					</code>
 				</pre>
 			);
 		case "horizontalRule":
@@ -99,7 +131,7 @@ function renderNode(node: unknown): ReactNode {
 				</div>
 			);
 		default:
-			return renderChildren(node);
+			return <TiptapChildren node={node} />;
 	}
 }
 
