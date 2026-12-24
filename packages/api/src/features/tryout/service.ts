@@ -6,9 +6,11 @@ import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import {
 	buildDateIdCursorPage,
 	buildIdCursorPage,
+	buildOrderIdCursorPage,
 	buildRankingCursorPage,
 	decodeDateIdPage,
 	decodeIdPage,
+	decodeOrderIdPage,
 	decodeRankingPage,
 } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
@@ -453,53 +455,36 @@ export function createTryoutService({
 		},
 
 		async getAttempts(input: PaginatedByTryoutInput) {
-			const { limit, backward: isBackward, cursorId, hasCursor } = decodeIdPage(input, 10);
+			const { limit, backward: isBackward, cursorOrderId, hasCursor } = decodeOrderIdPage(input, 10);
 
 			const rows = await tryoutRepository.getAttemptsWithUsersByTryoutId(input.id, {
 				limit,
 				backward: isBackward,
-				cursorId,
+				cursor: cursorOrderId,
 			});
+			const { items: pagedItems, pageInfo } = buildOrderIdCursorPage(rows, limit, isBackward, hasCursor);
 
-			const mappedRows = rows.map((row) => ({
-				id: row.attempt.id,
-				attempt: { ...row.attempt, score: row.attempt.score, rank: null },
-				user: row.user,
-			}));
-
-			const { items: pagedItems, pageInfo } = buildIdCursorPage(mappedRows, limit, isBackward, hasCursor);
-			const attemptIds = pagedItems.map((row) => row.id);
 			const subtestAttemptsByAttemptId = new Map<number, { subtestId: number; score: number | null }[]>();
-			const rankByAttemptId = new Map<number, number>();
-
-			if (attemptIds.length > 0) {
-				const [subtestAttempts, attemptRanks] = await Promise.all([
-					tryoutRepository.getSubtestAttemptScoresByAttemptIds(attemptIds),
-					tryoutRepository.getAttemptRanksByTryoutId(input.id, attemptIds),
-				]);
-				for (const subtestAttempt of subtestAttempts) {
-					const attempts = subtestAttemptsByAttemptId.get(subtestAttempt.tryoutAttemptId) ?? [];
-					attempts.push({
-						subtestId: subtestAttempt.subtestId,
-						score: subtestAttempt.score,
-					});
-					subtestAttemptsByAttemptId.set(subtestAttempt.tryoutAttemptId, attempts);
-				}
-				for (const attemptRank of attemptRanks) {
-					rankByAttemptId.set(attemptRank.attemptId, attemptRank.rank);
+			if (pagedItems.length > 0) {
+				const subtestAttempts = await tryoutRepository.getSubtestAttemptScoresByAttemptIds(
+					pagedItems.map((row) => row.id),
+				);
+				for (const { tryoutAttemptId, subtestId, score } of subtestAttempts) {
+					const attempts = subtestAttemptsByAttemptId.get(tryoutAttemptId) ?? [];
+					attempts.push({ subtestId, score });
+					subtestAttemptsByAttemptId.set(tryoutAttemptId, attempts);
 				}
 			}
 
-			const items = pagedItems.map((row) => ({
-				...row,
-				attempt: {
-					...row.attempt,
-					rank: rankByAttemptId.get(row.id) ?? null,
-				},
-				subtestAttempts: subtestAttemptsByAttemptId.get(row.id) ?? [],
-			}));
-
-			return { items, pageInfo };
+			return {
+				items: pagedItems.map(({ id, attempt, rank, user }) => ({
+					id,
+					attempt: { ...attempt, rank },
+					user,
+					subtestAttempts: subtestAttemptsByAttemptId.get(id) ?? [],
+				})),
+				pageInfo,
+			};
 		},
 
 		async exportAttempts(input: { id: number; includeRetakes?: boolean }) {
