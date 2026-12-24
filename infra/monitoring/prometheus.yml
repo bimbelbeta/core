@@ -1,0 +1,7 @@
+# Alloy scrapes everything and pushes it here.
+global:
+  scrape_interval: 30s
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

@@ -1,3 +1,5 @@
+import { tracer } from "./instrumentation";
+
 import { createContext } from "@bimbelbeta/api/context";
 import type { Context } from "@bimbelbeta/api/context";
 import { runScheduledJobs } from "@bimbelbeta/api/cron";
@@ -5,6 +7,7 @@ import { arkTypeToJsonSchemaConverter } from "@bimbelbeta/api/lib/openapi";
 import { appRouter } from "@bimbelbeta/api/routers/index";
 import { auth } from "@bimbelbeta/auth";
 import { db } from "@bimbelbeta/db";
+import { SpanKind, SpanStatusCode } from "@opentelemetry/api";
 import { RatelimitHandlerPlugin } from "@orpc/experimental-ratelimit";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
@@ -12,6 +15,7 @@ import { onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { reportError } from "./error-reporting";
+import { log } from "./logger";
 
 const CORS_ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const CORS_ALLOW_HEADERS = "Content-Type, Authorization, Content-Length";
@@ -159,17 +163,21 @@ if (process.env.NODE_ENV === "production") {
 	await migrate(db, { migrationsFolder: "./migrations" });
 }
 
-Bun.cron("*/5 * * * *", async () => {
-	try {
-		const summary = await runScheduledJobs();
-		console.log("[cron]", JSON.stringify(summary));
-		if (summary.failedAttemptIds.length > 0) {
-			reportError("cron", new Error("Some expired tryout attempts could not be finalized"));
+Bun.cron("*/5 * * * *", () =>
+	tracer.startActiveSpan("cron", async (span) => {
+		try {
+			const summary = await runScheduledJobs();
+			log("info", "cron", summary);
+			if (summary.failedAttemptIds.length > 0) {
+				reportError("cron", new Error("Some expired tryout attempts could not be finalized"));
+			}
+		} catch (error) {
+			reportError("cron", error);
+		} finally {
+			span.end();
 		}
-	} catch (error) {
-		reportError("cron", error);
-	}
-});
+	}),
+);
 
 async function handleRequest(request: Request, pathname: string): Promise<Response> {
 	try {
@@ -180,21 +188,46 @@ async function handleRequest(request: Request, pathname: string): Promise<Respon
 	}
 }
 
+/** Better Auth paths can hold tokens, so only their first segment is recorded. */
+function getSafePath(pathname: string) {
+	return pathname.startsWith("/api/auth/") ? `/api/auth/${pathname.split("/")[3]}` : pathname;
+}
+
+/** The route labels metrics, so ids and unknown paths must not create new values. */
+function getRoute(path: string, status: number) {
+	if (path.startsWith("/api-reference")) return "/api-reference";
+	return status === 404 ? "unmatched" : path;
+}
+
 const port = Number(process.env.PORT) || 3001;
 
 const server = Bun.serve({
 	port,
-	async fetch(request) {
-		const start = performance.now();
+	fetch(request) {
+		const { method } = request;
 		const pathname = getPathname(request.url);
-		const response =
-			request.method === "OPTIONS"
-				? handlePreflight(request)
-				: applyCors(request, await handleRequest(request, pathname));
-		const durationMs = (performance.now() - start).toFixed(1);
-		console.log(`${request.method} ${pathname} ${response.status} ${durationMs}ms`);
-		return response;
+		if (method === "OPTIONS") return handlePreflight(request);
+		// Uptime checks hit this every few seconds and would drown out real traffic.
+		if (pathname === "/") return handleRequest(request, pathname);
+
+		return tracer.startActiveSpan(method, { kind: SpanKind.SERVER }, async (span) => {
+			const start = performance.now();
+			const response = applyCors(request, await handleRequest(request, pathname));
+			const { status } = response;
+			const path = getSafePath(pathname);
+			const route = getRoute(path, status);
+			span.updateName(`${method} ${route}`);
+			span.setAttributes({
+				"http.request.method": method,
+				"http.route": route,
+				"http.response.status_code": status,
+			});
+			if (status >= 500) span.setStatus({ code: SpanStatusCode.ERROR });
+			log("info", "request", { method, path, status, durationMs: Math.round(performance.now() - start) });
+			span.end();
+			return response;
+		});
 	},
 });
 
-console.log(`Server listening on http://localhost:${server.port}`);
+log("info", `Server listening on http://localhost:${server.port}`);

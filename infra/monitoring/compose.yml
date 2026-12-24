@@ -1,0 +1,133 @@
+# The server has 4 GB of RAM and no swap. Every service here has a memory limit and a high oom_score_adj,
+# so under pressure the kernel kills monitoring before the API or Postgres.
+services:
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${SERVICE_PASSWORD_GRAFANA}
+      GF_SERVER_ROOT_URL: https://grafana.bimbelbeta.com
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GOMEMLIMIT: 280MiB
+      # Grafana refuses to start with an empty contact point, so alerts go nowhere until this is set.
+      DISCORD_ALERT_WEBHOOK_URL: ${DISCORD_ALERT_WEBHOOK_URL:-https://discord.invalid}
+    configs:
+      - source: grafana_datasources
+        target: /etc/grafana/provisioning/datasources/datasources.yml
+      - source: grafana_dashboards
+        target: /etc/grafana/provisioning/dashboards/dashboards.yml
+      - source: grafana_alerting
+        target: /etc/grafana/provisioning/alerting/alerting.yml
+      - source: grafana_overview
+        target: /etc/grafana/dashboards/overview.json
+    volumes:
+      - grafana-data:/var/lib/grafana
+    mem_limit: 384m
+    oom_score_adj: 800
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=5GB
+      - --web.enable-remote-write-receiver
+    environment:
+      GOMEMLIMIT: 280MiB
+    configs:
+      - source: prometheus
+        target: /etc/prometheus/prometheus.yml
+    volumes:
+      - prometheus-data:/prometheus
+    mem_limit: 384m
+    oom_score_adj: 800
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.7.11
+    environment:
+      GOMEMLIMIT: 200MiB
+    configs:
+      - source: loki
+        target: /etc/loki/local-config.yaml
+    volumes:
+      - loki-data:/loki
+    mem_limit: 256m
+    oom_score_adj: 800
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:3.1.2
+    command: ["-config.file=/etc/tempo.yml"]
+    # The named volume is created as root.
+    user: root
+    environment:
+      GOMEMLIMIT: 280MiB
+    configs:
+      - source: tempo
+        target: /etc/tempo.yml
+    volumes:
+      - tempo-data:/var/tempo
+    mem_limit: 384m
+    oom_score_adj: 800
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    command: ["run", "--storage.path=/var/lib/alloy", "--disable-reporting", "/etc/alloy/config.alloy"]
+    environment:
+      GOMEMLIMIT: 280MiB
+      POSTGRES_DSN: postgresql://monitoring:${SERVICE_PASSWORD_POSTGRES}@${POSTGRES_HOST:-postgres}:5432/postgres?sslmode=disable
+    configs:
+      - source: alloy
+        target: /etc/alloy/config.alloy
+    volumes:
+      - alloy-data:/var/lib/alloy
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /:/rootfs:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /run/containerd:/run/containerd:ro
+    # In its own cgroup namespace, cAdvisor cannot see the other containers.
+    cgroup: host
+    networks:
+      default:
+      # The API reaches the collector here as http://monitoring-alloy:4318. The port is never published.
+      coolify:
+        aliases: [monitoring-alloy]
+    mem_limit: 384m
+    oom_score_adj: 800
+    restart: unless-stopped
+
+configs:
+  alloy:
+    file: ./config.alloy
+  prometheus:
+    file: ./prometheus.yml
+  loki:
+    file: ./loki.yml
+  tempo:
+    file: ./tempo.yml
+  grafana_datasources:
+    file: ./grafana/datasources.yml
+  grafana_dashboards:
+    file: ./grafana/dashboards.yml
+  grafana_alerting:
+    file: ./grafana/alerting.yml
+  grafana_overview:
+    file: ./grafana/overview.json
+
+volumes:
+  grafana-data:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  alloy-data:
+
+networks:
+  coolify:
+    external: true

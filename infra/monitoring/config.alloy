@@ -1,0 +1,224 @@
+logging {
+	level = "warn"
+}
+
+// ---- Traces: API -> Tempo, plus request rate, errors, and latency derived from the same spans ----
+
+otelcol.receiver.otlp "default" {
+	http {
+		endpoint = "0.0.0.0:4318"
+	}
+
+	output {
+		traces = [otelcol.processor.transform.redact.input]
+	}
+}
+
+// Drizzle appends query parameters, such as emails and answers, to its error messages.
+otelcol.processor.transform "redact" {
+	error_mode = "ignore"
+
+	trace_statements {
+		context    = "span"
+		statements = [
+			`replace_pattern(status.message, "(?s)\nparams: .*", "")`,
+		]
+	}
+
+	trace_statements {
+		context    = "spanevent"
+		statements = [
+			`replace_pattern(attributes["exception.message"], "(?s)\nparams: .*", "")`,
+			`replace_pattern(attributes["exception.stacktrace"], "\nparams: [^\n]*", "")`,
+		]
+	}
+
+	output {
+		traces = [
+			otelcol.processor.batch.default.input,
+			otelcol.processor.filter.measured.input,
+		]
+	}
+}
+
+otelcol.processor.batch "default" {
+	output {
+		traces = [otelcol.exporter.otlphttp.tempo.input]
+	}
+}
+
+otelcol.exporter.otlphttp "tempo" {
+	client {
+		endpoint = "http://tempo:4318"
+	}
+}
+
+// Internal spans carry raw paths in their names, which would create a metric for every path a bot tries.
+otelcol.processor.filter "measured" {
+	error_mode = "ignore"
+
+	traces {
+		span = [`kind == SPAN_KIND_INTERNAL and name != "cron"`]
+	}
+
+	output {
+		traces = [otelcol.connector.spanmetrics.default.input]
+	}
+}
+
+otelcol.connector.spanmetrics "default" {
+	namespace              = "traces.spanmetrics"
+	metrics_flush_interval = "30s"
+
+	dimension {
+		name = "http.route"
+	}
+
+	dimension {
+		name = "http.response.status_code"
+	}
+
+	histogram {
+		explicit {
+			buckets = ["5ms", "10ms", "25ms", "50ms", "100ms", "250ms", "500ms", "1s", "2.5s", "5s", "10s"]
+		}
+	}
+
+	output {
+		metrics = [otelcol.exporter.prometheus.default.input]
+	}
+}
+
+otelcol.exporter.prometheus "default" {
+	forward_to = [prometheus.remote_write.default.receiver]
+}
+
+// ---- Logs: every container Coolify manages for the project -> Loki ----
+
+discovery.docker "containers" {
+	host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+	targets = discovery.docker.containers.targets
+
+	rule {
+		source_labels = ["__meta_docker_container_label_coolify_resourceName"]
+		regex         = ".+"
+		action        = "keep"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_coolify_resourceName"]
+		target_label  = "resource"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		target_label  = "container"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_log_stream"]
+		target_label  = "stream"
+	}
+}
+
+loki.source.docker "containers" {
+	host       = "unix:///var/run/docker.sock"
+	targets    = discovery.relabel.containers.output
+	forward_to = [loki.process.default.receiver]
+}
+
+loki.process "default" {
+	forward_to = [loki.write.default.receiver]
+
+	stage.replace {
+		expression = `^\s*params: (.*)$`
+		replace    = "[redacted]"
+	}
+
+	stage.replace {
+		expression = `/api/auth/[^/\s]+/(\S+)`
+		replace    = "[redacted]"
+	}
+
+	stage.json {
+		expressions = {level = "level"}
+	}
+
+	stage.labels {
+		values = {level = ""}
+	}
+}
+
+loki.write "default" {
+	endpoint {
+		url = "http://loki:3100/loki/api/v1/push"
+	}
+}
+
+// ---- Metrics: host, containers, Postgres, and public uptime ----
+
+prometheus.exporter.unix "host" {
+	rootfs_path    = "/rootfs"
+	procfs_path    = "/rootfs/proc"
+	sysfs_path     = "/sys"
+	set_collectors = ["cpu", "diskstats", "filesystem", "loadavg", "meminfo", "netdev", "stat", "vmstat"]
+
+	filesystem {
+		mount_points_exclude = "^/(dev|proc|run|sys|var/lib/docker/.+)($|/)"
+	}
+}
+
+prometheus.exporter.cadvisor "containers" {
+	docker_host                  = "unix:///var/run/docker.sock"
+	docker_only                  = true
+	store_container_labels       = false
+	allowlisted_container_labels = ["coolify.resourceName", "com.docker.compose.service"]
+	enabled_metrics              = ["cpu", "memory", "network", "oom_event"]
+}
+
+prometheus.exporter.postgres "database" {
+	data_source_names = [sys.env("POSTGRES_DSN")]
+}
+
+prometheus.exporter.blackbox "uptime" {
+	config = "{ modules: { http: { prober: http, timeout: 10s, http: { preferred_ip_protocol: ip4 } } } }"
+
+	target {
+		name    = "web"
+		address = "https://bimbelbeta.com"
+		module  = "http"
+	}
+
+	target {
+		name    = "api"
+		address = "https://api.bimbelbeta.com"
+		module  = "http"
+	}
+}
+
+prometheus.scrape "default" {
+	targets = array.concat(
+		prometheus.exporter.unix.host.targets,
+		prometheus.exporter.cadvisor.containers.targets,
+		prometheus.exporter.postgres.database.targets,
+		prometheus.exporter.blackbox.uptime.targets,
+	)
+	scrape_interval = "30s"
+	scrape_timeout  = "15s"
+	forward_to      = [prometheus.remote_write.default.receiver]
+}
+
+prometheus.remote_write "default" {
+	endpoint {
+		url = "http://prometheus:9090/api/v1/write"
+
+		// The default is the container id, which would start new series on every deploy.
+		write_relabel_config {
+			target_label = "instance"
+			replacement  = "server"
+		}
+	}
+}

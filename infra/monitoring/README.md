@@ -1,0 +1,19 @@
+# Monitoring
+
+Grafana at <https://grafana.bimbelbeta.com>, backed by Prometheus (30 days), Loki (14 days), and Tempo (7 days). Alloy collects everything. The files here are the source of truth: edit them, not the Coolify UI.
+
+```bash
+COOLIFY_URL=https://cl.bimbelbeta.com COOLIFY_TOKEN=… MONITORING_SERVICE_UUID=v1tqjforarprl4j7l5g9fa7q bun monitoring:deploy
+```
+
+The Grafana password and the settings below are environment variables of the `monitoring` service on Coolify.
+
+- `DISCORD_ALERT_WEBHOOK_URL`: where alerts are posted. Empty means alerts only show in Grafana.
+- `SERVICE_PASSWORD_POSTGRES`: password of the read-only `monitoring` role. A new database needs it once:
+
+  ```sql
+  CREATE ROLE monitoring LOGIN PASSWORD '…';
+  GRANT pg_monitor TO monitoring;
+  ```
+
+The API sends traces when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, which is `http://monitoring-alloy:4318` in production.
