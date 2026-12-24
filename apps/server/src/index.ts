@@ -1,4 +1,5 @@
 import { createContext } from "@bimbelbeta/api/context";
+import type { Context } from "@bimbelbeta/api/context";
 import { runScheduledJobs } from "@bimbelbeta/api/cron";
 import { arkTypeToJsonSchemaConverter } from "@bimbelbeta/api/lib/openapi";
 import { appRouter } from "@bimbelbeta/api/routers/index";
@@ -10,6 +11,7 @@ import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { reportError } from "./error-reporting";
 
 const CORS_ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const CORS_ALLOW_HEADERS = "Content-Type, Authorization, Content-Length";
@@ -74,10 +76,9 @@ function getPathname(url: string): string {
 	return pathEnd === -1 ? url.slice(pathStart) : url.slice(pathStart, pathEnd);
 }
 
-function logUnexpectedError(error: unknown) {
-	if (!(error instanceof ORPCError)) {
-		console.error("[unexpected error]", error);
-	}
+function reportProcedureError(error: unknown, { path, context }: { path: readonly string[]; context: Context }) {
+	if (error instanceof ORPCError && error.status < 500) return;
+	reportError(path.join("."), error, context.session?.user);
 }
 
 export const apiHandler = new OpenAPIHandler(appRouter, {
@@ -87,12 +88,12 @@ export const apiHandler = new OpenAPIHandler(appRouter, {
 		}),
 		new RatelimitHandlerPlugin(),
 	],
-	interceptors: [onError(logUnexpectedError)],
+	clientInterceptors: [onError(reportProcedureError)],
 });
 
 export const rpcHandler = new RPCHandler(appRouter, {
 	plugins: [new RatelimitHandlerPlugin()],
-	interceptors: [onError(logUnexpectedError)],
+	clientInterceptors: [onError(reportProcedureError)],
 });
 
 async function handleOrpc(
@@ -135,7 +136,10 @@ async function routeRequest(request: Request, pathname: string): Promise<Respons
 	}
 
 	if (pathname.startsWith("/api/auth/") && (method === "GET" || method === "POST")) {
-		return auth.handler(request);
+		const response = await auth.handler(request);
+		// Better Auth logs the cause itself. Its paths can hold tokens, so only the first segment is reported.
+		if (response.status >= 500) reportError(`auth/${pathname.split("/")[3]}`, new Error(`HTTP ${response.status}`));
+		return response;
 	}
 
 	if (pathname === "/rpc" || pathname.startsWith("/rpc/")) {
@@ -158,12 +162,23 @@ if (process.env.NODE_ENV === "production") {
 Bun.cron("*/5 * * * *", async () => {
 	try {
 		const summary = await runScheduledJobs();
-		const log = summary.failedAttemptIds.length > 0 ? console.error : console.log;
-		log("[cron]", JSON.stringify(summary));
+		console.log("[cron]", JSON.stringify(summary));
+		if (summary.failedAttemptIds.length > 0) {
+			reportError("cron", new Error("Some expired tryout attempts could not be finalized"));
+		}
 	} catch (error) {
-		console.error("[cron]", error);
+		reportError("cron", error);
 	}
 });
+
+async function handleRequest(request: Request, pathname: string): Promise<Response> {
+	try {
+		return await routeRequest(request, pathname);
+	} catch (error) {
+		reportError("request", error);
+		return new Response("Internal Server Error", { status: 500 });
+	}
+}
 
 const port = Number(process.env.PORT) || 3001;
 
@@ -175,7 +190,7 @@ const server = Bun.serve({
 		const response =
 			request.method === "OPTIONS"
 				? handlePreflight(request)
-				: applyCors(request, await routeRequest(request, pathname));
+				: applyCors(request, await handleRequest(request, pathname));
 		const durationMs = (performance.now() - start).toFixed(1);
 		console.log(`${request.method} ${pathname} ${response.status} ${durationMs}ms`);
 		return response;

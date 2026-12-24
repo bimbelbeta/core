@@ -10,7 +10,8 @@ export const domainErrorMiddleware = bareImplementer.middleware(async function t
 		return await next();
 	} catch (error) {
 		if (error instanceof DomainError) {
-			throw error.message ? errors[error.code]({ message: error.message }) : errors[error.code]();
+			const { cause } = error;
+			throw error.message ? errors[error.code]({ message: error.message, cause }) : errors[error.code]({ cause });
 		}
 		throw error;
 	}
