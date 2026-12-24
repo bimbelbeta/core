@@ -1,45 +1,187 @@
-import { EditorContent, useEditor } from "@tiptap/react";
-import { memo, useEffect, useRef } from "react";
-import { createTiptapExtensions } from "./extensions";
+import type { ReactNode } from "react";
+import { TiptapImage } from "./tiptap-image";
 import "./tiptap-styles.css";
 
-const READONLY_EXTENSIONS = createTiptapExtensions(false);
+const SAFE_LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
+const TEXT_ALIGNMENTS = ["left", "center", "right", "justify"] as const;
+const HEADING_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
+
+type Json = Record<string, unknown>;
 
 interface TiptapRendererProps {
 	content: unknown;
 	className?: string;
 }
 
-function normalizeContent(content: unknown) {
-	if (typeof content === "string") return content;
-	if (typeof content === "object" && content !== null) return content;
-	return undefined;
-}
-
-export const TiptapRenderer = memo(function TiptapRenderer({ content, className }: TiptapRendererProps) {
-	const appliedContentRef = useRef(content);
-	const editor = useEditor({
-		extensions: READONLY_EXTENSIONS,
-		editable: false,
-		content: normalizeContent(content),
-	});
-
-	useEffect(() => {
-		if (!editor || appliedContentRef.current === content) return;
-		appliedContentRef.current = content;
-		const next = normalizeContent(content);
-		if (next !== undefined) {
-			editor.commands.setContent(next, { emitUpdate: false });
-		}
-	}, [editor, content]);
-
-	if (!editor) {
-		return null;
-	}
-
+/** Shows saved Tiptap content as plain React elements, so readers never download the editor. */
+export function TiptapRenderer({ content, className }: TiptapRendererProps) {
 	return (
 		<div className={className}>
-			<EditorContent editor={editor} />
+			<div className="tiptap ProseMirror wrap-break-word whitespace-break-spaces">
+				{typeof content === "string" ? <p>{content}</p> : <TiptapNode node={content} />}
+			</div>
 		</div>
 	);
-});
+}
+
+function isJson(value: unknown): value is Json {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function getItems(value: unknown) {
+	return Array.isArray(value) ? value.filter(isJson) : [];
+}
+
+function getAttrs({ attrs }: Json): Json {
+	return isJson(attrs) ? attrs : {};
+}
+
+function TiptapChildren({ node }: { node: Json }) {
+	// eslint-disable-next-line react/no-array-index-key -- saved nodes have no id and never reorder
+	return getItems(node.content).map((child, index) => <TiptapNode key={index} node={child} />);
+}
+
+/** The browser collapses an empty line, or one that ends in a line break, unless a `<br>` follows. */
+function TiptapLine({ node }: { node: Json }) {
+	const lastChild = getItems(node.content).at(-1);
+	return (
+		<>
+			<TiptapChildren node={node} />
+			{(!lastChild || lastChild.type === "hardBreak") && <br />}
+		</>
+	);
+}
+
+function TiptapNode({ node }: { node: unknown }): ReactNode {
+	if (!isJson(node)) return null;
+	const attrs = getAttrs(node);
+
+	switch (node.type) {
+		case "text":
+			return getItems(node.marks).reduceRight(renderMark, typeof node.text === "string" ? node.text : null);
+		case "paragraph":
+			return (
+				<p style={getTextAlign(attrs)}>
+					<TiptapLine node={node} />
+				</p>
+			);
+		case "heading": {
+			const Heading = HEADING_TAGS[Number(attrs.level) - 1] ?? "h1";
+			return (
+				<Heading style={getTextAlign(attrs)}>
+					<TiptapLine node={node} />
+				</Heading>
+			);
+		}
+		case "bulletList":
+			return (
+				<ul>
+					<TiptapChildren node={node} />
+				</ul>
+			);
+		case "orderedList":
+			return (
+				<ol start={typeof attrs.start === "number" ? attrs.start : undefined}>
+					<TiptapChildren node={node} />
+				</ol>
+			);
+		case "listItem":
+			return (
+				<li>
+					<TiptapChildren node={node} />
+				</li>
+			);
+		case "taskList":
+			return (
+				<ul data-type="taskList">
+					<TiptapChildren node={node} />
+				</ul>
+			);
+		case "taskItem":
+			return (
+				<li>
+					<input type="checkbox" checked={attrs.checked === true} readOnly disabled aria-label="Selesai" />
+					<div>
+						<TiptapChildren node={node} />
+					</div>
+				</li>
+			);
+		case "blockquote":
+			return (
+				<blockquote>
+					<TiptapChildren node={node} />
+				</blockquote>
+			);
+		case "codeBlock":
+			return (
+				<pre className="whitespace-pre-wrap">
+					<code>
+						<TiptapLine node={node} />
+					</code>
+				</pre>
+			);
+		case "horizontalRule":
+			return <hr />;
+		case "hardBreak":
+			return <br />;
+		case "image":
+			return (
+				<div className="my-4">
+					<TiptapImage attrs={attrs} />
+				</div>
+			);
+		default:
+			return <TiptapChildren node={node} />;
+	}
+}
+
+function renderMark(children: ReactNode, mark: Json): ReactNode {
+	const attrs = getAttrs(mark);
+
+	switch (mark.type) {
+		case "bold":
+			return <strong>{children}</strong>;
+		case "italic":
+			return <em>{children}</em>;
+		case "strike":
+			return <s>{children}</s>;
+		case "underline":
+			return <u>{children}</u>;
+		case "code":
+			return <code>{children}</code>;
+		case "subscript":
+			return <sub>{children}</sub>;
+		case "superscript":
+			return <sup>{children}</sup>;
+		case "highlight":
+			return (
+				<mark style={typeof attrs.color === "string" ? { backgroundColor: attrs.color, color: "inherit" } : undefined}>
+					{children}
+				</mark>
+			);
+		case "link":
+			return (
+				<a
+					href={getSafeHref(attrs.href)}
+					target="_blank"
+					rel="noopener noreferrer nofollow"
+					className="text-primary-700 underline hover:text-blue-800"
+				>
+					{children}
+				</a>
+			);
+		default:
+			return children;
+	}
+}
+
+function getTextAlign({ textAlign }: Json) {
+	const alignment = TEXT_ALIGNMENTS.find((value) => value === textAlign);
+	return alignment ? { textAlign: alignment } : undefined;
+}
+
+function getSafeHref(href: unknown) {
+	if (typeof href !== "string") return undefined;
+	const protocol = URL.parse(href, "https://bimbelbeta.com")?.protocol;
+	return protocol && SAFE_LINK_PROTOCOLS.has(protocol) ? href : undefined;
+}
