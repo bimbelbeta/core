@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { authClient } from "@/lib/auth-client";
+import { formatDaysAgo } from "@/lib/format-date";
 import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,10 @@ function useFinishedTryouts(level: TryoutLevel) {
 
 export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	const { finished, isPending, isLoadingError, error, refetch } = useFinishedTryouts(level);
+	const { data: history } = useQuery(orpc.tryout.history.queryOptions());
+	const officialAttempts = new Map(
+		history?.filter((attempt) => attempt.attemptNumber === 1).map((attempt) => [attempt.tryout.id, attempt]),
+	);
 	const [selectedTryoutId, setSelectedTryoutId] = useState<number | null>(null);
 	const tryout = finished.find((item) => item.id === selectedTryoutId) ?? finished[0];
 
@@ -121,11 +126,21 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						{finished.map((item) => (
-							<SelectItem key={item.id} value={item.id.toString()}>
-								{item.title}
-							</SelectItem>
-						))}
+						{finished.map((item) => {
+							const attempt = officialAttempts.get(item.id);
+							return (
+								<SelectItem
+									key={item.id}
+									value={item.id.toString()}
+									description={
+										attempt &&
+										`Dikerjakan ${formatDaysAgo(attempt.completedAt ?? attempt.startedAt)} · Skor ${formatCount(attempt.score ?? 0)}`
+									}
+								>
+									{item.title}
+								</SelectItem>
+							);
+						})}
 					</SelectContent>
 				</Select>
 			)}
@@ -241,10 +256,14 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 							<SelectTrigger aria-label="Filter target PTN" className="w-full">
 								<SelectValue placeholder="Semua PTN" />
 							</SelectTrigger>
-							<SelectContent>
+							<SelectContent search={{ placeholder: "Cari PTN", empty: "PTN tidak ditemukan." }}>
 								<SelectItem value={ALL_UNIVERSITIES}>Semua PTN</SelectItem>
 								{universities.data?.items.map((university) => (
-									<SelectItem key={university.id} value={university.id.toString()}>
+									<SelectItem
+										key={university.id}
+										value={university.id.toString()}
+										description={university.location ?? undefined}
+									>
 										{university.name}
 									</SelectItem>
 								))}

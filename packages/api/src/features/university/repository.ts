@@ -294,7 +294,7 @@ export function createUniversityRepository(client: DbClient) {
 
 		async getStudyProgramsByUniversityId(universityId: number) {
 			return client
-				.select({ id: studyProgram.id, name: studyProgram.name })
+				.select({ id: studyProgram.id, name: studyProgram.name, averageScore: universityStudyProgram.averageScore })
 				.from(universityStudyProgram)
 				.innerJoin(studyProgram, eq(universityStudyProgram.studyProgramId, studyProgram.id))
 				.where(and(eq(universityStudyProgram.universityId, universityId), eq(universityStudyProgram.isActive, true)))

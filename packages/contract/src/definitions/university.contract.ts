@@ -89,7 +89,7 @@ export const universityContract = {
 		.input(type({ universityId: "number" }))
 		.output(
 			type({
-				items: StudyProgramOutput.array(),
+				items: StudyProgramOutput.merge({ averageScore: "number" }).array(),
 			}),
 		),
 	find: oc

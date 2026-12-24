@@ -14,6 +14,8 @@
 }
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant sheet (&[data-presentation="sheet"]);
+@custom-variant in-sheet ([data-presentation="sheet"] &);
 
 :root {
 	--radius: 0.625rem;

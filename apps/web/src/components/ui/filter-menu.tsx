@@ -31,7 +31,7 @@ type FilterField = {
 
 const popupClassName = cn(popupSurface, "z-50 min-w-48 p-1");
 const itemClassName =
-	"data-highlighted:bg-accent data-highlighted:text-accent-foreground flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
+	"data-highlighted:bg-accent data-highlighted:text-accent-foreground flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 in-sheet:py-3 text-sm outline-hidden select-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
 function emptyValueOf(field: FilterField) {
 	return field.emptyValue ?? "all";
@@ -59,7 +59,7 @@ function FilterMenu({ fields }: { fields: FilterField[] }) {
 					</button>
 				</span>
 			))}
-			<Menu modal={false}>
+			<Menu presentation="auto">
 				<MenuTrigger
 					className={cn(buttonVariants({ variant: "outline", size: "xs" }), "border-input bg-white font-normal")}
 				>

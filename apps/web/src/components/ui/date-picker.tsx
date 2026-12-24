@@ -1,4 +1,5 @@
 import { CalendarBlankIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { toISODate } from "@ui-sdk/react/date";
 import {
 	CalendarDay,
 	CalendarGrid,
@@ -13,8 +14,10 @@ import {
 	DatePickerInput,
 	DatePickerTrigger,
 } from "@ui-sdk/react/date-picker";
+import { TimeInput } from "@ui-sdk/react/time-input";
 import type { ComponentProps } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { localDateFromISO } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { popupSurface } from "./surfaces";
 
@@ -32,14 +35,15 @@ const navClassName = cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), "
 const dayClassName = cn(
 	"hover:bg-muted focus-visible:ring-ring/50 size-8 cursor-(--cursor-interactive) rounded-md text-center align-middle text-sm outline-none focus-visible:ring-[3px]",
 	"data-outside:text-muted-foreground data-today:text-primary data-today:font-semibold",
-	"data-selected:bg-primary data-selected:hover:bg-primary/90 data-selected:text-white",
-	"data-range-middle:bg-primary/10 data-range-middle:text-foreground data-range-middle:rounded-none",
-	"data-preview:bg-primary/10 data-disabled:text-muted-foreground/50 data-disabled:pointer-events-none data-unavailable:line-through",
+	"not-data-range-middle:data-selected:bg-primary not-data-range-middle:data-selected:hover:bg-primary/90 not-data-range-middle:data-selected:text-white",
+	"data-range-end:not-data-range-start:rounded-l-none data-range-start:not-data-range-end:rounded-r-none",
+	"data-range-middle:bg-primary/10 data-range-middle:hover:bg-primary/20 data-range-middle:rounded-none data-range-middle:first:rounded-l-md data-range-middle:last:rounded-r-md",
+	"data-disabled:text-muted-foreground/50 data-disabled:pointer-events-none data-unavailable:line-through",
 );
 
 function MonthGrid({ offset }: { offset?: number }) {
 	return (
-		<CalendarGrid offset={offset} className="border-collapse">
+		<CalendarGrid offset={offset} className="in-sheet:w-full border-separate border-spacing-x-0 border-spacing-y-0.5">
 			<CalendarWeekdays className="text-muted-foreground text-xs font-normal">
 				{(index) => <CalendarWeekday index={index} className="size-8 font-normal" />}
 			</CalendarWeekdays>
@@ -60,7 +64,7 @@ function PickerContent({ months }: { months: number }) {
 					<CaretRightIcon />
 				</CalendarNext>
 			</div>
-			<div className="flex flex-col gap-4 md:flex-row">
+			<div className="flex flex-col gap-4 md:flex-row md:items-start">
 				{Array.from({ length: months }, (_, offset) => (
 					<MonthGrid key={offset} offset={offset} />
 				))}
@@ -92,6 +96,7 @@ function DatePicker({
 	return (
 		<DatePickerPrimitive
 			locale="id-ID"
+			presentation="auto"
 			{...props}
 			value={value}
 			onValueChange={(next) => onValueChange(typeof next === "string" ? next : null)}
@@ -117,6 +122,7 @@ function DateRangePicker({
 	return (
 		<DatePickerPrimitive
 			locale="id-ID"
+			presentation="auto"
 			months={2}
 			pageBy="page"
 			{...props}
@@ -134,4 +140,53 @@ function DateRangePicker({
 	);
 }
 
-export { DatePicker, DateRangePicker };
+const END_OF_DAY = "23:59";
+
+/** For deadlines: a picked date lasts until the end of that day unless a time is set. */
+function DateTimePicker({
+	value,
+	onValueChange,
+	disabled,
+	...props
+}: PickerProps & {
+	placeholder?: string;
+	value: Date | null;
+	onValueChange: (value: Date | null) => void;
+}) {
+	const date = (value && toISODate(value)) ?? null;
+	const time = value && value.toTimeString().slice(0, 5);
+
+	const change = (nextDate: string | null, nextTime: string) => {
+		if (!nextDate) return onValueChange(null);
+		const next = localDateFromISO(nextDate);
+		const [hours = 0, minutes = 0] = nextTime.split(":").map(Number);
+		next.setHours(hours, minutes);
+		onValueChange(next);
+	};
+
+	return (
+		<div className="flex gap-2">
+			<DatePicker
+				placeholder="Pilih tanggal"
+				{...props}
+				disabled={disabled}
+				value={date}
+				onValueChange={(nextDate) => change(nextDate, time ?? END_OF_DAY)}
+			/>
+			<TimeInput
+				aria-label="Jam"
+				locale="id-ID"
+				hourCycle={24}
+				value={time}
+				onValueChange={(nextTime) => nextTime && change(date, nextTime)}
+				disabled={disabled || !value}
+				className={cn(
+					fieldClassName,
+					"[&_input:focus]:bg-primary/10 w-20 shrink-0 justify-center gap-0.5 px-2 tabular-nums [&_input]:w-[2ch] [&_input]:text-center [&_input]:outline-none [&_input:focus]:rounded-xs",
+				)}
+			/>
+		</div>
+	);
+}
+
+export { DatePicker, DateRangePicker, DateTimePicker };

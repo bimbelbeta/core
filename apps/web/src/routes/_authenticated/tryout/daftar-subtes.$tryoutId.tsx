@@ -1,10 +1,4 @@
-import {
-	ArrowLeftIcon,
-	ArrowRightIcon,
-	CalendarBlankIcon,
-	GraduationCapIcon,
-	PencilSimpleIcon,
-} from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowRightIcon, CalendarBlankIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
@@ -186,51 +180,51 @@ function TargetUniversitySummary() {
 
 	return (
 		<>
-			<Card tone="info" className="justify-between sm:flex-row sm:items-center">
-				<div className="flex items-start gap-3">
-					<span className="bg-primary-navy-200/60 text-primary-navy-700 flex size-10 shrink-0 items-center justify-center rounded-lg">
-						<GraduationCapIcon className="size-5" weight="fill" />
-					</span>
-					<div className="flex min-w-0 flex-col gap-0.5">
-						<Typography variant="overline" tone="accent">
-							Target PTN UTBK
-						</Typography>
-						{targetQuery.isPending ? (
-							<>
-								<div className="flex h-6 items-center">
-									<Skeleton className="h-4.5 w-48" />
-								</div>
-								<div className="flex h-4 items-center">
-									<Skeleton className="h-3 w-64 max-w-full" />
-								</div>
-							</>
-						) : targetQuery.isLoadingError ? (
-							<InlineError onRetry={targetQuery.refetch} />
-						) : university && studyProgram ? (
-							<>
-								<Typography variant="subtitle4">{studyProgram.name}</Typography>
-								<Typography variant="caption" tone="muted" tabularNums>
-									{university.name}
-									{studyProgram.averageScore !== null && ` · Passing Grade ${formatCount(studyProgram.averageScore)}`}
-								</Typography>
-							</>
-						) : (
+			<Card variant="section" className="sm:flex-row sm:items-center">
+				<div className="flex min-w-0 flex-1 flex-col gap-1">
+					<Typography tone="muted">Target PTN</Typography>
+					{targetQuery.isPending ? (
+						<>
+							<div className="flex h-6 items-center">
+								<Skeleton className="h-4.5 w-48" />
+							</div>
+							<div className="flex h-4 items-center">
+								<Skeleton className="h-3 w-64 max-w-full" />
+							</div>
+						</>
+					) : targetQuery.isLoadingError ? (
+						<InlineError onRetry={targetQuery.refetch} />
+					) : university && studyProgram ? (
+						<>
+							<Typography variant="subtitle4">{studyProgram.name}</Typography>
 							<Typography variant="caption" tone="muted">
-								Belum mengatur target universitas dan jurusan pilihan.
+								{university.name}
 							</Typography>
-						)}
-					</div>
+						</>
+					) : (
+						<Typography variant="subtitle4">Belum ada target</Typography>
+					)}
 				</div>
-				<Button
-					variant="outline"
-					size="sm"
-					className="self-start sm:self-center"
-					disabled={!targetQuery.data}
-					onClick={() => setIsDialogOpen(true)}
-				>
-					<PencilSimpleIcon weight="bold" />
-					{university && studyProgram ? "Ubah target" : "Atur target"}
-				</Button>
+				<div className="flex items-center gap-6">
+					{studyProgram && studyProgram.averageScore !== null && (
+						<dl className="shrink-0 space-y-2 sm:text-right">
+							<Typography as="dt" variant="caption" tone="muted">
+								Passing grade
+							</Typography>
+							<dd className="text-metric tabular-nums">{formatCount(studyProgram.averageScore)}</dd>
+						</dl>
+					)}
+					<Button
+						variant="outline"
+						size="sm"
+						className="ml-auto"
+						disabled={!targetQuery.data}
+						onClick={() => setIsDialogOpen(true)}
+					>
+						<PencilSimpleIcon />
+						{university && studyProgram ? "Ubah target" : "Pilih target"}
+					</Button>
+				</div>
 			</Card>
 			<TargetSelectionDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
 		</>

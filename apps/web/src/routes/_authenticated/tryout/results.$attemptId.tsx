@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
+import { formatDaysAgo } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -252,8 +253,17 @@ function AttemptSelector({ attemptId }: { attemptId: number }) {
 			</SelectTrigger>
 			<SelectContent>
 				{attempts.map((attempt) => (
-					<SelectItem key={attempt.id} value={attempt.id.toString()}>
-						Percobaan {attempt.attemptNumber} ({attempt.attemptNumber === 1 ? "Resmi" : "Latihan"})
+					<SelectItem
+						key={attempt.id}
+						value={attempt.id.toString()}
+						description={[
+							attempt.completedAt && `Dikerjakan ${formatDaysAgo(attempt.completedAt)}`,
+							`Skor ${formatCount(attempt.score ?? 0)}`,
+						]
+							.filter(Boolean)
+							.join(" · ")}
+					>
+						{`Percobaan ${attempt.attemptNumber} (${attempt.attemptNumber === 1 ? "Resmi" : "Latihan"})`}
 					</SelectItem>
 				))}
 			</SelectContent>

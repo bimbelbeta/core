@@ -1,7 +1,12 @@
 export type WithClassName<T> = Omit<T, "className"> & { className?: string };
 
-export const popupSurface =
-	"bg-popover text-popover-foreground origin-(--transform-origin) rounded-md border shadow-md outline-hidden transition-[opacity,scale] duration-150 ease-(--ease-out) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
+/** Popups with `presentation="auto"` turn into a bottom sheet on phones, where ui-sdk animates them itself. */
+export const popupSurface = [
+	"bg-popover text-popover-foreground border shadow-md outline-hidden",
+	"not-sheet:origin-(--transform-origin) not-sheet:rounded-md not-sheet:transition-[opacity,scale] not-sheet:duration-150 not-sheet:ease-(--ease-out) not-sheet:data-ending-style:scale-95 not-sheet:data-ending-style:opacity-0 not-sheet:data-starting-style:scale-95 not-sheet:data-starting-style:opacity-0 not-sheet:motion-reduce:transition-none",
+	"sheet:pb-safe-6 sheet:max-h-[min(var(--available-height),85dvh)] sheet:w-full sheet:overflow-y-auto sheet:overscroll-contain sheet:rounded-t-2xl sheet:border-x-0 sheet:border-b-0 sheet:px-3 sheet:pt-3 sheet:shadow-[0_6rem_0_var(--popover)]",
+	"sheet:before:bg-border sheet:before:mx-auto sheet:before:mb-3 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full",
+].join(" ");
 
 export const modalBackdrop =
 	"bg-primary-1000/30 fixed inset-0 backdrop-blur-[4px] transition-opacity duration-200 ease-(--ease-out) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none";
