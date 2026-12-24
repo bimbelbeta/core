@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
+import { getErrorMessage } from "@/lib/error-message";
 import { formatRupiah, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -68,7 +69,7 @@ function RouteComponent() {
 				});
 				setDeleteProgramId(null);
 			},
-			onError: (err) => toast.error(err.message),
+			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 

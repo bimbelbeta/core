@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 type DialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
@@ -28,7 +29,7 @@ function useContentMutationHandlers(onDone: () => void) {
 			void queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
 			onDone();
 		},
-		onError: (error: Error) => toast.error(error.message),
+		onError: (error: Error) => toast.error(getErrorMessage(error)),
 	};
 }
 

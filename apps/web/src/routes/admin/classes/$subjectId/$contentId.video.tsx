@@ -14,6 +14,7 @@ import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
 import { useDebounceValue } from "@/hooks/use-debounce-value";
 import { isRecord } from "@/lib/content-text";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { extractYouTubeId } from "@/lib/youtube";
 import {
@@ -73,7 +74,7 @@ function VideoEditorForm({
 				});
 			},
 			onError: (error) => {
-				toast.error(error.message || "Gagal menyimpan video");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);
@@ -91,7 +92,7 @@ function VideoEditorForm({
 				});
 			},
 			onError: (error) => {
-				toast.error(error.message || "Gagal menghapus video");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

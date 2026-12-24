@@ -8,6 +8,7 @@ import { DialogBody, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 interface ProgramDetailsStepProps {
@@ -31,7 +32,7 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack,
 				onSuccess();
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

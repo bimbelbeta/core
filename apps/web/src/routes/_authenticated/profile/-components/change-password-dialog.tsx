@@ -12,16 +12,10 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/error-message";
 import { PasswordField } from "@/routes/_auth/-components/password-field";
 
 const PASSWORD_MISMATCH_MESSAGE = "Password tidak sama. Silakan cek ulang.";
-
-const CHANGE_PASSWORD_ERROR_MESSAGES: Record<string, string> = {
-	INVALID_PASSWORD: "Password saat ini salah.",
-	CREDENTIAL_ACCOUNT_NOT_FOUND: "Akun ini masuk menggunakan Google dan belum memiliki password.",
-	PASSWORD_TOO_SHORT: "Password baru harus memiliki minimal 8 karakter.",
-	PASSWORD_TOO_LONG: "Password baru maksimal 128 karakter.",
-};
 
 const changePasswordSchema = type({
 	currentPassword: type("string > 0").configure({ message: "Password saat ini wajib diisi" }),
@@ -68,10 +62,7 @@ function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
 				revokeOtherSessions: true,
 			});
 			if (error) {
-				const message =
-					(error.code ? CHANGE_PASSWORD_ERROR_MESSAGES[error.code] : undefined) ??
-					"Gagal mengubah password. Periksa password saat ini dan coba lagi.";
-				toast.error(message);
+				toast.error(getAuthErrorMessage(error));
 				return;
 			}
 			toast.success("Password berhasil diubah");

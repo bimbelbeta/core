@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { isRecord } from "@/lib/content-text";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import {
 	AdminContentDeleteDialog,
@@ -38,7 +39,7 @@ function NotesEditorForm({
 				});
 			},
 			onError: (error) => {
-				toast.error(error.message || "Gagal menyimpan catatan");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);
@@ -54,7 +55,7 @@ function NotesEditorForm({
 				});
 			},
 			onError: (error) => {
-				toast.error(error.message || "Gagal menghapus catatan");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

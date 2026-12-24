@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
+import { getErrorMessage } from "@/lib/error-message";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
@@ -58,7 +59,7 @@ export function TryoutHeaderActions({
 				toast.success("Tryout berhasil dipublikasikan");
 				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.find.queryKey({ input: { id: tryoutId } }) });
 			},
-			onError: (error) => toast.error(error.message),
+			onError: (error) => toast.error(getErrorMessage(error)),
 		}),
 	);
 

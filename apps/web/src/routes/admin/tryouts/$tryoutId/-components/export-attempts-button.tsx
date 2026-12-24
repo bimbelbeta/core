@@ -8,6 +8,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { attemptsExportFileName, buildAttemptsTable, toCsv, toXlsxBlob } from "../-utils/attempts-export";
 
@@ -30,17 +31,20 @@ export function ExportAttemptsButton({ tryoutId }: { tryoutId: number }) {
 			const data = await queryClient.fetchQuery(
 				orpc.admin.tryout.attempts.export.queryOptions({ input: { id: tryoutId }, staleTime: 0 }),
 			);
-			if (data.rows.length === 0) throw new Error("Belum ada hasil percobaan untuk diekspor");
+			if (data.rows.length === 0) {
+				toast.error("Belum ada hasil percobaan untuk diekspor");
+				return;
+			}
 			const table = buildAttemptsTable(data);
 			const fileName = attemptsExportFileName(tryoutId, new Date(), format);
 			if (format === "csv") {
 				downloadBlob(new Blob([toCsv(table)], { type: "text/csv;charset=utf-8" }), fileName);
-				return;
+			} else {
+				downloadBlob(await toXlsxBlob(table), fileName);
 			}
-			downloadBlob(await toXlsxBlob(table), fileName);
+			toast.success(`Hasil tryout berhasil diekspor ke ${format.toUpperCase()}`);
 		},
-		onSuccess: (_, format) => toast.success(`Hasil tryout berhasil diekspor ke ${format.toUpperCase()}`),
-		onError: (error) => toast.error(error.message),
+		onError: (error) => toast.error(getErrorMessage(error)),
 	});
 
 	return (

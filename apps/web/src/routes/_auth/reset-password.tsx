@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/error-message";
 import { createMeta } from "@/lib/seo-utils";
 import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
 import { PasswordField } from "./-components/password-field";
@@ -102,7 +103,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 						void navigate({ to: "/login" });
 					},
 					onError: (error) => {
-						toast.error(error.error.message || error.error.statusText);
+						toast.error(getAuthErrorMessage(error.error));
 					},
 				},
 			);

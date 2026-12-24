@@ -9,6 +9,7 @@ import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { toast } from "@/components/ui/toast";
 import { extractTextFromTiptap } from "@/lib/content-text";
+import { getErrorMessage } from "@/lib/error-message";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import type { BodyOutputs } from "@/lib/orpc";
@@ -30,7 +31,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.questions.list.key() });
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

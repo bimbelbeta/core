@@ -11,6 +11,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 interface RestoreProductDialogProps {
@@ -29,7 +30,7 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 				onOpenChange(false);
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

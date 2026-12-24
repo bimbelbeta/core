@@ -1,6 +1,7 @@
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { isValidCategory } from "./classes-constants";
 import { SubjectFormDialog } from "./subject-form-dialog";
@@ -23,7 +24,7 @@ export function CreateSubjectDialog({ open, onOpenChange, defaultCategory }: Cre
 				onOpenChange(false);
 			},
 			onError: (error) => {
-				toast.error(error.message || "Gagal membuat kelas");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

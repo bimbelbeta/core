@@ -2,6 +2,7 @@ import { Image } from "@unpic/react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/error-message";
 import { cn } from "@/lib/utils";
 
 interface GoogleAuthOptionProps {
@@ -33,7 +34,7 @@ export function GoogleAuthOption({ label, dividerLabel, placement, redirectTo, o
 							callbackURL: `${window.location.origin}${redirectTo ?? "/dashboard"}`,
 						},
 						{
-							onError: (ctx) => onError(ctx.error.message || "Gagal terhubung ke Google."),
+							onError: (ctx) => onError(getAuthErrorMessage(ctx.error)),
 						},
 					);
 				}}

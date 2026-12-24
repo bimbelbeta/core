@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 import { useState } from "react";
+import { getErrorMessage } from "@/lib/error-message";
 import { refreshSession } from "@/lib/get-user";
 import { orpc } from "@/lib/orpc";
 
@@ -45,7 +46,7 @@ export function useReferral() {
 	return {
 		code,
 		setCode,
-		error: localError ?? redeemMutation.error?.message ?? null,
+		error: localError ?? (redeemMutation.error && getErrorMessage(redeemMutation.error)),
 		success,
 		celebrate,
 		dismissCelebration: () => setCelebrate(false),

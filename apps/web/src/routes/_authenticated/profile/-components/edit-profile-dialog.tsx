@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/error-message";
 import { refreshSession } from "@/lib/get-user";
 import { AuthFormField } from "@/routes/_auth/-components/auth-form-field";
 
@@ -56,7 +57,7 @@ function EditProfileForm({ onSaved }: { onSaved: () => void }) {
 		onSubmit: async ({ value }) => {
 			const { error } = await authClient.updateUser({ name: value.name.trim() });
 			if (error) {
-				toast.error(error.message || "Gagal menyimpan profil. Silakan coba lagi.");
+				toast.error(getAuthErrorMessage(error));
 				return;
 			}
 			await refreshSession(queryClient);

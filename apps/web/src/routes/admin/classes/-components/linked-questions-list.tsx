@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS } from "@/lib/schemas";
 
@@ -49,7 +50,7 @@ function LinkedQuestionItem({
 				onRemoveSuccess();
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -123,7 +124,7 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 		orpc.admin.content.setPracticeQuestions.mutationOptions({
 			onSuccess: invalidatePracticeQuestions,
 			onError: (err) => {
-				toast.error(`Gagal menyimpan urutan: ${err.message}`);
+				toast.error(`Gagal menyimpan urutan: ${getErrorMessage(err)}`);
 				setItems(questions);
 			},
 		}),

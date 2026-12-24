@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
@@ -49,7 +50,7 @@ function RouteComponent() {
 				void queryClient.invalidateQueries({ queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }) });
 			},
 			onError: (err) => {
-				toast.error(err.message);
+				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -70,7 +71,7 @@ function RouteComponent() {
 				});
 			},
 			onError: (error) => {
-				toast.error(error.message || "Gagal menghapus latihan soal");
+				toast.error(getErrorMessage(error));
 			},
 		}),
 	);

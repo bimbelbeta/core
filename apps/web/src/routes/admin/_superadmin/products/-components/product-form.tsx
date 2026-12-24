@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { months } from "../-utils";
 
@@ -50,7 +51,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 				void queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() });
 				toast.success(data.message);
 			},
-			onError: (err) => toast.error(err.message),
+			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
@@ -65,7 +66,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 				}
 				toast.success(data.message);
 			},
-			onError: (err) => toast.error(err.message),
+			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 

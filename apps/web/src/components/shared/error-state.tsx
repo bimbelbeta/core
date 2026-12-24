@@ -3,6 +3,7 @@ import { WarningCircleIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { getErrorMessage } from "@/lib/error-message";
 
 interface ErrorStateProps {
 	title?: string;
@@ -12,8 +13,7 @@ interface ErrorStateProps {
 }
 
 export function ErrorState({ title = "Data gagal dimuat", error, onRetry, action }: ErrorStateProps) {
-	const clientError = error instanceof ORPCError && error.defined && error.status < 500 ? error : null;
-	const isPermanent = clientError?.status === 403 || clientError?.status === 404;
+	const isPermanent = error instanceof ORPCError && error.defined && (error.status === 403 || error.status === 404);
 
 	return (
 		<Empty role="alert" className="min-h-48">
@@ -21,10 +21,8 @@ export function ErrorState({ title = "Data gagal dimuat", error, onRetry, action
 				<EmptyMedia variant="icon">
 					<WarningCircleIcon className="text-destructive" />
 				</EmptyMedia>
-				<EmptyTitle>{isPermanent ? clientError?.message : title}</EmptyTitle>
-				{!isPermanent && (
-					<EmptyDescription>{clientError?.message ?? "Periksa koneksi internet lalu coba lagi."}</EmptyDescription>
-				)}
+				<EmptyTitle>{isPermanent ? getErrorMessage(error) : title}</EmptyTitle>
+				{!isPermanent && <EmptyDescription>{getErrorMessage(error)}</EmptyDescription>}
 			</EmptyHeader>
 			{(!isPermanent || action) && (
 				<div className="flex flex-wrap justify-center gap-2">
