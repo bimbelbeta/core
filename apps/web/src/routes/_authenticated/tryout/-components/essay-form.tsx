@@ -1,6 +1,8 @@
 import { CheckIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { Textarea } from "@/components/ui/textarea";
+import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
@@ -10,11 +12,12 @@ const MAX_CHARACTERS = 15;
 export function EssayForm() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
+	const { data } = useQuery(orpc.tryout.find.queryOptions({ input: { id: tryoutId } }));
 	const { currentQuestion } = useExamQuestions();
 	const setDraft = useTryoutStore((state) => state.setDraft);
 	const isSaving = useTryoutStore((state) => currentQuestion !== undefined && currentQuestion.id in state.drafts);
 
-	if (!currentQuestion) return null;
+	if (!data || !currentQuestion) return null;
 
 	const value = currentQuestion.userAnswer.essayAnswer ?? "";
 
@@ -26,12 +29,16 @@ export function EssayForm() {
 				value={value}
 				maxLength={MAX_CHARACTERS}
 				onChange={(event) =>
-					setDraft({
-						tryoutId,
-						questionId: currentQuestion.id,
-						answerType: "essay",
-						essayAnswer: event.target.value.trimStart(),
-					})
+					setDraft(
+						{
+							tryoutId,
+							attemptId: data.attempt.id,
+							questionId: currentQuestion.id,
+							answerType: "essay",
+							essayAnswer: event.target.value.trimStart(),
+						},
+						currentQuestion.userAnswer,
+					)
 				}
 				className="min-h-37.5"
 			/>

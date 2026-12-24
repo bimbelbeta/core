@@ -36,6 +36,18 @@ test.describe("attempt lifecycle", () => {
 		await page.getByRole("button", { name: "Selanjutnya" }).click();
 		await expect(page.getByRole("textbox", { name: "Jawaban" })).toHaveValue("60");
 
+		// An answer the server never received must survive a reload and then be sent.
+		await page.route("**/rpc/tryout/saveAnswer", (route) => route.abort());
+		await page.getByRole("textbox", { name: "Jawaban" }).fill("60 cm");
+		await page.reload();
+		await page.unroute("**/rpc/tryout/saveAnswer");
+		await page.getByRole("button", { name: "Mulai", exact: true }).click();
+		await page.getByRole("button", { name: "Selanjutnya" }).click();
+		await expect(page.getByRole("textbox", { name: "Jawaban" })).toHaveValue("60 cm");
+		await expect(page.getByText("Tersimpan", { exact: true })).toBeVisible();
+		await page.getByRole("textbox", { name: "Jawaban" }).fill("60");
+		await expect(page.getByText("Tersimpan", { exact: true })).toBeVisible();
+
 		await page.getByRole("button", { name: "Selesai" }).click();
 		await page.getByRole("button", { name: "Ya, selesaikan" }).click();
 		await page.getByRole("button", { name: "Mulai sekarang" }).click();

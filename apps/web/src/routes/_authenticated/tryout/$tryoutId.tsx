@@ -17,6 +17,7 @@ import { TryoutBreak } from "./-components/tryout-break";
 import { TryoutGreeting } from "./-components/tryout-greeting";
 import { TryoutInfoBar } from "./-components/tryout-info-bar";
 import { TryoutQuestions } from "./-components/tryout-questions";
+import { useAnswerAutosave } from "./-hooks/use-answer-autosave";
 import { useTryoutStore } from "./-hooks/use-tryout-store";
 
 export const Route = createFileRoute("/_authenticated/tryout/$tryoutId")({
@@ -53,10 +54,13 @@ function RouteComponent() {
 	);
 
 	const view = useTryoutStore((state) => state.view);
-	const reset = useTryoutStore((state) => state.reset);
+	const openSubtest = useTryoutStore((state) => state.openSubtest);
+	const forgetAttempt = useTryoutStore((state) => state.forgetAttempt);
 	const prevSubtestIdRef = useRef<number | null>(null);
 	const acknowledgedSubtestIdRef = useRef<number | null>(null);
 	const [timeUpNotice, setTimeUpNotice] = useState<TimeUpNotice | null>(null);
+
+	useAnswerAutosave(tryoutId);
 
 	const isOnBreak = data?.currentSubtest?.status === "not_started";
 
@@ -70,6 +74,7 @@ function RouteComponent() {
 		}
 
 		if (attempt.status === "finished" || !currentSubtest) {
+			forgetAttempt(attempt.id);
 			void router.navigate({
 				to: "/tryout/results/$attemptId",
 				params: { attemptId: String(attempt.id) },
@@ -79,10 +84,10 @@ function RouteComponent() {
 		}
 
 		if (prevSubtestIdRef.current !== currentSubtest.id) {
-			reset();
+			openSubtest(attempt.id, currentSubtest.questions);
 			prevSubtestIdRef.current = currentSubtest.id;
 		}
-	}, [data, timeUpNotice, router, reset]);
+	}, [data, timeUpNotice, router, openSubtest, forgetAttempt]);
 
 	const handleTimeUpContinue = () => {
 		if (!timeUpNotice || !data) return;

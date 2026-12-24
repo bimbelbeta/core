@@ -212,9 +212,31 @@ export const tryoutContract = {
 	saveAnswer: oc
 		.route({ path: "/tryouts/{tryoutId}/questions/{questionId}/answer", method: "POST", tags: ["Tryouts"] })
 		.input(
-			type({ tryoutId: "number", questionId: "number", answerType: "'choice'", selectedChoiceId: "number" })
-				.or(type({ tryoutId: "number", questionId: "number", answerType: "'complex'", selectedChoiceIds: "number[]" }))
-				.or(type({ tryoutId: "number", questionId: "number", answerType: "'essay'", essayAnswer: "string" })),
+			type({
+				tryoutId: "number",
+				"attemptId?": "number",
+				questionId: "number",
+				answerType: "'choice'",
+				selectedChoiceId: "number",
+			})
+				.or(
+					type({
+						tryoutId: "number",
+						"attemptId?": "number",
+						questionId: "number",
+						answerType: "'complex'",
+						selectedChoiceIds: "number[]",
+					}),
+				)
+				.or(
+					type({
+						tryoutId: "number",
+						"attemptId?": "number",
+						questionId: "number",
+						answerType: "'essay'",
+						essayAnswer: "string",
+					}),
+				),
 		)
 		.output(type({ success: "boolean" })),
 	/**
