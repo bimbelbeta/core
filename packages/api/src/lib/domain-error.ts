@@ -13,8 +13,9 @@ export class DomainError extends Error {
 	constructor(
 		readonly code: DomainErrorCode,
 		message?: string,
+		options?: ErrorOptions,
 	) {
-		super(message);
+		super(message, options);
 		this.name = "DomainError";
 	}
 }
@@ -22,8 +23,7 @@ export class DomainError extends Error {
 function rethrowAsInternal(error: unknown, message: string): never {
 	if (error instanceof DomainError) throw error;
 
-	console.error(error);
-	throw new DomainError("INTERNAL_SERVER_ERROR", message);
+	throw new DomainError("INTERNAL_SERVER_ERROR", message, { cause: error });
 }
 
 export async function withErrorFallback<T>(message: string, run: () => Promise<T>): Promise<T> {
