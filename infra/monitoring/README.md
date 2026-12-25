@@ -31,3 +31,12 @@ In Explore, pick Tempo and search with TraceQL. Every API call has a `call_proce
 ```
 
 `tryout.startSubtest`, `submitSubtest`, `submitTryout`, and `toggleRaguRagu` do not carry `attempt.id`: search those by email and `tryout.id`.
+
+## Finding a browser error
+
+Crashed pages, uncaught errors, and requests that got no usable answer are posted to `/client-errors` and show in the "Browser errors" panel. Errors the API answered with are in "Errors" instead. While the API itself is down nothing can be posted, so an outage shows in the alerts, not here. Each one is also a trace that carries the caller and `page.path`:
+
+```traceql
+{ name = "POST /client-errors" && span.user.email = "siswa@example.com" }
+{ name = "POST /client-errors" && span.page.path =~ "/tryout/.*" }
+```

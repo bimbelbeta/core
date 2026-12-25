@@ -14,6 +14,7 @@ import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { receiveClientError } from "./client-errors";
 import { reportError } from "./error-reporting";
 import { log } from "./logger";
 import { traceProcedure } from "./request-tracing";
@@ -147,6 +148,8 @@ async function routeRequest(request: Request, pathname: string): Promise<Respons
 		if (response.status >= 500) reportError(`auth/${pathname.split("/")[3]}`, new Error(`HTTP ${response.status}`));
 		return response;
 	}
+
+	if (pathname === "/client-errors" && method === "POST") return receiveClientError(request);
 
 	if (pathname === "/rpc" || pathname.startsWith("/rpc/")) {
 		const response = await handleOrpc(request, rpcHandler, "/rpc");

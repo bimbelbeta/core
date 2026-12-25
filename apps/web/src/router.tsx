@@ -5,7 +5,10 @@ import ErrorComponent from "./components/shared/error";
 import Loader from "./components/shared/loader";
 import NotFound from "./components/shared/not-found";
 import { orpc, queryClient } from "./lib/orpc";
+import { reportUncaughtErrors } from "./lib/report-error";
 import { routeTree } from "./routeTree.gen";
+
+if (typeof window !== "undefined") reportUncaughtErrors();
 
 export const getRouter = () => {
 	const router = createTanStackRouter({

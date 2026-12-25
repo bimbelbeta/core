@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Typography } from "@/components/ui/typography";
+import { reportError } from "@/lib/report-error";
 
 export default function ErrorComponent({ error }: { error: unknown }) {
 	const message = error instanceof Error ? error.message : String(error);
@@ -10,6 +11,7 @@ export default function ErrorComponent({ error }: { error: unknown }) {
 	useEffect(() => {
 		// eslint-disable-next-line no-console -- the error boundary leaves a trace for debugging
 		console.error(error);
+		reportError(error);
 	}, [error]);
 
 	return (
