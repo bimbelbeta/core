@@ -9,7 +9,14 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { modalBackdrop, modalBodySurface, modalFooterSurface, modalHeaderSurface, modalSurface } from "./surfaces";
+import {
+	modalBackdrop,
+	modalBodyPlainSurface,
+	modalBodySurface,
+	modalFooterSurface,
+	modalHeaderSurface,
+	modalSurface,
+} from "./surfaces";
 import type { WithClassName } from "./surfaces";
 
 const dialogSizes = {
@@ -57,8 +64,14 @@ function DialogHeader({ className, ...props }: ComponentProps<"div">) {
 	return <div data-slot="dialog-header" className={cn(modalHeaderSurface, className)} {...props} />;
 }
 
-function DialogBody({ className, ...props }: ComponentProps<"div">) {
-	return <div data-slot="dialog-body" className={cn(modalBodySurface, className)} {...props} />;
+function DialogBody({ variant = "card", className, ...props }: ComponentProps<"div"> & { variant?: "card" | "plain" }) {
+	return (
+		<div
+			data-slot="dialog-body"
+			className={cn(variant === "plain" ? modalBodyPlainSurface : modalBodySurface, className)}
+			{...props}
+		/>
+	);
 }
 
 function DialogFooter({ className, ...props }: ComponentProps<"div">) {

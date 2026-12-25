@@ -325,7 +325,11 @@ function OfficialRankCard({ attemptId }: { attemptId: number }) {
 	}
 
 	return (
-		<Card variant="stat" tone="accent" render={<Link to="/tryout" search={{ level, tab: "ranking" }} />}>
+		<Card
+			variant="stat"
+			tone="accent"
+			render={<Link to="/tryout" search={{ level, tab: "ranking", tryout: result?.tryout.id }} />}
+		>
 			<Typography weight="medium">Peringkat</Typography>
 			{isPending ? (
 				<Skeleton className="h-9 w-32 sm:h-12" />

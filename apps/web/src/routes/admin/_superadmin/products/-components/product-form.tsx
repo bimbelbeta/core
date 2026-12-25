@@ -65,12 +65,14 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 		}),
 	);
 
+	const initialPrice = initialData ? Number(initialData.price) : null;
+
 	const form = useAppForm({
 		defaultValues: {
 			name: initialData?.name ?? "",
 			slug: initialData?.slug ?? "",
 			description: initialData?.description ?? "",
-			price: initialData?.price ?? "",
+			price: initialPrice,
 			variant: initialData?.variant ?? "credits",
 			fixedExpiryMonth: String(initialData?.fixedExpiryMonth ?? 1),
 			fixedExpiryDay: initialData?.fixedExpiryDay ?? 1,
@@ -81,8 +83,8 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 			const input = {
 				name: value.name.trim(),
 				slug: value.slug.trim() || undefined,
-				description: value.description.trim() || undefined,
-				price: value.price.trim(),
+				description: value.description.trim() || null,
+				price: String(value.price),
 				type: isSubscriptionVariant(value.variant) ? ("subscription" as const) : ("product" as const),
 				variant: value.variant,
 				fixedExpiryMonth: value.variant === "fixed_date" ? Number(value.fixedExpiryMonth) : undefined,
@@ -102,7 +104,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 		validators: {
 			onChange: type({
 				name: "string >= 1",
-				price: "string >= 1",
+				price: type("number >= 0").configure({ message: "Isi harga produk" }),
 				variant: ProductVariantSchema,
 				"credits?": "number | null",
 				"durationDays?": "number | null",
@@ -139,7 +141,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
 			<form.Form className="flex flex-col gap-4">
 				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama produk" placeholder="Contoh: Premium Package" />}
+					{(field) => <field.TextField label="Nama produk" placeholder="Contoh: Paket Premium" />}
 				</form.AppField>
 				<form.AppField name="slug">
 					{(field) => (
@@ -147,7 +149,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 							label="Slug"
 							hint="Kosongkan untuk dibuat otomatis dari nama."
 							optional
-							placeholder="Contoh: premium-package"
+							placeholder="Contoh: paket-premium"
 						/>
 					)}
 				</form.AppField>
@@ -155,7 +157,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 					{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi produk..." rows={4} />}
 				</form.AppField>
 				<form.AppField name="price">
-					{(field) => <field.TextField label="Harga (IDR)" type="number" placeholder="Contoh: 100000" />}
+					{(field) => <field.NumberField label="Harga (IDR)" min={0} placeholder="100.000" />}
 				</form.AppField>
 
 				<Separator />

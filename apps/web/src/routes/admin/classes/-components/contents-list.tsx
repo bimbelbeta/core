@@ -119,6 +119,7 @@ export function ContentsList({
 	onDelete,
 	onReorder,
 	hasMore,
+	isLoadingMore,
 	onLoadMore,
 }: {
 	items: ContentListItem[];
@@ -130,6 +131,7 @@ export function ContentsList({
 	onDelete?: (item: ContentListItem) => void;
 	onReorder?: (items: ContentListItem[]) => void;
 	hasMore?: boolean;
+	isLoadingMore?: boolean;
 	onLoadMore?: () => void;
 }) {
 	if (isPending) {
@@ -191,7 +193,7 @@ export function ContentsList({
 
 			{hasMore && onLoadMore && (
 				<div className="flex justify-center">
-					<Button size="xs" type="button" variant="outline" onClick={onLoadMore}>
+					<Button size="xs" type="button" variant="outline" isPending={isLoadingMore} onClick={onLoadMore}>
 						Muat lebih banyak
 					</Button>
 				</div>

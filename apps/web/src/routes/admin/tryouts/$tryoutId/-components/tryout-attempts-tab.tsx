@@ -1,5 +1,5 @@
 import { CalendarBlankIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminSection } from "@/components/admin/admin-page";
@@ -57,7 +57,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const [after, setAfter] = useState<string | undefined>();
 	const [before, setBefore] = useState<string | undefined>();
 
-	const { data, isPending, isLoadingError, error, refetch } = useQuery(
+	const { data, isPending, isPlaceholderData, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.tryout.attempts.list.queryOptions({
 			input: {
 				id: Number(id),
@@ -65,6 +65,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 				before,
 				limit: 10,
 			},
+			placeholderData: keepPreviousData,
 		}),
 	);
 
@@ -72,13 +73,13 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const tableColumnCount = 6 + subtests.length;
 
 	const handleNext = () => {
-		if (!pageInfo?.endCursor) return;
+		if (isPlaceholderData || !pageInfo?.endCursor) return;
 		setAfter(pageInfo.endCursor);
 		setBefore(undefined);
 	};
 
 	const handlePrevious = () => {
-		if (!pageInfo?.startCursor) return;
+		if (isPlaceholderData || !pageInfo?.startCursor) return;
 		setBefore(pageInfo.startCursor);
 		setAfter(undefined);
 	};
@@ -112,6 +113,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 					</AdminTableHeader>
 					<AdminTableBody
 						columns={tableColumnCount}
+						isPlaceholderData={isPlaceholderData}
 						isError={isLoadingError}
 						error={error}
 						onRetry={refetch}

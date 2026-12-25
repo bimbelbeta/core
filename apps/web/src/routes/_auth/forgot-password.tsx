@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/error-message";
 import { createMeta } from "@/lib/seo-utils";
 import { AuthEmailField } from "./-components/auth-form-field";
 import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
@@ -44,7 +45,7 @@ function RouteComponent() {
 			if (error) {
 				setStatus({
 					kind: "error",
-					message: "Gagal mengirim link reset. Periksa koneksi internet dan coba lagi.",
+					message: getAuthErrorMessage(error),
 				});
 				return;
 			}

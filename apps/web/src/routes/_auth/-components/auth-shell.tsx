@@ -66,7 +66,7 @@ export function AuthCard({ panel, mobileTitle, mobileDescription, title, descrip
 							</Typography>
 							{mobileDescription && <Typography className="md:hidden">{mobileDescription}</Typography>}
 							<div className="text-secondary-1000 hidden md:block">
-								<Typography variant="subtitle1" weight="bold">
+								<Typography variant="subtitle1" as="h1" weight="bold">
 									{title}
 								</Typography>
 							</div>

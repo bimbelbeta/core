@@ -24,7 +24,7 @@ import {
 	TrashIcon,
 	UploadSimpleIcon,
 } from "@phosphor-icons/react";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import type { Editor } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -129,14 +129,14 @@ async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string 
 	return { ok: true, url: upload.url };
 }
 
-function HighlightPopover({ editor }: { editor: Editor }) {
+function HighlightPopover({ editor, isActive }: { editor: Editor; isActive: boolean }) {
 	return (
 		<Popover>
 			<ToolbarButton
 				render={<PopoverTrigger />}
 				aria-label="Highlight"
 				title="Highlight"
-				className={cn(editor.isActive("highlight") && "bg-muted text-foreground")}
+				className={cn(isActive && "bg-muted text-foreground")}
 			>
 				<HighlighterIcon />
 			</ToolbarButton>
@@ -166,7 +166,7 @@ function HighlightPopover({ editor }: { editor: Editor }) {
 	);
 }
 
-function LinkPopover({ editor }: { editor: Editor }) {
+function LinkPopover({ editor, isActive }: { editor: Editor; isActive: boolean }) {
 	const [linkOpen, setLinkOpen] = useState(false);
 	const [linkUrl, setLinkUrl] = useState("");
 
@@ -195,7 +195,7 @@ function LinkPopover({ editor }: { editor: Editor }) {
 				render={<PopoverTrigger />}
 				aria-label="Link"
 				title="Link"
-				className={cn(editor.isActive("link") && "bg-muted text-foreground")}
+				className={cn(isActive && "bg-muted text-foreground")}
 			>
 				<LinkIcon />
 			</ToolbarButton>
@@ -216,7 +216,7 @@ function LinkPopover({ editor }: { editor: Editor }) {
 				<Button type="button" size="xs" onClick={applyLink}>
 					Simpan
 				</Button>
-				{editor.isActive("link") && (
+				{isActive && (
 					<Button
 						type="button"
 						variant="ghost"
@@ -364,15 +364,37 @@ function ImagePopover({ editor }: { editor: Editor }) {
 	);
 }
 
+function selectToolbarState({ editor }: { editor: Editor }) {
+	return {
+		canUndo: editor.can().undo(),
+		canRedo: editor.can().redo(),
+		headingLevel: HEADING_LEVELS.find((level) => editor.isActive("heading", { level })),
+		list: editor.isActive("bulletList") || editor.isActive("orderedList") || editor.isActive("taskList"),
+		blockquote: editor.isActive("blockquote"),
+		codeBlock: editor.isActive("codeBlock"),
+		bold: editor.isActive("bold"),
+		italic: editor.isActive("italic"),
+		strike: editor.isActive("strike"),
+		code: editor.isActive("code"),
+		underline: editor.isActive("underline"),
+		highlight: editor.isActive("highlight"),
+		link: editor.isActive("link"),
+		superscript: editor.isActive("superscript"),
+		subscript: editor.isActive("subscript"),
+		alignment: ALIGNMENTS.find((item) => editor.isActive({ textAlign: item.value }))?.value,
+	};
+}
+
 function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.ReactNode }) {
-	const activeAlignment = ALIGNMENTS.find((item) => editor.isActive({ textAlign: item.value }))?.value;
+	// The editor object never changes, so its state has to be subscribed to for the toolbar to follow the cursor.
+	const state = useEditorState({ editor, selector: selectToolbarState });
 
 	return (
 		<Toolbar aria-label="Alat format teks" className="border-border shrink-0 border-b bg-white px-2 py-1.5">
 			<ToolbarButton
 				aria-label="Undo"
 				title="Undo"
-				disabled={!editor.can().undo()}
+				disabled={!state.canUndo}
 				onClick={() => editor.chain().focus().undo().run()}
 			>
 				<ArrowCounterClockwiseIcon />
@@ -380,7 +402,7 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 			<ToolbarButton
 				aria-label="Redo"
 				title="Redo"
-				disabled={!editor.can().redo()}
+				disabled={!state.canRedo}
 				onClick={() => editor.chain().focus().redo().run()}
 			>
 				<ArrowClockwiseIcon />
@@ -393,7 +415,7 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 					render={<DropdownMenuTrigger />}
 					aria-label="Heading"
 					title="Heading"
-					className={cn(editor.isActive("heading") && "bg-muted text-foreground")}
+					className={cn(state.headingLevel && "bg-muted text-foreground")}
 				>
 					<TextHIcon />
 				</ToolbarButton>
@@ -402,7 +424,7 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 						<DropdownMenuItem
 							key={level}
 							onSelect={() => editor.chain().focus().toggleHeading({ level }).run()}
-							className={cn(editor.isActive("heading", { level }) && "bg-muted font-semibold")}
+							className={cn(state.headingLevel === level && "bg-muted font-semibold")}
 						>
 							Heading {level}
 						</DropdownMenuItem>
@@ -415,10 +437,7 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 					render={<DropdownMenuTrigger />}
 					aria-label="List"
 					title="List"
-					className={cn(
-						(editor.isActive("bulletList") || editor.isActive("orderedList") || editor.isActive("taskList")) &&
-							"bg-muted text-foreground",
-					)}
+					className={cn(state.list && "bg-muted text-foreground")}
 				>
 					<ListBulletsIcon />
 				</ToolbarButton>
@@ -437,14 +456,14 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 
 			<FormatToggle
 				label="Blockquote"
-				pressed={editor.isActive("blockquote")}
+				pressed={state.blockquote}
 				onToggle={() => editor.chain().focus().toggleBlockquote().run()}
 			>
 				<QuotesIcon />
 			</FormatToggle>
 			<FormatToggle
 				label="Blok kode"
-				pressed={editor.isActive("codeBlock")}
+				pressed={state.codeBlock}
 				onToggle={() => editor.chain().focus().toggleCodeBlock().run()}
 			>
 				<CodeBlockIcon />
@@ -452,57 +471,45 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 
 			<ToolbarSeparator />
 
-			<FormatToggle
-				label="Bold"
-				pressed={editor.isActive("bold")}
-				onToggle={() => editor.chain().focus().toggleBold().run()}
-			>
+			<FormatToggle label="Bold" pressed={state.bold} onToggle={() => editor.chain().focus().toggleBold().run()}>
 				<TextBIcon />
 			</FormatToggle>
-			<FormatToggle
-				label="Italic"
-				pressed={editor.isActive("italic")}
-				onToggle={() => editor.chain().focus().toggleItalic().run()}
-			>
+			<FormatToggle label="Italic" pressed={state.italic} onToggle={() => editor.chain().focus().toggleItalic().run()}>
 				<TextItalicIcon />
 			</FormatToggle>
 			<FormatToggle
 				label="Strikethrough"
-				pressed={editor.isActive("strike")}
+				pressed={state.strike}
 				onToggle={() => editor.chain().focus().toggleStrike().run()}
 			>
 				<TextStrikethroughIcon />
 			</FormatToggle>
-			<FormatToggle
-				label="Code"
-				pressed={editor.isActive("code")}
-				onToggle={() => editor.chain().focus().toggleCode().run()}
-			>
+			<FormatToggle label="Code" pressed={state.code} onToggle={() => editor.chain().focus().toggleCode().run()}>
 				<CodeIcon />
 			</FormatToggle>
 			<FormatToggle
 				label="Underline"
-				pressed={editor.isActive("underline")}
+				pressed={state.underline}
 				onToggle={() => editor.chain().focus().toggleUnderline().run()}
 			>
 				<TextUnderlineIcon />
 			</FormatToggle>
 
-			<HighlightPopover editor={editor} />
-			<LinkPopover editor={editor} />
+			<HighlightPopover editor={editor} isActive={state.highlight} />
+			<LinkPopover editor={editor} isActive={state.link} />
 
 			<ToolbarSeparator />
 
 			<FormatToggle
 				label="Superscript"
-				pressed={editor.isActive("superscript")}
+				pressed={state.superscript}
 				onToggle={() => editor.chain().focus().toggleSuperscript().run()}
 			>
 				<TextSuperscriptIcon />
 			</FormatToggle>
 			<FormatToggle
 				label="Subscript"
-				pressed={editor.isActive("subscript")}
+				pressed={state.subscript}
 				onToggle={() => editor.chain().focus().toggleSubscript().run()}
 			>
 				<TextSubscriptIcon />
@@ -513,7 +520,7 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 			<ToggleGroup
 				aria-label="Perataan teks"
 				deselectable={false}
-				value={activeAlignment ? [activeAlignment] : []}
+				value={state.alignment ? [state.alignment] : []}
 				onValueChange={([next]) => {
 					if (next) editor.chain().focus().setTextAlign(next).run();
 				}}

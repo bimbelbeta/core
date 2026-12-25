@@ -1,13 +1,13 @@
 import type { DbClient } from "@bimbelbeta/db";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import { contentItem, contentPracticeQuestions, noteMaterial, videoMaterial } from "@bimbelbeta/db/schema/subject";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { reorderRows } from "@/lib/reorder";
 
 export type CreateContentInput = {
 	subjectId: number;
 	title: string;
-	order: number;
+	order?: number;
 	video?: { videoUrl: string; content: Record<string, unknown> };
 	note?: { content: Record<string, unknown> };
 	practiceQuestionIds?: number[];
@@ -24,8 +24,12 @@ export function createContentRepository(client: DbClient) {
 			return content;
 		},
 
-		async createContent(values: { subjectId: number; title: string; order: number }): Promise<{ id: number }> {
-			const [created] = await client.insert(contentItem).values(values).returning();
+		async createContent(values: { subjectId: number; title: string; order?: number }): Promise<{ id: number }> {
+			const lastPosition = sql`(SELECT COALESCE(MAX(${contentItem.order}), 0) + 1 FROM ${contentItem} WHERE ${eq(contentItem.subjectId, values.subjectId)})`;
+			const [created] = await client
+				.insert(contentItem)
+				.values({ ...values, order: values.order ?? lastPosition })
+				.returning();
 			if (!created) throw new Error("Insert returned no row");
 			return created;
 		},

@@ -30,6 +30,7 @@ export function getErrorMessage(error: unknown): string {
 
 /** Turns a better-auth error into a message for the user. Only the messages our own auth hooks write have no code. */
 export function getAuthErrorMessage({ status, code, message }: { status: number; code?: string; message?: string }) {
+	if (status === 0) return CONNECTION_FAILED;
 	if (status === 429) return RATE_LIMITED;
 	if (code) return AUTH_ERROR_MESSAGES[code] ?? REQUEST_FAILED;
 	return status === 400 && message ? message : REQUEST_FAILED;

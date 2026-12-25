@@ -18,6 +18,7 @@ interface ContentListProps {
 	searchQuery?: string;
 	showCount?: boolean;
 	hasMore?: boolean;
+	isLoadingMore?: boolean;
 	onLoadMore?: () => void;
 }
 
@@ -32,6 +33,7 @@ export function ContentList({
 	searchQuery,
 	showCount,
 	hasMore,
+	isLoadingMore,
 	onLoadMore,
 }: ContentListProps) {
 	return (
@@ -76,7 +78,7 @@ export function ContentList({
 
 			{hasMore && onLoadMore && (
 				<div className="flex justify-center pt-4">
-					<Button type="button" variant="outline" onClick={onLoadMore}>
+					<Button type="button" variant="outline" isPending={isLoadingMore} onClick={onLoadMore}>
 						Muat lebih banyak
 					</Button>
 				</div>

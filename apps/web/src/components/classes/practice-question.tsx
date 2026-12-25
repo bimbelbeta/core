@@ -1,35 +1,39 @@
-import { AnswerCollapsible } from "./answer-collapsible";
+import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 export function PracticeQuestion({
 	questionNumber,
 	totalQuestions,
 	question,
 	answer,
-	answerTitle = "Jawaban",
 }: {
 	questionNumber: number;
 	totalQuestions: number;
 	question: React.ReactNode;
 	answer: React.ReactNode;
-	answerTitle?: string;
 }) {
 	return (
-		<div className="space-y-4">
-			{/* Soal */}
-			<div className="flex flex-col rounded-lg border border-neutral-200 p-4">
-				<div className="flex space-x-4">
-					<div className="w-fit rounded-sm border border-neutral-200 px-4 py-2">Soal</div>
-					<div className="w-fit rounded-sm border border-neutral-200 px-4 py-2 tabular-nums">
-						{questionNumber}/{totalQuestions}
-					</div>
+		<div className="flex flex-col rounded-lg border border-neutral-200 p-4">
+			<div className="flex space-x-4">
+				<div className="w-fit rounded-sm border border-neutral-200 px-4 py-2">Soal</div>
+				<div className="w-fit rounded-sm border border-neutral-200 px-4 py-2 tabular-nums">
+					{questionNumber}/{totalQuestions}
 				</div>
-				<div>{question}</div>
 			</div>
+			<div>{question}</div>
 
-			{/* Jawaban */}
-			<AnswerCollapsible title={answerTitle}>
-				<div className="text-muted-foreground text-sm">{answer}</div>
-			</AnswerCollapsible>
+			<Collapsible className="mt-4">
+				<CollapsibleTrigger render={<Button variant="outline-secondary" size="sm" className="group" />}>
+					<EyeIcon className="group-data-open:hidden" />
+					<span className="group-data-open:hidden">Lihat jawaban</span>
+					<EyeSlashIcon className="hidden group-data-open:block" />
+					<span className="hidden group-data-open:inline">Sembunyikan jawaban</span>
+				</CollapsibleTrigger>
+				<CollapsibleContent>
+					<div className="text-muted-foreground pt-4 text-sm">{answer}</div>
+				</CollapsibleContent>
+			</Collapsible>
 		</div>
 	);
 }

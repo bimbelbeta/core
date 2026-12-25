@@ -4,6 +4,7 @@ import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import ErrorComponent from "./components/shared/error";
 import Loader from "./components/shared/loader";
 import NotFound from "./components/shared/not-found";
+import { rememberSearch } from "./lib/last-search";
 import { orpc, queryClient } from "./lib/orpc";
 import { routeTree } from "./routeTree.gen";
 
@@ -21,6 +22,7 @@ export const getRouter = () => {
 		defaultErrorComponent: ({ error }) => <ErrorComponent error={error} />,
 		Wrap: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
 	});
+	if (typeof window !== "undefined") rememberSearch(router);
 	return router;
 };
 

@@ -9,13 +9,11 @@ export function useInfiniteQuestions({
 	search,
 	category,
 	type,
-	excludeIds,
 	threshold = 200,
 }: {
 	search?: string;
 	category?: SubjectCategory;
 	type?: QuestionType;
-	excludeIds?: number[];
 	threshold?: number;
 }) {
 	const scrollRef = useRef<HTMLDivElement>(null);
@@ -29,7 +27,6 @@ export function useInfiniteQuestions({
 					search: search || undefined,
 					category,
 					type,
-					excludeIds: excludeIds && excludeIds.length > 0 ? excludeIds : undefined,
 				}),
 				getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
 				initialPageParam: initialPageParam(),

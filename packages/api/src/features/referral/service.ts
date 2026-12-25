@@ -92,16 +92,19 @@ export function createReferralService({ referralRepository }: ReferralServiceDep
 
 			const { limit, backward, cursorId, hasCursor } = decodeStringIdPage(input);
 
-			const rows = await referralRepository.getReferralUsagesByReferralCodeId({
-				referralCodeId: input.codeId,
-				limit,
-				cursorId,
-				isBackward: backward,
-			});
+			const [rows, activePremiumCount] = await Promise.all([
+				referralRepository.getReferralUsagesByReferralCodeId({
+					referralCodeId: input.codeId,
+					limit,
+					cursorId,
+					isBackward: backward,
+				}),
+				referralRepository.countActivePremiumUsersByReferralCodeId(input.codeId),
+			]);
 
 			const { items, pageInfo } = buildStringIdCursorPage(rows, limit, backward, hasCursor, "usageId");
 
-			return { referralCode: codeData, items, pageInfo };
+			return { referralCode: codeData, activePremiumCount, items, pageInfo };
 		},
 
 		async redeemReferralCode(input: { code: string }, user: Session["user"]) {
@@ -124,7 +127,7 @@ export function createReferralService({ referralRepository }: ReferralServiceDep
 				}
 
 				const existingUsage = await referralRepository.getReferralUsageByUserIdAndReferralCodeId(user.id, codeRow.id);
-				if (existingUsage) throw new DomainError("UNPROCESSABLE_CONTENT", "Anda sudah pernah menggunakan kode ini.");
+				if (existingUsage) throw new DomainError("UNPROCESSABLE_CONTENT", "Kamu sudah pernah menggunakan kode ini.");
 
 				const id = crypto.randomUUID();
 				await referralRepository.createReferralUsage({ id, userId: user.id, referralCodeId: codeRow.id });
@@ -144,13 +147,14 @@ export function createReferralService({ referralRepository }: ReferralServiceDep
 				await referralRepository.grantUserPremium(user.id, newPremiumExpiresAt);
 
 				const claimedDate = newPremiumExpiresAt.toLocaleDateString("id-ID", {
+					timeZone: "Asia/Jakarta",
 					day: "numeric",
 					month: "long",
 					year: "numeric",
 				});
 
 				return {
-					message: `Selamat! Akun Premium Anda aktif hingga ${claimedDate}.`,
+					message: `Selamat! Akun premium kamu aktif hingga ${claimedDate}.`,
 					premiumExpiresAt: newPremiumExpiresAt,
 					premiumDays: codeRow.premiumDays,
 				};

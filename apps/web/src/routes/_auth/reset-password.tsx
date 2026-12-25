@@ -21,7 +21,7 @@ const RESET_PANEL = {
 	highlights: ["Masukkan email terdaftar", "Cek link reset di emailmu", "Buat password baru"],
 };
 
-const PASSWORD_MISMATCH_MESSAGE = "Password tidak sama. Silakan cek ulang.";
+const PASSWORD_MISMATCH_MESSAGE = "Kedua password tidak sama. Cek lagi.";
 
 const resetPasswordSchema = type({
 	newPassword: type("string >= 8").configure({
@@ -78,7 +78,7 @@ function InvalidResetLink() {
 				</Button>
 			</div>
 
-			<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk sekarang" />
+			<AuthAlternateLink prompt="Ingat password?" to="/login" label="Masuk sekarang" />
 		</AuthCard>
 	);
 }
@@ -178,7 +178,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 				</form.Subscribe>
 			</form>
 
-			<AuthAlternateLink prompt="Ingat punya akun?" to="/login" label="Masuk sekarang" />
+			<AuthAlternateLink prompt="Ingat password?" to="/login" label="Masuk sekarang" />
 		</AuthCard>
 	);
 }

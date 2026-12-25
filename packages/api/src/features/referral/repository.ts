@@ -77,6 +77,14 @@ export function createReferralRepository(client: DbClient) {
 				.orderBy(query.isBackward ? desc(referralUsage.id) : asc(referralUsage.id))
 				.limit(query.limit + 1);
 		},
+		async countActivePremiumUsersByReferralCodeId(referralCodeId: string) {
+			const [row] = await client
+				.select({ count: sql<number>`count(*)::int` })
+				.from(referralUsage)
+				.innerJoin(user, eq(referralUsage.userId, user.id))
+				.where(and(eq(referralUsage.referralCodeId, referralCodeId), gt(user.premiumExpiresAt, new Date())));
+			return row?.count ?? 0;
+		},
 		async createReferralCode(values: typeof referralCode.$inferInsert) {
 			const [row] = await client.insert(referralCode).values(values).returning();
 			return row;

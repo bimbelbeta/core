@@ -1,5 +1,5 @@
 import { GearIcon, KeyIcon, ListBulletsIcon, UsersIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { type } from "arktype";
 import {
@@ -27,6 +27,7 @@ const TRYOUT_TABS = ["settings", "subtests", "attempts", "access"] as const;
 const searchSchema = type({
 	"tab?": type.enumerated(...TRYOUT_TABS),
 	"subtest?": "number",
+	"question?": "number",
 });
 
 export const Route = createFileRoute("/admin/tryouts/$tryoutId/")({
@@ -40,6 +41,8 @@ function TryoutDetailPage() {
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 	const { tab = "settings", subtest } = Route.useSearch();
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
+	const refreshTryouts = () => queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.key() });
 
 	const { data, isPending, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.tryout.find.queryOptions({
@@ -85,14 +88,14 @@ function TryoutDetailPage() {
 					<TryoutTabsList subtestCount={data?.subtests.length} />
 					<Card variant="panel">
 						<TabsContent value="settings">
-							{tryout ? <TryoutSettingsTab tryout={tryout} onUpdate={() => refetch()} /> : <TryoutSettingsSkeleton />}
+							{tryout ? <TryoutSettingsTab tryout={tryout} onUpdate={refreshTryouts} /> : <TryoutSettingsSkeleton />}
 						</TabsContent>
 						<TabsContent value="subtests">
 							<TryoutSubtestsTab
 								tryoutId={tryoutId}
 								subtests={subtests}
 								isLoading={isPending}
-								onUpdate={() => refetch()}
+								onUpdate={refreshTryouts}
 							/>
 						</TabsContent>
 						<TabsContent value="attempts">

@@ -1,5 +1,5 @@
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
@@ -8,6 +8,7 @@ import { AdminRowActions, AdminRowLinkItem } from "@/components/admin/admin-row-
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
 	AdminTableHead,
@@ -16,6 +17,7 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
+import { adminTableState } from "@/components/admin/admin-table-state";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
@@ -43,7 +45,7 @@ function RouteComponent() {
 	const navigate = Route.useNavigate();
 	const { after, before, limit = 10, search, isActive } = Route.useSearch();
 
-	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
+	const universities = useQuery(
 		orpc.admin.university.universities.list.queryOptions({
 			input: {
 				after,
@@ -52,9 +54,11 @@ function RouteComponent() {
 				search: search ?? undefined,
 				isActive,
 			},
+			placeholderData: keepPreviousData,
 		}),
 	);
 
+	const { data, isPlaceholderData, refetch } = universities;
 	const pageInfo = data?.pageInfo;
 
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -64,7 +68,7 @@ function RouteComponent() {
 		reset: handleReset,
 		handleNext,
 		handlePrevious,
-	} = useListSearch(navigate, { search, isActive }, limit, pageInfo);
+	} = useListSearch(navigate, { search, isActive }, limit, isPlaceholderData ? undefined : pageInfo);
 	const handleSearch = (value: string) => setFilter("search", value);
 	const handleStatusChange = (value: string) => setFilter("isActive", value === "all" ? undefined : value === "true");
 	const hasFilters = Boolean(search || isActive !== undefined);
@@ -117,20 +121,12 @@ function RouteComponent() {
 							<AdminTableHead className="hidden w-13/100 text-right lg:table-cell">Skor</AdminTableHead>
 							<AdminTableHead className="w-1/4 lg:w-13/100">Status</AdminTableHead>
 							<AdminTableHead className="hidden w-11/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/20 text-right lg:w-3/50">
-								<span className="sr-only">Aksi</span>
-							</AdminTableHead>
+							<AdminTableActionsHead />
 						</AdminTableHeader>
 						<AdminTableBody
-							isLoading={isLoading}
-							isError={isLoadingError}
-							error={error}
-							onRetry={refetch}
-							isEmpty={!isLoading && data?.items.length === 0}
+							{...adminTableState(universities)}
 							columns={6}
-							emptyMessage={
-								hasFilters ? "Tidak ada universitas yang cocok dengan filter ini." : "Belum ada universitas."
-							}
+							emptyMessage={hasFilters ? "Tidak ada universitas yang cocok dengan filter ini" : "Belum ada universitas"}
 							onResetFilters={hasFilters ? handleReset : undefined}
 						>
 							{data?.items.map((uni) => (

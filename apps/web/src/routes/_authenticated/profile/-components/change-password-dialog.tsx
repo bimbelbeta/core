@@ -15,7 +15,7 @@ import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/error-message";
 import { PasswordField } from "@/routes/_auth/-components/password-field";
 
-const PASSWORD_MISMATCH_MESSAGE = "Password tidak sama. Silakan cek ulang.";
+const PASSWORD_MISMATCH_MESSAGE = "Kedua password tidak sama. Cek lagi.";
 
 const changePasswordSchema = type({
 	currentPassword: type("string > 0").configure({ message: "Password saat ini wajib diisi" }),

@@ -36,17 +36,17 @@ const createImageUpload = admin.admin.tryout.questions.createImageUpload.handler
 
 const createChoice = admin.admin.tryout.questions.createChoice.handler(async ({ input }) => {
 	const { id } = await questionService.createChoice(input);
-	return { message: "Choice berhasil dibuat", id };
+	return { message: "Pilihan jawaban berhasil dibuat", id };
 });
 
 const updateChoice = admin.admin.tryout.questions.updateChoice.handler(async ({ input }) => {
 	await questionService.updateChoice(input);
-	return { message: "Choice berhasil diperbarui" };
+	return { message: "Pilihan jawaban berhasil diperbarui" };
 });
 
 const removeChoice = admin.admin.tryout.questions.removeChoice.handler(async ({ input }) => {
 	await questionService.removeChoice(input);
-	return { message: "Choice berhasil dihapus" };
+	return { message: "Pilihan jawaban berhasil dihapus" };
 });
 
 export const questionAdminRouter = {

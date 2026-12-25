@@ -4,7 +4,7 @@ import type { PaginationButtonsProps } from "./pagination-buttons";
 export function AdminTablePagination(props: PaginationButtonsProps) {
 	if (!props.pageInfo) return null;
 	return (
-		<div className="border-t px-3 py-2">
+		<div className="bg-card sticky bottom-0 z-20 border-t px-3 py-2">
 			<PaginationButtons {...props} />
 		</div>
 	);

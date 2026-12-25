@@ -1,6 +1,6 @@
 import { CaretLeftIcon, CaretRightIcon, TrophyIcon } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState, InlineError } from "@/components/shared/error-state";
@@ -49,7 +49,8 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	const officialAttempts = new Map(
 		history?.filter((attempt) => attempt.attemptNumber === 1).map((attempt) => [attempt.tryout.id, attempt]),
 	);
-	const [selectedTryoutId, setSelectedTryoutId] = useState<number | null>(null);
+	const { tryout: selectedTryoutId } = useSearch({ from: "/_authenticated/tryout/" });
+	const navigate = useNavigate();
 	const tryout = finished.find((item) => item.id === selectedTryoutId) ?? finished[0];
 
 	if (isPending) {
@@ -121,7 +122,17 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	return (
 		<section className="flex flex-col gap-4">
 			{finished.length > 1 && (
-				<Select value={tryout.id.toString()} onValueChange={(value) => setSelectedTryoutId(Number(value))}>
+				<Select
+					value={tryout.id.toString()}
+					onValueChange={(value) =>
+						void navigate({
+							to: "/tryout",
+							search: { level, tab: "ranking", tryout: Number(value) },
+							replace: true,
+							resetScroll: false,
+						})
+					}
+				>
 					<SelectTrigger aria-label="Pilih tryout" className="w-full sm:w-80">
 						<SelectValue />
 					</SelectTrigger>
@@ -208,7 +219,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 	const isFiltered = search !== "" || universityId !== undefined;
 
 	const universities = useQuery({
-		...orpc.university.list.queryOptions({ input: { limit: 100 } }),
+		...orpc.university.list.queryOptions({ input: { limit: 500 } }),
 		enabled: level === "utbk",
 	});
 	const overview = useRankingOverview(tryoutId);
@@ -347,7 +358,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								variant="outline-secondary"
 								size="sm"
 								disabled={!pageInfo.hasPreviousPage || !pageInfo.startCursor}
-								onClick={() => setCursor({ before: pageInfo.startCursor ?? undefined })}
+								onClick={() => !ranking.isPlaceholderData && setCursor({ before: pageInfo.startCursor ?? undefined })}
 							>
 								<CaretLeftIcon weight="bold" />
 								Sebelumnya
@@ -356,7 +367,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								variant="outline-secondary"
 								size="sm"
 								disabled={!pageInfo.hasNextPage || !pageInfo.endCursor}
-								onClick={() => setCursor({ after: pageInfo.endCursor ?? undefined })}
+								onClick={() => !ranking.isPlaceholderData && setCursor({ after: pageInfo.endCursor ?? undefined })}
 							>
 								Selanjutnya
 								<CaretRightIcon weight="bold" />

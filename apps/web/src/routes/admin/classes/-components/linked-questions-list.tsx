@@ -117,7 +117,7 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 			queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
 		});
 		void queryClient.invalidateQueries({
-			queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }),
+			queryKey: orpc.subject.key(),
 		});
 	};
 

@@ -96,7 +96,8 @@ function ComplexAnswerOptions({
 	onToggle: (choiceId: number) => void;
 }) {
 	return (
-		<div className="flex flex-col gap-3">
+		<fieldset className="flex flex-col gap-3">
+			<legend className="mb-3 text-sm font-medium">Pilih semua jawaban yang benar</legend>
 			{choices.map((choice) => {
 				const isSelected = selectedIds.has(choice.id);
 				return (
@@ -110,7 +111,7 @@ function ComplexAnswerOptions({
 					>
 						<span className="min-w-0 flex-1 break-words whitespace-normal">{choice.content}</span>
 						<Checkbox
-							variant="circle"
+							variant="lg"
 							checked={isSelected}
 							onCheckedChange={() => onToggle(choice.id)}
 							className="shrink-0"
@@ -118,7 +119,7 @@ function ComplexAnswerOptions({
 					</Item>
 				);
 			})}
-		</div>
+		</fieldset>
 	);
 }
 

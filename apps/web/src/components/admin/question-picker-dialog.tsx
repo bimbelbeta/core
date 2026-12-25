@@ -36,8 +36,6 @@ interface AdminQuestionPickerDialogProps {
 	title: string;
 	description?: string;
 	attachedIds: number[];
-	excludeIds?: number[];
-	isAttaching: boolean;
 	onAttach: (questionId: number) => Promise<void>;
 	attachedLabel: (questionId: number) => string;
 }
@@ -48,8 +46,6 @@ export function AdminQuestionPickerDialog({
 	title,
 	description,
 	attachedIds,
-	excludeIds,
-	isAttaching,
 	onAttach,
 	attachedLabel,
 }: AdminQuestionPickerDialogProps) {
@@ -57,23 +53,24 @@ export function AdminQuestionPickerDialog({
 	const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
 	const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
 	const [addedIds, setAddedIds] = useState<number[]>([]);
+	const [attachingIds, setAttachingIds] = useState<number[]>([]);
 
 	const { questions, isPending, isLoadingError, error, refetch, isFetchingNextPage, scrollRef, handleScroll } =
 		useInfiniteQuestions({
 			search,
 			category: categoryFilter !== "all" ? categoryFilter : undefined,
 			type: typeFilter !== "all" ? typeFilter : undefined,
-			excludeIds,
 		});
 
 	const handleAttach = async (questionId: number) => {
-		if (isAttaching) return;
+		setAttachingIds((prev) => [...prev, questionId]);
 		try {
 			await onAttach(questionId);
 			setAddedIds((prev) => [...prev, questionId]);
 		} catch {
 			// The attach mutation's onError already shows the failure.
 		}
+		setAttachingIds((prev) => prev.filter((id) => id !== questionId));
 	};
 
 	const resetFilters = () => {
@@ -90,6 +87,7 @@ export function AdminQuestionPickerDialog({
 		onOpenChange(nextOpen);
 	};
 
+	const attachingIdSet = new Set(attachingIds);
 	const attachedIdSet = new Set([...attachedIds, ...addedIds]);
 
 	return (
@@ -148,17 +146,14 @@ export function AdminQuestionPickerDialog({
 										<MagnifyingGlassIcon />
 									</EmptyMedia>
 									<EmptyTitle>Tidak ada soal ditemukan</EmptyTitle>
-									<EmptyDescription>
-										{excludeIds && excludeIds.length > 0
-											? `${excludeIds.length} soal sudah ditambahkan. Coba kata kunci atau filter lain.`
-											: "Coba ubah kata kunci pencarian atau filter."}
-									</EmptyDescription>
+									<EmptyDescription>Coba ubah kata kunci pencarian atau filter.</EmptyDescription>
 								</EmptyHeader>
 							</Empty>
 						) : (
 							<div className="divide-y">
 								{questions.map((question) => {
 									const isAttached = attachedIdSet.has(question.id);
+									const isAttaching = attachingIdSet.has(question.id);
 									const text = extractTextFromTiptap(question.content);
 									const hasImage = hasTiptapImage(question.content);
 									return (
@@ -205,6 +200,8 @@ export function AdminQuestionPickerDialog({
 											/>
 											{isAttached ? (
 												<CheckCircleIcon className="size-5 shrink-0 text-green-800" weight="fill" />
+											) : isAttaching ? (
+												<Spinner className="size-5 shrink-0" />
 											) : (
 												<PlusIcon className="text-muted-foreground group-hover:text-foreground size-5 shrink-0" />
 											)}

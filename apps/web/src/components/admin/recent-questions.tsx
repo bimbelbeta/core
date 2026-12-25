@@ -58,7 +58,7 @@ export function RecentQuestions() {
 						error={error}
 						onRetry={refetch}
 						isEmpty={!isLoading && questions.length === 0}
-						emptyMessage="Belum ada soal."
+						emptyMessage="Belum ada soal"
 						emptyAction={
 							<Button size="xs" render={<Link to="/admin/questions/create" />}>
 								Tambah soal

@@ -30,10 +30,9 @@ export function QuestionFooter() {
 	const [isFinishDialogOpen, setIsFinishDialogOpen] = useState(false);
 	const { unitLower } = useExamUnit();
 	const queryClient = useQueryClient();
-	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
-	const setCurrentQuestionIndex = useTryoutStore((state) => state.setCurrentQuestionIndex);
+	const setCurrentQuestionId = useTryoutStore((state) => state.setCurrentQuestionId);
 	const isSavingAnswer = useTryoutStore((state) => Object.keys(state.drafts).length > 0);
-	const { questions, currentQuestion } = useExamQuestions();
+	const { questions, currentQuestion, currentQuestionIndex } = useExamQuestions();
 	const isDoubtful = currentQuestion?.userAnswer.isDoubtful ?? false;
 
 	const { data } = useQuery(
@@ -46,7 +45,8 @@ export function QuestionFooter() {
 	const subtests = data?.subtests ?? [];
 	const currentSubtestIndex = subtests.findIndex((subtest) => subtest.id === subtestId);
 	const nextSubtest = subtests[currentSubtestIndex + 1];
-	const isLastQuestion = currentQuestionIndex === questions.length - 1;
+	const previousQuestion = questions[currentQuestionIndex - 1];
+	const nextQuestion = questions[currentQuestionIndex + 1];
 
 	const unansweredCount = questions.filter((question) => !isAnswered(question.userAnswer)).length;
 	const doubtfulCount = questions.filter((question) => question.userAnswer.isDoubtful).length;
@@ -86,8 +86,8 @@ export function QuestionFooter() {
 	);
 
 	const handleNext = () => {
-		if (isLastQuestion) setIsFinishDialogOpen(true);
-		else setCurrentQuestionIndex(currentQuestionIndex + 1);
+		if (nextQuestion) setCurrentQuestionId(nextQuestion.id);
+		else setIsFinishDialogOpen(true);
 	};
 
 	const handleConfirmSubmit = () => {
@@ -102,43 +102,49 @@ export function QuestionFooter() {
 
 	return (
 		<>
-			<div className="bg-card flex flex-wrap items-center justify-between gap-2 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mb-4 max-lg:pt-2 max-lg:pb-4">
-				<Button
-					variant="outline-secondary"
-					onClick={() => setCurrentQuestionIndex(currentQuestionIndex - 1)}
-					isPending={submitSubtestMutation.isPending}
-					disabled={currentQuestionIndex === 0}
-				>
-					<ArrowLeftIcon weight="bold" />
-					Sebelumnya
-				</Button>
-
-				<div className="max-sm:order-last max-sm:basis-full">
-					<Toggle
-						variant="warning"
-						pressed={isDoubtful}
-						onPressedChange={() => handleRaguRagu()}
-						aria-busy={toggleRaguRaguMutation.isPending || undefined}
-						className="w-full"
-					>
-						{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
-						Ragu-ragu
-					</Toggle>
-				</div>
-
-				<Button className="min-w-34" onClick={handleNext} isPending={submitSubtestMutation.isPending}>
-					{isLastQuestion ? (
+			<div className="max-lg:bg-card/95 max-lg:pb-safe max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:shadow-md max-lg:backdrop-blur-sm">
+				<div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 max-lg:px-3 max-lg:py-3 max-lg:md:px-8">
+					{currentQuestion && (
 						<>
-							Selesai
-							<CheckIcon weight="bold" />
-						</>
-					) : (
-						<>
-							Selanjutnya
-							<ArrowRightIcon weight="bold" />
+							<Button
+								variant="outline-secondary"
+								onClick={() => previousQuestion && setCurrentQuestionId(previousQuestion.id)}
+								isPending={submitSubtestMutation.isPending}
+								disabled={!previousQuestion}
+							>
+								<ArrowLeftIcon weight="bold" />
+								Sebelumnya
+							</Button>
+
+							<div className="max-sm:order-last max-sm:basis-full">
+								<Toggle
+									variant="warning"
+									pressed={isDoubtful}
+									onPressedChange={() => handleRaguRagu()}
+									aria-busy={toggleRaguRaguMutation.isPending || undefined}
+									className="w-full"
+								>
+									{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
+									Ragu-ragu
+								</Toggle>
+							</div>
 						</>
 					)}
-				</Button>
+
+					<Button className="ml-auto min-w-34" onClick={handleNext} isPending={submitSubtestMutation.isPending}>
+						{nextQuestion ? (
+							<>
+								Selanjutnya
+								<ArrowRightIcon weight="bold" />
+							</>
+						) : (
+							<>
+								Selesai
+								<CheckIcon weight="bold" />
+							</>
+						)}
+					</Button>
+				</div>
 			</div>
 
 			<Dialog open={isFinishDialogOpen} onOpenChange={setIsFinishDialogOpen}>

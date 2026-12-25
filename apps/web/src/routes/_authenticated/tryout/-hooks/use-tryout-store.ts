@@ -10,17 +10,17 @@ interface Draft {
 }
 
 interface TryoutStore {
-	currentQuestionIndex: number;
+	currentQuestionId: number | null;
 	/** Answers the server has not confirmed yet, by question id. Confirmed answers live in the `tryout.find` query. */
 	drafts: Record<number, Draft>;
 
-	setCurrentQuestionIndex: (index: number) => void;
+	setCurrentQuestionId: (questionId: number) => void;
 	setDraft: (input: SaveAnswerInput, replacedAnswer: UserAnswer) => void;
 	/** Drops the draft unless the student has changed the answer since it was sent. */
 	clearDraft: (input: SaveAnswerInput) => void;
-	/** Starts at the first question and restores this attempt's drafts, except those the server has a different answer for. */
+	/** Returns to the question the student was on, or the first one, and restores this attempt's drafts, except those the server has a different answer for. */
 	openSubtest: (attemptId: number, questions: TryoutQuestion[]) => void;
-	/** Deletes the stored drafts of a finished attempt. */
+	/** Deletes what is stored for a finished attempt, so a retake starts at its first question. */
 	forgetAttempt: (attemptId: number) => void;
 }
 
@@ -29,10 +29,10 @@ const draftStorageName = (attemptId: number) => `tryout-drafts-${attemptId}`;
 export const useTryoutStore = create<TryoutStore>()(
 	persist(
 		(set, _get, store) => ({
-			currentQuestionIndex: 0,
+			currentQuestionId: null,
 			drafts: {},
 
-			setCurrentQuestionIndex: (index) => set({ currentQuestionIndex: index }),
+			setCurrentQuestionId: (questionId) => set({ currentQuestionId: questionId }),
 
 			setDraft: (input, replacedAnswer) =>
 				set((state) => {
@@ -53,7 +53,7 @@ export const useTryoutStore = create<TryoutStore>()(
 				// localStorage is synchronous, so the drafts are in the state when this returns.
 				void store.persist.rehydrate();
 				set((state) => ({
-					currentQuestionIndex: 0,
+					currentQuestionId: (questions.find(({ id }) => id === state.currentQuestionId) ?? questions[0])?.id ?? null,
 					drafts: Object.fromEntries(
 						questions.flatMap(({ id, userAnswer }) => {
 							const draft = state.drafts[id];
@@ -67,12 +67,13 @@ export const useTryoutStore = create<TryoutStore>()(
 
 			forgetAttempt: (attemptId) => {
 				store.persist.setOptions({ name: draftStorageName(attemptId) });
+				set({ currentQuestionId: null });
 				store.persist.clearStorage();
 			},
 		}),
 		{
 			name: "tryout-drafts",
-			partialize: ({ drafts }) => ({ drafts }),
+			partialize: ({ currentQuestionId, drafts }) => ({ currentQuestionId, drafts }),
 			skipHydration: true,
 		},
 	),

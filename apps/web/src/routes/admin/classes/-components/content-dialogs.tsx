@@ -26,7 +26,7 @@ function useContentMutationHandlers(onDone: () => void) {
 	return {
 		onSuccess: (data: { message: string }) => {
 			toast.success(data.message);
-			void queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() });
+			void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
 			onDone();
 		},
 		onError: (error: Error) => toast.error(getErrorMessage(error)),
@@ -96,12 +96,7 @@ function ContentTitleForm({ description, defaultTitle, onSubmit }: ContentTitleF
 	);
 }
 
-export function CreateContentDialog({
-	subjectId,
-	nextOrder,
-	open,
-	onOpenChange,
-}: DialogProps & { subjectId: number; nextOrder: number }) {
+export function CreateContentDialog({ subjectId, open, onOpenChange }: DialogProps & { subjectId: number }) {
 	const mutation = useMutation(
 		orpc.admin.content.create.mutationOptions(useContentMutationHandlers(() => onOpenChange(false))),
 	);
@@ -113,7 +108,7 @@ export function CreateContentDialog({
 			description="Konten baru dibuat dengan catatan materi kosong."
 			defaultTitle=""
 			onSubmit={async (title) => {
-				await mutation.mutateAsync({ subjectId, title, order: nextOrder, note: { content: {} } });
+				await mutation.mutateAsync({ subjectId, title, note: { content: {} } });
 			}}
 		/>
 	);

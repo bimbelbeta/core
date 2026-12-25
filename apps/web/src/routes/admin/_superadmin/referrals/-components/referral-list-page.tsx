@@ -5,6 +5,7 @@ import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
 	AdminTableHead,
@@ -31,9 +32,7 @@ export function ReferralListPage() {
 	const now = useNow(60_000);
 	const {
 		data,
-		isLoading,
-		isLoadingError,
-		error,
+		tableState,
 		refetch,
 		pageInfo,
 		search,
@@ -86,17 +85,11 @@ export function ReferralListPage() {
 							<AdminTableHead className="w-23/100 text-right lg:w-7/50">Dipakai</AdminTableHead>
 							<AdminTableHead className="hidden w-11/100 text-right lg:table-cell">Durasi</AdminTableHead>
 							<AdminTableHead className="hidden w-19/100 text-right lg:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/20 text-right lg:w-3/50">
-								<span className="sr-only">Aksi</span>
-							</AdminTableHead>
+							<AdminTableActionsHead />
 						</AdminTableHeader>
 						<AdminTableBody
-							isLoading={isLoading}
-							isError={isLoadingError}
-							error={error}
-							onRetry={refetch}
-							isEmpty={!isLoading && data?.items.length === 0}
-							emptyMessage={hasFilters ? "Tidak ada kode yang cocok dengan filter ini." : "Belum ada kode referal."}
+							{...tableState}
+							emptyMessage={hasFilters ? "Tidak ada kode yang cocok dengan filter ini" : "Belum ada kode referal"}
 							onResetFilters={hasFilters ? handleReset : undefined}
 							columns={6}
 						>

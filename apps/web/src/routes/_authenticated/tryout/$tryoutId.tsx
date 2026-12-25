@@ -17,6 +17,7 @@ import { TryoutBreak } from "./-components/tryout-break";
 import { TryoutInfoBar } from "./-components/tryout-info-bar";
 import { TryoutQuestions } from "./-components/tryout-questions";
 import { useAnswerAutosave } from "./-hooks/use-answer-autosave";
+import { useExamUnit } from "./-hooks/use-exam-unit";
 import { useTryoutStore } from "./-hooks/use-tryout-store";
 
 export const Route = createFileRoute("/_authenticated/tryout/$tryoutId")({
@@ -28,8 +29,14 @@ const DEADLINE_RECHECK_MS = 1000;
 type TimeUpNotice = { kind: "next" | "completed"; subtestId: number };
 
 function BackButton() {
+	const { level } = useExamUnit();
+
 	return (
-		<Button variant="outline-secondary" className="self-start" render={<Link to="/tryout" />}>
+		<Button
+			variant="outline-secondary"
+			className="self-start"
+			render={<Link to="/tryout" search={{ level, tab: "daftar" }} />}
+		>
 			<ArrowLeftIcon className="size-5" weight="bold" />
 			Kembali
 		</Button>
@@ -91,12 +98,9 @@ function RouteComponent() {
 	}, [data, timeUpNotice, router, queryClient, openSubtest, forgetAttempt]);
 
 	const handleTimeUpContinue = () => {
-		if (!timeUpNotice || !data) return;
+		if (!timeUpNotice) return;
 		acknowledgedSubtestIdRef.current = timeUpNotice.subtestId;
 		setTimeUpNotice(null);
-		if (timeUpNotice.kind === "completed") {
-			void router.navigate({ to: "/tryout/results/$attemptId", params: { attemptId: String(data.attempt.id) } });
-		}
 	};
 
 	if (isPending) {

@@ -135,7 +135,7 @@ export function createTransactionService<TNotification>({
 				});
 			} catch (error) {
 				console.error("payment checkout failed", error);
-				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memproses pembayaran. Silahkan coba lagi.");
+				throw new DomainError("INTERNAL_SERVER_ERROR", "Pembayaran gagal diproses. Coba lagi.");
 			}
 		},
 

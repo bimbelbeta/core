@@ -7,8 +7,9 @@ import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import useCountdown from "../-hooks/use-countdown";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
-import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { QuestionGridToggle } from "./question-grid";
+
+const ONE_MINUTE_MS = 60_000;
 
 function SubtestCountdownBadge() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
@@ -19,12 +20,15 @@ function SubtestCountdownBadge() {
 		}),
 	);
 	const deadline = data?.currentSubtest?.deadline ?? null;
-	const { hours, minutes, seconds, isExpired } = useCountdown(deadline);
+	const { hours, minutes, seconds, remainingMs } = useCountdown(deadline);
 
 	if (!deadline) return null;
 
 	return (
-		<Badge size="lg" variant={isExpired ? "danger" : "outline"}>
+		<Badge
+			size="lg"
+			variant={remainingMs <= ONE_MINUTE_MS ? "danger" : remainingMs <= 5 * ONE_MINUTE_MS ? "warning" : "outline"}
+		>
 			Sisa waktu:
 			<span className="font-semibold tabular-nums">
 				{hours}:{minutes}:{seconds}
@@ -37,8 +41,7 @@ export function QuestionHeader() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
-	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
-	const { questions, currentQuestion } = useExamQuestions();
+	const { questions, currentQuestion, currentQuestionIndex } = useExamQuestions();
 	const isDoubtful = currentQuestion?.userAnswer.isDoubtful ?? false;
 
 	const { data } = useQuery(
@@ -51,10 +54,12 @@ export function QuestionHeader() {
 		<div className="bg-card sticky top-20 z-10 -mt-4 flex flex-col gap-4 pt-4 sm:-mt-5 sm:pt-5">
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-col">
-					<Typography tabularNums variant="subtitle2" as="p">
-						Soal {currentQuestionIndex + 1}
-						<span className="sr-only"> dari {questions.length}</span>
-					</Typography>
+					{currentQuestion && (
+						<Typography tabularNums variant="subtitle2" as="p">
+							Soal {currentQuestionIndex + 1}
+							<span className="sr-only"> dari {questions.length}</span>
+						</Typography>
+					)}
 					<Typography variant="caption" tone="default" truncate title={data?.currentSubtest?.name}>
 						{data?.currentSubtest?.name}
 					</Typography>
@@ -71,7 +76,7 @@ export function QuestionHeader() {
 					</Badge>
 					<SubtestCountdownBadge />
 					<div className="max-sm:hidden">
-						<QuestionGridToggle />
+						<QuestionGridToggle size="xs" />
 					</div>
 				</div>
 			</div>

@@ -77,12 +77,15 @@ function AlertDialogDescription({
 function AlertDialogAction({
 	action,
 	isPending,
+	onClick,
 	...props
-}: ComponentProps<typeof Button> & Pick<ComponentProps<typeof AlertDialogClose>, "action">) {
+}: Omit<ComponentProps<typeof Button>, "onClick"> &
+	Pick<ComponentProps<typeof AlertDialogClose>, "action" | "onClick">) {
 	return (
 		<AlertDialogClose
 			value="confirm"
 			action={action}
+			onClick={onClick}
 			render={(closeProps, state) => <Button {...props} {...closeProps} isPending={isPending || state.pending} />}
 		/>
 	);

@@ -43,10 +43,10 @@ export type QuestionValidation =
 	  };
 
 export const QUESTION_VALIDATION_MESSAGES: Record<QuestionValidation["status"], string> = {
-	too_few_choices: "Multiple choice harus memiliki minimal 2 pilihan",
+	too_few_choices: "Soal pilihan ganda harus memiliki minimal 2 pilihan",
 	too_many_choices: "Maksimal 7 pilihan jawaban",
-	incorrect_choice_count: "Multiple choice harus memiliki tepat 1 pilihan yang benar",
-	too_few_complex_choices: "Pilihan majemuk kompleks harus memiliki minimal 2 pilihan",
+	incorrect_choice_count: "Soal pilihan ganda harus memiliki tepat 1 pilihan yang benar",
+	too_few_complex_choices: "Soal pilihan ganda kompleks harus memiliki minimal 2 pernyataan",
 	complex_no_correct_choice: "Pilihan ganda kompleks harus memiliki minimal satu jawaban benar",
 	essay_has_choices: "Soal essay tidak boleh memiliki pilihan jawaban",
 };

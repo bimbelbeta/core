@@ -30,6 +30,7 @@ export function SubtestQuestionsList({
 	subtestId,
 	isPending,
 	isRandom,
+	onOpen,
 	onRemove,
 	onReorder,
 }: {
@@ -38,6 +39,7 @@ export function SubtestQuestionsList({
 	subtestId: number;
 	isPending: boolean;
 	isRandom: boolean;
+	onOpen: (questionId: number) => void;
 	onRemove: (questionId: number) => Promise<void>;
 	onReorder: (questionIds: number[]) => void;
 }) {
@@ -91,6 +93,11 @@ export function SubtestQuestionsList({
 									to="/admin/questions/$questionId"
 									params={{ questionId: item.id.toString() }}
 									search={{ tryoutId, subtestId }}
+									onClick={(event) => {
+										if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+										event.preventDefault();
+										onOpen(item.id);
+									}}
 									className="line-clamp-2 hover:underline"
 								>
 									{getPreview(item)}

@@ -42,12 +42,13 @@ function RouteComponent() {
 
 	const addMutation = useMutation(
 		orpc.admin.content.addPracticeQuestions.mutationOptions({
+			scope: { id: `attach-practice-questions-${contentId}` },
 			onSuccess: (result) => {
 				toast.success(result.message);
 				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
 				});
-				void queryClient.invalidateQueries({ queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }) });
+				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
 			},
 			onError: (err) => {
 				toast.error(getErrorMessage(err));
@@ -65,9 +66,7 @@ function RouteComponent() {
 					}),
 				});
 				void queryClient.invalidateQueries({
-					queryKey: orpc.subject.findContent.queryKey({
-						input: { contentId },
-					}),
+					queryKey: orpc.subject.key(),
 				});
 			},
 			onError: (error) => {
@@ -98,7 +97,6 @@ function RouteComponent() {
 
 	const questions = practiceQuestions.data?.questions ?? [];
 	const hasQuestions = questions.length > 0;
-	const excludeIds = questions.map((question) => question.questionId);
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -144,9 +142,7 @@ function RouteComponent() {
 				open={pickerOpen}
 				onOpenChange={setPickerOpen}
 				title="Tambah latihan soal"
-				attachedIds={excludeIds}
-				excludeIds={excludeIds}
-				isAttaching={addMutation.isPending}
+				attachedIds={questions.map((question) => question.questionId)}
 				onAttach={async (questionId) => {
 					await addMutation.mutateAsync({ id: contentId, questionIds: [questionId] });
 				}}

@@ -21,7 +21,10 @@ const searchSchema = type({
 });
 
 export const Route = createFileRoute("/_authenticated/classes/")({
-	validateSearch: searchSchema,
+	validateSearch: (search): typeof searchSchema.infer => ({
+		q: typeof search.q === "string" ? search.q : undefined,
+		category: SubjectCategorySchema.allows(search.category) ? search.category : undefined,
+	}),
 	head: () => ({
 		meta: createMeta({
 			title: "Kelas",

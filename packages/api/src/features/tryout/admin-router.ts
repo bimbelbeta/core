@@ -43,6 +43,10 @@ const updateSubtest = admin.admin.tryout.subtest.update.handler(async ({ input }
 	tryoutService.updateSubtest(input),
 );
 
+const reorderSubtests = admin.admin.tryout.subtest.reorder.handler(async ({ input }) =>
+	tryoutService.reorderSubtests(input),
+);
+
 const removeSubtest = admin.admin.tryout.subtest.remove.handler(async ({ input }) =>
 	tryoutService.removeSubtest(input),
 );
@@ -89,6 +93,7 @@ export const adminTryoutRouter = {
 		find: findSubtest,
 		create: createSubtest,
 		update: updateSubtest,
+		reorder: reorderSubtests,
 		remove: removeSubtest,
 	},
 	questionsBulk: {

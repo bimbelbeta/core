@@ -1016,6 +1016,14 @@ export function createTryoutRepository(client: DbClient) {
 		return row !== undefined;
 	}
 
+	async function hasActiveAttemptsByTryoutId(tryoutId: number, now: Date): Promise<boolean> {
+		const row = await client.query.tryoutAttempt.findFirst({
+			where: { tryoutId, status: "ongoing", isRevoked: false, deadline: { gt: now } },
+			columns: { id: true },
+		});
+		return row !== undefined;
+	}
+
 	async function deleteTryout(id: number): Promise<TryoutRow | undefined> {
 		const [row] = await client.delete(tryout).where(eq(tryout.id, id)).returning();
 		return row;
@@ -1141,6 +1149,15 @@ export function createTryoutRepository(client: DbClient) {
 	async function updateSubtest(id: number, changes: SubtestChanges): Promise<SubtestRow | undefined> {
 		const [row] = await client.update(tryoutSubtest).set(changes).where(eq(tryoutSubtest.id, id)).returning();
 		return row;
+	}
+
+	async function updateSubtestOrders(tryoutId: number, items: { id: number; order: number }[]): Promise<void> {
+		await reorderRows(client, {
+			table: tryoutSubtest,
+			idColumn: tryoutSubtest.id,
+			where: eq(tryoutSubtest.tryoutId, tryoutId),
+			items,
+		});
 	}
 
 	async function deleteSubtest(id: number): Promise<SubtestRow | undefined> {
@@ -1694,6 +1711,7 @@ export function createTryoutRepository(client: DbClient) {
 		countTryoutsForAdmin,
 		updateTryout,
 		hasAttemptsByTryoutId,
+		hasActiveAttemptsByTryoutId,
 		deleteTryout,
 		getAttemptsWithUsersByTryoutId,
 		getSubtestAttemptScoresByAttemptIds,
@@ -1703,6 +1721,7 @@ export function createTryoutRepository(client: DbClient) {
 		createSubtest,
 		createSubtests,
 		updateSubtest,
+		updateSubtestOrders,
 		deleteSubtest,
 		getRecentTryoutsWithCounts,
 		getSubtestAttemptScoreInputsByAttemptId,

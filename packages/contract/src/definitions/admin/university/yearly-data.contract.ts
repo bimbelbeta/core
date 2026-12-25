@@ -49,9 +49,9 @@ export const adminUniversityProgramsContract = {
 		.input(
 			type({
 				id: "number",
-				tuition: "number?",
-				capacity: "number?",
-				accreditation: "string?",
+				tuition: "number | null?",
+				capacity: "number | null?",
+				accreditation: "string | null?",
 				averageScore: "number?",
 				isActive: "boolean?",
 			}),

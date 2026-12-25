@@ -114,7 +114,10 @@
 		scrollbar-gutter: stable;
 		-webkit-tap-highlight-color: transparent;
 		-webkit-text-size-adjust: 100%;
-		scrollbar-gutter: stable;
+	}
+	/* The admin panel scrolls inside itself, so the page's own gutter would stay an empty strip. */
+	html:has([data-slot="sidebar-wrapper"]) {
+		scrollbar-gutter: auto;
 	}
 	body {
 		@apply bg-background text-foreground;

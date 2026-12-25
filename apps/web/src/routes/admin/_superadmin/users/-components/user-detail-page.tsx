@@ -1,5 +1,6 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { CreditCardIcon } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -28,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatDateTime } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
+import { orpc } from "@/lib/orpc";
 import { useUserDetail } from "../-hooks/use-user-detail";
 import { roleConfig } from "../-utils";
 import { EditRoleDialog } from "./edit-role-dialog";
@@ -37,6 +39,8 @@ import { GrantPremiumDialog } from "./grant-premium-dialog";
 export function UserDetailPage() {
 	const { data, isLoading, isLoadingError, error, refetch } = useUserDetail();
 	const navigate = useNavigate({ from: "/admin/users/$userId" });
+	const queryClient = useQueryClient();
+	const refreshUsers = () => queryClient.invalidateQueries({ queryKey: orpc.admin.users.key() });
 	const handleBack = () => navigate({ to: "/admin/users" });
 
 	const [isEditRoleDialogOpen, setIsEditRoleDialogOpen] = useState(false);
@@ -140,7 +144,7 @@ export function UserDetailPage() {
 							currentRole={user.role}
 							open={isEditRoleDialogOpen}
 							onOpenChange={setIsEditRoleDialogOpen}
-							onSuccess={() => refetch()}
+							onSuccess={refreshUsers}
 						/>
 						<GrantCreditsDialog
 							userId={user.id}
@@ -148,7 +152,7 @@ export function UserDetailPage() {
 							currentCredits={user.tryoutCredits ?? 0}
 							open={isGrantCreditsDialogOpen}
 							onOpenChange={setIsGrantCreditsDialogOpen}
-							onSuccess={() => refetch()}
+							onSuccess={refreshUsers}
 						/>
 						<GrantPremiumDialog
 							userId={user.id}
@@ -156,7 +160,7 @@ export function UserDetailPage() {
 							currentPremiumExpiry={user.premiumExpiresAt}
 							open={isGrantPremiumDialogOpen}
 							onOpenChange={setIsGrantPremiumDialogOpen}
-							onSuccess={() => refetch()}
+							onSuccess={refreshUsers}
 						/>
 					</>
 				}

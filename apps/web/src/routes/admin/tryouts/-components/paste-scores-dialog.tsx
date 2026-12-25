@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
+import { isValidScore, MAX_SCORE } from "../-utils/is-valid-score";
 
 interface PasteScoresDialogProps {
 	open: boolean;
@@ -40,15 +41,12 @@ export function PasteScoresDialog({ open, onOpenChange, expectedCount, onPaste }
 		}
 
 		const invalidScores: number[] = [];
-		for (let i = 0; i < parsedScores.length; i++) {
-			const score = Number(parsedScores[i]);
-			if (Number.isNaN(score) || score < 0) {
-				invalidScores.push(i + 1);
-			}
+		for (const [i, score] of parsedScores.entries()) {
+			if (!isValidScore(score)) invalidScores.push(i + 1);
 		}
 
 		if (invalidScores.length > 0) {
-			setError(`Skor ke-${invalidScores.join(", ")} bukan angka valid.`);
+			setError(`Skor ke-${invalidScores.join(", ")} harus angka antara 0 dan ${MAX_SCORE}.`);
 			return;
 		}
 

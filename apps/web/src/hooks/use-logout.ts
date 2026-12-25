@@ -20,7 +20,7 @@ export function useLogout() {
 			icon: createElement(SignOutIcon, { weight: "bold" }),
 			action: async () => {
 				try {
-					await authClient.signOut();
+					await authClient.signOut({ fetchOptions: { throw: true } });
 					queryClient.removeQueries();
 					await navigate({ to: "/" });
 				} catch (error) {

@@ -1,6 +1,7 @@
 import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { adminTableState } from "@/components/admin/admin-table-state";
 import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
 
@@ -11,6 +12,7 @@ export function useQuestionsSearch() {
 	const query = useQuery(
 		orpc.admin.tryout.questions.list.queryOptions({
 			input: { after, before, limit, search, type, category, tag },
+			placeholderData: keepPreviousData,
 		}),
 	);
 
@@ -18,11 +20,12 @@ export function useQuestionsSearch() {
 		navigate,
 		{ search, type, category, tag },
 		limit,
-		query.data?.pageInfo,
+		query.isPlaceholderData ? undefined : query.data?.pageInfo,
 	);
 
 	return {
-		...query,
+		data: query.data,
+		tableState: adminTableState(query),
 		pageInfo: query.data?.pageInfo,
 		searchParams: { search, questionType: type, category, tag },
 		handleSearch: (value: string) => setFilter("search", value),

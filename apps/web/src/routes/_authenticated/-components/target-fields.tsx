@@ -22,7 +22,7 @@ export function UniversityField({
 		isPending,
 		isLoadingError,
 		refetch,
-	} = useQuery(orpc.university.list.queryOptions({ input: { limit: 100 } }));
+	} = useQuery(orpc.university.list.queryOptions({ input: { limit: 500 } }));
 
 	return (
 		<div className="flex flex-col gap-2">

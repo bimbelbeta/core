@@ -78,26 +78,18 @@ async function reconcileChoices(
 	);
 	const toDelete = existingChoices.flatMap((choice) => (incomingIds.has(choice.id) ? [] : [choice.id]));
 	if (toDelete.length > 0) await questionRepository.deleteChoices(toDelete);
-	const usedCodes = new Set(existingChoices.flatMap((choice) => (incomingIds.has(choice.id) ? [choice.code] : [])));
-	const toUpdate: { id: number; content: string; isCorrect: boolean }[] = [];
+	const toUpdate: { id: number; code: string; content: string; isCorrect: boolean }[] = [];
 	const toCreate: { questionId: number; code: string; content: string; isCorrect: boolean }[] = [];
-	for (const choice of choices) {
-		if (choice.id !== undefined && choice.id > 0) {
-			const existing = existingChoices.find((item) => item.id === choice.id);
-			if (existing && (existing.content !== choice.content || existing.isCorrect !== choice.isCorrect)) {
-				toUpdate.push({ id: choice.id, content: choice.content, isCorrect: choice.isCorrect });
-			}
+	for (const [index, { id, content, isCorrect }] of choices.entries()) {
+		const code = CHOICE_CODES[index];
+		if (!code) break;
+		if (id === undefined || id <= 0) {
+			toCreate.push({ questionId, code, content, isCorrect });
 			continue;
 		}
-		const nextCode = CHOICE_CODES.find((code) => !usedCodes.has(code));
-		if (nextCode) {
-			usedCodes.add(nextCode);
-			toCreate.push({
-				questionId,
-				code: nextCode,
-				content: choice.content,
-				isCorrect: choice.isCorrect,
-			});
+		const existing = existingChoices.find((choice) => choice.id === id);
+		if (existing && (existing.code !== code || existing.content !== content || existing.isCorrect !== isCorrect)) {
+			toUpdate.push({ id, code, content, isCorrect });
 		}
 	}
 	if (toUpdate.length > 0) await questionRepository.updateChoices(toUpdate);
@@ -280,7 +272,7 @@ export function createQuestionService({
 					content: input.content,
 					isCorrect: input.isCorrect,
 				});
-				if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat choice");
+				if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat pilihan jawaban");
 				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(input.questionId);
 				await recalculateTryoutScores(tryoutRepository, tryoutIds);
 				return { id: created.id };
@@ -289,7 +281,7 @@ export function createQuestionService({
 		async updateChoice(input: { id: number; content?: string; isCorrect?: boolean }) {
 			await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const existing = await questionRepository.getChoiceById(input.id);
-				if (!existing) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
+				if (!existing) throw new DomainError("NOT_FOUND", "Pilihan jawaban tidak ditemukan");
 				const updateData: {
 					content?: string;
 					isCorrect?: boolean;
@@ -312,7 +304,7 @@ export function createQuestionService({
 				}
 				if (Object.keys(updateData).length === 0) return;
 				const updated = await questionRepository.updateChoice(input.id, updateData);
-				if (!updated) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
+				if (!updated) throw new DomainError("NOT_FOUND", "Pilihan jawaban tidak ditemukan");
 				if (input.isCorrect !== undefined && input.isCorrect !== existing.isCorrect) {
 					const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByQuestionId(existing.questionId);
 					await recalculateTryoutScores(tryoutRepository, tryoutIds);
@@ -323,7 +315,7 @@ export function createQuestionService({
 			await withTransaction(async ({ questionRepository, tryoutRepository }) => {
 				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByChoiceId(input.id);
 				const removed = await questionRepository.deleteChoice(input.id);
-				if (!removed) throw new DomainError("NOT_FOUND", "Choice tidak ditemukan");
+				if (!removed) throw new DomainError("NOT_FOUND", "Pilihan jawaban tidak ditemukan");
 				await recalculateTryoutScores(tryoutRepository, tryoutIds);
 			});
 		},

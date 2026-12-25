@@ -51,7 +51,7 @@ const getAuthErrorMessage = (err: AuthError, viaEmail: boolean) => {
 	}
 	if (err.status === 429) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
 	if (!err.status || err.status >= 500) return "Koneksi bermasalah. Periksa jaringan kamu lalu coba lagi.";
-	return "Terjadi kesalahan. Silakan coba lagi.";
+	return "Terjadi kesalahan. Coba lagi.";
 };
 
 function RouteComponent() {
@@ -129,7 +129,7 @@ function SignInForm() {
 				}
 			} catch {
 				setSubmitted(false);
-				setError("Terjadi kesalahan saat masuk. Silakan coba lagi.");
+				setError("Terjadi kesalahan saat masuk. Coba lagi.");
 			}
 		},
 		validators: {
@@ -154,7 +154,7 @@ function SignInForm() {
 			mobileTitle={{ lead: "Selamat Datang", rest: "Kembali!" }}
 			mobileDescription="Masuk kembali untuk memulai belajar lagi!"
 			title="Masuk"
-			description="Masukkan email dan password untuk melanjutkan"
+			description="Masuk untuk melanjutkan belajar"
 		>
 			<GoogleAuthOption
 				placement="desktop"
@@ -175,7 +175,7 @@ function SignInForm() {
 					{(field) => (
 						<AuthFormField
 							name={field.name}
-							label="Email"
+							label="Email atau username"
 							type="text"
 							size="lg"
 							placeholder="nama@email.com"

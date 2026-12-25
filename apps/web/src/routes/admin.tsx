@@ -43,9 +43,9 @@ function AdminLayout() {
 					<AdminBreadcrumb />
 					<AdminSaveStatus />
 				</header>
-				<main className="bg-primary-100/40 flex min-h-0 flex-1 flex-col overflow-y-auto">
+				<div className="bg-primary-100/40 relative flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<Outlet />
-				</main>
+				</div>
 			</SidebarInset>
 		</SidebarProvider>
 	);

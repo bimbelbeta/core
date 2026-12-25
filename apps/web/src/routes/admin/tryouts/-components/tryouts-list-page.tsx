@@ -6,6 +6,7 @@ import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-ro
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
 	AdminTableHead,
@@ -40,9 +41,7 @@ export function TryoutsListPage() {
 		deleteDialogOpen,
 		setDeleteDialogOpen,
 		data,
-		isLoading,
-		isLoadingError,
-		error,
+		tableState,
 		refetch,
 		pageInfo,
 		handleSearch,
@@ -118,27 +117,16 @@ export function TryoutsListPage() {
 							<AdminTableHead className="w-3/5 lg:w-9/25">Tryout</AdminTableHead>
 							<AdminTableHead className="w-1/4 lg:w-4/25">Status</AdminTableHead>
 							<AdminTableHead className="hidden w-21/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/20 text-right lg:w-3/50">
-								<span className="sr-only">Aksi</span>
-							</AdminTableHead>
+							<AdminTableActionsHead />
 						</AdminTableHeader>
 						<AdminTableBody
-							isLoading={isLoading}
-							isError={isLoadingError}
-							error={error}
-							onRetry={refetch}
-							isEmpty={!isLoading && data?.items.length === 0}
-							emptyMessage={hasFilters ? "Tidak ada tryout yang cocok dengan filter ini." : "Belum ada tryout."}
+							{...tableState}
+							emptyMessage={hasFilters ? "Tidak ada tryout yang cocok dengan filter ini" : "Belum ada tryout"}
+							onResetFilters={hasFilters ? handleReset : undefined}
 							emptyAction={
-								hasFilters ? (
-									<Button variant="outline" size="xs" onClick={handleReset}>
-										Hapus filter
-									</Button>
-								) : (
-									<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
-										Tambah tryout
-									</Button>
-								)
+								<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
+									Tambah tryout
+								</Button>
 							}
 							columns={4}
 						>

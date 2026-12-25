@@ -5,6 +5,7 @@ import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-ro
 import { AdminChip, AdminMeta } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
 	AdminTableHead,
@@ -30,9 +31,7 @@ import { RestoreProductDialog } from "./restore-product-dialog";
 export function ProductsListPage() {
 	const {
 		data,
-		isLoading,
-		isLoadingError,
-		error,
+		tableState,
 		refetch,
 		pageInfo,
 		searchInput,
@@ -112,28 +111,17 @@ export function ProductsListPage() {
 							<AdminTableHead className="w-3/10 text-right lg:w-7/50">Harga</AdminTableHead>
 							<AdminTableHead className="hidden w-4/25 lg:table-cell">Tipe</AdminTableHead>
 							<AdminTableHead className="hidden w-7/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
-							<AdminTableHead className="w-3/20 text-right lg:w-3/50">
-								<span className="sr-only">Aksi</span>
-							</AdminTableHead>
+							<AdminTableActionsHead />
 						</AdminTableHeader>
 						<AdminTableBody
-							isLoading={isLoading}
-							isError={isLoadingError}
-							error={error}
-							onRetry={refetch}
-							isEmpty={!isLoading && data?.items.length === 0}
+							{...tableState}
 							columns={6}
-							emptyMessage={hasFilters ? "Tidak ada produk yang cocok dengan filter ini." : "Belum ada produk."}
+							emptyMessage={hasFilters ? "Tidak ada produk yang cocok dengan filter ini" : "Belum ada produk"}
+							onResetFilters={hasFilters ? handleReset : undefined}
 							emptyAction={
-								hasFilters ? (
-									<Button variant="outline" size="xs" onClick={handleReset}>
-										Hapus filter
-									</Button>
-								) : (
-									<Button size="xs" render={<Link to="/admin/products/create" />}>
-										Tambah produk
-									</Button>
-								)
+								<Button size="xs" render={<Link to="/admin/products/create" />}>
+									Tambah produk
+								</Button>
 							}
 						>
 							{data?.items.map((product) => {

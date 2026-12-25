@@ -93,7 +93,7 @@ describe("admin router", () => {
 				{ questionId: created.id, content: "Wortel", isCorrect: true },
 				options,
 			);
-			expect(newChoice.message).toBe("Choice berhasil dibuat");
+			expect(newChoice.message).toBe("Pilihan jawaban berhasil dibuat");
 			const [codedRow] = await db.select().from(questionChoice).where(eq(questionChoice.id, newChoice.id));
 			expect(codedRow!.code).toBe("C");
 
@@ -143,12 +143,12 @@ describe("admin router", () => {
 			});
 			await expect(
 				call(appRouter.admin.tryout.questions.updateChoice, { id: MISSING_ID, content: "Pilihan" }, options),
-			).rejects.toMatchObject({ code: "NOT_FOUND", message: "Choice tidak ditemukan" });
+			).rejects.toMatchObject({ code: "NOT_FOUND", message: "Pilihan jawaban tidak ditemukan" });
 			await expect(
 				call(appRouter.admin.tryout.questions.removeChoice, { id: MISSING_ID }, options),
 			).rejects.toMatchObject({
 				code: "NOT_FOUND",
-				message: "Choice tidak ditemukan",
+				message: "Pilihan jawaban tidak ditemukan",
 			});
 		});
 
@@ -166,7 +166,7 @@ describe("admin router", () => {
 				),
 			).rejects.toMatchObject({
 				code: "BAD_REQUEST",
-				message: "Multiple choice harus memiliki minimal 2 pilihan",
+				message: "Soal pilihan ganda harus memiliki minimal 2 pilihan",
 			});
 			expect(await db.select().from(question).where(eq(question.content, "Soal"))).toHaveLength(0);
 
@@ -178,7 +178,7 @@ describe("admin router", () => {
 					options,
 				);
 				expect(await entryChoiceIds(created.id)).toHaveLength(3 + index);
-				expect(added.message).toBe("Choice berhasil dibuat");
+				expect(added.message).toBe("Pilihan jawaban berhasil dibuat");
 			}
 
 			await expect(
@@ -435,7 +435,7 @@ describe("question type switch", () => {
 				),
 			).rejects.toMatchObject({
 				code: "BAD_REQUEST",
-				message: "Multiple choice harus memiliki minimal 2 pilihan",
+				message: "Soal pilihan ganda harus memiliki minimal 2 pilihan",
 			});
 
 			const [essay] = await db.select().from(question).where(eq(question.id, questionId));

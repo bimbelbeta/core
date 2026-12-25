@@ -5,6 +5,7 @@ import { type } from "arktype";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import {
 	AdminTable,
+	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableHead,
 	AdminTableHeader,
@@ -36,10 +37,7 @@ export const Route = createFileRoute("/admin/questions/")({
 function QuestionsListPage() {
 	const {
 		data,
-		isLoading,
-		isLoadingError,
-		error,
-		refetch,
+		tableState,
 		pageInfo,
 		searchParams,
 		handleSearch,
@@ -103,27 +101,16 @@ function QuestionsListPage() {
 						<AdminTableHeader>
 							<AdminTableHead>Soal</AdminTableHead>
 							<AdminTableHead className="hidden w-32 text-right sm:table-cell">Dibuat</AdminTableHead>
-							<AdminTableHead className="w-16 text-right">
-								<span className="sr-only">Aksi</span>
-							</AdminTableHead>
+							<AdminTableActionsHead className="w-16" />
 						</AdminTableHeader>
 						<AdminTableBody
-							isLoading={isLoading}
-							isError={isLoadingError}
-							error={error}
-							onRetry={refetch}
-							isEmpty={!isLoading && data?.items.length === 0}
-							emptyMessage={hasFilters ? "Tidak ada soal yang cocok dengan filter ini." : "Bank soal masih kosong."}
+							{...tableState}
+							emptyMessage={hasFilters ? "Tidak ada soal yang cocok dengan filter ini" : "Bank soal masih kosong"}
+							onResetFilters={hasFilters ? handleReset : undefined}
 							emptyAction={
-								hasFilters ? (
-									<Button variant="outline" size="xs" onClick={handleReset}>
-										Hapus filter
-									</Button>
-								) : (
-									<Button size="xs" render={<Link to="/admin/questions/create" />}>
-										Tambah soal
-									</Button>
-								)
+								<Button size="xs" render={<Link to="/admin/questions/create" />}>
+									Tambah soal
+								</Button>
 							}
 							columns={3}
 						>

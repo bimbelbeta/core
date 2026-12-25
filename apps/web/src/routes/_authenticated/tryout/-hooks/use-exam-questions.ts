@@ -10,7 +10,7 @@ export function useExamQuestions() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const { data } = useQuery(orpc.tryout.find.queryOptions({ input: { id: parseRouteParamToNumber(rawTryoutId) } }));
 	const drafts = useTryoutStore((state) => state.drafts);
-	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
+	const currentQuestionId = useTryoutStore((state) => state.currentQuestionId);
 
 	const questions = (data?.currentSubtest?.questions ?? []).map((question) => {
 		const draft = drafts[question.id];
@@ -19,5 +19,10 @@ export function useExamQuestions() {
 			: question;
 	});
 
-	return { questions, currentQuestion: questions[currentQuestionIndex] };
+	const currentQuestionIndex = Math.max(
+		questions.findIndex((question) => question.id === currentQuestionId),
+		0,
+	);
+
+	return { questions, currentQuestion: questions[currentQuestionIndex], currentQuestionIndex };
 }

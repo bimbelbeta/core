@@ -49,6 +49,7 @@ const ReferralUsageUserSchema = type({
 
 const ReferralUsagesOutputSchema = type({
 	referralCode: ReferralCodeSchema,
+	activePremiumCount: "number",
 	items: ReferralUsageUserSchema.array(),
 	pageInfo: PageInfoSchema,
 });

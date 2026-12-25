@@ -9,14 +9,17 @@ import { TryoutList } from "./-components/tryout-list";
 import { TryoutRanking } from "./-components/tryout-ranking";
 import { TryoutTabs } from "./-components/tryout-tabs";
 
-const searchSchema = type({
-	"level?": '"tka" | "utbk"',
-	"tab?": '"guideline" | "daftar" | "passing-grade" | "ranking" | "hasil"',
-});
+const LevelSchema = type('"tka" | "utbk"');
+const TabSchema = type('"guideline" | "daftar" | "passing-grade" | "ranking" | "hasil"');
+const searchSchema = type({ "level?": LevelSchema, "tab?": TabSchema, "tryout?": "number" });
 
 export const Route = createFileRoute("/_authenticated/tryout/")({
 	component: RouteComponent,
-	validateSearch: (search) => searchSchema.assert(search),
+	validateSearch: (search): typeof searchSchema.infer => ({
+		level: LevelSchema.allows(search.level) ? search.level : undefined,
+		tab: TabSchema.allows(search.tab) ? search.tab : undefined,
+		tryout: typeof search.tryout === "number" ? search.tryout : undefined,
+	}),
 });
 
 function RouteComponent() {

@@ -53,7 +53,7 @@ export function RecentTryouts() {
 						error={error}
 						onRetry={refetch}
 						isEmpty={!isLoading && tryouts.length === 0}
-						emptyMessage="Belum ada tryout."
+						emptyMessage="Belum ada tryout"
 						emptyAction={
 							<Button size="xs" render={<Link to="/admin/tryouts" />}>
 								Buka daftar tryout
