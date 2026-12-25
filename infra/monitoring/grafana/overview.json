@@ -550,7 +550,7 @@
 						"uid": "tempo"
 					},
 					"queryType": "traceql",
-					"query": "{ resource.service.name=\"api\" && (kind=server || name=\"cron\") && (status=error || duration>500ms) }",
+					"query": "{ resource.service.name=\"api\" && (kind=server || name=\"cron\") && (status=error || duration>500ms) && name!=\"POST /client-errors\" }",
 					"limit": 20,
 					"tableType": "traces"
 				}
@@ -581,7 +581,40 @@
 						"type": "loki",
 						"uid": "loki"
 					},
-					"expr": "{level=\"error\"}"
+					"expr": "{level=\"error\"} != `\"message\":\"browser\"`"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {},
+				"overrides": []
+			},
+			"options": {
+				"showTime": true,
+				"wrapLogMessage": true
+			}
+		},
+		{
+			"id": 15,
+			"title": "Browser errors",
+			"type": "logs",
+			"datasource": {
+				"type": "loki",
+				"uid": "loki"
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 39,
+				"w": 24,
+				"h": 10
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "loki",
+						"uid": "loki"
+					},
+					"expr": "{level=\"error\"} | json | message=\"browser\""
 				}
 			],
 			"fieldConfig": {

@@ -6,18 +6,12 @@ import { StandardRPCJsonSerializer } from "@orpc/client/standard";
 import type { StandardRPCJsonSerializedMetaItem } from "@orpc/client/standard";
 import type { RouterClient } from "@orpc/server";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-import { QueryCache, QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
+import { getApiUrl } from "@/lib/api-url";
 import { applyDataMode } from "@/lib/data-mode";
+import { reportError } from "@/lib/report-error";
 import { syncServerClock } from "@/lib/server-clock";
-
-export function getApiUrl() {
-	return (
-		process.env.SERVER_URL ??
-		import.meta.env.VITE_SERVER_URL ??
-		(process.env.NODE_ENV === "production" ? "https://api.bimbelbeta.com" : "http://localhost:3001")
-	);
-}
 
 const serializer = new StandardRPCJsonSerializer();
 
@@ -30,11 +24,13 @@ const serializer = new StandardRPCJsonSerializer();
  * breaking changes across 75+ importers.
  */
 export const queryClient = new QueryClient({
+	mutationCache: new MutationCache({ onError: (error) => reportError(error) }),
 	queryCache: new QueryCache({
 		onError: (error, query) => {
 			if (!isDefinedError(error)) {
 				// eslint-disable-next-line no-console -- keep the raw message for debugging, not the toast
 				console.error(error);
+				reportError(error);
 			}
 			// A first load has nothing on screen yet, so its component renders ErrorState instead.
 			if (query.state.data === undefined) return;

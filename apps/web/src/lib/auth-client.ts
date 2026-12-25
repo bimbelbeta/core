@@ -1,7 +1,7 @@
 import type { auth } from "@bimbelbeta/auth";
 import { inferAdditionalFields, usernameClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import { getApiUrl } from "@/lib/orpc";
+import { getApiUrl } from "@/lib/api-url";
 
 export const authClient = createAuthClient({
 	baseURL: getApiUrl(),
