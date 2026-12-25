@@ -52,6 +52,8 @@ export function TryoutsListPage() {
 		handleReset,
 		handleNext,
 		handlePrevious,
+		handleDuplicate,
+		isDuplicating,
 	} = useTryoutsList();
 
 	const hasFilters = Boolean(searchInput || category || status);
@@ -174,6 +176,9 @@ export function TryoutsListPage() {
 												render={<Link to="/admin/tryouts/$tryoutId" params={{ tryoutId: tryout.id.toString() }} />}
 											>
 												Buka tryout
+											</DropdownMenuItem>
+											<DropdownMenuItem disabled={isDuplicating} onSelect={() => handleDuplicate(tryout.id)}>
+												Duplikat tryout
 											</DropdownMenuItem>
 											<AdminRowDeleteItem onSelect={() => setDeleteDialogOpen(tryout.id)}>
 												Hapus tryout

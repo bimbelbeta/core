@@ -92,6 +92,34 @@ export function createSubjectRepository(client: DbClient) {
 			.limit(query.limit + 1);
 	}
 
+	async function getSubjectsByCategories(categories: SubjectRow["category"][]) {
+		return client
+			.select({
+				id: subject.id,
+				name: subject.name,
+				shortName: subject.shortName,
+				order: subject.order,
+				category: subject.category,
+			})
+			.from(subject)
+			.where(inArray(subject.category, categories));
+	}
+
+	async function getUnwatchedVideosBySubjectIdsAndUserId(subjectIds: number[], userId: string) {
+		return client
+			.select({
+				contentId: contentItem.id,
+				title: contentItem.title,
+				subjectId: contentItem.subjectId,
+				order: contentItem.order,
+			})
+			.from(contentItem)
+			.innerJoin(videoMaterial, eq(videoMaterial.contentItemId, contentItem.id))
+			.leftJoin(userProgress, and(eq(userProgress.contentItemId, contentItem.id), eq(userProgress.userId, userId)))
+			.where(and(inArray(contentItem.subjectId, subjectIds), sql`${userProgress.videoCompleted} IS NOT TRUE`))
+			.orderBy(asc(contentItem.order), asc(contentItem.id));
+	}
+
 	async function getSubjectSummaryById(subjectId: number) {
 		const [row] = await client
 			.select({
@@ -341,6 +369,8 @@ export function createSubjectRepository(client: DbClient) {
 
 	return {
 		getSubjects,
+		getSubjectsByCategories,
+		getUnwatchedVideosBySubjectIdsAndUserId,
 		getSubjectSummaryById,
 		getContentItems,
 		getContentDetailById,

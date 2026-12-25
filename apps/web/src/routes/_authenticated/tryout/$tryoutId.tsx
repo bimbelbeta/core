@@ -1,5 +1,5 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
@@ -40,6 +40,7 @@ function RouteComponent() {
 	const { tryoutId: rawTryoutId } = Route.useParams();
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	const { data, isPending, error, refetch } = useQuery(
 		orpc.tryout.find.queryOptions({
 			input: { id: tryoutId },
@@ -73,6 +74,8 @@ function RouteComponent() {
 
 		if (attempt.status === "finished" || !currentSubtest) {
 			forgetAttempt(attempt.id);
+			// Results, progress and wrong questions refetch when they open; refetching here would rerun this effect.
+			void queryClient.invalidateQueries({ queryKey: orpc.tryout.key(), refetchType: "none" });
 			void router.navigate({
 				to: "/tryout/results/$attemptId",
 				params: { attemptId: String(attempt.id) },
@@ -85,7 +88,7 @@ function RouteComponent() {
 			openSubtest(attempt.id, currentSubtest.questions);
 			prevSubtestIdRef.current = currentSubtest.id;
 		}
-	}, [data, timeUpNotice, router, openSubtest, forgetAttempt]);
+	}, [data, timeUpNotice, router, queryClient, openSubtest, forgetAttempt]);
 
 	const handleTimeUpContinue = () => {
 		if (!timeUpNotice || !data) return;

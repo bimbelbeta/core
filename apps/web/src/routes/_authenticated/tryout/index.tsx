@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
 import { GuidelineActivity } from "./-components/guideline-activity";
 import { PassingGradeTable } from "./-components/passing-grade-dialog";
+import { ProgressActivity } from "./-components/progress-activity";
 import { ResultsActivity } from "./-components/results-activity";
 import { TryoutBanner } from "./-components/tryout-banner";
 import { TryoutList } from "./-components/tryout-list";
@@ -31,7 +32,12 @@ function RouteComponent() {
 			{tab === "daftar" && <TryoutList level={level} />}
 			{tab === "passing-grade" && <PassingGradeTable />}
 			{tab === "ranking" && <TryoutRanking level={level} />}
-			{tab === "hasil" && <ResultsActivity level={level} />}
+			{tab === "hasil" && (
+				<>
+					<ProgressActivity level={level} />
+					<ResultsActivity level={level} />
+				</>
+			)}
 		</div>
 	);
 }

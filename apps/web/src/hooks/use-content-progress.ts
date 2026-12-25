@@ -22,6 +22,9 @@ export function useContentWithProgress(contentId: number, kind: ContentProgressK
 				void queryClient.invalidateQueries({
 					queryKey: orpc.subject.listContent.key(),
 				});
+				void queryClient.invalidateQueries({
+					queryKey: orpc.tryout.weakestSubtests.key(),
+				});
 			},
 		}),
 	);

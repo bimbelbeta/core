@@ -17,12 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { TryoutAttemptsTab } from "./-components/tryout-attempts-tab";
-import {
-	TryoutHeaderActions,
-	TryoutSummaryCard,
-	TryoutSummaryCardSkeleton,
-	TryoutTitle,
-} from "./-components/tryout-overview";
+import { TryoutHeaderActions, TryoutTitle } from "./-components/tryout-overview";
 import { TryoutSettingsTab } from "./-components/tryout-settings-tab";
 import { AccessCodeSection } from "./-components/tryout-settings-tab/access-code-section";
 import { TryoutSubtestsTab } from "./-components/tryout-subtests-tab";
@@ -86,7 +81,6 @@ function TryoutDetailPage() {
 			</AdminPageHeader>
 
 			<AdminPageContent className="gap-5">
-				{tryout ? <TryoutSummaryCard tryoutId={tryoutId} /> : <TryoutSummaryCardSkeleton />}
 				<Tabs value={tab} onValueChange={handleTabChange} className="w-full">
 					<TryoutTabsList subtestCount={data?.subtests.length} />
 					<Card variant="panel">

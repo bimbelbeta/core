@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminBackLink } from "@/components/admin/admin-page";
@@ -6,13 +6,14 @@ import { AdminTableRoot } from "@/components/admin/admin-table";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { ScoringMapEditor } from "../../-components/scoring-map-editor";
-import { SubtestQuestionsTable } from "../../-components/subtest-questions-table";
+import { SubtestQuestionsList } from "../../-components/subtest-questions-list";
 
 interface SubtestDetailPanelProps {
 	tryoutId: number;
@@ -28,6 +29,7 @@ interface SubtestDetailPanelProps {
 
 export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetailPanelProps) {
 	const subtestId = subtest.id;
+	const queryClient = useQueryClient();
 	const [isAttachOpen, setIsAttachOpen] = useState(false);
 
 	const questionsQuery = useQuery(
@@ -68,9 +70,42 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 		}),
 	);
 
+	const reorderMutation = useMutation(
+		orpc.admin.tryout.questionsBulk.reorder.mutationOptions({
+			scope: { id: `reorder-subtest-questions-${subtestId}` },
+			onMutate: ({ questionIds }) => {
+				queryClient.setQueryData(
+					orpc.admin.tryout.questionsBulk.list.queryKey({ input: { subtestId } }),
+					(current) =>
+						current && {
+							questions: questionIds.flatMap((id) => current.questions.find((item) => item.id === id) ?? []),
+						},
+				);
+			},
+			onError: (err) => {
+				toast.error(`Urutan soal gagal disimpan: ${getErrorMessage(err)}`);
+				void questionsQuery.refetch();
+			},
+		}),
+	);
+
+	const orderMutation = useMutation(
+		orpc.admin.tryout.subtest.update.mutationOptions({
+			onSuccess: async () => {
+				onUpdate();
+				await subtestQuery.refetch();
+				toast.success("Urutan soal diperbarui");
+			},
+			onError: (err) => {
+				toast.error(`Urutan soal gagal diubah: ${getErrorMessage(err)}`);
+			},
+		}),
+	);
+
 	const questions = questionsQuery.data?.questions ?? [];
 	const subtestData = subtestQuery.data;
 	const detail = subtestData ?? subtest;
+	const questionOrder = (orderMutation.isPending && orderMutation.variables.questionOrder) || detail.questionOrder;
 	const isPending = questionsQuery.isPending || subtestQuery.isPending;
 
 	const failedQuery = [questionsQuery, subtestQuery].find((query) => query.isLoadingError);
@@ -92,10 +127,24 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 					<Typography variant="body" tone="muted" tabularNums>
 						{questionsQuery.data?.questions.length ?? subtest.questionCount} soal
 						{detail.duration ? ` · ${detail.duration} menit` : ""}
-						{detail.questionOrder === "random" ? " · soal acak" : " · soal berurutan"}
 					</Typography>
 				</div>
-				<div className="ml-auto flex flex-wrap items-center gap-1">
+				<div className="ml-auto grid grid-cols-2 items-center gap-2 max-sm:w-full sm:flex sm:gap-1">
+					<Select
+						value={questionOrder}
+						onValueChange={(value) =>
+							orderMutation.mutate({ id: subtestId, questionOrder: value === "random" ? "random" : "sequential" })
+						}
+						disabled={isPending || orderMutation.isPending}
+					>
+						<SelectTrigger size="sm" aria-label="Urutan soal" className="max-sm:col-span-2 max-sm:w-full">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value="sequential">Soal berurutan</SelectItem>
+							<SelectItem value="random">Soal acak</SelectItem>
+						</SelectContent>
+					</Select>
 					<Button variant="outline" size="xs" onClick={() => setIsAttachOpen(true)}>
 						Tambah soal
 					</Button>
@@ -132,13 +181,16 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 						<TabsTrigger value="skoring">Skoring</TabsTrigger>
 					</TabsList>
 					<TabsContent value="soal">
-						<SubtestQuestionsTable
+						<SubtestQuestionsList
 							questions={questions}
 							tryoutId={tryoutId}
 							subtestId={subtestId}
 							isPending={isPending}
-							isRemoving={removeMutation.isPending}
-							onRemove={(questionId) => removeMutation.mutate({ subtestId, questionId })}
+							isRandom={questionOrder === "random"}
+							onRemove={async (questionId) => {
+								await removeMutation.mutateAsync({ subtestId, questionId });
+							}}
+							onReorder={(questionIds) => reorderMutation.mutate({ subtestId, questionIds })}
 						/>
 					</TabsContent>
 					<TabsContent value="skoring">

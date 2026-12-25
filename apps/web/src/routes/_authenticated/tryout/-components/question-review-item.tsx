@@ -34,7 +34,15 @@ function isAnsweredCorrectly(question: ReviewQuestion) {
 	);
 }
 
-export function QuestionReviewItem({ number, question }: { number: number; question: ReviewQuestion }) {
+export function QuestionReviewItem({
+	number,
+	question,
+	showVerdict = true,
+}: {
+	number: number;
+	question: ReviewQuestion;
+	showVerdict?: boolean;
+}) {
 	const isCorrect = isAnsweredCorrectly(question);
 	const hasDiscussion = hasTiptapContent(question.discussion);
 	const previewText = extractTextFromTiptap(question.content).replaceAll(/\s+/g, " ");
@@ -58,13 +66,17 @@ export function QuestionReviewItem({ number, question }: { number: number; quest
 				<div
 					className={cn(
 						"text-neutral-1000 flex min-h-20.25 w-full items-center gap-4.5 rounded-lg px-4 py-2",
-						isCorrect ? "bg-green-100" : "bg-red-100/40",
+						!showVerdict ? "border border-neutral-200 bg-white" : isCorrect ? "bg-green-100" : "bg-red-100/40",
 					)}
 				>
 					<span
 						className={cn(
 							"flex h-10 w-10.25 shrink-0 items-center justify-center rounded-lg border bg-white text-xl font-bold tabular-nums",
-							isCorrect ? "border-green-200 text-green-200" : "border-red-200 text-red-200",
+							!showVerdict
+								? "border-neutral-300"
+								: isCorrect
+									? "border-green-200 text-green-200"
+									: "border-red-200 text-red-200",
 						)}
 					>
 						{number}
@@ -72,19 +84,26 @@ export function QuestionReviewItem({ number, question }: { number: number; quest
 					<div className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-medium">
 						{previewText || `Soal ${number}`}
 					</div>
-					{isCorrect ? (
+					{!showVerdict ? (
+						<CaretDownIcon
+							className="size-5 shrink-0 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
+							weight="bold"
+						/>
+					) : isCorrect ? (
 						<CheckIcon className="size-6 shrink-0" weight="bold" />
 					) : (
 						<XCircleIcon className="size-6 shrink-0" weight="bold" />
 					)}
 				</div>
-				<div className="text-neutral-1000 mx-2.25 flex h-11.25 items-center justify-between self-stretch rounded-b-sm border border-t-0 border-neutral-200 bg-white px-4.25 text-xs group-data-open/review:rounded-none">
-					Penjelasan
-					<CaretDownIcon
-						className="size-5 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
-						weight="bold"
-					/>
-				</div>
+				{showVerdict && (
+					<div className="text-neutral-1000 mx-2.25 flex h-11.25 items-center justify-between self-stretch rounded-b-sm border border-t-0 border-neutral-200 bg-white px-4.25 text-xs group-data-open/review:rounded-none">
+						Penjelasan
+						<CaretDownIcon
+							className="size-5 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
+							weight="bold"
+						/>
+					</div>
+				)}
 			</CollapsibleTrigger>
 
 			<CollapsibleContent className="mx-2.25 self-stretch">

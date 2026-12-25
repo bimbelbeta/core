@@ -671,6 +671,18 @@ export type RecalculationScoringData = {
 	complexChoices: { questionId: number; id: number; isCorrect: boolean }[];
 };
 
+function isAnswerCorrect(
+	question: ScoringQuestion,
+	answer: ScoringAnswer,
+	choices: { id: number; isCorrect: boolean }[],
+): boolean {
+	if (question.type === "multiple_choice") return scoreMultipleChoice(answer.selectedChoiceCorrect);
+	if (question.type === "multiple_choice_complex") {
+		return scoreComplexChoice(answer.selectedChoiceIds ?? [], choices);
+	}
+	return scoreEssay(answer.essayAnswer, question.essayCorrectAnswer);
+}
+
 export function countCorrectAnswers(
 	questionIds: number[],
 	answersByQuestionId: Map<number, ScoringAnswer> | undefined,
@@ -682,15 +694,7 @@ export function countCorrectAnswers(
 		const userAnswer = answersByQuestionId?.get(questionId);
 		const questionData = questionsById.get(questionId);
 		if (!userAnswer || !questionData) continue;
-
-		if (questionData.type === "multiple_choice") {
-			if (scoreMultipleChoice(userAnswer.selectedChoiceCorrect)) correctCount++;
-		} else if (questionData.type === "multiple_choice_complex") {
-			const choices = choicesByQuestionId.get(questionId) ?? [];
-			if (scoreComplexChoice(userAnswer.selectedChoiceIds ?? [], choices)) correctCount++;
-		} else {
-			if (scoreEssay(userAnswer.essayAnswer, questionData.essayCorrectAnswer)) correctCount++;
-		}
+		if (isAnswerCorrect(questionData, userAnswer, choicesByQuestionId.get(questionId) ?? [])) correctCount++;
 	}
 	return correctCount;
 }
@@ -781,16 +785,20 @@ function indexChoicesAndAnswers(
 	return { choicesByQuestion, answersByAttempt };
 }
 
-export function computeExportSubtestScores(data: ExportSubtestScoreData) {
+function indexSubtestQuestions(subtestQuestions: ExportSubtestScoreData["subtestQuestions"]) {
 	const questionsBySubtest = new Map<number, number[]>();
 	const questionById = new Map<number, ScoringQuestion>();
-	for (const row of data.subtestQuestions) {
+	for (const row of subtestQuestions) {
 		pushToGroup(questionsBySubtest, row.subtestId, row.questionId);
 		if (!questionById.has(row.questionId)) {
 			questionById.set(row.questionId, { type: row.type, essayCorrectAnswer: row.essayCorrectAnswer });
 		}
 	}
+	return { questionsBySubtest, questionById };
+}
 
+export function computeExportSubtestScores(data: ExportSubtestScoreData) {
+	const { questionsBySubtest, questionById } = indexSubtestQuestions(data.subtestQuestions);
 	const { choicesByQuestion, answersByAttempt } = indexChoicesAndAnswers(data.complexChoices, data.userAnswers);
 
 	return data.subtestAttempts.map((subtestAttempt) => {
@@ -863,4 +871,68 @@ export function computeRecalculatedScores(data: RecalculationScoringData): {
 	}
 
 	return { subtestUpdates, attemptUpdates };
+}
+
+export type TryoutLevel = "utbk" | "tka";
+
+export function isCategoryInLevel(category: TryoutCategory, level: TryoutLevel) {
+	return isTkaCategory(category) === (level === "tka");
+}
+
+export function subtestNameKey(name: string) {
+	return name.trim().toLowerCase().replaceAll(/\s+/g, " ");
+}
+
+export type SubtestAccuracy = {
+	name: string;
+	category: TryoutCategory;
+	correctCount: number;
+	questionCount: number;
+};
+
+/** TL;DR: adds up results of same-named subtests across tryouts, drops perfect ones, returns the lowest accuracy first. */
+export function rankWeakestSubtests(results: SubtestAccuracy[], limit: number): SubtestAccuracy[] {
+	const totals = new Map<string, SubtestAccuracy>();
+	for (const result of results) {
+		const key = `${result.category}:${subtestNameKey(result.name)}`;
+		const total = totals.get(key);
+		totals.set(key, {
+			name: total?.name ?? result.name,
+			category: result.category,
+			correctCount: (total?.correctCount ?? 0) + result.correctCount,
+			questionCount: (total?.questionCount ?? 0) + result.questionCount,
+		});
+	}
+	return [...totals.values()]
+		.filter((total) => total.correctCount < total.questionCount)
+		.sort((left, right) => left.correctCount / left.questionCount - right.correctCount / right.questionCount)
+		.slice(0, limit);
+}
+
+export type LatestAnswer = { questionId: number; attemptId: number; subtestId: number; isCorrect: boolean };
+
+/** TL;DR: one entry per question, judged by its newest attempt, so a correct retake replaces an earlier mistake. */
+export function selectLatestAnswers(attemptIdsNewestFirst: number[], data: ExportSubtestScoreData): LatestAnswer[] {
+	const { questionsBySubtest, questionById } = indexSubtestQuestions(data.subtestQuestions);
+	const { choicesByQuestion, answersByAttempt } = indexChoicesAndAnswers(data.complexChoices, data.userAnswers);
+	const subtestsByAttempt = new Map<number, number[]>();
+	for (const row of data.subtestAttempts) pushToGroup(subtestsByAttempt, row.tryoutAttemptId, row.subtestId);
+
+	const latestByQuestion = new Map<number, LatestAnswer>();
+	for (const attemptId of attemptIdsNewestFirst) {
+		for (const subtestId of subtestsByAttempt.get(attemptId) ?? []) {
+			for (const questionId of questionsBySubtest.get(subtestId) ?? []) {
+				const question = questionById.get(questionId);
+				if (!question || latestByQuestion.has(questionId)) continue;
+				const answer = answersByAttempt.get(attemptId)?.get(questionId);
+				latestByQuestion.set(questionId, {
+					questionId,
+					attemptId,
+					subtestId,
+					isCorrect: answer ? isAnswerCorrect(question, answer, choicesByQuestion.get(questionId) ?? []) : false,
+				});
+			}
+		}
+	}
+	return [...latestByQuestion.values()];
 }

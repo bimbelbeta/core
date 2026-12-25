@@ -33,7 +33,7 @@ const popupClassName = cn(popupSurface, "z-50 min-w-48 p-1");
 const subSheetClassName =
 	"sheet:rounded-none sheet:border-0 sheet:p-0! sheet:shadow-none sheet:before:hidden sheet:max-h-none sheet:overflow-visible";
 const itemClassName =
-	"data-highlighted:bg-accent data-highlighted:text-accent-foreground flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 in-sheet:py-3 text-sm outline-hidden select-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
+	"data-highlighted:bg-accent data-highlighted:text-accent-foreground flex cursor-(--cursor-interactive) items-center gap-2 rounded-sm px-2 py-1.5 in-sheet:py-3 text-sm outline-hidden select-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
 function emptyValueOf(field: FilterField) {
 	return field.emptyValue ?? "all";

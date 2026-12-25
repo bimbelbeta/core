@@ -32,6 +32,7 @@ import type { SQL, WithSubquery } from "drizzle-orm";
 import { createCreditRepository } from "@/features/credit/repository";
 import type { CreditRepository } from "@/features/credit/repository";
 import type { RankingCursor } from "@/lib/pagination/cursor";
+import { reorderRows } from "@/lib/reorder";
 import { escapeLikePattern } from "@/lib/utils";
 import type {
 	ActiveSubtestQuestionRow,
@@ -145,6 +146,13 @@ const subtestQuestionWithAnswerColumns = {
 	userIsDoubtful: tryoutUserAnswer.isDoubtful,
 };
 
+const reviewQuestionColumns = {
+	essayCorrectAnswer: question.essayCorrectAnswer,
+	discussion: question.discussion,
+	discussionJson: question.discussionJson,
+	isCorrectChoice: questionChoice.isCorrect,
+};
+
 function userAnswerForAttempt(attemptId: number) {
 	return and(eq(tryoutUserAnswer.questionId, question.id), eq(tryoutUserAnswer.attemptId, attemptId));
 }
@@ -192,6 +200,16 @@ const accessCodeViewColumns = {
 	createdAt: tryoutAccessCode.createdAt,
 	updatedAt: tryoutAccessCode.updatedAt,
 };
+
+/** TL;DR: a "random" subtest is sorted by a hash of attempt and question, so an attempt keeps its order on reload and review. */
+function attemptQuestionOrder(attemptId: number) {
+	return [
+		sql`case when ${tryoutSubtest.questionOrder} = 'random' then md5(concat(${attemptId}::int, ':', ${tryoutSubtestQuestion.questionId})) end`,
+		asc(tryoutSubtestQuestion.order),
+		asc(tryoutSubtestQuestion.questionId),
+		asc(questionChoice.code),
+	];
+}
 
 export function createTryoutRepository(client: DbClient) {
 	async function getTryoutWithSubtestsById(id: number): Promise<TryoutWithSubtestCounts | undefined> {
@@ -420,11 +438,12 @@ export function createTryoutRepository(client: DbClient) {
 		return client
 			.select(subtestQuestionWithAnswerColumns)
 			.from(tryoutSubtestQuestion)
+			.innerJoin(tryoutSubtest, eq(tryoutSubtest.id, tryoutSubtestQuestion.subtestId))
 			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
 			.leftJoin(questionChoice, eq(questionChoice.questionId, question.id))
 			.leftJoin(tryoutUserAnswer, userAnswerForAttempt(attemptId))
 			.where(eq(tryoutSubtestQuestion.subtestId, subtestId))
-			.orderBy(tryoutSubtestQuestion.order);
+			.orderBy(...attemptQuestionOrder(attemptId));
 	}
 
 	async function getReviewSubtestQuestionsBySubtestIdAndAttemptId(
@@ -434,17 +453,53 @@ export function createTryoutRepository(client: DbClient) {
 		return client
 			.select({
 				...subtestQuestionWithAnswerColumns,
-				essayCorrectAnswer: question.essayCorrectAnswer,
-				discussion: question.discussion,
-				discussionJson: question.discussionJson,
-				isCorrectChoice: questionChoice.isCorrect,
+				...reviewQuestionColumns,
 			})
 			.from(tryoutSubtestQuestion)
+			.innerJoin(tryoutSubtest, eq(tryoutSubtest.id, tryoutSubtestQuestion.subtestId))
 			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
 			.leftJoin(questionChoice, eq(questionChoice.questionId, question.id))
 			.leftJoin(tryoutUserAnswer, userAnswerForAttempt(attemptId))
 			.where(eq(tryoutSubtestQuestion.subtestId, subtestId))
-			.orderBy(tryoutSubtestQuestion.order);
+			.orderBy(...attemptQuestionOrder(attemptId));
+	}
+
+	async function getReviewQuestionsByAttemptAnswers(
+		answers: { attemptId: number; questionId: number }[],
+	): Promise<SubtestQuestionRow[]> {
+		if (answers.length === 0) return [];
+		return client
+			.select({
+				...subtestQuestionWithAnswerColumns,
+				...reviewQuestionColumns,
+			})
+			.from(question)
+			.leftJoin(questionChoice, eq(questionChoice.questionId, question.id))
+			.leftJoin(
+				tryoutUserAnswer,
+				and(
+					eq(tryoutUserAnswer.questionId, question.id),
+					or(
+						...answers.map((answer) =>
+							and(eq(tryoutUserAnswer.questionId, answer.questionId), eq(tryoutUserAnswer.attemptId, answer.attemptId)),
+						),
+					),
+				),
+			)
+			.where(
+				inArray(
+					question.id,
+					answers.map((answer) => answer.questionId),
+				),
+			)
+			.orderBy(asc(questionChoice.code));
+	}
+
+	async function getSubtestNamesByIds(subtestIds: number[]) {
+		return client
+			.select({ id: tryoutSubtest.id, name: tryoutSubtest.name })
+			.from(tryoutSubtest)
+			.where(inArray(tryoutSubtest.id, subtestIds));
 	}
 
 	async function lockAttemptByIdForUpdate(id: number): Promise<AttemptRow | undefined> {
@@ -1079,6 +1134,10 @@ export function createTryoutRepository(client: DbClient) {
 		return row;
 	}
 
+	async function createSubtests(values: SubtestInsert[]): Promise<SubtestRow[]> {
+		return client.insert(tryoutSubtest).values(values).returning();
+	}
+
 	async function updateSubtest(id: number, changes: SubtestChanges): Promise<SubtestRow | undefined> {
 		const [row] = await client.update(tryoutSubtest).set(changes).where(eq(tryoutSubtest.id, id)).returning();
 		return row;
@@ -1259,7 +1318,8 @@ export function createTryoutRepository(client: DbClient) {
 			})
 			.from(tryoutSubtestQuestion)
 			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
-			.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds));
+			.where(inArray(tryoutSubtestQuestion.subtestId, subtestIds))
+			.orderBy(asc(tryoutSubtestQuestion.order), asc(tryoutSubtestQuestion.questionId));
 
 		const questionIds = Array.from(new Set(subtestQuestions.map((row) => row.questionId)));
 		if (questionIds.length === 0) {
@@ -1528,7 +1588,7 @@ export function createTryoutRepository(client: DbClient) {
 			.from(tryoutSubtestQuestion)
 			.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
 			.where(eq(tryoutSubtestQuestion.subtestId, subtestId))
-			.orderBy(tryoutSubtestQuestion.order);
+			.orderBy(asc(tryoutSubtestQuestion.order), asc(tryoutSubtestQuestion.questionId));
 	}
 
 	async function getSubtestQuestionBySubtestIdAndQuestionId(subtestId: number, questionId: number) {
@@ -1559,6 +1619,36 @@ export function createTryoutRepository(client: DbClient) {
 		await client.insert(tryoutSubtestQuestion).values(values);
 	}
 
+	async function updateSubtestQuestionOrders(
+		subtestId: number,
+		links: { questionId: number; order: number }[],
+	): Promise<void> {
+		await reorderRows(client, {
+			table: tryoutSubtestQuestion,
+			idColumn: tryoutSubtestQuestion.questionId,
+			where: and(
+				eq(tryoutSubtestQuestion.subtestId, subtestId),
+				inArray(
+					tryoutSubtestQuestion.questionId,
+					links.map((link) => link.questionId),
+				),
+			),
+			items: links.map((link) => ({ id: link.questionId, order: link.order })),
+		});
+	}
+
+	async function getSubtestQuestionLinksByTryoutId(tryoutId: number) {
+		return client
+			.select({
+				subtestId: tryoutSubtestQuestion.subtestId,
+				questionId: tryoutSubtestQuestion.questionId,
+				order: tryoutSubtestQuestion.order,
+			})
+			.from(tryoutSubtestQuestion)
+			.innerJoin(tryoutSubtest, eq(tryoutSubtest.id, tryoutSubtestQuestion.subtestId))
+			.where(eq(tryoutSubtest.tryoutId, tryoutId));
+	}
+
 	async function deleteSubtestQuestions(subtestId: number, questionIds: number[]) {
 		return client
 			.delete(tryoutSubtestQuestion)
@@ -1582,6 +1672,8 @@ export function createTryoutRepository(client: DbClient) {
 		getSubtestNameById,
 		getActiveSubtestQuestionsBySubtestIdAndAttemptId,
 		getReviewSubtestQuestionsBySubtestIdAndAttemptId,
+		getReviewQuestionsByAttemptAnswers,
+		getSubtestNamesByIds,
 		lockAttemptByIdForUpdate,
 		lockAttemptByTryoutIdAndUserIdForUpdate,
 		getAttemptByTryoutIdAndUserId,
@@ -1609,6 +1701,7 @@ export function createTryoutRepository(client: DbClient) {
 		getSubtestById,
 		getMaxSubtestOrderByTryoutId,
 		createSubtest,
+		createSubtests,
 		updateSubtest,
 		deleteSubtest,
 		getRecentTryoutsWithCounts,
@@ -1631,6 +1724,8 @@ export function createTryoutRepository(client: DbClient) {
 		getSubtestQuestionIdsBySubtestId,
 		getMaxSubtestQuestionOrderBySubtestId,
 		createSubtestQuestions,
+		updateSubtestQuestionOrders,
+		getSubtestQuestionLinksByTryoutId,
 		deleteSubtestQuestions,
 	};
 }

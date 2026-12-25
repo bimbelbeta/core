@@ -23,6 +23,10 @@ export const adminSubtestQuestionContract = {
 		.route({ path: "/admin/tryouts/subtests/{subtestId}/questions/bulk", method: "POST", tags: ["Admin - Tryouts"] })
 		.input(type({ subtestId: "number", questionIds: "number[]" }))
 		.output(type({ message: "string", addedCount: "number" })),
+	reorder: oc
+		.route({ path: "/admin/tryouts/subtests/{subtestId}/questions/order", method: "PUT", tags: ["Admin - Tryouts"] })
+		.input(type({ subtestId: "number", questionIds: "number[]" }))
+		.output(MessageResponseSchema),
 	bulkRemoveQuestionsFromSubtest: oc
 		.route({ path: "/admin/tryouts/subtests/{subtestId}/questions/bulk", method: "DELETE", tags: ["Admin - Tryouts"] })
 		.input(type({ subtestId: "number", questionIds: "number[]" }))

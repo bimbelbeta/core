@@ -1,11 +1,14 @@
 import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "@/components/ui/toast";
 import { useListSearch } from "@/hooks/use-list-search";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 export function useTryoutsList() {
+	const queryClient = useQueryClient();
 	const navigate = useNavigate({ from: "/admin/tryouts/" });
 	const { after, before, limit = 10, search, category, status, sort } = useSearch({ from: "/admin/tryouts/" });
 
@@ -28,6 +31,19 @@ export function useTryoutsList() {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState<number | null>(null);
 
+	const duplicateMutation = useMutation(
+		orpc.admin.tryout.duplicate.mutationOptions({
+			onSuccess: ({ id }) => {
+				toast.success("Tryout berhasil diduplikat");
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.list.key() });
+				void navigate({ to: "/admin/tryouts/$tryoutId", params: { tryoutId: id.toString() } });
+			},
+			onError: (err) => {
+				toast.error(getErrorMessage(err));
+			},
+		}),
+	);
+
 	const { setFilter, reset, handleNext, handlePrevious } = useListSearch(
 		navigate,
 		{ search, category, status, sort },
@@ -41,6 +57,10 @@ export function useTryoutsList() {
 	const handleStatusChange = (value: string) =>
 		setFilter("status", TryoutStatusSchema.allows(value) ? value : undefined);
 	const handleSortChange = (value: string) => setFilter("sort", value === "terlama" ? value : undefined);
+
+	const handleDuplicate = (id: number) => {
+		if (!duplicateMutation.isPending) duplicateMutation.mutate({ id });
+	};
 
 	return {
 		category,
@@ -64,5 +84,7 @@ export function useTryoutsList() {
 		handleReset: reset,
 		handleNext,
 		handlePrevious,
+		handleDuplicate,
+		isDuplicating: duplicateMutation.isPending,
 	};
 }
