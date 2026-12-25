@@ -12,6 +12,7 @@ import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/compo
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
 	AdminTableHead,
@@ -169,9 +170,7 @@ function RouteComponent() {
 								<AdminTableHead className="hidden w-24 text-right lg:table-cell">Kapasitas</AdminTableHead>
 								<AdminTableHead className="hidden w-28 lg:table-cell">Akreditasi</AdminTableHead>
 								<AdminTableHead className="hidden w-24 lg:table-cell">Status</AdminTableHead>
-								<AdminTableHead className="w-3/20 text-right lg:w-16">
-									<span className="sr-only">Aksi</span>
-								</AdminTableHead>
+								<AdminTableActionsHead className="lg:w-16" />
 							</AdminTableHeader>
 							<AdminTableBody
 								isLoading={programsQuery.isPending}

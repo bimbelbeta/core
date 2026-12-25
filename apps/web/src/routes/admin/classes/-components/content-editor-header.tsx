@@ -45,6 +45,25 @@ export function AdminContentEditorActions({ children }: { children: React.ReactN
 	return <div className="flex items-center justify-end gap-2">{children}</div>;
 }
 
+export function AdminContentFormActions({
+	deletion,
+	isSaving,
+	onSave,
+}: {
+	deletion: Omit<AdminContentDeleteDialogProps, "triggerLabel"> | false;
+	isSaving: boolean;
+	onSave: () => void;
+}) {
+	return (
+		<AdminContentEditorActions>
+			{deletion && <AdminContentDeleteDialog triggerLabel="Hapus" {...deletion} />}
+			<Button isPending={isSaving} size="xs" onClick={onSave}>
+				Simpan
+			</Button>
+		</AdminContentEditorActions>
+	);
+}
+
 export function ContentEditorField({ label }: { label: string }) {
 	const field = useFieldContext<Record<string, unknown>>();
 	return (

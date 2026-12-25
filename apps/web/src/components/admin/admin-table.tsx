@@ -55,6 +55,14 @@ export function AdminTableHead({ children, className }: AdminTableHeadProps) {
 	return <TableHead className={className}>{children}</TableHead>;
 }
 
+export function AdminTableActionsHead({ className = "lg:w-3/50" }: { className?: string }) {
+	return (
+		<TableHead className={cn("w-3/20 text-right", className)}>
+			<span className="sr-only">Aksi</span>
+		</TableHead>
+	);
+}
+
 type AdminTableBodyProps = (
 	| { isError?: undefined; error?: undefined; onRetry?: undefined }
 	| { isError: boolean; error: Error | null; onRetry: () => void }
@@ -115,13 +123,13 @@ export function AdminTableBody({
 	}
 
 	if (isEmpty) {
-		const action =
-			emptyAction ??
-			(onResetFilters && (
-				<Button variant="outline" size="xs" onClick={onResetFilters}>
-					Hapus filter
-				</Button>
-			));
+		const action = onResetFilters ? (
+			<Button variant="outline" size="xs" onClick={onResetFilters}>
+				Hapus filter
+			</Button>
+		) : (
+			emptyAction
+		);
 		return (
 			<TableBody>
 				<TableRow className="hover:bg-transparent">

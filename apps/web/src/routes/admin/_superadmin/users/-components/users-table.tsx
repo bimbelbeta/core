@@ -7,6 +7,7 @@ import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminChip, AdminMeta, AdminStatus } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
 	AdminTableHead,
@@ -33,8 +34,7 @@ export function UsersTable() {
 	const now = useNow(60_000);
 	const queryClient = useQueryClient();
 	const refreshUsers = () => queryClient.invalidateQueries({ queryKey: orpc.admin.users.key() });
-	const { data, isLoading, isPlaceholderData, isLoadingError, error, refetch, handleNext, handlePrevious } =
-		useUsersList();
+	const { data, tableState, handleNext, handlePrevious } = useUsersList();
 	const pageInfo = data?.pageInfo;
 	const [editRoleUserId, setEditRoleUserId] = useState<string | null>(null);
 	const [grantCreditsUserId, setGrantCreditsUserId] = useState<string | null>(null);
@@ -52,20 +52,9 @@ export function UsersTable() {
 					<AdminTableHead className="w-29/100 lg:w-17/100">Role</AdminTableHead>
 					<AdminTableHead className="hidden w-11/100 text-right lg:table-cell">Kredit</AdminTableHead>
 					<AdminTableHead className="hidden w-1/5 text-right lg:table-cell">Terdaftar</AdminTableHead>
-					<AdminTableHead className="w-3/20 text-right lg:w-3/50">
-						<span className="sr-only">Aksi</span>
-					</AdminTableHead>
+					<AdminTableActionsHead />
 				</AdminTableHeader>
-				<AdminTableBody
-					isLoading={isLoading}
-					isPlaceholderData={isPlaceholderData}
-					isError={isLoadingError}
-					error={error}
-					onRetry={refetch}
-					isEmpty={!isLoading && data?.items.length === 0}
-					emptyMessage="Tidak ada pengguna yang cocok"
-					columns={5}
-				>
+				<AdminTableBody {...tableState} emptyMessage="Tidak ada pengguna yang cocok" columns={5}>
 					{data?.items.map((user) => {
 						const roleInfo = roleConfig[user.role];
 						const premiumDate = user.premiumExpiresAt ? new Date(user.premiumExpiresAt) : null;

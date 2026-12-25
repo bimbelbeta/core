@@ -2,18 +2,10 @@ import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useState } from "react";
+import { AdminCreateDialog } from "@/components/admin/admin-create-dialog";
 import { AdminFieldRow } from "@/components/admin/admin-page";
-import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "@/components/ui/date-picker";
-import {
-	Dialog,
-	DialogBody,
-	DialogContent,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@/components/ui/dialog";
+import { DialogBody, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
@@ -76,37 +68,31 @@ export function AddTryoutDialog({
 	);
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogTrigger render={<Button size="xs" className="ml-auto" />}>Tambah tryout</DialogTrigger>
-			<DialogContent size="lg" aria-describedby={undefined}>
-				<DialogHeader>
-					<DialogTitle>Tambah tryout</DialogTitle>
-				</DialogHeader>
-				<form.AppForm>
-					<form.Form className="flex min-h-0 flex-1 flex-col">
-						<DialogBody>
-							<form.AppField name="title">
-								{(field) => <field.TextField label="Judul" placeholder="Judul tryoutmu..." />}
-							</form.AppField>
-							<form.AppField name="description">
-								{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi tryout..." rows={3} />}
-							</form.AppField>
-							<form.AppField name="category">
-								{(field) => (
-									<field.SelectField label="Kategori" placeholder="Pilih kategori" options={SUBJECT_CATEGORY_OPTIONS} />
-								)}
-							</form.AppField>
-							<AdminFieldRow label="Periode tryout">
-								<DateRangePicker value={dateRange} onValueChange={setDateRange} />
-							</AdminFieldRow>
-						</DialogBody>
+		<AdminCreateDialog title="Tambah tryout" open={open} onOpenChange={onOpenChange}>
+			<form.AppForm>
+				<form.Form className="flex min-h-0 flex-1 flex-col">
+					<DialogBody>
+						<form.AppField name="title">
+							{(field) => <field.TextField label="Judul" placeholder="Judul tryoutmu..." />}
+						</form.AppField>
+						<form.AppField name="description">
+							{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi tryout..." rows={3} />}
+						</form.AppField>
+						<form.AppField name="category">
+							{(field) => (
+								<field.SelectField label="Kategori" placeholder="Pilih kategori" options={SUBJECT_CATEGORY_OPTIONS} />
+							)}
+						</form.AppField>
+						<AdminFieldRow label="Periode tryout">
+							<DateRangePicker value={dateRange} onValueChange={setDateRange} />
+						</AdminFieldRow>
+					</DialogBody>
 
-						<DialogFooter>
-							<form.SubmitButton>Tambah tryout</form.SubmitButton>
-						</DialogFooter>
-					</form.Form>
-				</form.AppForm>
-			</DialogContent>
-		</Dialog>
+					<DialogFooter>
+						<form.SubmitButton>Tambah tryout</form.SubmitButton>
+					</DialogFooter>
+				</form.Form>
+			</form.AppForm>
+		</AdminCreateDialog>
 	);
 }

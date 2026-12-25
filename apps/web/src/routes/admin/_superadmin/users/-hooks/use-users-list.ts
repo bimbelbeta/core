@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { adminTableState } from "@/components/admin/admin-table-state";
 import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
 import { isValidRole } from "../-utils";
@@ -23,7 +24,8 @@ export function useUsersList() {
 	);
 
 	return {
-		...query,
+		data: query.data,
+		tableState: adminTableState(query),
 		searchInput: search ?? "",
 		role,
 		isPremium,

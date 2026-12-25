@@ -10,6 +10,7 @@ import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-ro
 import { AdminChip } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
 	AdminTableHead,
@@ -187,9 +188,7 @@ function ClassesTableContent({
 						<AdminTableHead className="w-1/5 text-right lg:w-3/25">Konten</AdminTableHead>
 						<AdminTableHead className="w-3/20 text-right lg:w-3/25">Soal</AdminTableHead>
 						<AdminTableHead className="hidden w-9/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
-						<AdminTableHead className="w-3/20 text-right lg:w-3/50">
-							<span className="sr-only">Aksi</span>
-						</AdminTableHead>
+						<AdminTableActionsHead />
 					</AdminTableHeader>
 					<AdminTableBody
 						isLoading={isLoading}

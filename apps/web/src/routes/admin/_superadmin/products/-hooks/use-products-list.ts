@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
+import { adminTableState } from "@/components/admin/admin-table-state";
 import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
 import { isProductVariant } from "../-utils";
@@ -18,7 +19,7 @@ export function useProductsList() {
 	const [deleteProductId, setDeleteProductId] = useState<string | null>(null);
 	const [restoreProductId, setRestoreProductId] = useState<string | null>(null);
 
-	const { data, isLoading, isPlaceholderData, isLoadingError, error, refetch } = useQuery(
+	const query = useQuery(
 		orpc.admin.products.list.queryOptions({
 			input: {
 				after,
@@ -32,6 +33,7 @@ export function useProductsList() {
 		}),
 	);
 
+	const { data, isPlaceholderData, refetch } = query;
 	const pageInfo = data?.pageInfo;
 	const { setFilter, reset, handleNext, handlePrevious } = useListSearch(
 		navigate,
@@ -47,10 +49,7 @@ export function useProductsList() {
 
 	return {
 		data,
-		isLoading,
-		isPlaceholderData,
-		isLoadingError,
-		error,
+		tableState: adminTableState(query),
 		refetch,
 		pageInfo,
 		searchInput: search ?? "",
