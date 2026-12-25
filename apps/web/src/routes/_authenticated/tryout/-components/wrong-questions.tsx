@@ -11,12 +11,29 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import type { TryoutLevel } from "../-utils/scores";
 import { QuestionReviewItem } from "./question-review-item";
 
 const ALL_SUBTESTS = "all";
 
 const initialPageParam = (): string | undefined => undefined;
+
+type WrongQuestion = BodyOutputs["tryout"]["wrongQuestions"]["items"][number];
+
+function groupBySubtest(questions: WrongQuestion[]) {
+	const groups: (Pick<WrongQuestion, "attemptId" | "tryoutTitle" | "subtestName"> & {
+		items: { question: WrongQuestion; number: number }[];
+	})[] = [];
+	for (const [index, question] of questions.entries()) {
+		const { attemptId, tryoutTitle, subtestName } = question;
+		const item = { question, number: index + 1 };
+		const current = groups.at(-1);
+		if (current?.attemptId === attemptId && current.subtestName === subtestName) current.items.push(item);
+		else groups.push({ attemptId, tryoutTitle, subtestName, items: [item] });
+	}
+	return groups;
+}
 
 export function WrongQuestions({ level }: { level: TryoutLevel }) {
 	const unit = level === "tka" ? "mapel" : "subtest";
@@ -100,23 +117,27 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 				/>
 			) : (
 				<>
-					<ol className="flex flex-col gap-5">
-						{questions.map((question, index) => (
-							<li key={question.id} className="flex flex-col gap-1.5">
-								<Typography variant="caption">
-									<Link
-										to="/tryout/results/$attemptId"
-										params={{ attemptId: question.attemptId.toString() }}
-										className="underline-offset-4 hover:underline"
-									>
-										{question.tryoutTitle}
-									</Link>{" "}
-									· {question.subtestName}
-								</Typography>
-								<QuestionReviewItem number={index + 1} question={question} showVerdict={false} />
-							</li>
-						))}
-					</ol>
+					{groupBySubtest(questions).map((group) => (
+						<section key={`${group.attemptId}-${group.subtestName}`} className="flex flex-col gap-3">
+							<Typography variant="body" weight="medium" as="h2">
+								<Link
+									to="/tryout/results/$attemptId"
+									params={{ attemptId: group.attemptId.toString() }}
+									className="underline-offset-4 hover:underline"
+								>
+									{group.tryoutTitle}
+								</Link>{" "}
+								· {group.subtestName}
+							</Typography>
+							<ol className="flex flex-col gap-3">
+								{group.items.map(({ question, number }) => (
+									<li key={question.id}>
+										<QuestionReviewItem number={number} question={question} showVerdict={false} />
+									</li>
+								))}
+							</ol>
+						</section>
+					))}
 					{wrongQuestions.hasNextPage && (
 						<Button
 							variant="outline"

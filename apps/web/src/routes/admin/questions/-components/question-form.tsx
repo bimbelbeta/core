@@ -1,9 +1,15 @@
 import type { QuestionType } from "@bimbelbeta/contract/common/enums";
-import { ArrowLeftIcon, ClipboardTextIcon, CopyIcon } from "@phosphor-icons/react";
+import { ClipboardTextIcon, CopyIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useState } from "react";
-import { AdminPageContent, AdminPageHeader, AdminPageRoot, AdminSection } from "@/components/admin/admin-page";
+import {
+	AdminBackButton,
+	AdminPageContent,
+	AdminPageHeader,
+	AdminPageRoot,
+	AdminSection,
+} from "@/components/admin/admin-page";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -396,14 +402,12 @@ export function QuestionForm({
 					</>
 				}
 			>
-				<div className="flex items-center gap-2">
-					<Button type="button" variant="ghost" size="icon-xs" aria-label="Kembali" onClick={handleCancel}>
-						<ArrowLeftIcon />
-					</Button>
-					<Typography variant="title" weight="bold">
-						{question ? `Edit soal #${question.id}` : "Buat soal"}
-					</Typography>
-				</div>
+				<AdminBackButton onClick={handleCancel}>
+					{question ? "Kembali ke soal" : subtestId ? "Kembali ke subtest" : "Kembali ke bank soal"}
+				</AdminBackButton>
+				<Typography variant="title" weight="bold">
+					{question ? `Edit soal #${question.id}` : "Buat soal"}
+				</Typography>
 				{!question && (
 					<Typography variant="body" tone="muted">
 						{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}

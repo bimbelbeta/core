@@ -124,7 +124,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							placeholder="Tanpa batas"
 						/>
 					</AdminFieldRow>
-					<AdminFieldRow label="Kadaluarsa" htmlFor="access-code-expires-at" optional>
+					<AdminFieldRow label="Kedaluwarsa" htmlFor="access-code-expires-at" optional>
 						<DateTimePicker id="access-code-expires-at" value={expiresAt} onValueChange={setExpiresAt} />
 					</AdminFieldRow>
 					<div className="flex items-center justify-end gap-1">
@@ -156,7 +156,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 								<AdminTableHead className="w-56">Kode</AdminTableHead>
 								<AdminTableHead>Label</AdminTableHead>
 								<AdminTableHead className="w-32">Penggunaan</AdminTableHead>
-								<AdminTableHead className="w-44">Kadaluarsa</AdminTableHead>
+								<AdminTableHead className="w-44">Kedaluwarsa</AdminTableHead>
 								<AdminTableHead className="w-28 text-right">Status</AdminTableHead>
 							</AdminTableHeader>
 							<AdminTableBody

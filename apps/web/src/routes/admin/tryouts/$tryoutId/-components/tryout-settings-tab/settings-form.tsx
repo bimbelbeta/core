@@ -13,6 +13,7 @@ import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
 import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
+import { saveStatusMeta } from "@/lib/save-status";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
 
@@ -51,8 +52,8 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.update.mutationOptions({
+			meta: saveStatusMeta,
 			onSuccess: () => {
-				toast.success("Tryout berhasil diperbarui");
 				onUpdate();
 			},
 			onError: (err) => {

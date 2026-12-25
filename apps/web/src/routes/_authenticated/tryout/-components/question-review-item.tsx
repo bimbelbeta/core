@@ -44,13 +44,6 @@ export function QuestionReviewItem({
 	showVerdict?: boolean;
 }) {
 	const isCorrect = isAnsweredCorrectly(question);
-	const hasDiscussion = hasTiptapContent(question.discussion);
-	const previewText = extractTextFromTiptap(question.content).replaceAll(/\s+/g, " ");
-	const correctChoices = question.choices.filter((choice) => choice.isCorrect);
-	const selectedChoiceIds = new Set(
-		question.userAnswer.selectedChoiceIds ??
-			(question.userAnswer.selectedChoiceId === null ? [] : [question.userAnswer.selectedChoiceId]),
-	);
 
 	return (
 		<Collapsible className="group/review flex flex-col items-center">
@@ -63,47 +56,7 @@ export function QuestionReviewItem({
 					/>
 				}
 			>
-				<div
-					className={cn(
-						"text-neutral-1000 flex min-h-20.25 w-full items-center gap-4.5 rounded-lg px-4 py-2",
-						!showVerdict ? "border border-neutral-200 bg-white" : isCorrect ? "bg-green-100" : "bg-red-100/40",
-					)}
-				>
-					<span
-						className={cn(
-							"flex h-10 w-10.25 shrink-0 items-center justify-center rounded-lg border bg-white text-xl font-bold tabular-nums",
-							!showVerdict
-								? "border-neutral-300"
-								: isCorrect
-									? "border-green-200 text-green-200"
-									: "border-red-200 text-red-200",
-						)}
-					>
-						{number}
-					</span>
-					<div className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-medium">
-						{previewText || `Soal ${number}`}
-					</div>
-					{!showVerdict ? (
-						<CaretDownIcon
-							className="size-5 shrink-0 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
-							weight="bold"
-						/>
-					) : isCorrect ? (
-						<CheckIcon className="size-6 shrink-0" weight="bold" />
-					) : (
-						<XCircleIcon className="size-6 shrink-0" weight="bold" />
-					)}
-				</div>
-				{showVerdict && (
-					<div className="text-neutral-1000 mx-2.25 flex h-11.25 items-center justify-between self-stretch rounded-b-sm border border-t-0 border-neutral-200 bg-white px-4.25 text-xs group-data-open/review:rounded-none">
-						Penjelasan
-						<CaretDownIcon
-							className="size-5 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
-							weight="bold"
-						/>
-					</div>
-				)}
+				<ReviewHeader number={number} question={question} isCorrect={isCorrect} showVerdict={showVerdict} />
 			</CollapsibleTrigger>
 
 			<CollapsibleContent className="mx-2.25 self-stretch">
@@ -111,68 +64,146 @@ export function QuestionReviewItem({
 					<TiptapRenderer content={question.content} />
 
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-						<div className="flex flex-col gap-3">
-							<Typography weight="medium" tone="muted">
-								Jawaban kamu
-							</Typography>
-							{question.type === "essay" ? (
-								<EssayAnswer answer={question.userAnswer.essayAnswer} isCorrect={isCorrect} />
-							) : (
-								question.choices.map((choice) => {
-									const isSelected = selectedChoiceIds.has(choice.id);
-									return (
-										<div
-											key={choice.id}
-											className={cn(
-												"flex items-center gap-3 rounded-lg border p-3",
-												isSelected &&
-													(choice.isCorrect ? "border-green-200 bg-green-100/35" : "border-red-200 bg-red-100/10"),
-											)}
-										>
-											<ChoiceMarker
-												code={choice.code}
-												isComplex={question.type === "multiple_choice_complex"}
-												isSelected={isSelected}
-												isCorrect={choice.isCorrect}
-											/>
-											<TiptapRenderer content={choice.content} className="text-sm" />
-										</div>
-									);
-								})
-							)}
-						</div>
-
-						<div className="flex flex-col gap-3">
-							<Typography weight="medium" tone="muted">
-								Kunci jawaban{hasDiscussion && " & pembahasan"}
-							</Typography>
-							<div className="bg-primary-navy-50 flex flex-col gap-3 rounded-lg border p-3 sm:p-4">
-								{question.type === "essay" ? (
-									<Typography weight="medium" tone="success">
-										{question.essayCorrectAnswer || "-"}
-									</Typography>
-								) : (
-									correctChoices.map((choice) => (
-										<div key={choice.id} className="flex items-center gap-2 text-green-800">
-											<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-green-100/35 text-xs">
-												{choice.code}
-											</span>
-											<TiptapRenderer content={choice.content} className="text-sm" />
-										</div>
-									))
-								)}
-								{hasDiscussion && (
-									<div className="flex flex-col gap-2">
-										<Typography weight="medium">Pembahasan:</Typography>
-										<TiptapRenderer content={question.discussion} />
-									</div>
-								)}
-							</div>
-						</div>
+						<UserAnswer question={question} isCorrect={isCorrect} />
+						<AnswerKey question={question} />
 					</div>
 				</div>
 			</CollapsibleContent>
 		</Collapsible>
+	);
+}
+
+function ReviewHeader({
+	number,
+	question,
+	isCorrect,
+	showVerdict,
+}: {
+	number: number;
+	question: ReviewQuestion;
+	isCorrect: boolean;
+	showVerdict: boolean;
+}) {
+	const previewText = extractTextFromTiptap(question.content).replaceAll(/\s+/g, " ");
+
+	return (
+		<>
+			<div
+				className={cn(
+					"text-neutral-1000 flex min-h-20.25 w-full items-center gap-4.5 rounded-lg px-4 py-2",
+					!showVerdict ? "border border-neutral-200 bg-white" : isCorrect ? "bg-green-100" : "bg-red-100/40",
+				)}
+			>
+				<span
+					className={cn(
+						"flex h-10 w-10.25 shrink-0 items-center justify-center rounded-lg border bg-white text-xl font-bold tabular-nums",
+						!showVerdict
+							? "border-neutral-300"
+							: isCorrect
+								? "border-green-200 text-green-200"
+								: "border-red-200 text-red-200",
+					)}
+				>
+					{number}
+				</span>
+				<div className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-medium">
+					{previewText || `Soal ${number}`}
+				</div>
+				{!showVerdict ? (
+					<CaretDownIcon
+						className="size-5 shrink-0 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
+						weight="bold"
+					/>
+				) : isCorrect ? (
+					<CheckIcon className="size-6 shrink-0" weight="bold" />
+				) : (
+					<XCircleIcon className="size-6 shrink-0" weight="bold" />
+				)}
+			</div>
+			{showVerdict && (
+				<div className="text-neutral-1000 mx-2.25 flex h-11.25 items-center justify-between self-stretch rounded-b-sm border border-t-0 border-neutral-200 bg-white px-4.25 text-xs group-data-open/review:rounded-none">
+					Penjelasan
+					<CaretDownIcon
+						className="size-5 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
+						weight="bold"
+					/>
+				</div>
+			)}
+		</>
+	);
+}
+
+function UserAnswer({ question, isCorrect }: { question: ReviewQuestion; isCorrect: boolean }) {
+	const selectedChoiceIds = new Set(
+		question.userAnswer.selectedChoiceIds ??
+			(question.userAnswer.selectedChoiceId === null ? [] : [question.userAnswer.selectedChoiceId]),
+	);
+
+	return (
+		<div className="flex flex-col gap-3">
+			<Typography weight="medium" tone="muted">
+				Jawaban kamu
+			</Typography>
+			{question.type === "essay" ? (
+				<EssayAnswer answer={question.userAnswer.essayAnswer} isCorrect={isCorrect} />
+			) : (
+				question.choices.map((choice) => {
+					const isSelected = selectedChoiceIds.has(choice.id);
+					return (
+						<div
+							key={choice.id}
+							className={cn(
+								"flex items-center gap-3 rounded-lg border p-3",
+								isSelected && (choice.isCorrect ? "border-green-200 bg-green-100/35" : "border-red-200 bg-red-100/10"),
+							)}
+						>
+							<ChoiceMarker
+								code={choice.code}
+								isComplex={question.type === "multiple_choice_complex"}
+								isSelected={isSelected}
+								isCorrect={choice.isCorrect}
+							/>
+							<TiptapRenderer content={choice.content} className="text-sm" />
+						</div>
+					);
+				})
+			)}
+		</div>
+	);
+}
+
+function AnswerKey({ question }: { question: ReviewQuestion }) {
+	const hasDiscussion = hasTiptapContent(question.discussion);
+	const correctChoices = question.choices.filter((choice) => choice.isCorrect);
+
+	return (
+		<div className="flex flex-col gap-3">
+			<Typography weight="medium" tone="muted">
+				Kunci jawaban{hasDiscussion && " & pembahasan"}
+			</Typography>
+			<div className="bg-primary-navy-50 flex flex-col gap-3 rounded-lg border p-3 sm:p-4">
+				{question.type === "essay" ? (
+					<Typography weight="medium" tone="success">
+						{question.essayCorrectAnswer || "-"}
+					</Typography>
+				) : (
+					correctChoices.map((choice) => (
+						<div key={choice.id} className="flex items-center gap-2 text-green-800">
+							<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-green-100/35 text-xs">
+								{choice.code}
+							</span>
+							<TiptapRenderer content={choice.content} className="text-sm" />
+						</div>
+					))
+				)}
+				{hasDiscussion && (
+					<div className="flex flex-col gap-2">
+						<Typography weight="medium">Pembahasan:</Typography>
+						<TiptapRenderer content={question.discussion} />
+					</div>
+				)}
+			</div>
+		</div>
 	);
 }
 

@@ -1,6 +1,7 @@
 import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AdminBreadcrumb } from "@/components/admin/admin-breadcrumb";
+import { AdminSaveStatus } from "@/components/admin/admin-save-status";
 import { AppSidebar } from "@/components/admin/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -40,6 +41,7 @@ function AdminLayout() {
 					<SidebarTrigger title="Buka/tutup navigasi" />
 					<Separator orientation="vertical" className="h-full" />
 					<AdminBreadcrumb />
+					<AdminSaveStatus />
 				</header>
 				<main className="bg-primary-100/40 flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<Outlet />

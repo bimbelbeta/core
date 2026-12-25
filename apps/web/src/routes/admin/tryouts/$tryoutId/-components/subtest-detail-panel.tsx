@@ -12,6 +12,7 @@ import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import { saveStatusMeta } from "@/lib/save-status";
 import { ScoringMapEditor } from "../../-components/scoring-map-editor";
 import { SubtestQuestionsList } from "../../-components/subtest-questions-list";
 
@@ -72,6 +73,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 
 	const reorderMutation = useMutation(
 		orpc.admin.tryout.questionsBulk.reorder.mutationOptions({
+			meta: saveStatusMeta,
 			scope: { id: `reorder-subtest-questions-${subtestId}` },
 			onMutate: ({ questionIds }) => {
 				queryClient.setQueryData(
@@ -91,10 +93,10 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 
 	const orderMutation = useMutation(
 		orpc.admin.tryout.subtest.update.mutationOptions({
+			meta: saveStatusMeta,
 			onSuccess: async () => {
 				onUpdate();
 				await subtestQuery.refetch();
-				toast.success("Urutan soal diperbarui");
 			},
 			onError: (err) => {
 				toast.error(`Urutan soal gagal diubah: ${getErrorMessage(err)}`);

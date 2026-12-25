@@ -6,7 +6,6 @@ import Loader from "@/components/shared/loader";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
-import { Typography } from "@/components/ui/typography";
 import { useFieldContext } from "@/lib/form-context";
 import { orpc } from "@/lib/orpc";
 import type { BodyOutputs } from "@/lib/orpc";
@@ -30,7 +29,7 @@ export function AdminContentDeleteDialog({
 	return (
 		<AdminDeleteConfirm
 			trigger={
-				<Button variant="destructive" size="xs">
+				<Button variant="ghost-destructive" size="xs">
 					{triggerLabel}
 				</Button>
 			}
@@ -42,18 +41,8 @@ export function AdminContentDeleteDialog({
 	);
 }
 
-interface AdminContentEditorHeaderProps {
-	title: string;
-	children: React.ReactNode;
-}
-
-export function AdminContentEditorHeader({ title, children }: AdminContentEditorHeaderProps) {
-	return (
-		<div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-			<Typography variant="subtitle4">{title}</Typography>
-			<div className="flex items-center gap-2">{children}</div>
-		</div>
-	);
+export function AdminContentEditorActions({ children }: { children: React.ReactNode }) {
+	return <div className="flex items-center justify-end gap-2">{children}</div>;
 }
 
 export function ContentEditorField({ label }: { label: string }) {

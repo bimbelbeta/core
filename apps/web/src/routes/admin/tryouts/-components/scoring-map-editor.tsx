@@ -7,6 +7,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import { saveStatusMeta } from "@/lib/save-status";
 import { PasteScoresDialog } from "./paste-scores-dialog";
 
 interface ScoringMapEditorProps {
@@ -34,8 +35,8 @@ export function ScoringMapEditor({
 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.subtest.update.mutationOptions({
+			meta: saveStatusMeta,
 			onSuccess: () => {
-				toast.success("Skoring manual berhasil disimpan");
 				onSaveSuccess?.();
 			},
 			onError: (err) => {

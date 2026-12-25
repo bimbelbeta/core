@@ -17,10 +17,11 @@ import { useDebounceValue } from "@/hooks/use-debounce-value";
 import { isRecord } from "@/lib/content-text";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import { saveStatusMeta } from "@/lib/save-status";
 import { extractYouTubeId } from "@/lib/youtube";
 import {
 	AdminContentDeleteDialog,
-	AdminContentEditorHeader,
+	AdminContentEditorActions,
 	AdminContentEditorLoader,
 	ContentEditorField,
 } from "../-components/content-editor-header";
@@ -64,8 +65,8 @@ function VideoEditorForm({
 
 	const saveMutation = useMutation(
 		orpc.admin.content.upsertVideo.mutationOptions({
-			onSuccess: (data) => {
-				toast.success(data.message);
+			meta: saveStatusMeta,
+			onSuccess: () => {
 				return queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: {
@@ -124,10 +125,7 @@ function VideoEditorForm({
 	return (
 		<div className="flex flex-col gap-3">
 			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
-			<AdminContentEditorHeader title="Edit video materi">
-				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
-					Simpan
-				</Button>
+			<AdminContentEditorActions>
 				{hasVideo && (
 					<AdminContentDeleteDialog
 						triggerLabel="Hapus"
@@ -139,7 +137,10 @@ function VideoEditorForm({
 						}}
 					/>
 				)}
-			</AdminContentEditorHeader>
+				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
+					Simpan
+				</Button>
+			</AdminContentEditorActions>
 
 			<form.AppForm>
 				<form.Form className="space-y-3">

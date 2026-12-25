@@ -8,9 +8,10 @@ import { useAppForm } from "@/hooks/use-app-form";
 import { isRecord } from "@/lib/content-text";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import { saveStatusMeta } from "@/lib/save-status";
 import {
 	AdminContentDeleteDialog,
-	AdminContentEditorHeader,
+	AdminContentEditorActions,
 	AdminContentEditorLoader,
 	ContentEditorField,
 } from "../-components/content-editor-header";
@@ -31,8 +32,8 @@ function NotesEditorForm({
 
 	const saveMutation = useMutation(
 		orpc.admin.content.upsertNote.mutationOptions({
-			onSuccess: (data) => {
-				toast.success(data.message);
+			meta: saveStatusMeta,
+			onSuccess: () => {
 				return queryClient.invalidateQueries({
 					queryKey: orpc.subject.findContent.queryKey({
 						input: { contentId },
@@ -84,10 +85,7 @@ function NotesEditorForm({
 	return (
 		<div className="flex flex-col gap-3">
 			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
-			<AdminContentEditorHeader title="Edit catatan materi">
-				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
-					Simpan
-				</Button>
+			<AdminContentEditorActions>
 				{hasNote && (
 					<AdminContentDeleteDialog
 						triggerLabel="Hapus"
@@ -99,7 +97,10 @@ function NotesEditorForm({
 						}}
 					/>
 				)}
-			</AdminContentEditorHeader>
+				<Button isPending={saveMutation.isPending} size="xs" onClick={() => form.handleSubmit()}>
+					Simpan
+				</Button>
+			</AdminContentEditorActions>
 
 			<form.AppForm>
 				<form.Form className="space-y-3">

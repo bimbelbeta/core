@@ -117,7 +117,7 @@ export function SelectField({
 	placeholder,
 	disabled,
 }: RowProps & {
-	options: readonly { value: string; label: string }[];
+	options: readonly { value: string; label: string; description?: string }[];
 	placeholder?: string;
 	disabled?: boolean;
 }) {
@@ -130,7 +130,7 @@ export function SelectField({
 				</SelectTrigger>
 				<SelectContent>
 					{options.map((option) => (
-						<SelectItem key={option.value} value={option.value}>
+						<SelectItem key={option.value} value={option.value} description={option.description}>
 							{option.label}
 						</SelectItem>
 					))}

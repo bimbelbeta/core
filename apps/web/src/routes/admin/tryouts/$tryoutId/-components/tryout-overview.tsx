@@ -1,6 +1,6 @@
-import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
+import { AdminBackLink } from "@/components/admin/admin-page";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AlertDialog,
@@ -29,12 +29,10 @@ export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 	const tryout = data?.tryout;
 
 	return (
-		<div className="flex items-start gap-2">
-			<Button variant="ghost" size="icon-xs" aria-label="Kembali ke tryout" render={<Link to="/admin/tryouts" />}>
-				<ArrowLeftIcon />
-			</Button>
+		<>
+			<AdminBackLink to="/admin/tryouts">Kembali ke tryout</AdminBackLink>
 			{tryout ? (
-				<div className="flex min-w-0 flex-col gap-1">
+				<>
 					<Typography variant="title" weight="bold">
 						{tryout.title}
 					</Typography>
@@ -47,18 +45,18 @@ export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 								: "Tidak dijadwalkan"}
 						</span>
 					</div>
-				</div>
+				</>
 			) : (
-				<div aria-hidden className="flex flex-col gap-1">
-					<div className="flex h-6.25 items-center">
+				<>
+					<div aria-hidden className="flex h-6.25 items-center">
 						<Skeleton className="h-5.5 w-48" />
 					</div>
-					<div className="flex h-5.5 items-center">
+					<div aria-hidden className="flex h-5.5 items-center">
 						<Skeleton className="h-3.5 w-56" />
 					</div>
-				</div>
+				</>
 			)}
-		</div>
+		</>
 	);
 }
 

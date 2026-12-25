@@ -70,6 +70,12 @@ const SubjectContentDetailSchema = type({
 	video: VideoMaterialSchema.or("null"),
 	note: NoteMaterialSchema.or("null"),
 	practiceQuestions: PracticeQuestionsSchema.or("null"),
+	nextContent: type({
+		id: "number",
+		hasVideo: "boolean",
+		hasNote: "boolean",
+		hasPracticeQuestions: "boolean",
+	}).or("null"),
 });
 
 const RecentViewItemSchema = type({

@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import { saveStatusMeta } from "@/lib/save-status";
 import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS } from "@/lib/schemas";
 
 interface LinkedQuestion {
@@ -122,6 +123,7 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 
 	const reorderMutation = useMutation(
 		orpc.admin.content.setPracticeQuestions.mutationOptions({
+			meta: saveStatusMeta,
 			onSuccess: invalidatePracticeQuestions,
 			onError: (err) => {
 				toast.error(`Gagal menyimpan urutan: ${getErrorMessage(err)}`);

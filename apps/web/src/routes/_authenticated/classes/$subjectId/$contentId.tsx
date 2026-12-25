@@ -34,13 +34,26 @@ export const Route = createFileRoute("/_authenticated/classes/$subjectId/$conten
 type LessonTab = "video" | "notes" | "latihan-soal";
 
 const ALL_LESSON_TABS = [
-	{ value: "video", label: "Video materi", to: "/classes/$subjectId/$contentId/video", key: "video" },
-	{ value: "notes", label: "Catatan materi", to: "/classes/$subjectId/$contentId/notes", key: "note" },
+	{
+		value: "video",
+		label: "Video materi",
+		to: "/classes/$subjectId/$contentId/video",
+		key: "video",
+		available: "hasVideo",
+	},
+	{
+		value: "notes",
+		label: "Catatan materi",
+		to: "/classes/$subjectId/$contentId/notes",
+		key: "note",
+		available: "hasNote",
+	},
 	{
 		value: "latihan-soal",
 		label: "Latihan soal",
 		to: "/classes/$subjectId/$contentId/latihan-soal",
 		key: "practiceQuestions",
+		available: "hasPracticeQuestions",
 	},
 ] as const;
 
@@ -99,6 +112,8 @@ function RouteComponent() {
 			: "video";
 
 	const { lessonTabs, nextTab } = resolveLessonNavigation(currentTab, content.data);
+	const nextContent = content.data?.nextContent;
+	const nextContentTab = nextContent && ALL_LESSON_TABS.find((tab) => nextContent[tab.available]);
 
 	return (
 		<Container variant="sheet">
@@ -106,7 +121,7 @@ function RouteComponent() {
 				{backToDashboard ? (
 					<Button variant="outline-secondary" render={<Link to="/dashboard" />}>
 						<ArrowLeftIcon weight="bold" />
-						Kembali ke dashboard
+						Kembali
 					</Button>
 				) : (
 					<Button
@@ -114,7 +129,21 @@ function RouteComponent() {
 						render={<Link to="/classes/$subjectId" params={{ subjectId }} search={subjectSearch} />}
 					>
 						<ArrowLeftIcon weight="bold" />
-						Kembali ke detail kelas
+						Kembali
+					</Button>
+				)}
+				{!nextTab && nextContentTab && (
+					<Button
+						render={
+							<Link
+								to={nextContentTab.to}
+								params={{ subjectId, contentId: nextContent.id.toString() }}
+								search={preservedSearch}
+							/>
+						}
+					>
+						Materi berikutnya
+						<ArrowRightIcon weight="bold" />
 					</Button>
 				)}
 				{nextTab && (

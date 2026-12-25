@@ -12,7 +12,7 @@ import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
-import { AdminContentDeleteDialog, AdminContentEditorHeader } from "../-components/content-editor-header";
+import { AdminContentDeleteDialog, AdminContentEditorActions } from "../-components/content-editor-header";
 import { LinkedQuestionsList } from "../-components/linked-questions-list";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/latihan-soal")({
@@ -102,27 +102,23 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col gap-3">
-			<AdminContentEditorHeader title="Edit latihan soal">
-				{hasQuestions && (
-					<>
-						<Button type="button" variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
-							<Plus className="mr-1 size-4" />
-							Tambah soal
-						</Button>
-						<AdminContentDeleteDialog
-							triggerLabel="Hapus semua"
-							title="Hapus semua latihan soal?"
-							description="Semua tautan latihan soal akan dilepas dari konten ini. Soal di bank soal tetap tersimpan."
-							confirmLabel="Hapus semua"
-							onConfirm={async () => {
-								await unlinkAllMutation.mutateAsync({ id: contentId });
-							}}
-						/>
-					</>
-				)}
-			</AdminContentEditorHeader>
-
-			<hr />
+			{hasQuestions && (
+				<AdminContentEditorActions>
+					<AdminContentDeleteDialog
+						triggerLabel="Hapus semua"
+						title="Hapus semua latihan soal?"
+						description="Semua tautan latihan soal akan dilepas dari konten ini. Soal di bank soal tetap tersimpan."
+						confirmLabel="Hapus semua"
+						onConfirm={async () => {
+							await unlinkAllMutation.mutateAsync({ id: contentId });
+						}}
+					/>
+					<Button type="button" variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
+						<Plus className="mr-1 size-4" />
+						Tambah soal
+					</Button>
+				</AdminContentEditorActions>
+			)}
 
 			{hasQuestions ? (
 				<LinkedQuestionsList contentId={contentId} questions={questions} />
