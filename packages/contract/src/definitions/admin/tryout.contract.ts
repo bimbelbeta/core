@@ -124,6 +124,10 @@ export const adminTryoutContract = {
 			}),
 		)
 		.output(type({ message: "string", id: "number" })),
+	duplicate: oc
+		.route({ path: "/admin/tryouts/{id}/duplicate", method: "POST", tags: ["Admin - Tryouts"] })
+		.input(type({ id: "number" }))
+		.output(type({ message: "string", id: "number" })),
 	list: oc
 		.route({ path: "/admin/tryouts", method: "GET", tags: ["Admin - Tryouts"] })
 		.input(

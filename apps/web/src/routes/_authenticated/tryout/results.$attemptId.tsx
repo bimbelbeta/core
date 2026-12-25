@@ -176,11 +176,20 @@ function RouteComponent() {
 			</section>
 
 			<section className="flex flex-col gap-4 sm:gap-6">
-				<div className="flex flex-col gap-1.5">
-					<Typography variant="subtitle2" as="h2" weight="bold">
-						Pembahasan per {unit}
-					</Typography>
-					<Typography tone="muted">Buka untuk melihat jawaban dan pembahasan tiap {unit}</Typography>
+				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+					<div className="flex flex-col gap-1.5">
+						<Typography variant="subtitle2" as="h2" weight="bold">
+							Pembahasan per {unit}
+						</Typography>
+						<Typography tone="muted">Buka untuk melihat jawaban dan pembahasan tiap {unit}</Typography>
+					</div>
+					<Button
+						variant="outline-secondary"
+						className="shrink-0"
+						render={<Link to="/tryout/soal-salah" search={{ level: isTka ? "tka" : "utbk", attemptId }} />}
+					>
+						Soal salah dari semua tryout
+					</Button>
 				</div>
 
 				<Card variant="flush" className="max-sm:hidden">

@@ -8,6 +8,7 @@ import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { TryoutAttemptBaseSchema, TryoutSubtestSchema } from "@/common/tryout";
 import { oc } from "@/lib/contract-definition";
 
+const TryoutLevelSchema = type("'utbk' | 'tka'");
 const TryoutAttemptStatus = "'not_started' | 'ongoing' | 'finished'";
 
 // ChoiceSchema and ChoiceWithAnswerSchema imported from common/choices
@@ -85,7 +86,7 @@ export const tryoutContract = {
 				"limit?": "number >= 1",
 				"after?": "string",
 				"before?": "string",
-				"level?": "'utbk' | 'tka'",
+				"level?": TryoutLevelSchema,
 				"category?": TryoutCategorySchema,
 			}),
 		)
@@ -271,6 +272,43 @@ export const tryoutContract = {
 	history: oc
 		.route({ path: "/tryouts/history", method: "GET", tags: ["Tryouts"] })
 		.output(TryoutHistoryItemSchema.array()),
+	weakestSubtests: oc
+		.route({ path: "/tryouts/weakest-subtests", method: "GET", tags: ["Tryouts"] })
+		.input(type({ level: TryoutLevelSchema }))
+		.output(
+			type({
+				tryoutCount: "number",
+				subtests: type(
+					{
+						name: "string",
+						category: TryoutCategorySchema,
+						correctCount: "number",
+						questionCount: "number",
+						subjectId: "number | null",
+						video: type({ contentId: "number", title: "string" }).or("null"),
+					},
+					"[]",
+				),
+			}),
+		),
+	wrongQuestions: oc
+		.route({ path: "/tryouts/wrong-questions", method: "GET", tags: ["Tryouts"] })
+		.input(type({ "...": PaginationInputSchema, level: TryoutLevelSchema, "subtest?": "string" }))
+		.output(
+			type({
+				items: type(
+					{
+						"...": ReviewQuestionSchema,
+						attemptId: "number",
+						tryoutTitle: "string",
+						subtestName: "string",
+					},
+					"[]",
+				),
+				subtests: type({ name: "string", wrongCount: "number" }, "[]"),
+				pageInfo: PageInfoSchema,
+			}),
+		),
 	result: oc
 		.route({ path: "/tryouts/attempts/{attemptId}", method: "GET", tags: ["Tryouts"] })
 		.input(type({ attemptId: "number" }))

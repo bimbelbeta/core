@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 const TRYOUT_TABS = [
 	{ value: "guideline", label: "Guideline", utbkOnly: false },
-	{ value: "daftar", label: "Daftar tryout", utbkOnly: false },
+	{ value: "daftar", label: "Tryout", utbkOnly: false },
 	{ value: "passing-grade", label: "Passing grade", utbkOnly: true },
 	{ value: "ranking", label: "Ranking", utbkOnly: false },
 	{ value: "hasil", label: "Hasil tryout", utbkOnly: false },

@@ -31,7 +31,7 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 	return (
 		<Card variant="section">
 			<Typography variant="subtitle3" as="h2">
-				Hasil tryout
+				Riwayat tryout
 			</Typography>
 			{attempts.isPending ? (
 				<ul className="flex flex-col gap-2.5 sm:gap-3" aria-hidden>
@@ -40,7 +40,6 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 							// eslint-disable-next-line react/no-array-index-key -- skeleton items
 							key={i.toString()}
 							variant="row"
-							tone="secondary"
 							className="flex-wrap sm:flex-nowrap"
 							render={<li />}
 						>
@@ -58,8 +57,8 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 									<Skeleton className="h-5 w-20 sm:h-6" />
 								</div>
 							</div>
-							<div className="flex w-full gap-2 sm:w-auto sm:gap-4">
-								<Button size="sm" className="flex-1 sm:flex-none" disabled>
+							<div className="flex w-full gap-2 sm:w-auto">
+								<Button size="sm" variant="outline-secondary" className="flex-1 sm:flex-none" disabled>
 									Lihat hasil
 								</Button>
 								<Button size="sm" variant="outline-secondary" className="flex-1 sm:flex-none" disabled>
@@ -84,13 +83,7 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 			) : (
 				<ul className="flex flex-col gap-2.5 sm:gap-3">
 					{officialAttempts.map((attempt) => (
-						<Card
-							key={attempt.tryout.id}
-							variant="row"
-							tone="secondary"
-							className="flex-wrap sm:flex-nowrap"
-							render={<li />}
-						>
+						<Card key={attempt.tryout.id} variant="row" className="flex-wrap sm:flex-nowrap" render={<li />}>
 							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 								<p className="text-neutral-1000 line-clamp-2 text-sm sm:text-base">{attempt.tryout.title}</p>
 								<p className="text-xs text-neutral-700">
@@ -99,13 +92,14 @@ export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
 							</div>
 							<div className="flex shrink-0 flex-col items-end">
 								<span className="text-xs text-neutral-700">Total skor</span>
-								<span className="text-primary-800 text-xl font-bold tabular-nums sm:text-2xl">
+								<span className="text-neutral-1000 text-metric tabular-nums">
 									{formatCount(attempt.score ?? 0)} / {formatCount(attempt.maxScore)}
 								</span>
 							</div>
-							<div className="flex w-full gap-2 sm:w-auto sm:gap-4">
+							<div className="flex w-full gap-2 sm:w-auto">
 								<Button
 									size="sm"
+									variant="outline-secondary"
 									className="flex-1 sm:flex-none"
 									render={<Link to="/tryout/results/$attemptId" params={{ attemptId: attempt.id.toString() }} />}
 								>

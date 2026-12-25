@@ -57,12 +57,14 @@ function ContentRow({
 	item,
 	index,
 	subjectId,
+	canReorder,
 	onEdit,
 	onDelete,
 }: {
 	item: ContentListItem;
 	index: number;
 	subjectId: number;
+	canReorder: boolean;
 	onEdit?: (item: ContentListItem) => void;
 	onDelete?: (item: ContentListItem) => void;
 }) {
@@ -70,7 +72,7 @@ function ContentRow({
 
 	return (
 		<Item variant="outline" size="sm">
-			<SortableHandle variant="boxed" />
+			{canReorder && <SortableHandle variant="boxed" />}
 			<span className="text-muted-foreground w-6 shrink-0 text-center text-sm font-medium tabular-nums">
 				{index + 1}
 			</span>
@@ -175,7 +177,14 @@ export function ContentsList({
 					onReorder={onReorder}
 				>
 					{(item, index) => (
-						<ContentRow item={item} index={index} subjectId={subjectId} onEdit={onEdit} onDelete={onDelete} />
+						<ContentRow
+							item={item}
+							index={index}
+							subjectId={subjectId}
+							canReorder={!searchQuery}
+							onEdit={onEdit}
+							onDelete={onDelete}
+						/>
 					)}
 				</SortableList>
 			)}

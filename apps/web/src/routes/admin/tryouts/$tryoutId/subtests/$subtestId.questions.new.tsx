@@ -3,7 +3,11 @@ import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { QuestionForm } from "@/routes/admin/questions/-components/question-form";
 
 export const Route = createFileRoute("/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new")({
-	staticData: { breadcrumb: "Buat soal" },
+	staticData: {
+		breadcrumb: "Buat soal",
+		breadcrumbParents: [{ label: "Tryout", to: "/admin/tryouts" }],
+		breadcrumbParent: { label: "Detail tryout", to: "/admin/tryouts/$tryoutId" },
+	},
 	component: CreateQuestionPage,
 });
 

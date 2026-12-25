@@ -118,7 +118,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 						isEmpty={data?.items.length === 0}
 						emptyIcon={<UserIcon />}
 						emptyMessage="Belum ada percobaan"
-						emptyDescription="Belum ada peserta yang mengerjakan tryout ini. Bagikan kode akses agar peserta bisa mulai."
+						emptyDescription="Belum ada peserta yang mengerjakan tryout ini."
 					>
 						{isPending ? (
 							<TableSkeleton columns={tableColumnCount} />

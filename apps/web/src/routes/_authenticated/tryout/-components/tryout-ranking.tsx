@@ -110,7 +110,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 					desc={`Selesaikan tryout ${level.toUpperCase()} untuk melihat posisimu dibanding peserta lain.`}
 					action={
 						<Button render={<Link to="/tryout" search={{ level, tab: "daftar" }} resetScroll={false} />}>
-							Lihat daftar tryout
+							Lihat tryout
 						</Button>
 					}
 				/>

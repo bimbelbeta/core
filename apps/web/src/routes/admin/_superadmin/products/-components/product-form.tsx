@@ -1,5 +1,5 @@
-import { ProductTypeSchema, ProductVariantSchema } from "@bimbelbeta/contract/common/enums";
-import type { ProductType, ProductVariant } from "@bimbelbeta/contract/common/enums";
+import { ProductVariantSchema } from "@bimbelbeta/contract/common/enums";
+import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
 import { FloppyDiskIcon, XIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import { isSubscriptionVariant } from "@/lib/schemas";
 import { months } from "../-utils";
 
 interface ProductFormProps {
@@ -19,7 +20,6 @@ interface ProductFormProps {
 		slug: string;
 		description: string | null;
 		price: string;
-		type: ProductType;
 		variant: ProductVariant;
 		fixedExpiryMonth: number | null;
 		fixedExpiryDay: number | null;
@@ -30,17 +30,11 @@ interface ProductFormProps {
 	onCancel?: () => void;
 }
 
-const typeOptions = [
-	{ value: "subscription", label: "Langganan" },
-	{ value: "product", label: "Produk" },
+const variantOptions = [
+	{ value: "credits", label: "Kredit", description: "Menambah saldo kredit tryout, tanpa kedaluwarsa" },
+	{ value: "fixed_date", label: "Tanggal tetap", description: "Premium sampai tanggal yang sama setiap tahun" },
+	{ value: "monthly", label: "Bulanan", description: "Premium selama jumlah hari sejak pembelian" },
 ];
-
-const subscriptionVariantOptions = [
-	{ value: "monthly", label: "Bulanan" },
-	{ value: "fixed_date", label: "Tanggal tetap" },
-];
-
-const productVariantOptions = [{ value: "credits", label: "Kredit" }];
 
 const monthOptions = months.map((month) => ({ value: String(month.value), label: month.label }));
 
@@ -77,8 +71,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 			slug: initialData?.slug ?? "",
 			description: initialData?.description ?? "",
 			price: initialData?.price ?? "",
-			type: initialData?.type ?? "product",
-			variant: initialData?.variant ?? (initialData?.type === "subscription" ? "monthly" : "credits"),
+			variant: initialData?.variant ?? "credits",
 			fixedExpiryMonth: String(initialData?.fixedExpiryMonth ?? 1),
 			fixedExpiryDay: initialData?.fixedExpiryDay ?? 1,
 			durationDays: initialData?.durationDays ?? 30,
@@ -90,7 +83,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 				slug: value.slug.trim() || undefined,
 				description: value.description.trim() || undefined,
 				price: value.price.trim(),
-				type: value.type,
+				type: isSubscriptionVariant(value.variant) ? ("subscription" as const) : ("product" as const),
 				variant: value.variant,
 				fixedExpiryMonth: value.variant === "fixed_date" ? Number(value.fixedExpiryMonth) : undefined,
 				fixedExpiryDay: value.variant === "fixed_date" ? value.fixedExpiryDay : undefined,
@@ -110,7 +103,6 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 			onChange: type({
 				name: "string >= 1",
 				price: "string >= 1",
-				type: ProductTypeSchema,
 				variant: ProductVariantSchema,
 				"credits?": "number | null",
 				"durationDays?": "number | null",
@@ -168,27 +160,9 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 
 				<Separator />
 
-				<form.AppField
-					name="type"
-					listeners={{
-						onChange: ({ value }) => form.setFieldValue("variant", value === "subscription" ? "monthly" : "credits"),
-					}}
-				>
-					{(field) => <field.SelectField label="Tipe" options={typeOptions} />}
+				<form.AppField name="variant">
+					{(field) => <field.SelectField label="Tipe" options={variantOptions} />}
 				</form.AppField>
-				<form.Subscribe selector={(state) => state.values.type}>
-					{(productType) => (
-						<form.AppField name="variant">
-							{(field) => (
-								<field.SelectField
-									label="Varian"
-									disabled={productType !== "subscription"}
-									options={productType === "subscription" ? subscriptionVariantOptions : productVariantOptions}
-								/>
-							)}
-						</form.AppField>
-					)}
-				</form.Subscribe>
 				<form.Subscribe selector={(state) => state.values.variant}>
 					{(variant) => (
 						<>

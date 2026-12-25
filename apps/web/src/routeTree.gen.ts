@@ -25,6 +25,7 @@ import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedProfileIndexRouteImport } from './routes/_authenticated/profile/index'
 import { Route as AuthenticatedTryoutIndexRouteImport } from './routes/_authenticated/tryout/index'
 import { Route as AuthenticatedTryoutTryoutIdRouteImport } from './routes/_authenticated/tryout/$tryoutId'
+import { Route as AuthenticatedTryoutSoalSalahRouteImport } from './routes/_authenticated/tryout/soal-salah'
 import { Route as AdminClassesIndexRouteImport } from './routes/admin/classes/index'
 import { Route as AdminDashboardIndexRouteImport } from './routes/admin/dashboard/index'
 import { Route as AdminPassingGradesIndexRouteImport } from './routes/admin/passing-grades/index'
@@ -136,6 +137,12 @@ const AuthenticatedTryoutTryoutIdRoute =
   AuthenticatedTryoutTryoutIdRouteImport.update({
     id: '/tryout/$tryoutId',
     path: '/tryout/$tryoutId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedTryoutSoalSalahRoute =
+  AuthenticatedTryoutSoalSalahRouteImport.update({
+    id: '/tryout/soal-salah',
+    path: '/tryout/soal-salah',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AdminClassesIndexRoute = AdminClassesIndexRouteImport.update({
@@ -323,6 +330,7 @@ export interface FileRoutesByFullPath {
   '/premium': typeof AuthenticatedPremiumRoute
   '/admin/': typeof AdminIndexRoute
   '/tryout/$tryoutId': typeof AuthenticatedTryoutTryoutIdRoute
+  '/tryout/soal-salah': typeof AuthenticatedTryoutSoalSalahRoute
   '/admin/passing-grades/$universityId': typeof AdminPassingGradesUniversityIdRoute
   '/admin/questions/$questionId': typeof AdminQuestionsQuestionIdRoute
   '/admin/questions/create': typeof AdminQuestionsCreateRoute
@@ -367,6 +375,7 @@ export interface FileRoutesByTo {
   '/premium': typeof AuthenticatedPremiumRoute
   '/admin': typeof AdminIndexRoute
   '/tryout/$tryoutId': typeof AuthenticatedTryoutTryoutIdRoute
+  '/tryout/soal-salah': typeof AuthenticatedTryoutSoalSalahRoute
   '/admin/passing-grades/$universityId': typeof AdminPassingGradesUniversityIdRoute
   '/admin/questions/$questionId': typeof AdminQuestionsQuestionIdRoute
   '/admin/questions/create': typeof AdminQuestionsCreateRoute
@@ -416,6 +425,7 @@ export interface FileRoutesById {
   '/admin/_superadmin': typeof AdminSuperadminRouteWithChildren
   '/admin/': typeof AdminIndexRoute
   '/_authenticated/tryout/$tryoutId': typeof AuthenticatedTryoutTryoutIdRoute
+  '/_authenticated/tryout/soal-salah': typeof AuthenticatedTryoutSoalSalahRoute
   '/admin/passing-grades/$universityId': typeof AdminPassingGradesUniversityIdRoute
   '/admin/questions/$questionId': typeof AdminQuestionsQuestionIdRoute
   '/admin/questions/create': typeof AdminQuestionsCreateRoute
@@ -463,6 +473,7 @@ export interface FileRouteTypes {
     | '/premium'
     | '/admin/'
     | '/tryout/$tryoutId'
+    | '/tryout/soal-salah'
     | '/admin/passing-grades/$universityId'
     | '/admin/questions/$questionId'
     | '/admin/questions/create'
@@ -507,6 +518,7 @@ export interface FileRouteTypes {
     | '/premium'
     | '/admin'
     | '/tryout/$tryoutId'
+    | '/tryout/soal-salah'
     | '/admin/passing-grades/$universityId'
     | '/admin/questions/$questionId'
     | '/admin/questions/create'
@@ -555,6 +567,7 @@ export interface FileRouteTypes {
     | '/admin/_superadmin'
     | '/admin/'
     | '/_authenticated/tryout/$tryoutId'
+    | '/_authenticated/tryout/soal-salah'
     | '/admin/passing-grades/$universityId'
     | '/admin/questions/$questionId'
     | '/admin/questions/create'
@@ -710,6 +723,13 @@ declare module '@tanstack/react-router' {
       path: '/tryout/$tryoutId'
       fullPath: '/tryout/$tryoutId'
       preLoaderRoute: typeof AuthenticatedTryoutTryoutIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/tryout/soal-salah': {
+      id: '/_authenticated/tryout/soal-salah'
+      path: '/tryout/soal-salah'
+      fullPath: '/tryout/soal-salah'
+      preLoaderRoute: typeof AuthenticatedTryoutSoalSalahRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/admin/classes/': {
@@ -965,6 +985,7 @@ const AuthenticatedClassesSubjectIdContentIdRouteWithChildren =
 interface AuthenticatedRouteChildren {
   AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRoute
   AuthenticatedTryoutTryoutIdRoute: typeof AuthenticatedTryoutTryoutIdRoute
+  AuthenticatedTryoutSoalSalahRoute: typeof AuthenticatedTryoutSoalSalahRoute
   AuthenticatedClassesIndexRoute: typeof AuthenticatedClassesIndexRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedProfileIndexRoute: typeof AuthenticatedProfileIndexRoute
@@ -979,6 +1000,7 @@ interface AuthenticatedRouteChildren {
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPremiumRoute: AuthenticatedPremiumRoute,
   AuthenticatedTryoutTryoutIdRoute: AuthenticatedTryoutTryoutIdRoute,
+  AuthenticatedTryoutSoalSalahRoute: AuthenticatedTryoutSoalSalahRoute,
   AuthenticatedClassesIndexRoute: AuthenticatedClassesIndexRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedProfileIndexRoute: AuthenticatedProfileIndexRoute,

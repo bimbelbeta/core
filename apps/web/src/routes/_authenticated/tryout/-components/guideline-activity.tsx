@@ -29,8 +29,8 @@ export function GuidelineActivity({ level }: { level: "tka" | "utbk" }) {
 						title="Aturan pengerjaan"
 						tone="primary"
 						items={[
-							`Setiap ${unit} hanya bisa dikerjakan sekali selama masa aktif tryout berlangsung.`,
-							`Setelah kamu menekan “Selesai / Kumpulkan” atau timer habis, ${unit} tersebut nggak bisa diulang.`,
+							"Hanya pengerjaan pertama yang masuk ranking. Setelah itu kamu bisa mengerjakan ulang untuk latihan.",
+							`Setelah kamu menekan “Selesai / Kumpulkan” atau timer habis, ${unit} tersebut nggak bisa dibuka lagi di pengerjaan yang sama.`,
 							`Pembahasan soal baru terbuka setelah seluruh ${unit} dalam tryout ini rampung kamu kerjakan.`,
 							"Kalau tiba-tiba keluar dari halaman atau koneksi terputus, kamu masih bisa lanjut. Cukup kembali ke halaman tryout dan pilih “Lanjutkan” — tapi ingat ya, timer tetap berjalan!",
 						]}

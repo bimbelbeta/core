@@ -1,6 +1,11 @@
 import type { TryoutCategory, TryoutStatus } from "@bimbelbeta/contract/common/enums";
+import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
+import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
+import { matchSubjectByName } from "@/features/subject/domain";
+import { createSubjectRepository } from "@/features/subject/repository";
+import type { SubjectRepository } from "@/features/subject/repository";
 import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import {
@@ -13,6 +18,7 @@ import {
 	decodeOrderIdPage,
 	decodeRankingPage,
 } from "@/lib/pagination/cursor";
+import type { PageInput } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
 import {
 	areScoringMapsEqual,
@@ -25,16 +31,20 @@ import {
 	flattenTryoutQuestions,
 	generateAccessCode,
 	hashAccessCode,
+	isCategoryInLevel,
 	isTkaCategory,
 	planMissingSubtestsForFinalization,
 	planStartSubtest,
 	planSubmitSubtest,
 	pushToGroup,
+	rankWeakestSubtests,
 	reconcileTimeline,
 	scoreAttempt,
+	selectLatestAnswers,
+	subtestNameKey,
 	toTimelineInput,
 } from "./domain";
-import type { TimelineMutation, TryoutScoreResult } from "./domain";
+import type { TimelineMutation, TryoutLevel, TryoutScoreResult } from "./domain";
 import { createTryoutRepository, runInTransaction } from "./repository";
 import type { ActiveAnswerWrite, TimelineWrites, TryoutRepository, TryoutTransaction } from "./repository";
 
@@ -114,6 +124,8 @@ const INVALID_START_ERRORS = {
 	attempt_finished: ["BAD_REQUEST", "Tryout telah berakhir"],
 	prerequisite_not_finished: ["BAD_REQUEST", "Selesaikan subtest sebelumnya terlebih dahulu"],
 } as const;
+
+export type WrongQuestionsInput = PageInput & { level: TryoutLevel; subtest?: string };
 
 export type SaveAnswerInput =
 	| { tryoutId: number; attemptId?: number; questionId: number; answerType: "choice"; selectedChoiceId: number }
@@ -221,6 +233,8 @@ function toTimelineWrites(mutations: TimelineMutation[]): TimelineWrites {
 }
 
 const EXPIRED_ATTEMPT_BATCH = 200;
+const WEAKEST_SUBTEST_TRYOUT_COUNT = 3;
+const WEAKEST_SUBTEST_LIMIT = 3;
 
 function isTryoutOpen(tryout: { status: TryoutStatus; startsAt: Date | null; endsAt: Date | null }, now = new Date()) {
 	return tryout.status === "published" && availabilityOf(tryout, now) === "open";
@@ -228,6 +242,7 @@ function isTryoutOpen(tryout: { status: TryoutStatus; startsAt: Date | null; end
 
 export type TryoutServiceDependencies = {
 	tryoutRepository: TryoutRepository;
+	subjectRepository: SubjectRepository;
 	withTransaction?: <T>(fn: (tx: TryoutTransaction) => Promise<T>) => Promise<T>;
 };
 
@@ -259,8 +274,14 @@ async function applyTimelineMutations(
 
 export function createTryoutService({
 	tryoutRepository,
+	subjectRepository,
 	withTransaction = runInTransaction,
 }: TryoutServiceDependencies) {
+	async function getSubtestNames(subtestIds: number[]) {
+		const rows = await tryoutRepository.getSubtestNamesByIds(Array.from(new Set(subtestIds)));
+		return new Map(rows.map((row) => [row.id, row.name]));
+	}
+
 	async function finalizeAttempt(attemptId: number, now = new Date()): Promise<void> {
 		await withTransaction(async ({ tryoutRepository }) => {
 			await tryoutRepository.lockAttemptByIdForUpdate(attemptId);
@@ -339,6 +360,41 @@ export function createTryoutService({
 			});
 			if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat tryout");
 			return { message: "Tryout berhasil dibuat", id: created.id };
+		},
+
+		async duplicateTryout(input: { id: number }) {
+			const id = await withTransaction(async ({ tryoutRepository }) => {
+				const source = await tryoutRepository.getTryoutById(input.id);
+				if (!source) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+
+				const copy = await tryoutRepository.createTryout({
+					title: `Salinan ${source.title}`,
+					description: source.description,
+					passingGrade: source.passingGrade,
+					category: source.category,
+					status: "draft",
+				});
+				if (!copy) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal menduplikat tryout");
+
+				const sourceSubtests = await tryoutRepository.getSubtestsByTryoutId(source.id);
+				if (sourceSubtests.length === 0) return copy.id;
+				const copiedSubtests = await tryoutRepository.createSubtests(
+					sourceSubtests.map(({ id: _id, ...subtest }) => ({ ...subtest, tryoutId: copy.id })),
+				);
+
+				const copiedIdByOrder = new Map(copiedSubtests.map((subtest) => [subtest.order, subtest.id]));
+				const copiedIdBySourceId = new Map(
+					sourceSubtests.map((subtest) => [subtest.id, copiedIdByOrder.get(subtest.order)]),
+				);
+				const links = await tryoutRepository.getSubtestQuestionLinksByTryoutId(source.id);
+				const copiedLinks = links.flatMap((link) => {
+					const subtestId = copiedIdBySourceId.get(link.subtestId);
+					return subtestId === undefined ? [] : [{ ...link, subtestId }];
+				});
+				if (copiedLinks.length > 0) await tryoutRepository.createSubtestQuestions(copiedLinks);
+				return copy.id;
+			});
+			return { message: "Tryout berhasil diduplikat", id };
 		},
 
 		async getTryoutsForAdmin(input: ListTryoutInput) {
@@ -697,6 +753,16 @@ export function createTryoutService({
 			};
 		},
 
+		async reorderSubtestQuestions(input: BulkQuestionsInput) {
+			const subtest = await tryoutRepository.getSubtestById(input.subtestId);
+			if (!subtest) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
+			await tryoutRepository.updateSubtestQuestionOrders(
+				input.subtestId,
+				input.questionIds.map((questionId, index) => ({ questionId, order: index + 1 })),
+			);
+			return { message: "Urutan soal berhasil disimpan" };
+		},
+
 		async bulkRemoveQuestionsFromSubtest(input: BulkQuestionsInput) {
 			if (!input.questionIds || input.questionIds.length === 0) {
 				throw new DomainError("BAD_REQUEST", "Pilih minimal 1 soal");
@@ -942,6 +1008,114 @@ export function createTryoutService({
 				...attempt,
 				maxScore: calcTryoutMaxScore(inputsByTryout.get(attempt.tryout.id) ?? [], attempt.tryout.category),
 			}));
+		},
+
+		async getWeakestSubtests(input: { level: TryoutLevel }, caller: Session["user"]) {
+			const attempts = await tryoutRepository.getAttemptHistoryByUserId(caller.id);
+			const recentAttempts = attempts
+				.filter((attempt) => attempt.attemptNumber === 1 && isCategoryInLevel(attempt.tryout.category, input.level))
+				.slice(0, WEAKEST_SUBTEST_TRYOUT_COUNT);
+			if (recentAttempts.length === 0) return { tryoutCount: 0, subtests: [] };
+
+			const scores = await getExportSubtestScores(
+				tryoutRepository,
+				recentAttempts.map((attempt) => attempt.id),
+			);
+			const nameById = await getSubtestNames(scores.map((score) => score.subtestId));
+			const categoryByAttempt = new Map(recentAttempts.map((attempt) => [attempt.id, attempt.tryout.category]));
+			const weakest = rankWeakestSubtests(
+				scores.flatMap(({ tryoutAttemptId, subtestId, correctCount, questionCount }) => {
+					const name = nameById.get(subtestId);
+					const category = categoryByAttempt.get(tryoutAttemptId);
+					return name === undefined || category === undefined ? [] : [{ name, category, correctCount, questionCount }];
+				}),
+				WEAKEST_SUBTEST_LIMIT,
+			);
+			if (weakest.length === 0) return { tryoutCount: recentAttempts.length, subtests: [] };
+
+			const subjects = await subjectRepository.getSubjectsByCategories(weakest.map((subtest) => subtest.category));
+			const matched = weakest.map((subtest) => ({
+				subtest,
+				subject: matchSubjectByName(
+					subtest.name,
+					subjects.filter((subject) => subject.category === subtest.category),
+				),
+			}));
+			const isPremium = hasActivePremium(caller.premiumExpiresAt);
+			const videos = await subjectRepository.getUnwatchedVideosBySubjectIdsAndUserId(
+				matched.flatMap(({ subject }) => (subject ? [subject.id] : [])),
+				caller.id,
+			);
+
+			return {
+				tryoutCount: recentAttempts.length,
+				subtests: matched.map(({ subtest, subject }) => {
+					const video =
+						subject &&
+						videos.find(
+							(row) =>
+								row.subjectId === subject.id && canAccessContent(isPremium, caller.role, subject.order, row.order),
+						);
+					return {
+						...subtest,
+						subjectId: subject?.id ?? null,
+						video: video ? { contentId: video.contentId, title: video.title } : null,
+					};
+				}),
+			};
+		},
+
+		async getWrongQuestions(input: WrongQuestionsInput, caller: Session["user"]) {
+			const { limit, backward, cursorId, hasCursor } = decodeIdPage(input, 10);
+			const history = await tryoutRepository.getAttemptHistoryByUserId(caller.id);
+			const attempts = history.filter((attempt) => isCategoryInLevel(attempt.tryout.category, input.level));
+			const attemptIds = attempts.map((attempt) => attempt.id);
+			const latestAnswers = selectLatestAnswers(
+				attemptIds,
+				await tryoutRepository.getExportSubtestScoreDataByAttemptIds(attemptIds),
+			);
+			const nameById = await getSubtestNames(latestAnswers.map((answer) => answer.subtestId));
+			const answers = latestAnswers.map((answer) => ({
+				...answer,
+				id: answer.questionId,
+				subtestName: nameById.get(answer.subtestId) ?? "",
+			}));
+
+			const subtests = new Map<string, { name: string; wrongCount: number }>();
+			for (const { isCorrect, subtestName } of answers) {
+				if (isCorrect) continue;
+				const key = subtestNameKey(subtestName);
+				const subtest = subtests.get(key);
+				subtests.set(key, { name: subtest?.name ?? subtestName, wrongCount: (subtest?.wrongCount ?? 0) + 1 });
+			}
+
+			const cursorIndex = answers.findIndex((answer) => answer.id === cursorId);
+			if (hasCursor && cursorIndex === -1) throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+			const beyondCursor = !hasCursor
+				? answers
+				: backward
+					? answers.slice(0, cursorIndex).reverse()
+					: answers.slice(cursorIndex + 1);
+			const subtestKey = input.subtest === undefined ? undefined : subtestNameKey(input.subtest);
+			const wrongAnswers = beyondCursor.filter(
+				(answer) =>
+					!answer.isCorrect && (subtestKey === undefined || subtestNameKey(answer.subtestName) === subtestKey),
+			);
+			const { items, pageInfo } = buildIdCursorPage(wrongAnswers.slice(0, limit + 1), limit, backward, hasCursor);
+
+			const questions = flattenReviewQuestions(await tryoutRepository.getReviewQuestionsByAttemptAnswers(items));
+			const questionById = new Map(questions.map((question) => [question.id, question]));
+			const titleByAttempt = new Map(attempts.map((attempt) => [attempt.id, attempt.tryout.title]));
+			return {
+				items: items.flatMap(({ id, attemptId, subtestName }) => {
+					const question = questionById.get(id);
+					return question
+						? [{ ...question, attemptId, subtestName, tryoutTitle: titleByAttempt.get(attemptId) ?? "" }]
+						: [];
+				}),
+				subtests: [...subtests.values()],
+				pageInfo,
+			};
 		},
 
 		async getAttemptResult(input: { attemptId: number }, caller: Session["user"]) {
@@ -1332,5 +1506,6 @@ export function createTryoutService({
 
 export const tryoutService = createTryoutService({
 	tryoutRepository: createTryoutRepository(db),
+	subjectRepository: createSubjectRepository(db),
 	withTransaction: runInTransaction,
 });

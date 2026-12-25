@@ -1,4 +1,4 @@
-import { KeyIcon } from "@phosphor-icons/react";
+import { InfoIcon, KeyIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
@@ -13,6 +13,7 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { ErrorState } from "@/components/shared/error-state";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Copyable } from "@/components/ui/copyable";
 import { DateTimePicker } from "@/components/ui/date-picker";
@@ -87,7 +88,15 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 
 	return (
 		<div className="space-y-8">
-			<AdminSection title="Buat kode akses" description="Kode akses membuka tryout tanpa bukti pembayaran.">
+			<Alert variant="info">
+				<InfoIcon />
+				<AlertDescription>
+					Kode akses belum berfungsi. Peserta tetap bisa memulai tryout tanpa kode, dan kode yang dibuat tidak
+					diperiksa.
+				</AlertDescription>
+			</Alert>
+
+			<AdminSection title="Buat kode akses">
 				<AdminFormShell>
 					<AdminFieldRow label="Label" htmlFor="access-code-label">
 						<Input
@@ -115,7 +124,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							placeholder="Tanpa batas"
 						/>
 					</AdminFieldRow>
-					<AdminFieldRow label="Kadaluarsa" htmlFor="access-code-expires-at" optional>
+					<AdminFieldRow label="Kedaluwarsa" htmlFor="access-code-expires-at" optional>
 						<DateTimePicker id="access-code-expires-at" value={expiresAt} onValueChange={setExpiresAt} />
 					</AdminFieldRow>
 					<div className="flex items-center justify-end gap-1">
@@ -147,7 +156,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 								<AdminTableHead className="w-56">Kode</AdminTableHead>
 								<AdminTableHead>Label</AdminTableHead>
 								<AdminTableHead className="w-32">Penggunaan</AdminTableHead>
-								<AdminTableHead className="w-44">Kadaluarsa</AdminTableHead>
+								<AdminTableHead className="w-44">Kedaluwarsa</AdminTableHead>
 								<AdminTableHead className="w-28 text-right">Status</AdminTableHead>
 							</AdminTableHeader>
 							<AdminTableBody

@@ -5,6 +5,20 @@ import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 const initialPageParam = (): string | undefined => undefined;
 
+export function subjectContentsOptions(subjectId: number, search: string) {
+	return orpc.subject.listContent.infiniteOptions({
+		input: (pageParam) => ({
+			subjectId,
+			search: search || undefined,
+			limit: 20,
+			after: pageParam,
+		}),
+		initialPageParam: initialPageParam(),
+		getNextPageParam: (lastPage) =>
+			lastPage.pageInfo.hasNextPage ? (lastPage.pageInfo.endCursor ?? undefined) : undefined,
+	});
+}
+
 export function useSubjectContents() {
 	const { subjectId: rawSubjectId } = useParams({ from: "/admin/classes/$subjectId/" });
 	const subjectId = parseRouteParamToNumber(rawSubjectId);
@@ -18,19 +32,7 @@ export function useSubjectContents() {
 		});
 	};
 
-	const contents = useInfiniteQuery(
-		orpc.subject.listContent.infiniteOptions({
-			input: (pageParam) => ({
-				subjectId,
-				search: query || undefined,
-				limit: 20,
-				after: pageParam,
-			}),
-			initialPageParam: initialPageParam(),
-			getNextPageParam: (lastPage) =>
-				lastPage.pageInfo.hasNextPage ? (lastPage.pageInfo.endCursor ?? undefined) : undefined,
-		}),
-	);
+	const contents = useInfiniteQuery(subjectContentsOptions(subjectId, query));
 
 	return { subjectId, searchQuery: query, updateSearch: handleSearchUpdate, contents };
 }

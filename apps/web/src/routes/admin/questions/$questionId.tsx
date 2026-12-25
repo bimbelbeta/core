@@ -1,9 +1,15 @@
-import { ArrowLeftIcon, ChatTextIcon, CheckIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { ChatTextIcon, CheckIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
-import { AdminPageContent, AdminPageHeader, AdminPageRoot, AdminSection } from "@/components/admin/admin-page";
+import {
+	AdminBackLink,
+	AdminPageContent,
+	AdminPageHeader,
+	AdminPageRoot,
+	AdminSection,
+} from "@/components/admin/admin-page";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -34,7 +40,10 @@ const searchSchema = type({
 });
 
 export const Route = createFileRoute("/admin/questions/$questionId")({
-	staticData: { breadcrumb: "Detail soal" },
+	staticData: {
+		breadcrumb: "Detail soal",
+		breadcrumbParent: { label: "Bank soal", to: "/admin/questions" },
+	},
 	validateSearch: searchSchema,
 	component: QuestionDetailPage,
 });
@@ -53,13 +62,15 @@ function QuestionDetailPage() {
 
 	const backLink =
 		tryoutId && subtestId ? (
-			<Link
+			<AdminBackLink
 				to="/admin/tryouts/$tryoutId"
 				params={{ tryoutId: tryoutId.toString() }}
 				search={{ tab: "subtests", subtest: subtestId }}
-			/>
+			>
+				Kembali ke subtest
+			</AdminBackLink>
 		) : (
-			<Link to="/admin/questions" />
+			<AdminBackLink to="/admin/questions">Kembali ke bank soal</AdminBackLink>
 		);
 
 	if (isPending) {
@@ -73,14 +84,10 @@ function QuestionDetailPage() {
 						</Button>
 					}
 				>
-					<div className="flex items-center gap-2">
-						<Button variant="ghost" size="icon-xs" aria-label="Kembali" render={backLink}>
-							<ArrowLeftIcon />
-						</Button>
-						<Typography variant="title" weight="bold">
-							Soal #{questionId}
-						</Typography>
-					</div>
+					{backLink}
+					<Typography variant="title" weight="bold">
+						Soal #{questionId}
+					</Typography>
 				</AdminPageHeader>
 
 				<AdminPageContent className="gap-5" aria-busy>
@@ -121,11 +128,7 @@ function QuestionDetailPage() {
 	if (isLoadingError) {
 		return (
 			<AdminPageRoot className="max-w-none sm:gap-5">
-				<AdminPageHeader>
-					<Button variant="ghost" size="icon-xs" aria-label="Kembali" render={backLink}>
-						<ArrowLeftIcon />
-					</Button>
-				</AdminPageHeader>
+				<AdminPageHeader>{backLink}</AdminPageHeader>
 				<AdminPageContent>
 					<ErrorState title="Soal gagal dimuat" error={error} onRetry={refetch} />
 				</AdminPageContent>
@@ -169,14 +172,10 @@ function QuestionDetailPage() {
 					</Button>
 				}
 			>
-				<div className="flex items-center gap-2">
-					<Button variant="ghost" size="icon-xs" aria-label="Kembali" render={backLink}>
-						<ArrowLeftIcon />
-					</Button>
-					<Typography variant="title" weight="bold">
-						Soal #{question.id}
-					</Typography>
-				</div>
+				{backLink}
+				<Typography variant="title" weight="bold">
+					Soal #{question.id}
+				</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent className="gap-5">

@@ -5,6 +5,8 @@ const admin = adminImplementer;
 
 const create = admin.admin.tryout.create.handler(async ({ input }) => tryoutService.createTryout(input));
 
+const duplicate = admin.admin.tryout.duplicate.handler(async ({ input }) => tryoutService.duplicateTryout(input));
+
 const list = admin.admin.tryout.list.handler(async ({ input }) => tryoutService.getTryoutsForAdmin(input));
 
 const find = admin.admin.tryout.find.handler(async ({ input }) => tryoutService.getTryoutForAdmin(input));
@@ -57,6 +59,10 @@ const bulkAddQuestionsToSubtest = admin.admin.tryout.questionsBulk.bulkAddQuesti
 	async ({ input }) => tryoutService.bulkAddQuestionsToSubtest(input),
 );
 
+const reorderQuestions = admin.admin.tryout.questionsBulk.reorder.handler(async ({ input }) =>
+	tryoutService.reorderSubtestQuestions(input),
+);
+
 const bulkRemoveQuestionsFromSubtest = admin.admin.tryout.questionsBulk.bulkRemoveQuestionsFromSubtest.handler(
 	async ({ input }) => tryoutService.bulkRemoveQuestionsFromSubtest(input),
 );
@@ -67,6 +73,7 @@ const removeQuestionFromSubtest = admin.admin.tryout.questionsBulk.removeQuestio
 
 export const adminTryoutRouter = {
 	create,
+	duplicate,
 	list,
 	find,
 	update,
@@ -88,6 +95,7 @@ export const adminTryoutRouter = {
 		list: listQuestions,
 		addQuestionToSubtest,
 		bulkAddQuestionsToSubtest,
+		reorder: reorderQuestions,
 		bulkRemoveQuestionsFromSubtest,
 		removeQuestionFromSubtest,
 	},

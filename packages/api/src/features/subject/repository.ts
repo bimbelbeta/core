@@ -9,7 +9,7 @@ import {
 	userSubjectView,
 	videoMaterial,
 } from "@bimbelbeta/db/schema/subject";
-import { and, asc, desc, eq, gt, ilike, inArray, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, inArray, isNotNull, lt, or, sql } from "drizzle-orm";
 import { reorderRows } from "@/lib/reorder";
 import { escapeLikePattern, pickDefined } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ type ListSubjectsQuery = {
 type ListContentItemsQuery = {
 	subjectId: number;
 	limit: number;
-	cursorId: number | null;
+	cursor: { order: number; id: number } | null;
 	backward: boolean;
 	search?: string;
 	userId: string;
@@ -92,6 +92,34 @@ export function createSubjectRepository(client: DbClient) {
 			.limit(query.limit + 1);
 	}
 
+	async function getSubjectsByCategories(categories: SubjectRow["category"][]) {
+		return client
+			.select({
+				id: subject.id,
+				name: subject.name,
+				shortName: subject.shortName,
+				order: subject.order,
+				category: subject.category,
+			})
+			.from(subject)
+			.where(inArray(subject.category, categories));
+	}
+
+	async function getUnwatchedVideosBySubjectIdsAndUserId(subjectIds: number[], userId: string) {
+		return client
+			.select({
+				contentId: contentItem.id,
+				title: contentItem.title,
+				subjectId: contentItem.subjectId,
+				order: contentItem.order,
+			})
+			.from(contentItem)
+			.innerJoin(videoMaterial, eq(videoMaterial.contentItemId, contentItem.id))
+			.leftJoin(userProgress, and(eq(userProgress.contentItemId, contentItem.id), eq(userProgress.userId, userId)))
+			.where(and(inArray(contentItem.subjectId, subjectIds), sql`${userProgress.videoCompleted} IS NOT TRUE`))
+			.orderBy(asc(contentItem.order), asc(contentItem.id));
+	}
+
 	async function getSubjectSummaryById(subjectId: number) {
 		const [row] = await client
 			.select({
@@ -137,14 +165,24 @@ export function createSubjectRepository(client: DbClient) {
 				and(
 					eq(contentItem.subjectId, query.subjectId),
 					query.search ? ilike(contentItem.title, `%${escapeLikePattern(query.search)}%`) : undefined,
-					query.cursorId !== null
+					query.cursor
 						? query.backward
-							? lt(contentItem.id, query.cursorId)
-							: gt(contentItem.id, query.cursorId)
+							? or(
+									lt(contentItem.order, query.cursor.order),
+									and(eq(contentItem.order, query.cursor.order), lt(contentItem.id, query.cursor.id)),
+								)
+							: or(
+									gt(contentItem.order, query.cursor.order),
+									and(eq(contentItem.order, query.cursor.order), gt(contentItem.id, query.cursor.id)),
+								)
 						: undefined,
 				),
 			)
-			.orderBy(query.backward ? desc(contentItem.id) : contentItem.id)
+			.orderBy(
+				...(query.backward
+					? [desc(contentItem.order), desc(contentItem.id)]
+					: [asc(contentItem.order), asc(contentItem.id)]),
+			)
 			.limit(query.limit + 1);
 	}
 
@@ -167,6 +205,33 @@ export function createSubjectRepository(client: DbClient) {
 			.leftJoin(videoMaterial, eq(videoMaterial.contentItemId, contentItem.id))
 			.leftJoin(noteMaterial, eq(noteMaterial.contentItemId, contentItem.id))
 			.where(eq(contentItem.id, contentId))
+			.limit(1);
+		return row;
+	}
+
+	async function getNextContentBySubjectIdAndOrder(subjectId: number, order: number) {
+		const hasPracticeQuestions = sql<boolean>`EXISTS(
+			SELECT 1 FROM ${contentPracticeQuestions}
+			WHERE ${contentPracticeQuestions.contentItemId} = ${contentItem.id}
+		)`;
+		const [row] = await client
+			.select({
+				id: contentItem.id,
+				hasVideo: sql<boolean>`${videoMaterial.id} IS NOT NULL`,
+				hasNote: sql<boolean>`${noteMaterial.id} IS NOT NULL`,
+				hasPracticeQuestions,
+			})
+			.from(contentItem)
+			.leftJoin(videoMaterial, eq(videoMaterial.contentItemId, contentItem.id))
+			.leftJoin(noteMaterial, eq(noteMaterial.contentItemId, contentItem.id))
+			.where(
+				and(
+					eq(contentItem.subjectId, subjectId),
+					gt(contentItem.order, order),
+					or(isNotNull(videoMaterial.id), isNotNull(noteMaterial.id), hasPracticeQuestions),
+				),
+			)
+			.orderBy(asc(contentItem.order))
 			.limit(1);
 		return row;
 	}
@@ -341,9 +406,12 @@ export function createSubjectRepository(client: DbClient) {
 
 	return {
 		getSubjects,
+		getSubjectsByCategories,
+		getUnwatchedVideosBySubjectIdsAndUserId,
 		getSubjectSummaryById,
 		getContentItems,
 		getContentDetailById,
+		getNextContentBySubjectIdAndOrder,
 		getPracticeQuestionLinksByContentId,
 		getContentRefById,
 		getSubjectRefById,

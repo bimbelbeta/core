@@ -6,7 +6,7 @@ import { createQuestionRepository } from "@/features/question/repository";
 import type { QuestionRepository } from "@/features/question/repository";
 import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
-import { buildIdCursorPage, buildOrderIdCursorPage, decodeIdPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
+import { buildOrderIdCursorPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
 import { validateGradeLevel } from "./domain";
 import { createSubjectRepository } from "./repository";
@@ -90,16 +90,16 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 			const targetSubject = await subjectRepository.getSubjectSummaryById(input.subjectId);
 			if (!targetSubject) throw subjectNotFound();
 
-			const { limit, backward, cursorId, hasCursor } = decodeIdPage(input);
+			const { limit, backward, cursorOrderId, hasCursor } = decodeOrderIdPage(input);
 			const rows = await subjectRepository.getContentItems({
 				subjectId: input.subjectId,
 				limit,
-				cursorId: cursorId ?? null,
+				cursor: cursorOrderId ?? null,
 				backward,
 				search: input.search,
 				userId: caller.id,
 			});
-			const { items, pageInfo } = buildIdCursorPage(rows, limit, backward, hasCursor);
+			const { items, pageInfo } = buildOrderIdCursorPage(rows, limit, backward, hasCursor);
 
 			return {
 				subject: targetSubject,
@@ -116,7 +116,10 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 				throw new DomainError("FORBIDDEN", "Konten ini memerlukan akun premium");
 			}
 
-			const links = await subjectRepository.getPracticeQuestionLinksByContentId(input.contentId);
+			const [links, nextContent] = await Promise.all([
+				subjectRepository.getPracticeQuestionLinksByContentId(input.contentId),
+				subjectRepository.getNextContentBySubjectIdAndOrder(row.subjectId, row.order),
+			]);
 			const questionsById = new Map(
 				(links.length > 0
 					? await questionRepository.getQuestionsWithChoicesByIds(links.map((link) => link.questionId))
@@ -170,6 +173,7 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 						}
 					: null,
 				practiceQuestions: questions.length > 0 ? { questions } : null,
+				nextContent: nextContent ?? null,
 			};
 		},
 

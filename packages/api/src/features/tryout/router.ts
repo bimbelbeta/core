@@ -51,6 +51,14 @@ const history = authed.tryout.history.handler(async ({ context }) =>
 	tryoutService.getAttemptHistory(context.session.user),
 );
 
+const weakestSubtests = authed.tryout.weakestSubtests.handler(async ({ input, context }) =>
+	tryoutService.getWeakestSubtests(input, context.session.user),
+);
+
+const wrongQuestions = authed.tryout.wrongQuestions.handler(async ({ input, context }) =>
+	tryoutService.getWrongQuestions(input, context.session.user),
+);
+
 const result = authed.tryout.result.handler(async ({ input, context }) =>
 	tryoutService.getAttemptResult(input, context.session.user),
 );
@@ -76,6 +84,8 @@ export const tryoutRouter = {
 	submitSubtest,
 	submitTryout,
 	history,
+	weakestSubtests,
+	wrongQuestions,
 	result,
 	ranking,
 	review,

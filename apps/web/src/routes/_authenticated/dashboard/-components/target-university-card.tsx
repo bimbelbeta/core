@@ -1,5 +1,6 @@
-import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
@@ -9,8 +10,7 @@ import { Typography } from "@/components/ui/typography";
 import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { TargetSelectionDialog } from "../../-components/target-selection-dialog";
-
-const UTBK_SCORE_SCALE = 1000;
+import { getAverageScore, getOfficialScores } from "../../tryout/-utils/scores";
 
 export function TargetUniversityCard() {
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -58,21 +58,10 @@ export function TargetUniversityCard() {
 
 	if (!isPending && isTkaOnly) return null;
 
-	const finishedUtbkScores = historyItems
-		.filter(
-			(item) =>
-				item.tryout.category === "utbk" &&
-				item.status === "finished" &&
-				item.attemptNumber === 1 &&
-				item.score !== null &&
-				item.maxScore > 0,
-		)
-		.map((item) => Math.round(((item.score ?? 0) / item.maxScore) * UTBK_SCORE_SCALE));
-	const averageUtbkScore =
-		finishedUtbkScores.length > 0
-			? Math.round(finishedUtbkScores.reduce((sum, score) => sum + score, 0) / finishedUtbkScores.length)
-			: null;
+	const finishedUtbkScores = getOfficialScores(historyItems, "utbk");
+	const averageUtbkScore = getAverageScore(finishedUtbkScores, "utbk");
 	const passingGrade = studyProgram?.averageScore ?? null;
+	const gap = averageUtbkScore === null || passingGrade === null ? null : averageUtbkScore - passingGrade;
 
 	return (
 		<section>
@@ -101,15 +90,25 @@ export function TargetUniversityCard() {
 									? university.name
 									: "Pilih universitas dan program studi untuk membandingkan skormu dengan passing grade."}
 							</Typography>
+							{averageUtbkScore !== null && (
+								<Button
+									variant="link"
+									size="none"
+									render={<Link to="/tryout" search={{ level: "utbk", tab: "hasil" }} />}
+								>
+									Lihat perkembangan
+									<ArrowRightIcon />
+								</Button>
+							)}
 						</>
 					)}
 				</div>
 
 				{(isPending || hasTarget || averageUtbkScore !== null) && (
-					<dl className="grid shrink-0 grid-cols-2 gap-6 border-t pt-4 sm:flex sm:gap-10 sm:border-t-0 sm:pt-0 sm:text-right">
+					<dl className="grid shrink-0 auto-cols-fr grid-flow-col gap-4 border-t pt-4 sm:flex sm:gap-10 sm:border-t-0 sm:pt-0 sm:text-right">
 						<div className="space-y-2">
 							<Typography as="dt" variant="caption" tone="muted">
-								{finishedUtbkScores.length > 0 ? `Rata-rata ${finishedUtbkScores.length} tryout` : "Rata-rata tryout"}
+								Rata-rata
 							</Typography>
 							<dd className="text-metric tabular-nums">
 								{isPending ? (
@@ -135,6 +134,14 @@ export function TargetUniversityCard() {
 										"-"
 									)}
 								</dd>
+							</div>
+						)}
+						{gap !== null && (
+							<div className="space-y-2">
+								<Typography as="dt" variant="caption" tone="muted">
+									{gap < 0 ? "Kurang" : "Lebih"}
+								</Typography>
+								<dd className="text-metric tabular-nums">{formatScore(Math.abs(gap))}</dd>
 							</div>
 						)}
 					</dl>
