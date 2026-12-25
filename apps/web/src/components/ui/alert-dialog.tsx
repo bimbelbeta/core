@@ -5,11 +5,12 @@ import {
 	AlertDialogContent as AlertDialogContentPrimitive,
 	AlertDialogDescription as AlertDialogDescriptionPrimitive,
 	AlertDialogTitle as AlertDialogTitlePrimitive,
-	createConfirm,
 } from "@ui-sdk/react/alert-dialog";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { confirm } from "./confirm";
+import type { ConfirmDialogOptions } from "./confirm";
 import { modalBackdrop, modalBodySurface, modalFooterSurface, modalHeaderSurface, modalSurface } from "./surfaces";
 import type { WithClassName } from "./surfaces";
 
@@ -91,19 +92,6 @@ function AlertDialogCancel({ size = "default", ...props }: ComponentProps<typeof
 	return <AlertDialogClose render={<Button variant="outline" size={size} {...props} />} />;
 }
 
-interface ConfirmDialogOptions {
-	title: string;
-	description?: ReactNode;
-	confirmLabel?: string;
-	cancelLabel?: string;
-	variant?: ComponentProps<typeof Button>["variant"];
-	size?: ComponentProps<typeof Button>["size"];
-	icon?: ReactNode;
-	action?: () => Promise<void> | void;
-}
-
-const confirm = createConfirm<ConfirmDialogOptions>();
-
 function ConfirmHost() {
 	return (
 		<AlertDialogPrimitive controller={confirm.controller} pendingAnnouncement="Memproses...">
@@ -151,7 +139,6 @@ export {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-	confirm,
 	ConfirmHost,
 };
 export { AlertDialog, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";

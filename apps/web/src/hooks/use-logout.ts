@@ -2,7 +2,7 @@ import { SignOutIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { createElement } from "react";
-import { confirm } from "@/components/ui/alert-dialog";
+import { confirm } from "@/components/ui/confirm";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 
