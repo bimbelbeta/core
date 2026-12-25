@@ -1,0 +1,857 @@
+{
+	"panels": [
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"decimals": 2,
+					"unit": "reqps"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 4,
+				"w": 5,
+				"x": 0,
+				"y": 0
+			},
+			"id": 1,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\"}[5m])) or vector(0)",
+					"legendFormat": "",
+					"refId": "A"
+				}
+			],
+			"title": "Request rate",
+			"type": "stat"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"max": 1,
+					"min": 0,
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							},
+							{
+								"color": "orange",
+								"value": 0.01
+							},
+							{
+								"color": "red",
+								"value": 0.05
+							}
+						]
+					},
+					"unit": "percentunit"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 4,
+				"w": 5,
+				"x": 5,
+				"y": 0
+			},
+			"id": 2,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\",http_response_status_code=~\"5..\"}[5m])) / sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\"}[5m])) or vector(0)",
+					"legendFormat": "",
+					"refId": "A"
+				}
+			],
+			"title": "5xx error rate",
+			"type": "stat"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"max": 1,
+					"min": 0,
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							},
+							{
+								"color": "orange",
+								"value": 0.05
+							},
+							{
+								"color": "red",
+								"value": 0.15
+							}
+						]
+					},
+					"unit": "percentunit"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 4,
+				"w": 5,
+				"x": 10,
+				"y": 0
+			},
+			"id": 3,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\",http_response_status_code=~\"4..\"}[5m])) / sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\"}[5m])) or vector(0)",
+					"legendFormat": "",
+					"refId": "A"
+				}
+			],
+			"title": "4xx error rate (excl. bots)",
+			"type": "stat"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"noValue": "No traffic",
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							},
+							{
+								"color": "orange",
+								"value": 500
+							},
+							{
+								"color": "red",
+								"value": 1500
+							}
+						]
+					},
+					"unit": "ms"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 4,
+				"w": 5,
+				"x": 15,
+				"y": 0
+			},
+			"id": 4,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\"}[5m])))",
+					"legendFormat": "",
+					"refId": "A"
+				}
+			],
+			"title": "p95 latency",
+			"type": "stat"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "red",
+								"value": null
+							},
+							{
+								"color": "green",
+								"value": 1
+							}
+						]
+					},
+					"unit": "short"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 4,
+				"w": 4,
+				"x": 20,
+				"y": 0
+			},
+			"id": 5,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "round(sum(increase(traces_spanmetrics_calls_total{span_name=\"cron\"}[1h])) or vector(0))",
+					"legendFormat": "",
+					"refId": "A"
+				}
+			],
+			"title": "Cron runs (1h)",
+			"type": "stat"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "reqps"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 8,
+				"w": 12,
+				"x": 0,
+				"y": 4
+			},
+			"id": 6,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum by (http_response_status_code) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\"}[$__rate_interval]))",
+					"legendFormat": "{{http_response_status_code}}",
+					"refId": "A"
+				}
+			],
+			"title": "Requests by status code",
+			"type": "timeseries"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "ms"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 8,
+				"w": 12,
+				"x": 12,
+				"y": 4
+			},
+			"id": 7,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "histogram_quantile(0.5, sum by (le) (rate(traces_spanmetrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\"}[$__rate_interval])))",
+					"legendFormat": "p50",
+					"refId": "A"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\"}[$__rate_interval])))",
+					"legendFormat": "p95",
+					"refId": "B"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "histogram_quantile(0.99, sum by (le) (rate(traces_spanmetrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\"}[$__rate_interval])))",
+					"legendFormat": "p99",
+					"refId": "C"
+				}
+			],
+			"title": "Latency percentiles (p50 / p95 / p99)",
+			"type": "timeseries"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "reqps"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 8,
+				"w": 12,
+				"x": 0,
+				"y": 12
+			},
+			"id": 8,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route=~\"/rpc/tryout/.*\"}[$__rate_interval]))",
+					"legendFormat": "Tryout",
+					"refId": "A"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route=~\"/api/auth/.*\"}[$__rate_interval]))",
+					"legendFormat": "Auth",
+					"refId": "B"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route=~\"/rpc/(subject|university|userSettings)/.*\"}[$__rate_interval]))",
+					"legendFormat": "Learning & Profile",
+					"refId": "C"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route=~\"/rpc/admin/.*\"}[$__rate_interval]))",
+					"legendFormat": "Admin",
+					"refId": "D"
+				}
+			],
+			"title": "Traffic by area (Student vs Admin)",
+			"type": "timeseries"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short"
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "p95 duration"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "ms"
+							},
+							{
+								"id": "custom.axisPlacement",
+								"value": "right"
+							}
+						]
+					}
+				]
+			},
+			"gridPos": {
+				"h": 8,
+				"w": 12,
+				"x": 12,
+				"y": 12
+			},
+			"id": 9,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum by (status_code) (rate(traces_spanmetrics_calls_total{span_name=\"cron\"}[$__rate_interval])) * 60",
+					"legendFormat": "runs/min ({{status_code}})",
+					"refId": "A"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_duration_milliseconds_bucket{span_name=\"cron\"}[$__rate_interval])))",
+					"legendFormat": "p95 duration",
+					"refId": "B"
+				}
+			],
+			"title": "Scheduled jobs (cron): runs/min & p95 latency",
+			"type": "timeseries"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"links": [
+						{
+							"title": "Filter dashboard to this route",
+							"url": "/d/api-and-tryouts/api-and-tryouts?${__url_time_range}&var-area=.%2A&var-route=${__field.labels.http_route:percentencode}"
+						}
+					],
+					"unit": "reqps"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 9,
+				"w": 8,
+				"x": 0,
+				"y": 20
+			},
+			"id": 10,
+			"options": {
+				"displayMode": "basic",
+				"orientation": "horizontal"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "topk(10, sum by (http_route) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\"}[$__range])))",
+					"instant": true,
+					"legendFormat": "{{http_route}}",
+					"refId": "A"
+				}
+			],
+			"title": "Top 10 busiest routes",
+			"type": "bargauge"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"links": [
+						{
+							"title": "Filter dashboard to this route",
+							"url": "/d/api-and-tryouts/api-and-tryouts?${__url_time_range}&var-area=.%2A&var-route=${__field.labels.http_route:percentencode}"
+						}
+					],
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							},
+							{
+								"color": "orange",
+								"value": 500
+							},
+							{
+								"color": "red",
+								"value": 1500
+							}
+						]
+					},
+					"unit": "ms"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 9,
+				"w": 8,
+				"x": 8,
+				"y": 20
+			},
+			"id": 11,
+			"options": {
+				"displayMode": "basic",
+				"orientation": "horizontal"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "topk(10, histogram_quantile(0.95, sum by (le, http_route) (rate(traces_spanmetrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\"}[$__range]))))",
+					"instant": true,
+					"legendFormat": "{{http_route}}",
+					"refId": "A"
+				}
+			],
+			"title": "Top 10 slowest routes (p95)",
+			"type": "bargauge"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"links": [
+						{
+							"title": "Filter dashboard to this route",
+							"url": "/d/api-and-tryouts/api-and-tryouts?${__url_time_range}&var-area=.%2A&var-route=${__field.labels.http_route:percentencode}"
+						}
+					],
+					"thresholds": {
+						"mode": "absolute",
+						"steps": [
+							{
+								"color": "green",
+								"value": null
+							},
+							{
+								"color": "orange",
+								"value": 5
+							},
+							{
+								"color": "red",
+								"value": 25
+							}
+						]
+					},
+					"unit": "short"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 9,
+				"w": 8,
+				"x": 16,
+				"y": 20
+			},
+			"id": 12,
+			"options": {
+				"displayMode": "basic",
+				"orientation": "horizontal"
+			},
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "topk(10, round(sum by (http_route) (increase(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_response_status_code=~\"[45]..\"}[$__range])))) > 0",
+					"instant": true,
+					"legendFormat": "{{http_route}}",
+					"refId": "A"
+				}
+			],
+			"title": "Top 10 erroring routes (excl. bots)",
+			"type": "bargauge"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "reqps"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 8,
+				"w": 12,
+				"x": 0,
+				"y": 29
+			},
+			"id": 13,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum by (http_route, http_response_status_code) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\",http_route=~\"$route\",http_response_status_code=~\"[45]..\"}[$__rate_interval]))",
+					"legendFormat": "{{http_route}} ({{http_response_status_code}})",
+					"refId": "A"
+				}
+			],
+			"title": "Errors by route & status (excl. bots)",
+			"type": "timeseries"
+		},
+		{
+			"datasource": {
+				"type": "prometheus",
+				"uid": "prometheus"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "reqps"
+				},
+				"overrides": []
+			},
+			"gridPos": {
+				"h": 8,
+				"w": 12,
+				"x": 12,
+				"y": 29
+			},
+			"id": 14,
+			"targets": [
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\"}[$__rate_interval]))",
+					"legendFormat": "Valid API routes",
+					"refId": "A"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route=\"unmatched\"}[$__rate_interval]))",
+					"legendFormat": "Unmatched (bots / 404)",
+					"refId": "B"
+				}
+			],
+			"title": "Valid API vs unmatched (bot / 404) traffic",
+			"type": "timeseries"
+		},
+		{
+			"collapsed": true,
+			"gridPos": {
+				"h": 1,
+				"w": 24,
+				"x": 0,
+				"y": 37
+			},
+			"id": 15,
+			"panels": [
+				{
+					"datasource": {
+						"type": "tempo",
+						"uid": "tempo"
+					},
+					"fieldConfig": {
+						"defaults": {},
+						"overrides": []
+					},
+					"gridPos": {
+						"h": 10,
+						"w": 12,
+						"x": 0,
+						"y": 38
+					},
+					"id": 16,
+					"targets": [
+						{
+							"datasource": {
+								"type": "tempo",
+								"uid": "tempo"
+							},
+							"limit": 20,
+							"query": "{ resource.service.name=\"api\" && kind=server && span.http.route =~ \"${route:pipe}\" }",
+							"queryType": "traceql",
+							"refId": "A",
+							"tableType": "traces"
+						}
+					],
+					"title": "Recent traces (selected route)",
+					"type": "table"
+				},
+				{
+					"datasource": {
+						"type": "tempo",
+						"uid": "tempo"
+					},
+					"fieldConfig": {
+						"defaults": {},
+						"overrides": []
+					},
+					"gridPos": {
+						"h": 10,
+						"w": 12,
+						"x": 12,
+						"y": 38
+					},
+					"id": 17,
+					"targets": [
+						{
+							"datasource": {
+								"type": "tempo",
+								"uid": "tempo"
+							},
+							"limit": 20,
+							"query": "{ resource.service.name=\"api\" && span.rpc.method =~ \"tryout\\\\..*\" && (status=error || duration>300ms) }",
+							"queryType": "traceql",
+							"refId": "A",
+							"tableType": "traces"
+						}
+					],
+					"title": "Slow or failed tryout traces",
+					"type": "table"
+				},
+				{
+					"datasource": {
+						"type": "loki",
+						"uid": "loki"
+					},
+					"fieldConfig": {
+						"defaults": {},
+						"overrides": []
+					},
+					"gridPos": {
+						"h": 9,
+						"w": 24,
+						"x": 0,
+						"y": 48
+					},
+					"id": 18,
+					"options": {
+						"showTime": true,
+						"wrapLogMessage": true
+					},
+					"targets": [
+						{
+							"datasource": {
+								"type": "loki",
+								"uid": "loki"
+							},
+							"expr": "{resource=\"api\", level=~\"error|warn\"}",
+							"refId": "A"
+						}
+					],
+					"title": "API error & warn logs",
+					"type": "logs"
+				}
+			],
+			"title": "Traces & Logs (expand to query Tempo & Loki)",
+			"type": "row"
+		}
+	],
+	"refresh": "1m",
+	"schemaVersion": 41,
+	"tags": ["bimbelbeta", "api", "tryout"],
+	"templating": {
+		"list": [
+			{
+				"current": {
+					"selected": true,
+					"text": "All",
+					"value": ".*"
+				},
+				"includeAll": false,
+				"label": "Area",
+				"multi": false,
+				"name": "area",
+				"options": [
+					{
+						"selected": true,
+						"text": "All",
+						"value": ".*"
+					},
+					{
+						"selected": false,
+						"text": "Tryout",
+						"value": "/rpc/tryout/.*"
+					},
+					{
+						"selected": false,
+						"text": "Auth",
+						"value": "/api/auth/.*"
+					},
+					{
+						"selected": false,
+						"text": "Learning",
+						"value": "/rpc/(subject|university|userSettings)/.*"
+					},
+					{
+						"selected": false,
+						"text": "Admin",
+						"value": "/rpc/admin/.*"
+					}
+				],
+				"query": "All : .*, Tryout : /rpc/tryout/.*, Auth : /api/auth/.*, Learning : /rpc/(subject|university|userSettings)/.*, Admin : /rpc/admin/.*",
+				"type": "custom"
+			},
+			{
+				"allValue": ".+",
+				"current": {
+					"selected": true,
+					"text": ["All"],
+					"value": ["$__all"]
+				},
+				"datasource": {
+					"type": "prometheus",
+					"uid": "prometheus"
+				},
+				"includeAll": true,
+				"label": "Route",
+				"multi": true,
+				"name": "route",
+				"query": {
+					"query": "label_values(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route!=\"unmatched\",http_route=~\"$area\"}, http_route)",
+					"refId": "StandardVariableQuery"
+				},
+				"refresh": 2,
+				"sort": 1,
+				"type": "query"
+			}
+		]
+	},
+	"time": {
+		"from": "now-6h",
+		"to": "now"
+	},
+	"timezone": "Asia/Jakarta",
+	"title": "API & Tryouts",
+	"uid": "api-and-tryouts"
+}
