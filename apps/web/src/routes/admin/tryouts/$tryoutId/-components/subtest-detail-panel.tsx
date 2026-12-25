@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminBackLink } from "@/components/admin/admin-page";
 import { AdminTableRoot } from "@/components/admin/admin-table";
@@ -15,6 +15,7 @@ import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { ScoringMapEditor } from "../../-components/scoring-map-editor";
 import { SubtestQuestionsList } from "../../-components/subtest-questions-list";
+import { SubtestQuestionDialog } from "./subtest-question-dialog";
 
 interface SubtestDetailPanelProps {
 	tryoutId: number;
@@ -31,6 +32,7 @@ interface SubtestDetailPanelProps {
 export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetailPanelProps) {
 	const subtestId = subtest.id;
 	const queryClient = useQueryClient();
+	const navigate = useNavigate({ from: "/admin/tryouts/$tryoutId/" });
 	const [isAttachOpen, setIsAttachOpen] = useState(false);
 
 	const questionsQuery = useQuery(
@@ -47,6 +49,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 
 	const attachMutation = useMutation(
 		orpc.admin.tryout.questionsBulk.bulkAddQuestionsToSubtest.mutationOptions({
+			scope: { id: `attach-subtest-questions-${subtestId}` },
 			onSuccess: (result) => {
 				toast.success(`${result.addedCount} soal ditambahkan ke subtest`);
 				void questionsQuery.refetch();
@@ -189,31 +192,40 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 							subtestId={subtestId}
 							isPending={isPending}
 							isRandom={questionOrder === "random"}
+							onOpen={(questionId) =>
+								void navigate({
+									search: { tab: "subtests", subtest: subtestId, question: questionId },
+									resetScroll: false,
+								})
+							}
 							onRemove={async (questionId) => {
 								await removeMutation.mutateAsync({ subtestId, questionId });
 							}}
 							onReorder={(questionIds) => reorderMutation.mutate({ subtestId, questionIds })}
 						/>
 					</TabsContent>
-					<TabsContent value="skoring">
+					<TabsContent value="skoring" keepMounted>
 						{!isPending && (
 							<ScoringMapEditor
 								subtestId={subtestId}
 								questionCount={questions.length}
 								initialScoringMap={subtestData?.scoringMap}
-								onSaveSuccess={() => subtestQuery.refetch()}
+								onSaveSuccess={async () => {
+									await subtestQuery.refetch();
+								}}
 							/>
 						)}
 					</TabsContent>
 				</Tabs>
 			)}
 
+			<SubtestQuestionDialog subtestId={subtestId} />
+
 			<AdminQuestionPickerDialog
 				open={isAttachOpen}
 				onOpenChange={setIsAttachOpen}
 				title="Tambah soal"
 				attachedIds={questions.map((item) => item.question.id)}
-				isAttaching={attachMutation.isPending}
 				onAttach={async (questionId) => {
 					await attachMutation.mutateAsync({ subtestId, questionIds: [questionId] });
 				}}

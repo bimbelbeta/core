@@ -14,6 +14,13 @@ import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { canPublish } from "../-utils/can-publish";
 import { PublishBlockedDialog } from "./publish-blocked-dialog";
 
+function formatPeriod({ startsAt, endsAt }: { startsAt: Date | null; endsAt: Date | null }) {
+	if (startsAt && endsAt) return `${formatDateMedium(startsAt)} – ${formatDateMedium(endsAt)}`;
+	if (startsAt) return `Mulai ${formatDateMedium(startsAt)}`;
+	if (endsAt) return `Sampai ${formatDateMedium(endsAt)}`;
+	return "Tidak dijadwalkan";
+}
+
 export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 	const { data } = useQuery(orpc.admin.tryout.find.queryOptions({ input: { id: tryoutId } }));
 	const tryout = data?.tryout;
@@ -29,11 +36,7 @@ export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 					<div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 						<AdminStatusLabel status={tryout.status} />
 						<Badge variant="outline">{SUBJECT_CATEGORY_LABELS[tryout.category]}</Badge>
-						<span>
-							{tryout.startsAt && tryout.endsAt
-								? `${formatDateMedium(new Date(tryout.startsAt))} – ${formatDateMedium(new Date(tryout.endsAt))}`
-								: "Tidak dijadwalkan"}
-						</span>
+						<span>{formatPeriod(tryout)}</span>
 					</div>
 				</>
 			) : (

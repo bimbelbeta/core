@@ -13,6 +13,7 @@ import { UnsavedChangesDialog, UnsavedChangesGuard } from "@/components/shared/u
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DialogBody, DialogFooter } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +22,8 @@ import { toast } from "@/components/ui/toast";
 import { ToolbarButton } from "@/components/ui/toolbar";
 import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
-import { hasTiptapContent } from "@/lib/content-text";
+import { hasTiptapContent, isRecord } from "@/lib/content-text";
+import type { BodyOutputs } from "@/lib/orpc";
 import { useSaveQuestion } from "../-hooks/use-save-question";
 import { parseQuestionSnapshot, serializeQuestionSnapshot } from "../-utils/question-clipboard";
 import { ChoicesEditor } from "./choices-editor";
@@ -34,20 +36,29 @@ function scrollToError(element: HTMLElement | null) {
 	element?.scrollIntoView({ block: "center" });
 }
 
-interface EditableQuestion {
-	id: number;
-	type: QuestionType;
-	content: Record<string, unknown>;
-	discussion: Record<string, unknown>;
-	essayCorrectAnswer?: string;
-	tags?: string[];
+const BLANK_CHOICES: Choice[] = CHOICE_CODES.slice(0, 5).map((code, i) => ({
+	id: -(i + 1),
+	code,
+	content: "",
+	isCorrect: false,
+}));
+
+function getChoicesError(questionType: QuestionType, choices: Choice[]) {
+	if (questionType === "essay") return undefined;
+	if (choices.some((choice) => choice.content.trim() === "")) {
+		return "Masih ada pilihan jawaban yang kosong. Isi atau hapus dulu.";
+	}
+	if (!choices.some((choice) => choice.isCorrect)) return "Tandai jawaban yang benar dulu.";
+	return undefined;
 }
 
 interface QuestionFormProps {
-	question?: EditableQuestion;
+	question?: BodyOutputs["admin"]["tryout"]["questions"]["find"]["question"];
 	initialType?: QuestionType;
 	initialChoices?: Choice[];
 	subtestId?: number;
+	/** Renders only the body and footer, for a dialog that has its own header. */
+	inDialog?: boolean;
 	onSuccess: () => void;
 	onCancel: () => void;
 }
@@ -110,6 +121,51 @@ function AnswerEditorSection({
 	);
 }
 
+function QuestionFormLayout({
+	questionId,
+	subtestId,
+	inDialog,
+	onBack,
+	actions,
+	children,
+}: {
+	questionId?: number;
+	subtestId?: number;
+	inDialog?: boolean;
+	onBack: () => void;
+	actions: React.ReactNode;
+	children: React.ReactNode;
+}) {
+	if (inDialog) {
+		return (
+			<>
+				<DialogBody variant="plain">{children}</DialogBody>
+				<DialogFooter className="flex-row *:flex-1 sm:*:flex-none">{actions}</DialogFooter>
+			</>
+		);
+	}
+
+	return (
+		<AdminPageRoot className="max-w-none sm:gap-5">
+			<AdminPageHeader actions={actions}>
+				<AdminBackButton onClick={onBack}>
+					{questionId ? "Kembali ke soal" : subtestId ? "Kembali ke subtest" : "Kembali ke bank soal"}
+				</AdminBackButton>
+				<Typography variant="title" weight="bold">
+					{questionId ? `Edit soal #${questionId}` : "Buat soal"}
+				</Typography>
+				{!questionId && (
+					<Typography variant="body" tone="muted">
+						{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}
+					</Typography>
+				)}
+			</AdminPageHeader>
+
+			<AdminPageContent>{children}</AdminPageContent>
+		</AdminPageRoot>
+	);
+}
+
 function keepSingleCorrect(choices: Choice[]) {
 	const firstCorrectId = choices.find((choice) => choice.isCorrect)?.id;
 	return choices.map((choice) => ({ ...choice, isCorrect: choice.id === firstCorrectId }));
@@ -118,8 +174,9 @@ function keepSingleCorrect(choices: Choice[]) {
 export function QuestionForm({
 	question,
 	initialType = "multiple_choice",
-	initialChoices = [],
+	initialChoices = BLANK_CHOICES,
 	subtestId,
+	inDialog,
 	onSuccess,
 	onCancel,
 }: QuestionFormProps) {
@@ -127,24 +184,28 @@ export function QuestionForm({
 	const [choices, setChoices] = useState<Choice[]>(initialChoices);
 
 	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
-	const [blankChoiceAttempts, setBlankChoiceAttempts] = useState(0);
-	const hasBlankChoice = questionType !== "essay" && choices.some((choice) => choice.content.trim() === "");
+	const [invalidChoiceAttempts, setInvalidChoiceAttempts] = useState(0);
+	const choicesError = getChoicesError(questionType, choices);
 
 	const changeChoices = (nextChoices: Choice[]) => {
 		setChoices(nextChoices);
-		setBlankChoiceAttempts(0);
+		setInvalidChoiceAttempts(0);
 	};
 
 	const changeQuestionType = (nextType: QuestionType) => {
 		setQuestionType(nextType);
-		setBlankChoiceAttempts(0);
+		setInvalidChoiceAttempts(0);
 		if (nextType === "multiple_choice") setChoices(keepSingleCorrect);
 	};
 
 	const { createMutation, updateMutation } = useSaveQuestion({ subtestId, onSuccess });
 
-	const initialContent: Record<string, unknown> | undefined = question?.content;
-	const initialDiscussion: Record<string, unknown> | undefined = question?.discussion;
+	const initialContent: Record<string, unknown> | undefined = isRecord(question?.content)
+		? question.content
+		: undefined;
+	const initialDiscussion: Record<string, unknown> | undefined = isRecord(question?.discussion)
+		? question.discussion
+		: undefined;
 	const initialTags: string[] = question?.tags ?? [];
 
 	const form = useAppForm({
@@ -155,8 +216,8 @@ export function QuestionForm({
 			tags: initialTags,
 		},
 		onSubmit: async ({ value }) => {
-			if (hasBlankChoice) {
-				setBlankChoiceAttempts((attempts) => attempts + 1);
+			if (choicesError) {
+				setInvalidChoiceAttempts((attempts) => attempts + 1);
 				return;
 			}
 			const payload = buildQuestionPayload(questionType, choices, value);
@@ -278,121 +339,102 @@ export function QuestionForm({
 	);
 
 	return (
-		<AdminPageRoot className="max-w-none sm:gap-5">
+		<QuestionFormLayout
+			questionId={question?.id}
+			subtestId={subtestId}
+			inDialog={inDialog}
+			onBack={handleCancel}
+			actions={
+				<>
+					<Button type="button" variant="outline" size="xs" onClick={handleCancel}>
+						Batal
+					</Button>
+					<form.AppForm>
+						<form.SubmitButton form="question-form">{question ? "Simpan perubahan" : "Simpan soal"}</form.SubmitButton>
+					</form.AppForm>
+				</>
+			}
+		>
 			<UnsavedChangesGuard hasChanges={hasChanges} />
 			<UnsavedChangesDialog open={isDiscardOpen} onKeepEditing={() => setIsDiscardOpen(false)} onDiscard={onCancel} />
-			<AdminPageHeader
-				actions={
-					<>
-						<Button type="button" variant="outline" size="xs" onClick={handleCancel}>
-							Batal
-						</Button>
-						<form.AppForm>
-							<form.SubmitButton form="question-form">
-								{question ? "Simpan perubahan" : "Simpan soal"}
-							</form.SubmitButton>
-						</form.AppForm>
-					</>
-				}
-			>
-				<AdminBackButton onClick={handleCancel}>
-					{question ? "Kembali ke soal" : subtestId ? "Kembali ke subtest" : "Kembali ke bank soal"}
-				</AdminBackButton>
-				<Typography variant="title" weight="bold">
-					{question ? `Edit soal #${question.id}` : "Buat soal"}
-				</Typography>
-				{!question && (
-					<Typography variant="body" tone="muted">
-						{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}
-					</Typography>
-				)}
-			</AdminPageHeader>
-
-			<AdminPageContent>
-				<form.AppForm>
-					<form.Form id="question-form" className="flex flex-col gap-5">
-						<Card variant="panel">
-							<AdminSection
-								title={question ? "Edit konten soal" : "Buat konten soal"}
-								actions={<QuestionTypeSwitcher value={questionType} onChange={changeQuestionType} />}
+			<form.AppForm>
+				<form.Form id="question-form" className="flex flex-col gap-5">
+					<Card variant="panel">
+						<AdminSection
+							title="Konten soal *"
+							actions={<QuestionTypeSwitcher value={questionType} onChange={changeQuestionType} />}
+						>
+							<form.Field
+								name="content"
+								validators={{
+									onSubmit: ({ value }) => (hasTiptapContent(value) ? undefined : "Konten soal wajib diisi"),
+								}}
 							>
-								<FieldHeading>Konten soal *</FieldHeading>
-								<form.Field
-									name="content"
-									validators={{
-										onSubmit: ({ value }) => (hasTiptapContent(value) ? undefined : "Konten soal wajib diisi"),
-									}}
-								>
-									{(field) => (
-										<>
-											<TiptapSimpleEditor
-												label="Konten soal"
-												content={field.state.value}
-												onChange={(content) => field.handleChange(content)}
-												toolbarActions={
-													<>
-														<ToolbarButton variant="ghost" size="xs" onClick={() => void copyQuestion()}>
-															<CopyIcon />
-															Salin soal
-														</ToolbarButton>
-														<ToolbarButton variant="ghost" size="xs" onClick={() => void pasteQuestion()}>
-															<ClipboardTextIcon />
-															Tempel soal
-														</ToolbarButton>
-													</>
-												}
-											/>
-											<FieldError ref={scrollToError} errors={field.state.meta.errors} />
-										</>
-									)}
-								</form.Field>
-							</AdminSection>
-
-							<AnswerEditorSection
-								questionType={questionType}
-								choices={choices}
-								essayField={essayField}
-								onChoicesChange={changeChoices}
-							/>
-							{blankChoiceAttempts > 0 && hasBlankChoice && (
-								<FieldError
-									key={blankChoiceAttempts}
-									ref={scrollToError}
-									errors={["Masih ada pilihan jawaban yang kosong. Isi atau hapus dulu."]}
-								/>
-							)}
-						</Card>
-
-						<Card variant="panel">
-							<AdminSection title="Pembahasan" description="Tampil untuk peserta setelah soal selesai.">
-								<form.Field name="discussion">
-									{(field) => (
+								{(field) => (
+									<>
 										<TiptapSimpleEditor
-											label="Pembahasan"
+											label="Konten soal"
 											content={field.state.value}
 											onChange={(content) => field.handleChange(content)}
+											toolbarActions={
+												<>
+													<ToolbarButton variant="ghost" size="xs" onClick={() => void copyQuestion()}>
+														<CopyIcon />
+														Salin soal
+													</ToolbarButton>
+													<ToolbarButton variant="ghost" size="xs" onClick={() => void pasteQuestion()}>
+														<ClipboardTextIcon />
+														Tempel soal
+													</ToolbarButton>
+												</>
+											}
 										/>
-									)}
-								</form.Field>
-							</AdminSection>
-						</Card>
-						<Card variant="panel">
-							<AdminSection title="Tags" description="Memudahkan penyaringan di bank soal.">
-								<form.Field name="tags">
-									{(field) => (
-										<TagInput
-											value={field.state.value}
-											onChange={(tags) => field.handleChange(tags)}
-											placeholder="Tambah tag..."
-											maxLength={10}
-										/>
-									)}
-								</form.Field>
-							</AdminSection>
-						</Card>
-					</form.Form>
-				</form.AppForm>
-			</AdminPageContent>
-		</AdminPageRoot>
+										<FieldError ref={scrollToError} errors={field.state.meta.errors} />
+									</>
+								)}
+							</form.Field>
+						</AdminSection>
+
+						<AnswerEditorSection
+							questionType={questionType}
+							choices={choices}
+							essayField={essayField}
+							onChoicesChange={changeChoices}
+						/>
+						{invalidChoiceAttempts > 0 && choicesError && (
+							<FieldError key={invalidChoiceAttempts} ref={scrollToError} errors={[choicesError]} />
+						)}
+					</Card>
+
+					<Card variant="panel">
+						<AdminSection title="Pembahasan" description="Tampil untuk peserta setelah soal selesai.">
+							<form.Field name="discussion">
+								{(field) => (
+									<TiptapSimpleEditor
+										label="Pembahasan"
+										content={field.state.value}
+										onChange={(content) => field.handleChange(content)}
+									/>
+								)}
+							</form.Field>
+						</AdminSection>
+					</Card>
+					<Card variant="panel">
+						<AdminSection title="Tags" description="Memudahkan penyaringan di bank soal.">
+							<form.Field name="tags">
+								{(field) => (
+									<TagInput
+										value={field.state.value}
+										onChange={(tags) => field.handleChange(tags)}
+										placeholder="Tambah tag..."
+										maxLength={10}
+									/>
+								)}
+							</form.Field>
+						</AdminSection>
+					</Card>
+				</form.Form>
+			</form.AppForm>
+		</QuestionFormLayout>
 	);
 }

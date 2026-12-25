@@ -9,6 +9,8 @@ import useCountdown from "../-hooks/use-countdown";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { QuestionGridToggle } from "./question-grid";
 
+const ONE_MINUTE_MS = 60_000;
+
 function SubtestCountdownBadge() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
@@ -18,12 +20,15 @@ function SubtestCountdownBadge() {
 		}),
 	);
 	const deadline = data?.currentSubtest?.deadline ?? null;
-	const { hours, minutes, seconds, isExpired } = useCountdown(deadline);
+	const { hours, minutes, seconds, remainingMs } = useCountdown(deadline);
 
 	if (!deadline) return null;
 
 	return (
-		<Badge size="lg" variant={isExpired ? "danger" : "outline"}>
+		<Badge
+			size="lg"
+			variant={remainingMs <= ONE_MINUTE_MS ? "danger" : remainingMs <= 5 * ONE_MINUTE_MS ? "warning" : "outline"}
+		>
 			Sisa waktu:
 			<span className="font-semibold tabular-nums">
 				{hours}:{minutes}:{seconds}
@@ -71,7 +76,7 @@ export function QuestionHeader() {
 					</Badge>
 					<SubtestCountdownBadge />
 					<div className="max-sm:hidden">
-						<QuestionGridToggle />
+						<QuestionGridToggle size="xs" />
 					</div>
 				</div>
 			</div>

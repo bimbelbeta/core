@@ -1,4 +1,5 @@
 import { useBlocker } from "@tanstack/react-router";
+import type { ShouldBlockFn } from "@tanstack/react-router";
 import {
 	AlertDialog,
 	AlertDialogBody,
@@ -32,7 +33,7 @@ export function UnsavedChangesDialog({
 					<AlertDialogTitle>Buang perubahan?</AlertDialogTitle>
 				</AlertDialogHeader>
 				<AlertDialogBody>
-					<AlertDialogDescription>Perubahan di halaman ini belum disimpan.</AlertDialogDescription>
+					<AlertDialogDescription>Perubahan yang belum disimpan akan hilang.</AlertDialogDescription>
 				</AlertDialogBody>
 				<AlertDialogFooter>
 					<AlertDialogCancel size="xs">Lanjut mengedit</AlertDialogCancel>
@@ -45,10 +46,19 @@ export function UnsavedChangesDialog({
 	);
 }
 
-/** Asks before any navigation, including a tab change or closing the page, while `hasChanges` returns true. */
-export function UnsavedChangesGuard({ hasChanges }: { hasChanges: () => boolean }) {
+/**
+ * Asks before any navigation, including a tab change or closing the page, while `hasChanges` returns true.
+ * `isLeaving` lets a navigation that keeps the form on the page through.
+ */
+export function UnsavedChangesGuard({
+	hasChanges,
+	isLeaving = () => true,
+}: {
+	hasChanges: () => boolean;
+	isLeaving?: (next: Parameters<ShouldBlockFn>[0]["next"]) => boolean;
+}) {
 	const blocker = useBlocker({
-		shouldBlockFn: hasChanges,
+		shouldBlockFn: ({ next }) => hasChanges() && isLeaving(next),
 		enableBeforeUnload: hasChanges,
 		withResolver: true,
 	});

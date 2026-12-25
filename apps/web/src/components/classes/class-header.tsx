@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
+import { getLastSearch } from "@/lib/last-search";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { Badge } from "../ui/badge";
 
@@ -19,7 +20,10 @@ type SubjectHeaderProps = {
 
 function ClassBackButton({ category }: { category?: SubjectCategory }) {
 	return (
-		<Button variant="outline-secondary" render={<Link to="/classes" search={category ? { category } : undefined} />}>
+		<Button
+			variant="outline-secondary"
+			render={<Link to="/classes" search={getLastSearch("/classes") ?? (category ? { category } : undefined)} />}
+		>
 			<ArrowLeftIcon weight="bold" />
 			Kembali ke kelas
 		</Button>

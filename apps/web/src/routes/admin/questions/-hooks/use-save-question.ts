@@ -33,10 +33,11 @@ export function useSaveQuestion({ subtestId, onSuccess }: { subtestId?: number; 
 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.questions.update.mutationOptions({
-			onSuccess: () => {
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.key() });
+			onSuccess: async () => {
 				void queryClient.invalidateQueries({ queryKey: orpc.admin.content.listPracticeQuestions.key() });
 				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
+				// Leaving the form earlier would show the old question, and editing again would start from it.
+				await queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.key() });
 				toast.success("Soal berhasil diperbarui");
 				onSuccess();
 			},

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
 	AdminTable,
 	AdminTableBody,
@@ -11,6 +12,10 @@ import { ComplexChoiceEditRow } from "./complex-choice-edit-row";
 import { CHOICE_CODES } from "./types";
 import type { Choice } from "./types";
 
+function focusInput(input: HTMLInputElement | null) {
+	input?.focus();
+}
+
 export function ChoicesEditor({
 	complex,
 	choices,
@@ -20,10 +25,14 @@ export function ChoicesEditor({
 	choices: Choice[];
 	onChange: (choices: Choice[]) => void;
 }) {
+	const [addedId, setAddedId] = useState<number | null>(null);
+
 	const addChoice = () => {
 		const nextCode = CHOICE_CODES[choices.length];
 		if (nextCode) {
-			onChange([...choices, { id: -Date.now(), code: nextCode, content: "", isCorrect: false }]);
+			const id = -Date.now();
+			setAddedId(id);
+			onChange([...choices, { id, code: nextCode, content: "", isCorrect: false }]);
 		}
 	};
 
@@ -56,6 +65,7 @@ export function ChoicesEditor({
 							{choices.map((choice) => (
 								<ComplexChoiceEditRow
 									key={choice.id}
+									inputRef={choice.id === addedId ? focusInput : undefined}
 									choice={choice}
 									onUpdate={(content, isCorrect) => updateChoice(choice.id, content, isCorrect)}
 									onDelete={() => deleteChoice(choice.id)}
@@ -69,6 +79,7 @@ export function ChoicesEditor({
 					{choices.map((choice) => (
 						<ChoiceEditItem
 							key={choice.id}
+							inputRef={choice.id === addedId ? focusInput : undefined}
 							choice={choice}
 							onUpdate={(content, isCorrect) => updateChoice(choice.id, content, isCorrect)}
 							onDelete={() => deleteChoice(choice.id)}

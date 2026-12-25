@@ -27,6 +27,7 @@ const TRYOUT_TABS = ["settings", "subtests", "attempts", "access"] as const;
 const searchSchema = type({
 	"tab?": type.enumerated(...TRYOUT_TABS),
 	"subtest?": "number",
+	"question?": "number",
 });
 
 export const Route = createFileRoute("/admin/tryouts/$tryoutId/")({

@@ -1,6 +1,6 @@
 import { CaretLeftIcon, CaretRightIcon, TrophyIcon } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState, InlineError } from "@/components/shared/error-state";
@@ -49,7 +49,8 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	const officialAttempts = new Map(
 		history?.filter((attempt) => attempt.attemptNumber === 1).map((attempt) => [attempt.tryout.id, attempt]),
 	);
-	const [selectedTryoutId, setSelectedTryoutId] = useState<number | null>(null);
+	const { tryout: selectedTryoutId } = useSearch({ from: "/_authenticated/tryout/" });
+	const navigate = useNavigate();
 	const tryout = finished.find((item) => item.id === selectedTryoutId) ?? finished[0];
 
 	if (isPending) {
@@ -121,7 +122,17 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	return (
 		<section className="flex flex-col gap-4">
 			{finished.length > 1 && (
-				<Select value={tryout.id.toString()} onValueChange={(value) => setSelectedTryoutId(Number(value))}>
+				<Select
+					value={tryout.id.toString()}
+					onValueChange={(value) =>
+						void navigate({
+							to: "/tryout",
+							search: { level, tab: "ranking", tryout: Number(value) },
+							replace: true,
+							resetScroll: false,
+						})
+					}
+				>
 					<SelectTrigger aria-label="Pilih tryout" className="w-full sm:w-80">
 						<SelectValue />
 					</SelectTrigger>

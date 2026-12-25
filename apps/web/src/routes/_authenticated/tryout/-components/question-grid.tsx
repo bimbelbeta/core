@@ -1,5 +1,6 @@
 import { ListIcon, XCircleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
@@ -9,7 +10,7 @@ import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { isAnswered } from "../-utils/answers";
 
-export function QuestionGridToggle() {
+export function QuestionGridToggle({ size }: Pick<ComponentProps<typeof Button>, "size">) {
 	const [isOpen, setIsOpen] = useState(false);
 	const { questions } = useExamQuestions();
 
@@ -17,7 +18,7 @@ export function QuestionGridToggle() {
 
 	return (
 		<Popover open={isOpen} onOpenChange={setIsOpen}>
-			<PopoverTrigger render={<Button size="xs" />}>
+			<PopoverTrigger render={<Button size={size} />}>
 				<ListIcon className="size-5" />
 				Daftar soal
 			</PopoverTrigger>

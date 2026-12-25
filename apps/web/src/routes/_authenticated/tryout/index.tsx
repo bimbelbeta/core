@@ -11,13 +11,14 @@ import { TryoutTabs } from "./-components/tryout-tabs";
 
 const LevelSchema = type('"tka" | "utbk"');
 const TabSchema = type('"guideline" | "daftar" | "passing-grade" | "ranking" | "hasil"');
-const searchSchema = type({ "level?": LevelSchema, "tab?": TabSchema });
+const searchSchema = type({ "level?": LevelSchema, "tab?": TabSchema, "tryout?": "number" });
 
 export const Route = createFileRoute("/_authenticated/tryout/")({
 	component: RouteComponent,
 	validateSearch: (search): typeof searchSchema.infer => ({
 		level: LevelSchema.allows(search.level) ? search.level : undefined,
 		tab: TabSchema.allows(search.tab) ? search.tab : undefined,
+		tryout: typeof search.tryout === "number" ? search.tryout : undefined,
 	}),
 });
 

@@ -11,6 +11,7 @@ const useCountdown = (targetDate: CountdownTarget) => {
 
 	return {
 		...getReturnValues(remainingMs),
+		remainingMs,
 		isExpired: targetDate !== null && remainingMs === 0,
 	};
 };

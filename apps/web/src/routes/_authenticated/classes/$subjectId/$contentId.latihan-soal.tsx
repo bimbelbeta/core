@@ -43,27 +43,34 @@ function RouteComponent() {
 						key={practiceQuestion.questionId}
 						questionNumber={index + 1}
 						totalQuestions={questions.length}
-						answerTitle={practiceQuestion.type === "essay" ? "Kunci jawaban" : "Jawaban"}
-						question={<TiptapRenderer className="mt-4" content={practiceQuestion.question} />}
+						question={
+							<>
+								<TiptapRenderer className="mt-4" content={practiceQuestion.question} />
+								{practiceQuestion.answers && practiceQuestion.answers.length > 0 && (
+									<ul className="mt-3 space-y-2">
+										{practiceQuestion.answers.map((answer) => (
+											<li key={answer.id}>
+												{answer.code}. {answer.content}
+											</li>
+										))}
+									</ul>
+								)}
+							</>
+						}
 						answer={
 							<div className="space-y-3">
-								{practiceQuestion.answers && practiceQuestion.answers.length > 0 && (
-									<div className="space-y-2">
-										{practiceQuestion.answers.map((answer) => (
-											<Typography key={answer.id} tone={answer.isCorrect ? "success" : "muted"}>
-												<span className={answer.isCorrect ? "font-semibold" : undefined}>
-													{answer.code}. {answer.content}
-													{answer.isCorrect && " ✓"}
-												</span>
-											</Typography>
-										))}
-									</div>
-								)}
+								{practiceQuestion.answers
+									?.filter((answer) => answer.isCorrect)
+									.map((answer) => (
+										<Typography key={answer.id} tone="success" weight="medium">
+											{answer.code}. {answer.content}
+										</Typography>
+									))}
 								{(!practiceQuestion.answers || practiceQuestion.answers.length === 0) &&
 									practiceQuestion.type === "essay" &&
 									practiceQuestion.essayCorrectAnswer && (
-										<Typography>
-											Kunci jawaban: <span className="font-semibold">{practiceQuestion.essayCorrectAnswer}</span>
+										<Typography tone="success" weight="medium">
+											{practiceQuestion.essayCorrectAnswer}
 										</Typography>
 									)}
 								{Boolean(practiceQuestion.discussion) && (

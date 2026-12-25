@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
+import { getLastSearch } from "@/lib/last-search";
 import { cn } from "@/lib/utils";
 
 function AdminPageRoot({ className, ...props }: ComponentProps<"div">) {
@@ -42,7 +43,11 @@ function AdminBackLink({
 	...props
 }: Omit<LinkComponentProps<"a">, "children"> & { children: ReactNode }) {
 	return (
-		<Link className={cn(adminBackLinkClassName, className)} {...props}>
+		<Link
+			className={cn(adminBackLinkClassName, className)}
+			search={props.to ? getLastSearch(props.to) : undefined}
+			{...props}
+		>
 			<ArrowLeftIcon className="size-3" />
 			{children}
 		</Link>

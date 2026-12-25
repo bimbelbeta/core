@@ -41,9 +41,9 @@ const dayClassName = cn(
 	"data-disabled:text-muted-foreground/50 data-disabled:pointer-events-none data-unavailable:line-through",
 );
 
-function MonthGrid({ offset }: { offset?: number }) {
+function MonthGrid() {
 	return (
-		<CalendarGrid offset={offset} className="in-sheet:w-full border-separate border-spacing-x-0 border-spacing-y-0.5">
+		<CalendarGrid className="in-sheet:w-full border-separate border-spacing-x-0 border-spacing-y-0.5">
 			<CalendarWeekdays className="text-muted-foreground text-xs font-normal">
 				{(index) => <CalendarWeekday index={index} className="size-8 font-normal" />}
 			</CalendarWeekdays>
@@ -52,7 +52,7 @@ function MonthGrid({ offset }: { offset?: number }) {
 	);
 }
 
-function PickerContent({ months }: { months: number }) {
+function PickerContent() {
 	return (
 		<DatePickerContent align="end" sideOffset={8} className={cn(popupSurface, "p-3")}>
 			<div className="mb-2 flex items-center justify-between gap-2">
@@ -64,11 +64,7 @@ function PickerContent({ months }: { months: number }) {
 					<CaretRightIcon />
 				</CalendarNext>
 			</div>
-			<div className="flex flex-col gap-4 md:flex-row md:items-start">
-				{Array.from({ length: months }, (_, offset) => (
-					<MonthGrid key={offset} offset={offset} />
-				))}
-			</div>
+			<MonthGrid />
 		</DatePickerContent>
 	);
 }
@@ -86,9 +82,12 @@ function DatePicker({
 	value,
 	onValueChange,
 	placeholder,
+	label,
 	className,
 	...props
 }: PickerProps & {
+	/** For a picker without a visible label of its own. */
+	label?: string;
 	value: string | null;
 	onValueChange: (value: string | null) => void;
 	placeholder?: string;
@@ -102,40 +101,9 @@ function DatePicker({
 			onValueChange={(next) => onValueChange(typeof next === "string" ? next : null)}
 			className={cn(fieldClassName, className)}
 		>
-			<DatePickerInput id={id} placeholder={placeholder} className={inputClassName} />
+			<DatePickerInput id={id} aria-label={label} placeholder={placeholder} className={inputClassName} />
 			<PickerTrigger />
-			<PickerContent months={1} />
-		</DatePickerPrimitive>
-	);
-}
-
-function DateRangePicker({
-	id,
-	value,
-	onValueChange,
-	className,
-	...props
-}: PickerProps & {
-	value: [string, string] | null;
-	onValueChange: (value: [string, string] | null) => void;
-}) {
-	return (
-		<DatePickerPrimitive
-			locale="id-ID"
-			presentation="auto"
-			months={2}
-			pageBy="page"
-			{...props}
-			mode="range"
-			value={value}
-			onValueChange={(next) => onValueChange(Array.isArray(next) ? next : null)}
-			className={cn(fieldClassName, className)}
-		>
-			<DatePickerInput id={id} aria-label="Tanggal mulai" placeholder="Mulai" className={inputClassName} />
-			<span className="text-muted-foreground">–</span>
-			<DatePickerInput end aria-label="Tanggal selesai" placeholder="Selesai" className={inputClassName} />
-			<PickerTrigger />
-			<PickerContent months={2} />
+			<PickerContent />
 		</DatePickerPrimitive>
 	);
 }
@@ -189,4 +157,4 @@ function DateTimePicker({
 	);
 }
 
-export { DatePicker, DateRangePicker, DateTimePicker };
+export { DatePicker, DateTimePicker };

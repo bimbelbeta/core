@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
 import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import { Button } from "@/components/ui/button";
-import { DateRangePicker, toISODate } from "@/components/ui/date-picker";
+import { toISODate } from "@/components/ui/date-picker";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
@@ -16,6 +16,8 @@ import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { canPublish } from "../../-utils/can-publish";
+import { TryoutPeriodPicker } from "../../../-components/tryout-period-picker";
+import type { TryoutPeriod } from "../../../-components/tryout-period-picker";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
 import { PublishBlockedDialog } from "../publish-blocked-dialog";
 
@@ -40,15 +42,16 @@ const statusHints: Record<TryoutStatusValue, string> = {
 
 export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) {
 	const formValues = useMemo(() => {
-		const startsAt = toISODate(tryout.startsAt ? new Date(tryout.startsAt) : null);
-		const endsAt = toISODate(tryout.endsAt ? new Date(tryout.endsAt) : null);
-		const dateRange: [string, string] | null = startsAt && endsAt ? [startsAt, endsAt] : null;
+		const period: TryoutPeriod = {
+			startsAt: toISODate(tryout.startsAt) ?? null,
+			endsAt: toISODate(tryout.endsAt) ?? null,
+		};
 		return {
 			title: tryout.title,
 			description: tryout.description ?? "",
 			category: tryout.category,
 			status: tryout.status,
-			dateRange,
+			period,
 		};
 	}, [tryout.category, tryout.description, tryout.endsAt, tryout.startsAt, tryout.status, tryout.title]);
 
@@ -90,8 +93,8 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 				description: value.description,
 				category: value.category,
 				status: value.status,
-				startsAt: value.dateRange ? localDateFromISO(value.dateRange[0]).toISOString() : "",
-				endsAt: value.dateRange ? localEndOfDayFromISO(value.dateRange[1]).toISOString() : "",
+				startsAt: value.period.startsAt ? localDateFromISO(value.period.startsAt).toISOString() : "",
+				endsAt: value.period.endsAt ? localEndOfDayFromISO(value.period.endsAt).toISOString() : "",
 			});
 		},
 		validators: {
@@ -113,8 +116,8 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 			prev.description !== formValues.description ||
 			prev.category !== formValues.category ||
 			prev.status !== formValues.status ||
-			prev.dateRange?.[0] !== formValues.dateRange?.[0] ||
-			prev.dateRange?.[1] !== formValues.dateRange?.[1];
+			prev.period.startsAt !== formValues.period.startsAt ||
+			prev.period.endsAt !== formValues.period.endsAt;
 
 		if (hasChanged) {
 			prevFormValuesRef.current = formValues;
@@ -163,14 +166,14 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 								)}
 							</form.AppField>
 
-							<form.Field name="dateRange">
+							<form.Field name="period">
 								{(field) => (
 									<AdminFieldRow
 										label="Periode tryout"
 										optional
 										hint="Kosongkan untuk membuat tryout tersedia segera atau tanpa batas waktu"
 									>
-										<DateRangePicker value={field.state.value} onValueChange={field.handleChange} />
+										<TryoutPeriodPicker value={field.state.value} onChange={field.handleChange} />
 									</AdminFieldRow>
 								)}
 							</form.Field>

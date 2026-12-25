@@ -4,7 +4,6 @@ import { type } from "arktype";
 import { useState } from "react";
 import { AdminCreateDialog } from "@/components/admin/admin-create-dialog";
 import { AdminFieldRow } from "@/components/admin/admin-page";
-import { DateRangePicker } from "@/components/ui/date-picker";
 import { DialogBody, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
@@ -12,6 +11,8 @@ import { getErrorMessage } from "@/lib/error-message";
 import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
+import { TryoutPeriodPicker } from "./tryout-period-picker";
+import type { TryoutPeriod } from "./tryout-period-picker";
 
 const tryoutSchema = type({
 	title: "string >= 1",
@@ -25,6 +26,8 @@ const defaultValues: typeof tryoutSchema.infer = {
 	category: "utbk",
 };
 
+const EMPTY_PERIOD: TryoutPeriod = { startsAt: null, endsAt: null };
+
 export function AddTryoutDialog({
 	open,
 	onOpenChange,
@@ -34,7 +37,7 @@ export function AddTryoutDialog({
 	onOpenChange: (open: boolean) => void;
 	onSuccess: () => void;
 }) {
-	const [dateRange, setDateRange] = useState<[string, string] | null>(null);
+	const [period, setPeriod] = useState(EMPTY_PERIOD);
 
 	const form = useAppForm({
 		defaultValues,
@@ -43,8 +46,8 @@ export function AddTryoutDialog({
 				title: value.title,
 				description: value.description || undefined,
 				category: value.category,
-				startsAt: dateRange ? localDateFromISO(dateRange[0]).toISOString() : undefined,
-				endsAt: dateRange ? localEndOfDayFromISO(dateRange[1]).toISOString() : undefined,
+				startsAt: period.startsAt ? localDateFromISO(period.startsAt).toISOString() : undefined,
+				endsAt: period.endsAt ? localEndOfDayFromISO(period.endsAt).toISOString() : undefined,
 			});
 		},
 		validators: {
@@ -57,7 +60,7 @@ export function AddTryoutDialog({
 			onSuccess: () => {
 				toast.success("Tryout berhasil dibuat");
 				form.reset();
-				setDateRange(null);
+				setPeriod(EMPTY_PERIOD);
 				onSuccess();
 				onOpenChange(false);
 			},
@@ -84,7 +87,7 @@ export function AddTryoutDialog({
 							)}
 						</form.AppField>
 						<AdminFieldRow label="Periode tryout">
-							<DateRangePicker value={dateRange} onValueChange={setDateRange} />
+							<TryoutPeriodPicker value={period} onChange={setPeriod} />
 						</AdminFieldRow>
 					</DialogBody>
 

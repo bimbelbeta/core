@@ -2,6 +2,7 @@ import { ArrowCounterClockwiseIcon, ArrowRightIcon, ClipboardTextIcon, FloppyDis
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminSection } from "@/components/admin/admin-page";
+import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { toast } from "@/components/ui/toast";
@@ -15,7 +16,7 @@ interface ScoringMapEditorProps {
 	subtestId: number;
 	questionCount: number;
 	initialScoringMap: Record<string, number> | null | undefined;
-	onSaveSuccess?: () => void;
+	onSaveSuccess: () => Promise<void>;
 }
 
 export function ScoringMapEditor({
@@ -24,27 +25,24 @@ export function ScoringMapEditor({
 	initialScoringMap,
 	onSaveSuccess,
 }: ScoringMapEditorProps) {
-	const [scores, setScores] = useState<Record<string, string>>(() => {
-		const initial: Record<string, string> = {};
-		for (let i = 1; i <= questionCount; i++) {
-			const key = String(i);
-			initial[key] = initialScoringMap?.[key]?.toString() ?? "";
-		}
-		return initial;
-	});
+	const [scores, setScores] = useState<Record<string, string>>(() =>
+		Object.fromEntries(Object.entries(initialScoringMap ?? {}).map(([key, score]) => [key, String(score)])),
+	);
 	const [isPasteDialogOpen, setIsPasteDialogOpen] = useState(false);
 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.subtest.update.mutationOptions({
 			meta: saveStatusMeta,
-			onSuccess: () => {
-				onSaveSuccess?.();
-			},
+			onSuccess: onSaveSuccess,
 			onError: (err) => {
 				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
+
+	const scoreKeys = Array.from({ length: questionCount }, (_, i) => String(i + 1));
+	const hasChanges = () =>
+		scoreKeys.some((key) => (scores[key]?.trim() ?? "") !== (initialScoringMap?.[key]?.toString() ?? ""));
 
 	const linearScore = (correctCount: number) => Math.round((correctCount / questionCount) * MAX_SCORE);
 
@@ -71,7 +69,8 @@ export function ScoringMapEditor({
 		const scoringMap: Record<string, number> = {};
 		const invalidKeys: string[] = [];
 
-		for (const [key, value] of Object.entries(scores)) {
+		for (const key of scoreKeys) {
+			const value = scores[key] ?? "";
 			const trimmed = value.trim();
 			if (trimmed === "") continue;
 
@@ -114,7 +113,7 @@ export function ScoringMapEditor({
 		setScores(empty);
 	};
 
-	const hasAnyScore = Object.values(scores).some((value) => value.trim() !== "");
+	const hasAnyScore = scoreKeys.some((key) => scores[key]?.trim());
 
 	if (questionCount === 0) {
 		return (
@@ -130,6 +129,10 @@ export function ScoringMapEditor({
 			title="Skoring manual"
 			description="Atur skor untuk tiap jumlah jawaban benar. Kosongkan untuk memakai rumus linear (benar/total × 1000)."
 		>
+			<UnsavedChangesGuard
+				hasChanges={hasChanges}
+				isLeaving={(next) => !("subtest" in next.search && next.search.subtest === subtestId)}
+			/>
 			<div className="flex w-full max-w-220 flex-col gap-3">
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<div className="text-muted-foreground text-meta flex items-center gap-1.5">
@@ -144,8 +147,8 @@ export function ScoringMapEditor({
 				</div>
 
 				<div className="grid-cols-auto-fit-24 grid gap-2">
-					{Array.from({ length: questionCount }, (_, i) => i + 1).map((num) => {
-						const key = String(num);
+					{scoreKeys.map((key) => {
+						const num = Number(key);
 						return (
 							<InputGroup key={key} className="h-8">
 								<InputGroupAddon>{num}</InputGroupAddon>
