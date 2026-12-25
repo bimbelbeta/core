@@ -34,9 +34,12 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { FileInput, FileInputTrigger } from "@/components/ui/file-input";
+import type { FileRejection } from "@/components/ui/file-input";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
+import { Toggle, ToggleGroup } from "@/components/ui/toggle";
+import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { TIPTAP_EXTENSIONS } from "./extensions";
@@ -61,32 +64,35 @@ const HIGHLIGHT_COLORS = [
 
 const HEADING_LEVELS = [1, 2, 3, 4] as const;
 
-function ToolbarButton({
-	active,
-	disabled,
+const ALIGNMENTS = [
+	{ value: "left", label: "Rata kiri", icon: TextAlignLeftIcon },
+	{ value: "center", label: "Rata tengah", icon: TextAlignCenterIcon },
+	{ value: "right", label: "Rata kanan", icon: TextAlignRightIcon },
+	{ value: "justify", label: "Rata kiri-kanan", icon: TextAlignJustifyIcon },
+] as const;
+
+function FormatToggle({
+	pressed,
 	label,
-	onClick,
+	onToggle,
 	children,
 }: {
-	active?: boolean;
-	disabled?: boolean;
+	pressed: boolean;
 	label: string;
-	onClick: () => void;
+	onToggle: () => void;
 	children: React.ReactNode;
 }) {
 	return (
-		<Button
-			type="button"
+		<Toggle
 			variant="ghost"
 			size="icon-xs"
 			aria-label={label}
 			title={label}
-			disabled={disabled}
-			onClick={onClick}
-			className={cn(active && "bg-muted text-foreground")}
+			pressed={pressed}
+			onPressedChange={onToggle}
 		>
 			{children}
-		</Button>
+		</Toggle>
 	);
 }
 
@@ -95,14 +101,14 @@ type ImageSubmitState =
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
-async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
-	if (!file.type.startsWith("image/")) {
-		return { ok: false, error: "File harus berupa gambar." };
-	}
-	if (file.size > MAX_IMAGE_SIZE_BYTES) {
-		return { ok: false, error: "Ukuran gambar maksimal 5 MB." };
-	}
+function getImageRejectionMessage(rejected: readonly FileRejection[]): string {
+	const reasons = rejected[0]?.reasons ?? [];
+	if (reasons.includes("file-type")) return "File harus berupa gambar.";
+	if (reasons.includes("file-too-large")) return "Ukuran gambar maksimal 5 MB.";
+	return "File gambar tidak valid.";
+}
 
+async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
 	const upload = await orpc.admin.tryout.questions.createImageUpload
 		.call({ name: file.name, size: file.size, type: file.type })
 		.catch(() => undefined);
@@ -126,20 +132,14 @@ async function uploadQuestionImage(file: File): Promise<{ ok: true; url: string 
 function HighlightPopover({ editor }: { editor: Editor }) {
 	return (
 		<Popover>
-			<PopoverTrigger
-				render={
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-xs"
-						aria-label="Highlight"
-						title="Highlight"
-						className={cn(editor.isActive("highlight") && "bg-muted text-foreground")}
-					/>
-				}
+			<ToolbarButton
+				render={<PopoverTrigger />}
+				aria-label="Highlight"
+				title="Highlight"
+				className={cn(editor.isActive("highlight") && "bg-muted text-foreground")}
 			>
 				<HighlighterIcon />
-			</PopoverTrigger>
+			</ToolbarButton>
 			<PopoverContent className="flex w-auto items-center gap-1.5 p-2">
 				{HIGHLIGHT_COLORS.map((color) => (
 					<button
@@ -191,20 +191,14 @@ function LinkPopover({ editor }: { editor: Editor }) {
 				}
 			}}
 		>
-			<PopoverTrigger
-				render={
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-xs"
-						aria-label="Link"
-						title="Link"
-						className={cn(editor.isActive("link") && "bg-muted text-foreground")}
-					/>
-				}
+			<ToolbarButton
+				render={<PopoverTrigger />}
+				aria-label="Link"
+				title="Link"
+				className={cn(editor.isActive("link") && "bg-muted text-foreground")}
 			>
 				<LinkIcon />
-			</PopoverTrigger>
+			</ToolbarButton>
 			<PopoverContent className="flex w-72 items-center gap-1.5 p-2">
 				<Input
 					type="url"
@@ -246,7 +240,6 @@ function ImagePopover({ editor }: { editor: Editor }) {
 	const [imageUrl, setImageUrl] = useState("");
 	const [imageSubmitState, setImageSubmitState] = useState<ImageSubmitState>({ status: "idle" });
 	const imageProbeIdRef = useRef(0);
-	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const handleImageOpenChange = (open: boolean) => {
 		setImageOpen(open);
@@ -284,11 +277,7 @@ function ImagePopover({ editor }: { editor: Editor }) {
 		setImageOpen(false);
 	};
 
-	const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-		const file = event.target.files?.[0];
-		event.target.value = "";
-		if (!file) return;
-
+	const handleFileSelected = async (file: File) => {
 		const requestId = imageProbeIdRef.current + 1;
 		imageProbeIdRef.current = requestId;
 		setImageSubmitState({ status: "uploading" });
@@ -318,13 +307,9 @@ function ImagePopover({ editor }: { editor: Editor }) {
 
 	return (
 		<Popover open={imageOpen} onOpenChange={handleImageOpenChange}>
-			<PopoverTrigger
-				render={
-					<Button type="button" variant="ghost" size="icon-xs" aria-label="Sisipkan gambar" title="Sisipkan gambar" />
-				}
-			>
+			<ToolbarButton render={<PopoverTrigger />} aria-label="Sisipkan gambar" title="Sisipkan gambar">
 				<ImageIcon />
-			</PopoverTrigger>
+			</ToolbarButton>
 			<PopoverContent className="flex w-80 flex-col gap-2 p-2.5">
 				<div className="flex items-center gap-1.5">
 					<Input
@@ -351,26 +336,24 @@ function ImagePopover({ editor }: { editor: Editor }) {
 						{imageSubmitState.status === "checking" ? "Memeriksa..." : "Tambah"}
 					</Button>
 				</div>
-				<div className="flex items-center gap-2">
-					<input
-						ref={fileInputRef}
-						type="file"
-						accept="image/*"
-						className="sr-only"
-						onChange={(event) => void handleFileChange(event)}
-					/>
-					<Button
-						type="button"
-						variant="outline"
-						size="xs"
-						className="w-full"
-						disabled={isBusy}
-						onClick={() => fileInputRef.current?.click()}
-					>
+				<FileInput
+					accept="image/*"
+					maxSize={MAX_IMAGE_SIZE_BYTES}
+					disabled={isBusy}
+					value={[]}
+					onValueChange={(files) => {
+						const file = files[0];
+						if (file) void handleFileSelected(file);
+					}}
+					onReject={(rejected) => {
+						setImageSubmitState({ status: "error", message: getImageRejectionMessage(rejected) });
+					}}
+				>
+					<FileInputTrigger render={<Button type="button" variant="outline" size="xs" className="w-full" />}>
 						<UploadSimpleIcon className="size-3.5" />
 						{imageSubmitState.status === "uploading" ? "Mengunggah..." : "Unggah gambar (maks. 5 MB)"}
-					</Button>
-				</div>
+					</FileInputTrigger>
+				</FileInput>
 				{imageSubmitState.status === "error" && (
 					<p role="alert" className="text-destructive text-xs leading-snug">
 						{imageSubmitState.message}
@@ -382,32 +365,38 @@ function ImagePopover({ editor }: { editor: Editor }) {
 }
 
 function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.ReactNode }) {
+	const activeAlignment = ALIGNMENTS.find((item) => editor.isActive({ textAlign: item.value }))?.value;
+
 	return (
-		<div className="border-border flex shrink-0 flex-wrap items-center gap-0.5 border-b bg-white px-2 py-1.5">
-			<ToolbarButton label="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
+		<Toolbar aria-label="Alat format teks" className="border-border shrink-0 border-b bg-white px-2 py-1.5">
+			<ToolbarButton
+				aria-label="Undo"
+				title="Undo"
+				disabled={!editor.can().undo()}
+				onClick={() => editor.chain().focus().undo().run()}
+			>
 				<ArrowCounterClockwiseIcon />
 			</ToolbarButton>
-			<ToolbarButton label="Redo" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}>
+			<ToolbarButton
+				aria-label="Redo"
+				title="Redo"
+				disabled={!editor.can().redo()}
+				onClick={() => editor.chain().focus().redo().run()}
+			>
 				<ArrowClockwiseIcon />
 			</ToolbarButton>
 
-			<Separator orientation="vertical" className="mx-1 h-5" />
+			<ToolbarSeparator />
 
 			<DropdownMenu>
-				<DropdownMenuTrigger
-					render={
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							aria-label="Heading"
-							title="Heading"
-							className={cn(editor.isActive("heading") && "bg-muted text-foreground")}
-						/>
-					}
+				<ToolbarButton
+					render={<DropdownMenuTrigger />}
+					aria-label="Heading"
+					title="Heading"
+					className={cn(editor.isActive("heading") && "bg-muted text-foreground")}
 				>
 					<TextHIcon />
-				</DropdownMenuTrigger>
+				</ToolbarButton>
 				<DropdownMenuContent align="start">
 					{HEADING_LEVELS.map((level) => (
 						<DropdownMenuItem
@@ -422,23 +411,17 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 			</DropdownMenu>
 
 			<DropdownMenu>
-				<DropdownMenuTrigger
-					render={
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							aria-label="List"
-							title="List"
-							className={cn(
-								(editor.isActive("bulletList") || editor.isActive("orderedList") || editor.isActive("taskList")) &&
-									"bg-muted text-foreground",
-							)}
-						/>
-					}
+				<ToolbarButton
+					render={<DropdownMenuTrigger />}
+					aria-label="List"
+					title="List"
+					className={cn(
+						(editor.isActive("bulletList") || editor.isActive("orderedList") || editor.isActive("taskList")) &&
+							"bg-muted text-foreground",
+					)}
 				>
 					<ListBulletsIcon />
-				</DropdownMenuTrigger>
+				</ToolbarButton>
 				<DropdownMenuContent align="start">
 					<DropdownMenuItem onSelect={() => editor.chain().focus().toggleBulletList().run()}>
 						<ListBulletsIcon /> Daftar poin
@@ -452,122 +435,108 @@ function EditorToolbar({ editor, actions }: { editor: Editor; actions?: React.Re
 				</DropdownMenuContent>
 			</DropdownMenu>
 
-			<ToolbarButton
+			<FormatToggle
 				label="Blockquote"
-				active={editor.isActive("blockquote")}
-				onClick={() => editor.chain().focus().toggleBlockquote().run()}
+				pressed={editor.isActive("blockquote")}
+				onToggle={() => editor.chain().focus().toggleBlockquote().run()}
 			>
 				<QuotesIcon />
-			</ToolbarButton>
-			<ToolbarButton
+			</FormatToggle>
+			<FormatToggle
 				label="Blok kode"
-				active={editor.isActive("codeBlock")}
-				onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+				pressed={editor.isActive("codeBlock")}
+				onToggle={() => editor.chain().focus().toggleCodeBlock().run()}
 			>
 				<CodeBlockIcon />
-			</ToolbarButton>
+			</FormatToggle>
 
-			<Separator orientation="vertical" className="mx-1 h-5" />
+			<ToolbarSeparator />
 
-			<ToolbarButton
+			<FormatToggle
 				label="Bold"
-				active={editor.isActive("bold")}
-				onClick={() => editor.chain().focus().toggleBold().run()}
+				pressed={editor.isActive("bold")}
+				onToggle={() => editor.chain().focus().toggleBold().run()}
 			>
 				<TextBIcon />
-			</ToolbarButton>
-			<ToolbarButton
+			</FormatToggle>
+			<FormatToggle
 				label="Italic"
-				active={editor.isActive("italic")}
-				onClick={() => editor.chain().focus().toggleItalic().run()}
+				pressed={editor.isActive("italic")}
+				onToggle={() => editor.chain().focus().toggleItalic().run()}
 			>
 				<TextItalicIcon />
-			</ToolbarButton>
-			<ToolbarButton
+			</FormatToggle>
+			<FormatToggle
 				label="Strikethrough"
-				active={editor.isActive("strike")}
-				onClick={() => editor.chain().focus().toggleStrike().run()}
+				pressed={editor.isActive("strike")}
+				onToggle={() => editor.chain().focus().toggleStrike().run()}
 			>
 				<TextStrikethroughIcon />
-			</ToolbarButton>
-			<ToolbarButton
+			</FormatToggle>
+			<FormatToggle
 				label="Code"
-				active={editor.isActive("code")}
-				onClick={() => editor.chain().focus().toggleCode().run()}
+				pressed={editor.isActive("code")}
+				onToggle={() => editor.chain().focus().toggleCode().run()}
 			>
 				<CodeIcon />
-			</ToolbarButton>
-			<ToolbarButton
+			</FormatToggle>
+			<FormatToggle
 				label="Underline"
-				active={editor.isActive("underline")}
-				onClick={() => editor.chain().focus().toggleUnderline().run()}
+				pressed={editor.isActive("underline")}
+				onToggle={() => editor.chain().focus().toggleUnderline().run()}
 			>
 				<TextUnderlineIcon />
-			</ToolbarButton>
+			</FormatToggle>
 
 			<HighlightPopover editor={editor} />
 			<LinkPopover editor={editor} />
 
-			<Separator orientation="vertical" className="mx-1 h-5" />
+			<ToolbarSeparator />
 
-			<ToolbarButton
+			<FormatToggle
 				label="Superscript"
-				active={editor.isActive("superscript")}
-				onClick={() => editor.chain().focus().toggleSuperscript().run()}
+				pressed={editor.isActive("superscript")}
+				onToggle={() => editor.chain().focus().toggleSuperscript().run()}
 			>
 				<TextSuperscriptIcon />
-			</ToolbarButton>
-			<ToolbarButton
+			</FormatToggle>
+			<FormatToggle
 				label="Subscript"
-				active={editor.isActive("subscript")}
-				onClick={() => editor.chain().focus().toggleSubscript().run()}
+				pressed={editor.isActive("subscript")}
+				onToggle={() => editor.chain().focus().toggleSubscript().run()}
 			>
 				<TextSubscriptIcon />
-			</ToolbarButton>
+			</FormatToggle>
 
-			<Separator orientation="vertical" className="mx-1 h-5" />
+			<ToolbarSeparator />
 
-			<ToolbarButton
-				label="Rata kiri"
-				active={editor.isActive({ textAlign: "left" })}
-				onClick={() => editor.chain().focus().setTextAlign("left").run()}
+			<ToggleGroup
+				aria-label="Perataan teks"
+				deselectable={false}
+				value={activeAlignment ? [activeAlignment] : []}
+				onValueChange={([next]) => {
+					if (next) editor.chain().focus().setTextAlign(next).run();
+				}}
 			>
-				<TextAlignLeftIcon />
-			</ToolbarButton>
-			<ToolbarButton
-				label="Rata tengah"
-				active={editor.isActive({ textAlign: "center" })}
-				onClick={() => editor.chain().focus().setTextAlign("center").run()}
-			>
-				<TextAlignCenterIcon />
-			</ToolbarButton>
-			<ToolbarButton
-				label="Rata kanan"
-				active={editor.isActive({ textAlign: "right" })}
-				onClick={() => editor.chain().focus().setTextAlign("right").run()}
-			>
-				<TextAlignRightIcon />
-			</ToolbarButton>
-			<ToolbarButton
-				label="Rata kiri-kanan"
-				active={editor.isActive({ textAlign: "justify" })}
-				onClick={() => editor.chain().focus().setTextAlign("justify").run()}
-			>
-				<TextAlignJustifyIcon />
-			</ToolbarButton>
+				{ALIGNMENTS.map(({ value, label, icon: Icon }) => (
+					<Toggle key={value} value={value} variant="ghost" size="icon-xs" aria-label={label} title={label}>
+						<Icon />
+					</Toggle>
+				))}
+			</ToggleGroup>
 
-			<Separator orientation="vertical" className="mx-1 h-5" />
+			<ToolbarSeparator />
 
 			<ImagePopover editor={editor} />
 			<ImageGalleryDialog editor={editor} />
 
 			{actions && (
 				<>
-					<Separator orientation="vertical" className="mx-1 h-5" />
+					<ToolbarSeparator />
 					{actions}
 				</>
 			)}
-		</div>
+		</Toolbar>
 	);
 }
 

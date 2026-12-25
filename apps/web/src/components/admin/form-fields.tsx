@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,7 +21,13 @@ type ControlProps<T> = Omit<T, "id" | "value" | "defaultValue" | "onChange" | "o
 function FieldRow({ label, hint, optional, children }: RowProps & { children: ReactNode }) {
 	const field = useFieldContext();
 	return (
-		<AdminFieldRow label={label} hint={hint} optional={optional} htmlFor={field.name}>
+		<AdminFieldRow
+			label={label}
+			hint={hint}
+			optional={optional}
+			name={field.name}
+			invalid={field.state.meta.errors.length > 0}
+		>
 			<div className="flex flex-col gap-1.5">
 				{children}
 				<FieldError errors={field.state.meta.errors} />
@@ -49,16 +56,14 @@ export function NumberField({
 	hint,
 	optional,
 	...props
-}: RowProps & ControlProps<ComponentProps<typeof Input>>) {
+}: RowProps & Omit<ControlProps<ComponentProps<typeof NumberInput>>, "onValueChange">) {
 	const field = useFieldContext<number | null>();
 	return (
 		<FieldRow label={label} hint={hint} optional={optional}>
-			<Input
-				id={field.name}
-				type="number"
-				value={field.state.value ?? ""}
+			<NumberInput
+				value={field.state.value}
 				onBlur={field.handleBlur}
-				onChange={(event) => field.handleChange(event.target.value === "" ? null : event.target.valueAsNumber)}
+				onValueChange={(value) => field.handleChange(value)}
 				{...props}
 			/>
 		</FieldRow>

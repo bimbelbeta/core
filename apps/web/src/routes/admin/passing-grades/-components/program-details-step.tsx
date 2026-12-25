@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { DialogBody, DialogFooter } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
@@ -20,10 +20,10 @@ interface ProgramDetailsStepProps {
 }
 
 export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack, summary }: ProgramDetailsStepProps) {
-	const [tuition, setTuition] = useState("");
-	const [capacity, setCapacity] = useState("");
+	const [tuition, setTuition] = useState<number | null>(null);
+	const [capacity, setCapacity] = useState<number | null>(null);
 	const [accreditation, setAccreditation] = useState("");
-	const [averageScore, setAverageScore] = useState("");
+	const [averageScore, setAverageScore] = useState<number | null>(null);
 
 	const { mutate: linkProgram, isPending: isLinking } = useMutation(
 		orpc.admin.university.universityPrograms.create.mutationOptions({
@@ -41,10 +41,10 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack,
 		linkProgram({
 			universityId,
 			studyProgramId: programId,
-			tuition: tuition ? Number(tuition) : undefined,
-			capacity: capacity ? Number(capacity) : undefined,
+			tuition: tuition ?? undefined,
+			capacity: capacity ?? undefined,
 			accreditation: accreditation || undefined,
-			averageScore: averageScore ? Number(averageScore) : undefined,
+			averageScore: averageScore ?? undefined,
 		});
 	};
 
@@ -52,24 +52,12 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack,
 		<>
 			<DialogBody>
 				{summary}
-				<AdminFieldRow label="Biaya (Rp)" htmlFor="tuition" optional>
-					<Input
-						id="tuition"
-						type="number"
-						placeholder="5.000.000"
-						value={tuition}
-						onChange={(event) => setTuition(event.target.value)}
-					/>
+				<AdminFieldRow label="Biaya (Rp)" optional>
+					<NumberInput id="tuition" min={0} placeholder="5.000.000" value={tuition} onValueChange={setTuition} />
 				</AdminFieldRow>
 
-				<AdminFieldRow label="Kapasitas" htmlFor="capacity" optional>
-					<Input
-						id="capacity"
-						type="number"
-						placeholder="100"
-						value={capacity}
-						onChange={(event) => setCapacity(event.target.value)}
-					/>
+				<AdminFieldRow label="Kapasitas" optional>
+					<NumberInput id="capacity" min={0} placeholder="100" value={capacity} onValueChange={setCapacity} />
 				</AdminFieldRow>
 
 				<AdminFieldRow label="Akreditasi" htmlFor="accreditation" optional>
@@ -88,13 +76,13 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack,
 					</Select>
 				</AdminFieldRow>
 
-				<AdminFieldRow label="Skor rata-rata" htmlFor="averageScore" optional>
-					<Input
+				<AdminFieldRow label="Skor rata-rata" optional>
+					<NumberInput
 						id="averageScore"
-						type="number"
+						min={0}
 						placeholder="500"
 						value={averageScore}
-						onChange={(event) => setAverageScore(event.target.value)}
+						onValueChange={setAverageScore}
 					/>
 				</AdminFieldRow>
 			</DialogBody>

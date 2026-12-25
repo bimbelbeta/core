@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
-import { Label } from "@/components/ui/label";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { PasswordInput, PasswordInputControl, PasswordInputToggle } from "@/components/ui/password-input";
-import { AuthFieldErrors } from "./auth-form-field";
 
 interface PasswordFieldProps extends Omit<
 	ComponentProps<typeof PasswordInputControl>,
@@ -15,7 +14,7 @@ interface PasswordFieldProps extends Omit<
 	disabled?: boolean;
 	readOnly?: boolean;
 	required?: boolean;
-	errors: ComponentProps<typeof AuthFieldErrors>["errors"];
+	errors: readonly (string | { message?: string } | undefined)[];
 }
 
 export function PasswordField({
@@ -33,8 +32,8 @@ export function PasswordField({
 	const labelLower = label.toLowerCase();
 
 	return (
-		<div className="space-y-2">
-			<Label htmlFor={name}>{label}</Label>
+		<Field name={name} invalid={errors.length > 0 ? true : undefined}>
+			<FieldLabel>{label}</FieldLabel>
 			<PasswordInput
 				name={name}
 				value={value}
@@ -44,10 +43,10 @@ export function PasswordField({
 				readOnly={readOnly}
 				required={required}
 			>
-				<PasswordInputControl id={name} autoCapitalize="none" autoCorrect="off" spellCheck={false} {...inputProps} />
+				<PasswordInputControl autoCapitalize="none" autoCorrect="off" spellCheck={false} {...inputProps} />
 				<PasswordInputToggle aria-label={`Tampilkan ${labelLower}`} />
 			</PasswordInput>
-			<AuthFieldErrors errors={errors} />
-		</div>
+			<FieldError errors={errors} />
+		</Field>
 	);
 }

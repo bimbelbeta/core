@@ -1,12 +1,11 @@
 import { SignOutIcon } from "@phosphor-icons/react";
 import { useRouteContext } from "@tanstack/react-router";
-import { useState } from "react";
-import { LogoutDialog } from "@/components/shared/logout-dialog";
 import { SidebarFooter, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { useLogout } from "@/hooks/use-logout";
 
 export function NavFooter() {
 	const { session } = useRouteContext({ from: "/admin" });
-	const [open, setOpen] = useState(false);
+	const { confirmLogout } = useLogout();
 
 	const name = session?.user?.name || "Admin";
 	const initial = Array.from(name.trim())[0]?.toUpperCase() ?? "A";
@@ -27,13 +26,12 @@ export function NavFooter() {
 			</div>
 			<SidebarMenu>
 				<SidebarMenuItem>
-					<SidebarMenuButton tooltip="Keluar" onClick={() => setOpen(true)} variant="destructive">
+					<SidebarMenuButton tooltip="Keluar" onClick={() => void confirmLogout()} variant="destructive">
 						<SignOutIcon className="size-4" />
 						<span>Keluar</span>
 					</SidebarMenuButton>
 				</SidebarMenuItem>
 			</SidebarMenu>
-			<LogoutDialog open={open} onOpenChange={setOpen} />
 		</SidebarFooter>
 	);
 }

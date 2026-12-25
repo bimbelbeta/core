@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DateTimePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
@@ -12,8 +13,8 @@ import { orpc } from "@/lib/orpc";
 export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 	const [open, setOpen] = useState(false);
 	const [code, setCode] = useState("");
-	const [premiumDays, setPremiumDays] = useState("");
-	const [maxUsages, setMaxUsages] = useState("");
+	const [premiumDays, setPremiumDays] = useState<number | null>(null);
+	const [maxUsages, setMaxUsages] = useState<number | null>(null);
 	const [validUntil, setValidUntil] = useState<Date | null>(null);
 
 	const createMutation = useMutation(
@@ -22,8 +23,8 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 				toast.success("Kode referal berhasil dibuat.");
 				setOpen(false);
 				setCode("");
-				setPremiumDays("");
-				setMaxUsages("");
+				setPremiumDays(null);
+				setMaxUsages(null);
 				setValidUntil(null);
 				onSuccess();
 			},
@@ -33,8 +34,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 
 	const handleSubmit = (event: React.FormEvent) => {
 		event.preventDefault();
-		const days = Number.parseInt(premiumDays, 10);
-		if (!premiumDays || Number.isNaN(days) || days < 1) {
+		if (premiumDays === null || premiumDays < 1) {
 			toast.error("Durasi premium harus lebih dari 0 hari.");
 			return;
 		}
@@ -44,8 +44,8 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 		}
 		createMutation.mutate({
 			code: code.toUpperCase() || undefined,
-			premiumDays: days,
-			maxUsages: maxUsages ? Number.parseInt(maxUsages, 10) : null,
+			premiumDays: Math.trunc(premiumDays),
+			maxUsages: maxUsages === null ? null : Math.trunc(maxUsages),
 			validUntil,
 		});
 	};
@@ -75,30 +75,23 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 									onChange={(event) => setCode(event.target.value.toUpperCase().replaceAll(/[^A-Z0-9]/g, ""))}
 								/>
 							</AdminFieldRow>
-							<AdminFieldRow label="Durasi premium (hari) *" htmlFor="ref-premium-days">
-								<Input
+							<AdminFieldRow label="Durasi premium (hari) *">
+								<NumberInput
 									id="ref-premium-days"
-									type="number"
 									min={1}
 									placeholder="30"
 									value={premiumDays}
-									onChange={(event) => setPremiumDays(event.target.value)}
+									onValueChange={setPremiumDays}
 									required
 								/>
 							</AdminFieldRow>
-							<AdminFieldRow
-								label="Maks. penggunaan"
-								htmlFor="ref-max-usages"
-								optional
-								hint="Kosongkan untuk tak terbatas"
-							>
-								<Input
+							<AdminFieldRow label="Maks. penggunaan" optional hint="Kosongkan untuk tak terbatas">
+								<NumberInput
 									id="ref-max-usages"
-									type="number"
 									min={1}
 									placeholder="Tak terbatas"
 									value={maxUsages}
-									onChange={(event) => setMaxUsages(event.target.value)}
+									onValueChange={setMaxUsages}
 								/>
 							</AdminFieldRow>
 							<AdminFieldRow

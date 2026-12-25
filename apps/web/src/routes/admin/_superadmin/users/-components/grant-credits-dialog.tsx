@@ -11,7 +11,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
@@ -33,7 +33,7 @@ export function GrantCreditsDialog({
 	onOpenChange,
 	onSuccess,
 }: GrantCreditsDialogProps) {
-	const [amount, setAmount] = useState(1);
+	const [amount, setAmount] = useState<number | null>(1);
 
 	const adjustCreditsMutation = useMutation(
 		orpc.admin.credit.adjust.mutationOptions({
@@ -63,26 +63,16 @@ export function GrantCreditsDialog({
 				</DialogHeader>
 				<DialogBody>
 					<DialogDescription>Tambahkan kredit tryout untuk "{userName}".</DialogDescription>
-					<AdminFieldRow
-						label="Jumlah kredit"
-						htmlFor="grant-credits"
-						hint={`Saldo saat ini ${currentCredits ?? 0} kredit`}
-					>
-						<Input
-							id="grant-credits"
-							type="number"
-							min={1}
-							value={amount}
-							onChange={(event) => setAmount(event.target.valueAsNumber)}
-						/>
+					<AdminFieldRow label="Jumlah kredit" hint={`Saldo saat ini ${currentCredits ?? 0} kredit`}>
+						<NumberInput min={1} value={amount} onValueChange={setAmount} showControls />
 					</AdminFieldRow>
 				</DialogBody>
 				<DialogFooter>
 					<Button
 						size="xs"
 						isPending={adjustCreditsMutation.isPending}
-						onClick={() => adjustCreditsMutation.mutate({ userId, amount })}
-						disabled={!amount || amount < 1}
+						onClick={() => amount !== null && adjustCreditsMutation.mutate({ userId, amount })}
+						disabled={amount === null || amount < 1}
 					>
 						Tambah kredit
 					</Button>

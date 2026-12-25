@@ -1,6 +1,7 @@
+import { Input as InputPrimitive } from "@ui-sdk/react/input";
 import type { ComponentProps } from "react";
-
 import { cn } from "@/lib/utils";
+import type { WithClassName } from "./surfaces";
 
 const inputSizes = {
 	default: "",
@@ -13,9 +14,11 @@ function Input({
 	type,
 	size = "default",
 	...props
-}: Omit<ComponentProps<"input">, "size"> & { size?: keyof typeof inputSizes }) {
+}: Omit<WithClassName<ComponentProps<typeof InputPrimitive>>, "size"> & {
+	size?: keyof typeof inputSizes;
+}) {
 	return (
-		<input
+		<InputPrimitive
 			type={type}
 			data-slot="input"
 			data-size={size}

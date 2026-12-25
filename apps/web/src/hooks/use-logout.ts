@@ -1,26 +1,34 @@
+import { SignOutIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { createElement } from "react";
+import { confirm } from "@/components/ui/confirm";
+import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 
-/** Returns a `logout` async function and a `pending` boolean for logout state. */
+/** Returns `confirmLogout` to prompt and sign out of the current session. */
 export function useLogout() {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
-	const [pending, setPending] = useState(false);
 
-	const logout = async () => {
-		setPending(true);
-		try {
-			await authClient.signOut();
-			queryClient.removeQueries();
-			await navigate({ to: "/" });
-		} catch (error) {
-			setPending(false);
-			throw error;
-		}
-		setPending(false);
-	};
+	const confirmLogout = () =>
+		confirm({
+			title: "Keluar dari akun?",
+			description: "Kamu perlu masuk kembali untuk mengakses kelas dan tryout.",
+			confirmLabel: "Keluar",
+			variant: "destructive",
+			icon: createElement(SignOutIcon, { weight: "bold" }),
+			action: async () => {
+				try {
+					await authClient.signOut();
+					queryClient.removeQueries();
+					await navigate({ to: "/" });
+				} catch (error) {
+					toast.error("Gagal keluar dari akun. Periksa koneksi internet dan coba lagi.");
+					throw error;
+				}
+			},
+		});
 
-	return { logout, pending };
+	return { confirmLogout };
 }

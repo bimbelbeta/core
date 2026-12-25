@@ -1,8 +1,8 @@
 import { ListIcon, SignOutIcon, UserCircleIcon, XIcon } from "@phosphor-icons/react";
 import { Link, useLocation, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LogoutDialog } from "@/components/shared/logout-dialog";
 import { NavLinks } from "@/components/ui/nav-links";
+import { useLogout } from "@/hooks/use-logout";
 import { useTryoutRouteLevel } from "@/hooks/use-tryout-route-level";
 import { getInitials } from "@/lib/formatter";
 import { cn } from "@/lib/utils";
@@ -64,7 +64,7 @@ export function HeaderDashboard() {
 	const location = useLocation();
 	const routeLevel = useTryoutRouteLevel(location.pathname);
 	const { session } = useRouteContext({ from: "/_authenticated" });
-	const [open, setOpen] = useState(false);
+	const { confirmLogout } = useLogout();
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 	const isNavigating = useRouterState({ select: (state) => state.isLoading });
@@ -121,7 +121,7 @@ export function HeaderDashboard() {
 									<UserCircleIcon />
 									Profil
 								</DropdownMenuItem>
-								<DropdownMenuItem variant="destructive" onSelect={() => setOpen(true)}>
+								<DropdownMenuItem variant="destructive" onSelect={() => void confirmLogout()}>
 									<SignOutIcon />
 									Keluar
 								</DropdownMenuItem>
@@ -196,7 +196,7 @@ export function HeaderDashboard() {
 							className="w-full justify-start"
 							onClick={() => {
 								setMobileMenuOpen(false);
-								setOpen(true);
+								void confirmLogout();
 							}}
 						>
 							<SignOutIcon />
@@ -211,8 +211,6 @@ export function HeaderDashboard() {
 					<div className="bg-primary animate-nav-progress h-full w-2/5 rounded-full" />
 				</output>
 			)}
-
-			<LogoutDialog open={open} onOpenChange={setOpen} />
 		</header>
 	);
 }
