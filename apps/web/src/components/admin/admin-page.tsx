@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { LinkComponentProps } from "@tanstack/react-router";
 import type { ComponentProps, HTMLAttributes, ReactNode } from "react";
 import { Card } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
@@ -86,33 +86,26 @@ function AdminSection({ className, title, description, actions, children, ...pro
 interface AdminFieldRowProps {
 	label: string;
 	hint?: ReactNode;
+	name?: string;
 	htmlFor?: string;
+	invalid?: boolean;
 	optional?: boolean;
 	children: ReactNode;
 	className?: string;
 }
 
-function AdminFieldRow({ label, hint, htmlFor, optional, children, className }: AdminFieldRowProps) {
+function AdminFieldRow({ label, hint, name, htmlFor, invalid, optional, children, className }: AdminFieldRowProps) {
 	return (
-		<div
-			className={cn(
-				"grid min-w-0 gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-start md:gap-8",
-				className,
-			)}
-		>
+		<Field variant="row" name={name} invalid={invalid ? true : undefined} className={className}>
 			<div className="min-w-0">
-				<Label htmlFor={htmlFor}>
+				<FieldLabel htmlFor={htmlFor}>
 					{label}
 					{optional && <span className="text-muted-foreground font-normal">(Opsional)</span>}
-				</Label>
-				{hint && (
-					<Typography variant="caption" className="mt-1">
-						{hint}
-					</Typography>
-				)}
+				</FieldLabel>
+				{hint && <FieldDescription className="mt-1">{hint}</FieldDescription>}
 			</div>
 			<div className="min-w-0">{children}</div>
-		</div>
+		</Field>
 	);
 }
 

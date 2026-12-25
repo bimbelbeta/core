@@ -1,14 +1,14 @@
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { LogoutDialog } from "@/components/shared/logout-dialog";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
+import { useLogout } from "@/hooks/use-logout";
 import { cn } from "@/lib/utils";
 import { ChangePasswordDialog } from "./change-password-dialog";
 
 export function SecurityCard({ className }: { className?: string }) {
 	const [isPasswordOpen, setIsPasswordOpen] = useState(false);
-	const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+	const { confirmLogout } = useLogout();
 
 	return (
 		<section className={className}>
@@ -21,12 +21,11 @@ export function SecurityCard({ className }: { className?: string }) {
 			<Card variant="section">
 				<div className="divide-y">
 					<SecurityAction label="Ubah password" onClick={() => setIsPasswordOpen(true)} />
-					<SecurityAction label="Keluar" destructive onClick={() => setIsLogoutOpen(true)} />
+					<SecurityAction label="Keluar" destructive onClick={() => void confirmLogout()} />
 				</div>
 			</Card>
 
 			<ChangePasswordDialog open={isPasswordOpen} onOpenChange={setIsPasswordOpen} />
-			<LogoutDialog open={isLogoutOpen} onOpenChange={setIsLogoutOpen} />
 		</section>
 	);
 }

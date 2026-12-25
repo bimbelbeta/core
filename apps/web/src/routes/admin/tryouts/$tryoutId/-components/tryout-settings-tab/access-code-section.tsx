@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Copyable } from "@/components/ui/copyable";
 import { DateTimePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
@@ -29,7 +30,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 	const queryClient = useQueryClient();
 	const [label, setLabel] = useState("");
 	const [code, setCode] = useState("");
-	const [maxUses, setMaxUses] = useState("");
+	const [maxUses, setMaxUses] = useState<number | null>(null);
 	const [expiresAt, setExpiresAt] = useState<Date | null>(null);
 
 	const accessCodesQuery = useQuery(
@@ -44,7 +45,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 				toast.success(`Kode akses berhasil dibuat: ${data.code}`);
 				setLabel("");
 				setCode("");
-				setMaxUses("");
+				setMaxUses(null);
 				setExpiresAt(null);
 				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.tryout.listAccessCodes.queryKey({ input: { id: tryoutId } }),
@@ -70,9 +71,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 	);
 
 	const handleCreate = () => {
-		const parsedMaxUses = maxUses.trim() ? Number(maxUses) : undefined;
-
-		if (parsedMaxUses !== undefined && (Number.isNaN(parsedMaxUses) || parsedMaxUses <= 0)) {
+		if (maxUses !== null && maxUses <= 0) {
 			toast.error("Masukkan angka lebih dari 0 untuk maksimal penggunaan.");
 			return;
 		}
@@ -81,7 +80,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 			id: tryoutId,
 			label: label.trim() || undefined,
 			code: code.trim() || undefined,
-			maxUses: parsedMaxUses,
+			maxUses: maxUses ?? undefined,
 			expiresAt: expiresAt?.toISOString(),
 		});
 	};
@@ -114,13 +113,12 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							placeholder="Contoh: TRYOUT2026"
 						/>
 					</AdminFieldRow>
-					<AdminFieldRow label="Maksimal penggunaan" htmlFor="access-code-max-uses" optional>
-						<Input
+					<AdminFieldRow label="Maksimal penggunaan" optional>
+						<NumberInput
 							id="access-code-max-uses"
-							type="number"
 							min={1}
 							value={maxUses}
-							onChange={(event) => setMaxUses(event.target.value)}
+							onValueChange={setMaxUses}
 							placeholder="Tanpa batas"
 						/>
 					</AdminFieldRow>

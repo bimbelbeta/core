@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TagInput } from "@/components/ui/tag-input";
 import { toast } from "@/components/ui/toast";
+import { ToolbarButton } from "@/components/ui/toolbar";
 import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
@@ -432,14 +433,14 @@ export function QuestionForm({
 											onChange={(content) => field.handleChange(content)}
 											toolbarActions={
 												<>
-													<Button type="button" variant="ghost" size="xs" onClick={() => void copyQuestion()}>
+													<ToolbarButton variant="ghost" size="xs" onClick={() => void copyQuestion()}>
 														<CopyIcon />
 														Salin soal
-													</Button>
-													<Button type="button" variant="ghost" size="xs" onClick={() => void pasteQuestion()}>
+													</ToolbarButton>
+													<ToolbarButton variant="ghost" size="xs" onClick={() => void pasteQuestion()}>
 														<ClipboardTextIcon />
 														Tempel soal
-													</Button>
+													</ToolbarButton>
 												</>
 											}
 										/>

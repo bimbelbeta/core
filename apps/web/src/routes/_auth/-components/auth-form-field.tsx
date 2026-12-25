@@ -1,42 +1,24 @@
 import type { ComponentProps } from "react";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Typography } from "@/components/ui/typography";
 
-type FieldError = string | { message?: string } | undefined;
+type AuthFieldError = string | { message?: string } | undefined;
 
 interface AuthFormFieldProps extends Omit<ComponentProps<typeof Input>, "id" | "name" | "value" | "onChange"> {
 	name: string;
 	label: string;
 	value: string;
 	onValueChange: (value: string) => void;
-	errors: readonly FieldError[];
-}
-
-export function AuthFieldErrors({ errors }: { errors: readonly FieldError[] }) {
-	return errors.map((error) => {
-		const message = typeof error === "string" ? error : error?.message;
-		return (
-			<Typography key={message} variant="caption" tone="destructive">
-				{message}
-			</Typography>
-		);
-	});
+	errors: readonly AuthFieldError[];
 }
 
 export function AuthFormField({ name, label, value, onValueChange, errors, ...inputProps }: AuthFormFieldProps) {
 	return (
-		<div className="space-y-2">
-			<Label htmlFor={name}>{label}</Label>
-			<Input
-				id={name}
-				name={name}
-				value={value}
-				onChange={(event) => onValueChange(event.target.value)}
-				{...inputProps}
-			/>
-			<AuthFieldErrors errors={errors} />
-		</div>
+		<Field name={name} invalid={errors.length > 0 ? true : undefined}>
+			<FieldLabel>{label}</FieldLabel>
+			<Input value={value} onValueChange={(next) => onValueChange(next)} {...inputProps} />
+			<FieldError errors={errors} />
+		</Field>
 	);
 }
 
@@ -45,7 +27,7 @@ interface AuthEmailFieldProps {
 	value: string;
 	onValueChange: (value: string) => void;
 	onBlur: () => void;
-	errors: readonly FieldError[];
+	errors: readonly AuthFieldError[];
 }
 
 export function AuthEmailField({ name, value, onValueChange, onBlur, errors }: AuthEmailFieldProps) {

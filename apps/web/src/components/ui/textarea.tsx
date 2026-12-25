@@ -1,6 +1,7 @@
+import { Textarea as TextareaPrimitive } from "@ui-sdk/react/textarea";
 import type { ComponentProps } from "react";
-
 import { cn } from "@/lib/utils";
+import type { WithClassName } from "./surfaces";
 
 const textareaSizes = {
 	default: "",
@@ -11,9 +12,9 @@ function Textarea({
 	className,
 	size = "default",
 	...props
-}: ComponentProps<"textarea"> & { size?: keyof typeof textareaSizes }) {
+}: WithClassName<ComponentProps<typeof TextareaPrimitive>> & { size?: keyof typeof textareaSizes }) {
 	return (
-		<textarea
+		<TextareaPrimitive
 			data-slot="textarea"
 			className={cn(
 				"border-input selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground dark:bg-input/30 flex min-h-20 w-full min-w-0 rounded-md border bg-white px-3 py-2 text-base transition-[color,box-shadow] duration-150 ease-(--ease-out) outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",

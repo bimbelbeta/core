@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/search-input";
 import { Spinner } from "@/components/ui/spinner";
+import { ToolbarButton } from "@/components/ui/toolbar";
 import { orpc } from "@/lib/orpc";
 
 const LABEL = "Pilih gambar dari bank soal";
@@ -86,9 +87,9 @@ export function ImageGalleryDialog({ editor }: { editor: Editor }) {
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogTrigger render={<Button type="button" variant="ghost" size="icon-xs" aria-label={LABEL} title={LABEL} />}>
+			<ToolbarButton render={<DialogTrigger />} aria-label={LABEL} title={LABEL}>
 				<ImagesIcon />
-			</DialogTrigger>
+			</ToolbarButton>
 			<DialogContent size="xl" aria-describedby={undefined}>
 				<DialogHeader>
 					<DialogTitle>{LABEL}</DialogTitle>

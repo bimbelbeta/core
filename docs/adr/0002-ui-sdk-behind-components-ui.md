@@ -21,4 +21,4 @@ The web app's primitives started as shadcn/ui components on `radix-ui`, with ui-
 - One headless library in the bundle, tree-shaken per entry (`@ui-sdk/react/menu`).
 - Popups render in the browser's top layer, in place. Their events bubble through the surrounding React tree and DOM, and parent selectors such as `space-y-*` also match open content, so keep popups outside clickable rows and spacing utilities.
 - ui-sdk is beta; an upgrade can change part names or attributes and needs a browser pass over the primitives.
-- Plain native elements stay native where ui-sdk adds nothing: `Input`, `Textarea` and number fields are styled `<input>`s.
+- Form controls (`Field`, `Input`, `Textarea`, `NumberInput`, `FileInput`), navigation (`NavigationMenuIndicator`), toolbars (`Toolbar`), steppers (`Stepper`), and imperative confirmations (`createConfirm`) all wrap `@ui-sdk/react` behind `components/ui`.

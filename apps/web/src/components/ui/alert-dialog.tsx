@@ -1,11 +1,13 @@
 import {
+	AlertDialog as AlertDialogPrimitive,
 	AlertDialogBackdrop,
 	AlertDialogClose,
 	AlertDialogContent as AlertDialogContentPrimitive,
 	AlertDialogDescription as AlertDialogDescriptionPrimitive,
 	AlertDialogTitle as AlertDialogTitlePrimitive,
+	createConfirm,
 } from "@ui-sdk/react/alert-dialog";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { modalBackdrop, modalBodySurface, modalFooterSurface, modalHeaderSurface, modalSurface } from "./surfaces";
@@ -73,13 +75,71 @@ function AlertDialogDescription({
 
 function AlertDialogAction({
 	action,
+	isPending,
 	...props
 }: ComponentProps<typeof Button> & Pick<ComponentProps<typeof AlertDialogClose>, "action">) {
-	return <AlertDialogClose value="confirm" action={action} render={<Button {...props} />} />;
+	return (
+		<AlertDialogClose
+			value="confirm"
+			action={action}
+			render={(closeProps, state) => <Button {...props} {...closeProps} isPending={isPending || state.pending} />}
+		/>
+	);
 }
 
 function AlertDialogCancel({ size = "default", ...props }: ComponentProps<typeof Button>) {
 	return <AlertDialogClose render={<Button variant="outline" size={size} {...props} />} />;
+}
+
+interface ConfirmDialogOptions {
+	title: string;
+	description?: ReactNode;
+	confirmLabel?: string;
+	cancelLabel?: string;
+	variant?: ComponentProps<typeof Button>["variant"];
+	size?: ComponentProps<typeof Button>["size"];
+	icon?: ReactNode;
+	action?: () => Promise<void> | void;
+}
+
+const confirm = createConfirm<ConfirmDialogOptions>();
+
+function ConfirmHost() {
+	return (
+		<AlertDialogPrimitive controller={confirm.controller} pendingAnnouncement="Memproses...">
+			<AlertDialogBackdrop className={modalBackdrop} />
+			<AlertDialogContentPrimitive<ConfirmDialogOptions>
+				data-slot="alert-dialog-content"
+				className={cn(modalSurface, alertDialogSizes.sm)}
+			>
+				{({ payload }) =>
+					payload ? (
+						<>
+							<AlertDialogHeader>
+								<AlertDialogTitle>{payload.title}</AlertDialogTitle>
+							</AlertDialogHeader>
+							{payload.description && (
+								<AlertDialogBody>
+									<AlertDialogDescription>{payload.description}</AlertDialogDescription>
+								</AlertDialogBody>
+							)}
+							<AlertDialogFooter>
+								<AlertDialogCancel size={payload.size}>{payload.cancelLabel ?? "Batal"}</AlertDialogCancel>
+								<AlertDialogAction
+									variant={payload.variant}
+									size={payload.size}
+									icon={payload.icon}
+									action={payload.action}
+								>
+									{payload.confirmLabel ?? "Lanjutkan"}
+								</AlertDialogAction>
+							</AlertDialogFooter>
+						</>
+					) : null
+				}
+			</AlertDialogContentPrimitive>
+		</AlertDialogPrimitive>
+	);
 }
 
 export {
@@ -91,5 +151,7 @@ export {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
+	confirm,
+	ConfirmHost,
 };
 export { AlertDialog, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";

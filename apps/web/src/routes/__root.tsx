@@ -4,6 +4,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { DataModeToggle } from "@/components/shared/data-mode-toggle";
+import { ConfirmHost } from "@/components/ui/alert-dialog";
 import { Toaster } from "@/components/ui/toast";
 import type { Session } from "@/lib/auth-client";
 import type { orpc } from "@/lib/orpc";
@@ -83,6 +84,7 @@ function RootDocument() {
 			<body className="via-primary-100 to-primary-300/80 min-h-dvh bg-radial from-neutral-100 via-66% bg-fixed">
 				<Outlet />
 				<Toaster />
+				<ConfirmHost />
 				{import.meta.env.DEV && (
 					<>
 						<DataModeToggle />
