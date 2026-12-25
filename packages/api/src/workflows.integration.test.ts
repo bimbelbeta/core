@@ -264,7 +264,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 		try {
 			await expect(call(appRouter.transaction.subscribe, { slug: plan!.slug }, options)).rejects.toMatchObject({
 				code: "INTERNAL_SERVER_ERROR",
-				message: "Gagal memproses pembayaran. Silahkan coba lagi.",
+				message: "Pembayaran gagal diproses. Coba lagi.",
 			});
 			const [pending] = await db.select().from(transaction).where(eq(transaction.productId, plan!.id));
 			expect(pending!.status).toBe("pending");
@@ -494,7 +494,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 				rendered.push(error);
 			}
 		}
-		expect(rendered[0]).toHaveProperty("message", "Gagal menemukan resource yang diminta.");
+		expect(rendered[0]).toHaveProperty("message", "Data tidak ditemukan.");
 		const handlerMessage = rendered[1] instanceof Error ? rendered[1].message : undefined;
 		expect(rendered[0]).toHaveProperty("message", handlerMessage);
 	});

@@ -118,7 +118,6 @@ export const adminTryoutContract = {
 				title: "string",
 				description: "string | null?",
 				category: TryoutCategorySchema,
-				"status?": TryoutStatusSchema,
 				startsAt: "string?",
 				endsAt: "string?",
 			}),

@@ -9,6 +9,7 @@ export function useExamUnit() {
 	const isTka = data !== undefined && data.category !== "utbk";
 
 	return {
+		level: isTka ? ("tka" as const) : ("utbk" as const),
 		levelLabel: isTka ? "Tryout TKA" : "Tryout UTBK",
 		unit: isTka ? "Mapel TKA" : "Subtest",
 		unitLower: isTka ? "mapel TKA" : "subtest",

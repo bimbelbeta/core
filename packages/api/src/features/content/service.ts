@@ -65,7 +65,7 @@ export function createContentService({ contentRepository }: ContentServiceDepend
 		},
 
 		async upsertVideoMaterial(contentItemId: number, video: { videoUrl: string; content: Record<string, unknown> }) {
-			if (!video.videoUrl) throw new DomainError("BAD_REQUEST", "Video URL wajib diisi");
+			if (!video.videoUrl) throw new DomainError("BAD_REQUEST", "URL video wajib diisi");
 			const content = await contentRepository.getContentById(contentItemId);
 			if (!content) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
 			const saved = await contentRepository.upsertVideoMaterial({
@@ -73,20 +73,20 @@ export function createContentService({ contentRepository }: ContentServiceDepend
 				videoUrl: video.videoUrl,
 				content: video.content,
 			});
-			if (!saved) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat video material");
+			if (!saved) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal menyimpan video");
 			return { videoId: saved.id };
 		},
 
 		async removeVideoMaterial(contentItemId: number) {
 			const removed = await contentRepository.deleteVideoMaterialByContentId(contentItemId);
-			if (!removed) throw new DomainError("NOT_FOUND", "Video material tidak ditemukan");
+			if (!removed) throw new DomainError("NOT_FOUND", "Video tidak ditemukan");
 		},
 
 		async upsertNoteMaterial(contentItemId: number, note: { content: Record<string, unknown> }) {
 			const content = await contentRepository.getContentById(contentItemId);
 			if (!content) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
 			const saved = await contentRepository.upsertNoteMaterial({ contentItemId, content: note.content });
-			if (!saved) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat catatan material");
+			if (!saved) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal menyimpan catatan");
 			return { noteId: saved.id };
 		},
 

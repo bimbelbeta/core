@@ -16,14 +16,16 @@ import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
+const optionalUrl = type("string.url | ''").configure({ message: "Masukkan URL lengkap, misalnya https://ui.ac.id" });
+
 const universitySchema = type({
 	name: "string >= 1",
 	autoGenerateSlug: "boolean",
 	slug: "string >= 1",
-	logo: "string.url | ''",
+	logo: optionalUrl,
 	description: "string",
 	location: "string",
-	website: "string.url | ''",
+	website: optionalUrl,
 	rank: "number | null",
 });
 

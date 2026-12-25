@@ -28,12 +28,12 @@ const upsertVideo = admin.admin.content.upsertVideo.handler(async ({ input }) =>
 		videoUrl: input.videoUrl,
 		content: input.content,
 	});
-	return { message: "Video material berhasil disimpan", videoId };
+	return { message: "Video berhasil disimpan", videoId };
 });
 
 const removeVideo = admin.admin.content.removeVideo.handler(async ({ input }) => {
 	await contentService.removeVideoMaterial(input.id);
-	return { message: "Video material berhasil dihapus" };
+	return { message: "Video berhasil dihapus" };
 });
 
 const upsertNote = admin.admin.content.upsertNote.handler(async ({ input }) => {

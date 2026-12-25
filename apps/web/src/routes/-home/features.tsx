@@ -34,7 +34,7 @@ function FeatureOne() {
 				alt="Ilustrasi latihan soal dengan feedback instan"
 				width={516}
 				height={242}
-				className="absolute bottom-0 left-1/2 aspect-516/242 w-4/5 -translate-x-1/2 lg:w-full 2xl:w-4/5"
+				className="absolute bottom-0 left-1/2 aspect-516/242 w-4/5 -translate-x-1/2"
 			/>
 		</div>
 	);
@@ -63,7 +63,7 @@ function FeatureTwo() {
 
 function FeatureThree() {
 	return (
-		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full rounded-xl border border-neutral-200 bg-linear-to-r from-neutral-100 via-66% p-5 text-center md:mx-0 md:max-w-none md:p-6 last:md:col-span-2 last:md:text-left">
+		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-84 w-full rounded-xl border border-neutral-200 bg-linear-to-r from-neutral-100 via-66% p-5 text-center md:mx-0 md:h-70 md:max-w-none md:p-6 last:md:col-span-2 last:md:text-left">
 			<Typography variant="subtitle2" as="h3" className="md:max-w-xs">
 				<span className="text-primary-900 font-semibold">Materi Video & Modul</span> yang Terstruktur Rapi
 			</Typography>

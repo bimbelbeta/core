@@ -31,6 +31,7 @@ export function ProductsListPage() {
 	const {
 		data,
 		isLoading,
+		isPlaceholderData,
 		isLoadingError,
 		error,
 		refetch,
@@ -118,12 +119,13 @@ export function ProductsListPage() {
 						</AdminTableHeader>
 						<AdminTableBody
 							isLoading={isLoading}
+							isPlaceholderData={isPlaceholderData}
 							isError={isLoadingError}
 							error={error}
 							onRetry={refetch}
 							isEmpty={!isLoading && data?.items.length === 0}
 							columns={6}
-							emptyMessage={hasFilters ? "Tidak ada produk yang cocok dengan filter ini." : "Belum ada produk."}
+							emptyMessage={hasFilters ? "Tidak ada produk yang cocok dengan filter ini" : "Belum ada produk"}
 							emptyAction={
 								hasFilters ? (
 									<Button variant="outline" size="xs" onClick={handleReset}>

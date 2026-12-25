@@ -36,6 +36,9 @@ function toUniversityProgramView(
 	};
 }
 
+/** The target picker and a university's program table show everything at once, and there are over 100 state universities. */
+const MAX_PICKER_ITEMS = 500;
+
 export function createUniversityService({ universityRepository }: UniversityServiceDependencies) {
 	return {
 		async getUniversityDetail(input: { id: number }) {
@@ -179,9 +182,9 @@ export function createUniversityService({ universityRepository }: UniversityServ
 
 		async updateUniversityProgram(input: {
 			id: number;
-			tuition?: number;
-			capacity?: number;
-			accreditation?: string;
+			tuition?: number | null;
+			capacity?: number | null;
+			accreditation?: string | null;
 			averageScore?: number;
 			isActive?: boolean;
 		}) {
@@ -227,7 +230,7 @@ export function createUniversityService({ universityRepository }: UniversityServ
 		},
 
 		async getUniversityCards(input: PageServiceInput & { search?: string }) {
-			const { limit, backward: isBackward, cursorId, hasCursor } = decodeIdPage(input);
+			const { limit, backward: isBackward, cursorId, hasCursor } = decodeIdPage(input, 20, MAX_PICKER_ITEMS);
 			const rows = await universityRepository.getUniversityCards({ limit, cursorId, isBackward, search: input.search });
 			return buildIdCursorPage(rows, limit, isBackward, hasCursor);
 		},
@@ -273,7 +276,7 @@ export function createUniversityService({ universityRepository }: UniversityServ
 		},
 
 		async getUniversityPrograms(input: PageServiceInput & { universityId?: number; studyProgramId?: number }) {
-			const { limit, backward: isBackward, cursorId, hasCursor } = decodeIdPage(input);
+			const { limit, backward: isBackward, cursorId, hasCursor } = decodeIdPage(input, 20, MAX_PICKER_ITEMS);
 			const rows = await universityRepository.getUniversityPrograms({
 				limit,
 				cursorId,

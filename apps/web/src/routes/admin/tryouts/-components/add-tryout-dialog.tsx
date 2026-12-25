@@ -1,4 +1,4 @@
-import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
+import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useState } from "react";
@@ -20,20 +20,17 @@ import { getErrorMessage } from "@/lib/error-message";
 import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
-import { TryoutStatusSelect } from "./tryout-status-select";
 
 const tryoutSchema = type({
 	title: "string >= 1",
 	description: "string",
 	category: SubjectCategorySchema,
-	status: TryoutStatusSchema,
 });
 
 const defaultValues: typeof tryoutSchema.infer = {
 	title: "",
 	description: "",
 	category: "utbk",
-	status: "draft",
 };
 
 export function AddTryoutDialog({
@@ -54,7 +51,6 @@ export function AddTryoutDialog({
 				title: value.title,
 				description: value.description || undefined,
 				category: value.category,
-				status: value.status,
 				startsAt: dateRange ? localDateFromISO(dateRange[0]).toISOString() : undefined,
 				endsAt: dateRange ? localEndOfDayFromISO(dateRange[1]).toISOString() : undefined,
 			});
@@ -98,13 +94,6 @@ export function AddTryoutDialog({
 							<form.AppField name="category">
 								{(field) => (
 									<field.SelectField label="Kategori" placeholder="Pilih kategori" options={SUBJECT_CATEGORY_OPTIONS} />
-								)}
-							</form.AppField>
-							<form.AppField name="status">
-								{(field) => (
-									<AdminFieldRow label="Status" htmlFor={field.name}>
-										<TryoutStatusSelect id={field.name} value={field.state.value} onChange={field.handleChange} />
-									</AdminFieldRow>
 								)}
 							</form.AppField>
 							<AdminFieldRow label="Periode tryout">

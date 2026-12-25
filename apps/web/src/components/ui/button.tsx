@@ -46,9 +46,12 @@ function ButtonIconSlot({ icon, isPending, compact }: { icon: ReactNode; isPendi
 	const sizeClass = compact ? "size-3.5" : "size-4";
 
 	return (
-		<span aria-hidden="true" className="grid shrink-0 place-items-center">
+		<span className="grid shrink-0 place-items-center">
 			<span className={cn(iconSwapLayerClass, isPending && "-translate-y-1 opacity-0")}>{icon}</span>
-			<span className={cn(iconSwapLayerClass, isPending ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")}>
+			<span
+				aria-hidden="true"
+				className={cn(iconSwapLayerClass, isPending ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")}
+			>
 				<Spinner className={cn(sizeClass, !isPending && "animate-none", "motion-reduce:animate-none")} />
 			</span>
 		</span>

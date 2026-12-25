@@ -11,6 +11,9 @@ import { isAnswered } from "../-utils/answers";
 
 export function QuestionGridToggle() {
 	const [isOpen, setIsOpen] = useState(false);
+	const { questions } = useExamQuestions();
+
+	if (questions.length === 0) return null;
 
 	return (
 		<Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -33,9 +36,8 @@ export function QuestionGridToggle() {
 }
 
 function QuestionGrid({ onSelect }: { onSelect: () => void }) {
-	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
-	const { questions } = useExamQuestions();
-	const setCurrentQuestionIndex = useTryoutStore((state) => state.setCurrentQuestionIndex);
+	const { questions, currentQuestionIndex } = useExamQuestions();
+	const setCurrentQuestionId = useTryoutStore((state) => state.setCurrentQuestionId);
 
 	return (
 		<div className="grid grid-cols-5 gap-x-5 gap-y-4 px-2 pb-1">
@@ -46,7 +48,7 @@ function QuestionGrid({ onSelect }: { onSelect: () => void }) {
 						type="button"
 						aria-current={index === currentQuestionIndex ? "step" : undefined}
 						onClick={() => {
-							setCurrentQuestionIndex(index);
+							setCurrentQuestionId(question.id);
 							onSelect();
 						}}
 						className={cn(

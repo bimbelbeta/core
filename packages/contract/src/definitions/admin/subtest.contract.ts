@@ -40,6 +40,10 @@ export const adminSubtestContract = {
 			}),
 		)
 		.output(type({ message: "string" })),
+	reorder: oc
+		.route({ path: "/admin/tryouts/{tryoutId}/subtests/order", method: "PUT", tags: ["Admin - Tryouts"] })
+		.input(type({ tryoutId: "number", subtestIds: "number[]" }))
+		.output(type({ message: "string" })),
 	remove: oc
 		.route({ path: "/admin/tryouts/subtests/{id}", method: "DELETE", tags: ["Admin - Tryouts"] })
 		.input(type({ id: "number" }))

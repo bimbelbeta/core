@@ -61,6 +61,7 @@ type AdminTableBodyProps = (
 ) & {
 	children: React.ReactNode;
 	isLoading?: boolean;
+	isPlaceholderData?: boolean;
 	isEmpty?: boolean;
 	emptyMessage?: string;
 	emptyDescription?: string;
@@ -75,11 +76,12 @@ type AdminTableBodyProps = (
 export function AdminTableBody({
 	children,
 	isLoading,
+	isPlaceholderData,
 	isEmpty,
 	isError,
 	error,
 	onRetry,
-	emptyMessage = "Belum ada data untuk ditampilkan.",
+	emptyMessage = "Belum ada data untuk ditampilkan",
 	emptyDescription,
 	emptyIcon,
 	emptyAction,
@@ -104,7 +106,7 @@ export function AdminTableBody({
 		);
 	}
 
-	if (isLoading) {
+	if (isLoading || (isEmpty && isPlaceholderData)) {
 		return (
 			<TableBody>
 				<TableSkeleton columns={colSpan} rows={loadingRows} />
@@ -138,7 +140,14 @@ export function AdminTableBody({
 		);
 	}
 
-	return <TableBody className={className}>{children}</TableBody>;
+	return (
+		<TableBody
+			aria-busy={isPlaceholderData || undefined}
+			className={cn("transition-opacity", isPlaceholderData && "opacity-60", className)}
+		>
+			{children}
+		</TableBody>
+	);
 }
 
 interface AdminTableRowProps {

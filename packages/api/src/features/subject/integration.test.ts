@@ -198,13 +198,13 @@ describe.skipIf(!enabled)("subject feature", () => {
 	test("still returns NOT_FOUND for a bad subject id", async () => {
 		await expect(call(appRouter.subject.listContent, { subjectId: MISSING_ID }, memberOptions)).rejects.toMatchObject({
 			code: "NOT_FOUND",
-			message: "Subject tidak ditemukan",
+			message: "Kelas tidak ditemukan",
 		});
 		await expect(
 			call(appRouter.subject.trackSubjectView, { subjectId: MISSING_ID }, memberOptions),
 		).rejects.toMatchObject({
 			code: "NOT_FOUND",
-			message: "Subject tidak ditemukan",
+			message: "Kelas tidak ditemukan",
 		});
 		await expect(
 			call(appRouter.admin.subject.update, { id: MISSING_ID, name: "Tidak ada" }, adminOptions),

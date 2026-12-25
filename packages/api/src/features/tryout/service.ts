@@ -52,7 +52,6 @@ export type CreateTryoutInput = {
 	title: string;
 	description?: string | null;
 	category: TryoutCategory;
-	status?: TryoutStatus;
 	startsAt?: string;
 	endsAt?: string;
 };
@@ -105,6 +104,8 @@ export type UpdateSubtestInput = {
 	questionOrder?: "random" | "sequential";
 	scoringMap?: Record<string, number> | null;
 };
+
+export type ReorderSubtestsInput = { tryoutId: number; subtestIds: number[] };
 
 export type PaginatedByTryoutInput = { id: number; limit?: number; after?: string; before?: string };
 export type BySubtestInput = { subtestId: number };
@@ -354,7 +355,7 @@ export function createTryoutService({
 				title: input.title,
 				description: input.description ?? null,
 				category: input.category,
-				status: input.status ?? "draft",
+				status: "draft",
 				startsAt: input.startsAt ? new Date(input.startsAt) : null,
 				endsAt: input.endsAt ? new Date(input.endsAt) : null,
 			});
@@ -452,6 +453,16 @@ export function createTryoutService({
 			await withTransaction(async ({ tryoutRepository }) => {
 				const existing = await tryoutRepository.getTryoutById(input.id);
 				if (!existing) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+
+				if (input.status === "published" && existing.status !== "published") {
+					const subtests = await tryoutRepository.getSubtestsByTryoutId(input.id);
+					if (subtests.length === 0 || subtests.some((subtest) => subtest.questionCount === 0)) {
+						throw new DomainError(
+							"BAD_REQUEST",
+							"Tryout belum bisa diterbitkan. Pastikan ada minimal 1 subtest dan semua subtest sudah punya soal.",
+						);
+					}
+				}
 
 				const updated = await tryoutRepository.updateTryout(input.id, updateData);
 				if (!updated) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
@@ -660,6 +671,26 @@ export function createTryoutService({
 			});
 
 			return { message: "Subtest berhasil diperbarui" };
+		},
+
+		async reorderSubtests({ tryoutId, subtestIds }: ReorderSubtestsInput) {
+			const subtests = await tryoutRepository.getSubtestsByTryoutId(tryoutId);
+			const listedIds = new Set(subtestIds);
+			if (subtests.length !== subtestIds.length || subtests.some((subtest) => !listedIds.has(subtest.id))) {
+				throw new DomainError("BAD_REQUEST", "Daftar subtest sudah berubah. Muat ulang halaman lalu coba lagi.");
+			}
+			// An attempt continues with the subtests after the current one, so moving them now could make a student skip some.
+			if (await tryoutRepository.hasActiveAttemptsByTryoutId(tryoutId, new Date())) {
+				throw new DomainError(
+					"BAD_REQUEST",
+					"Masih ada siswa yang mengerjakan tryout ini. Ubah urutan subtest setelah mereka selesai.",
+				);
+			}
+			await tryoutRepository.updateSubtestOrders(
+				tryoutId,
+				subtestIds.map((id, index) => ({ id, order: index + 1 })),
+			);
+			return { message: "Urutan subtest berhasil disimpan" };
 		},
 
 		async removeSubtest(input: { id: number }) {
@@ -1361,7 +1392,7 @@ export function createTryoutService({
 				withTransaction(async ({ tryoutRepository }) => {
 					await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(tryoutId, userId);
 					const attempt = await tryoutRepository.getAttemptForSubtestStartByTryoutIdAndUserId(tryoutId, userId);
-					if (!attempt) throw new DomainError("BAD_REQUEST", "Anda belum memulai tryout ini");
+					if (!attempt) throw new DomainError("BAD_REQUEST", "Kamu belum memulai tryout ini");
 					if (attempt.isRevoked) throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
 					if (!attempt.tryout) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 

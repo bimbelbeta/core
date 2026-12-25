@@ -1,6 +1,5 @@
 import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { ClipboardTextIcon, CopyIcon } from "@phosphor-icons/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useState } from "react";
 import {
@@ -10,13 +9,6 @@ import {
 	AdminPageRoot,
 	AdminSection,
 } from "@/components/admin/admin-page";
-import {
-	AdminTable,
-	AdminTableBody,
-	AdminTableHead,
-	AdminTableHeader,
-	AdminTableRoot,
-} from "@/components/admin/admin-table";
 import { UnsavedChangesDialog, UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { Button } from "@/components/ui/button";
@@ -29,88 +21,17 @@ import { toast } from "@/components/ui/toast";
 import { ToolbarButton } from "@/components/ui/toolbar";
 import { Typography } from "@/components/ui/typography";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
-import { orpc } from "@/lib/orpc";
+import { hasTiptapContent } from "@/lib/content-text";
+import { useSaveQuestion } from "../-hooks/use-save-question";
 import { parseQuestionSnapshot, serializeQuestionSnapshot } from "../-utils/question-clipboard";
-import { ChoiceEditItem } from "./choice-edit-item";
-import { ComplexChoiceEditRow } from "./complex-choice-edit-row";
+import { ChoicesEditor } from "./choices-editor";
 import { QuestionTypeSwitcher } from "./question-type-switcher";
+import { CHOICE_CODES } from "./types";
 import type { Choice } from "./types";
 
-const CHOICE_CODES = ["A", "B", "C", "D", "E", "F", "G"] as const;
-
-function ChoicesEditor({
-	complex,
-	choices,
-	onChange,
-}: {
-	complex: boolean;
-	choices: Choice[];
-	onChange: (choices: Choice[]) => void;
-}) {
-	const addChoice = () => {
-		const nextCode = CHOICE_CODES[choices.length];
-		if (nextCode) {
-			onChange([...choices, { id: -Date.now(), code: nextCode, content: "", isCorrect: false }]);
-		}
-	};
-
-	const updateChoice = (id: number, content: string, isCorrect: boolean) => {
-		onChange(
-			choices.map((choice) => {
-				if (choice.id === id) return { ...choice, content, isCorrect };
-				if (!complex && isCorrect && choice.isCorrect) return { ...choice, isCorrect: false };
-				return choice;
-			}),
-		);
-	};
-
-	const deleteChoice = (id: number) => {
-		const filtered = choices.filter((choice) => choice.id !== id);
-		onChange(filtered.map((choice, i) => ({ ...choice, code: CHOICE_CODES[i] || choice.code })));
-	};
-
-	return (
-		<div className="flex flex-col gap-3">
-			{complex ? (
-				<AdminTableRoot>
-					<AdminTable>
-						<AdminTableHeader className="hidden sm:table-row">
-							<AdminTableHead>Pernyataan</AdminTableHead>
-							<AdminTableHead className="w-36">Kunci</AdminTableHead>
-							<AdminTableHead className="w-12" />
-						</AdminTableHeader>
-						<AdminTableBody columns={3}>
-							{choices.map((choice) => (
-								<ComplexChoiceEditRow
-									key={choice.id}
-									choice={choice}
-									onUpdate={(content, isCorrect) => updateChoice(choice.id, content, isCorrect)}
-									onDelete={() => deleteChoice(choice.id)}
-								/>
-							))}
-						</AdminTableBody>
-					</AdminTable>
-				</AdminTableRoot>
-			) : (
-				<div className="flex flex-col gap-2">
-					{choices.map((choice) => (
-						<ChoiceEditItem
-							key={choice.id}
-							choice={choice}
-							onUpdate={(content, isCorrect) => updateChoice(choice.id, content, isCorrect)}
-							onDelete={() => deleteChoice(choice.id)}
-						/>
-					))}
-				</div>
-			)}
-			{choices.length < 7 && (
-				<Button type="button" variant="outline" size="xs" onClick={addChoice} className="self-start">
-					{complex ? "Tambah pernyataan" : "Tambah pilihan"}
-				</Button>
-			)}
-		</div>
-	);
+/** The save button sits at the top, so on a phone the message can be below the screen. */
+function scrollToError(element: HTMLElement | null) {
+	element?.scrollIntoView({ block: "center" });
 }
 
 interface EditableQuestion {
@@ -202,60 +123,25 @@ export function QuestionForm({
 	onSuccess,
 	onCancel,
 }: QuestionFormProps) {
-	const isEdit = Boolean(question);
-	const queryClient = useQueryClient();
 	const [questionType, setQuestionType] = useState<QuestionType>(question?.type ?? initialType);
 	const [choices, setChoices] = useState<Choice[]>(initialChoices);
 
 	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
+	const [blankChoiceAttempts, setBlankChoiceAttempts] = useState(0);
+	const hasBlankChoice = questionType !== "essay" && choices.some((choice) => choice.content.trim() === "");
+
+	const changeChoices = (nextChoices: Choice[]) => {
+		setChoices(nextChoices);
+		setBlankChoiceAttempts(0);
+	};
 
 	const changeQuestionType = (nextType: QuestionType) => {
 		setQuestionType(nextType);
+		setBlankChoiceAttempts(0);
 		if (nextType === "multiple_choice") setChoices(keepSingleCorrect);
 	};
 
-	const addQuestionToSubtestMutation = useMutation(
-		orpc.admin.tryout.questionsBulk.addQuestionToSubtest.mutationOptions({
-			onSuccess: () => {
-				toast.success("Soal berhasil ditambahkan ke subtest");
-				if (subtestId) {
-					void queryClient.invalidateQueries({
-						queryKey: orpc.admin.tryout.questionsBulk.list.queryKey({ input: { subtestId } }),
-					});
-				}
-			},
-			onError: (err) => toast.error(getErrorMessage(err)),
-		}),
-	);
-
-	const createMutation = useMutation(
-		orpc.admin.tryout.questions.create.mutationOptions({
-			onSuccess: async (result) => {
-				toast.success("Soal berhasil dibuat");
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.questions.list.key() });
-				if (subtestId) {
-					await addQuestionToSubtestMutation.mutateAsync({ subtestId, questionId: result.id });
-				}
-				onSuccess();
-			},
-			onError: (err) => toast.error(getErrorMessage(err)),
-		}),
-	);
-
-	const updateMutation = useMutation(
-		orpc.admin.tryout.questions.update.mutationOptions({
-			onSuccess: () => {
-				if (question) {
-					void queryClient.invalidateQueries({
-						queryKey: orpc.admin.tryout.questions.find.queryKey({ input: { id: question.id } }),
-					});
-				}
-				toast.success("Soal berhasil diperbarui");
-				onSuccess();
-			},
-			onError: (err) => toast.error(getErrorMessage(err)),
-		}),
-	);
+	const { createMutation, updateMutation } = useSaveQuestion({ subtestId, onSuccess });
 
 	const initialContent: Record<string, unknown> | undefined = question?.content;
 	const initialDiscussion: Record<string, unknown> | undefined = question?.discussion;
@@ -269,6 +155,10 @@ export function QuestionForm({
 			tags: initialTags,
 		},
 		onSubmit: async ({ value }) => {
+			if (hasBlankChoice) {
+				setBlankChoiceAttempts((attempts) => attempts + 1);
+				return;
+			}
 			const payload = buildQuestionPayload(questionType, choices, value);
 			if (question) {
 				await updateMutation.mutateAsync({
@@ -346,7 +236,7 @@ export function QuestionForm({
 		}
 		const pastedAt = Date.now();
 		setQuestionType(snapshot.type);
-		setChoices(
+		changeChoices(
 			snapshot.choices.slice(0, CHOICE_CODES.length).map((choice, index) => ({
 				...choice,
 				id: -(pastedAt + index),
@@ -366,6 +256,7 @@ export function QuestionForm({
 			validators={{
 				onChange: ({ value }: { value: string }) =>
 					value.length > 15 ? "Kunci jawaban maksimal 15 karakter" : undefined,
+				onSubmit: ({ value }: { value: string }) => (value.trim() === "" ? "Kunci jawaban wajib diisi" : undefined),
 			}}
 		>
 			{(field) => (
@@ -377,9 +268,10 @@ export function QuestionForm({
 						onChange={(event) => field.handleChange(event.target.value)}
 						placeholder="Masukkan kunci jawaban..."
 						maxLength={15}
-						required={isEdit}
+						aria-invalid={field.state.meta.errors.length > 0}
+						aria-describedby={`${field.name}-error`}
 					/>
-					<FieldError errors={field.state.meta.errors} />
+					<FieldError ref={scrollToError} id={`${field.name}-error`} errors={field.state.meta.errors} />
 				</div>
 			)}
 		</form.Field>
@@ -425,25 +317,33 @@ export function QuestionForm({
 								actions={<QuestionTypeSwitcher value={questionType} onChange={changeQuestionType} />}
 							>
 								<FieldHeading>Konten soal *</FieldHeading>
-								<form.Field name="content">
+								<form.Field
+									name="content"
+									validators={{
+										onSubmit: ({ value }) => (hasTiptapContent(value) ? undefined : "Konten soal wajib diisi"),
+									}}
+								>
 									{(field) => (
-										<TiptapSimpleEditor
-											label="Konten soal"
-											content={field.state.value}
-											onChange={(content) => field.handleChange(content)}
-											toolbarActions={
-												<>
-													<ToolbarButton variant="ghost" size="xs" onClick={() => void copyQuestion()}>
-														<CopyIcon />
-														Salin soal
-													</ToolbarButton>
-													<ToolbarButton variant="ghost" size="xs" onClick={() => void pasteQuestion()}>
-														<ClipboardTextIcon />
-														Tempel soal
-													</ToolbarButton>
-												</>
-											}
-										/>
+										<>
+											<TiptapSimpleEditor
+												label="Konten soal"
+												content={field.state.value}
+												onChange={(content) => field.handleChange(content)}
+												toolbarActions={
+													<>
+														<ToolbarButton variant="ghost" size="xs" onClick={() => void copyQuestion()}>
+															<CopyIcon />
+															Salin soal
+														</ToolbarButton>
+														<ToolbarButton variant="ghost" size="xs" onClick={() => void pasteQuestion()}>
+															<ClipboardTextIcon />
+															Tempel soal
+														</ToolbarButton>
+													</>
+												}
+											/>
+											<FieldError ref={scrollToError} errors={field.state.meta.errors} />
+										</>
 									)}
 								</form.Field>
 							</AdminSection>
@@ -452,8 +352,15 @@ export function QuestionForm({
 								questionType={questionType}
 								choices={choices}
 								essayField={essayField}
-								onChoicesChange={setChoices}
+								onChoicesChange={changeChoices}
 							/>
+							{blankChoiceAttempts > 0 && hasBlankChoice && (
+								<FieldError
+									key={blankChoiceAttempts}
+									ref={scrollToError}
+									errors={["Masih ada pilihan jawaban yang kosong. Isi atau hapus dulu."]}
+								/>
+							)}
 						</Card>
 
 						<Card variant="panel">

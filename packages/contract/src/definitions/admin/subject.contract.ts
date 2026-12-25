@@ -20,7 +20,7 @@ export const adminSubjectContract = {
 				description: "string?",
 				order: "number?",
 				"category?": SubjectCategorySchema,
-				gradeLevel: "number?",
+				gradeLevel: "number | null?",
 			}),
 		)
 		.output(type({ message: "string", id: "number" })),
@@ -34,7 +34,7 @@ export const adminSubjectContract = {
 				description: "string?",
 				order: "number?",
 				"category?": SubjectCategorySchema,
-				gradeLevel: "number?",
+				gradeLevel: "number | null?",
 			}),
 		)
 		.output(MessageResponseSchema),
@@ -55,7 +55,7 @@ export const adminContentContract = {
 			type({
 				subjectId: "number",
 				title: "string",
-				order: "number",
+				"order?": "number",
 				"video?": type({ videoUrl: "string", content: "Record<string, unknown>" }),
 				"note?": type({ content: "Record<string, unknown>" }),
 				"practiceQuestionIds?": "number[]",

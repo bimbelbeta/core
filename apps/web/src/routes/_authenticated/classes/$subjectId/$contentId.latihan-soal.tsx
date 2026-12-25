@@ -43,7 +43,7 @@ function RouteComponent() {
 						key={practiceQuestion.questionId}
 						questionNumber={index + 1}
 						totalQuestions={questions.length}
-						answerTitle={practiceQuestion.type === "essay" ? "Kunci Jawaban" : "Jawaban"}
+						answerTitle={practiceQuestion.type === "essay" ? "Kunci jawaban" : "Jawaban"}
 						question={<TiptapRenderer className="mt-4" content={practiceQuestion.question} />}
 						answer={
 							<div className="space-y-3">

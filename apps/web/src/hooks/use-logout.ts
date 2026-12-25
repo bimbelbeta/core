@@ -20,7 +20,8 @@ export function useLogout() {
 			icon: createElement(SignOutIcon, { weight: "bold" }),
 			action: async () => {
 				try {
-					await authClient.signOut();
+					const { error } = await authClient.signOut();
+					if (error) throw new Error("Sign out failed", { cause: error });
 					queryClient.removeQueries();
 					await navigate({ to: "/" });
 				} catch (error) {

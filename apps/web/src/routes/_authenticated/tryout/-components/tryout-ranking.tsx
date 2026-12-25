@@ -208,7 +208,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 	const isFiltered = search !== "" || universityId !== undefined;
 
 	const universities = useQuery({
-		...orpc.university.list.queryOptions({ input: { limit: 100 } }),
+		...orpc.university.list.queryOptions({ input: { limit: 500 } }),
 		enabled: level === "utbk",
 	});
 	const overview = useRankingOverview(tryoutId);
@@ -347,7 +347,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								variant="outline-secondary"
 								size="sm"
 								disabled={!pageInfo.hasPreviousPage || !pageInfo.startCursor}
-								onClick={() => setCursor({ before: pageInfo.startCursor ?? undefined })}
+								onClick={() => !ranking.isPlaceholderData && setCursor({ before: pageInfo.startCursor ?? undefined })}
 							>
 								<CaretLeftIcon weight="bold" />
 								Sebelumnya
@@ -356,7 +356,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								variant="outline-secondary"
 								size="sm"
 								disabled={!pageInfo.hasNextPage || !pageInfo.endCursor}
-								onClick={() => setCursor({ after: pageInfo.endCursor ?? undefined })}
+								onClick={() => !ranking.isPlaceholderData && setCursor({ after: pageInfo.endCursor ?? undefined })}
 							>
 								Selanjutnya
 								<CaretRightIcon weight="bold" />

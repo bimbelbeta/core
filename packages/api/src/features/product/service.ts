@@ -44,7 +44,7 @@ export type UpdateProductInput = {
 };
 
 function productNotFound() {
-	return new DomainError("NOT_FOUND", "Product tidak ditemukan");
+	return new DomainError("NOT_FOUND", "Produk tidak ditemukan");
 }
 
 export function createProductService({ productRepository }: { productRepository: ProductRepository }) {
@@ -127,11 +127,11 @@ export function createProductService({ productRepository }: { productRepository:
 			});
 
 			if (!created) {
-				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat product");
+				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat produk");
 			}
 
 			return {
-				message: "Product berhasil dibuat",
+				message: "Produk berhasil dibuat",
 				id: created.id,
 			};
 		},
@@ -144,10 +144,7 @@ export function createProductService({ productRepository }: { productRepository:
 			}
 
 			if (existing.deletedAt) {
-				throw new DomainError(
-					"BAD_REQUEST",
-					"Tidak dapat mengupdate product yang sudah dihapus. Gunakan restore terlebih dahulu.",
-				);
+				throw new DomainError("BAD_REQUEST", "Produk sudah dihapus. Pulihkan dulu sebelum mengubahnya.");
 			}
 
 			const effectiveVariant = input.variant ?? existing.variant;
@@ -215,7 +212,7 @@ export function createProductService({ productRepository }: { productRepository:
 				throw productNotFound();
 			}
 
-			return { message: "Product berhasil diperbarui" };
+			return { message: "Produk berhasil diperbarui" };
 		},
 
 		async removeProduct(productId: string) {
@@ -226,7 +223,7 @@ export function createProductService({ productRepository }: { productRepository:
 			}
 
 			if (existing.deletedAt) {
-				throw new DomainError("BAD_REQUEST", "Product sudah dihapus");
+				throw new DomainError("BAD_REQUEST", "Produk sudah dihapus");
 			}
 
 			const deleted = await productRepository.softDeleteProduct(productId);
@@ -235,14 +232,14 @@ export function createProductService({ productRepository }: { productRepository:
 				throw productNotFound();
 			}
 
-			return { message: "Product berhasil dihapus" };
+			return { message: "Produk berhasil dihapus" };
 		},
 
 		async restoreProduct(productId: string) {
 			const existing = await productRepository.getDeletedProductById(productId);
 
 			if (!existing) {
-				throw new DomainError("NOT_FOUND", "Product tidak ditemukan atau belum dihapus");
+				throw new DomainError("NOT_FOUND", "Produk tidak ditemukan atau belum dihapus");
 			}
 
 			const restored = await productRepository.restoreProduct(productId);
@@ -251,7 +248,7 @@ export function createProductService({ productRepository }: { productRepository:
 				throw productNotFound();
 			}
 
-			return { message: "Product berhasil dipulihkan" };
+			return { message: "Produk berhasil dipulihkan" };
 		},
 	};
 }

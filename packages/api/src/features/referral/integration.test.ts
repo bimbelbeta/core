@@ -50,7 +50,7 @@ describe.skipIf(!enabled)("referral persistence", () => {
 		const redeemed = await call(appRouter.referral.redeem, { code }, memberOptions);
 
 		expect(redeemed.message).toBe(
-			`Selamat! Akun Premium Anda aktif hingga ${redeemed.premiumExpiresAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}.`,
+			`Selamat! Akun premium kamu aktif hingga ${redeemed.premiumExpiresAt.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric" })}.`,
 		);
 		expect(redeemed.premiumExpiresAt.getTime()).toBeGreaterThan(before + 7 * DAY_MS - 60_000);
 		expect(redeemed.premiumExpiresAt.getTime()).toBeLessThan(before + 7 * DAY_MS + 60_000);
@@ -67,7 +67,7 @@ describe.skipIf(!enabled)("referral persistence", () => {
 
 		await expect(call(appRouter.referral.redeem, { code }, memberOptions)).rejects.toMatchObject({
 			code: "UNPROCESSABLE_CONTENT",
-			message: "Anda sudah pernah menggunakan kode ini.",
+			message: "Kamu sudah pernah menggunakan kode ini.",
 		});
 	});
 });

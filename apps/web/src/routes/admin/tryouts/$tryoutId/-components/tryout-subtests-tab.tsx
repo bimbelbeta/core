@@ -1,29 +1,34 @@
-import { ClockIcon, FileTextIcon, TrashIcon } from "@phosphor-icons/react";
+import { ClockIcon, FileTextIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminSection } from "@/components/admin/admin-page";
-import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
+import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import {
-	AdminTable,
-	AdminTableBody,
-	AdminTableCell,
-	AdminTableHead,
-	AdminTableHeader,
-	AdminTableRoot,
-	AdminTableRow,
-} from "@/components/admin/admin-table";
-import { Badge } from "@/components/ui/badge";
+	AlertDialog,
+	AlertDialogBody,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
-
-import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
+import { Card } from "@/components/ui/card";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Item, ItemActions, ItemContent } from "@/components/ui/item";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { TableRowStack } from "@/components/ui/table-row-stack";
+import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
-import { AddSubtestDialog } from "./add-subtest-dialog";
+import { useReorderSubtests } from "../../-hooks/use-reorder-subtests";
 import { SubtestDetailPanel } from "./subtest-detail-panel";
+import { SubtestFormDialog } from "./subtest-form-dialog";
 
 interface TryoutSubtestsTabProps {
 	tryoutId: number;
@@ -41,16 +46,26 @@ interface TryoutSubtestsTabProps {
 	onUpdate: () => void;
 }
 
+type Subtest = TryoutSubtestsTabProps["subtests"][number];
+
+function SubtestNumber({ index }: { index: number }) {
+	return (
+		<span className="text-muted-foreground w-6 shrink-0 text-center text-sm font-medium tabular-nums">{index + 1}</span>
+	);
+}
+
 export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: TryoutSubtestsTabProps) {
 	const { subtest: selectedSubtestId } = useSearch({ from: "/admin/tryouts/$tryoutId/" });
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-	const [deleteDialogOpen, setDeleteDialogOpen] = useState<number | null>(null);
+	const [editingSubtestId, setEditingSubtestId] = useState<number | null>(null);
+	const [deletingSubtest, setDeletingSubtest] = useState<Subtest | null>(null);
+	const reorderMutation = useReorderSubtests(tryoutId);
 
 	const deleteMutation = useMutation(
 		orpc.admin.tryout.subtest.remove.mutationOptions({
 			onSuccess: () => {
 				toast.success("Subtest berhasil dihapus");
-				setDeleteDialogOpen(null);
+				setDeletingSubtest(null);
 				onUpdate();
 			},
 			onError: (err) => {
@@ -78,84 +93,75 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 					</div>
 				)}
 
-				<AdminTableRoot>
-					<AdminTable className="table-fixed">
-						<AdminTableHeader>
-							<AdminTableHead className="w-17/20 lg:w-auto">Nama subtest</AdminTableHead>
-							<AdminTableHead className="hidden w-24 text-right lg:table-cell">Soal</AdminTableHead>
-							<AdminTableHead className="hidden w-32 text-right lg:table-cell">Durasi (menit)</AdminTableHead>
-							<AdminTableHead className="hidden w-32 lg:table-cell">Urutan soal</AdminTableHead>
-							<AdminTableHead className="w-3/20 text-right lg:w-16">
-								<span className="sr-only">Aksi</span>
-							</AdminTableHead>
-						</AdminTableHeader>
-						<AdminTableBody
-							columns={5}
-							isLoading={isLoading}
-							isEmpty={subtests.length === 0}
-							emptyIcon={<FileTextIcon />}
-							emptyMessage="Belum ada subtest"
-							emptyDescription="Tambahkan subtest untuk mulai mengisi soal dan mengatur durasi pengerjaan."
-							emptyAction={
-								<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
-									Buat subtest pertama
-								</Button>
-							}
-						>
-							{subtests.map((subtest) => (
-								<AdminTableRow key={subtest.id} className="group">
-									<AdminTableCell>
-										<TableRowStack
-											title={
-												<Link
-													to="/admin/tryouts/$tryoutId"
-													params={{ tryoutId: tryoutId.toString() }}
-													search={{ tab: "subtests", subtest: subtest.id }}
-													className={tableRowLinkClass}
-												>
-													{subtest.name}
-												</Link>
-											}
-											subtitle={
-												<>
-													<span className="shrink-0 lg:hidden">
-														{formatCount(subtest.questionCount)} soal · {subtest.duration} menit
-													</span>
-													{subtest.description && <span className="truncate max-lg:hidden">{subtest.description}</span>}
-												</>
-											}
-										/>
-									</AdminTableCell>
-									<AdminTableCell variant="muted" className="hidden text-right lg:table-cell">
-										{formatCount(subtest.questionCount)}
-									</AdminTableCell>
-									<AdminTableCell variant="muted" className="hidden text-right lg:table-cell">
-										{subtest.duration}
-									</AdminTableCell>
-									<AdminTableCell className="hidden lg:table-cell">
-										<Badge variant="outline">{subtest.questionOrder === "random" ? "Acak" : "Berurutan"}</Badge>
-									</AdminTableCell>
-									<AdminTableCell className="relative z-10 text-right">
-										<AdminDeleteConfirm
-											open={deleteDialogOpen === subtest.id}
-											onOpenChange={(open) => setDeleteDialogOpen(open ? subtest.id : null)}
-											trigger={
-												<Button variant="ghost-destructive" size="icon-xs" aria-label={`Hapus subtest ${subtest.name}`}>
-													<TrashIcon className="size-4" />
-												</Button>
-											}
-											title={`Hapus “${subtest.name}”?`}
-											description="Soalnya tetap tersimpan di bank soal, tetapi jawaban dan nilai siswa untuk subtest ini ikut terhapus."
-											onConfirm={async () => {
-												await deleteMutation.mutateAsync({ id: subtest.id });
-											}}
-										/>
-									</AdminTableCell>
-								</AdminTableRow>
-							))}
-						</AdminTableBody>
-					</AdminTable>
-				</AdminTableRoot>
+				{isLoading ? (
+					<div className="flex flex-col gap-2" aria-hidden>
+						{Array.from({ length: 3 }).map((_, i) => (
+							// eslint-disable-next-line react/no-array-index-key -- skeleton items
+							<Item key={i.toString()} variant="outline" size="sm">
+								<span className="bg-muted size-8 shrink-0 rounded-sm border" />
+								<SubtestNumber index={i} />
+								<ItemContent className="min-w-0">
+									<Skeleton className="h-4 w-48 max-w-full" />
+									<Skeleton className="h-3 w-32" />
+								</ItemContent>
+							</Item>
+						))}
+					</div>
+				) : subtests.length === 0 ? (
+					<Card variant="flush">
+						<Empty className="min-h-48">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<FileTextIcon />
+								</EmptyMedia>
+								<EmptyTitle>Belum ada subtest</EmptyTitle>
+								<EmptyDescription>
+									Tambahkan subtest untuk mulai mengisi soal dan mengatur durasi pengerjaan.
+								</EmptyDescription>
+							</EmptyHeader>
+							<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
+								Buat subtest pertama
+							</Button>
+						</Empty>
+					</Card>
+				) : (
+					<SortableList
+						items={subtests}
+						getKey={(subtest) => subtest.id.toString()}
+						getLabel={(subtest) => subtest.name}
+						onReorder={(items) => reorderMutation.mutate({ tryoutId, subtestIds: items.map((item) => item.id) })}
+					>
+						{(subtest, index) => (
+							<Item variant="outline" size="sm">
+								<SortableHandle variant="boxed" />
+								<SubtestNumber index={index} />
+								<ItemContent className="min-w-0">
+									<TableRowStack
+										title={
+											<Link
+												to="/admin/tryouts/$tryoutId"
+												params={{ tryoutId: tryoutId.toString() }}
+												search={{ tab: "subtests", subtest: subtest.id }}
+												className="line-clamp-2 hover:underline"
+											>
+												{subtest.name}
+											</Link>
+										}
+										subtitle={`${formatCount(subtest.questionCount)} soal · ${subtest.duration} menit · ${subtest.questionOrder === "random" ? "Soal acak" : "Soal berurutan"}`}
+									/>
+								</ItemContent>
+								<ItemActions>
+									<AdminRowActions label={`Aksi untuk ${subtest.name}`}>
+										<DropdownMenuItem onSelect={() => setEditingSubtestId(subtest.id)}>
+											<PencilSimpleIcon className="size-4" /> Edit subtest
+										</DropdownMenuItem>
+										<AdminRowDeleteItem onSelect={() => setDeletingSubtest(subtest)}>Hapus subtest</AdminRowDeleteItem>
+									</AdminRowActions>
+								</ItemActions>
+							</Item>
+						)}
+					</SortableList>
+				)}
 
 				{subtests.length > 0 && (
 					<div className="flex items-center justify-end gap-1">
@@ -166,12 +172,47 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 				)}
 			</AdminSection>
 
-			<AddSubtestDialog
+			<SubtestFormDialog
 				open={isAddDialogOpen}
 				onOpenChange={setIsAddDialogOpen}
 				onSuccess={onUpdate}
 				tryoutId={tryoutId}
 			/>
+			{editingSubtestId !== null && (
+				<SubtestFormDialog
+					open
+					onOpenChange={(open) => !open && setEditingSubtestId(null)}
+					onSuccess={onUpdate}
+					tryoutId={tryoutId}
+					subtestId={editingSubtestId}
+				/>
+			)}
+			{deletingSubtest && (
+				<AdminDeleteConfirm
+					open
+					onOpenChange={(open) => !open && setDeletingSubtest(null)}
+					title={`Hapus “${deletingSubtest.name}”?`}
+					description="Soalnya tetap tersimpan di bank soal, tetapi jawaban dan nilai siswa untuk subtest ini ikut terhapus."
+					onConfirm={async () => {
+						await deleteMutation.mutateAsync({ id: deletingSubtest.id });
+					}}
+				/>
+			)}
+			<AlertDialog open={reorderMutation.isError} onOpenChange={(open) => !open && reorderMutation.reset()}>
+				<AlertDialogContent className="text-left">
+					<AlertDialogHeader>
+						<AlertDialogTitle>Urutan subtest belum diubah</AlertDialogTitle>
+					</AlertDialogHeader>
+					<AlertDialogBody>
+						<AlertDialogDescription>
+							{reorderMutation.error && getErrorMessage(reorderMutation.error)}
+						</AlertDialogDescription>
+					</AlertDialogBody>
+					<AlertDialogFooter>
+						<AlertDialogCancel size="xs">Tutup</AlertDialogCancel>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

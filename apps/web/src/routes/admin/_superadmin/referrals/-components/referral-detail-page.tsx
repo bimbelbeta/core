@@ -1,7 +1,8 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { CrownIcon, UsersIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { useState } from "react";
 import {
 	AdminBackButton,
 	AdminInfoListSkeleton,
@@ -21,6 +22,7 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
+import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -38,9 +40,11 @@ export function ReferralDetailPage() {
 	const now = useNow(60_000);
 	const { codeId } = useParams({ from: "/admin/_superadmin/referrals/$codeId" });
 	const navigate = useNavigate({ from: "/admin/referrals/$codeId" });
-	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
+	const [cursor, setCursor] = useState<{ after?: string; before?: string }>({});
+	const { data, isLoading, isPlaceholderData, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.referral.getUsages.queryOptions({
-			input: { codeId, limit: 50 },
+			input: { codeId, limit: 10, ...cursor },
+			placeholderData: keepPreviousData,
 		}),
 	);
 	const handleBack = () => navigate({ to: "/admin/referrals" });
@@ -108,7 +112,15 @@ export function ReferralDetailPage() {
 		);
 	}
 
-	const { referralCode, items } = data;
+	const { referralCode, activePremiumCount, items, pageInfo } = data;
+
+	const handleNext = () => {
+		if (!isPlaceholderData && pageInfo.endCursor) setCursor({ after: pageInfo.endCursor });
+	};
+
+	const handlePrevious = () => {
+		if (!isPlaceholderData && pageInfo.startCursor) setCursor({ before: pageInfo.startCursor });
+	};
 
 	return (
 		<AdminPageRoot>
@@ -151,13 +163,11 @@ export function ReferralDetailPage() {
 						<Card variant="list">
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Total pengguna</span>
-								<span className="font-semibold tabular-nums">{items.length}</span>
+								<span className="font-semibold tabular-nums">{formatCount(referralCode.usageCount)}</span>
 							</div>
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Pengguna premium aktif</span>
-								<span className="font-semibold tabular-nums">
-									{items.filter((user) => hasActivePremium(user.premiumExpiresAt)).length}
-								</span>
+								<span className="font-semibold tabular-nums">{formatCount(activePremiumCount)}</span>
 							</div>
 						</Card>
 					</AdminSection>
@@ -175,6 +185,7 @@ export function ReferralDetailPage() {
 							</AdminTableHeader>
 							<AdminTableBody
 								columns={5}
+								isPlaceholderData={isPlaceholderData}
 								isEmpty={items.length === 0}
 								emptyIcon={<UsersIcon />}
 								emptyMessage="Belum ada pengguna"
@@ -182,7 +193,7 @@ export function ReferralDetailPage() {
 							>
 								{items.map((item) => (
 									<AdminTableRow key={item.usageId}>
-										<AdminTableCell>
+										<AdminTableCell className="min-w-40">
 											<Link
 												to="/admin/users/$userId"
 												params={{ userId: item.userId }}
@@ -208,6 +219,7 @@ export function ReferralDetailPage() {
 								))}
 							</AdminTableBody>
 						</AdminTable>
+						<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 					</AdminTableRoot>
 				</AdminSection>
 			</AdminPageContent>

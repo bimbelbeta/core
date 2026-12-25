@@ -48,10 +48,10 @@ describe.skipIf(!enabled)("admin content feature", () => {
 
 		await expect(
 			call(appRouter.admin.content.upsertVideo, { id: content.contentId, videoUrl: "", content: {} }, options),
-		).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Video URL wajib diisi" });
+		).rejects.toMatchObject({ code: "BAD_REQUEST", message: "URL video wajib diisi" });
 		await expect(call(appRouter.admin.content.removeVideo, { id: content.contentId }, options)).rejects.toMatchObject({
 			code: "NOT_FOUND",
-			message: "Video material tidak ditemukan",
+			message: "Video tidak ditemukan",
 		});
 
 		const video = await call(
@@ -59,7 +59,7 @@ describe.skipIf(!enabled)("admin content feature", () => {
 			{ id: content.contentId, videoUrl: "https://youtu.be/x", content: { type: "doc", content: [] } },
 			options,
 		);
-		expect(video).toMatchObject({ message: "Video material berhasil disimpan" });
+		expect(video).toMatchObject({ message: "Video berhasil disimpan" });
 		expect(video.videoId).toBeGreaterThan(0);
 
 		const note = await call(
@@ -78,7 +78,7 @@ describe.skipIf(!enabled)("admin content feature", () => {
 			message: "Catatan material berhasil dihapus",
 		});
 		await expect(call(appRouter.admin.content.removeVideo, { id: content.contentId }, options)).resolves.toMatchObject({
-			message: "Video material berhasil dihapus",
+			message: "Video berhasil dihapus",
 		});
 		await expect(
 			call(appRouter.admin.content.update, { id: content.contentId, title: "Judul baru" }, options),

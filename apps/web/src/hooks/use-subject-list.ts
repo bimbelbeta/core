@@ -8,6 +8,7 @@ export function useSubjectListQuery(activeFilter: SubjectCategory | "all", searc
 			input: {
 				category: activeFilter === "all" ? undefined : activeFilter,
 				search: searchQuery || undefined,
+				limit: 100,
 			},
 		}),
 		placeholderData: (previousData) => previousData,

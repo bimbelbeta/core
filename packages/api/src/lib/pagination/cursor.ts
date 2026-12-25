@@ -119,18 +119,18 @@ export interface PageInput {
 	before?: string | undefined;
 }
 
-export function decodePageInput(input: PageInput | undefined, defaultLimit = 20) {
+export function decodePageInput(input: PageInput | undefined, defaultLimit = 20, maxLimit = 100) {
 	const cursor = input?.after ?? input?.before;
 	return {
-		limit: Math.max(1, Math.min(input?.limit ?? defaultLimit, 100)),
+		limit: Math.max(1, Math.min(input?.limit ?? defaultLimit, maxLimit)),
 		backward: !!input?.before,
 		cursor,
 		hasCursor: !!cursor,
 	};
 }
 
-export function decodeIdPage(input: PageInput | undefined, defaultLimit = 20) {
-	const { limit, backward, cursor, hasCursor } = decodePageInput(input, defaultLimit);
+export function decodeIdPage(input: PageInput | undefined, defaultLimit = 20, maxLimit = 100) {
+	const { limit, backward, cursor, hasCursor } = decodePageInput(input, defaultLimit, maxLimit);
 	return { limit, backward, cursorId: cursor ? parseIdCursor(cursor) : undefined, hasCursor };
 }
 

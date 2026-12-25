@@ -4,11 +4,16 @@ import { type } from "arktype";
 import { Button } from "@/components/ui/button";
 import { WrongQuestions } from "./-components/wrong-questions";
 
-const searchSchema = type({ "level?": '"tka" | "utbk"', "attemptId?": "number.integer > 0" });
+const LevelSchema = type('"tka" | "utbk"');
+const AttemptIdSchema = type("number.integer > 0");
+const searchSchema = type({ "level?": LevelSchema, "attemptId?": AttemptIdSchema });
 
 export const Route = createFileRoute("/_authenticated/tryout/soal-salah")({
 	component: RouteComponent,
-	validateSearch: (search) => searchSchema.assert(search),
+	validateSearch: (search): typeof searchSchema.infer => ({
+		level: LevelSchema.allows(search.level) ? search.level : undefined,
+		attemptId: AttemptIdSchema.allows(search.attemptId) ? search.attemptId : undefined,
+	}),
 });
 
 function RouteComponent() {

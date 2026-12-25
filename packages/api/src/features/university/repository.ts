@@ -298,8 +298,7 @@ export function createUniversityRepository(client: DbClient) {
 				.from(universityStudyProgram)
 				.innerJoin(studyProgram, eq(universityStudyProgram.studyProgramId, studyProgram.id))
 				.where(and(eq(universityStudyProgram.universityId, universityId), eq(universityStudyProgram.isActive, true)))
-				.orderBy(studyProgram.name)
-				.limit(100);
+				.orderBy(studyProgram.name);
 		},
 
 		async getUniversityPrograms(query: UniversityProgramPageQuery) {

@@ -1,5 +1,5 @@
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
@@ -43,7 +43,7 @@ function RouteComponent() {
 	const navigate = Route.useNavigate();
 	const { after, before, limit = 10, search, isActive } = Route.useSearch();
 
-	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
+	const { data, isLoading, isPlaceholderData, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.university.universities.list.queryOptions({
 			input: {
 				after,
@@ -52,6 +52,7 @@ function RouteComponent() {
 				search: search ?? undefined,
 				isActive,
 			},
+			placeholderData: keepPreviousData,
 		}),
 	);
 
@@ -64,7 +65,7 @@ function RouteComponent() {
 		reset: handleReset,
 		handleNext,
 		handlePrevious,
-	} = useListSearch(navigate, { search, isActive }, limit, pageInfo);
+	} = useListSearch(navigate, { search, isActive }, limit, isPlaceholderData ? undefined : pageInfo);
 	const handleSearch = (value: string) => setFilter("search", value);
 	const handleStatusChange = (value: string) => setFilter("isActive", value === "all" ? undefined : value === "true");
 	const hasFilters = Boolean(search || isActive !== undefined);
@@ -123,14 +124,13 @@ function RouteComponent() {
 						</AdminTableHeader>
 						<AdminTableBody
 							isLoading={isLoading}
+							isPlaceholderData={isPlaceholderData}
 							isError={isLoadingError}
 							error={error}
 							onRetry={refetch}
 							isEmpty={!isLoading && data?.items.length === 0}
 							columns={6}
-							emptyMessage={
-								hasFilters ? "Tidak ada universitas yang cocok dengan filter ini." : "Belum ada universitas."
-							}
+							emptyMessage={hasFilters ? "Tidak ada universitas yang cocok dengan filter ini" : "Belum ada universitas"}
 							onResetFilters={hasFilters ? handleReset : undefined}
 						>
 							{data?.items.map((uni) => (

@@ -7,7 +7,6 @@ import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import useCountdown from "../-hooks/use-countdown";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
-import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { QuestionGridToggle } from "./question-grid";
 
 function SubtestCountdownBadge() {
@@ -37,8 +36,7 @@ export function QuestionHeader() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 
-	const currentQuestionIndex = useTryoutStore((state) => state.currentQuestionIndex);
-	const { questions, currentQuestion } = useExamQuestions();
+	const { questions, currentQuestion, currentQuestionIndex } = useExamQuestions();
 	const isDoubtful = currentQuestion?.userAnswer.isDoubtful ?? false;
 
 	const { data } = useQuery(
@@ -51,10 +49,12 @@ export function QuestionHeader() {
 		<div className="bg-card sticky top-20 z-10 -mt-4 flex flex-col gap-4 pt-4 sm:-mt-5 sm:pt-5">
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-col">
-					<Typography tabularNums variant="subtitle2" as="p">
-						Soal {currentQuestionIndex + 1}
-						<span className="sr-only"> dari {questions.length}</span>
-					</Typography>
+					{currentQuestion && (
+						<Typography tabularNums variant="subtitle2" as="p">
+							Soal {currentQuestionIndex + 1}
+							<span className="sr-only"> dari {questions.length}</span>
+						</Typography>
+					)}
 					<Typography variant="caption" tone="default" truncate title={data?.currentSubtest?.name}>
 						{data?.currentSubtest?.name}
 					</Typography>

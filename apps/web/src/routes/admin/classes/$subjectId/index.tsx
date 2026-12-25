@@ -106,6 +106,7 @@ function RouteComponent() {
 					searchQuery={searchQuery}
 					showCount={Boolean(searchQuery)}
 					hasMore={contents.hasNextPage}
+					isLoadingMore={contents.isFetchingNextPage}
 					onLoadMore={() => contents.fetchNextPage()}
 					onEdit={(item) => {
 						setEditingItem(item);
@@ -119,12 +120,7 @@ function RouteComponent() {
 				/>
 			</AdminPageContent>
 
-			<CreateContentDialog
-				subjectId={subjectId}
-				nextOrder={Math.max(0, ...items.map((item) => item.order ?? 0)) + 1}
-				open={createOpen}
-				onOpenChange={setCreateOpen}
-			/>
+			<CreateContentDialog subjectId={subjectId} open={createOpen} onOpenChange={setCreateOpen} />
 			<EditContentDialog item={editingItem} open={editOpen} onOpenChange={setEditOpen} />
 			<DeleteContentDialog item={deletingItem} open={deleteOpen} onOpenChange={setDeleteOpen} />
 		</AdminPageRoot>

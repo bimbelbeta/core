@@ -29,7 +29,7 @@ describe.skipIf(!enabled)("product feature slice", () => {
 			call(appRouter.admin.products.find, { productId: crypto.randomUUID() }, options),
 		).rejects.toMatchObject({
 			code: "NOT_FOUND",
-			message: "Product tidak ditemukan",
+			message: "Produk tidak ditemukan",
 		});
 
 		await expect(
@@ -58,7 +58,7 @@ describe.skipIf(!enabled)("product feature slice", () => {
 			options,
 		);
 		created.push(made.id);
-		expect(made.message).toBe("Product berhasil dibuat");
+		expect(made.message).toBe("Produk berhasil dibuat");
 
 		await expect(
 			call(
@@ -110,24 +110,24 @@ describe.skipIf(!enabled)("product feature slice", () => {
 			call(appRouter.admin.products.update, { productId: made.id, name: "Hidup lagi" }, options),
 		).rejects.toMatchObject({
 			code: "BAD_REQUEST",
-			message: "Tidak dapat mengupdate product yang sudah dihapus. Gunakan restore terlebih dahulu.",
+			message: "Produk sudah dihapus. Pulihkan dulu sebelum mengubahnya.",
 		});
 
 		await expect(call(appRouter.admin.products.restore, { productId: made.id }, options)).resolves.toMatchObject({
-			message: "Product berhasil dipulihkan",
+			message: "Produk berhasil dipulihkan",
 		});
 		expect((await call(appRouter.admin.products.find, { productId: made.id }, options)).product.deletedAt).toBe(null);
 
 		await expect(call(appRouter.admin.products.restore, { productId: made.id }, options)).rejects.toMatchObject({
 			code: "NOT_FOUND",
-			message: "Product tidak ditemukan atau belum dihapus",
+			message: "Produk tidak ditemukan atau belum dihapus",
 		});
 
 		await expect(
 			call(appRouter.admin.products.remove, { productId: crypto.randomUUID() }, options),
 		).rejects.toMatchObject({
 			code: "NOT_FOUND",
-			message: "Product tidak ditemukan",
+			message: "Produk tidak ditemukan",
 		});
 	});
 });

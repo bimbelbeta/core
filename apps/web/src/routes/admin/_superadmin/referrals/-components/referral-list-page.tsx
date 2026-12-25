@@ -32,6 +32,7 @@ export function ReferralListPage() {
 	const {
 		data,
 		isLoading,
+		isPlaceholderData,
 		isLoadingError,
 		error,
 		refetch,
@@ -92,11 +93,12 @@ export function ReferralListPage() {
 						</AdminTableHeader>
 						<AdminTableBody
 							isLoading={isLoading}
+							isPlaceholderData={isPlaceholderData}
 							isError={isLoadingError}
 							error={error}
 							onRetry={refetch}
 							isEmpty={!isLoading && data?.items.length === 0}
-							emptyMessage={hasFilters ? "Tidak ada kode yang cocok dengan filter ini." : "Belum ada kode referal."}
+							emptyMessage={hasFilters ? "Tidak ada kode yang cocok dengan filter ini" : "Belum ada kode referal"}
 							onResetFilters={hasFilters ? handleReset : undefined}
 							columns={6}
 						>

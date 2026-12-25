@@ -44,10 +44,10 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 			if (!universityProgram) return;
 			await updateMutation.mutateAsync({
 				id: universityProgram.id,
-				tuition: value.tuition ? Number(value.tuition) : undefined,
-				capacity: value.capacity ? Number(value.capacity) : undefined,
-				accreditation: value.accreditation === "none" ? undefined : value.accreditation || undefined,
-				averageScore: value.averageScore ? Number(value.averageScore) : undefined,
+				tuition: value.tuition ? Number(value.tuition) : null,
+				capacity: value.capacity ? Number(value.capacity) : null,
+				accreditation: value.accreditation === "none" ? null : value.accreditation,
+				averageScore: Number(value.averageScore),
 				isActive: value.isActive,
 			});
 		},
@@ -56,7 +56,7 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 				tuition: "string?",
 				capacity: "string?",
 				accreditation: "string?",
-				averageScore: "string?",
+				averageScore: "string >= 1",
 				isActive: "boolean",
 			}),
 		},
@@ -127,7 +127,7 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 									)}
 								</form.AppField>
 								<form.AppField name="averageScore">
-									{(field) => <field.TextField label="Skor rata-rata" optional type="number" placeholder="500" />}
+									{(field) => <field.TextField label="Skor rata-rata" type="number" placeholder="500" />}
 								</form.AppField>
 								<form.AppField name="isActive">{(field) => <field.SwitchField label="Status aktif" />}</form.AppField>
 							</DialogBody>

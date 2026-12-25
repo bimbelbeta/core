@@ -1,5 +1,5 @@
 import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
@@ -12,7 +12,7 @@ export function useTryoutsList() {
 	const navigate = useNavigate({ from: "/admin/tryouts/" });
 	const { after, before, limit = 10, search, category, status, sort } = useSearch({ from: "/admin/tryouts/" });
 
-	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
+	const { data, isLoading, isPlaceholderData, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.tryout.list.queryOptions({
 			input: {
 				after,
@@ -23,6 +23,7 @@ export function useTryoutsList() {
 				category,
 				status,
 			},
+			placeholderData: keepPreviousData,
 		}),
 	);
 
@@ -48,7 +49,7 @@ export function useTryoutsList() {
 		navigate,
 		{ search, category, status, sort },
 		limit,
-		pageInfo,
+		isPlaceholderData ? undefined : pageInfo,
 	);
 
 	const handleSearch = (value: string) => setFilter("search", value);
@@ -73,6 +74,7 @@ export function useTryoutsList() {
 		setDeleteDialogOpen,
 		data,
 		isLoading,
+		isPlaceholderData,
 		isLoadingError,
 		error,
 		refetch,

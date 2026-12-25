@@ -1,9 +1,9 @@
 import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
 import type { SubjectCategory, TryoutStatus as TryoutStatusValue } from "@bimbelbeta/contract/common/enums";
 import { ArrowCounterClockwiseIcon, FloppyDiskIcon } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type } from "arktype";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/admin-page";
 import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,9 @@ import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
+import { canPublish } from "../../-utils/can-publish";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
+import { PublishBlockedDialog } from "../publish-blocked-dialog";
 
 interface TryoutSettingsTabProps {
 	tryout: {
@@ -50,13 +52,25 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 		};
 	}, [tryout.category, tryout.description, tryout.endsAt, tryout.startsAt, tryout.status, tryout.title]);
 
+	const { data, refetch } = useQuery(orpc.admin.tryout.find.queryOptions({ input: { id: tryout.id } }));
+	const [isBlockedOpen, setIsBlockedOpen] = useState(false);
+
+	const showPublishBlocked = () => {
+		form.setFieldValue("status", tryout.status);
+		setIsBlockedOpen(true);
+	};
+
 	const updateMutation = useMutation(
 		orpc.admin.tryout.update.mutationOptions({
 			meta: saveStatusMeta,
 			onSuccess: () => {
 				onUpdate();
 			},
-			onError: (err) => {
+			onError: async (err, { status }) => {
+				if (status === "published" && tryout.status !== "published") {
+					const { data: latest } = await refetch();
+					if (latest && !canPublish(latest.subtests)) return showPublishBlocked();
+				}
 				toast.error(getErrorMessage(err));
 			},
 		}),
@@ -65,10 +79,15 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 	const form = useAppForm({
 		defaultValues: formValues,
 		onSubmit: async ({ value }) => {
+			const isPublishing = value.status === "published" && tryout.status !== "published";
+			if (isPublishing && data && !canPublish(data.subtests)) {
+				showPublishBlocked();
+				return;
+			}
 			await updateMutation.mutateAsync({
 				id: tryout.id,
 				title: value.title,
-				description: value.description || undefined,
+				description: value.description,
 				category: value.category,
 				status: value.status,
 				startsAt: value.dateRange ? localDateFromISO(value.dateRange[0]).toISOString() : "",
@@ -113,6 +132,7 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 	return (
 		<form.AppForm>
 			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
+			<PublishBlockedDialog tryoutId={tryout.id} open={isBlockedOpen} onOpenChange={setIsBlockedOpen} />
 			<form.Form>
 				<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
 					<AdminFormShell>

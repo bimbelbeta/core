@@ -81,7 +81,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 			const input = {
 				name: value.name.trim(),
 				slug: value.slug.trim() || undefined,
-				description: value.description.trim() || undefined,
+				description: value.description.trim() || null,
 				price: value.price.trim(),
 				type: isSubscriptionVariant(value.variant) ? ("subscription" as const) : ("product" as const),
 				variant: value.variant,
@@ -139,7 +139,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
 			<form.Form className="flex flex-col gap-4">
 				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama produk" placeholder="Contoh: Premium Package" />}
+					{(field) => <field.TextField label="Nama produk" placeholder="Contoh: Paket Premium" />}
 				</form.AppField>
 				<form.AppField name="slug">
 					{(field) => (
@@ -147,7 +147,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 							label="Slug"
 							hint="Kosongkan untuk dibuat otomatis dari nama."
 							optional
-							placeholder="Contoh: premium-package"
+							placeholder="Contoh: paket-premium"
 						/>
 					)}
 				</form.AppField>

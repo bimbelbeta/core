@@ -37,7 +37,7 @@ function VideoPreview({ url }: { url: string }) {
 
 	return (
 		<div className="space-y-2">
-			<Label>Preview</Label>
+			<Label>Pratinjau</Label>
 			{videoId ? (
 				<div className="aspect-video w-full overflow-hidden rounded-lg border">
 					<YouTubePlayer videoId={videoId} />
@@ -45,7 +45,7 @@ function VideoPreview({ url }: { url: string }) {
 			) : (
 				<div className="border-muted-foreground/30 bg-muted/50 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed">
 					<Typography tone="muted">
-						{debouncedVideoUrl ? "URL tidak valid" : "Masukkan URL YouTube untuk preview"}
+						{debouncedVideoUrl ? "URL tidak valid" : "Masukkan URL YouTube untuk melihat pratinjau"}
 					</Typography>
 				</div>
 			)}
@@ -68,11 +68,7 @@ function VideoEditorForm({
 			meta: saveStatusMeta,
 			onSuccess: () => {
 				return queryClient.invalidateQueries({
-					queryKey: orpc.subject.findContent.queryKey({
-						input: {
-							contentId,
-						},
-					}),
+					queryKey: orpc.subject.key(),
 				});
 			},
 			onError: (error) => {
@@ -86,11 +82,7 @@ function VideoEditorForm({
 			onSuccess: (data) => {
 				toast.success(data.message);
 				void queryClient.invalidateQueries({
-					queryKey: orpc.subject.findContent.queryKey({
-						input: {
-							contentId,
-						},
-					}),
+					queryKey: orpc.subject.key(),
 				});
 			},
 			onError: (error) => {
@@ -114,7 +106,11 @@ function VideoEditorForm({
 		},
 		validators: {
 			onSubmit: type({
-				videoUrl: "string >= 1",
+				videoUrl: type("string").narrow(
+					(url, ctx) =>
+						extractYouTubeId(url) !== "" ||
+						ctx.reject({ message: "Masukkan URL video YouTube, misalnya https://youtu.be/…" }),
+				),
 				content: "object",
 			}),
 		},

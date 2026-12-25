@@ -197,7 +197,7 @@ function ClassesTableContent({
 						error={error}
 						onRetry={onRetry}
 						isEmpty={isEmpty}
-						emptyMessage={hasFilters ? "Tidak ada kelas yang cocok dengan filter ini." : "Belum ada kelas."}
+						emptyMessage={hasFilters ? "Tidak ada kelas yang cocok dengan filter ini" : "Belum ada kelas"}
 						emptyAction={
 							hasFilters ? (
 								<Button variant="outline" size="xs" onClick={resetFilters}>

@@ -186,6 +186,7 @@ function RouteComponent() {
 				searchQuery={searchQuery}
 				showCount={Boolean(searchQuery)}
 				hasMore={contents.hasNextPage}
+				isLoadingMore={contents.isFetchingNextPage}
 				onLoadMore={() => contents.fetchNextPage()}
 				userIsPremium={userIsPremium}
 				userRole={userRole}

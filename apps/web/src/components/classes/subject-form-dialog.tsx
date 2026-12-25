@@ -29,7 +29,7 @@ interface SubjectSubmitPayload {
 	shortName: string;
 	description?: string;
 	category?: SubjectCategory;
-	gradeLevel?: number;
+	gradeLevel: number | null;
 }
 
 interface SubjectFormDialogProps {
@@ -56,7 +56,7 @@ export function SubjectFormDialog({
 		onSubmit: async ({ value }) => {
 			const category = value.category && isValidCategory(value.category) ? value.category : undefined;
 
-			let gradeLevel: number | undefined;
+			let gradeLevel: number | null = null;
 			if (value.gradeLevel.trim()) {
 				const parsed = Number.parseInt(value.gradeLevel.trim(), 10);
 				if (Number.isNaN(parsed)) {
@@ -74,13 +74,13 @@ export function SubjectFormDialog({
 			}
 
 			if (category === "utbk") {
-				gradeLevel = undefined;
+				gradeLevel = null;
 			}
 
 			await onSubmit({
 				name: value.name,
 				shortName: value.shortName,
-				description: value.description.trim() || undefined,
+				description: value.description.trim(),
 				category,
 				gradeLevel,
 			});

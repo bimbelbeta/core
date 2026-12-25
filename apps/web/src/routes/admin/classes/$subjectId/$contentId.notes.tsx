@@ -35,9 +35,7 @@ function NotesEditorForm({
 			meta: saveStatusMeta,
 			onSuccess: () => {
 				return queryClient.invalidateQueries({
-					queryKey: orpc.subject.findContent.queryKey({
-						input: { contentId },
-					}),
+					queryKey: orpc.subject.key(),
 				});
 			},
 			onError: (error) => {
@@ -51,9 +49,7 @@ function NotesEditorForm({
 			onSuccess: (data) => {
 				toast.success(data.message);
 				void queryClient.invalidateQueries({
-					queryKey: orpc.subject.findContent.queryKey({
-						input: { contentId },
-					}),
+					queryKey: orpc.subject.key(),
 				});
 			},
 			onError: (error) => {

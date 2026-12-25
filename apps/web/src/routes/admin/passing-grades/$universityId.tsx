@@ -64,9 +64,7 @@ function RouteComponent() {
 		orpc.admin.university.universityPrograms.remove.mutationOptions({
 			onSuccess: () => {
 				toast.success("Program studi berhasil dihapus");
-				void queryClient.invalidateQueries({
-					queryKey: orpc.admin.university.universityPrograms.list.queryKey({ input: { universityId } }),
-				});
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
 				setDeleteProgramId(null);
 			},
 			onError: (err) => toast.error(getErrorMessage(err)),
@@ -91,7 +89,7 @@ function RouteComponent() {
 		orpc.admin.university.universityPrograms.list.queryOptions({
 			input: {
 				universityId,
-				limit: 100,
+				limit: 500,
 			},
 		}),
 	);
@@ -145,13 +143,7 @@ function RouteComponent() {
 						universityId={universityId}
 						onSuccess={() => {
 							setIsAddDialogOpen(false);
-							void queryClient.invalidateQueries({
-								queryKey: orpc.admin.university.universityPrograms.list.queryKey({
-									input: {
-										universityId,
-									},
-								}),
-							});
+							void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
 						}}
 						open={isAddDialogOpen}
 						onOpenChange={setIsAddDialogOpen}
@@ -187,7 +179,7 @@ function RouteComponent() {
 								error={programsQuery.error}
 								onRetry={programsQuery.refetch}
 								isEmpty={programs?.items.length === 0}
-								emptyMessage="Belum ada program studi yang ditautkan."
+								emptyMessage="Belum ada program studi yang ditautkan"
 								columns={8}
 							>
 								{programs?.items.map((prog) => (
@@ -249,13 +241,7 @@ function RouteComponent() {
 				universityProgram={editProgram}
 				open={isEditDialogOpen}
 				onSuccess={() => {
-					void queryClient.invalidateQueries({
-						queryKey: orpc.admin.university.universityPrograms.list.queryKey({
-							input: {
-								universityId,
-							},
-						}),
-					});
+					void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
 					setIsEditDialogOpen(false);
 				}}
 				onOpenChange={setIsEditDialogOpen}

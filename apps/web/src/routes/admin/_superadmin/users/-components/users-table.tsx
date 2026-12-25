@@ -1,5 +1,6 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { PencilSimpleIcon, PlusIcon, StarIcon } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
@@ -20,6 +21,7 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNow } from "@/hooks/use-now";
 import { formatDateMedium, formatDateTime } from "@/lib/format-date";
+import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { useUsersList } from "../-hooks/use-users-list";
 import { formatPremiumExpiry, roleConfig } from "../-utils";
@@ -29,7 +31,10 @@ import { GrantPremiumDialog } from "./grant-premium-dialog";
 
 export function UsersTable() {
 	const now = useNow(60_000);
-	const { data, isLoading, isLoadingError, error, refetch, handleNext, handlePrevious } = useUsersList();
+	const queryClient = useQueryClient();
+	const refreshUsers = () => queryClient.invalidateQueries({ queryKey: orpc.admin.users.key() });
+	const { data, isLoading, isPlaceholderData, isLoadingError, error, refetch, handleNext, handlePrevious } =
+		useUsersList();
 	const pageInfo = data?.pageInfo;
 	const [editRoleUserId, setEditRoleUserId] = useState<string | null>(null);
 	const [grantCreditsUserId, setGrantCreditsUserId] = useState<string | null>(null);
@@ -53,11 +58,12 @@ export function UsersTable() {
 				</AdminTableHeader>
 				<AdminTableBody
 					isLoading={isLoading}
+					isPlaceholderData={isPlaceholderData}
 					isError={isLoadingError}
 					error={error}
 					onRetry={refetch}
 					isEmpty={!isLoading && data?.items.length === 0}
-					emptyMessage="Tidak ada pengguna yang cocok."
+					emptyMessage="Tidak ada pengguna yang cocok"
 					columns={5}
 				>
 					{data?.items.map((user) => {
@@ -147,7 +153,7 @@ export function UsersTable() {
 					onOpenChange={(open) => {
 						if (!open) setEditRoleUserId(null);
 					}}
-					onSuccess={() => refetch()}
+					onSuccess={refreshUsers}
 				/>
 			)}
 			{grantCreditsUser && (
@@ -160,7 +166,7 @@ export function UsersTable() {
 					onOpenChange={(open) => {
 						if (!open) setGrantCreditsUserId(null);
 					}}
-					onSuccess={() => refetch()}
+					onSuccess={refreshUsers}
 				/>
 			)}
 			{grantPremiumUser && (
@@ -173,7 +179,7 @@ export function UsersTable() {
 					onOpenChange={(open) => {
 						if (!open) setGrantPremiumUserId(null);
 					}}
-					onSuccess={() => refetch()}
+					onSuccess={refreshUsers}
 				/>
 			)}
 

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
@@ -9,14 +9,17 @@ export function useUsersList() {
 	const { after, before, limit = 10, search, role, isPremium } = useSearch({ from: "/admin/_superadmin/users/" });
 
 	const query = useQuery(
-		orpc.admin.users.list.queryOptions({ input: { after, before, limit, search, role, isPremium } }),
+		orpc.admin.users.list.queryOptions({
+			input: { after, before, limit, search, role, isPremium },
+			placeholderData: keepPreviousData,
+		}),
 	);
 
 	const { setFilter, reset, handleNext, handlePrevious } = useListSearch(
 		navigate,
 		{ search, role, isPremium },
 		limit,
-		query.data?.pageInfo,
+		query.isPlaceholderData ? undefined : query.data?.pageInfo,
 	);
 
 	return {

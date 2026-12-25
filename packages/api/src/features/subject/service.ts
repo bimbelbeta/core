@@ -59,10 +59,6 @@ export type SubjectServiceDependencies = {
 	questionRepository: QuestionRepository;
 };
 
-function subjectNotFound() {
-	return new DomainError("NOT_FOUND", "Subject tidak ditemukan");
-}
-
 function contentNotFound() {
 	return new DomainError("NOT_FOUND", "Konten tidak ditemukan");
 }
@@ -88,7 +84,7 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 
 		async getContentItems(input: ListContentInput, caller: Session["user"]) {
 			const targetSubject = await subjectRepository.getSubjectSummaryById(input.subjectId);
-			if (!targetSubject) throw subjectNotFound();
+			if (!targetSubject) throw classNotFound();
 
 			const { limit, backward, cursorOrderId, hasCursor } = decodeOrderIdPage(input);
 			const rows = await subjectRepository.getContentItems({
@@ -200,7 +196,7 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 
 		async trackSubjectView(input: { subjectId: number }, caller: Session["user"]) {
 			const targetSubject = await subjectRepository.getSubjectRefById(input.subjectId);
-			if (!targetSubject) throw subjectNotFound();
+			if (!targetSubject) throw classNotFound();
 
 			await subjectRepository.upsertSubjectView({ userId: caller.id, subjectId: input.subjectId });
 
@@ -221,7 +217,7 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 				}),
 			);
 
-			return { message: "Progress berhasil disimpan" };
+			return { message: "Progres berhasil disimpan" };
 		},
 
 		async getProgressStats(caller: Session["user"]) {

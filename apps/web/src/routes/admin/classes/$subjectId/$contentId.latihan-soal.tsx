@@ -47,7 +47,7 @@ function RouteComponent() {
 				void queryClient.invalidateQueries({
 					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
 				});
-				void queryClient.invalidateQueries({ queryKey: orpc.subject.findContent.queryKey({ input: { contentId } }) });
+				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
 			},
 			onError: (err) => {
 				toast.error(getErrorMessage(err));
@@ -65,9 +65,7 @@ function RouteComponent() {
 					}),
 				});
 				void queryClient.invalidateQueries({
-					queryKey: orpc.subject.findContent.queryKey({
-						input: { contentId },
-					}),
+					queryKey: orpc.subject.key(),
 				});
 			},
 			onError: (error) => {

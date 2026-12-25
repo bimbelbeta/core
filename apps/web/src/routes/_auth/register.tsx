@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_auth/register")({
 
 const HIGHLIGHTS = ["Tryout UTBK & TKA lengkap", "Pembahasan untuk tiap soal", "Ranking & passing grade kampus"];
 
-const PASSWORD_MISMATCH_MESSAGE = "Password harus sama. Silakan cek ulang.";
+const PASSWORD_MISMATCH_MESSAGE = "Kedua password tidak sama. Cek lagi.";
 
 const signUpSchema = type({
 	name: type("string.trim").to(
@@ -103,7 +103,7 @@ function SignUpForm() {
 				);
 			} catch {
 				setSubmitted(false);
-				setError("Terjadi kesalahan saat mendaftar. Silakan coba lagi.");
+				setError("Terjadi kesalahan saat mendaftar. Coba lagi.");
 			}
 		},
 		validators: {
