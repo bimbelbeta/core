@@ -8,6 +8,7 @@ import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
+import { isValidScore, MAX_SCORE } from "../-utils/is-valid-score";
 import { PasteScoresDialog } from "./paste-scores-dialog";
 
 interface ScoringMapEditorProps {
@@ -45,7 +46,7 @@ export function ScoringMapEditor({
 		}),
 	);
 
-	const linearScore = (correctCount: number) => Math.round((correctCount / questionCount) * 1000);
+	const linearScore = (correctCount: number) => Math.round((correctCount / questionCount) * MAX_SCORE);
 
 	const effectiveScore = (key: string) => {
 		const value = scores[key]?.trim();
@@ -74,17 +75,16 @@ export function ScoringMapEditor({
 			const trimmed = value.trim();
 			if (trimmed === "") continue;
 
-			const score = Number(trimmed);
-			if (Number.isNaN(score) || score < 0) {
+			if (!isValidScore(trimmed)) {
 				invalidKeys.push(key);
 				continue;
 			}
 
-			scoringMap[key] = score;
+			scoringMap[key] = Number(trimmed);
 		}
 
 		if (invalidKeys.length > 0) {
-			toast.error(`Skor untuk benar ${invalidKeys.join(", ")} tidak valid`);
+			toast.error(`Skor untuk benar ${invalidKeys.join(", ")} harus antara 0 dan ${MAX_SCORE}`);
 			return;
 		}
 
@@ -152,7 +152,7 @@ export function ScoringMapEditor({
 								<InputGroupInput
 									type="number"
 									min="0"
-									max="1000"
+									max={MAX_SCORE}
 									value={scores[key] ?? ""}
 									onChange={(event) => handleScoreChange(key, event.target.value)}
 									placeholder={String(linearScore(num))}

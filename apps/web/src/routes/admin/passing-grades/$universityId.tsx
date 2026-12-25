@@ -239,10 +239,7 @@ function RouteComponent() {
 			<EditProgramDialog
 				universityProgram={editProgram}
 				open={isEditDialogOpen}
-				onSuccess={() => {
-					void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
-					setIsEditDialogOpen(false);
-				}}
+				onSuccess={() => queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() })}
 				onOpenChange={setIsEditDialogOpen}
 			/>
 
