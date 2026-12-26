@@ -14,7 +14,6 @@ export const Route = createFileRoute("/")({
 		meta: createMeta({
 			description:
 				"Ubah persiapan ujian SNBT/UTBK menjadi lebih mudah dan terstruktur dengan BimbelBeta. Materi lengkap, latihan soal interaktif, dan analisis progres belajar.",
-			image: "/og-image.png",
 		}),
 	}),
 	component: HomeComponent,

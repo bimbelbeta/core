@@ -1,5 +1,9 @@
 import { type } from "arktype";
+import { useState } from "react";
+import { UniversityLogo } from "@/components/shared/university-logo";
+import { Typography } from "@/components/ui/typography";
 import { withFieldGroup } from "@/hooks/use-app-form";
+import { useDebounceValue } from "@/hooks/use-debounce-value";
 
 const optionalUrl = type("string.url | ''").configure({ message: "Masukkan URL lengkap, misalnya https://ui.ac.id" });
 
@@ -33,7 +37,13 @@ export const UniversityDetailsFields = withFieldGroup({
 		return (
 			<>
 				<group.AppField name="logo">
-					{(field) => <field.TextField label="Logo URL" placeholder="https://example.com/logo.png" />}
+					{(field) => (
+						<field.TextField
+							label="Logo URL"
+							placeholder="https://example.com/logo.png"
+							hint={<LogoPreview url={field.state.value} />}
+						/>
+					)}
 				</group.AppField>
 				<group.AppField name="description">
 					{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi universitas..." rows={3} />}
@@ -51,3 +61,21 @@ export const UniversityDetailsFields = withFieldGroup({
 		);
 	},
 });
+
+function LogoPreview({ url }: { url: string }) {
+	const logo = useDebounceValue(url, 300);
+	const [failedLogo, setFailedLogo] = useState<string | null>(null);
+
+	if (!logo || !optionalUrl.allows(logo)) return null;
+
+	return (
+		<span className="flex items-center gap-3">
+			<UniversityLogo logo={logo} onLoadingStatusChange={(status) => setFailedLogo(status === "error" ? logo : null)} />
+			{failedLogo === logo && (
+				<Typography as="span" variant="caption" tone="destructive">
+					Logo gagal dimuat. Tempel tautan langsung ke file gambar.
+				</Typography>
+			)}
+		</span>
+	);
+}

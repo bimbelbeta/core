@@ -38,7 +38,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			},
 			{
 				name: "msapplication-TileColor",
-				content: "#fdc10e",
+				content: "#ddecfa",
 			},
 			...createMeta(),
 		],
@@ -53,6 +53,17 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			{
 				rel: "stylesheet",
 				href: appCss,
+			},
+			{
+				rel: "icon",
+				sizes: "48x48",
+				href: "/favicon.ico",
+			},
+			{
+				rel: "icon",
+				type: "image/png",
+				sizes: "96x96",
+				href: "/favicon-96x96.png",
 			},
 			{
 				rel: "icon",

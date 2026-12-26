@@ -2,6 +2,7 @@ import { SmileySadIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
+import { UniversityLogo } from "@/components/shared/university-logo";
 import { SearchInput } from "@/components/ui/search-input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableRowStack } from "@/components/ui/table-row-stack";
@@ -87,7 +88,10 @@ export function PassingGradeTable() {
 								{programs.map((program) => (
 									<TableRow key={`${program.id}-${program.studyProgram}`}>
 										<TableCell className="whitespace-normal">
-											<TableRowStack title={program.studyProgram} subtitle={program.name} />
+											<div className="flex items-center gap-3">
+												<UniversityLogo logo={program.logo} />
+												<TableRowStack title={program.studyProgram} subtitle={program.name} />
+											</div>
 										</TableCell>
 										<TableCell className="text-right">
 											<span className="tabular-nums">{program.rank === null ? "–" : formatCount(program.rank)}</span>

@@ -23,6 +23,7 @@ import {
 } from "@/components/admin/admin-table";
 import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 import { adminTableState } from "@/components/admin/admin-table-state";
+import { UniversityLogo } from "@/components/shared/university-logo";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
@@ -156,23 +157,26 @@ function RouteComponent() {
 							{data?.items.map((uni) => (
 								<AdminTableRow key={uni.id}>
 									<AdminTableCell>
-										<TableRowStack
-											title={
-												<Link
-													to="/admin/passing-grades/$universityId"
-													params={{ universityId: uni.id.toString() }}
-													className={tableRowLinkClass}
-												>
-													{uni.name}
-												</Link>
-											}
-											subtitle={
-												<span className="truncate">
-													{uni.location ?? "Lokasi belum diisi"}
-													<span className="tabular-nums lg:hidden"> · {formatCount(uni.programCount)} program</span>
-												</span>
-											}
-										/>
+										<div className="flex items-center gap-3">
+											<UniversityLogo logo={uni.logo} />
+											<TableRowStack
+												title={
+													<Link
+														to="/admin/passing-grades/$universityId"
+														params={{ universityId: uni.id.toString() }}
+														className={tableRowLinkClass}
+													>
+														{uni.name}
+													</Link>
+												}
+												subtitle={
+													<span className="truncate">
+														{uni.location ?? "Lokasi belum diisi"}
+														<span className="tabular-nums lg:hidden"> · {formatCount(uni.programCount)} program</span>
+													</span>
+												}
+											/>
+										</div>
 									</AdminTableCell>
 									<AdminTableCell className="hidden text-right lg:table-cell">
 										<span className="tabular-nums">{formatCount(uni.programCount)}</span>

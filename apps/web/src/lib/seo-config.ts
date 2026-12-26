@@ -3,7 +3,7 @@ export const siteConfig = {
 	description:
 		"Platform persiapan SNBT/UTBK terbaik dengan materi lengkap, latihan soal interaktif, dan analisis progres belajar.",
 	url: "https://bimbelbeta.com",
-	ogImage: "/og-image.png",
+	ogImage: "https://bimbelbeta.com/og-image.jpg",
 	keywords: [
 		"SNBT",
 		"UTBK",

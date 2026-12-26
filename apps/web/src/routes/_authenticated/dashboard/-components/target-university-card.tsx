@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
+import { UniversityLogo } from "@/components/shared/university-logo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -74,34 +75,41 @@ export function TargetUniversityCard() {
 			</div>
 
 			<Card variant="section" className="sm:flex-row sm:items-center sm:justify-between">
-				<div className="min-w-0 space-y-1">
+				<div className="flex min-w-0 items-center gap-3">
 					{isPending ? (
-						<>
-							<Skeleton className="h-6 w-56 max-w-full" />
-							<Skeleton className="h-4 w-40 max-w-full" />
-						</>
+						<Skeleton className="size-12 shrink-0" />
 					) : (
-						<>
-							<Typography variant="subtitle4">
-								{university && studyProgram ? studyProgram.name : "Belum ada target"}
-							</Typography>
-							<Typography variant="caption" tone="muted">
-								{university && studyProgram
-									? university.name
-									: "Pilih universitas dan program studi untuk membandingkan skormu dengan passing grade."}
-							</Typography>
-							{averageUtbkScore !== null && (
-								<Button
-									variant="link"
-									size="none"
-									render={<Link to="/tryout" search={{ level: "utbk", tab: "hasil" }} />}
-								>
-									Lihat perkembangan
-									<ArrowRightIcon />
-								</Button>
-							)}
-						</>
+						university && <UniversityLogo logo={university.logo} className="size-12" />
 					)}
+					<div className="min-w-0 flex-1 space-y-1">
+						{isPending ? (
+							<>
+								<Skeleton className="h-6 w-56 max-w-full" />
+								<Skeleton className="h-4 w-40 max-w-full" />
+							</>
+						) : (
+							<>
+								<Typography variant="subtitle4">
+									{university && studyProgram ? studyProgram.name : "Belum ada target"}
+								</Typography>
+								<Typography variant="caption" tone="muted">
+									{university && studyProgram
+										? university.name
+										: "Pilih universitas dan program studi untuk membandingkan skormu dengan passing grade."}
+								</Typography>
+								{averageUtbkScore !== null && (
+									<Button
+										variant="link"
+										size="none"
+										render={<Link to="/tryout" search={{ level: "utbk", tab: "hasil" }} />}
+									>
+										Lihat perkembangan
+										<ArrowRightIcon />
+									</Button>
+								)}
+							</>
+						)}
+					</div>
 				</div>
 
 				{(isPending || hasTarget || averageUtbkScore !== null) && (
