@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState, InlineError } from "@/components/shared/error-state";
+import { UniversityLogo } from "@/components/shared/university-logo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/search-input";
@@ -222,6 +223,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 		...orpc.university.list.queryOptions({ input: { limit: 500 } }),
 		enabled: level === "utbk",
 	});
+	const selectedUniversity = universities.data?.items.find((university) => university.id === universityId);
 	const overview = useRankingOverview(tryoutId);
 	const ranking = useQuery({
 		...orpc.tryout.ranking.queryOptions({
@@ -269,8 +271,11 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								}}
 							>
 								<SelectTrigger aria-label="Filter target PTN" variant="segment">
-									<span className="max-w-20 truncate sm:max-w-60">
-										{universities.data?.items.find((university) => university.id === universityId)?.name ?? "Semua PTN"}
+									<span className="flex min-w-0 items-center gap-2">
+										{selectedUniversity && (
+											<UniversityLogo logo={selectedUniversity.logo} className="size-4 shrink-0" />
+										)}
+										<span className="max-w-20 truncate sm:max-w-60">{selectedUniversity?.name ?? "Semua PTN"}</span>
 									</span>
 								</SelectTrigger>
 								<SelectContent search={{ placeholder: "Cari PTN", empty: "PTN tidak ditemukan." }}>
@@ -279,6 +284,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 										<SelectItem
 											key={university.id}
 											value={university.id.toString()}
+											leading={<UniversityLogo logo={university.logo} className="size-7 shrink-0" />}
 											description={university.location ?? undefined}
 										>
 											{university.name}

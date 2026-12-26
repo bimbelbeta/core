@@ -119,10 +119,13 @@ function SelectContent({
 
 function SelectItem({
 	className,
+	leading,
 	description,
 	children,
 	...props
 }: WithClassName<ComponentProps<typeof SelectItemPrimitive<string>>> & {
+	/** Optional visual shown before the option label (for example a logo). The trigger stays controlled separately. */
+	leading?: ReactNode;
 	/** A second line that tells similar options apart. The trigger shows only `children`. */
 	description?: string;
 	children?: ReactNode;
@@ -141,6 +144,7 @@ function SelectItem({
 					<CheckIcon className="size-4" />
 				</SelectItemIndicator>
 			</span>
+			{leading}
 			{description ? (
 				<span className="flex min-w-0 flex-col gap-0.5">
 					<span>{children}</span>
