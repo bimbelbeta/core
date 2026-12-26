@@ -16,6 +16,7 @@ export function WeakestSubtests({ level }: { level: TryoutLevel }) {
 	const weakest = useQuery(orpc.tryout.weakestSubtests.queryOptions({ input: { level } }));
 
 	const unit = level === "tka" ? "mapel" : "subtest";
+	const hasClass = weakest.data?.subtests.some((subtest) => subtest.subjectId !== null);
 	const heading = level === "tka" ? "Mapel terlemah" : "Subtest terlemah";
 
 	return (
@@ -79,48 +80,48 @@ export function WeakestSubtests({ level }: { level: TryoutLevel }) {
 									<ProgressIndicator />
 								</ProgressTrack>
 							</Progress>
-							<div className="flex w-full shrink-0 gap-2 sm:w-64 sm:justify-end">
-								{subtest.subjectId !== null && subtest.video && (
-									<Button
-										size="sm"
-										variant="outline-secondary"
-										className="flex-1 sm:flex-none"
-										title={subtest.video.title}
-										aria-label={`Tonton video ${subtest.name}`}
-										render={
-											<Link
-												to="/classes/$subjectId/$contentId/video"
-												params={{
-													subjectId: subtest.subjectId.toString(),
-													contentId: subtest.video.contentId.toString(),
-												}}
-											/>
-										}
-									>
-										<PlayCircleIcon weight="fill" />
-										Tonton video
-									</Button>
-								)}
-								<Button
-									size="sm"
-									aria-label={`Buka kelas ${subtest.name}`}
-									variant="outline-secondary"
-									className="flex-1 sm:flex-none"
-									render={
-										subtest.subjectId === null ? (
-											<Link to="/classes" search={{ category: subtest.category }} />
-										) : (
-											<Link
-												to="/classes/$subjectId"
-												params={{ subjectId: subtest.subjectId.toString() }}
-												search={{ category: subtest.category }}
-											/>
-										)
-									}
-								>
-									Buka kelas
-								</Button>
-							</div>
+							{hasClass && (
+								<div className="flex w-full shrink-0 gap-2 max-sm:empty:hidden sm:w-64 sm:justify-end">
+									{subtest.subjectId !== null && subtest.video && (
+										<Button
+											size="sm"
+											variant="outline-secondary"
+											className="flex-1 sm:flex-none"
+											title={subtest.video.title}
+											aria-label={`Tonton video ${subtest.name}`}
+											render={
+												<Link
+													to="/classes/$subjectId/$contentId/video"
+													params={{
+														subjectId: subtest.subjectId.toString(),
+														contentId: subtest.video.contentId.toString(),
+													}}
+												/>
+											}
+										>
+											<PlayCircleIcon weight="fill" />
+											Tonton video
+										</Button>
+									)}
+									{subtest.subjectId !== null && (
+										<Button
+											size="sm"
+											aria-label={`Buka kelas ${subtest.name}`}
+											variant="outline-secondary"
+											className="flex-1 sm:flex-none"
+											render={
+												<Link
+													to="/classes/$subjectId"
+													params={{ subjectId: subtest.subjectId.toString() }}
+													search={{ category: subtest.category }}
+												/>
+											}
+										>
+											Buka kelas
+										</Button>
+									)}
+								</div>
+							)}
 						</Card>
 					))}
 				</ul>
