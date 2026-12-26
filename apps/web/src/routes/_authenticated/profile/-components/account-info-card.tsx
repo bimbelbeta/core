@@ -4,6 +4,7 @@ import { useRouteContext } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { InlineError } from "@/components/shared/error-state";
+import { UniversityLogo } from "@/components/shared/university-logo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,21 +54,27 @@ function TargetValue() {
 	if (isLoadingError) return <InlineError onRetry={refetch} />;
 	if (isPending) {
 		return (
-			<>
-				<Skeleton className="my-0.5 h-4 w-48 max-w-full" />
-				<Skeleton className="mt-1.5 h-3.5 w-36 max-w-full" />
-			</>
+			<div className="flex items-center gap-3">
+				<Skeleton className="size-10 shrink-0" />
+				<div className="min-w-0 flex-1">
+					<Skeleton className="my-0.5 h-4 w-48 max-w-full" />
+					<Skeleton className="mt-1.5 h-3.5 w-36 max-w-full" />
+				</div>
+			</div>
 		);
 	}
 	if (!data?.studyProgram || !data.university) return "Belum dipilih";
 
 	return (
-		<>
-			{data.studyProgram.name}
-			<Typography variant="caption" className="mt-0.5">
-				{data.university.name}
-			</Typography>
-		</>
+		<div className="flex items-center gap-3">
+			<UniversityLogo logo={data.university.logo} />
+			<div className="min-w-0">
+				{data.studyProgram.name}
+				<Typography variant="caption" className="mt-0.5">
+					{data.university.name}
+				</Typography>
+			</div>
+		</div>
 	);
 }
 

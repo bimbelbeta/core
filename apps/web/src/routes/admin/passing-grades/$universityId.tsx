@@ -22,6 +22,7 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { ErrorState } from "@/components/shared/error-state";
+import { UniversityLogo } from "@/components/shared/university-logo";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { SearchInput } from "@/components/ui/search-input";
@@ -161,10 +162,15 @@ function RouteComponent() {
 				}
 			>
 				<AdminBackLink to="/admin/passing-grades">Kembali ke passing grade</AdminBackLink>
-				<Typography variant="title">{university.name}</Typography>
-				<Typography variant="body" tone="muted">
-					{university.location}
-				</Typography>
+				<div className="flex items-center gap-3">
+					<UniversityLogo logo={university.logo} className="size-12" />
+					<div className="flex min-w-0 flex-col gap-1">
+						<Typography variant="title">{university.name}</Typography>
+						<Typography variant="body" tone="muted">
+							{university.location}
+						</Typography>
+					</div>
+				</div>
 			</AdminPageHeader>
 
 			<AdminPageContent>

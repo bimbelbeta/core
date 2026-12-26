@@ -10,11 +10,13 @@ import type { WithClassName } from "./surfaces";
 const avatarVariants = {
 	default: "size-10",
 	profile: "bg-secondary-800 size-24 border-3 border-white text-3xl font-bold text-white",
+	logo: "size-10 rounded-md",
 } as const;
 
 const avatarFallbackVariants = {
 	default: "bg-muted",
 	profile: "bg-secondary-800 text-white",
+	logo: "bg-muted text-muted-foreground rounded-md",
 } as const;
 
 function Avatar({

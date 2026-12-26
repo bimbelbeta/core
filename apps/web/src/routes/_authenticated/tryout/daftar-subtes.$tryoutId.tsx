@@ -4,6 +4,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState, InlineError } from "@/components/shared/error-state";
+import { UniversityLogo } from "@/components/shared/university-logo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -205,23 +206,29 @@ function TargetUniversitySummary() {
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<Typography tone="muted">Target PTN</Typography>
 					{targetQuery.isPending ? (
-						<>
-							<div className="flex h-6 items-center">
-								<Skeleton className="h-4.5 w-48" />
+						<div className="flex items-center gap-3">
+							<Skeleton className="size-10 shrink-0" />
+							<div className="flex min-w-0 flex-1 flex-col gap-1">
+								<div className="flex h-6 items-center">
+									<Skeleton className="h-4.5 w-48" />
+								</div>
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-64 max-w-full" />
+								</div>
 							</div>
-							<div className="flex h-4 items-center">
-								<Skeleton className="h-3 w-64 max-w-full" />
-							</div>
-						</>
+						</div>
 					) : targetQuery.isLoadingError ? (
 						<InlineError onRetry={targetQuery.refetch} />
 					) : university && studyProgram ? (
-						<>
-							<Typography variant="subtitle4">{studyProgram.name}</Typography>
-							<Typography variant="caption" tone="muted">
-								{university.name}
-							</Typography>
-						</>
+						<div className="flex items-center gap-3">
+							<UniversityLogo logo={university.logo} />
+							<div className="flex min-w-0 flex-col gap-1">
+								<Typography variant="subtitle4">{studyProgram.name}</Typography>
+								<Typography variant="caption" tone="muted">
+									{university.name}
+								</Typography>
+							</div>
+						</div>
 					) : (
 						<Typography variant="subtitle4">Belum ada target</Typography>
 					)}

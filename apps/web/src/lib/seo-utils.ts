@@ -25,6 +25,8 @@ export function createMeta({ title, description, image, noIndex, canonical }: Me
 		{ property: "og:type", content: siteConfig.type },
 		{ property: "og:url", content: canonicalUrl },
 		{ property: "og:image", content: ogImage },
+		{ property: "og:image:width", content: "1200" },
+		{ property: "og:image:height", content: "630" },
 		{ property: "og:site_name", content: siteConfig.name },
 		{ property: "og:locale", content: siteConfig.locale },
 
