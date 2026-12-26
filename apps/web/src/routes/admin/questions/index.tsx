@@ -101,7 +101,7 @@ function QuestionsListPage() {
 						<AdminTableHeader>
 							<AdminTableHead>Soal</AdminTableHead>
 							<AdminTableHead className="hidden w-32 text-right sm:table-cell">Dibuat</AdminTableHead>
-							<AdminTableActionsHead className="w-16" />
+							<AdminTableActionsHead />
 						</AdminTableHeader>
 						<AdminTableBody
 							{...tableState}
