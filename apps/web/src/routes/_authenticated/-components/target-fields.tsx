@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { InlineError } from "@/components/shared/error-state";
+import { UniversityLogo } from "@/components/shared/university-logo";
 import { FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,6 +25,8 @@ export function UniversityField({
 		refetch,
 	} = useQuery(orpc.university.list.queryOptions({ input: { limit: 500 } }));
 
+	const selectedUniversity = universities?.items.find((university) => university.id === value);
+
 	return (
 		<div className="flex flex-col gap-2">
 			<Label htmlFor={name}>
@@ -36,13 +39,17 @@ export function UniversityField({
 				disabled={!universities?.items.length}
 			>
 				<SelectTrigger id={name} className="w-full">
-					<SelectValue placeholder="Pilih universitas" />
+					<span className="flex min-w-0 items-center gap-2">
+						{selectedUniversity && <UniversityLogo logo={selectedUniversity.logo} className="size-5 shrink-0" />}
+						<SelectValue placeholder="Pilih universitas" />
+					</span>
 				</SelectTrigger>
 				<SelectContent search={{ placeholder: "Cari universitas", empty: "Universitas tidak ditemukan." }}>
 					{universities?.items.map((university) => (
 						<SelectItem
 							key={university.id}
 							value={university.id.toString()}
+							leading={<UniversityLogo logo={university.logo} className="size-7 shrink-0" />}
 							description={university.location ?? undefined}
 						>
 							{university.name}
@@ -112,7 +119,7 @@ export function StudyProgramField({
 				</SelectContent>
 			</Select>
 			{isLoadingError && <InlineError title="Daftar program studi gagal dimuat" onRetry={refetch} />}
-			{studyPrograms?.items && studyPrograms.items.length < 1 && (
+			{studyPrograms?.items.length === 0 && (
 				<Typography variant="caption" tone="destructive">
 					Belum ada daftar program studi untuk universitas ini. Pilih universitas lain atau coba lagi nanti.
 				</Typography>
