@@ -17,14 +17,15 @@ export function ScoreTrendChart({ level }: { level: TryoutLevel }) {
 	const target = useQuery({ ...orpc.userSettings.findTarget.queryOptions(), enabled: level === "utbk" });
 
 	const scale = SCORE_SCALE[level];
+	const toTop = (score: number) => 100 - (Math.min(score, scale) / scale) * 100;
 	const scores = getOfficialScores(history.data ?? [], level).slice(-MAX_POINTS);
 	const targetScore = level === "utbk" ? (target.data?.studyProgram?.averageScore ?? null) : null;
 	const points = scores.map((entry, index) => ({
 		...entry,
 		left: (index / (scores.length - 1)) * 100,
-		top: 100 - (entry.score / scale) * 100,
+		top: toTop(entry.score),
 	}));
-	const targetTop = targetScore === null ? null : 100 - (targetScore / scale) * 100;
+	const targetTop = targetScore === null ? null : toTop(targetScore);
 	const firstPoint = points[0];
 	const lastPoint = points.at(-1);
 

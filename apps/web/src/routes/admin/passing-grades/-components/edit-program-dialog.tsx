@@ -1,17 +1,26 @@
-import { useMutation } from "@tanstack/react-query";
+import { StudyProgramCategorySchema } from "@bimbelbeta/contract/common/enums";
+import type { StudyProgramCategory } from "@bimbelbeta/contract/common/enums";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import {
+	categoryOptions,
+	NO_ACCREDITATION,
+	programDetailsFieldMap,
+	ProgramDetailsFields,
+	programDetailsSchema,
+} from "./program-fields";
 
-interface UniversityProgram {
+export interface UniversityProgram {
 	id: number;
 	studyProgram: {
 		id: number;
 		name: string;
-		category: string | null;
+		category: StudyProgramCategory | null;
 	};
 	tuition: number | null;
 	capacity: number | null;
@@ -27,18 +36,10 @@ interface EditProgramDialogProps {
 	onOpenChange: (open: boolean) => void;
 }
 
-const accreditationOptions = [
-	{ value: "none", label: "-" },
-	...["Unggul", "A", "B", "C", "Baik Sekali", "Baik"].map((value) => ({ value, label: value })),
-];
-
 const programSchema = type({
-	tuition: "number | null",
-	capacity: "number | null",
-	accreditation: "string",
-	averageScore: type("number | null").narrow(
-		(score, ctx) => score !== null || ctx.reject({ message: "Isi skor rata-rata" }),
-	),
+	"...": programDetailsSchema,
+	name: type(/\S/).configure({ message: "Isi nama program studi" }),
+	category: StudyProgramCategorySchema.or("null"),
 	isActive: "boolean",
 });
 
@@ -47,10 +48,7 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent size="lg" aria-describedby={undefined}>
 				<DialogHeader>
-					<DialogTitle>
-						Edit {universityProgram?.studyProgram.name}
-						{universityProgram?.studyProgram.category && ` (${universityProgram.studyProgram.category})`}
-					</DialogTitle>
+					<DialogTitle>Edit {universityProgram?.studyProgram.name}</DialogTitle>
 				</DialogHeader>
 				{universityProgram && (
 					<EditProgramForm
@@ -74,6 +72,17 @@ function EditProgramForm({
 	universityProgram: UniversityProgram;
 	onSuccess: () => Promise<void>;
 }) {
+	const queryClient = useQueryClient();
+	const { studyProgram } = universityProgram;
+
+	const updateStudyProgram = useMutation(
+		orpc.admin.university.studyPrograms.update.mutationOptions({
+			onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() }),
+			onError: (err) => {
+				toast.error(getErrorMessage(err));
+			},
+		}),
+	);
 	const updateMutation = useMutation(
 		orpc.admin.university.universityPrograms.update.mutationOptions({
 			onSuccess: () => {
@@ -87,9 +96,11 @@ function EditProgramForm({
 	);
 
 	const defaultValues: typeof programSchema.infer = {
+		name: studyProgram.name,
+		category: studyProgram.category,
 		tuition: universityProgram.tuition,
 		capacity: universityProgram.capacity,
-		accreditation: universityProgram.accreditation ?? "none",
+		accreditation: universityProgram.accreditation ?? NO_ACCREDITATION,
 		averageScore: universityProgram.averageScore,
 		isActive: universityProgram.isActive,
 	};
@@ -97,11 +108,19 @@ function EditProgramForm({
 	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ value }) => {
+			const name = value.name.trim();
+			if (name !== studyProgram.name || value.category !== studyProgram.category) {
+				await updateStudyProgram.mutateAsync({
+					id: studyProgram.id,
+					name,
+					category: value.category ?? undefined,
+				});
+			}
 			await updateMutation.mutateAsync({
 				id: universityProgram.id,
 				tuition: value.tuition,
 				capacity: value.capacity,
-				accreditation: value.accreditation === "none" ? null : value.accreditation,
+				accreditation: value.accreditation === NO_ACCREDITATION ? null : value.accreditation,
 				averageScore: value.averageScore ?? undefined,
 				isActive: value.isActive,
 			});
@@ -115,20 +134,18 @@ function EditProgramForm({
 		<form.AppForm>
 			<form.Form className="flex min-h-0 flex-1 flex-col">
 				<DialogBody>
-					<form.AppField name="tuition">
-						{(field) => <field.NumberField label="Biaya (Rp)" optional min={0} placeholder="5.000.000" />}
-					</form.AppField>
-					<form.AppField name="capacity">
-						{(field) => <field.NumberField label="Kapasitas" optional min={0} placeholder="100" />}
-					</form.AppField>
-					<form.AppField name="accreditation">
+					<form.AppField name="name">
 						{(field) => (
-							<field.SelectField label="Akreditasi" optional placeholder="Pilih..." options={accreditationOptions} />
+							<field.TextField
+								label="Nama program studi"
+								hint="Nama dan kategori berlaku di semua universitas dengan program studi ini."
+							/>
 						)}
 					</form.AppField>
-					<form.AppField name="averageScore">
-						{(field) => <field.NumberField label="Skor rata-rata" min={0} placeholder="500" />}
+					<form.AppField name="category">
+						{(field) => <field.SelectField label="Kategori" placeholder="Pilih kategori" options={categoryOptions} />}
 					</form.AppField>
+					<ProgramDetailsFields form={form} fields={programDetailsFieldMap} />
 					<form.AppField name="isActive">{(field) => <field.SwitchField label="Status aktif" />}</form.AppField>
 				</DialogBody>
 

@@ -1,0 +1,105 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type } from "arktype";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogBody,
+	DialogContent,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
+import { useAppForm } from "@/hooks/use-app-form";
+import { getErrorMessage } from "@/lib/error-message";
+import { orpc } from "@/lib/orpc";
+import { universityDetailsFieldMap, UniversityDetailsFields, universityDetailsSchema } from "./university-fields";
+
+const universitySchema = type({
+	"...": universityDetailsSchema,
+	name: type(/\S/).configure({ message: "Isi nama universitas" }),
+	isActive: "boolean",
+});
+
+export function EditUniversityDialog({ universityId }: { universityId: number }) {
+	const [open, setOpen] = useState(false);
+
+	return (
+		<Dialog open={open} onOpenChange={setOpen}>
+			<DialogTrigger render={<Button size="xs" variant="outline" />}>Edit universitas</DialogTrigger>
+			<DialogContent size="lg" aria-describedby={undefined}>
+				<DialogHeader>
+					<DialogTitle>Edit universitas</DialogTitle>
+				</DialogHeader>
+				<EditUniversityForm universityId={universityId} onSuccess={() => setOpen(false)} />
+			</DialogContent>
+		</Dialog>
+	);
+}
+
+function EditUniversityForm({ universityId, onSuccess }: { universityId: number; onSuccess: () => void }) {
+	const queryClient = useQueryClient();
+	const { data: university } = useQuery(
+		orpc.admin.university.universities.find.queryOptions({ input: { id: universityId } }),
+	);
+
+	const updateUniversity = useMutation(
+		orpc.admin.university.universities.update.mutationOptions({
+			onSuccess: async () => {
+				await queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
+				toast.success("Universitas berhasil diperbarui");
+				onSuccess();
+			},
+			onError: (err) => {
+				toast.error(getErrorMessage(err));
+			},
+		}),
+	);
+
+	const defaultValues: typeof universitySchema.infer = {
+		name: university?.name ?? "",
+		logo: university?.logo ?? "",
+		description: university?.description ?? "",
+		location: university?.location ?? "",
+		website: university?.website ?? "",
+		rank: university?.rank ?? null,
+		isActive: university?.isActive ?? true,
+	};
+
+	const form = useAppForm({
+		defaultValues,
+		onSubmit: async ({ value }) => {
+			await updateUniversity.mutateAsync({
+				id: universityId,
+				name: value.name.trim(),
+				logo: value.logo || null,
+				description: value.description || null,
+				location: value.location || null,
+				website: value.website || null,
+				rank: value.rank,
+				isActive: value.isActive,
+			});
+		},
+		validators: {
+			onChange: universitySchema,
+		},
+	});
+
+	return (
+		<form.AppForm>
+			<form.Form className="flex min-h-0 flex-1 flex-col">
+				<DialogBody>
+					<form.AppField name="name">{(field) => <field.TextField label="Nama" />}</form.AppField>
+					<UniversityDetailsFields form={form} fields={universityDetailsFieldMap} />
+					<form.AppField name="isActive">{(field) => <field.SwitchField label="Status aktif" />}</form.AppField>
+				</DialogBody>
+
+				<DialogFooter>
+					<form.SubmitButton>Simpan perubahan</form.SubmitButton>
+				</DialogFooter>
+			</form.Form>
+		</form.AppForm>
+	);
+}

@@ -93,7 +93,7 @@ function SelectContent({
 			className={cn(
 				popupSurface,
 				"max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto overscroll-contain p-1",
-				search && "sheet:overflow-hidden flex flex-col overflow-hidden",
+				search && "sheet:overflow-hidden flex max-h-[min(var(--available-height),20rem)] flex-col overflow-hidden",
 				className,
 			)}
 			{...props}

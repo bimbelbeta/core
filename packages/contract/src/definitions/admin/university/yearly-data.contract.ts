@@ -40,7 +40,7 @@ export const adminUniversityProgramsContract = {
 				tuition: "number?",
 				capacity: "number?",
 				accreditation: "string?",
-				averageScore: "number?",
+				averageScore: "number",
 			}),
 		)
 		.output(type({ message: "string", id: "number" })),

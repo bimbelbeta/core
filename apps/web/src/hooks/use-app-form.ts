@@ -11,7 +11,7 @@ import {
 } from "@/components/admin/form-fields";
 import { fieldContext, formContext } from "@/lib/form-context";
 
-export const { useAppForm } = createFormHook({
+export const { useAppForm, withFieldGroup } = createFormHook({
 	fieldContext,
 	formContext,
 	fieldComponents: { TextField, NumberField, TextareaField, CheckboxField, SwitchField, SelectField },

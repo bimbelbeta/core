@@ -7,29 +7,25 @@ import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
-
-const optionalUrl = type("string.url | ''").configure({ message: "Masukkan URL lengkap, misalnya https://ui.ac.id" });
+import {
+	universityDetailsDefaults,
+	universityDetailsFieldMap,
+	UniversityDetailsFields,
+	universityDetailsSchema,
+} from "./university-fields";
 
 const universitySchema = type({
+	"...": universityDetailsSchema,
 	name: "string >= 1",
 	autoGenerateSlug: "boolean",
 	slug: "string >= 1",
-	logo: optionalUrl,
-	description: "string",
-	location: "string",
-	website: optionalUrl,
-	rank: "number | null",
 });
 
 const defaultValues: typeof universitySchema.infer = {
 	name: "",
 	autoGenerateSlug: true,
 	slug: "",
-	logo: "",
-	description: "",
-	location: "",
-	website: "",
-	rank: null,
+	...universityDetailsDefaults,
 };
 
 export function AddUniversityDialog({
@@ -105,21 +101,7 @@ export function AddUniversityDialog({
 								</form.AppField>
 							)}
 						</form.Subscribe>
-						<form.AppField name="logo">
-							{(field) => <field.TextField label="Logo URL" placeholder="https://example.com/logo.png" />}
-						</form.AppField>
-						<form.AppField name="description">
-							{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi universitas..." rows={3} />}
-						</form.AppField>
-						<form.AppField name="location">
-							{(field) => <field.TextField label="Lokasi" placeholder="Jakarta, Indonesia" />}
-						</form.AppField>
-						<form.AppField name="website">
-							{(field) => <field.TextField label="Website" placeholder="https://www.university.ac.id" />}
-						</form.AppField>
-						<form.AppField name="rank">
-							{(field) => <field.NumberField label="Peringkat" placeholder="1" />}
-						</form.AppField>
+						<UniversityDetailsFields form={form} fields={universityDetailsFieldMap} />
 					</DialogBody>
 
 					<DialogFooter>
