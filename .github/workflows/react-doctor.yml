@@ -30,6 +30,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          # Scan the PR's own commit. The default merge commit also holds whatever landed on main since the PR opened, which React Doctor sees as changed but unscanned files, so it drops the comparison.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - uses: millionco/react-doctor@v2
         with:
