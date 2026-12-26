@@ -15,10 +15,6 @@ const start = authed.tryout.start.handler(async ({ input, context }) =>
 	tryoutService.startTryout(input, context.session.user),
 );
 
-const featured = authed.tryout.featured.handler(async ({ context }) =>
-	tryoutService.getFeaturedTryout(context.session.user),
-);
-
 const preview = authed.tryout.preview.handler(async ({ input, context }) =>
 	tryoutService.getTryoutPreview(input, context.session.user),
 );
@@ -77,7 +73,6 @@ export const tryoutRouter = {
 	preview,
 	find,
 	start,
-	featured,
 	startSubtest,
 	saveAnswer,
 	toggleRaguRagu,

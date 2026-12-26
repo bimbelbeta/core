@@ -1,10 +1,15 @@
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
-import { AdminRowActions, AdminRowLinkItem } from "@/components/admin/admin-row-actions";
+import {
+	AdminDeleteConfirm,
+	AdminRowActions,
+	AdminRowDeleteItem,
+	AdminRowLinkItem,
+} from "@/components/admin/admin-row-actions";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
@@ -22,8 +27,10 @@ import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
+import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useListSearch } from "@/hooks/use-list-search";
+import { getErrorMessage } from "@/lib/error-message";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -58,10 +65,27 @@ function RouteComponent() {
 		}),
 	);
 
+	const queryClient = useQueryClient();
 	const { data, isPlaceholderData, refetch } = universities;
 	const pageInfo = data?.pageInfo;
 
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+	const [deletingUniversity, setDeletingUniversity] = useState<{
+		id: number;
+		name: string;
+		programCount: number;
+	} | null>(null);
+
+	const deleteUniversity = useMutation(
+		orpc.admin.university.universities.remove.mutationOptions({
+			onSuccess: () => {
+				if (deletingUniversity) toast.success(`${deletingUniversity.name} dihapus`);
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
+				setDeletingUniversity(null);
+			},
+			onError: (err) => toast.error(getErrorMessage(err)),
+		}),
+	);
 
 	const {
 		setFilter,
@@ -177,6 +201,17 @@ function RouteComponent() {
 											>
 												Buka detail
 											</AdminRowLinkItem>
+											<AdminRowDeleteItem
+												onSelect={() =>
+													setDeletingUniversity({
+														id: uni.id,
+														name: uni.name,
+														programCount: uni.programCount,
+													})
+												}
+											>
+												Hapus universitas
+											</AdminRowDeleteItem>
 										</AdminRowActions>
 									</AdminTableCell>
 								</AdminTableRow>
@@ -187,6 +222,23 @@ function RouteComponent() {
 					<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 				</AdminTableRoot>
 			</AdminPageContent>
+
+			<AdminDeleteConfirm
+				open={deletingUniversity !== null}
+				onOpenChange={(open) => {
+					if (!open) setDeletingUniversity(null);
+				}}
+				title={deletingUniversity ? `Hapus “${deletingUniversity.name}”?` : "Hapus universitas?"}
+				description={
+					deletingUniversity && deletingUniversity.programCount > 0
+						? `Menghapus universitas ini juga menghapus ${formatCount(deletingUniversity.programCount)} program studi tertaut dan semua data passing grade tahunannya secara permanen. Tindakan ini tidak dapat dibatalkan.`
+						: "Universitas ini akan dihapus secara permanen beserta semua data passing grade yang terkait. Tindakan ini tidak dapat dibatalkan."
+				}
+				confirmLabel="Hapus universitas"
+				onConfirm={async () => {
+					if (deletingUniversity) await deleteUniversity.mutateAsync({ id: deletingUniversity.id });
+				}}
+			/>
 		</AdminPageRoot>
 	);
 }

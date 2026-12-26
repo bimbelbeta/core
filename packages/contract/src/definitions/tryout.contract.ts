@@ -122,16 +122,6 @@ export const tryoutContract = {
 			"[]",
 		),
 	),
-	featured: oc.route({ path: "/tryouts/featured", method: "GET", tags: ["Tryouts"] }).output(
-		type({
-			"...": TryoutListItemSchema,
-			startedAt: "Date | null",
-			completedAt: "Date | null",
-			attemptId: "number | null",
-			attemptStatus: `${TryoutAttemptStatus} | null`,
-			status: "'finished' | 'not_started' | 'ongoing'",
-		}),
-	),
 	preview: oc
 		.route({ path: "/tryouts/{id}/preview", method: "GET", tags: ["Tryouts"] })
 		.input(type({ id: "number" }))

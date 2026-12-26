@@ -331,35 +331,6 @@ export function createTryoutRepository(client: DbClient) {
 		});
 	}
 
-	async function getFeaturedTryoutByUserId(userId: string) {
-		const [row] = await client
-			.select({
-				id: tryout.id,
-				title: tryout.title,
-				category: tryout.category,
-				passingGrade: tryout.passingGrade,
-				startsAt: tryout.startsAt,
-				endsAt: tryout.endsAt,
-				startedAt: tryoutAttempt.startedAt,
-				completedAt: tryoutAttempt.completedAt,
-				attemptId: tryoutAttempt.id,
-				attemptStatus: tryoutAttempt.status,
-			})
-			.from(tryout)
-			.leftJoin(
-				tryoutAttempt,
-				and(
-					eq(tryoutAttempt.tryoutId, tryout.id),
-					eq(tryoutAttempt.userId, userId),
-					eq(tryoutAttempt.isRevoked, false),
-				),
-			)
-			.where(eq(tryout.status, "published"))
-			.orderBy(desc(tryout.startsAt), desc(tryoutAttempt.attemptNumber))
-			.limit(1);
-		return row;
-	}
-
 	async function getAttemptHistoryByUserId(userId: string) {
 		const rows = await client.query.tryoutAttempt.findMany({
 			columns: { id: true, attemptNumber: true, score: true, status: true, startedAt: true, completedAt: true },
@@ -1681,7 +1652,6 @@ export function createTryoutRepository(client: DbClient) {
 		getTryoutPreviewById,
 		getTryoutsForMember,
 		getActiveAttemptsByUserId,
-		getFeaturedTryoutByUserId,
 		getAttemptHistoryByUserId,
 		getFinishedAttemptResultByIdAndUserId,
 		getFinishedAttemptsByTryoutIdAndUserId,
