@@ -1,10 +1,12 @@
 import { FileTextIcon, TrashIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { ComponentProps } from "react";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
+import { confirm } from "@/components/ui/confirm";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemActions, ItemContent } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,8 +15,12 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { extractTextFromTiptap } from "@/lib/content-text";
 import type { BodyOutputs } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
 
 type SubtestQuestion = BodyOutputs["admin"]["tryout"]["questionsBulk"]["list"]["questions"][number];
+
+/** Stretches the 16px checkbox's press area to the row's height and left edge. */
+const rowCheckboxClassName = "relative before:absolute before:-inset-y-5 before:-right-1 before:-left-4";
 
 function getPreview(item: SubtestQuestion) {
 	return extractTextFromTiptap(item.question.content) || "(Konten kosong)";
@@ -47,43 +53,48 @@ export function SubtestQuestionsList({
 	onBulkRemove: (questionIds: number[]) => Promise<void>;
 	onReorder: (questionIds: number[]) => void;
 }) {
-	const [selectedIds, setSelectedIds] = useState<Set<number>>(() => new Set());
-	const questionIdSet = new Set(questions.map((item) => item.id));
-	const activeSelectedIds = [...selectedIds].filter((id) => questionIdSet.has(id));
-	const selectedCount = activeSelectedIds.length;
-	const allSelected = questions.length > 0 && selectedCount === questions.length;
+	const [selection, setSelection] = useState<string[]>([]);
+	const selectAllRef = useRef<HTMLButtonElement>(null);
+	const rangeStart = useRef<string | null>(null);
+	const allKeys = questions.map((item) => item.id.toString());
+	const selectedKeys = allKeys.filter((key) => selection.includes(key));
+	const selectedCount = selectedKeys.length;
 
-	const toggleSelect = (questionId: number, checked: boolean) => {
-		setSelectedIds((prev) => {
-			const next = new Set(prev);
-			if (checked) next.add(questionId);
-			else next.delete(questionId);
-			return next;
+	const handleSelectionChange: ComponentProps<typeof CheckboxGroup>["onValueChange"] = (next, { event }) => {
+		const changedKeys = allKeys.filter((key) => next.includes(key) !== selectedKeys.includes(key));
+		const [pressedKey] = changedKeys;
+		const startIndex = allKeys.indexOf(rangeStart.current ?? "");
+		rangeStart.current = changedKeys.length === 1 ? pressedKey : null;
+
+		if (changedKeys.length !== 1 || startIndex === -1 || !event?.shiftKey) {
+			setSelection(next);
+			return;
+		}
+		const pressedIndex = allKeys.indexOf(pressedKey);
+		const range = allKeys.slice(Math.min(startIndex, pressedIndex), Math.max(startIndex, pressedIndex) + 1);
+		const outsideRange = next.filter((key) => !range.includes(key));
+		setSelection(next.includes(pressedKey) ? [...outsideRange, ...range] : outsideRange);
+	};
+
+	const clearSelection = () => {
+		selectAllRef.current?.focus({ preventScroll: true });
+		setSelection([]);
+		rangeStart.current = null;
+	};
+
+	const removeSelected = async () => {
+		const isRemoved = await confirm({
+			title: `Lepas ${selectedCount} soal dari subtest?`,
+			description: "Soal tetap tersimpan di bank soal.",
+			confirmLabel: `Lepas ${selectedCount} soal`,
+			variant: "destructive",
+			size: "xs",
+			action: () => onBulkRemove(selectedKeys.map(Number)),
 		});
+		if (isRemoved) clearSelection();
 	};
 
-	const toggleSelectAll = (checked: boolean) => {
-		setSelectedIds(checked ? new Set(questions.map((item) => item.id)) : new Set());
-	};
-
-	if (isPending) {
-		return (
-			<div className="flex flex-col gap-2" aria-hidden>
-				{Array.from({ length: 5 }).map((_, i) => (
-					// eslint-disable-next-line react/no-array-index-key -- skeleton items
-					<Item key={i.toString()} variant="outline" size="sm">
-						<QuestionNumber index={i} />
-						<ItemContent className="min-w-0">
-							<Skeleton className="h-4 w-full max-w-md" />
-							<Skeleton className="h-3 w-24" />
-						</ItemContent>
-					</Item>
-				))}
-			</div>
-		);
-	}
-
-	if (questions.length === 0) {
+	if (!isPending && questions.length === 0) {
 		return (
 			<Card variant="flush">
 				<Empty className="min-h-48">
@@ -99,94 +110,115 @@ export function SubtestQuestionsList({
 	}
 
 	return (
-		<div className="flex flex-col gap-2">
-			<div className="flex flex-wrap items-center justify-between gap-2 px-1">
-				<label className="text-muted-foreground flex cursor-pointer items-center gap-2 text-xs select-none">
-					<Checkbox
-						checked={allSelected}
-						onCheckedChange={(checked) => toggleSelectAll(checked === true)}
-						aria-label="Pilih semua soal"
-					/>
-					<span className="tabular-nums">{selectedCount > 0 ? `${selectedCount} soal dipilih` : "Pilih semua"}</span>
+		<CheckboxGroup
+			aria-label="Soal subtest"
+			value={selectedKeys}
+			onValueChange={handleSelectionChange}
+			allValues={allKeys}
+			disabled={isPending}
+		>
+			<div className="bg-card sticky top-0 z-20 flex h-12 items-center justify-between gap-2">
+				<label className="text-muted-foreground flex h-full cursor-(--cursor-interactive) items-center gap-2.5 pr-3 pl-4.25 text-xs select-none">
+					<Checkbox ref={selectAllRef} parent aria-label="Pilih semua soal" />
+					<span className="tabular-nums">{selectedCount > 0 ? `${selectedCount} dipilih` : "Pilih semua"}</span>
 				</label>
-				{selectedCount > 0 && (
-					<div className="flex items-center gap-1.5">
-						<Button size="xs" variant="ghost" onClick={() => setSelectedIds(new Set())}>
-							Batal pilih
-						</Button>
-						<AdminDeleteConfirm
-							trigger={
-								<Button size="xs" variant="destructive">
-									<TrashIcon className="size-3.5" /> Lepas {selectedCount} soal
-								</Button>
-							}
-							title={`Lepas ${selectedCount} soal dari subtest?`}
-							description={`${selectedCount} soal yang dipilih akan dilepas dari subtest ini. Soal tetap tersimpan di bank soal.`}
-							confirmLabel="Lepas soal"
-							onConfirm={async () => {
-								await onBulkRemove(activeSelectedIds);
-								setSelectedIds(new Set());
-							}}
-						/>
-					</div>
-				)}
+				<div
+					className={cn(
+						"flex items-center gap-1.5 transition-opacity duration-150 ease-(--ease-out) motion-reduce:transition-none",
+						selectedCount === 0 && "invisible opacity-0",
+					)}
+				>
+					<Button size="xs" variant="ghost" onClick={clearSelection}>
+						Batal pilih
+					</Button>
+					<Button size="xs" variant="destructive" onClick={() => void removeSelected()}>
+						Lepas soal
+					</Button>
+				</div>
 			</div>
 
-			<SortableList
-				items={questions}
-				getKey={(item) => item.id.toString()}
-				getLabel={getPreview}
-				onReorder={(items) => onReorder(items.map((item) => item.id))}
-			>
-				{(item, index) => (
-					<Item variant="outline" size="sm">
-						<Checkbox
-							checked={selectedIds.has(item.id)}
-							onCheckedChange={(checked) => toggleSelect(item.id, checked === true)}
-							aria-label={`Pilih soal nomor ${index + 1}`}
-						/>
-						{!isRandom && <SortableHandle variant="boxed" />}
-						<QuestionNumber index={index} />
-						<ItemContent className="min-w-0">
-							<TableRowStack
-								title={
-									<Link
-										to="/admin/questions/$questionId"
-										params={{ questionId: item.id.toString() }}
-										search={{ tryoutId, subtestId }}
-										onClick={(event) => {
-											if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-											event.preventDefault();
-											onOpen(item.id);
-										}}
-										className="line-clamp-2 hover:underline"
-									>
-										{getPreview(item)}
-									</Link>
-								}
-								subtitle={QUESTION_TYPE_SHORT_LABELS[item.question.type]}
+			{isPending ? (
+				<div className="flex flex-col gap-2" aria-hidden>
+					{Array.from({ length: 5 }).map((_, i) => (
+						// eslint-disable-next-line react/no-array-index-key -- skeleton items
+						<Item key={i.toString()} variant="outline" size="sm">
+							<span className="border-input size-4 shrink-0 rounded-xs border" />
+							{!isRandom && <span className="bg-muted size-8 shrink-0 rounded-sm border" />}
+							<QuestionNumber index={i} />
+							<ItemContent className="min-w-0">
+								<TableRowStack
+									title={
+										<span className="flex h-lh items-center">
+											<Skeleton className="h-3 w-full max-w-md" />
+										</span>
+									}
+									subtitle={
+										<span className="flex h-lh items-center">
+											<Skeleton className="h-2.5 w-24" />
+										</span>
+									}
+								/>
+							</ItemContent>
+						</Item>
+					))}
+				</div>
+			) : (
+				<SortableList
+					items={questions}
+					getKey={(item) => item.id.toString()}
+					getLabel={getPreview}
+					onReorder={(items) => onReorder(items.map((item) => item.id))}
+				>
+					{(item, index) => (
+						<Item variant="outline" size="sm" selected={selectedKeys.includes(item.id.toString())}>
+							<Checkbox
+								value={item.id.toString()}
+								aria-label={`Pilih soal nomor ${index + 1}`}
+								className={rowCheckboxClassName}
 							/>
-						</ItemContent>
-						<ItemActions>
-							<AdminDeleteConfirm
-								trigger={
-									<Button
-										variant="ghost-destructive"
-										size="icon-xs"
-										aria-label={`Hapus soal nomor ${index + 1} dari subtest`}
-									>
-										<TrashIcon className="size-4" />
-									</Button>
-								}
-								title="Lepas soal dari subtest?"
-								description={`Soal nomor ${index + 1} akan dilepas dari subtest ini. Soal tetap tersimpan di bank soal.`}
-								confirmLabel="Lepas soal"
-								onConfirm={() => onRemove(item.id)}
-							/>
-						</ItemActions>
-					</Item>
-				)}
-			</SortableList>
-		</div>
+							{!isRandom && <SortableHandle variant="boxed" />}
+							<QuestionNumber index={index} />
+							<ItemContent className="min-w-0">
+								<TableRowStack
+									title={
+										<Link
+											to="/admin/questions/$questionId"
+											params={{ questionId: item.id.toString() }}
+											search={{ tryoutId, subtestId }}
+											onClick={(event) => {
+												if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+												event.preventDefault();
+												onOpen(item.id);
+											}}
+											className="line-clamp-2 hover:underline"
+										>
+											{getPreview(item)}
+										</Link>
+									}
+									subtitle={QUESTION_TYPE_SHORT_LABELS[item.question.type]}
+								/>
+							</ItemContent>
+							<ItemActions>
+								<AdminDeleteConfirm
+									trigger={
+										<Button
+											variant="ghost-destructive"
+											size="icon-xs"
+											aria-label={`Lepas soal nomor ${index + 1} dari subtest`}
+										>
+											<TrashIcon className="size-4" />
+										</Button>
+									}
+									title="Lepas soal dari subtest?"
+									description={`Soal nomor ${index + 1} akan dilepas dari subtest ini. Soal tetap tersimpan di bank soal.`}
+									confirmLabel="Lepas soal"
+									onConfirm={() => onRemove(item.id)}
+								/>
+							</ItemActions>
+						</Item>
+					)}
+				</SortableList>
+			)}
+		</CheckboxGroup>
 	);
 }

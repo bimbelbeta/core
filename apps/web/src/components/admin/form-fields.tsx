@@ -20,17 +20,12 @@ type ControlProps<T> = Omit<T, "id" | "value" | "defaultValue" | "onChange" | "o
 
 function FieldRow({ label, hint, optional, children }: RowProps & { children: ReactNode }) {
 	const field = useFieldContext();
+	const errors = field.state.meta.isTouched ? field.state.meta.errors : [];
 	return (
-		<AdminFieldRow
-			label={label}
-			hint={hint}
-			optional={optional}
-			name={field.name}
-			invalid={field.state.meta.errors.length > 0}
-		>
+		<AdminFieldRow label={label} hint={hint} optional={optional} name={field.name} invalid={errors.length > 0}>
 			<div className="flex flex-col gap-1.5">
 				{children}
-				<FieldError errors={field.state.meta.errors} />
+				<FieldError errors={errors} />
 			</div>
 		</AdminFieldRow>
 	);
@@ -94,7 +89,7 @@ export function CheckboxField({ label, hint, optional }: RowProps) {
 	const field = useFieldContext<boolean>();
 	return (
 		<FieldRow label={label} hint={hint} optional={optional}>
-			<div className="flex h-8 items-center">
+			<div className="flex h-9 items-center">
 				<Checkbox
 					id={field.name}
 					checked={field.state.value}
@@ -109,7 +104,9 @@ export function SwitchField({ label, hint, optional }: RowProps) {
 	const field = useFieldContext<boolean>();
 	return (
 		<FieldRow label={label} hint={hint} optional={optional}>
-			<Switch id={field.name} checked={field.state.value} onCheckedChange={field.handleChange} />
+			<div className="flex h-9 items-center">
+				<Switch id={field.name} checked={field.state.value} onCheckedChange={field.handleChange} />
+			</div>
 		</FieldRow>
 	);
 }
@@ -163,9 +160,9 @@ export function SubmitButton({
 }: Omit<ComponentProps<typeof Button>, "type" | "isPending" | "disabled">) {
 	const form = useFormContext();
 	return (
-		<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
-			{([canSubmit, isSubmitting]) => (
-				<Button size="xs" type="submit" isPending={isSubmitting} disabled={!canSubmit} {...props}>
+		<form.Subscribe selector={(state) => state.isSubmitting}>
+			{(isSubmitting) => (
+				<Button size="xs" type="submit" isPending={isSubmitting} {...props}>
 					{children}
 				</Button>
 			)}

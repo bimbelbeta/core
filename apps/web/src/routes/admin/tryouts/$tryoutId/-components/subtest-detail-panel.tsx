@@ -63,10 +63,10 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 
 	const removeMutation = useMutation(
 		orpc.admin.tryout.questionsBulk.removeQuestionFromSubtest.mutationOptions({
-			onSuccess: () => {
-				toast.success("Soal dilepas dari subtest");
-				void questionsQuery.refetch();
+			onSuccess: async () => {
 				onUpdate();
+				await questionsQuery.refetch();
+				toast.success("Soal dilepas dari subtest");
 			},
 			onError: (err) => {
 				toast.error(getErrorMessage(err));
@@ -76,10 +76,10 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 
 	const bulkRemoveMutation = useMutation(
 		orpc.admin.tryout.questionsBulk.bulkRemoveQuestionsFromSubtest.mutationOptions({
-			onSuccess: (result) => {
-				toast.success(`${result.removedCount} soal dilepas dari subtest`);
-				void questionsQuery.refetch();
+			onSuccess: async (result) => {
 				onUpdate();
+				await questionsQuery.refetch();
+				toast.success(`${result.removedCount} soal dilepas dari subtest`);
 			},
 			onError: (err) => {
 				toast.error(getErrorMessage(err));

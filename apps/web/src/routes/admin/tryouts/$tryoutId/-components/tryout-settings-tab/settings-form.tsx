@@ -180,17 +180,16 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 							<form.Subscribe
 								selector={(state) => ({
 									isDirty: !state.isDefaultValue,
-									canSubmit: state.canSubmit,
 									isSubmitting: state.isSubmitting,
 								})}
 							>
-								{({ isDirty, canSubmit, isSubmitting }) => (
+								{({ isDirty, isSubmitting }) => (
 									<div className="flex items-center justify-end gap-1">
 										<Button type="button" variant="outline" size="xs" disabled={!isDirty} onClick={() => form.reset()}>
 											<ArrowCounterClockwiseIcon className="size-3.5" />
 											Batalkan
 										</Button>
-										<Button type="submit" size="xs" isPending={isSubmitting} disabled={!isDirty || !canSubmit}>
+										<Button type="submit" size="xs" isPending={isSubmitting} disabled={!isDirty}>
 											<FloppyDiskIcon className="size-3.5" />
 											Simpan perubahan
 										</Button>
