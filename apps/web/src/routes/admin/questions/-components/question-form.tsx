@@ -123,14 +123,12 @@ function AnswerEditorSection({
 
 function QuestionFormLayout({
 	questionId,
-	subtestId,
 	inDialog,
 	onBack,
 	actions,
 	children,
 }: {
 	questionId?: number;
-	subtestId?: number;
 	inDialog?: boolean;
 	onBack: () => void;
 	actions: React.ReactNode;
@@ -148,15 +146,13 @@ function QuestionFormLayout({
 	return (
 		<AdminPageRoot className="max-w-none sm:gap-5">
 			<AdminPageHeader actions={actions}>
-				<AdminBackButton onClick={onBack}>
-					{questionId ? "Kembali ke soal" : subtestId ? "Kembali ke subtest" : "Kembali ke bank soal"}
-				</AdminBackButton>
+				<AdminBackButton onClick={onBack}>{questionId ? "Kembali ke soal" : "Kembali ke bank soal"}</AdminBackButton>
 				<Typography variant="title" weight="bold">
 					{questionId ? `Edit soal #${questionId}` : "Buat soal"}
 				</Typography>
 				{!questionId && (
 					<Typography variant="body" tone="muted">
-						{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}
+						Soal baru masuk ke bank soal.
 					</Typography>
 				)}
 			</AdminPageHeader>
@@ -341,7 +337,6 @@ export function QuestionForm({
 	return (
 		<QuestionFormLayout
 			questionId={question?.id}
-			subtestId={subtestId}
 			inDialog={inDialog}
 			onBack={handleCancel}
 			actions={

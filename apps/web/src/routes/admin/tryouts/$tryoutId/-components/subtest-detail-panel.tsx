@@ -170,8 +170,10 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 						size="xs"
 						render={
 							<Link
-								to="/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new"
-								params={{ tryoutId: tryoutId.toString(), subtestId: subtestId.toString() }}
+								to="/admin/tryouts/$tryoutId"
+								params={{ tryoutId: tryoutId.toString() }}
+								search={{ tab: "subtests", subtest: subtestId, question: "new" }}
+								resetScroll={false}
 							/>
 						}
 					>
@@ -235,7 +237,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 				</Tabs>
 			)}
 
-			<SubtestQuestionDialog subtestId={subtestId} />
+			<SubtestQuestionDialog tryoutId={tryoutId} subtestId={subtestId} />
 
 			<AdminQuestionPickerDialog
 				open={isAttachOpen}

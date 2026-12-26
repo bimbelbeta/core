@@ -1,6 +1,7 @@
 import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { Trash } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
@@ -10,6 +11,7 @@ import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { getErrorMessage } from "@/lib/error-message";
+import { openInDialog } from "@/lib/open-in-dialog";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { QUESTION_TYPE_BADGE, QUESTION_TYPE_LABELS } from "@/lib/schemas";
@@ -33,15 +35,18 @@ interface LinkedQuestion {
 interface LinkedQuestionsListProps {
 	contentId: number;
 	questions: LinkedQuestion[];
+	onOpen: (questionId: number) => void;
 }
 
 function LinkedQuestionItem({
 	question,
 	contentId,
+	onOpen,
 	onRemoveSuccess,
 }: {
 	question: LinkedQuestion;
 	contentId: number;
+	onOpen: (questionId: number) => void;
 	onRemoveSuccess: () => void;
 }) {
 	const removeMutation = useMutation(
@@ -57,8 +62,15 @@ function LinkedQuestionItem({
 	);
 
 	return (
-		<div className="bg-background flex items-start gap-3 rounded-lg border p-3">
-			<SortableHandle variant="inline" className="mt-1" />
+		<div className="bg-background hover:bg-muted/50 relative flex items-start gap-3 rounded-lg border p-3 transition-colors">
+			<Link
+				to="/admin/questions/$questionId"
+				params={{ questionId: question.questionId.toString() }}
+				onClick={(event) => openInDialog(event, () => onOpen(question.questionId))}
+				aria-label={`Buka soal ${question.questionId}`}
+				className="focus-visible:ring-ring/50 absolute inset-0 z-1 rounded-lg outline-none focus-visible:ring-2"
+			/>
+			<SortableHandle variant="inline" className="relative z-10 mt-1" />
 
 			<div className="min-w-0 flex-1 space-y-2">
 				<div className="flex items-start gap-2">
@@ -86,7 +98,7 @@ function LinkedQuestionItem({
 						variant="ghost-destructive"
 						size="icon-xs"
 						aria-label={`Hapus soal ${question.questionId} dari paket`}
-						className="shrink-0"
+						className="relative z-10 shrink-0"
 						disabled={removeMutation.isPending}
 					>
 						<Trash className="size-4" />
@@ -102,7 +114,7 @@ function LinkedQuestionItem({
 	);
 }
 
-export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsListProps) {
+export function LinkedQuestionsList({ contentId, questions, onOpen }: LinkedQuestionsListProps) {
 	const queryClient = useQueryClient();
 	const [items, setItems] = useState(questions);
 	const [syncedQuestions, setSyncedQuestions] = useState(questions);
@@ -155,7 +167,12 @@ export function LinkedQuestionsList({ contentId, questions }: LinkedQuestionsLis
 				onReorder={handleReorder}
 			>
 				{(question) => (
-					<LinkedQuestionItem question={question} contentId={contentId} onRemoveSuccess={handleRemoveSuccess} />
+					<LinkedQuestionItem
+						question={question}
+						contentId={contentId}
+						onOpen={onOpen}
+						onRemoveSuccess={handleRemoveSuccess}
+					/>
 				)}
 			</SortableList>
 		</div>

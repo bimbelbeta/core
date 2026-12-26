@@ -1,6 +1,7 @@
 import { ListChecksIcon, Plus } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { type } from "arktype";
 import { useState } from "react";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
 import { ErrorState } from "@/components/shared/error-state";
@@ -14,15 +15,19 @@ import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AdminContentDeleteDialog, AdminContentEditorActions } from "../-components/content-editor-header";
 import { LinkedQuestionsList } from "../-components/linked-questions-list";
+import { QuestionDialog } from "../../questions/-components/question-dialog";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/latihan-soal")({
 	staticData: { breadcrumb: "Latihan soal" },
+	validateSearch: type({ "question?": "number" }),
 	component: RouteComponent,
 });
 
 function RouteComponent() {
 	const { contentId: rawContentId } = Route.useParams();
 	const contentId = parseRouteParamToNumber(rawContentId);
+	const { question } = Route.useSearch();
+	const navigate = Route.useNavigate();
 	const queryClient = useQueryClient();
 	const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -119,7 +124,11 @@ function RouteComponent() {
 			)}
 
 			{hasQuestions ? (
-				<LinkedQuestionsList contentId={contentId} questions={questions} />
+				<LinkedQuestionsList
+					contentId={contentId}
+					questions={questions}
+					onOpen={(questionId) => void navigate({ search: { question: questionId }, resetScroll: false })}
+				/>
 			) : (
 				<Card variant="flush">
 					<Empty className="min-h-48">
@@ -137,6 +146,14 @@ function RouteComponent() {
 					</Empty>
 				</Card>
 			)}
+
+			<QuestionDialog
+				questionIds={questions.map((item) => item.questionId)}
+				openId={question}
+				showQuestion={(questionId, ignoreBlocker) =>
+					navigate({ search: { question: questionId }, replace: true, resetScroll: false, ignoreBlocker })
+				}
+			/>
 
 			<AdminQuestionPickerDialog
 				open={pickerOpen}
