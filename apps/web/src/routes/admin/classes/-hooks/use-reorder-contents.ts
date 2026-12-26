@@ -1,7 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ContentListItem } from "@/components/classes/classes-types";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { subjectContentsOptions } from "./use-subject-contents";
@@ -25,9 +23,6 @@ export function useReorderContents(subjectId: number) {
 						pages: current.pages.map((page) => ({ ...page, items: reordered.splice(0, page.items.length) })),
 					};
 				});
-			},
-			onError: (error) => {
-				toast.error(`Urutan konten gagal disimpan: ${getErrorMessage(error)}`);
 			},
 			onSettled: () => queryClient.invalidateQueries({ queryKey: orpc.subject.listContent.key() }),
 		}),

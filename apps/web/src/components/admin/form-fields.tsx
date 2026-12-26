@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
@@ -142,13 +143,25 @@ export function SelectField({
 	);
 }
 
-export function Form(props: Omit<ComponentProps<"form">, "onSubmit" | "action">) {
+/** Submits the app form it sits in. When a field is invalid, focus moves to the first one, which scrolls it into view. */
+export function Form(props: Omit<ComponentProps<"form">, "ref" | "onSubmit" | "action">) {
 	const form = useFormContext();
+	const formRef = useRef<HTMLFormElement>(null);
+
+	const submit = async () => {
+		await form.handleSubmit();
+		if (form.state.isValid) return;
+		requestAnimationFrame(() => {
+			formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+		});
+	};
+
 	return (
 		<form
 			{...props}
+			ref={formRef}
 			action={() => {
-				void form.handleSubmit();
+				void submit();
 			}}
 		/>
 	);

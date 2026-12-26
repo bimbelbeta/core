@@ -28,10 +28,8 @@ import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
-import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useListSearch } from "@/hooks/use-list-search";
-import { getErrorMessage } from "@/lib/error-message";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -79,12 +77,10 @@ function RouteComponent() {
 
 	const deleteUniversity = useMutation(
 		orpc.admin.university.universities.remove.mutationOptions({
-			onSuccess: () => {
-				if (deletingUniversity) toast.success(`${deletingUniversity.name} dihapus`);
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
+			onSuccess: async () => {
+				await queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
 				setDeletingUniversity(null);
 			},
-			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
@@ -105,8 +101,8 @@ function RouteComponent() {
 					<AddUniversityDialog
 						open={isAddDialogOpen}
 						onOpenChange={setIsAddDialogOpen}
-						onSuccess={() => {
-							void refetch();
+						onSuccess={async () => {
+							await refetch();
 						}}
 					/>
 				}

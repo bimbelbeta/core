@@ -1,9 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { adminTableState } from "@/components/admin/admin-table-state";
-import { toast } from "@/components/ui/toast";
 import { useListSearch } from "@/hooks/use-list-search";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { ReferralStatusSchema } from "../-utils";
 
@@ -30,11 +28,7 @@ export function useReferralsList() {
 
 	const toggleStatusMutation = useMutation(
 		orpc.admin.referral.updateStatus.mutationOptions({
-			onSuccess: (res) => {
-				toast.success(res.message);
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.referral.key() });
-			},
-			onError: (err) => toast.error(getErrorMessage(err)),
+			onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.admin.referral.key() }),
 		}),
 	);
 
@@ -43,6 +37,10 @@ export function useReferralsList() {
 		setFilter("status", ReferralStatusSchema.allows(value) ? value : undefined);
 
 	const handleToggleStatus = (codeId: string, status: boolean) => toggleStatusMutation.mutate({ codeId, status });
+	const toggleError =
+		toggleStatusMutation.error && toggleStatusMutation.variables
+			? { codeId: toggleStatusMutation.variables.codeId, error: toggleStatusMutation.error }
+			: null;
 
 	return {
 		data,
@@ -57,5 +55,6 @@ export function useReferralsList() {
 		handleSearch,
 		handleStatusChange,
 		handleToggleStatus,
+		toggleError,
 	};
 }

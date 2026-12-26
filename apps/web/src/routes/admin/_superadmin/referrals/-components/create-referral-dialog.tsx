@@ -1,47 +1,50 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminFieldRow } from "@/components/admin/admin-page";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { DateTimePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
+import { useDone } from "@/components/ui/use-done";
 import { orpc } from "@/lib/orpc";
 
-export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
+export function CreateReferralDialog({ onSuccess }: { onSuccess: () => Promise<void> }) {
 	const [open, setOpen] = useState(false);
 	const [code, setCode] = useState("");
 	const [premiumDays, setPremiumDays] = useState<number | null>(null);
 	const [maxUsages, setMaxUsages] = useState<number | null>(null);
 	const [validUntil, setValidUntil] = useState<Date | null>(null);
+	const [codeError, setCodeError] = useState<string | null>(null);
+	const [premiumDaysError, setPremiumDaysError] = useState<string | null>(null);
+	const [isDone, showDone] = useDone();
 
 	const createMutation = useMutation(
 		orpc.admin.referral.create.mutationOptions({
-			onSuccess: () => {
-				toast.success("Kode referal berhasil dibuat.");
+			onSuccess: async () => {
+				await onSuccess();
+				await showDone("Kode referal dibuat");
 				setOpen(false);
 				setCode("");
 				setPremiumDays(null);
 				setMaxUsages(null);
 				setValidUntil(null);
-				onSuccess();
+				setCodeError(null);
+				setPremiumDaysError(null);
 			},
-			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
 	const handleSubmit = (event: React.FormEvent) => {
 		event.preventDefault();
-		if (premiumDays === null || premiumDays < 1) {
-			toast.error("Durasi premium harus lebih dari 0 hari.");
-			return;
-		}
-		if (code && !/^[A-Z0-9]+$/i.test(code)) {
-			toast.error("Kode hanya boleh mengandung huruf dan angka.");
-			return;
-		}
+		const nextPremiumDaysError =
+			premiumDays === null || premiumDays < 1 ? "Durasi premium harus lebih dari 0 hari." : null;
+		const nextCodeError = code && !/^[A-Z0-9]+$/i.test(code) ? "Kode hanya boleh mengandung huruf dan angka." : null;
+		setPremiumDaysError(nextPremiumDaysError);
+		setCodeError(nextCodeError);
+		if (nextPremiumDaysError || nextCodeError || premiumDays === null) return;
 		createMutation.mutate({
 			code: code.toUpperCase() || undefined,
 			premiumDays: Math.trunc(premiumDays),
@@ -55,7 +58,17 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 			<Button size="xs" onClick={() => setOpen(true)} id="create-referral-btn">
 				Buat kode referal
 			</Button>
-			<Dialog open={open} onOpenChange={setOpen}>
+			<Dialog
+				open={open}
+				onOpenChange={(nextOpen) => {
+					if (!nextOpen) {
+						createMutation.reset();
+						setCodeError(null);
+						setPremiumDaysError(null);
+					}
+					setOpen(nextOpen);
+				}}
+			>
 				<DialogContent size="lg" aria-describedby={undefined}>
 					<DialogHeader>
 						<DialogTitle>Buat kode referal</DialogTitle>
@@ -67,23 +80,36 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 								htmlFor="ref-code"
 								optional
 								hint="Kosongkan untuk dibuat otomatis. Hanya huruf dan angka."
+								invalid={Boolean(codeError)}
 							>
-								<Input
-									id="ref-code"
-									placeholder="Contoh: PREM30DAYS"
-									value={code}
-									onChange={(event) => setCode(event.target.value.toUpperCase().replaceAll(/[^A-Z0-9]/g, ""))}
-								/>
+								<div className="flex flex-col gap-1.5">
+									<Input
+										id="ref-code"
+										placeholder="Contoh: PREM30DAYS"
+										value={code}
+										onChange={(event) => {
+											setCode(event.target.value.toUpperCase().replaceAll(/[^A-Z0-9]/g, ""));
+											setCodeError(null);
+										}}
+									/>
+									<FieldError errors={codeError ? [codeError] : []} />
+								</div>
 							</AdminFieldRow>
-							<AdminFieldRow label="Durasi premium (hari) *">
-								<NumberInput
-									id="ref-premium-days"
-									min={1}
-									placeholder="30"
-									value={premiumDays}
-									onValueChange={setPremiumDays}
-									required
-								/>
+							<AdminFieldRow label="Durasi premium (hari) *" invalid={Boolean(premiumDaysError)}>
+								<div className="flex flex-col gap-1.5">
+									<NumberInput
+										id="ref-premium-days"
+										min={1}
+										placeholder="30"
+										value={premiumDays}
+										onValueChange={(value) => {
+											setPremiumDays(value);
+											setPremiumDaysError(null);
+										}}
+										required
+									/>
+									<FieldError errors={premiumDaysError ? [premiumDaysError] : []} />
+								</div>
 							</AdminFieldRow>
 							<AdminFieldRow label="Maks. penggunaan" optional hint="Kosongkan untuk tak terbatas">
 								<NumberInput
@@ -104,7 +130,14 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => void }) {
 							</AdminFieldRow>
 						</DialogBody>
 						<DialogFooter>
-							<Button size="xs" isPending={createMutation.isPending} type="submit" id="submit-create-referral-btn">
+							<ActionError error={createMutation.error} />
+							<Button
+								size="xs"
+								isPending={createMutation.isPending}
+								isDone={isDone}
+								type="submit"
+								id="submit-create-referral-btn"
+							>
 								Buat kode
 							</Button>
 						</DialogFooter>

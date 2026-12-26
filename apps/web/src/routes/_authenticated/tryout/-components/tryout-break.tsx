@@ -1,13 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
-import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
-import { getErrorMessage } from "@/lib/error-message";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -32,13 +31,14 @@ export function TryoutBreak() {
 	const now = useNow(250);
 	const autoStartedSubtestIdRef = useRef<number | null>(null);
 
-	const { mutate: startSubtest, isPending } = useMutation(
+	const {
+		mutate: startSubtest,
+		isPending,
+		error,
+	} = useMutation(
 		orpc.tryout.startSubtest.mutationOptions({
 			onSuccess: () => queryClient.invalidateQueries({ queryKey: findQueryKey }),
-			onError: (error) => {
-				toast.error(getErrorMessage(error));
-				return queryClient.invalidateQueries({ queryKey: findQueryKey });
-			},
+			onError: () => queryClient.invalidateQueries({ queryKey: findQueryKey }),
 		}),
 	);
 
@@ -94,6 +94,7 @@ export function TryoutBreak() {
 						? `Waktu jeda habis. Memulai ${unitLower} berikutnya secara otomatis...`
 						: `${unit} berikutnya dimulai otomatis saat jeda 1 menit habis. Kamu bisa langsung mulai sebelum waktunya.`}
 				</Typography>
+				<ActionError error={error} />
 				<Button
 					className="w-full"
 					isPending={isPending}

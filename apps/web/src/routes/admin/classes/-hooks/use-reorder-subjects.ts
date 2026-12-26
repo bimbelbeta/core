@@ -1,7 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { SubjectListItem } from "@/components/classes/classes-types";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 
@@ -29,9 +27,6 @@ export function useReorderSubjects() {
 					});
 					return { ...current, items: reordered };
 				});
-			},
-			onError: (error) => {
-				toast.error(`Urutan kelas gagal disimpan: ${getErrorMessage(error)}`);
 			},
 			onSettled: () => {
 				if (queryClient.isMutating({ mutationKey: orpc.admin.subject.reorder.mutationKey() }) > 1) return;

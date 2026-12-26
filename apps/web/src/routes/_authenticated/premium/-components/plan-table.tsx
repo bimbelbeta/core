@@ -2,6 +2,7 @@ import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
 import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
@@ -53,7 +54,7 @@ function Tick() {
 }
 
 export function PlanTable() {
-	const { subscriptionProducts, productProducts, isPremium, handlePurchase, isPending } = usePremium();
+	const { subscriptionProducts, productProducts, isPremium, handlePurchase, purchaseStatus, isPending } = usePremium();
 	const plans = [...(subscriptionProducts ?? []), ...(productProducts ?? [])];
 	const gridStyle: CSSProperties & Record<"--plan-count", number> = { "--plan-count": plans.length };
 
@@ -134,6 +135,14 @@ export function PlanTable() {
 											? "Langganan"
 											: "Beli"}
 							</Button>
+							{purchaseStatus?.slug === plan.slug &&
+								(purchaseStatus.isError ? (
+									<ActionError error={purchaseStatus.message} className="mt-1" />
+								) : (
+									<Typography as="output" variant="caption" className="mt-1">
+										{purchaseStatus.message}
+									</Typography>
+								))}
 						</div>
 					);
 				})}

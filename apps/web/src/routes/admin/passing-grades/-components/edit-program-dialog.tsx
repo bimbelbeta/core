@@ -2,10 +2,10 @@ import { StudyProgramCategorySchema } from "@bimbelbeta/contract/common/enums";
 import type { StudyProgramCategory } from "@bimbelbeta/contract/common/enums";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
+import { ActionError } from "@/components/ui/action-error";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import {
 	categoryOptions,
@@ -54,10 +54,8 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 					<EditProgramForm
 						key={universityProgram.id}
 						universityProgram={universityProgram}
-						onSuccess={async () => {
-							await onSuccess();
-							onOpenChange(false);
-						}}
+						onSuccess={onSuccess}
+						onClose={() => onOpenChange(false)}
 					/>
 				)}
 			</DialogContent>
@@ -68,29 +66,27 @@ export function EditProgramDialog({ universityProgram, open, onSuccess, onOpenCh
 function EditProgramForm({
 	universityProgram,
 	onSuccess,
+	onClose,
 }: {
 	universityProgram: UniversityProgram;
 	onSuccess: () => Promise<void>;
+	onClose: () => void;
 }) {
 	const queryClient = useQueryClient();
+	const [isDone, showDone] = useDone();
 	const { studyProgram } = universityProgram;
 
 	const updateStudyProgram = useMutation(
 		orpc.admin.university.studyPrograms.update.mutationOptions({
 			onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() }),
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
-			},
 		}),
 	);
 	const updateMutation = useMutation(
 		orpc.admin.university.universityPrograms.update.mutationOptions({
-			onSuccess: () => {
-				toast.success("Program studi berhasil diperbarui");
-				return onSuccess();
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
+			onSuccess: async () => {
+				await onSuccess();
+				await showDone("Program studi diperbarui");
+				onClose();
 			},
 		}),
 	);
@@ -108,6 +104,8 @@ function EditProgramForm({
 	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ value }) => {
+			updateStudyProgram.reset();
+			updateMutation.reset();
 			const name = value.name.trim();
 			if (name !== studyProgram.name || value.category !== studyProgram.category) {
 				await updateStudyProgram.mutateAsync({
@@ -150,7 +148,8 @@ function EditProgramForm({
 				</DialogBody>
 
 				<DialogFooter>
-					<form.SubmitButton>Simpan perubahan</form.SubmitButton>
+					<ActionError error={updateStudyProgram.error ?? updateMutation.error} />
+					<form.SubmitButton isDone={isDone}>Simpan perubahan</form.SubmitButton>
 				</DialogFooter>
 			</form.Form>
 		</form.AppForm>

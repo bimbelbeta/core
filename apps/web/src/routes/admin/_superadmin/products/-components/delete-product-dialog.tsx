@@ -1,26 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 interface DeleteProductDialogProps {
 	productId: string;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSuccess: () => void;
+	onSuccess: () => Promise<void>;
 }
 
 export function DeleteProductDialog({ productId, open, onOpenChange, onSuccess }: DeleteProductDialogProps) {
 	const deleteMutation = useMutation(
 		orpc.admin.products.remove.mutationOptions({
-			onSuccess: () => {
-				toast.success("Produk berhasil dihapus");
-				onSuccess();
+			onSuccess: async () => {
+				await onSuccess();
 				onOpenChange(false);
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);

@@ -1,20 +1,10 @@
-import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { CopyIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { useDone } from "@/components/ui/use-done";
 import { cn } from "@/lib/utils";
 
-const iconClass =
-	"col-start-1 row-start-1 size-3.5 transition duration-200 ease-(--ease-out) motion-reduce:transition-none";
-
 function Copyable({ value, children, className }: { value: string; children?: React.ReactNode; className?: string }) {
-	const [isCopied, setIsCopied] = useState(false);
-	const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-	useEffect(() => {
-		return () => {
-			if (timeoutRef.current !== null) clearTimeout(timeoutRef.current);
-		};
-	}, []);
+	const [isCopied, showCopied] = useDone();
 
 	return (
 		<span data-slot="copyable" className={cn("inline-flex min-w-0 items-center gap-1", className)}>
@@ -23,25 +13,16 @@ function Copyable({ value, children, className }: { value: string; children?: Re
 				type="button"
 				size="icon-xs"
 				variant="ghost"
+				isDone={isCopied}
 				aria-label={isCopied ? `${value} disalin` : `Salin ${value}`}
 				onClick={() => {
 					navigator.clipboard
 						.writeText(value)
-						.then(() => {
-							setIsCopied(true);
-							if (timeoutRef.current !== null) clearTimeout(timeoutRef.current);
-							timeoutRef.current = setTimeout(() => setIsCopied(false), 1500);
-						})
+						.then(() => showCopied(`${value} disalin`))
 						.catch(() => {});
 				}}
 			>
-				<span className="grid">
-					<CopyIcon className={cn(iconClass, isCopied ? "scale-50 opacity-0" : "scale-100 opacity-100")} />
-					<CheckIcon
-						weight="bold"
-						className={cn(iconClass, "text-green-800", isCopied ? "scale-100 opacity-100" : "scale-50 opacity-0")}
-					/>
-				</span>
+				<CopyIcon className="size-3.5" />
 			</Button>
 		</span>
 	);

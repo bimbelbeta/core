@@ -1,8 +1,7 @@
 import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { toast } from "@/components/ui/toast";
+import { useEffect, useState } from "react";
 import { refreshSession } from "@/lib/get-user";
 import { orpc } from "@/lib/orpc";
 
@@ -25,7 +24,14 @@ declare global {
 	}
 }
 
+interface PurchaseStatus {
+	slug: string;
+	message: string;
+	isError: boolean;
+}
+
 export function useMidtrans() {
+	const [purchaseStatus, setPurchaseStatus] = useState<PurchaseStatus | null>(null);
 	const queryClient = useQueryClient();
 	const router = useRouter();
 	const transactionMutation = useMutation(orpc.transaction.subscribe.mutationOptions());
@@ -47,45 +53,47 @@ export function useMidtrans() {
 	}, []);
 
 	const handlePurchase = async (slug: string) => {
-		if (!FEATURE_FLAGS.payments) {
-			toast.info("Fitur pembayaran segera hadir.");
-			return;
-		}
+		if (!FEATURE_FLAGS.payments) return;
 
+		const showStatus = (message: string) => setPurchaseStatus({ slug, message, isError: false });
+		const showError = (message: string) => setPurchaseStatus({ slug, message, isError: true });
+
+		setPurchaseStatus(null);
 		try {
 			const data = await transactionMutation.mutateAsync({ slug });
 			if (data.token) {
 				const snap = window.snap;
 				if (!snap) {
-					toast.error("Layanan pembayaran belum siap. Muat ulang halaman lalu coba lagi.");
+					showError("Layanan pembayaran belum siap. Muat ulang halaman lalu coba lagi.");
 					return;
 				}
 				snap.pay(data.token, {
 					onSuccess: () => {
-						toast.success("Pembayaran berhasil!");
+						showStatus("Pembayaran diterima.");
 						void queryClient.invalidateQueries({ queryKey: orpc.transaction.status.key() });
 						void refreshSession(queryClient).then(() => router.invalidate());
 					},
 					onPending: () => {
-						toast.info("Menunggu pembayaran...");
+						showStatus("Menunggu pembayaran.");
 					},
 					onError: () => {
-						toast.error("Pembayaran gagal diproses. Coba metode pembayaran lain atau ulangi.");
+						showError("Pembayaran gagal diproses. Coba metode pembayaran lain atau ulangi.");
 					},
 					onClose: () => {
-						toast.warning("Pembayaran dibatalkan.");
+						showStatus("Pembayaran dibatalkan.");
 					},
 				});
 			} else {
 				window.location.assign(data.redirectUrl);
 			}
 		} catch {
-			toast.error("Gagal memproses pembayaran. Periksa koneksi internet dan coba lagi.");
+			showError("Gagal memproses pembayaran. Periksa koneksi internet dan coba lagi.");
 		}
 	};
 
 	return {
 		handlePurchase,
+		purchaseStatus,
 		isPending: FEATURE_FLAGS.payments ? transactionMutation.isPending : false,
 	};
 }

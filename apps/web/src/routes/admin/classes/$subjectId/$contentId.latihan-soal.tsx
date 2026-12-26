@@ -1,19 +1,15 @@
-import { ListChecksIcon, Plus } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { AdminQuestionList } from "@/components/admin/question-list";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
 import { ErrorState } from "@/components/shared/error-state";
-import Loader from "@/components/shared/loader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import { saveStatusMeta } from "@/lib/save-status";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AdminContentDeleteDialog, AdminContentEditorActions } from "../-components/content-editor-header";
-import { LinkedQuestionsList } from "../-components/linked-questions-list";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/latihan-soal")({
 	staticData: { breadcrumb: "Latihan soal" },
@@ -26,62 +22,47 @@ function RouteComponent() {
 	const queryClient = useQueryClient();
 	const [pickerOpen, setPickerOpen] = useState(false);
 
-	// Fetch content for title
-	const content = useQuery(
-		orpc.subject.findContent.queryOptions({
-			input: { contentId },
-		}),
-	);
+	const listOptions = orpc.admin.content.listPracticeQuestions.queryOptions({ input: { id: contentId } });
+	const practiceQuestions = useQuery(listOptions);
 
-	// Fetch linked practice questions
-	const practiceQuestions = useQuery(
-		orpc.admin.content.listPracticeQuestions.queryOptions({
-			input: { id: contentId },
-		}),
-	);
+	const refreshQuestions = async () => {
+		void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
+		await queryClient.invalidateQueries({ queryKey: listOptions.queryKey });
+	};
 
 	const addMutation = useMutation(
 		orpc.admin.content.addPracticeQuestions.mutationOptions({
 			scope: { id: `attach-practice-questions-${contentId}` },
-			onSuccess: (result) => {
-				toast.success(result.message);
-				void queryClient.invalidateQueries({
-					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({ input: { id: contentId } }),
-				});
-				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
+			onSuccess: () => {
+				void refreshQuestions();
 			},
 		}),
 	);
-
-	const unlinkAllMutation = useMutation(
-		orpc.admin.content.clearPracticeQuestions.mutationOptions({
-			onSuccess: (data) => {
-				toast.success(data.message);
-				void queryClient.invalidateQueries({
-					queryKey: orpc.admin.content.listPracticeQuestions.queryKey({
-						input: { id: contentId },
-					}),
-				});
-				void queryClient.invalidateQueries({
-					queryKey: orpc.subject.key(),
-				});
+	const clearMutation = useMutation(
+		orpc.admin.content.clearPracticeQuestions.mutationOptions({ onSuccess: refreshQuestions }),
+	);
+	const removeMutation = useMutation(
+		orpc.admin.content.removePracticeQuestion.mutationOptions({ onSuccess: refreshQuestions }),
+	);
+	const bulkRemoveMutation = useMutation(
+		orpc.admin.content.setPracticeQuestions.mutationOptions({ onSuccess: refreshQuestions }),
+	);
+	const reorderMutation = useMutation(
+		orpc.admin.content.setPracticeQuestions.mutationOptions({
+			meta: saveStatusMeta,
+			scope: { id: `reorder-practice-questions-${contentId}` },
+			onMutate: ({ questionIds }) => {
+				queryClient.setQueryData(
+					listOptions.queryKey,
+					(current) =>
+						current && {
+							questions: questionIds.flatMap((id) => current.questions.find((item) => item.questionId === id) ?? []),
+						},
+				);
 			},
-			onError: (error) => {
-				toast.error(getErrorMessage(error));
-			},
+			onSettled: refreshQuestions,
 		}),
 	);
-
-	if (content.isPending || practiceQuestions.isPending) {
-		return <Loader />;
-	}
-
-	if (content.isLoadingError) {
-		return <ErrorState title="Konten gagal dimuat" error={content.error} onRetry={content.refetch} />;
-	}
 
 	if (practiceQuestions.isLoadingError) {
 		return (
@@ -93,50 +74,55 @@ function RouteComponent() {
 		);
 	}
 
-	if (!content.data) throw notFound();
-
 	const questions = practiceQuestions.data?.questions ?? [];
-	const hasQuestions = questions.length > 0;
+	const isEmpty = !practiceQuestions.isPending && questions.length === 0;
 
 	return (
-		<div className="flex flex-col gap-3">
-			{hasQuestions && (
+		<Card variant="panel">
+			{!isEmpty && (
 				<AdminContentEditorActions>
 					<AdminContentDeleteDialog
-						triggerLabel="Hapus semua"
-						title="Hapus semua latihan soal?"
-						description="Semua tautan latihan soal akan dilepas dari konten ini. Soal di bank soal tetap tersimpan."
-						confirmLabel="Hapus semua"
+						triggerLabel="Lepas semua"
+						title="Lepas semua soal dari konten?"
+						description="Soal tetap tersimpan di bank soal."
+						confirmLabel="Lepas semua soal"
 						onConfirm={async () => {
-							await unlinkAllMutation.mutateAsync({ id: contentId });
+							await clearMutation.mutateAsync({ id: contentId });
 						}}
 					/>
-					<Button type="button" variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
-						<Plus className="mr-1 size-4" />
+					<Button variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
 						Tambah soal
 					</Button>
 				</AdminContentEditorActions>
 			)}
 
-			{hasQuestions ? (
-				<LinkedQuestionsList contentId={contentId} questions={questions} />
-			) : (
-				<Card variant="flush">
-					<Empty className="min-h-48">
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<ListChecksIcon />
-							</EmptyMedia>
-							<EmptyTitle>Belum ada latihan soal</EmptyTitle>
-							<EmptyDescription>Tambahkan soal dari bank soal untuk konten ini.</EmptyDescription>
-						</EmptyHeader>
-						<Button size="xs" type="button" onClick={() => setPickerOpen(true)}>
-							<Plus className="mr-1 size-4" />
-							Tambah soal
-						</Button>
-					</Empty>
-				</Card>
-			)}
+			<AdminQuestionList
+				questions={questions.map(({ questionId, type, content }) => ({ id: questionId, type, content }))}
+				owner="konten"
+				isPending={practiceQuestions.isPending}
+				emptyAction={
+					<Button size="xs" onClick={() => setPickerOpen(true)}>
+						Tambah soal
+					</Button>
+				}
+				renderTitle={(questionId, preview) => (
+					<Link
+						to="/admin/questions/$questionId"
+						params={{ questionId: questionId.toString() }}
+						className="line-clamp-2 hover:underline"
+					>
+						{preview}
+					</Link>
+				)}
+				onRemove={async (questionId) => {
+					await removeMutation.mutateAsync({ id: contentId, questionId });
+				}}
+				onBulkRemove={async (removedIds) => {
+					const questionIds = questions.map((item) => item.questionId).filter((id) => !removedIds.includes(id));
+					await bulkRemoveMutation.mutateAsync({ id: contentId, questionIds });
+				}}
+				onReorder={(questionIds) => reorderMutation.mutate({ id: contentId, questionIds })}
+			/>
 
 			<AdminQuestionPickerDialog
 				open={pickerOpen}
@@ -148,6 +134,6 @@ function RouteComponent() {
 				}}
 				attachedLabel={(questionId) => `Soal #${questionId} sudah ada di konten ini`}
 			/>
-		</div>
+		</Card>
 	);
 }

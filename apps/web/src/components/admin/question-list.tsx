@@ -1,7 +1,7 @@
+import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { FileTextIcon, TrashIcon } from "@phosphor-icons/react";
-import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,17 +13,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { extractTextFromTiptap } from "@/lib/content-text";
-import type { BodyOutputs } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
-type SubtestQuestion = BodyOutputs["admin"]["tryout"]["questionsBulk"]["list"]["questions"][number];
+interface QuestionListItem {
+	id: number;
+	type: QuestionType;
+	content: unknown;
+}
 
 /** Stretches the 16px checkbox's press area to the row's height and left edge. */
 const rowCheckboxClassName = "relative before:absolute before:-inset-y-5 before:-right-1 before:-left-4";
 
-function getPreview(item: SubtestQuestion) {
-	return extractTextFromTiptap(item.question.content) || "(Konten kosong)";
+function getPreview(item: QuestionListItem) {
+	return extractTextFromTiptap(item.content) || "(Konten kosong)";
 }
 
 function QuestionNumber({ index }: { index: number }) {
@@ -32,23 +35,29 @@ function QuestionNumber({ index }: { index: number }) {
 	);
 }
 
-export function SubtestQuestionsList({
+/** The questions attached to a subtest or a lesson, with reordering and single or bulk removal. */
+export function AdminQuestionList({
 	questions,
-	tryoutId,
-	subtestId,
+	owner,
 	isPending,
-	isRandom,
-	onOpen,
+	isRandom = false,
+	removalNote,
+	emptyAction,
+	renderTitle,
 	onRemove,
 	onBulkRemove,
 	onReorder,
 }: {
-	questions: SubtestQuestion[];
-	tryoutId: number;
-	subtestId: number;
+	questions: QuestionListItem[];
+	owner: "subtest" | "konten";
 	isPending: boolean;
-	isRandom: boolean;
-	onOpen: (questionId: number) => void;
+	/** Hides the drag handles, since the order has no effect. */
+	isRandom?: boolean;
+	/** What else removal changes, added to both confirmations. */
+	removalNote?: string;
+	emptyAction?: ReactNode;
+	/** The link that opens the question, around its preview text. */
+	renderTitle: (questionId: number, preview: string) => ReactNode;
 	onRemove: (questionId: number) => Promise<void>;
 	onBulkRemove: (questionIds: number[]) => Promise<void>;
 	onReorder: (questionIds: number[]) => void;
@@ -76,6 +85,8 @@ export function SubtestQuestionsList({
 		setSelection(next.includes(pressedKey) ? [...outsideRange, ...range] : outsideRange);
 	};
 
+	const removalDescription = ["Soal tetap tersimpan di bank soal.", removalNote].filter(Boolean).join(" ");
+
 	const clearSelection = () => {
 		selectAllRef.current?.focus({ preventScroll: true });
 		setSelection([]);
@@ -84,8 +95,8 @@ export function SubtestQuestionsList({
 
 	const removeSelected = async () => {
 		const isRemoved = await confirm({
-			title: `Lepas ${selectedCount} soal dari subtest?`,
-			description: "Soal tetap tersimpan di bank soal.",
+			title: `Lepas ${selectedCount} soal dari ${owner}?`,
+			description: removalDescription,
 			confirmLabel: `Lepas ${selectedCount} soal`,
 			variant: "destructive",
 			size: "xs",
@@ -102,8 +113,9 @@ export function SubtestQuestionsList({
 						<EmptyMedia variant="icon">
 							<FileTextIcon />
 						</EmptyMedia>
-						<EmptyTitle>Subtest ini belum punya soal</EmptyTitle>
+						<EmptyTitle>{owner === "subtest" ? "Subtest" : "Konten"} ini belum punya soal</EmptyTitle>
 					</EmptyHeader>
+					{emptyAction}
 				</Empty>
 			</Card>
 		);
@@ -111,7 +123,7 @@ export function SubtestQuestionsList({
 
 	return (
 		<CheckboxGroup
-			aria-label="Soal subtest"
+			aria-label={`Soal ${owner}`}
 			value={selectedKeys}
 			onValueChange={handleSelectionChange}
 			allValues={allKeys}
@@ -180,22 +192,8 @@ export function SubtestQuestionsList({
 							<QuestionNumber index={index} />
 							<ItemContent className="min-w-0">
 								<TableRowStack
-									title={
-										<Link
-											to="/admin/questions/$questionId"
-											params={{ questionId: item.id.toString() }}
-											search={{ tryoutId, subtestId }}
-											onClick={(event) => {
-												if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-												event.preventDefault();
-												onOpen(item.id);
-											}}
-											className="line-clamp-2 hover:underline"
-										>
-											{getPreview(item)}
-										</Link>
-									}
-									subtitle={QUESTION_TYPE_SHORT_LABELS[item.question.type]}
+									title={renderTitle(item.id, getPreview(item))}
+									subtitle={QUESTION_TYPE_SHORT_LABELS[item.type]}
 								/>
 							</ItemContent>
 							<ItemActions>
@@ -204,13 +202,13 @@ export function SubtestQuestionsList({
 										<Button
 											variant="ghost-destructive"
 											size="icon-xs"
-											aria-label={`Lepas soal nomor ${index + 1} dari subtest`}
+											aria-label={`Lepas soal nomor ${index + 1} dari ${owner}`}
 										>
 											<TrashIcon className="size-4" />
 										</Button>
 									}
-									title="Lepas soal dari subtest?"
-									description={`Soal nomor ${index + 1} akan dilepas dari subtest ini. Soal tetap tersimpan di bank soal.`}
+									title={`Lepas soal nomor ${index + 1} dari ${owner}?`}
+									description={removalDescription}
 									confirmLabel="Lepas soal"
 									onConfirm={() => onRemove(item.id)}
 								/>

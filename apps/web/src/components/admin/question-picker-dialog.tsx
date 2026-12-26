@@ -3,6 +3,7 @@ import type { QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/
 import { CheckCircleIcon, ImageIcon, MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
+import { ActionError } from "@/components/ui/action-error";
 import { Badge } from "@/components/ui/badge";
 import {
 	Dialog,
@@ -54,6 +55,7 @@ export function AdminQuestionPickerDialog({
 	const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
 	const [addedIds, setAddedIds] = useState<number[]>([]);
 	const [attachingIds, setAttachingIds] = useState<number[]>([]);
+	const [attachErrors, setAttachErrors] = useState<Record<number, unknown>>({});
 
 	const { questions, isPending, isLoadingError, error, refetch, isFetchingNextPage, scrollRef, handleScroll } =
 		useInfiniteQuestions({
@@ -64,11 +66,12 @@ export function AdminQuestionPickerDialog({
 
 	const handleAttach = async (questionId: number) => {
 		setAttachingIds((prev) => [...prev, questionId]);
+		setAttachErrors((prev) => ({ ...prev, [questionId]: undefined }));
 		try {
 			await onAttach(questionId);
 			setAddedIds((prev) => [...prev, questionId]);
-		} catch {
-			// The attach mutation's onError already shows the failure.
+		} catch (error) {
+			setAttachErrors((prev) => ({ ...prev, [questionId]: error }));
 		}
 		setAttachingIds((prev) => prev.filter((id) => id !== questionId));
 	};
@@ -83,6 +86,7 @@ export function AdminQuestionPickerDialog({
 		if (!nextOpen) {
 			resetFilters();
 			setAddedIds([]);
+			setAttachErrors({});
 		}
 		onOpenChange(nextOpen);
 	};
@@ -92,7 +96,7 @@ export function AdminQuestionPickerDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent size="full" aria-describedby={undefined} className="sm:max-w-5xl">
+			<DialogContent size="full" className="sm:max-w-5xl">
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
 				</DialogHeader>
@@ -157,55 +161,57 @@ export function AdminQuestionPickerDialog({
 									const text = extractTextFromTiptap(question.content);
 									const hasImage = hasTiptapImage(question.content);
 									return (
-										<button
-											key={question.id}
-											type="button"
-											disabled={isAttached || isAttaching}
-											onClick={() => handleAttach(question.id)}
-											aria-label={isAttached ? attachedLabel(question.id) : `Tambah soal #${question.id}`}
-											className={cn(
-												"group hover:bg-muted focus-visible:bg-muted flex w-full cursor-(--cursor-interactive) items-center gap-3 px-3 py-2.5 text-left outline-none disabled:cursor-default disabled:hover:bg-transparent",
-												isAttached && "opacity-60",
-											)}
-										>
-											<TableRowStack
-												className="flex-1"
-												title={
-													<span className="line-clamp-2">
-														{text || (hasImage ? "Soal ini hanya berisi gambar" : "(Konten kosong)")}
-													</span>
-												}
-												subtitle={
-													<>
-														<span className="font-mono">#{question.id}</span>
-														<span aria-hidden>·</span>
-														<span>{QUESTION_TYPE_SHORT_LABELS[question.type]}</span>
-														{text && hasImage && (
-															<>
-																<span aria-hidden>·</span>
-																<span className="inline-flex items-center gap-1">
-																	<ImageIcon className="size-3.5" />
-																	Bergambar
-																</span>
-															</>
-														)}
-														{question.tags?.slice(0, 3).map((tag) => (
-															<Badge key={tag} variant="outline">
-																{tag}
-															</Badge>
-														))}
-														{question.tags && question.tags.length > 3 && <span>+{question.tags.length - 3}</span>}
-													</>
-												}
-											/>
-											{isAttached ? (
-												<CheckCircleIcon className="size-5 shrink-0 text-green-800" weight="fill" />
-											) : isAttaching ? (
-												<Spinner className="size-5 shrink-0" />
-											) : (
-												<PlusIcon className="text-muted-foreground group-hover:text-foreground size-5 shrink-0" />
-											)}
-										</button>
+										<div key={question.id}>
+											<button
+												type="button"
+												disabled={isAttached || isAttaching}
+												onClick={() => handleAttach(question.id)}
+												aria-label={isAttached ? attachedLabel(question.id) : `Tambah soal #${question.id}`}
+												className={cn(
+													"group hover:bg-muted focus-visible:bg-muted flex w-full cursor-(--cursor-interactive) items-center gap-3 px-3 py-2.5 text-left outline-none disabled:cursor-default disabled:hover:bg-transparent",
+													isAttached && "opacity-60",
+												)}
+											>
+												<TableRowStack
+													className="flex-1"
+													title={
+														<span className="line-clamp-2">
+															{text || (hasImage ? "Soal ini hanya berisi gambar" : "(Konten kosong)")}
+														</span>
+													}
+													subtitle={
+														<>
+															<span className="font-mono">#{question.id}</span>
+															<span aria-hidden>·</span>
+															<span>{QUESTION_TYPE_SHORT_LABELS[question.type]}</span>
+															{text && hasImage && (
+																<>
+																	<span aria-hidden>·</span>
+																	<span className="inline-flex items-center gap-1">
+																		<ImageIcon className="size-3.5" />
+																		Bergambar
+																	</span>
+																</>
+															)}
+															{question.tags?.slice(0, 3).map((tag) => (
+																<Badge key={tag} variant="outline">
+																	{tag}
+																</Badge>
+															))}
+															{question.tags && question.tags.length > 3 && <span>+{question.tags.length - 3}</span>}
+														</>
+													}
+												/>
+												{isAttached ? (
+													<CheckCircleIcon className="size-5 shrink-0 text-green-800" weight="fill" />
+												) : isAttaching ? (
+													<Spinner className="size-5 shrink-0" />
+												) : (
+													<PlusIcon className="text-muted-foreground group-hover:text-foreground size-5 shrink-0" />
+												)}
+											</button>
+											<ActionError error={attachErrors[question.id]} className="mx-3 mt-1.5 mb-2.5" />
+										</div>
 									);
 								})}
 								{isFetchingNextPage && (

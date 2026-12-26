@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminFieldRow } from "@/components/admin/admin-page";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -12,8 +13,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { NumberInput } from "@/components/ui/number-input";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
+import { useDone } from "@/components/ui/use-done";
 import { orpc } from "@/lib/orpc";
 
 interface GrantCreditsDialogProps {
@@ -22,7 +22,7 @@ interface GrantCreditsDialogProps {
 	currentCredits: number | null;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSuccess: () => void;
+	onSuccess: () => Promise<void>;
 }
 
 export function GrantCreditsDialog({
@@ -34,17 +34,15 @@ export function GrantCreditsDialog({
 	onSuccess,
 }: GrantCreditsDialogProps) {
 	const [amount, setAmount] = useState<number | null>(1);
+	const [isDone, showDone] = useDone();
 
 	const adjustCreditsMutation = useMutation(
 		orpc.admin.credit.adjust.mutationOptions({
-			onSuccess: () => {
-				toast.success("Kredit berhasil ditambahkan");
+			onSuccess: async () => {
+				await onSuccess();
+				await showDone("Kredit ditambahkan");
 				setAmount(1);
-				onSuccess();
 				onOpenChange(false);
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -53,7 +51,10 @@ export function GrantCreditsDialog({
 		<Dialog
 			open={open}
 			onOpenChange={(value) => {
-				if (!value) setAmount(1);
+				if (!value) {
+					setAmount(1);
+					adjustCreditsMutation.reset();
+				}
 				onOpenChange(value);
 			}}
 		>
@@ -68,9 +69,11 @@ export function GrantCreditsDialog({
 					</AdminFieldRow>
 				</DialogBody>
 				<DialogFooter>
+					<ActionError error={adjustCreditsMutation.error} />
 					<Button
 						size="xs"
 						isPending={adjustCreditsMutation.isPending}
+						isDone={isDone}
 						onClick={() => amount !== null && adjustCreditsMutation.mutate({ userId, amount })}
 						disabled={amount === null || amount < 1}
 					>

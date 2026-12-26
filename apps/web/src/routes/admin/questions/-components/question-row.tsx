@@ -7,9 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
-import { toast } from "@/components/ui/toast";
 import { extractTextFromTiptap } from "@/lib/content-text";
-import { getErrorMessage } from "@/lib/error-message";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import type { BodyOutputs } from "@/lib/orpc";
@@ -25,16 +23,12 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 
 	const deleteMutation = useMutation(
 		orpc.admin.tryout.questions.remove.mutationOptions({
-			onSuccess: () => {
-				toast.success("Soal berhasil dihapus");
-				setDeleteOpen(false);
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.key() });
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.content.listPracticeQuestions.key() });
-				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
-			},
+			onSuccess: () =>
+				Promise.all([
+					queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.key() }),
+					queryClient.invalidateQueries({ queryKey: orpc.admin.content.listPracticeQuestions.key() }),
+					queryClient.invalidateQueries({ queryKey: orpc.subject.key() }),
+				]),
 		}),
 	);
 

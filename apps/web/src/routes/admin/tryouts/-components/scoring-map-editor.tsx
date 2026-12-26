@@ -3,10 +3,9 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminSection } from "@/components/admin/admin-page";
 import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { isValidScore, MAX_SCORE } from "../-utils/is-valid-score";
@@ -25,6 +24,7 @@ export function ScoringMapEditor({
 	initialScoringMap,
 	onSaveSuccess,
 }: ScoringMapEditorProps) {
+	const [scoreError, setScoreError] = useState<string>();
 	const [scores, setScores] = useState<Record<string, string>>(() =>
 		Object.fromEntries(Object.entries(initialScoringMap ?? {}).map(([key, score]) => [key, String(score)])),
 	);
@@ -34,9 +34,6 @@ export function ScoringMapEditor({
 		orpc.admin.tryout.subtest.update.mutationOptions({
 			meta: saveStatusMeta,
 			onSuccess: onSaveSuccess,
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
-			},
 		}),
 	);
 
@@ -53,6 +50,7 @@ export function ScoringMapEditor({
 
 	const handleScoreChange = (key: string, value: string) => {
 		setScores((prev) => ({ ...prev, [key]: value }));
+		setScoreError(undefined);
 	};
 
 	const handlePasteScores = (pastedScores: string[]) => {
@@ -62,6 +60,7 @@ export function ScoringMapEditor({
 			newScores[key] = pastedScores[i - 1] ?? "";
 		}
 		setScores(newScores);
+		setScoreError(undefined);
 		setIsPasteDialogOpen(false);
 	};
 
@@ -83,7 +82,7 @@ export function ScoringMapEditor({
 		}
 
 		if (invalidKeys.length > 0) {
-			toast.error(`Skor untuk benar ${invalidKeys.join(", ")} harus antara 0 dan ${MAX_SCORE}`);
+			setScoreError(`Skor untuk benar ${invalidKeys.join(", ")} harus antara 0 dan ${MAX_SCORE}.`);
 			return;
 		}
 
@@ -95,7 +94,7 @@ export function ScoringMapEditor({
 		}
 
 		if (descendingKeys.length > 0) {
-			toast.error(`Skor harus naik: benar ${descendingKeys.join(", ")} lebih kecil dari sebelumnya`);
+			setScoreError(`Skor harus naik: benar ${descendingKeys.join(", ")} lebih kecil dari sebelumnya.`);
 			return;
 		}
 
@@ -111,6 +110,7 @@ export function ScoringMapEditor({
 			empty[String(i)] = "";
 		}
 		setScores(empty);
+		setScoreError(undefined);
 	};
 
 	const hasAnyScore = scoreKeys.some((key) => scores[key]?.trim());
@@ -168,6 +168,7 @@ export function ScoringMapEditor({
 				</div>
 
 				<div className="flex items-center justify-end gap-1">
+					<ActionError error={scoreError} className="mr-auto" />
 					{hasAnyScore && (
 						<Button type="button" variant="ghost" size="xs" onClick={handleClear}>
 							<ArrowCounterClockwiseIcon className="size-3.5" />

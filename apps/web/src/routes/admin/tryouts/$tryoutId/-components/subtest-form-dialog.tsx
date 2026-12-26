@@ -1,9 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { type } from "arktype";
+import { ActionError } from "@/components/ui/action-error";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 const subtestSchema = type({
@@ -34,7 +34,7 @@ export function SubtestFormDialog({
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSuccess: () => void;
+	onSuccess: () => Promise<void>;
 	tryoutId: number;
 	subtestId?: number;
 }) {
@@ -47,10 +47,8 @@ export function SubtestFormDialog({
 				<SubtestForm
 					tryoutId={tryoutId}
 					subtestId={subtestId}
-					onSuccess={() => {
-						onSuccess();
-						onOpenChange(false);
-					}}
+					onSuccess={onSuccess}
+					onClose={() => onOpenChange(false)}
 				/>
 			</DialogContent>
 		</Dialog>
@@ -61,31 +59,34 @@ function SubtestForm({
 	tryoutId,
 	subtestId,
 	onSuccess,
+	onClose,
 }: {
 	tryoutId: number;
 	subtestId?: number;
-	onSuccess: () => void;
+	onSuccess: () => Promise<void>;
+	onClose: () => void;
 }) {
+	const [isDone, showDone] = useDone();
 	const { data } = useQuery(orpc.admin.tryout.find.queryOptions({ input: { id: tryoutId } }));
 	const subtest = data?.subtests.find(({ id }) => id === subtestId);
 
 	const createMutation = useMutation(
 		orpc.admin.tryout.subtest.create.mutationOptions({
-			onSuccess: () => {
-				toast.success("Subtest berhasil dibuat");
-				onSuccess();
+			onSuccess: async () => {
+				await onSuccess();
+				await showDone("Subtest ditambahkan");
+				onClose();
 			},
-			onError: (error) => toast.error(getErrorMessage(error)),
 		}),
 	);
 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.subtest.update.mutationOptions({
-			onSuccess: () => {
-				toast.success("Subtest berhasil diperbarui");
-				onSuccess();
+			onSuccess: async () => {
+				await onSuccess();
+				await showDone("Subtest diperbarui");
+				onClose();
 			},
-			onError: (error) => toast.error(getErrorMessage(error)),
 		}),
 	);
 
@@ -124,7 +125,8 @@ function SubtestForm({
 				</DialogBody>
 
 				<DialogFooter>
-					<form.SubmitButton>{subtestId ? "Simpan perubahan" : "Tambah subtest"}</form.SubmitButton>
+					<ActionError error={subtestId ? updateMutation.error : createMutation.error} />
+					<form.SubmitButton isDone={isDone}>{subtestId ? "Simpan perubahan" : "Tambah subtest"}</form.SubmitButton>
 				</DialogFooter>
 			</form.Form>
 		</form.AppForm>

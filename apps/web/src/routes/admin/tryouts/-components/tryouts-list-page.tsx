@@ -15,6 +15,7 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
@@ -53,6 +54,8 @@ export function TryoutsListPage() {
 		handlePrevious,
 		handleDuplicate,
 		isDuplicating,
+		duplicateError,
+		duplicatedId,
 	} = useTryoutsList();
 
 	const hasFilters = Boolean(searchInput || category || status);
@@ -61,7 +64,13 @@ export function TryoutsListPage() {
 		<AdminPageRoot>
 			<AdminPageHeader
 				actions={
-					<AddTryoutDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} onSuccess={() => refetch()} />
+					<AddTryoutDialog
+						open={isAddDialogOpen}
+						onOpenChange={setIsAddDialogOpen}
+						onSuccess={async () => {
+							await refetch();
+						}}
+					/>
 				}
 			>
 				<Typography variant="title">Tryout</Typography>
@@ -144,11 +153,15 @@ export function TryoutsListPage() {
 												</Link>
 											}
 											subtitle={
-												<>
-													<span>{SUBJECT_CATEGORY_LABELS[tryout.category]}</span>
-													<span>· {formatCount(tryout.subtestCount)} subtest</span>
-													<span>· {formatCount(tryout.attemptCount)} percobaan</span>
-												</>
+												duplicateError && duplicatedId === tryout.id ? (
+													<ActionError error={duplicateError} />
+												) : (
+													<>
+														<span>{SUBJECT_CATEGORY_LABELS[tryout.category]}</span>
+														<span>· {formatCount(tryout.subtestCount)} subtest</span>
+														<span>· {formatCount(tryout.attemptCount)} percobaan</span>
+													</>
+												)
 											}
 										/>
 									</AdminTableCell>

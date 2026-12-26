@@ -11,8 +11,6 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 
@@ -33,10 +31,7 @@ export function DeleteTryoutDialog({
 	const deleteMutation = useMutation(
 		orpc.admin.tryout.remove.mutationOptions({
 			networkMode: "always",
-			onSuccess: () => {
-				toast.success("Tryout berhasil dihapus");
-				void refreshTryouts();
-			},
+			onSuccess: refreshTryouts,
 			// A student may have started since the list loaded. The new count then switches the dialog to its explanation.
 			onError: refreshTryouts,
 		}),
@@ -47,18 +42,9 @@ export function DeleteTryoutDialog({
 
 	const hasAttempts = tryout.attemptCount > 0;
 	const canArchive = hasAttempts && tryout.status !== "archived";
-	const error = hasAttempts ? archiveMutation.error : deleteMutation.error;
 
 	return (
-		<AlertDialog
-			open={open}
-			onOpenChange={(nextOpen) => {
-				if (nextOpen) return;
-				deleteMutation.reset();
-				archiveMutation.reset();
-				onOpenChange(false);
-			}}
-		>
+		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent className="text-left">
 				<AlertDialogHeader>
 					<AlertDialogTitle>
@@ -73,11 +59,6 @@ export function DeleteTryoutDialog({
 								? `Tryout ini sudah dikerjakan siswa (${formatCount(tryout.attemptCount)} percobaan). Arsipkan agar tidak bisa dimulai lagi. Siswa yang sedang mengerjakan tetap bisa selesai, nilai tetap tersimpan, dan kamu bisa menerbitkannya lagi.`
 								: `Tryout ini sudah dikerjakan siswa (${formatCount(tryout.attemptCount)} percobaan). Tryout sudah diarsipkan, jadi tidak bisa dimulai lagi. Semua nilai tetap tersimpan.`}
 					</AlertDialogDescription>
-					{error && (
-						<p role="alert" className="text-destructive text-sm">
-							{getErrorMessage(error)}
-						</p>
-					)}
 				</AlertDialogBody>
 				<AlertDialogFooter>
 					<AlertDialogCancel size="xs">{hasAttempts ? "Tutup" : "Batal"}</AlertDialogCancel>

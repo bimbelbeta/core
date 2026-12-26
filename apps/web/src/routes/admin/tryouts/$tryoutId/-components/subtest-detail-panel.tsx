@@ -3,18 +3,17 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminBackLink } from "@/components/admin/admin-page";
 import { AdminTableRoot } from "@/components/admin/admin-table";
+import { AdminQuestionList } from "@/components/admin/question-list";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { ScoringMapEditor } from "../../-components/scoring-map-editor";
-import { SubtestQuestionsList } from "../../-components/subtest-questions-list";
+import { getRecalculationNote } from "../../-utils/recalculation-note";
 import { SubtestQuestionDialog } from "./subtest-question-dialog";
 
 interface SubtestDetailPanelProps {
@@ -47,16 +46,15 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 		}),
 	);
 
+	const { data: tryoutData } = useQuery(orpc.admin.tryout.find.queryOptions({ input: { id: tryoutId } }));
+	const recalculationNote = getRecalculationNote(tryoutData?.tryout.status);
+
 	const attachMutation = useMutation(
 		orpc.admin.tryout.questionsBulk.bulkAddQuestionsToSubtest.mutationOptions({
 			scope: { id: `attach-subtest-questions-${subtestId}` },
-			onSuccess: (result) => {
-				toast.success(`${result.addedCount} soal ditambahkan ke subtest`);
+			onSuccess: () => {
 				void questionsQuery.refetch();
 				onUpdate();
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -66,23 +64,15 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 			onSuccess: async () => {
 				onUpdate();
 				await questionsQuery.refetch();
-				toast.success("Soal dilepas dari subtest");
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
 
 	const bulkRemoveMutation = useMutation(
 		orpc.admin.tryout.questionsBulk.bulkRemoveQuestionsFromSubtest.mutationOptions({
-			onSuccess: async (result) => {
+			onSuccess: async () => {
 				onUpdate();
 				await questionsQuery.refetch();
-				toast.success(`${result.removedCount} soal dilepas dari subtest`);
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -100,10 +90,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 						},
 				);
 			},
-			onError: (err) => {
-				toast.error(`Urutan soal gagal disimpan: ${getErrorMessage(err)}`);
-				void questionsQuery.refetch();
-			},
+			onError: () => questionsQuery.refetch(),
 		}),
 	);
 
@@ -113,9 +100,6 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 			onSuccess: async () => {
 				onUpdate();
 				await subtestQuery.refetch();
-			},
-			onError: (err) => {
-				toast.error(`Urutan soal gagal diubah: ${getErrorMessage(err)}`);
 			},
 		}),
 	);
@@ -199,18 +183,30 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 						<TabsTrigger value="skoring">Skoring</TabsTrigger>
 					</TabsList>
 					<TabsContent value="soal">
-						<SubtestQuestionsList
-							questions={questions}
-							tryoutId={tryoutId}
-							subtestId={subtestId}
+						<AdminQuestionList
+							questions={questions.map((item) => item.question)}
+							owner="subtest"
 							isPending={isPending}
 							isRandom={questionOrder === "random"}
-							onOpen={(questionId) =>
-								void navigate({
-									search: { tab: "subtests", subtest: subtestId, question: questionId },
-									resetScroll: false,
-								})
-							}
+							removalNote={recalculationNote}
+							renderTitle={(questionId, preview) => (
+								<Link
+									to="/admin/questions/$questionId"
+									params={{ questionId: questionId.toString() }}
+									search={{ tryoutId, subtestId }}
+									onClick={(event) => {
+										if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+										event.preventDefault();
+										void navigate({
+											search: { tab: "subtests", subtest: subtestId, question: questionId },
+											resetScroll: false,
+										});
+									}}
+									className="line-clamp-2 hover:underline"
+								>
+									{preview}
+								</Link>
+							)}
 							onRemove={async (questionId) => {
 								await removeMutation.mutateAsync({ subtestId, questionId });
 							}}
@@ -241,6 +237,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 				open={isAttachOpen}
 				onOpenChange={setIsAttachOpen}
 				title="Tambah soal"
+				description={recalculationNote}
 				attachedIds={questions.map((item) => item.question.id)}
 				onAttach={async (questionId) => {
 					await attachMutation.mutateAsync({ subtestId, questionIds: [questionId] });

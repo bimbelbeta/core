@@ -1,11 +1,11 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { DialogBody, DialogFooter } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import {
 	NO_ACCREDITATION,
@@ -24,14 +24,14 @@ interface ProgramDetailsStepProps {
 }
 
 export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack, summary }: ProgramDetailsStepProps) {
+	const queryClient = useQueryClient();
+	const [isDone, showDone] = useDone();
 	const linkProgram = useMutation(
 		orpc.admin.university.universityPrograms.create.mutationOptions({
-			onSuccess: () => {
-				toast.success("Program studi berhasil ditambahkan ke universitas");
+			onSuccess: async () => {
+				await queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
+				await showDone("Program studi ditambahkan");
 				onSuccess();
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -62,12 +62,22 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack,
 					<ProgramDetailsFields form={form} fields={programDetailsFieldMap} />
 				</DialogBody>
 
-				<DialogFooter className="flex-row justify-between">
-					<Button type="button" size="xs" variant="outline" onClick={onBack} className="mr-auto">
+				<DialogFooter className="flex-row flex-wrap justify-between">
+					<Button
+						type="button"
+						size="xs"
+						variant="outline"
+						className="order-first"
+						onClick={() => {
+							linkProgram.reset();
+							onBack();
+						}}
+					>
 						<ArrowLeftIcon className="size-3.5" />
 						Kembali
 					</Button>
-					<form.SubmitButton>Tambah program studi</form.SubmitButton>
+					<ActionError error={linkProgram.error} />
+					<form.SubmitButton isDone={isDone}>Tambah program studi</form.SubmitButton>
 				</DialogFooter>
 			</form.Form>
 		</form.AppForm>

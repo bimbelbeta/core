@@ -8,9 +8,7 @@ import { AdminFieldRow, AdminFormShell, AdminSection } from "@/components/admin/
 import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import { Button } from "@/components/ui/button";
 import { toISODate } from "@/components/ui/date-picker";
-import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
@@ -69,12 +67,10 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 			onSuccess: () => {
 				onUpdate();
 			},
-			onError: async (err, { status }) => {
-				if (status === "published" && tryout.status !== "published") {
-					const { data: latest } = await refetch();
-					if (latest && !canPublish(latest.subtests)) return showPublishBlocked();
-				}
-				toast.error(getErrorMessage(err));
+			onError: async (_error, { status }) => {
+				if (status !== "published" || tryout.status === "published") return;
+				const { data: latest } = await refetch();
+				if (latest && !canPublish(latest.subtests)) showPublishBlocked();
 			},
 		}),
 	);

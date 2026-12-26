@@ -1,7 +1,6 @@
 import { ORPCError } from "@orpc/client";
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
-import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { applyAnswer, updateUserAnswer } from "../-utils/answers";
@@ -27,6 +26,7 @@ export function useAnswerAutosave(tryoutId: number) {
 	const queryClient = useQueryClient();
 	const drafts = useTryoutStore((state) => state.drafts);
 	const clearDraft = useTryoutStore((state) => state.clearDraft);
+	const rejectDraft = useTryoutStore((state) => state.rejectDraft);
 	const queryKey = orpc.tryout.find.queryKey({ input: { id: tryoutId } });
 
 	const { mutate } = useMutation(
@@ -44,10 +44,7 @@ export function useAnswerAutosave(tryoutId: number) {
 				);
 				clearDraft(input);
 			},
-			onError: (error, input) => {
-				clearDraft(input);
-				toast.error(`Gagal menyimpan jawaban: ${getErrorMessage(error)}`);
-			},
+			onError: (error, input) => rejectDraft(input, getErrorMessage(error)),
 		}),
 	);
 

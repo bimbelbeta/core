@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
+import { ActionError } from "@/components/ui/action-error";
 import {
 	Dialog,
 	DialogBody,
@@ -14,23 +15,15 @@ import {
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 type DialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
 
-function useContentMutationHandlers(onDone: () => void) {
+function useRefreshContents() {
 	const queryClient = useQueryClient();
-	return {
-		onSuccess: (data: { message: string }) => {
-			toast.success(data.message);
-			void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
-			onDone();
-		},
-		onError: (error: Error) => toast.error(getErrorMessage(error)),
-	};
+	return () => queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
 }
 
 function ContentTitleDialog({
@@ -39,6 +32,8 @@ function ContentTitleDialog({
 	heading,
 	description,
 	defaultTitle,
+	isDone,
+	error,
 	onSubmit,
 }: DialogProps & ContentTitleFormProps & { heading: string }) {
 	return (
@@ -47,7 +42,13 @@ function ContentTitleDialog({
 				<DialogHeader>
 					<DialogTitle>{heading}</DialogTitle>
 				</DialogHeader>
-				<ContentTitleForm description={description} defaultTitle={defaultTitle} onSubmit={onSubmit} />
+				<ContentTitleForm
+					description={description}
+					defaultTitle={defaultTitle}
+					isDone={isDone}
+					error={error}
+					onSubmit={onSubmit}
+				/>
 			</DialogContent>
 		</Dialog>
 	);
@@ -56,10 +57,12 @@ function ContentTitleDialog({
 type ContentTitleFormProps = {
 	description?: string;
 	defaultTitle: string;
+	isDone: boolean;
+	error: Error | null;
 	onSubmit: (title: string) => Promise<void>;
 };
 
-function ContentTitleForm({ description, defaultTitle, onSubmit }: ContentTitleFormProps) {
+function ContentTitleForm({ description, defaultTitle, isDone, error, onSubmit }: ContentTitleFormProps) {
 	const form = useAppForm({
 		defaultValues: { title: defaultTitle },
 		onSubmit: ({ value }) => onSubmit(value.title),
@@ -89,7 +92,8 @@ function ContentTitleForm({ description, defaultTitle, onSubmit }: ContentTitleF
 					</form.Field>
 				</DialogBody>
 				<DialogFooter>
-					<form.SubmitButton>Simpan</form.SubmitButton>
+					<ActionError error={error} />
+					<form.SubmitButton isDone={isDone}>Simpan</form.SubmitButton>
 				</DialogFooter>
 			</form.Form>
 		</form.AppForm>
@@ -97,16 +101,29 @@ function ContentTitleForm({ description, defaultTitle, onSubmit }: ContentTitleF
 }
 
 export function CreateContentDialog({ subjectId, open, onOpenChange }: DialogProps & { subjectId: number }) {
+	const refreshContents = useRefreshContents();
+	const [isDone, showDone] = useDone();
 	const mutation = useMutation(
-		orpc.admin.content.create.mutationOptions(useContentMutationHandlers(() => onOpenChange(false))),
+		orpc.admin.content.create.mutationOptions({
+			onSuccess: async () => {
+				await refreshContents();
+				await showDone("Konten ditambahkan");
+				onOpenChange(false);
+			},
+		}),
 	);
 	return (
 		<ContentTitleDialog
 			open={open}
-			onOpenChange={onOpenChange}
+			onOpenChange={(nextOpen) => {
+				if (!nextOpen) mutation.reset();
+				onOpenChange(nextOpen);
+			}}
 			heading="Tambah konten"
 			description="Konten baru dibuat dengan catatan materi kosong."
 			defaultTitle=""
+			isDone={isDone}
+			error={mutation.error}
 			onSubmit={async (title) => {
 				await mutation.mutateAsync({ subjectId, title, note: { content: {} } });
 			}}
@@ -115,17 +132,30 @@ export function CreateContentDialog({ subjectId, open, onOpenChange }: DialogPro
 }
 
 export function EditContentDialog({ item, open, onOpenChange }: DialogProps & { item: ContentListItem | null }) {
+	const refreshContents = useRefreshContents();
+	const [isDone, showDone] = useDone();
 	const mutation = useMutation(
-		orpc.admin.content.update.mutationOptions(useContentMutationHandlers(() => onOpenChange(false))),
+		orpc.admin.content.update.mutationOptions({
+			onSuccess: async () => {
+				await refreshContents();
+				await showDone("Konten diperbarui");
+				onOpenChange(false);
+			},
+		}),
 	);
 	if (!item) return null;
 	return (
 		<ContentTitleDialog
 			key={item.id}
 			open={open}
-			onOpenChange={onOpenChange}
+			onOpenChange={(nextOpen) => {
+				if (!nextOpen) mutation.reset();
+				onOpenChange(nextOpen);
+			}}
 			heading="Edit konten"
 			defaultTitle={item.title}
+			isDone={isDone}
+			error={mutation.error}
 			onSubmit={async (title) => {
 				await mutation.mutateAsync({ id: item.id, title });
 			}}
@@ -134,9 +164,7 @@ export function EditContentDialog({ item, open, onOpenChange }: DialogProps & { 
 }
 
 export function DeleteContentDialog({ item, open, onOpenChange }: DialogProps & { item: ContentListItem | null }) {
-	const mutation = useMutation(
-		orpc.admin.content.remove.mutationOptions(useContentMutationHandlers(() => onOpenChange(false))),
-	);
+	const mutation = useMutation(orpc.admin.content.remove.mutationOptions({ onSuccess: useRefreshContents() }));
 	return (
 		<AdminDeleteConfirm
 			open={open}
