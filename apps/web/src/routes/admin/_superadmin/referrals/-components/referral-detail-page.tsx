@@ -1,8 +1,7 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { CrownIcon, UsersIcon } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useState } from "react";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import {
 	AdminBackButton,
 	AdminInfoListSkeleton,
@@ -31,21 +30,29 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { Typography } from "@/components/ui/typography";
 import { useNow } from "@/hooks/use-now";
+import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
 import { formatCount } from "@/lib/formatter";
+import { openInDialog } from "@/lib/open-in-dialog";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { formatDate, formatTimestamp, referralStatus } from "../-utils";
+import { UserDetailDialog } from "../../users/-components/user-detail-dialog";
 
 export function ReferralDetailPage() {
 	const now = useNow(60_000);
 	const { codeId } = useParams({ from: "/admin/_superadmin/referrals/$codeId" });
+	const { after, before, limit = 10, user: openUserId } = useSearch({ from: "/admin/_superadmin/referrals/$codeId" });
 	const navigate = useNavigate({ from: "/admin/referrals/$codeId" });
-	const [cursor, setCursor] = useState<{ after?: string; before?: string }>({});
 	const { data, isLoading, isPlaceholderData, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.referral.getUsages.queryOptions({
-			input: { codeId, limit: 10, ...cursor },
+			input: { codeId, limit, after, before },
 			placeholderData: keepPreviousData,
 		}),
+	);
+	const { handleNext, handlePrevious } = usePaginationNavigation(
+		navigate,
+		isPlaceholderData ? undefined : data?.pageInfo,
+		{ limit },
 	);
 	const handleBack = () => navigate({ to: "/admin/referrals" });
 
@@ -113,14 +120,6 @@ export function ReferralDetailPage() {
 	}
 
 	const { referralCode, activePremiumCount, items, pageInfo } = data;
-
-	const handleNext = () => {
-		if (!isPlaceholderData && pageInfo.endCursor) setCursor({ after: pageInfo.endCursor });
-	};
-
-	const handlePrevious = () => {
-		if (!isPlaceholderData && pageInfo.startCursor) setCursor({ before: pageInfo.startCursor });
-	};
 
 	return (
 		<AdminPageRoot>
@@ -197,6 +196,16 @@ export function ReferralDetailPage() {
 											<Link
 												to="/admin/users/$userId"
 												params={{ userId: item.userId }}
+												onClick={(event) =>
+													openInDialog(
+														event,
+														() =>
+															void navigate({
+																search: (previous) => ({ ...previous, user: item.userId }),
+																resetScroll: false,
+															}),
+													)
+												}
 												className={cn(tableRowLinkClass, "font-medium")}
 											>
 												{item.userName}
@@ -222,6 +231,17 @@ export function ReferralDetailPage() {
 						<AdminTablePagination pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} />
 					</AdminTableRoot>
 				</AdminSection>
+				<UserDetailDialog
+					openId={openUserId}
+					clear={(ignoreBlocker) =>
+						navigate({
+							search: (previous) => ({ ...previous, user: undefined }),
+							replace: true,
+							resetScroll: false,
+							ignoreBlocker,
+						})
+					}
+				/>
 			</AdminPageContent>
 		</AdminPageRoot>
 	);

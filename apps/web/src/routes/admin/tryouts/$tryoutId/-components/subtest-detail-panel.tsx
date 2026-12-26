@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
+import { openInDialog } from "@/lib/open-in-dialog";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { ScoringMapEditor } from "../../-components/scoring-map-editor";
@@ -154,8 +155,10 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 						size="xs"
 						render={
 							<Link
-								to="/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new"
-								params={{ tryoutId: tryoutId.toString(), subtestId: subtestId.toString() }}
+								to="/admin/tryouts/$tryoutId"
+								params={{ tryoutId: tryoutId.toString() }}
+								search={{ tab: "subtests", subtest: subtestId, question: "new" }}
+								resetScroll={false}
 							/>
 						}
 					>
@@ -194,14 +197,16 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 									to="/admin/questions/$questionId"
 									params={{ questionId: questionId.toString() }}
 									search={{ tryoutId, subtestId }}
-									onClick={(event) => {
-										if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-										event.preventDefault();
-										void navigate({
-											search: { tab: "subtests", subtest: subtestId, question: questionId },
-											resetScroll: false,
-										});
-									}}
+									onClick={(event) =>
+										openInDialog(
+											event,
+											() =>
+												void navigate({
+													search: { tab: "subtests", subtest: subtestId, question: questionId },
+													resetScroll: false,
+												}),
+										)
+									}
 									className="line-clamp-2 hover:underline"
 								>
 									{preview}
@@ -231,7 +236,7 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 				</Tabs>
 			)}
 
-			<SubtestQuestionDialog subtestId={subtestId} />
+			<SubtestQuestionDialog tryoutId={tryoutId} subtestId={subtestId} />
 
 			<AdminQuestionPickerDialog
 				open={isAttachOpen}

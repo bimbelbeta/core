@@ -3,10 +3,11 @@ import { PencilSimpleIcon, PlusIcon, StarIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { AdminRowActions } from "@/components/admin/admin-row-actions";
+import { AdminRowActions, AdminRowLinkItem } from "@/components/admin/admin-row-actions";
 import { AdminChip, AdminMeta, AdminStatus } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsCell,
 	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
@@ -48,7 +49,7 @@ export function UsersTable() {
 		<AdminTableRoot>
 			<AdminTable className="table-fixed">
 				<AdminTableHeader>
-					<AdminTableHead className="w-14/25 lg:w-23/50">Nama</AdminTableHead>
+					<AdminTableHead>Nama</AdminTableHead>
 					<AdminTableHead className="w-29/100 lg:w-17/100">Role</AdminTableHead>
 					<AdminTableHead className="hidden w-11/100 text-right lg:table-cell">Kredit</AdminTableHead>
 					<AdminTableHead className="hidden w-1/5 text-right lg:table-cell">Terdaftar</AdminTableHead>
@@ -113,8 +114,11 @@ export function UsersTable() {
 									</Tooltip>
 								</AdminTableCell>
 
-								<AdminTableCell className="relative z-10 text-right">
+								<AdminTableActionsCell>
 									<AdminRowActions label={`Aksi untuk ${user.name}`}>
+										<AdminRowLinkItem render={<Link to="/admin/users/$userId" params={{ userId: user.id }} />}>
+											Buka pengguna
+										</AdminRowLinkItem>
 										<DropdownMenuItem onSelect={() => setEditRoleUserId(user.id)}>
 											<PencilSimpleIcon className="size-4" /> Ubah role
 										</DropdownMenuItem>
@@ -125,7 +129,7 @@ export function UsersTable() {
 											<StarIcon className="size-4" /> Beri premium
 										</DropdownMenuItem>
 									</AdminRowActions>
-								</AdminTableCell>
+								</AdminTableActionsCell>
 							</AdminTableRow>
 						);
 					})}

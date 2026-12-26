@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -127,9 +126,6 @@ export function ContentsList({
 	onEdit,
 	onDelete,
 	onReorder,
-	hasMore,
-	isLoadingMore,
-	onLoadMore,
 }: {
 	items: ContentListItem[];
 	isPending?: boolean;
@@ -139,9 +135,6 @@ export function ContentsList({
 	onEdit?: (item: ContentListItem) => void;
 	onDelete?: (item: ContentListItem) => void;
 	onReorder?: (items: ContentListItem[]) => void;
-	hasMore?: boolean;
-	isLoadingMore?: boolean;
-	onLoadMore?: () => void;
 }) {
 	if (isPending) {
 		return (
@@ -198,14 +191,6 @@ export function ContentsList({
 						/>
 					)}
 				</SortableList>
-			)}
-
-			{hasMore && onLoadMore && (
-				<div className="flex justify-center">
-					<Button size="xs" type="button" variant="outline" isPending={isLoadingMore} onClick={onLoadMore}>
-						Muat lebih banyak
-					</Button>
-				</div>
 			)}
 		</div>
 	);

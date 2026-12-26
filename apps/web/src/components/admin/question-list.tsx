@@ -1,5 +1,5 @@
 import type { QuestionType } from "@bimbelbeta/contract/common/enums";
-import { FileTextIcon, TrashIcon } from "@phosphor-icons/react";
+import { FileTextIcon, LinkBreakIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
@@ -204,7 +204,7 @@ export function AdminQuestionList({
 											size="icon-xs"
 											aria-label={`Lepas soal nomor ${index + 1} dari ${owner}`}
 										>
-											<TrashIcon className="size-4" />
+											<LinkBreakIcon className="size-4" />
 										</Button>
 									}
 									title={`Lepas soal nomor ${index + 1} dari ${owner}?`}

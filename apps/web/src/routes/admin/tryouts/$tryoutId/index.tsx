@@ -1,3 +1,5 @@
+import { AttemptStatusFilterSchema } from "@bimbelbeta/contract/common/enums";
+import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
 import { GearIcon, KeyIcon, ListBulletsIcon, UsersIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
@@ -25,9 +27,14 @@ import { TryoutSubtestsTab } from "./-components/tryout-subtests-tab";
 const TRYOUT_TABS = ["settings", "subtests", "attempts", "access"] as const;
 
 const searchSchema = type({
+	"...": PaginationInputSchema,
 	"tab?": type.enumerated(...TRYOUT_TABS),
 	"subtest?": "number",
-	"question?": "number",
+	"question?": "number | 'new'",
+	"search?": "string",
+	"status?": AttemptStatusFilterSchema,
+	"user?": "string",
+	"attempt?": "number",
 });
 
 export const Route = createFileRoute("/admin/tryouts/$tryoutId/")({

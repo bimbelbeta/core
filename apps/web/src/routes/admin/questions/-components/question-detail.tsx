@@ -22,7 +22,7 @@ import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
-export function QuestionDetail({ questionId, onEdit }: { questionId: number; onEdit: () => void }) {
+export function QuestionDetail({ questionId, onEdit }: { questionId: number; onEdit?: () => void }) {
 	const { data, isPending, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.tryout.questions.find.queryOptions({ input: { id: questionId } }),
 	);
@@ -99,10 +99,12 @@ export function QuestionDetail({ questionId, onEdit }: { questionId: number; onE
 									<EmptyTitle>Belum ada pembahasan</EmptyTitle>
 									<EmptyDescription>Pembahasan tampil untuk peserta setelah soal selesai.</EmptyDescription>
 								</EmptyHeader>
-								<Button variant="outline" size="xs" onClick={onEdit}>
-									<PencilSimpleIcon className="size-3.5" />
-									Tulis pembahasan
-								</Button>
+								{onEdit && (
+									<Button variant="outline" size="xs" onClick={onEdit}>
+										<PencilSimpleIcon className="size-3.5" />
+										Tulis pembahasan
+									</Button>
+								)}
 							</Empty>
 						</div>
 					)}

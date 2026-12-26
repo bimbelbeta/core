@@ -10,6 +10,7 @@ import { isContentCompleted } from "@/components/classes/classes-constants";
 import { ContentCardSkeleton } from "@/components/classes/content-card";
 import { ContentList } from "@/components/classes/content-list";
 import { ErrorState } from "@/components/shared/error-state";
+import { LoadMore } from "@/components/shared/load-more";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -179,18 +180,20 @@ function RouteComponent() {
 				</Card>
 			)}
 
-			<ContentList
-				items={allItems}
-				category={category}
-				isLoading={contents.isPending}
-				searchQuery={searchQuery}
-				showCount={Boolean(searchQuery)}
-				hasMore={contents.hasNextPage}
-				isLoadingMore={contents.isFetchingNextPage}
-				onLoadMore={() => contents.fetchNextPage()}
-				userIsPremium={userIsPremium}
-				userRole={userRole}
-			/>
+			<div className="space-y-2">
+				<ContentList
+					items={allItems}
+					category={category}
+					isLoading={contents.isPending}
+					searchQuery={searchQuery}
+					showCount={Boolean(searchQuery)}
+					userIsPremium={userIsPremium}
+					userRole={userRole}
+				/>
+				<LoadMore query={contents} errorTitle="Materi berikutnya gagal dimuat">
+					<ContentCardSkeleton index={allItems.length} />
+				</LoadMore>
+			</div>
 		</>
 	);
 }

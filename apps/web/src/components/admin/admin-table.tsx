@@ -55,12 +55,16 @@ export function AdminTableHead({ children, className }: AdminTableHeadProps) {
 	return <TableHead className={className}>{children}</TableHead>;
 }
 
-export function AdminTableActionsHead({ className = "lg:w-3/50" }: { className?: string }) {
+export function AdminTableActionsHead() {
 	return (
-		<TableHead className={cn("w-3/20 text-right", className)}>
+		<TableHead className="w-14">
 			<span className="sr-only">Aksi</span>
 		</TableHead>
 	);
+}
+
+export function AdminTableActionsCell({ children }: { children: React.ReactNode }) {
+	return <TableCell className="relative z-10 w-14 text-right">{children}</TableCell>;
 }
 
 type AdminTableBodyProps = (

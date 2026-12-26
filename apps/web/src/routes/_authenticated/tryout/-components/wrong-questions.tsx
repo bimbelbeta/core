@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import { Button } from "@/components/ui/button";
+import { LoadMore } from "@/components/shared/load-more";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,6 +33,20 @@ function groupBySubtest(questions: WrongQuestion[]) {
 		else groups.push({ attemptId, tryoutTitle, subtestName, items: [item] });
 	}
 	return groups;
+}
+
+function QuestionSkeleton({ number }: { number: number }) {
+	return (
+		<li className="flex min-h-20.25 w-full items-center gap-4.5 rounded-lg border border-neutral-200 px-4 py-2">
+			<span className="text-neutral-1000 flex h-10 w-10.25 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-xl font-bold tabular-nums">
+				{number}
+			</span>
+			<div className="flex min-w-0 flex-1 flex-col gap-2">
+				<Skeleton className="h-4 w-full" />
+				<Skeleton className="h-4 w-2/3" />
+			</div>
+		</li>
+	);
 }
 
 export function WrongQuestions({ level }: { level: TryoutLevel }) {
@@ -92,19 +106,8 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 			{wrongQuestions.isPending ? (
 				<ol className="flex flex-col gap-5" aria-hidden>
 					{Array.from({ length: 4 }).map((_, i) => (
-						<li
-							// eslint-disable-next-line react/no-array-index-key -- skeleton items
-							key={i.toString()}
-							className="flex min-h-20.25 w-full items-center gap-4.5 rounded-lg border border-neutral-200 px-4 py-2"
-						>
-							<span className="text-neutral-1000 flex h-10 w-10.25 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-xl font-bold tabular-nums">
-								{i + 1}
-							</span>
-							<div className="flex min-w-0 flex-1 flex-col gap-2">
-								<Skeleton className="h-4 w-full" />
-								<Skeleton className="h-4 w-2/3" />
-							</div>
-						</li>
+						// eslint-disable-next-line react/no-array-index-key -- skeleton items
+						<QuestionSkeleton key={i.toString()} number={i + 1} />
 					))}
 				</ol>
 			) : wrongQuestions.isLoadingError ? (
@@ -138,16 +141,14 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 							</ol>
 						</section>
 					))}
-					{wrongQuestions.hasNextPage && (
-						<Button
-							variant="outline"
-							className="self-center"
-							isPending={wrongQuestions.isFetchingNextPage}
-							onClick={() => wrongQuestions.fetchNextPage()}
-						>
-							Muat lebih banyak
-						</Button>
-					)}
+					<LoadMore query={wrongQuestions} errorTitle="Soal berikutnya gagal dimuat">
+						<ol className="flex flex-col gap-3" aria-hidden>
+							{Array.from({ length: 2 }).map((_, i) => (
+								// eslint-disable-next-line react/no-array-index-key -- skeleton items
+								<QuestionSkeleton key={i.toString()} number={questions.length + i + 1} />
+							))}
+						</ol>
+					</LoadMore>
 				</>
 			)}
 		</Card>

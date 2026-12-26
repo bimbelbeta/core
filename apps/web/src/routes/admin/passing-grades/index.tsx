@@ -13,6 +13,7 @@ import {
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsCell,
 	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
@@ -137,7 +138,7 @@ function RouteComponent() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-3/5 lg:w-9/25">Universitas</AdminTableHead>
+							<AdminTableHead>Universitas</AdminTableHead>
 							<AdminTableHead className="hidden w-1/10 text-right lg:table-cell">Program</AdminTableHead>
 							<AdminTableHead className="hidden w-13/100 text-right lg:table-cell">Skor</AdminTableHead>
 							<AdminTableHead className="w-1/4 lg:w-13/100">Status</AdminTableHead>
@@ -192,14 +193,14 @@ function RouteComponent() {
 									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 										{uni.updatedAt ? formatDateMedium(new Date(uni.updatedAt)) : "—"}
 									</AdminTableCell>
-									<AdminTableCell className="relative z-10 text-right">
+									<AdminTableActionsCell>
 										<AdminRowActions label={`Aksi untuk ${uni.name}`}>
 											<AdminRowLinkItem
 												render={
 													<Link to="/admin/passing-grades/$universityId" params={{ universityId: uni.id.toString() }} />
 												}
 											>
-												Buka detail
+												Buka universitas
 											</AdminRowLinkItem>
 											<AdminRowDeleteItem
 												onSelect={() =>
@@ -213,7 +214,7 @@ function RouteComponent() {
 												Hapus universitas
 											</AdminRowDeleteItem>
 										</AdminRowActions>
-									</AdminTableCell>
+									</AdminTableActionsCell>
 								</AdminTableRow>
 							))}
 						</AdminTableBody>

@@ -1,7 +1,9 @@
+import { ATTEMPT_STATUS_FILTERS, AttemptStatusFilterSchema } from "@bimbelbeta/contract/common/enums";
+import type { AttemptStatusFilter } from "@bimbelbeta/contract/common/enums";
+import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { CalendarBlankIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
-import { useState } from "react";
+import { Link, useNavigate, useParams, useRouteContext, useSearch } from "@tanstack/react-router";
 import { AdminSection } from "@/components/admin/admin-page";
 import {
 	AdminTable,
@@ -14,13 +16,20 @@ import {
 } from "@/components/admin/admin-table";
 import { PaginationButtons } from "@/components/admin/pagination-buttons";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { FilterMenu } from "@/components/ui/filter-menu";
+import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
+import { usePaginationNavigation } from "@/hooks/use-pagination-navigation";
 import { formatDateTime } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
+import { openInDialog } from "@/lib/open-in-dialog";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
+import { UserDetailDialog } from "@/routes/admin/_superadmin/users/-components/user-detail-dialog";
+import { AttemptAnswersDialog } from "./attempt-answers-dialog";
 import { ExportAttemptsButton } from "./export-attempts-button";
 
 interface TryoutAttemptsTabProps {
@@ -53,9 +62,17 @@ const getStatusConfig = (status: string) => {
 
 export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const { tryoutId: id } = useParams({ from: "/admin/tryouts/$tryoutId/" });
-
-	const [after, setAfter] = useState<string | undefined>();
-	const [before, setBefore] = useState<string | undefined>();
+	const {
+		after,
+		before,
+		limit = 10,
+		search,
+		status,
+		user: openUserId,
+	} = useSearch({ from: "/admin/tryouts/$tryoutId/" });
+	const navigate = useNavigate({ from: "/admin/tryouts/$tryoutId/" });
+	const { session } = useRouteContext({ from: "/admin" });
+	const canOpenUsers = session?.user?.role === ROLES.SUPER_ADMIN;
 
 	const { data, isPending, isPlaceholderData, isLoadingError, error, refetch } = useQuery(
 		orpc.admin.tryout.attempts.list.queryOptions({
@@ -63,26 +80,29 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 				id: Number(id),
 				after,
 				before,
-				limit: 10,
+				limit,
+				search,
+				status,
 			},
 			placeholderData: keepPreviousData,
 		}),
 	);
 
 	const pageInfo = data?.pageInfo;
-	const tableColumnCount = 6 + subtests.length;
+	const tableColumnCount = 7 + subtests.length;
 
-	const handleNext = () => {
-		if (isPlaceholderData || !pageInfo?.endCursor) return;
-		setAfter(pageInfo.endCursor);
-		setBefore(undefined);
-	};
-
-	const handlePrevious = () => {
-		if (isPlaceholderData || !pageInfo?.startCursor) return;
-		setBefore(pageInfo.startCursor);
-		setAfter(undefined);
-	};
+	const { handleNext, handlePrevious } = usePaginationNavigation(navigate, isPlaceholderData ? undefined : pageInfo, {
+		tab: "attempts",
+		limit,
+		search,
+		status,
+	});
+	const setFilters = (changes: { search?: string; status?: AttemptStatusFilter }) =>
+		void navigate({
+			search: (previous) => ({ ...previous, after: undefined, before: undefined, ...changes }),
+			resetScroll: false,
+		});
+	const handleReset = search || status ? () => setFilters({ search: undefined, status: undefined }) : undefined;
 
 	return (
 		<AdminSection
@@ -96,6 +116,31 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 			description="Riwayat pengerjaan tryout oleh peserta"
 			actions={<ExportAttemptsButton tryoutId={Number(id)} />}
 		>
+			<SearchInput
+				value={search ?? ""}
+				onChange={(value) => setFilters({ search: value || undefined })}
+				onBlur={({ target }) => {
+					// A search still waiting would land in history after a dialog opened from the list.
+					if (target.value !== (search ?? "")) setFilters({ search: target.value || undefined });
+				}}
+				placeholder="Cari nama atau email..."
+				onReset={handleReset}
+				filters={
+					<FilterMenu
+						fields={[
+							{
+								key: "status",
+								label: "Status",
+								value: status ?? "all",
+								onValueChange: (value) =>
+									setFilters({ status: AttemptStatusFilterSchema.allows(value) ? value : undefined }),
+								options: ATTEMPT_STATUS_FILTERS.map((value) => ({ value, label: getStatusConfig(value).label })),
+							},
+						]}
+					/>
+				}
+			/>
+
 			<AdminTableRoot className="admin-tables-comfortable">
 				<AdminTable>
 					<AdminTableHeader>
@@ -103,6 +148,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 						<AdminTableHead>Peserta</AdminTableHead>
 						<AdminTableHead className="w-28">Status</AdminTableHead>
 						<AdminTableHead className="w-24">Skor</AdminTableHead>
+						<AdminTableHead className="w-32">Jawaban</AdminTableHead>
 						{subtests.map((subtest) => (
 							<AdminTableHead key={subtest.id} className="min-w-28">
 								{subtest.name}
@@ -119,8 +165,11 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 						onRetry={refetch}
 						isEmpty={data?.items.length === 0}
 						emptyIcon={<UserIcon />}
-						emptyMessage="Belum ada percobaan"
-						emptyDescription="Belum ada peserta yang mengerjakan tryout ini."
+						emptyMessage={handleReset ? "Tidak ada percobaan yang cocok" : "Belum ada percobaan"}
+						emptyDescription={
+							handleReset ? "Coba kata kunci atau status lain." : "Belum ada peserta yang mengerjakan tryout ini."
+						}
+						onResetFilters={handleReset}
 					>
 						{isPending ? (
 							<TableSkeleton columns={tableColumnCount} />
@@ -154,9 +203,27 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 												</span>
 												<TableRowStack
 													title={
-														<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
-															{user.name}
-														</Link>
+														canOpenUsers ? (
+															<Link
+																to="/admin/users/$userId"
+																params={{ userId: user.id }}
+																onClick={(event) =>
+																	openInDialog(
+																		event,
+																		() =>
+																			void navigate({
+																				search: (previous) => ({ ...previous, user: user.id }),
+																				resetScroll: false,
+																			}),
+																	)
+																}
+																className={tableRowLinkClass}
+															>
+																{user.name}
+															</Link>
+														) : (
+															user.name
+														)
 													}
 													subtitle={<span className="truncate">{user.email}</span>}
 												/>
@@ -181,6 +248,23 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 													{attempt.score === null || attempt.score === undefined ? "-" : formatCount(attempt.score)}
 												</span>
 											</div>
+										</AdminTableCell>
+
+										<AdminTableCell>
+											<Button
+												variant="outline"
+												size="xs"
+												className="relative z-10"
+												aria-label={`Lihat jawaban ${user.name}`}
+												onClick={() =>
+													void navigate({
+														search: (previous) => ({ ...previous, attempt: attempt.id }),
+														resetScroll: false,
+													})
+												}
+											>
+												Lihat jawaban
+											</Button>
 										</AdminTableCell>
 
 										{subtests.map((subtest) => {
@@ -216,6 +300,21 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 			</AdminTableRoot>
 
 			<PaginationButtons pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} align="center" />
+
+			<AttemptAnswersDialog />
+			{canOpenUsers && (
+				<UserDetailDialog
+					openId={openUserId}
+					clear={(ignoreBlocker) =>
+						navigate({
+							search: (previous) => ({ ...previous, user: undefined }),
+							replace: true,
+							resetScroll: false,
+							ignoreBlocker,
+						})
+					}
+				/>
+			)}
 		</AdminSection>
 	);
 };

@@ -10,6 +10,7 @@ import {
 } from "@/components/admin/admin-page";
 import type { ContentListItem } from "@/components/classes/classes-types";
 import { ErrorState } from "@/components/shared/error-state";
+import { LoadMore } from "@/components/shared/load-more";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
@@ -99,25 +100,27 @@ function RouteComponent() {
 					placeholder="Cari konten..."
 				/>
 
-				<ContentsList
-					items={items}
-					isPending={contents.isPending}
-					subjectId={subjectId}
-					searchQuery={searchQuery}
-					showCount={Boolean(searchQuery)}
-					hasMore={contents.hasNextPage}
-					isLoadingMore={contents.isFetchingNextPage}
-					onLoadMore={() => contents.fetchNextPage()}
-					onEdit={(item) => {
-						setEditingItem(item);
-						setEditOpen(true);
-					}}
-					onDelete={(item) => {
-						setDeletingItem(item);
-						setDeleteOpen(true);
-					}}
-					onReorder={handleReorder}
-				/>
+				<div className="flex flex-col gap-2">
+					<ContentsList
+						items={items}
+						isPending={contents.isPending}
+						subjectId={subjectId}
+						searchQuery={searchQuery}
+						showCount={Boolean(searchQuery)}
+						onEdit={(item) => {
+							setEditingItem(item);
+							setEditOpen(true);
+						}}
+						onDelete={(item) => {
+							setDeletingItem(item);
+							setDeleteOpen(true);
+						}}
+						onReorder={handleReorder}
+					/>
+					<LoadMore query={contents} errorTitle="Konten berikutnya gagal dimuat">
+						<ContentRowSkeleton index={items.length} />
+					</LoadMore>
+				</div>
 			</AdminPageContent>
 
 			<CreateContentDialog subjectId={subjectId} open={createOpen} onOpenChange={setCreateOpen} />

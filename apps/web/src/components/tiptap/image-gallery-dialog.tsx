@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/react";
 import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
-import { Button } from "@/components/ui/button";
+import { LoadMore } from "@/components/shared/load-more";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/search-input";
 import { Spinner } from "@/components/ui/spinner";
@@ -13,21 +13,22 @@ import { orpc } from "@/lib/orpc";
 const LABEL = "Pilih gambar dari bank soal";
 
 function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: string) => void }) {
-	const { data, isPending, isLoadingError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
-		useInfiniteQuery(
-			orpc.admin.tryout.questions.listImages.infiniteOptions({
-				input: (pageParam) => ({ after: pageParam || undefined, limit: 24, search: search || undefined }),
-				getNextPageParam: (lastPage) =>
-					lastPage.pageInfo.hasNextPage ? (lastPage.pageInfo.endCursor ?? undefined) : undefined,
-				initialPageParam: "",
-			}),
-		);
+	const images = useInfiniteQuery(
+		orpc.admin.tryout.questions.listImages.infiniteOptions({
+			input: (pageParam) => ({ after: pageParam || undefined, limit: 24, search: search || undefined }),
+			getNextPageParam: (lastPage) =>
+				lastPage.pageInfo.hasNextPage ? (lastPage.pageInfo.endCursor ?? undefined) : undefined,
+			initialPageParam: "",
+		}),
+	);
 
-	const images = data?.pages.flatMap((page) => page.items) ?? [];
+	const items = images.data?.pages.flatMap((page) => page.items) ?? [];
 
-	if (isPending) return <Spinner className="mx-auto my-10" />;
-	if (isLoadingError) return <ErrorState title="Gambar gagal dimuat" error={error} onRetry={refetch} />;
-	if (images.length === 0) {
+	if (images.isPending) return <Spinner className="mx-auto my-10" />;
+	if (images.isLoadingError) {
+		return <ErrorState title="Gambar gagal dimuat" error={images.error} onRetry={images.refetch} />;
+	}
+	if (items.length === 0) {
 		return (
 			<p className="text-muted-foreground py-10 text-center text-sm">
 				{search ? `Tidak ada gambar untuk "${search}". Coba kata kunci lain.` : "Belum ada gambar di bank soal."}
@@ -38,7 +39,7 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 	return (
 		<div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
 			<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-				{images.map((image) => (
+				{items.map((image) => (
 					<li key={image.url}>
 						<button
 							type="button"
@@ -59,18 +60,9 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 					</li>
 				))}
 			</ul>
-			{hasNextPage && (
-				<Button
-					type="button"
-					variant="outline"
-					size="xs"
-					isPending={isFetchingNextPage}
-					onClick={() => fetchNextPage()}
-					className="self-center"
-				>
-					Muat lebih banyak
-				</Button>
-			)}
+			<LoadMore query={images} errorTitle="Gambar berikutnya gagal dimuat">
+				<Spinner className="mx-auto shrink-0" />
+			</LoadMore>
 		</div>
 	);
 }
