@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { createElement } from "react";
 import { confirm } from "@/components/ui/confirm";
-import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 
 /** Returns `confirmLogout` to prompt and sign out of the current session. */
@@ -19,14 +18,9 @@ export function useLogout() {
 			variant: "destructive",
 			icon: createElement(SignOutIcon, { weight: "bold" }),
 			action: async () => {
-				try {
-					await authClient.signOut({ fetchOptions: { throw: true } });
-					queryClient.removeQueries();
-					await navigate({ to: "/" });
-				} catch (error) {
-					toast.error("Gagal keluar dari akun. Periksa koneksi internet dan coba lagi.");
-					throw error;
-				}
+				await authClient.signOut({ fetchOptions: { throw: true } });
+				queryClient.removeQueries();
+				await navigate({ to: "/" });
 			},
 		});
 

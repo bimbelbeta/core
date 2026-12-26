@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { addDays, addMonths, DatePicker, todayDate, toISODate } from "@/components/ui/date-picker";
 import {
@@ -13,9 +14,8 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { getErrorMessage } from "@/lib/error-message";
+import { useDone } from "@/components/ui/use-done";
 import { formatDateMedium, localDateFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 
@@ -34,7 +34,7 @@ interface GrantPremiumDialogProps {
 	currentPremiumExpiry: Date | null;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSuccess: () => void;
+	onSuccess: () => Promise<void>;
 }
 
 export function GrantPremiumDialog({
@@ -47,28 +47,27 @@ export function GrantPremiumDialog({
 }: GrantPremiumDialogProps) {
 	const [date, setDate] = useState<string | null>(null);
 	const [preset, setPreset] = useState<Preset | null>(null);
+	const [isDone, showDone] = useDone();
 	const today = todayDate();
 	const currentEnd = toISODate(currentPremiumExpiry);
 	const extendFrom = currentEnd !== undefined && currentEnd > today ? currentEnd : today;
 
-	const reset = () => {
-		setDate(null);
-		setPreset(null);
-	};
-
 	const updateMutation = useMutation(
 		orpc.admin.users.update.mutationOptions({
-			onSuccess: () => {
-				toast.success("Premium berhasil diberikan");
+			onSuccess: async () => {
+				await onSuccess();
+				await showDone("Premium diberikan");
 				reset();
-				onSuccess();
 				onOpenChange(false);
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
+
+	const reset = () => {
+		setDate(null);
+		setPreset(null);
+		updateMutation.reset();
+	};
 
 	return (
 		<Dialog
@@ -126,6 +125,7 @@ export function GrantPremiumDialog({
 					</div>
 				</DialogBody>
 				<DialogFooter>
+					<ActionError error={updateMutation.error} />
 					<DialogClose
 						render={
 							<Button variant="outline" size="xs">
@@ -136,6 +136,7 @@ export function GrantPremiumDialog({
 					<Button
 						size="xs"
 						isPending={updateMutation.isPending}
+						isDone={isDone}
 						onClick={() =>
 							updateMutation.mutate({
 								userId,

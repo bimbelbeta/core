@@ -14,13 +14,13 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 
@@ -112,12 +112,10 @@ function YearlyDataList({ universityProgramId, onAdd, onEdit }: YearlyDataListPr
 
 	const deleteYearlyData = useMutation(
 		orpc.admin.university.universityPrograms.removeYearlyData.mutationOptions({
-			onSuccess: (_, { year }) => {
-				toast.success(`Data tahun ${year} berhasil dihapus`);
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
+			onSuccess: async () => {
+				await queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
 				setDeletingYear(null);
 			},
-			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
@@ -241,6 +239,7 @@ interface YearlyDataFormProps {
 
 function YearlyDataForm({ universityProgramId, year, onClose }: YearlyDataFormProps) {
 	const queryClient = useQueryClient();
+	const [isDone, showDone] = useDone();
 	const { data: program } = useUniversityProgram(universityProgramId);
 	const isEditing = year !== null;
 	const current = program?.yearlyData.find((yearlyData) => yearlyData.year === year);
@@ -249,10 +248,9 @@ function YearlyDataForm({ universityProgramId, year, onClose }: YearlyDataFormPr
 		orpc.admin.university.universityPrograms.upsert.mutationOptions({
 			onSuccess: async (_, input) => {
 				await queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
-				toast.success(`Data tahun ${input.year} berhasil ${isEditing ? "diperbarui" : "ditambahkan"}`);
+				await showDone(`Data tahun ${input.year} ${isEditing ? "diperbarui" : "ditambahkan"}`);
 				onClose();
 			},
-			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
@@ -313,10 +311,13 @@ function YearlyDataForm({ universityProgramId, year, onClose }: YearlyDataFormPr
 				</DialogBody>
 
 				<DialogFooter>
+					<ActionError error={saveYearlyData.error} />
 					<Button type="button" size="xs" variant="outline" onClick={onClose}>
 						Batal
 					</Button>
-					<form.SubmitButton>{isEditing ? "Simpan perubahan" : "Tambah data tahunan"}</form.SubmitButton>
+					<form.SubmitButton isDone={isDone}>
+						{isEditing ? "Simpan perubahan" : "Tambah data tahunan"}
+					</form.SubmitButton>
 				</DialogFooter>
 			</form.Form>
 		</form.AppForm>

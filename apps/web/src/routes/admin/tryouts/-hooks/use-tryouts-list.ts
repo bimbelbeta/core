@@ -3,9 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { adminTableState } from "@/components/admin/admin-table-state";
-import { toast } from "@/components/ui/toast";
 import { useListSearch } from "@/hooks/use-list-search";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 export function useTryoutsList() {
@@ -37,12 +35,8 @@ export function useTryoutsList() {
 	const duplicateMutation = useMutation(
 		orpc.admin.tryout.duplicate.mutationOptions({
 			onSuccess: ({ id }) => {
-				toast.success("Tryout berhasil diduplikat");
 				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.list.key() });
 				void navigate({ to: "/admin/tryouts/$tryoutId", params: { tryoutId: id.toString() } });
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -87,5 +81,7 @@ export function useTryoutsList() {
 		handlePrevious,
 		handleDuplicate,
 		isDuplicating: duplicateMutation.isPending,
+		duplicateError: duplicateMutation.error,
+		duplicatedId: duplicateMutation.variables?.id,
 	};
 }

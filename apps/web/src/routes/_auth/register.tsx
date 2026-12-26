@@ -6,7 +6,6 @@ import { type } from "arktype";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/error-message";
 import { createMeta } from "@/lib/seo-utils";
@@ -92,7 +91,6 @@ function SignUpForm() {
 					{
 						onSuccess: () => {
 							queryClient.removeQueries();
-							toast.success("Akun berhasil dibuat");
 							void navigate({ to: "/dashboard" });
 						},
 						onError: (ctx) => {

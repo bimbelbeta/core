@@ -2,10 +2,10 @@ import { StudyProgramCategorySchema } from "@bimbelbeta/contract/common/enums";
 import { generateSlug } from "@bimbelbeta/contract/utils";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
+import { ActionError } from "@/components/ui/action-error";
 import { DialogFooter } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { categoryOptions } from "./program-fields";
 
@@ -30,6 +30,7 @@ const defaultValues: typeof programSchema.infer = {
 };
 
 export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
+	const [isDone, showDone] = useDone();
 	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ value }) => {
@@ -47,12 +48,9 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 
 	const createMutation = useMutation(
 		orpc.admin.university.studyPrograms.create.mutationOptions({
-			onSuccess: (result) => {
-				toast.success("Program studi baru berhasil dibuat");
+			onSuccess: async (result) => {
+				await showDone("Program studi dibuat");
 				onProgramCreate({ id: result.id, name: form.getFieldValue("name") });
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -95,7 +93,8 @@ export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 				</form.AppField>
 
 				<DialogFooter>
-					<form.SubmitButton>Buat program studi</form.SubmitButton>
+					<ActionError error={createMutation.error} />
+					<form.SubmitButton isDone={isDone}>Buat program studi</form.SubmitButton>
 				</DialogFooter>
 			</form.Form>
 		</form.AppForm>

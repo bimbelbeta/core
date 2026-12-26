@@ -14,6 +14,7 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
+import { ActionError } from "@/components/ui/action-error";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
@@ -43,13 +44,22 @@ export function ReferralListPage() {
 		handleSearch,
 		handleStatusChange,
 		handleToggleStatus,
+		toggleError,
 	} = useReferralsList();
 
 	const hasFilters = Boolean(search || status !== undefined);
 
 	return (
 		<AdminPageRoot>
-			<AdminPageHeader actions={<CreateReferralDialog onSuccess={() => refetch()} />}>
+			<AdminPageHeader
+				actions={
+					<CreateReferralDialog
+						onSuccess={async () => {
+							await refetch();
+						}}
+					/>
+				}
+			>
 				<Typography variant="title">Kode referal</Typography>
 			</AdminPageHeader>
 
@@ -108,9 +118,13 @@ export function ReferralListPage() {
 													</Link>
 												}
 												subtitle={
-													<span className="truncate">
-														{item.validUntil ? `Berlaku hingga ${formatDate(item.validUntil)}` : "Tanpa batas waktu"}
-													</span>
+													toggleError?.codeId === item.id ? (
+														<ActionError error={toggleError.error} className="whitespace-normal" />
+													) : (
+														<span className="truncate">
+															{item.validUntil ? `Berlaku hingga ${formatDate(item.validUntil)}` : "Tanpa batas waktu"}
+														</span>
+													)
 												}
 											/>
 										</AdminTableCell>

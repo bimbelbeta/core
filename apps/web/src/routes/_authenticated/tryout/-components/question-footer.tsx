@@ -2,6 +2,7 @@ import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CheckSquareIcon, SquareIcon }
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -13,9 +14,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
 import { Toggle } from "@/components/ui/toggle";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
@@ -53,15 +52,9 @@ export function QuestionFooter() {
 
 	const submitSubtestMutation = useMutation(
 		orpc.tryout.submitSubtest.mutationOptions({
-			onSuccess: async (response) => {
-				if (response.tryoutCompleted) {
-					toast.success("Selamat, kamu telah menyelesaikan tryout!");
-				}
+			onSuccess: async () => {
 				await queryClient.invalidateQueries({ queryKey: orpc.tryout.find.key({ input: { id: tryoutId } }) });
 				setIsFinishDialogOpen(false);
-			},
-			onError: (error: Error) => {
-				toast.error(getErrorMessage(error));
 			},
 		}),
 	);
@@ -78,10 +71,7 @@ export function QuestionFooter() {
 				await queryClient.cancelQueries({ queryKey: findQueryKey });
 				flipDoubtful(questionId);
 			},
-			onError: (error: Error, { questionId }) => {
-				flipDoubtful(questionId);
-				toast.error(getErrorMessage(error));
-			},
+			onError: (_error, { questionId }) => flipDoubtful(questionId),
 		}),
 	);
 
@@ -106,6 +96,9 @@ export function QuestionFooter() {
 				<div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 max-lg:px-3 max-lg:py-3 max-lg:md:px-8">
 					{currentQuestion && (
 						<>
+							{toggleRaguRaguMutation.variables?.questionId === currentQuestion.id && (
+								<ActionError error={toggleRaguRaguMutation.error} className="basis-full justify-center" />
+							)}
 							<Button
 								variant="outline-secondary"
 								onClick={() => previousQuestion && setCurrentQuestionId(previousQuestion.id)}
@@ -147,7 +140,13 @@ export function QuestionFooter() {
 				</div>
 			</div>
 
-			<Dialog open={isFinishDialogOpen} onOpenChange={setIsFinishDialogOpen}>
+			<Dialog
+				open={isFinishDialogOpen}
+				onOpenChange={(open) => {
+					setIsFinishDialogOpen(open);
+					if (!open) submitSubtestMutation.reset();
+				}}
+			>
 				<DialogContent size="sm">
 					<DialogHeader>
 						<DialogTitle>Selesaikan {unitLower}?</DialogTitle>
@@ -178,6 +177,7 @@ export function QuestionFooter() {
 					</DialogBody>
 
 					<DialogFooter>
+						<ActionError error={submitSubtestMutation.error} />
 						<DialogClose render={<Button variant="outline" />}>Cek kembali</DialogClose>
 						<Button
 							isPending={submitSubtestMutation.isPending || isSavingAnswer}

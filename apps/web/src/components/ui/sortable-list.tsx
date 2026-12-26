@@ -116,7 +116,7 @@ function SortableList<T>({
 						<parts.Item
 							key={key}
 							value={key}
-							className="data-moving:ring-ring/50 rounded-lg data-dragging:relative data-dragging:z-10 data-dragging:translate-x-(--drag-x) data-dragging:translate-y-(--drag-y) data-dragging:shadow-lg data-moving:ring-2"
+							className="data-moving:ring-ring/50 data-dragging:bg-card rounded-lg data-dragging:relative data-dragging:z-10 data-dragging:translate-x-(--drag-x) data-dragging:translate-y-(--drag-y) data-dragging:shadow-lg data-moving:ring-2"
 						>
 							{children(item, index)}
 						</parts.Item>

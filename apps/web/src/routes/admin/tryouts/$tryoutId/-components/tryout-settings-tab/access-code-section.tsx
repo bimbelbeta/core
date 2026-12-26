@@ -13,15 +13,15 @@ import {
 	AdminTableRow,
 } from "@/components/admin/admin-table";
 import { ErrorState } from "@/components/shared/error-state";
+import { ActionError } from "@/components/ui/action-error";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Copyable } from "@/components/ui/copyable";
 import { DateTimePicker } from "@/components/ui/date-picker";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
 import { formatDateTime } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -31,6 +31,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 	const [label, setLabel] = useState("");
 	const [code, setCode] = useState("");
 	const [maxUses, setMaxUses] = useState<number | null>(null);
+	const [maxUsesError, setMaxUsesError] = useState<string>();
 	const [expiresAt, setExpiresAt] = useState<Date | null>(null);
 
 	const accessCodesQuery = useQuery(
@@ -41,38 +42,30 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 
 	const createAccessCodeMutation = useMutation(
 		orpc.admin.tryout.createAccessCode.mutationOptions({
-			onSuccess: (data) => {
-				toast.success(`Kode akses berhasil dibuat: ${data.code}`);
+			onSuccess: async () => {
+				await queryClient.invalidateQueries({
+					queryKey: orpc.admin.tryout.listAccessCodes.queryKey({ input: { id: tryoutId } }),
+				});
 				setLabel("");
 				setCode("");
 				setMaxUses(null);
 				setExpiresAt(null);
-				void queryClient.invalidateQueries({
-					queryKey: orpc.admin.tryout.listAccessCodes.queryKey({ input: { id: tryoutId } }),
-				});
-			},
-			onError: (error) => {
-				toast.error(getErrorMessage(error));
 			},
 		}),
 	);
 
 	const toggleAccessCodeMutation = useMutation(
 		orpc.admin.tryout.updateAccessCodeStatus.mutationOptions({
-			onSuccess: () => {
-				void queryClient.invalidateQueries({
+			onSuccess: () =>
+				queryClient.invalidateQueries({
 					queryKey: orpc.admin.tryout.listAccessCodes.queryKey({ input: { id: tryoutId } }),
-				});
-			},
-			onError: (error) => {
-				toast.error(getErrorMessage(error));
-			},
+				}),
 		}),
 	);
 
 	const handleCreate = () => {
 		if (maxUses !== null && maxUses <= 0) {
-			toast.error("Masukkan angka lebih dari 0 untuk maksimal penggunaan.");
+			setMaxUsesError("Isi dengan angka minimal 1, atau kosongkan.");
 			return;
 		}
 
@@ -113,19 +106,26 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							placeholder="Contoh: TRYOUT2026"
 						/>
 					</AdminFieldRow>
-					<AdminFieldRow label="Maksimal penggunaan" optional>
-						<NumberInput
-							id="access-code-max-uses"
-							min={1}
-							value={maxUses}
-							onValueChange={setMaxUses}
-							placeholder="Tanpa batas"
-						/>
+					<AdminFieldRow label="Maksimal penggunaan" optional invalid={maxUsesError !== undefined}>
+						<div className="flex flex-col gap-1.5">
+							<NumberInput
+								id="access-code-max-uses"
+								min={1}
+								value={maxUses}
+								onValueChange={(value) => {
+									setMaxUses(value);
+									setMaxUsesError(undefined);
+								}}
+								placeholder="Tanpa batas"
+							/>
+							<FieldError errors={[maxUsesError]} />
+						</div>
 					</AdminFieldRow>
 					<AdminFieldRow label="Kedaluwarsa" htmlFor="access-code-expires-at" optional>
 						<DateTimePicker id="access-code-expires-at" value={expiresAt} onValueChange={setExpiresAt} />
 					</AdminFieldRow>
 					<div className="flex items-center justify-end gap-1">
+						<ActionError error={createAccessCodeMutation.error} className="mr-auto" />
 						<Button
 							size="xs"
 							isPending={createAccessCodeMutation.isPending}
@@ -172,7 +172,12 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 												<span className="text-meta font-mono tabular-nums">{accessCodeItem.codePreview}</span>
 											</Copyable>
 										</AdminTableCell>
-										<AdminTableCell>{accessCodeItem.label || "Tanpa label"}</AdminTableCell>
+										<AdminTableCell>
+											{accessCodeItem.label || "Tanpa label"}
+											{toggleAccessCodeMutation.variables?.accessCodeId === accessCodeItem.id && (
+												<ActionError error={toggleAccessCodeMutation.error} />
+											)}
+										</AdminTableCell>
 										<AdminTableCell variant="muted">
 											{formatCount(accessCodeItem.usedCount)}
 											{accessCodeItem.maxUses ? ` / ${accessCodeItem.maxUses}` : ""}

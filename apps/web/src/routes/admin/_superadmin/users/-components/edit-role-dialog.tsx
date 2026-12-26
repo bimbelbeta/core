@@ -3,6 +3,7 @@ import type { Role } from "@bimbelbeta/contract/common/roles";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminFieldRow } from "@/components/admin/admin-page";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -14,8 +15,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
+import { useDone } from "@/components/ui/use-done";
 import { orpc } from "@/lib/orpc";
 import { isValidRole } from "../-utils";
 
@@ -25,21 +25,19 @@ interface EditRoleDialogProps {
 	currentRole: Role;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSuccess: () => void;
+	onSuccess: () => Promise<void>;
 }
 
 export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChange, onSuccess }: EditRoleDialogProps) {
 	const [role, setRole] = useState(currentRole);
+	const [isDone, showDone] = useDone();
 
 	const updateMutation = useMutation(
 		orpc.admin.users.update.mutationOptions({
-			onSuccess: () => {
-				toast.success("Role berhasil diperbarui");
-				onSuccess();
+			onSuccess: async () => {
+				await onSuccess();
+				await showDone("Role diperbarui");
 				onOpenChange(false);
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -48,7 +46,10 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 		<Dialog
 			open={open}
 			onOpenChange={(value) => {
-				if (!value) setRole(currentRole);
+				if (!value) {
+					setRole(currentRole);
+					updateMutation.reset();
+				}
 				onOpenChange(value);
 			}}
 		>
@@ -77,9 +78,11 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 					</AdminFieldRow>
 				</DialogBody>
 				<DialogFooter>
+					<ActionError error={updateMutation.error} />
 					<Button
 						size="xs"
 						isPending={updateMutation.isPending}
+						isDone={isDone}
 						onClick={() => updateMutation.mutate({ userId, role })}
 						disabled={role === currentRole}
 					>
