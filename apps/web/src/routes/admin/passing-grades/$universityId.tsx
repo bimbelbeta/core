@@ -55,17 +55,33 @@ function RouteComponent() {
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [yearlyDataProgramId, setYearlyDataProgramId] = useState<number | null>(null);
 	const [isYearlyDataDialogOpen, setIsYearlyDataDialogOpen] = useState(false);
-	const [deletingProgram, setDeletingProgram] = useState<UniversityProgram | null>(null);
+	const [unlinkingProgram, setUnlinkingProgram] = useState<{ id: number; name: string } | null>(null);
+	const [deletingStudyProgram, setDeletingStudyProgram] = useState<{ id: number; name: string } | null>(null);
 	const openEditDialog = (program: UniversityProgram) => {
 		setEditProgram(program);
 		setIsEditDialogOpen(true);
 	};
-	const deleteProgram = useMutation(
+	const unlinkProgram = useMutation(
 		orpc.admin.university.universityPrograms.remove.mutationOptions({
 			onSuccess: () => {
-				toast.success("Program studi berhasil dihapus");
+				if (unlinkingProgram && university) {
+					toast.success(`${unlinkingProgram.name} dilepas dari ${university.name}`);
+				}
 				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
-				setDeletingProgram(null);
+				setUnlinkingProgram(null);
+			},
+			onError: (err) => toast.error(getErrorMessage(err)),
+		}),
+	);
+
+	const deleteStudyProgram = useMutation(
+		orpc.admin.university.studyPrograms.remove.mutationOptions({
+			onSuccess: () => {
+				if (deletingStudyProgram) {
+					toast.success(`${deletingStudyProgram.name} dihapus dari semua universitas`);
+				}
+				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
+				setDeletingStudyProgram(null);
 			},
 			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
@@ -246,8 +262,17 @@ function RouteComponent() {
 												>
 													<CalendarBlankIcon className="size-4" /> Data tahunan
 												</DropdownMenuItem>
-												<AdminRowDeleteItem onSelect={() => setDeletingProgram(prog)}>
-													Hapus program studi
+												<AdminRowDeleteItem
+													onSelect={() => setUnlinkingProgram({ id: prog.id, name: prog.studyProgram.name })}
+												>
+													Lepas dari universitas
+												</AdminRowDeleteItem>
+												<AdminRowDeleteItem
+													onSelect={() =>
+														setDeletingStudyProgram({ id: prog.studyProgram.id, name: prog.studyProgram.name })
+													}
+												>
+													Hapus dari semua universitas
 												</AdminRowDeleteItem>
 											</AdminRowActions>
 										</AdminTableCell>
@@ -272,17 +297,31 @@ function RouteComponent() {
 				onOpenChange={setIsYearlyDataDialogOpen}
 			/>
 
-			{deletingProgram && (
-				<AdminDeleteConfirm
-					open
-					onOpenChange={(open) => !open && setDeletingProgram(null)}
-					title={`Hapus “${deletingProgram.studyProgram.name}”?`}
-					description={`Program studi ini akan dihapus dari ${university.name}. Kamu tidak dapat membatalkan tindakan ini.`}
-					onConfirm={async () => {
-						await deleteProgram.mutateAsync({ id: deletingProgram.id });
-					}}
-				/>
-			)}
+			<AdminDeleteConfirm
+				open={unlinkingProgram !== null}
+				onOpenChange={(open) => {
+					if (!open) setUnlinkingProgram(null);
+				}}
+				title={unlinkingProgram ? `Lepas “${unlinkingProgram.name}” dari ${university.name}?` : "Lepas program studi?"}
+				description={`Program studi ini dan data passing grade tahunannya akan dihapus dari ${university.name}. Program studi tetap tersimpan di daftar utama untuk universitas lain.`}
+				confirmLabel="Lepas program studi"
+				onConfirm={async () => {
+					if (unlinkingProgram) await unlinkProgram.mutateAsync({ id: unlinkingProgram.id });
+				}}
+			/>
+
+			<AdminDeleteConfirm
+				open={deletingStudyProgram !== null}
+				onOpenChange={(open) => {
+					if (!open) setDeletingStudyProgram(null);
+				}}
+				title={deletingStudyProgram ? `Hapus “${deletingStudyProgram.name}” secara permanen?` : "Hapus program studi?"}
+				description="Program studi ini akan dihapus dari daftar utama dan dari semua universitas yang menautkannya, beserta seluruh data passing grade tahunannya. Tindakan ini tidak dapat dibatalkan."
+				confirmLabel="Hapus program studi"
+				onConfirm={async () => {
+					if (deletingStudyProgram) await deleteStudyProgram.mutateAsync({ id: deletingStudyProgram.id });
+				}}
+			/>
 		</AdminPageRoot>
 	);
 }

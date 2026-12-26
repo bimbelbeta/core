@@ -1,7 +1,7 @@
 import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
-import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { ArrowsDownUpIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
@@ -25,7 +25,9 @@ import { EditSubjectDialog } from "@/components/classes/edit-subject-dialog";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FilterMenu } from "@/components/ui/filter-menu";
+import { Item, ItemContent } from "@/components/ui/item";
 import { SearchInput } from "@/components/ui/search-input";
+import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
@@ -35,6 +37,7 @@ import { formatCount, gradeLabel } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { createMeta } from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
+import { useReorderSubjects } from "./-hooks/use-reorder-subjects";
 
 const searchSchema = type({
 	"q?": "string",
@@ -56,6 +59,7 @@ export const Route = createFileRoute("/admin/classes/")({
 
 function RouteComponent() {
 	const [createOpen, setCreateOpen] = useState(false);
+	const [isReordering, setIsReordering] = useState(false);
 	const [editingSubject, setEditingSubject] = useState<SubjectListItem | null>(null);
 	const [deletingSubject, setDeletingSubject] = useState<SubjectListItem | null>(null);
 	const { session } = Route.useRouteContext();
@@ -73,39 +77,93 @@ function RouteComponent() {
 	};
 
 	const subjectsQuery = useSubjectListQuery(activeFilter, searchQuery);
+	const reorderSubjects = useReorderSubjects();
 
 	const items = subjectsQuery.data?.items ?? [];
+	const canReorder = isAdmin && !hasFilters && items.length > 1;
+	const showReorderList = isReordering && canReorder;
 
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader
 				actions={
 					isAdmin && (
-						<Button size="xs" onClick={() => setCreateOpen(true)}>
-							Tambah kelas
-						</Button>
+						<div className="flex items-center gap-2">
+							{showReorderList ? (
+								<Button size="xs" variant="outline" onClick={() => setIsReordering(false)}>
+									Selesai
+								</Button>
+							) : (
+								<>
+									{canReorder && (
+										<Button size="xs" variant="outline" onClick={() => setIsReordering(true)}>
+											<ArrowsDownUpIcon className="size-3.5" /> Ubah urutan
+										</Button>
+									)}
+									<Button size="xs" onClick={() => setCreateOpen(true)}>
+										Tambah kelas
+									</Button>
+								</>
+							)}
+						</div>
 					)
 				}
 			>
 				<Typography variant="title">Kelas</Typography>
 			</AdminPageHeader>
 
-			<ClassesTableContent
-				searchQuery={searchQuery}
-				activeFilter={activeFilter}
-				hasFilters={hasFilters}
-				isAdmin={isAdmin}
-				items={items}
-				isLoading={subjectsQuery.isPending && !subjectsQuery.data}
-				isError={subjectsQuery.isLoadingError}
-				error={subjectsQuery.error}
-				isEmpty={subjectsQuery.data?.items.length === 0}
-				onUpdateSearch={updateSearch}
-				onRetry={subjectsQuery.refetch}
-				onOpenCreate={() => setCreateOpen(true)}
-				onEdit={setEditingSubject}
-				onDelete={setDeletingSubject}
-			/>
+			{showReorderList ? (
+				<AdminPageContent>
+					<Typography variant="caption">
+						Seret pegangan, atau tekan Spasi lalu panah, untuk mengubah urutan kelas.
+					</Typography>
+					<SortableList
+						items={items}
+						getKey={(subject) => subject.id.toString()}
+						getLabel={(subject) => subject.name}
+						onReorder={reorderSubjects}
+					>
+						{(subject, index) => (
+							<Item variant="outline" size="sm">
+								<SortableHandle variant="boxed" />
+								<span className="text-muted-foreground w-6 shrink-0 text-center text-sm font-medium tabular-nums">
+									{index + 1}
+								</span>
+								<ItemContent className="min-w-0">
+									<TableRowStack
+										title={<span className="line-clamp-1">{subject.name}</span>}
+										subtitle={
+											subject.category === "utbk"
+												? SUBJECT_CATEGORY_LABELS.utbk
+												: gradeLabel(subject.category, subject.gradeLevel)
+										}
+									/>
+								</ItemContent>
+								<span className="text-muted-foreground hidden shrink-0 text-xs tabular-nums sm:inline">
+									{formatCount(subject.totalContent)} konten · {formatCount(subject.totalQuestions)} soal
+								</span>
+							</Item>
+						)}
+					</SortableList>
+				</AdminPageContent>
+			) : (
+				<ClassesTableContent
+					searchQuery={searchQuery}
+					activeFilter={activeFilter}
+					hasFilters={hasFilters}
+					isAdmin={isAdmin}
+					items={items}
+					isLoading={subjectsQuery.isPending && !subjectsQuery.data}
+					isError={subjectsQuery.isLoadingError}
+					error={subjectsQuery.error}
+					isEmpty={subjectsQuery.data?.items.length === 0}
+					onUpdateSearch={updateSearch}
+					onRetry={subjectsQuery.refetch}
+					onOpenCreate={() => setCreateOpen(true)}
+					onEdit={setEditingSubject}
+					onDelete={setDeletingSubject}
+				/>
+			)}
 
 			{isAdmin && (
 				<SubjectDialogs

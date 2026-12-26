@@ -74,6 +74,19 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 		}),
 	);
 
+	const bulkRemoveMutation = useMutation(
+		orpc.admin.tryout.questionsBulk.bulkRemoveQuestionsFromSubtest.mutationOptions({
+			onSuccess: (result) => {
+				toast.success(`${result.removedCount} soal dilepas dari subtest`);
+				void questionsQuery.refetch();
+				onUpdate();
+			},
+			onError: (err) => {
+				toast.error(getErrorMessage(err));
+			},
+		}),
+	);
+
 	const reorderMutation = useMutation(
 		orpc.admin.tryout.questionsBulk.reorder.mutationOptions({
 			meta: saveStatusMeta,
@@ -200,6 +213,9 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 							}
 							onRemove={async (questionId) => {
 								await removeMutation.mutateAsync({ subtestId, questionId });
+							}}
+							onBulkRemove={async (questionIds) => {
+								await bulkRemoveMutation.mutateAsync({ subtestId, questionIds });
 							}}
 							onReorder={(questionIds) => reorderMutation.mutate({ subtestId, questionIds })}
 						/>

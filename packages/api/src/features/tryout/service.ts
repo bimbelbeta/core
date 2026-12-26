@@ -896,17 +896,6 @@ export function createTryoutService({
 			});
 		},
 
-		async getFeaturedTryout(caller: Session["user"]) {
-			const data = await tryoutRepository.getFeaturedTryoutByUserId(caller.id);
-			if (!data) throw new DomainError("NOT_FOUND", "Gagal menemukan paket Tryout!");
-
-			let status: "finished" | "not_started" | "ongoing" = "not_started";
-			if (data.startedAt) status = "ongoing";
-			if (data.completedAt) status = "finished";
-
-			return { ...data, status };
-		},
-
 		async getTryoutPreview(input: { id: number }, caller: Session["user"]) {
 			const [tryoutRow, attempt] = await Promise.all([
 				tryoutRepository.getTryoutPreviewById(input.id),
