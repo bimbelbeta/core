@@ -198,3 +198,4 @@ optimization project.
 
 - When proposing how apps consume workspace package types, keep the packages build-first (apps read `dist/*.d.ts`); never point `types` at `src`, because nested oRPC router types make the editor LSP slow as the project grows.
 - When animating a sliding or shrinking container, keep its content at full width and stationary and let the moving edge cover it (see `components/ui/sidebar/shell.tsx`); never resize, hide, or re-pad the content while the container moves.
+- When giving feedback on an action, show it where the user is already looking, never in a toast: `useDone` with `Button`'s `isDone` for success, `ActionError` beside the control (in a dialog, its footer) for failure, `saveStatusMeta` for in-place saves, and the changed row or page when that already shows the result.

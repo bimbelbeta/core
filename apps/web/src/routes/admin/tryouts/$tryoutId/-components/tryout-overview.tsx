@@ -2,12 +2,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminBackLink } from "@/components/admin/admin-page";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
+import { ActionError } from "@/components/ui/action-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
-import { getErrorMessage } from "@/lib/error-message";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
@@ -61,14 +60,10 @@ export function TryoutHeaderActions({ tryoutId }: { tryoutId: number }) {
 
 	const publishMutation = useMutation(
 		orpc.admin.tryout.update.mutationOptions({
-			onSuccess: () => {
-				toast.success("Tryout berhasil diterbitkan");
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.key() });
-			},
-			onError: async (error) => {
+			onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.admin.tryout.key() }),
+			onError: async () => {
 				const { data: latest } = await refetch();
 				if (latest && !canPublish(latest.subtests)) setIsBlockedOpen(true);
-				else toast.error(getErrorMessage(error));
 			},
 		}),
 	);
@@ -77,6 +72,7 @@ export function TryoutHeaderActions({ tryoutId }: { tryoutId: number }) {
 
 	return (
 		<>
+			<ActionError error={isBlockedOpen ? null : publishMutation.error} />
 			<Button
 				size="xs"
 				isPending={publishMutation.isPending}
@@ -87,7 +83,14 @@ export function TryoutHeaderActions({ tryoutId }: { tryoutId: number }) {
 			>
 				Terbitkan tryout
 			</Button>
-			<PublishBlockedDialog tryoutId={tryoutId} open={isBlockedOpen} onOpenChange={setIsBlockedOpen} />
+			<PublishBlockedDialog
+				tryoutId={tryoutId}
+				open={isBlockedOpen}
+				onOpenChange={(open) => {
+					if (!open) publishMutation.reset();
+					setIsBlockedOpen(open);
+				}}
+			/>
 		</>
 	);
 }

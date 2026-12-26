@@ -2,9 +2,10 @@ import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { type } from "arktype";
+import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/error-message";
 import { createMeta } from "@/lib/seo-utils";
@@ -85,6 +86,8 @@ function InvalidResetLink() {
 
 function ResetPasswordForm({ token }: { token: string }) {
 	const navigate = useNavigate();
+	const [error, setError] = useState<string | null>(null);
+	const [isDone, showDone] = useDone();
 
 	const form = useForm({
 		defaultValues: {
@@ -92,21 +95,14 @@ function ResetPasswordForm({ token }: { token: string }) {
 			confirmPassword: "",
 		},
 		onSubmit: async ({ value }) => {
-			await authClient.resetPassword(
-				{
-					newPassword: value.newPassword,
-					token,
-				},
-				{
-					onSuccess: () => {
-						toast.success("Password berhasil diubah");
-						void navigate({ to: "/login" });
-					},
-					onError: (error) => {
-						toast.error(getAuthErrorMessage(error.error));
-					},
-				},
-			);
+			setError(null);
+			const { error: resetError } = await authClient.resetPassword({ newPassword: value.newPassword, token });
+			if (resetError) {
+				setError(getAuthErrorMessage(resetError));
+				return;
+			}
+			await showDone("Password diubah");
+			await navigate({ to: "/login" });
 		},
 		validators: {
 			onSubmit: resetPasswordSchema,
@@ -168,6 +164,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 					{(state) => (
 						<Button
 							isPending={state.isSubmitting}
+							isDone={isDone}
 							type="submit"
 							className="w-full"
 							disabled={!state.canSubmit || state.isSubmitting}
@@ -177,6 +174,13 @@ function ResetPasswordForm({ token }: { token: string }) {
 					)}
 				</form.Subscribe>
 			</form>
+
+			{error && (
+				<Alert variant="destructive" className="mt-4">
+					<WarningCircleIcon />
+					<AlertDescription>{error}</AlertDescription>
+				</Alert>
+			)}
 
 			<AuthAlternateLink prompt="Ingat password?" to="/login" label="Masuk sekarang" />
 		</AuthCard>

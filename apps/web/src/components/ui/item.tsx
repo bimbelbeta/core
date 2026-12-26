@@ -6,7 +6,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const itemVariants = cva(
-	"group/item focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-accent/50 data-[selected=true]:border-primary data-[selected=true]:bg-primary/5 [button]:hover:bg-muted/50 [label]:hover:bg-muted/50 has-[>button:enabled]:hover:bg-muted/50 flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-[3px] aria-disabled:opacity-60 [a]:transition-colors",
+	"group/item focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-accent/50 data-[selected=true]:border-primary data-[selected=true]:bg-primary/5 [button]:hover:bg-muted/50 [label]:hover:bg-muted/50 has-[>button:enabled]:hover:bg-muted/50 data-[selected=true]:has-[>button:enabled]:hover:bg-primary/5 flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-[3px] aria-disabled:opacity-60 [a]:transition-colors",
 	{
 		variants: {
 			variant: {

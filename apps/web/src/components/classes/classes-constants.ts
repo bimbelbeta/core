@@ -16,7 +16,7 @@ export function isValidCategory(value: string): value is SubjectCategory {
 export function validateGradeLevel(category: Exclude<SubjectCategory, "utbk">, gradeLevel: number): string | null {
 	const [min, max] = gradeRanges[category];
 	if (gradeLevel < min || gradeLevel > max) {
-		return `Grade level harus antara ${min} dan ${max} untuk kategori ${category.toUpperCase()}`;
+		return `Tingkat kelas harus antara ${min} dan ${max} untuk kategori ${category.toUpperCase()}.`;
 	}
 	return null;
 }

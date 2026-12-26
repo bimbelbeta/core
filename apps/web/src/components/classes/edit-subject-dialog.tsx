@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
+import { useDone } from "@/components/ui/use-done";
 import { orpc } from "@/lib/orpc";
 import { isValidCategory } from "./classes-constants";
 import type { SubjectListItem } from "./classes-types";
@@ -14,17 +13,17 @@ type EditSubjectDialogProps = {
 
 export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDialogProps) {
 	const queryClient = useQueryClient();
+	const [isDone, showDone] = useDone();
 
 	const updateMutation = useMutation(
 		orpc.admin.subject.update.mutationOptions({
-			onSuccess: (data) => {
-				toast.success(data.message);
-				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
+			onSuccess: async () => {
+				await Promise.all([
+					queryClient.invalidateQueries({ queryKey: orpc.subject.key() }),
+					queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() }),
+				]);
+				await showDone("Kelas diperbarui");
 				onOpenChange(false);
-			},
-			onError: (error) => {
-				toast.error(getErrorMessage(error));
 			},
 		}),
 	);
@@ -44,6 +43,8 @@ export function EditSubjectDialog({ open, onOpenChange, subject }: EditSubjectDi
 			title="Edit kelas"
 			submitLabel="Simpan perubahan"
 			defaultValues={defaultValues}
+			isDone={isDone}
+			error={updateMutation.error}
 			onSubmit={async (payload) => {
 				await updateMutation.mutateAsync({ id: subject.id, ...payload });
 			}}

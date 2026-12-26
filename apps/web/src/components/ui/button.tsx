@@ -1,3 +1,4 @@
+import { CheckIcon } from "@phosphor-icons/react";
 import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import type { VariantProps } from "class-variance-authority";
 import type { ComponentProps, ReactNode } from "react";
@@ -17,14 +18,18 @@ function isIconOnlySize(size: VariantProps<typeof buttonVariants>["size"]) {
 
 function ButtonSpinner({
 	isPending,
+	isDone,
+	checkClassName,
 	position,
 	compact,
 }: {
 	isPending: boolean;
+	isDone: boolean;
+	checkClassName: string;
 	position: "start" | "end";
 	compact: boolean;
 }) {
-	const sizeClass = compact ? "size-3.5" : "size-4";
+	const isOpen = isPending || isDone;
 	const openWidthClass = compact ? "w-3.5" : "w-4";
 	const closedOffsetClass = position === "end" ? "-ml-2 -translate-x-2" : "-mr-2 translate-x-2";
 
@@ -34,25 +39,49 @@ function ButtonSpinner({
 			className={cn(
 				"inline-flex shrink-0 items-center justify-center overflow-hidden transition-[width,margin,opacity,translate]",
 				spinnerEaseClass,
-				isPending ? [openWidthClass, "m-0 translate-x-0 opacity-100"] : ["w-0 opacity-0", closedOffsetClass],
+				isOpen ? [openWidthClass, "m-0 translate-x-0 opacity-100"] : ["w-0 opacity-0", closedOffsetClass],
 			)}
 		>
-			<Spinner className={cn(sizeClass, "shrink-0", !isPending && "animate-none", "motion-reduce:animate-none")} />
+			<ButtonIconSlot isPending={isPending} isDone={isDone} checkClassName={checkClassName} compact={compact} />
 		</span>
 	);
 }
 
-function ButtonIconSlot({ icon, isPending, compact }: { icon: ReactNode; isPending: boolean; compact: boolean }) {
+function ButtonIconSlot({
+	icon,
+	isPending,
+	isDone,
+	checkClassName,
+	compact,
+}: {
+	icon?: ReactNode;
+	isPending: boolean;
+	isDone: boolean;
+	checkClassName: string;
+	compact: boolean;
+}) {
 	const sizeClass = compact ? "size-3.5" : "size-4";
+	const isSpinning = isPending && !isDone;
 
 	return (
 		<span className="grid shrink-0 place-items-center">
-			<span className={cn(iconSwapLayerClass, isPending && "-translate-y-1 opacity-0")}>{icon}</span>
+			{icon && (
+				<span className={cn(iconSwapLayerClass, (isPending || isDone) && "-translate-y-1 opacity-0")}>{icon}</span>
+			)}
 			<span
 				aria-hidden="true"
-				className={cn(iconSwapLayerClass, isPending ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")}
+				className={cn(iconSwapLayerClass, isSpinning ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")}
 			>
-				<Spinner className={cn(sizeClass, !isPending && "animate-none", "motion-reduce:animate-none")} />
+				<Spinner className={cn(sizeClass, !isSpinning && "animate-none", "motion-reduce:animate-none")} />
+			</span>
+			<span
+				aria-hidden="true"
+				className={cn(
+					"col-start-1 row-start-1 inline-flex transition-[opacity,scale] duration-200 ease-(--ease-out) motion-reduce:transition-none",
+					isDone ? "scale-100 opacity-100" : "scale-50 opacity-0",
+				)}
+			>
+				<CheckIcon weight="bold" className={cn(sizeClass, checkClassName)} />
 			</span>
 		</span>
 	);
@@ -63,6 +92,7 @@ function Button({
 	variant,
 	size,
 	isPending = false,
+	isDone = false,
 	pendingText,
 	icon,
 	iconPosition = "start",
@@ -75,22 +105,38 @@ function Button({
 		className?: string;
 		children?: ReactNode;
 		isPending?: boolean;
+		/** Swaps the icon or spinner for a check. Drive it with `useDone`. */
+		isDone?: boolean;
 		pendingText?: ReactNode;
 		icon?: ReactNode;
 		iconPosition?: "start" | "end";
 	}) {
 	const compactSpinner = size === "xs" || size === "icon-xs";
+	const isSolid = !variant || variant === "default" || variant === "destructive" || variant === "warning";
+	const checkClassName = isSolid ? "group-disabled/button:text-green-800" : "text-green-800";
 	const iconOnly = isIconOnlySize(size);
 	const indicator = icon ? (
-		<ButtonIconSlot icon={icon} isPending={isPending} compact={compactSpinner} />
+		<ButtonIconSlot
+			icon={icon}
+			isPending={isPending}
+			isDone={isDone}
+			checkClassName={checkClassName}
+			compact={compactSpinner}
+		/>
 	) : (
-		<ButtonSpinner isPending={isPending} position={iconPosition} compact={compactSpinner} />
+		<ButtonSpinner
+			isPending={isPending}
+			isDone={isDone}
+			checkClassName={checkClassName}
+			position={iconPosition}
+			compact={compactSpinner}
+		/>
 	);
 
 	return (
 		<ButtonPrimitive
 			data-slot="button"
-			aria-busy={isPending || undefined}
+			aria-busy={(isPending && !isDone) || undefined}
 			className={cn("group/button", buttonVariants({ variant, size, className }))}
 			{...props}
 			render={render}
@@ -99,11 +145,17 @@ function Button({
 			{render ? (
 				children
 			) : iconOnly ? (
-				<ButtonIconSlot icon={children} isPending={isPending} compact={compactSpinner} />
+				<ButtonIconSlot
+					icon={children}
+					isPending={isPending}
+					isDone={isDone}
+					checkClassName={checkClassName}
+					compact={compactSpinner}
+				/>
 			) : (
 				<>
 					{iconPosition === "start" && indicator}
-					{isPending && pendingText !== undefined ? pendingText : children}
+					{isPending && !isDone && pendingText !== undefined ? pendingText : children}
 					{iconPosition === "end" && indicator}
 				</>
 			)}

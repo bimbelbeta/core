@@ -208,9 +208,8 @@ export function ProductsListPage() {
 				productId={deleteProductId ?? ""}
 				open={!!deleteProductId}
 				onOpenChange={(open) => !open && setDeleteProductId(null)}
-				onSuccess={() => {
-					setDeleteProductId(null);
-					void refetch();
+				onSuccess={async () => {
+					await refetch();
 				}}
 			/>
 
@@ -218,9 +217,8 @@ export function ProductsListPage() {
 				productId={restoreProductId ?? ""}
 				open={!!restoreProductId}
 				onOpenChange={(open) => !open && setRestoreProductId(null)}
-				onSuccess={() => {
-					setRestoreProductId(null);
-					void refetch();
+				onSuccess={async () => {
+					await refetch();
 				}}
 			/>
 		</AdminPageRoot>

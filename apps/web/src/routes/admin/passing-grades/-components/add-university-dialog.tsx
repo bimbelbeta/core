@@ -2,10 +2,10 @@ import { generateSlug } from "@bimbelbeta/contract/utils";
 import { useMutation } from "@tanstack/react-query";
 import { type } from "arktype";
 import { AdminCreateDialog } from "@/components/admin/admin-create-dialog";
+import { ActionError } from "@/components/ui/action-error";
 import { DialogBody, DialogFooter } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import {
 	universityDetailsDefaults,
@@ -35,8 +35,9 @@ export function AddUniversityDialog({
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSuccess: () => void;
+	onSuccess: () => Promise<void>;
 }) {
+	const [isDone, showDone] = useDone();
 	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ value }) => {
@@ -57,20 +58,24 @@ export function AddUniversityDialog({
 
 	const createMutation = useMutation(
 		orpc.admin.university.universities.create.mutationOptions({
-			onSuccess: () => {
-				toast.success("Universitas berhasil ditambahkan");
+			onSuccess: async () => {
+				await onSuccess();
+				await showDone("Universitas ditambahkan");
 				form.reset();
-				onSuccess();
 				onOpenChange(false);
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
 
 	return (
-		<AdminCreateDialog title="Tambah universitas" open={open} onOpenChange={onOpenChange}>
+		<AdminCreateDialog
+			title="Tambah universitas"
+			open={open}
+			onOpenChange={(nextOpen) => {
+				if (!nextOpen) createMutation.reset();
+				onOpenChange(nextOpen);
+			}}
+		>
 			<form.AppForm>
 				<form.Form className="flex min-h-0 flex-1 flex-col">
 					<DialogBody>
@@ -105,7 +110,8 @@ export function AddUniversityDialog({
 					</DialogBody>
 
 					<DialogFooter>
-						<form.SubmitButton>Tambah universitas</form.SubmitButton>
+						<ActionError error={createMutation.error} />
+						<form.SubmitButton isDone={isDone}>Tambah universitas</form.SubmitButton>
 					</DialogFooter>
 				</form.Form>
 			</form.AppForm>

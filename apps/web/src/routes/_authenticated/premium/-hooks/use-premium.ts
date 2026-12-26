@@ -8,7 +8,7 @@ import { useMidtrans } from "./use-midtrans";
 
 export function usePremium() {
 	const { session } = useRouteContext({ from: "/_authenticated" });
-	const { handlePurchase, isPending } = useMidtrans();
+	const { handlePurchase, purchaseStatus, isPending } = useMidtrans();
 	const creditBalanceQuery = useQuery(orpc.credit.balance.queryOptions());
 	const productsQuery = useQuery(orpc.product.list.queryOptions({ input: { limit: 100 } }));
 	const now = useNow(60_000);
@@ -28,5 +28,14 @@ export function usePremium() {
 	const subscriptionProducts = sortedProducts?.filter((product) => isSubscriptionVariant(product.variant));
 	const productProducts = sortedProducts?.filter((product) => !isSubscriptionVariant(product.variant));
 
-	return { productsQuery, subscriptionProducts, productProducts, isPremium, creditBalance, handlePurchase, isPending };
+	return {
+		productsQuery,
+		subscriptionProducts,
+		productProducts,
+		isPremium,
+		creditBalance,
+		handlePurchase,
+		purchaseStatus,
+		isPending,
+	};
 }

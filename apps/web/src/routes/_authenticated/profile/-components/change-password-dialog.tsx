@@ -1,5 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { type } from "arktype";
+import { useState } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -10,7 +12,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/error-message";
 import { PasswordField } from "@/routes/_auth/-components/password-field";
@@ -52,20 +54,23 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
 }
 
 function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
+	const [submitError, setSubmitError] = useState<string | null>(null);
+	const [isDone, showDone] = useDone();
 	const form = useForm({
 		defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
 		validators: { onSubmit: changePasswordSchema },
 		onSubmit: async ({ value }) => {
+			setSubmitError(null);
 			const { error } = await authClient.changePassword({
 				currentPassword: value.currentPassword,
 				newPassword: value.newPassword,
 				revokeOtherSessions: true,
 			});
 			if (error) {
-				toast.error(getAuthErrorMessage(error));
+				setSubmitError(getAuthErrorMessage(error));
 				return;
 			}
-			toast.success("Password berhasil diubah");
+			await showDone("Password diubah");
 			onSaved();
 		},
 	});
@@ -130,9 +135,10 @@ function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
 				</div>
 			</DialogBody>
 			<DialogFooter>
+				<ActionError error={submitError} />
 				<form.Subscribe selector={(state) => state.isSubmitting}>
 					{(isSubmitting) => (
-						<Button type="submit" isPending={isSubmitting}>
+						<Button type="submit" isPending={isSubmitting} isDone={isDone}>
 							Simpan
 						</Button>
 					)}

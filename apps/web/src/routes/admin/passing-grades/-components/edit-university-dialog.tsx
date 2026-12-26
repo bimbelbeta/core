@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { useState } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -11,9 +12,8 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { universityDetailsFieldMap, UniversityDetailsFields, universityDetailsSchema } from "./university-fields";
 
@@ -41,6 +41,7 @@ export function EditUniversityDialog({ universityId }: { universityId: number })
 
 function EditUniversityForm({ universityId, onSuccess }: { universityId: number; onSuccess: () => void }) {
 	const queryClient = useQueryClient();
+	const [isDone, showDone] = useDone();
 	const { data: university } = useQuery(
 		orpc.admin.university.universities.find.queryOptions({ input: { id: universityId } }),
 	);
@@ -49,11 +50,8 @@ function EditUniversityForm({ universityId, onSuccess }: { universityId: number;
 		orpc.admin.university.universities.update.mutationOptions({
 			onSuccess: async () => {
 				await queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
-				toast.success("Universitas berhasil diperbarui");
+				await showDone("Universitas diperbarui");
 				onSuccess();
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
@@ -97,7 +95,8 @@ function EditUniversityForm({ universityId, onSuccess }: { universityId: number;
 				</DialogBody>
 
 				<DialogFooter>
-					<form.SubmitButton>Simpan perubahan</form.SubmitButton>
+					<ActionError error={updateUniversity.error} />
+					<form.SubmitButton isDone={isDone}>Simpan perubahan</form.SubmitButton>
 				</DialogFooter>
 			</form.Form>
 		</form.AppForm>

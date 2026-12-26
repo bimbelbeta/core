@@ -2,6 +2,7 @@ import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { type } from "arktype";
 import { useEffect } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import {
 	Dialog,
 	DialogBody,
@@ -11,7 +12,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { isValidCategory, validateGradeLevel } from "./classes-constants";
@@ -39,7 +39,16 @@ interface SubjectFormDialogProps {
 	submitLabel: string;
 	description?: string;
 	defaultValues: SubjectFormValues;
+	isDone: boolean;
+	error: Error | null;
 	onSubmit: (payload: SubjectSubmitPayload) => Promise<void>;
+}
+
+function getGradeLevelError(category: SubjectFormValues["category"], gradeLevel: string) {
+	if (category === "utbk" || !gradeLevel.trim()) return undefined;
+	const parsed = Number.parseInt(gradeLevel.trim(), 10);
+	if (Number.isNaN(parsed)) return "Tingkat kelas harus berupa angka, misalnya 10, 11, atau 12.";
+	return category ? (validateGradeLevel(category, parsed) ?? undefined) : undefined;
 }
 
 export function SubjectFormDialog({
@@ -49,33 +58,16 @@ export function SubjectFormDialog({
 	submitLabel,
 	description,
 	defaultValues,
+	isDone,
+	error,
 	onSubmit,
 }: SubjectFormDialogProps) {
 	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ value }) => {
 			const category = value.category && isValidCategory(value.category) ? value.category : undefined;
-
-			let gradeLevel: number | null = null;
-			if (value.gradeLevel.trim()) {
-				const parsed = Number.parseInt(value.gradeLevel.trim(), 10);
-				if (Number.isNaN(parsed)) {
-					toast.error("Tingkat kelas harus berupa angka, misalnya 10, 11, atau 12.");
-					return;
-				}
-				if (category && category !== "utbk") {
-					const validationError = validateGradeLevel(category, parsed);
-					if (validationError) {
-						toast.error(validationError);
-						return;
-					}
-				}
-				gradeLevel = parsed;
-			}
-
-			if (category === "utbk") {
-				gradeLevel = null;
-			}
+			const gradeLevel =
+				category !== "utbk" && value.gradeLevel.trim() ? Number.parseInt(value.gradeLevel.trim(), 10) : null;
 
 			await onSubmit({
 				name: value.name,
@@ -127,6 +119,7 @@ export function SubjectFormDialog({
 								listeners={{
 									onChange: ({ value }) => {
 										if (value === "utbk") form.setFieldValue("gradeLevel", "");
+										else void form.validateField("gradeLevel", "change");
 									},
 								}}
 							>
@@ -136,7 +129,13 @@ export function SubjectFormDialog({
 							</form.AppField>
 							<form.Subscribe selector={(state) => state.values.category === "utbk"}>
 								{(isUtbk) => (
-									<form.AppField name="gradeLevel">
+									<form.AppField
+										name="gradeLevel"
+										validators={{
+											onSubmit: ({ value, fieldApi }) =>
+												getGradeLevelError(fieldApi.form.getFieldValue("category"), value),
+										}}
+									>
 										{(field) => (
 											<field.TextField
 												label="Tingkat kelas"
@@ -152,7 +151,8 @@ export function SubjectFormDialog({
 						</DialogBody>
 
 						<DialogFooter>
-							<form.SubmitButton>{submitLabel}</form.SubmitButton>
+							<ActionError error={error} />
+							<form.SubmitButton isDone={isDone}>{submitLabel}</form.SubmitButton>
 						</DialogFooter>
 					</form.Form>
 				</form.AppForm>

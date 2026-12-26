@@ -1,6 +1,9 @@
 import { type } from "arktype";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { AdminFieldRow } from "@/components/admin/admin-page";
 import { UniversityLogo } from "@/components/shared/university-logo";
+import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Typography } from "@/components/ui/typography";
 import { withFieldGroup } from "@/hooks/use-app-form";
 import { useDebounceValue } from "@/hooks/use-debounce-value";
@@ -38,10 +41,12 @@ export const UniversityDetailsFields = withFieldGroup({
 			<>
 				<group.AppField name="logo">
 					{(field) => (
-						<field.TextField
-							label="Logo URL"
-							placeholder="https://example.com/logo.png"
-							hint={<LogoPreview url={field.state.value} />}
+						<LogoField
+							name={field.name}
+							value={field.state.value}
+							errors={field.state.meta.isTouched ? field.state.meta.errors : []}
+							onBlur={field.handleBlur}
+							onChange={field.handleChange}
 						/>
 					)}
 				</group.AppField>
@@ -62,20 +67,52 @@ export const UniversityDetailsFields = withFieldGroup({
 	},
 });
 
-function LogoPreview({ url }: { url: string }) {
-	const logo = useDebounceValue(url, 300);
+function LogoField({
+	name,
+	value,
+	errors,
+	onBlur,
+	onChange,
+}: {
+	name: string;
+	value: string;
+	errors: readonly unknown[];
+	onBlur: () => void;
+	onChange: (value: string) => void;
+}) {
+	const debouncedUrl = useDebounceValue(value, 300);
+	const logo = debouncedUrl && optionalUrl.allows(debouncedUrl) ? debouncedUrl : null;
 	const [failedLogo, setFailedLogo] = useState<string | null>(null);
-
-	if (!logo || !optionalUrl.allows(logo)) return null;
+	const hintId = useId();
+	const isInvalid = errors.length > 0;
+	const hasFailed = logo !== null && failedLogo === logo;
 
 	return (
-		<span className="flex items-center gap-3">
-			<UniversityLogo logo={logo} onLoadingStatusChange={(status) => setFailedLogo(status === "error" ? logo : null)} />
-			{failedLogo === logo && (
-				<Typography as="span" variant="caption" tone="destructive">
-					Logo gagal dimuat. Tempel tautan langsung ke file gambar.
-				</Typography>
-			)}
-		</span>
+		<AdminFieldRow label="URL logo" name={name} invalid={isInvalid}>
+			<div className="flex flex-col gap-1.5">
+				<div className="flex items-center gap-2">
+					<UniversityLogo
+						logo={logo}
+						className="size-9"
+						onLoadingStatusChange={(status) => setFailedLogo(status === "error" ? logo : null)}
+					/>
+					<Input
+						id={name}
+						value={value}
+						placeholder="https://example.com/logo.png"
+						aria-describedby={isInvalid ? undefined : hintId}
+						onBlur={onBlur}
+						onChange={(event) => onChange(event.target.value)}
+					/>
+				</div>
+				{isInvalid ? (
+					<FieldError errors={errors} />
+				) : (
+					<Typography id={hintId} variant="caption" tone={hasFailed ? "destructive" : "muted"} aria-live="polite">
+						{hasFailed ? "Gagal dimuat. Pakai tautan file gambar." : "Tautan langsung ke file gambar"}
+					</Typography>
+				)}
+			</div>
+		</AdminFieldRow>
 	);
 }

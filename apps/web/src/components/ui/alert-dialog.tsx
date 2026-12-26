@@ -7,6 +7,7 @@ import {
 	AlertDialogTitle as AlertDialogTitlePrimitive,
 } from "@ui-sdk/react/alert-dialog";
 import type { ComponentProps } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { confirm } from "./confirm";
@@ -86,7 +87,12 @@ function AlertDialogAction({
 			value="confirm"
 			action={action}
 			onClick={onClick}
-			render={(closeProps, state) => <Button {...props} {...closeProps} isPending={isPending || state.pending} />}
+			render={(closeProps, state) => (
+				<>
+					<ActionError error={state.error} />
+					<Button {...props} {...closeProps} isPending={isPending || state.pending} />
+				</>
+			)}
 		/>
 	);
 }

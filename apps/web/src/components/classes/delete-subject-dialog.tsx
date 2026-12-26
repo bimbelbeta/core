@@ -1,7 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import type { SubjectListItem } from "./classes-types";
 
@@ -16,15 +14,11 @@ export function DeleteSubjectDialog({ open, onOpenChange, subject }: DeleteSubje
 
 	const deleteMutation = useMutation(
 		orpc.admin.subject.remove.mutationOptions({
-			onSuccess: (data) => {
-				toast.success(data.message);
-				void queryClient.invalidateQueries({ queryKey: orpc.subject.key() });
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() });
-				onOpenChange(false);
-			},
-			onError: (error) => {
-				toast.error(getErrorMessage(error));
-			},
+			onSuccess: () =>
+				Promise.all([
+					queryClient.invalidateQueries({ queryKey: orpc.subject.key() }),
+					queryClient.invalidateQueries({ queryKey: orpc.admin.subject.key() }),
+				]),
 		}),
 	);
 

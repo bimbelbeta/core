@@ -2,9 +2,11 @@ import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouteContext, useRouter } from "@tanstack/react-router";
 import { type } from "arktype";
+import { useState } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage, getErrorMessage } from "@/lib/error-message";
 import { refreshSession } from "@/lib/get-user";
@@ -59,6 +61,8 @@ function EditProfileForm({ onClose }: { onClose: () => void }) {
 	const { data: target } = useQuery(orpc.userSettings.findTarget.queryOptions());
 	const queryClient = useQueryClient();
 	const router = useRouter();
+	const [submitError, setSubmitError] = useState<string | null>(null);
+	const [isDone, showDone] = useDone();
 	const updateTarget = useMutation(
 		orpc.userSettings.update.mutationOptions({
 			onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.userSettings.findTarget.queryKey() }),
@@ -76,13 +80,14 @@ function EditProfileForm({ onClose }: { onClose: () => void }) {
 		defaultValues,
 		validators: { onSubmit: editProfileSchema },
 		onSubmit: async ({ value: { name, universityId, studyProgramId } }) => {
+			setSubmitError(null);
 			const isTargetChanged =
 				universityId !== defaultValues.universityId || studyProgramId !== defaultValues.studyProgramId;
 			if (isTargetChanged && universityId !== null && studyProgramId !== null) {
 				try {
 					await updateTarget.mutateAsync({ universityId, studyProgramId });
 				} catch (error) {
-					toast.error(getErrorMessage(error));
+					setSubmitError(getErrorMessage(error));
 					return;
 				}
 			}
@@ -90,14 +95,14 @@ function EditProfileForm({ onClose }: { onClose: () => void }) {
 			if (name.trim() !== currentName) {
 				const { error } = await authClient.updateUser({ name: name.trim() });
 				if (error) {
-					toast.error(getAuthErrorMessage(error));
+					setSubmitError(getAuthErrorMessage(error));
 					return;
 				}
 				await refreshSession(queryClient);
 				await router.invalidate();
 			}
 
-			toast.success("Profil berhasil diperbarui");
+			await showDone("Profil diperbarui");
 			onClose();
 		},
 	});
@@ -152,12 +157,13 @@ function EditProfileForm({ onClose }: { onClose: () => void }) {
 				</form.Subscribe>
 			</DialogBody>
 			<DialogFooter>
+				<ActionError error={submitError} />
 				<Button type="button" variant="outline" onClick={onClose}>
 					Batal
 				</Button>
 				<form.Subscribe selector={(state) => state.isSubmitting}>
 					{(isSubmitting) => (
-						<Button type="submit" isPending={isSubmitting}>
+						<Button type="submit" isPending={isSubmitting} isDone={isDone}>
 							Simpan perubahan
 						</Button>
 					)}

@@ -4,11 +4,11 @@ import { FloppyDiskIcon, XIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { isSubscriptionVariant } from "@/lib/schemas";
 import { months } from "../-utils";
@@ -40,28 +40,26 @@ const monthOptions = months.map((month) => ({ value: String(month.value), label:
 
 export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormProps) {
 	const queryClient = useQueryClient();
+	const [isDone, showDone] = useDone();
 	const createMutation = useMutation(
 		orpc.admin.products.create.mutationOptions({
-			onSuccess: (data) => {
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() });
-				toast.success(data.message);
-			},
-			onError: (err) => toast.error(getErrorMessage(err)),
+			onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() }),
 		}),
 	);
 
 	const updateMutation = useMutation(
 		orpc.admin.products.update.mutationOptions({
-			onSuccess: (data) => {
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() });
-				if (initialData) {
-					void queryClient.invalidateQueries({
-						queryKey: orpc.admin.products.find.queryKey({ input: { productId: initialData.id } }),
-					});
-				}
-				toast.success(data.message);
+			onSuccess: async () => {
+				await Promise.all([
+					queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() }),
+					initialData
+						? queryClient.invalidateQueries({
+								queryKey: orpc.admin.products.find.queryKey({ input: { productId: initialData.id } }),
+							})
+						: undefined,
+				]);
+				await showDone("Produk diperbarui");
 			},
-			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
@@ -194,15 +192,15 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 
 				<Separator />
 
-				<div className="flex items-center justify-end gap-1">
+				<div className="flex flex-wrap items-center justify-end gap-2">
+					<ActionError error={initialData ? updateMutation.error : createMutation.error} className="mr-auto" />
 					{onCancel && (
 						<Button type="button" variant="outline" size="xs" onClick={onCancel}>
 							<XIcon className="size-3.5" />
 							Batal
 						</Button>
 					)}
-					<form.SubmitButton>
-						{initialData && <FloppyDiskIcon className="size-3.5" />}
+					<form.SubmitButton isDone={isDone} icon={initialData ? <FloppyDiskIcon className="size-3.5" /> : undefined}>
 						{initialData ? "Simpan perubahan" : "Buat produk"}
 					</form.SubmitButton>
 				</div>

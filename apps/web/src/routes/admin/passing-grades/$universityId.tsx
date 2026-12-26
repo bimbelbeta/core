@@ -27,9 +27,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
-import { getErrorMessage } from "@/lib/error-message";
 import { formatRupiah, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -65,14 +63,10 @@ function RouteComponent() {
 	};
 	const unlinkProgram = useMutation(
 		orpc.admin.university.universityPrograms.remove.mutationOptions({
-			onSuccess: () => {
-				if (unlinkingProgram && university) {
-					toast.success(`${unlinkingProgram.name} dilepas dari ${university.name}`);
-				}
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
+			onSuccess: async () => {
+				await queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
 				setUnlinkingProgram(null);
 			},
-			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
@@ -151,10 +145,7 @@ function RouteComponent() {
 						<EditUniversityDialog universityId={universityId} />
 						<AddProgramDialog
 							universityId={universityId}
-							onSuccess={() => {
-								setIsAddDialogOpen(false);
-								void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
-							}}
+							onSuccess={() => setIsAddDialogOpen(false)}
 							open={isAddDialogOpen}
 							onOpenChange={setIsAddDialogOpen}
 						/>

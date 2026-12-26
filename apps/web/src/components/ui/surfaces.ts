@@ -23,8 +23,10 @@ export const modalBodySurface =
 /** For content that brings its own cards, so they are not nested in another one. */
 export const modalBodyPlainSurface = "flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain rounded-xl";
 
-export const modalFooterSurface =
-	"flex shrink-0 flex-col-reverse gap-2 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-end";
+export const modalFooterSurface = [
+	"flex shrink-0 flex-col-reverse gap-2 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-end",
+	"*:data-[slot=action-error]:px-1.5 max-sm:*:data-[slot=action-error]:order-last sm:*:data-[slot=action-error]:order-first sm:*:data-[slot=action-error]:mr-auto",
+].join(" ");
 
 /** A control that sits inside the search bar, separated from its neighbour by a line. */
 export const searchSegment =

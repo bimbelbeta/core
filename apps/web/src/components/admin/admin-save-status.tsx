@@ -3,6 +3,7 @@ import { useMutationState } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/lib/error-message";
 
 export function AdminSaveStatus() {
 	const pathname = useLocation({ select: (location) => location.pathname });
@@ -13,9 +14,10 @@ function SaveStatus() {
 	const [openedAt] = useState(() => Date.now());
 	const saves = useMutationState({
 		filters: { predicate: ({ meta, state }) => meta?.showsSaveStatus === true && state.submittedAt >= openedAt },
-		select: ({ state }) => state.status,
+		select: ({ state }) => ({ status: state.status, error: state.error }),
 	});
-	const status = saves.includes("pending") ? "pending" : saves.at(-1);
+	const lastSave = saves.at(-1);
+	const status = saves.some((save) => save.status === "pending") ? "pending" : lastSave?.status;
 
 	return (
 		<output className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs">
@@ -32,9 +34,9 @@ function SaveStatus() {
 				</>
 			)}
 			{status === "error" && (
-				<span className="text-destructive flex items-center gap-1.5">
-					<WarningCircleIcon className="size-3.5" />
-					Gagal disimpan
+				<span className="text-destructive bg-sidebar flex items-center gap-1.5 max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:left-16 max-sm:pr-4">
+					<WarningCircleIcon className="size-3.5 shrink-0" />
+					Gagal disimpan. {getErrorMessage(lastSave?.error)}
 				</span>
 			)}
 		</output>

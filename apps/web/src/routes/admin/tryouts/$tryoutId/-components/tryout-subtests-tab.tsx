@@ -22,7 +22,6 @@ import { Item, ItemActions, ItemContent } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { TableRowStack } from "@/components/ui/table-row-stack";
-import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
@@ -43,7 +42,7 @@ interface TryoutSubtestsTabProps {
 		questionCount: number;
 	}[];
 	isLoading: boolean;
-	onUpdate: () => void;
+	onUpdate: () => Promise<void>;
 }
 
 type Subtest = TryoutSubtestsTabProps["subtests"][number];
@@ -61,18 +60,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 	const [deletingSubtest, setDeletingSubtest] = useState<Subtest | null>(null);
 	const reorderMutation = useReorderSubtests(tryoutId);
 
-	const deleteMutation = useMutation(
-		orpc.admin.tryout.subtest.remove.mutationOptions({
-			onSuccess: () => {
-				toast.success("Subtest berhasil dihapus");
-				setDeletingSubtest(null);
-				onUpdate();
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
-			},
-		}),
-	);
+	const deleteMutation = useMutation(orpc.admin.tryout.subtest.remove.mutationOptions({ onSuccess: onUpdate }));
 
 	const totalDuration = subtests.reduce((acc, subtest) => acc + subtest.duration, 0);
 	const selectedSubtest = subtests.find((subtest) => subtest.id === selectedSubtestId);

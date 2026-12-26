@@ -102,7 +102,7 @@ interface AdminFieldRowProps {
 function AdminFieldRow({ label, hint, name, htmlFor, invalid, optional, children, className }: AdminFieldRowProps) {
 	return (
 		<Field variant="row" name={name} invalid={invalid ? true : undefined} className={className}>
-			<div className="min-w-0">
+			<div className="min-w-0 md:pt-2.75">
 				<FieldLabel htmlFor={htmlFor}>
 					{label}
 					{optional && <span className="text-muted-foreground font-normal">(Opsional)</span>}

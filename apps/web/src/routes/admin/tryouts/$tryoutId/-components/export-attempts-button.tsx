@@ -1,6 +1,7 @@
 import { CaretDownIcon, DownloadSimpleIcon, FileCsvIcon, FileXlsIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import {
 	AlertDialog,
 	AlertDialogBody,
@@ -18,8 +19,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
+import { useDone } from "@/components/ui/use-done";
 import { orpc } from "@/lib/orpc";
 import { attemptsExportFileName, buildAttemptsTable, toCsv, toXlsxBlob } from "../-utils/attempts-export";
 
@@ -36,6 +36,7 @@ function downloadBlob(blob: Blob, fileName: string) {
 
 export function ExportAttemptsButton({ tryoutId }: { tryoutId: number }) {
 	const queryClient = useQueryClient();
+	const [isDone, showDone] = useDone();
 	const [isEmptyOpen, setIsEmptyOpen] = useState(false);
 	const { data: firstPage, isPending: isFirstPagePending } = useQuery(
 		orpc.admin.tryout.attempts.list.queryOptions({ input: { id: tryoutId, limit: 10 } }),
@@ -57,13 +58,13 @@ export function ExportAttemptsButton({ tryoutId }: { tryoutId: number }) {
 			} else {
 				downloadBlob(await toXlsxBlob(table), fileName);
 			}
-			toast.success(`Hasil tryout berhasil diekspor ke ${format.toUpperCase()}`);
+			void showDone(`Hasil tryout diekspor ke ${format.toUpperCase()}`);
 		},
-		onError: (error) => toast.error(getErrorMessage(error)),
 	});
 
 	return (
-		<>
+		<div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+			<ActionError error={exportMutation.error} />
 			{firstPage?.items.length === 0 ? (
 				<Button
 					variant="outline"
@@ -83,6 +84,7 @@ export function ExportAttemptsButton({ tryoutId }: { tryoutId: number }) {
 								size="xs"
 								icon={<DownloadSimpleIcon />}
 								isPending={exportMutation.isPending}
+								isDone={isDone}
 								pendingText="Mengekspor..."
 								disabled={isFirstPagePending}
 								className="self-start"
@@ -117,6 +119,6 @@ export function ExportAttemptsButton({ tryoutId }: { tryoutId: number }) {
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
-		</>
+		</div>
 	);
 }

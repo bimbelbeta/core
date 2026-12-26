@@ -4,6 +4,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { type } from "arktype";
 import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -14,10 +15,9 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { useNow } from "@/hooks/use-now";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { StudyProgramField, UniversityField } from "./target-fields";
 
@@ -114,16 +114,15 @@ export function TargetSelectionForm({
 }: TargetSelectionFormProps) {
 	const queryClient = useQueryClient();
 	const { data } = useQuery(orpc.userSettings.findTarget.queryOptions());
+	const [isDone, showDone] = useDone();
 
 	const updateMutation = useMutation(
 		orpc.userSettings.update.mutationOptions({
-			onSuccess: () => {
-				toast.success("Target universitas berhasil disimpan");
-				void queryClient.invalidateQueries({ queryKey: orpc.userSettings.findTarget.queryKey() });
+			onSuccess: async () => {
+				await showDone("Target universitas disimpan");
+				// Refreshing the target closes the dialog on its own, so it waits for the check.
+				await queryClient.invalidateQueries({ queryKey: orpc.userSettings.findTarget.queryKey() });
 				onSaved();
-			},
-			onError: (error: Error) => {
-				toast.error(getErrorMessage(error));
 			},
 		}),
 	);
@@ -136,10 +135,7 @@ export function TargetSelectionForm({
 	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ value }) => {
-			if (!value.universityId || !value.studyProgramId) {
-				toast.error("Pilih universitas dan program studi terlebih dahulu.");
-				return;
-			}
+			if (!value.universityId || !value.studyProgramId) return;
 			await updateMutation.mutateAsync({
 				universityId: value.universityId,
 				studyProgramId: value.studyProgramId,
@@ -191,6 +187,7 @@ export function TargetSelectionForm({
 				</DialogBody>
 
 				<DialogFooter>
+					<ActionError error={updateMutation.error} />
 					{cancelLabel && (
 						<Button type="button" variant="outline" onClick={onDismiss} className="sm:w-auto">
 							{cancelLabel}
@@ -203,7 +200,14 @@ export function TargetSelectionForm({
 						})}
 					>
 						{({ isReady, isSubmitting }) => (
-							<Button type="submit" size="default" isPending={isSubmitting} disabled={!isReady} className="sm:w-auto">
+							<Button
+								type="submit"
+								size="default"
+								isPending={isSubmitting}
+								isDone={isDone}
+								disabled={!isReady}
+								className="sm:w-auto"
+							>
 								{submitLabel}
 							</Button>
 						)}

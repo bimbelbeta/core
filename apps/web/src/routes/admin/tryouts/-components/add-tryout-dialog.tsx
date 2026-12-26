@@ -4,10 +4,10 @@ import { type } from "arktype";
 import { useState } from "react";
 import { AdminCreateDialog } from "@/components/admin/admin-create-dialog";
 import { AdminFieldRow } from "@/components/admin/admin-page";
+import { ActionError } from "@/components/ui/action-error";
 import { DialogBody, DialogFooter } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
-import { getErrorMessage } from "@/lib/error-message";
 import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
@@ -35,8 +35,9 @@ export function AddTryoutDialog({
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSuccess: () => void;
+	onSuccess: () => Promise<void>;
 }) {
+	const [isDone, showDone] = useDone();
 	const [period, setPeriod] = useState(EMPTY_PERIOD);
 
 	const form = useAppForm({
@@ -57,21 +58,25 @@ export function AddTryoutDialog({
 
 	const createMutation = useMutation(
 		orpc.admin.tryout.create.mutationOptions({
-			onSuccess: () => {
-				toast.success("Tryout berhasil dibuat");
+			onSuccess: async () => {
+				await onSuccess();
+				await showDone("Tryout dibuat");
 				form.reset();
 				setPeriod(EMPTY_PERIOD);
-				onSuccess();
 				onOpenChange(false);
-			},
-			onError: (err) => {
-				toast.error(getErrorMessage(err));
 			},
 		}),
 	);
 
 	return (
-		<AdminCreateDialog title="Tambah tryout" open={open} onOpenChange={onOpenChange}>
+		<AdminCreateDialog
+			title="Tambah tryout"
+			open={open}
+			onOpenChange={(nextOpen) => {
+				if (!nextOpen) createMutation.reset();
+				onOpenChange(nextOpen);
+			}}
+		>
 			<form.AppForm>
 				<form.Form className="flex min-h-0 flex-1 flex-col">
 					<DialogBody>
@@ -92,7 +97,8 @@ export function AddTryoutDialog({
 					</DialogBody>
 
 					<DialogFooter>
-						<form.SubmitButton>Tambah tryout</form.SubmitButton>
+						<ActionError error={createMutation.error} />
+						<form.SubmitButton isDone={isDone}>Tambah tryout</form.SubmitButton>
 					</DialogFooter>
 				</form.Form>
 			</form.AppForm>

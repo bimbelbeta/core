@@ -11,6 +11,7 @@ import {
 } from "@/components/admin/admin-page";
 import { UnsavedChangesDialog, UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
+import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DialogBody, DialogFooter } from "@/components/ui/dialog";
@@ -18,9 +19,9 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TagInput } from "@/components/ui/tag-input";
-import { toast } from "@/components/ui/toast";
 import { ToolbarButton } from "@/components/ui/toolbar";
 import { Typography } from "@/components/ui/typography";
+import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { hasTiptapContent, isRecord } from "@/lib/content-text";
 import type { BodyOutputs } from "@/lib/orpc";
@@ -30,6 +31,7 @@ import { ChoicesEditor } from "./choices-editor";
 import { QuestionTypeSwitcher } from "./question-type-switcher";
 import { CHOICE_CODES } from "./types";
 import type { Choice } from "./types";
+import { UnattachedQuestionDialog } from "./unattached-question-dialog";
 
 /** The save button sits at the top, so on a phone the message can be below the screen. */
 function scrollToError(element: HTMLElement | null) {
@@ -57,6 +59,8 @@ interface QuestionFormProps {
 	initialType?: QuestionType;
 	initialChoices?: Choice[];
 	subtestId?: number;
+	/** Shown under the title when adding to the subtest affects more than the subtest itself. */
+	subtestNote?: string;
 	/** Renders only the body and footer, for a dialog that has its own header. */
 	inDialog?: boolean;
 	onSuccess: () => void;
@@ -124,6 +128,7 @@ function AnswerEditorSection({
 function QuestionFormLayout({
 	questionId,
 	subtestId,
+	subtestNote,
 	inDialog,
 	onBack,
 	actions,
@@ -131,6 +136,7 @@ function QuestionFormLayout({
 }: {
 	questionId?: number;
 	subtestId?: number;
+	subtestNote?: string;
 	inDialog?: boolean;
 	onBack: () => void;
 	actions: React.ReactNode;
@@ -140,7 +146,9 @@ function QuestionFormLayout({
 		return (
 			<>
 				<DialogBody variant="plain">{children}</DialogBody>
-				<DialogFooter className="flex-row *:flex-1 sm:*:flex-none">{actions}</DialogFooter>
+				<DialogFooter className="flex-row flex-wrap *:flex-1 max-sm:*:data-[slot=action-error]:order-first max-sm:*:data-[slot=action-error]:basis-full sm:*:flex-none">
+					{actions}
+				</DialogFooter>
 			</>
 		);
 	}
@@ -156,7 +164,8 @@ function QuestionFormLayout({
 				</Typography>
 				{!questionId && (
 					<Typography variant="body" tone="muted">
-						{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}
+						{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}{" "}
+						{subtestNote}
 					</Typography>
 				)}
 			</AdminPageHeader>
@@ -176,6 +185,7 @@ export function QuestionForm({
 	initialType = "multiple_choice",
 	initialChoices = BLANK_CHOICES,
 	subtestId,
+	subtestNote,
 	inDialog,
 	onSuccess,
 	onCancel,
@@ -198,7 +208,13 @@ export function QuestionForm({
 		if (nextType === "multiple_choice") setChoices(keepSingleCorrect);
 	};
 
-	const { createMutation, updateMutation } = useSaveQuestion({ subtestId, onSuccess });
+	const { createMutation, updateMutation, addQuestionToSubtestMutation, unattachedQuestionId } = useSaveQuestion({
+		subtestId,
+		onSuccess,
+	});
+	const [isCopied, showCopied] = useDone();
+	const [isPasted, showPasted] = useDone();
+	const [clipboardError, setClipboardError] = useState<string>();
 
 	const initialContent: Record<string, unknown> | undefined = isRecord(question?.content)
 		? question.content
@@ -268,6 +284,7 @@ export function QuestionForm({
 	};
 
 	const copyQuestion = async () => {
+		setClipboardError(undefined);
 		const { content, discussion, essayCorrectAnswer, tags } = form.state.values;
 		try {
 			await navigator.clipboard.writeText(
@@ -280,19 +297,20 @@ export function QuestionForm({
 					choices: choices.map((choice) => ({ content: choice.content, isCorrect: choice.isCorrect })),
 				}),
 			);
-			toast.success("Soal berhasil disalin");
+			void showCopied("Soal disalin");
 		} catch {
-			toast.error("Gagal menyalin soal ke clipboard");
+			setClipboardError("Soal belum disalin. Izinkan akses clipboard di browser lalu coba lagi.");
 		}
 	};
 
 	const pasteQuestion = async () => {
+		setClipboardError(undefined);
 		const snapshot = await navigator.clipboard
 			.readText()
 			.then(parseQuestionSnapshot)
 			.catch(() => undefined);
 		if (!snapshot) {
-			toast.error("Tidak ada soal untuk ditempel. Salin soal terlebih dahulu.");
+			setClipboardError("Tidak ada soal untuk ditempel. Salin soal dulu.");
 			return;
 		}
 		const pastedAt = Date.now();
@@ -308,7 +326,7 @@ export function QuestionForm({
 		form.setFieldValue("discussion", snapshot.discussion);
 		form.setFieldValue("essayCorrectAnswer", snapshot.essayCorrectAnswer);
 		form.setFieldValue("tags", snapshot.tags);
-		toast.success("Soal berhasil ditempel");
+		void showPasted("Soal ditempel");
 	};
 
 	const essayField = (
@@ -342,10 +360,12 @@ export function QuestionForm({
 		<QuestionFormLayout
 			questionId={question?.id}
 			subtestId={subtestId}
+			subtestNote={subtestNote}
 			inDialog={inDialog}
 			onBack={handleCancel}
 			actions={
 				<>
+					<ActionError error={question ? updateMutation.error : createMutation.error} />
 					<Button type="button" variant="outline" size="xs" onClick={handleCancel}>
 						Batal
 					</Button>
@@ -357,6 +377,17 @@ export function QuestionForm({
 		>
 			<UnsavedChangesGuard hasChanges={hasChanges} />
 			<UnsavedChangesDialog open={isDiscardOpen} onKeepEditing={() => setIsDiscardOpen(false)} onDiscard={onCancel} />
+			{subtestId !== undefined && unattachedQuestionId !== undefined && (
+				<UnattachedQuestionDialog
+					questionId={unattachedQuestionId}
+					error={addQuestionToSubtestMutation.error}
+					isRetrying={addQuestionToSubtestMutation.isPending}
+					onRetry={() =>
+						addQuestionToSubtestMutation.mutate({ subtestId, questionId: unattachedQuestionId }, { onSuccess })
+					}
+					onClose={onSuccess}
+				/>
+			)}
 			<form.AppForm>
 				<form.Form id="question-form" className="flex flex-col gap-5">
 					<Card variant="panel">
@@ -375,17 +406,27 @@ export function QuestionForm({
 										<TiptapSimpleEditor
 											label="Konten soal"
 											content={field.state.value}
-											onChange={(content) => field.handleChange(content)}
+											onChange={(content) => {
+												setClipboardError(undefined);
+												field.handleChange(content);
+											}}
 											toolbarActions={
 												<>
-													<ToolbarButton variant="ghost" size="xs" onClick={() => void copyQuestion()}>
-														<CopyIcon />
+													<ToolbarButton
+														size="xs"
+														onClick={() => void copyQuestion()}
+														render={<Button variant="ghost" size="xs" icon={<CopyIcon />} isDone={isCopied} />}
+													>
 														Salin soal
 													</ToolbarButton>
-													<ToolbarButton variant="ghost" size="xs" onClick={() => void pasteQuestion()}>
-														<ClipboardTextIcon />
+													<ToolbarButton
+														size="xs"
+														onClick={() => void pasteQuestion()}
+														render={<Button variant="ghost" size="xs" icon={<ClipboardTextIcon />} isDone={isPasted} />}
+													>
 														Tempel soal
 													</ToolbarButton>
+													<ActionError error={clipboardError} />
 												</>
 											}
 										/>

@@ -1,7 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
-import { toast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 
 export function DeleteStudyProgramConfirm({
@@ -15,12 +13,10 @@ export function DeleteStudyProgramConfirm({
 
 	const deleteStudyProgram = useMutation(
 		orpc.admin.university.studyPrograms.remove.mutationOptions({
-			onSuccess: () => {
-				if (program) toast.success(`${program.name} dihapus dari semua universitas`);
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
+			onSuccess: async () => {
+				await queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
 				onClose();
 			},
-			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
 	);
 
