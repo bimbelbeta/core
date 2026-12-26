@@ -33,6 +33,7 @@ import { formatRupiah, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AddProgramDialog } from "./-components/add-program-dialog";
+import { DeleteStudyProgramConfirm } from "./-components/delete-study-program-confirm";
 import { EditProgramDialog } from "./-components/edit-program-dialog";
 import type { UniversityProgram } from "./-components/edit-program-dialog";
 import { EditUniversityDialog } from "./-components/edit-university-dialog";
@@ -69,19 +70,6 @@ function RouteComponent() {
 				}
 				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
 				setUnlinkingProgram(null);
-			},
-			onError: (err) => toast.error(getErrorMessage(err)),
-		}),
-	);
-
-	const deleteStudyProgram = useMutation(
-		orpc.admin.university.studyPrograms.remove.mutationOptions({
-			onSuccess: () => {
-				if (deletingStudyProgram) {
-					toast.success(`${deletingStudyProgram.name} dihapus dari semua universitas`);
-				}
-				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
-				setDeletingStudyProgram(null);
 			},
 			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
@@ -310,18 +298,7 @@ function RouteComponent() {
 				}}
 			/>
 
-			<AdminDeleteConfirm
-				open={deletingStudyProgram !== null}
-				onOpenChange={(open) => {
-					if (!open) setDeletingStudyProgram(null);
-				}}
-				title={deletingStudyProgram ? `Hapus “${deletingStudyProgram.name}” secara permanen?` : "Hapus program studi?"}
-				description="Program studi ini akan dihapus dari daftar utama dan dari semua universitas yang menautkannya, beserta seluruh data passing grade tahunannya. Tindakan ini tidak dapat dibatalkan."
-				confirmLabel="Hapus program studi"
-				onConfirm={async () => {
-					if (deletingStudyProgram) await deleteStudyProgram.mutateAsync({ id: deletingStudyProgram.id });
-				}}
-			/>
+			<DeleteStudyProgramConfirm program={deletingStudyProgram} onClose={() => setDeletingStudyProgram(null)} />
 		</AdminPageRoot>
 	);
 }
