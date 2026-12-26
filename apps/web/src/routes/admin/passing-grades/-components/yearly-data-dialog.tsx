@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import {
 	AdminTable,
+	AdminTableActionsCell,
 	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
@@ -228,7 +229,7 @@ function YearlyDataRow({ yearlyData, actions }: YearlyDataRowProps) {
 					<div className="tabular-nums">{value}</div>
 				</AdminTableCell>
 			))}
-			<AdminTableCell className="text-right">{actions ?? <div className="h-8" />}</AdminTableCell>
+			<AdminTableActionsCell>{actions ?? <div className="h-8" />}</AdminTableActionsCell>
 		</AdminTableRow>
 	);
 }

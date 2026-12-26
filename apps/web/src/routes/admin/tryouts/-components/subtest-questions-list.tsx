@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { extractTextFromTiptap } from "@/lib/content-text";
+import { openInDialog } from "@/lib/open-in-dialog";
 import type { BodyOutputs } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 
@@ -154,11 +155,7 @@ export function SubtestQuestionsList({
 										to="/admin/questions/$questionId"
 										params={{ questionId: item.id.toString() }}
 										search={{ tryoutId, subtestId }}
-										onClick={(event) => {
-											if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-											event.preventDefault();
-											onOpen(item.id);
-										}}
+										onClick={(event) => openInDialog(event, () => onOpen(item.id))}
 										className="line-clamp-2 hover:underline"
 									>
 										{getPreview(item)}

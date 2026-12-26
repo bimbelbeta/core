@@ -1,10 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
-import { AdminTableCell, AdminTableRow } from "@/components/admin/admin-table";
+import {
+	AdminDeleteConfirm,
+	AdminRowActions,
+	AdminRowDeleteItem,
+	AdminRowLinkItem,
+} from "@/components/admin/admin-row-actions";
+import { AdminTableActionsCell, AdminTableCell, AdminTableRow } from "@/components/admin/admin-table";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { toast } from "@/components/ui/toast";
@@ -68,13 +72,13 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 			<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap sm:table-cell">
 				{question.createdAt ? formatDateMedium(new Date(question.createdAt)) : "—"}
 			</AdminTableCell>
-			<AdminTableCell className="relative z-10 text-right align-top">
+			<AdminTableActionsCell>
 				<AdminRowActions label={`Aksi untuk soal ${question.id}`}>
-					<DropdownMenuItem
+					<AdminRowLinkItem
 						render={<Link to="/admin/questions/$questionId" params={{ questionId: question.id.toString() }} />}
 					>
 						Buka soal
-					</DropdownMenuItem>
+					</AdminRowLinkItem>
 					<AdminRowDeleteItem onSelect={() => setDeleteOpen(true)}>Hapus soal</AdminRowDeleteItem>
 				</AdminRowActions>
 				<AdminDeleteConfirm
@@ -86,7 +90,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 						await deleteMutation.mutateAsync({ id: question.id });
 					}}
 				/>
-			</AdminTableCell>
+			</AdminTableActionsCell>
 		</AdminTableRow>
 	);
 }

@@ -1,10 +1,11 @@
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
-import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
+import { AdminRowActions, AdminRowDeleteItem, AdminRowLinkItem } from "@/components/admin/admin-row-actions";
 import { AdminChip, AdminMeta } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsCell,
 	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
@@ -106,7 +107,7 @@ export function ProductsListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-11/20 lg:w-9/25">Nama</AdminTableHead>
+							<AdminTableHead>Nama</AdminTableHead>
 							<AdminTableHead className="hidden w-4/25 lg:table-cell">Varian</AdminTableHead>
 							<AdminTableHead className="w-3/10 text-right lg:w-7/50">Harga</AdminTableHead>
 							<AdminTableHead className="hidden w-4/25 lg:table-cell">Tipe</AdminTableHead>
@@ -176,13 +177,13 @@ export function ProductsListPage() {
 											{product.updatedAt ? formatDateMedium(new Date(product.updatedAt)) : "—"}
 										</AdminTableCell>
 
-										<AdminTableCell className="relative z-10 text-right">
+										<AdminTableActionsCell>
 											<AdminRowActions label={`Aksi untuk ${product.name}`}>
-												<DropdownMenuItem
+												<AdminRowLinkItem
 													render={<Link to="/admin/products/$productId" params={{ productId: product.id }} />}
 												>
 													Buka produk
-												</DropdownMenuItem>
+												</AdminRowLinkItem>
 												{isDeleted ? (
 													<DropdownMenuItem onSelect={() => setRestoreProductId(product.id)}>
 														<ArrowCounterClockwiseIcon className="size-4" /> Pulihkan produk
@@ -193,7 +194,7 @@ export function ProductsListPage() {
 													</AdminRowDeleteItem>
 												)}
 											</AdminRowActions>
-										</AdminTableCell>
+										</AdminTableActionsCell>
 									</AdminTableRow>
 								);
 							})}
