@@ -21,7 +21,7 @@ export type UniversityProgramData = {
 	tuition?: number;
 	capacity?: number;
 	accreditation?: string;
-	averageScore?: number;
+	averageScore: number;
 };
 
 const universityDetailColumns = {
@@ -393,7 +393,7 @@ export function createUniversityRepository(client: DbClient) {
 					tuition: data.tuition ?? null,
 					capacity: data.capacity ?? null,
 					accreditation: data.accreditation ?? null,
-					averageScore: data.averageScore ?? 500,
+					averageScore: data.averageScore,
 				})
 				.returning();
 			return row;

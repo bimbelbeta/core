@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/toast";
 import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import { categoryOptions } from "./program-fields";
 
 interface CreateProgramTabProps {
 	onProgramCreate: (program: { id: number; name: string }) => void;
@@ -27,11 +28,6 @@ const defaultValues: typeof programSchema.infer = {
 	description: "",
 	category: "SAINTEK",
 };
-
-const categoryOptions = [
-	{ value: "SAINTEK", label: "SAINTEK" },
-	{ value: "SOSHUM", label: "SOSHUM" },
-];
 
 export function CreateProgramTab({ onProgramCreate }: CreateProgramTabProps) {
 	const form = useAppForm({

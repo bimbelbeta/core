@@ -20,14 +20,14 @@ export const adminStudyProgramsContract = {
 		.output(StudyProgramSchema),
 	create: oc
 		.route({ path: "/admin/study-programs", method: "POST", tags: ["Admin - Study Programs"] })
-		.input(type({ name: "string", slug: "string", description: "string?", category: StudyProgramCategorySchema }))
+		.input(type({ name: "string >= 1", slug: "string", description: "string?", category: StudyProgramCategorySchema }))
 		.output(type({ message: "string", id: "number" })),
 	update: oc
 		.route({ path: "/admin/study-programs/{id}", method: "PATCH", tags: ["Admin - Study Programs"] })
 		.input(
 			type({
 				id: "number",
-				name: "string?",
+				"name?": "string >= 1",
 				slug: "string?",
 				description: "string?",
 				"category?": StudyProgramCategorySchema,

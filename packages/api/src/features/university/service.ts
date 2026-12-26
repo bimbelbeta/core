@@ -110,11 +110,11 @@ export function createUniversityService({ universityRepository }: UniversityServ
 			id: number;
 			name?: string;
 			slug?: string;
-			logo?: string;
-			description?: string;
-			location?: string;
-			website?: string;
-			rank?: number;
+			logo?: string | null;
+			description?: string | null;
+			location?: string | null;
+			website?: string | null;
+			rank?: number | null;
 			isActive?: boolean;
 		}) {
 			const { id, ...fields } = input;

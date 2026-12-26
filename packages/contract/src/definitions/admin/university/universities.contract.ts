@@ -43,13 +43,13 @@ export const adminUniversitiesContract = {
 		.input(
 			type({
 				id: "number",
-				name: "string?",
+				"name?": "string >= 1",
 				slug: "string?",
-				logo: "string?",
-				description: "string?",
-				location: "string?",
-				website: "string?",
-				rank: "number?",
+				logo: "string | null?",
+				description: "string | null?",
+				location: "string | null?",
+				website: "string | null?",
+				rank: "number | null?",
 				isActive: "boolean?",
 			}),
 		)

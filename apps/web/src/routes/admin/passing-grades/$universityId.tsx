@@ -1,3 +1,4 @@
+import { CalendarBlankIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -22,6 +23,8 @@ import {
 } from "@/components/admin/admin-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
@@ -31,6 +34,9 @@ import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AddProgramDialog } from "./-components/add-program-dialog";
 import { EditProgramDialog } from "./-components/edit-program-dialog";
+import type { UniversityProgram } from "./-components/edit-program-dialog";
+import { EditUniversityDialog } from "./-components/edit-university-dialog";
+import { YearlyDataDialog } from "./-components/yearly-data-dialog";
 
 export const Route = createFileRoute("/admin/passing-grades/$universityId")({
 	staticData: {
@@ -45,28 +51,21 @@ function RouteComponent() {
 	const universityId = parseRouteParamToNumber(rawUniversityId);
 	const queryClient = useQueryClient();
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-	type ProgramData = {
-		id: number;
-		studyProgram: {
-			id: number;
-			name: string;
-			category: string | null;
-		};
-		tuition: number | null;
-		capacity: number | null;
-		accreditation: string | null;
-		averageScore: number | null;
-		isActive: boolean;
-	};
-	const [editProgram, setEditProgram] = useState<ProgramData | null>(null);
+	const [editProgram, setEditProgram] = useState<UniversityProgram | null>(null);
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-	const [deleteProgramId, setDeleteProgramId] = useState<number | null>(null);
+	const [yearlyDataProgramId, setYearlyDataProgramId] = useState<number | null>(null);
+	const [isYearlyDataDialogOpen, setIsYearlyDataDialogOpen] = useState(false);
+	const [deletingProgram, setDeletingProgram] = useState<UniversityProgram | null>(null);
+	const openEditDialog = (program: UniversityProgram) => {
+		setEditProgram(program);
+		setIsEditDialogOpen(true);
+	};
 	const deleteProgram = useMutation(
 		orpc.admin.university.universityPrograms.remove.mutationOptions({
 			onSuccess: () => {
 				toast.success("Program studi berhasil dihapus");
 				void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
-				setDeleteProgramId(null);
+				setDeletingProgram(null);
 			},
 			onError: (err) => toast.error(getErrorMessage(err)),
 		}),
@@ -95,7 +94,10 @@ function RouteComponent() {
 		}),
 	);
 
-	const programs = programsQuery.data;
+	const [search, setSearch] = useState("");
+	const programs = programsQuery.data?.items.filter((program) =>
+		program.studyProgram.name.toLowerCase().includes(search.trim().toLowerCase()),
+	);
 
 	if (isUniversityLoading) {
 		return (
@@ -140,15 +142,18 @@ function RouteComponent() {
 		<AdminPageRoot>
 			<AdminPageHeader
 				actions={
-					<AddProgramDialog
-						universityId={universityId}
-						onSuccess={() => {
-							setIsAddDialogOpen(false);
-							void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
-						}}
-						open={isAddDialogOpen}
-						onOpenChange={setIsAddDialogOpen}
-					/>
+					<>
+						<EditUniversityDialog universityId={universityId} />
+						<AddProgramDialog
+							universityId={universityId}
+							onSuccess={() => {
+								setIsAddDialogOpen(false);
+								void queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
+							}}
+							open={isAddDialogOpen}
+							onOpenChange={setIsAddDialogOpen}
+						/>
+					</>
 				}
 			>
 				<AdminBackLink to="/admin/passing-grades">Kembali ke passing grade</AdminBackLink>
@@ -160,6 +165,7 @@ function RouteComponent() {
 
 			<AdminPageContent>
 				<AdminSection title="Program studi">
+					<SearchInput value={search} onChange={setSearch} debounceMs={0} placeholder="Cari program studi..." />
 					<AdminTableRoot>
 						<AdminTable className="table-fixed">
 							<AdminTableHeader>
@@ -177,21 +183,25 @@ function RouteComponent() {
 								isError={programsQuery.isLoadingError}
 								error={programsQuery.error}
 								onRetry={programsQuery.refetch}
-								isEmpty={programs?.items.length === 0}
-								emptyMessage="Belum ada program studi yang ditautkan"
+								isEmpty={programs?.length === 0}
+								emptyMessage={search ? "Tidak ada program studi yang cocok" : "Belum ada program studi yang ditautkan"}
+								emptyAction={
+									search && (
+										<Button variant="outline" size="xs" onClick={() => setSearch("")}>
+											Hapus pencarian
+										</Button>
+									)
+								}
 								columns={8}
 							>
-								{programs?.items.map((prog) => (
+								{programs?.map((prog) => (
 									<AdminTableRow key={prog.id}>
 										<AdminTableCell className="whitespace-normal">
 											<Button
 												type="button"
 												variant="link"
 												size="none"
-												onClick={() => {
-													setEditProgram(prog);
-													setIsEditDialogOpen(true);
-												}}
+												onClick={() => openEditDialog(prog)}
 												className="text-left whitespace-normal after:absolute after:inset-0 active:scale-none"
 											>
 												{prog.studyProgram.name}
@@ -225,7 +235,20 @@ function RouteComponent() {
 										</AdminTableCell>
 										<AdminTableCell className="relative z-10 text-right">
 											<AdminRowActions label={`Aksi program studi ${prog.studyProgram.name}`}>
-												<AdminRowDeleteItem onSelect={() => setDeleteProgramId(prog.id)}>Hapus</AdminRowDeleteItem>
+												<DropdownMenuItem onSelect={() => openEditDialog(prog)}>
+													<PencilSimpleIcon className="size-4" /> Edit program studi
+												</DropdownMenuItem>
+												<DropdownMenuItem
+													onSelect={() => {
+														setYearlyDataProgramId(prog.id);
+														setIsYearlyDataDialogOpen(true);
+													}}
+												>
+													<CalendarBlankIcon className="size-4" /> Data tahunan
+												</DropdownMenuItem>
+												<AdminRowDeleteItem onSelect={() => setDeletingProgram(prog)}>
+													Hapus program studi
+												</AdminRowDeleteItem>
 											</AdminRowActions>
 										</AdminTableCell>
 									</AdminTableRow>
@@ -243,17 +266,23 @@ function RouteComponent() {
 				onOpenChange={setIsEditDialogOpen}
 			/>
 
-			<AdminDeleteConfirm
-				open={deleteProgramId !== null}
-				onOpenChange={(open) => {
-					if (!open) setDeleteProgramId(null);
-				}}
-				title="Hapus program studi?"
-				description="Program studi ini akan dihapus dari universitas. Kamu tidak dapat membatalkan tindakan ini."
-				onConfirm={async () => {
-					if (deleteProgramId !== null) await deleteProgram.mutateAsync({ id: deleteProgramId });
-				}}
+			<YearlyDataDialog
+				universityProgramId={yearlyDataProgramId}
+				open={isYearlyDataDialogOpen}
+				onOpenChange={setIsYearlyDataDialogOpen}
 			/>
+
+			{deletingProgram && (
+				<AdminDeleteConfirm
+					open
+					onOpenChange={(open) => !open && setDeletingProgram(null)}
+					title={`Hapus “${deletingProgram.studyProgram.name}”?`}
+					description={`Program studi ini akan dihapus dari ${university.name}. Kamu tidak dapat membatalkan tindakan ini.`}
+					onConfirm={async () => {
+						await deleteProgram.mutateAsync({ id: deletingProgram.id });
+					}}
+				/>
+			)}
 		</AdminPageRoot>
 	);
 }

@@ -1,15 +1,19 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { useState } from "react";
-import { AdminFieldRow } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { DialogBody, DialogFooter } from "@/components/ui/dialog";
-import { NumberInput } from "@/components/ui/number-input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
+import { useAppForm } from "@/hooks/use-app-form";
 import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
+import {
+	NO_ACCREDITATION,
+	programDetailsDefaults,
+	programDetailsFieldMap,
+	ProgramDetailsFields,
+	programDetailsSchema,
+} from "./program-fields";
 
 interface ProgramDetailsStepProps {
 	universityId: number;
@@ -20,12 +24,7 @@ interface ProgramDetailsStepProps {
 }
 
 export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack, summary }: ProgramDetailsStepProps) {
-	const [tuition, setTuition] = useState<number | null>(null);
-	const [capacity, setCapacity] = useState<number | null>(null);
-	const [accreditation, setAccreditation] = useState("");
-	const [averageScore, setAverageScore] = useState<number | null>(null);
-
-	const { mutate: linkProgram, isPending: isLinking } = useMutation(
+	const linkProgram = useMutation(
 		orpc.admin.university.universityPrograms.create.mutationOptions({
 			onSuccess: () => {
 				toast.success("Program studi berhasil ditambahkan ke universitas");
@@ -37,65 +36,40 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack,
 		}),
 	);
 
-	const handleSubmit = () => {
-		linkProgram({
-			universityId,
-			studyProgramId: programId,
-			tuition: tuition ?? undefined,
-			capacity: capacity ?? undefined,
-			accreditation: accreditation || undefined,
-			averageScore: averageScore ?? undefined,
-		});
-	};
+	const form = useAppForm({
+		defaultValues: programDetailsDefaults,
+		onSubmit: async ({ value }) => {
+			if (value.averageScore === null) return;
+			await linkProgram.mutateAsync({
+				universityId,
+				studyProgramId: programId,
+				tuition: value.tuition ?? undefined,
+				capacity: value.capacity ?? undefined,
+				accreditation: value.accreditation === NO_ACCREDITATION ? undefined : value.accreditation,
+				averageScore: value.averageScore,
+			});
+		},
+		validators: {
+			onChange: programDetailsSchema,
+		},
+	});
 
 	return (
-		<>
-			<DialogBody>
-				{summary}
-				<AdminFieldRow label="Biaya (Rp)" optional>
-					<NumberInput id="tuition" min={0} placeholder="5.000.000" value={tuition} onValueChange={setTuition} />
-				</AdminFieldRow>
+		<form.AppForm>
+			<form.Form className="flex min-h-0 flex-1 flex-col">
+				<DialogBody>
+					{summary}
+					<ProgramDetailsFields form={form} fields={programDetailsFieldMap} />
+				</DialogBody>
 
-				<AdminFieldRow label="Kapasitas" optional>
-					<NumberInput id="capacity" min={0} placeholder="100" value={capacity} onValueChange={setCapacity} />
-				</AdminFieldRow>
-
-				<AdminFieldRow label="Akreditasi" htmlFor="accreditation" optional>
-					<Select value={accreditation || undefined} onValueChange={setAccreditation}>
-						<SelectTrigger id="accreditation" className="w-full">
-							<SelectValue placeholder="Pilih..." />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="Unggul">Unggul</SelectItem>
-							<SelectItem value="A">A</SelectItem>
-							<SelectItem value="B">B</SelectItem>
-							<SelectItem value="C">C</SelectItem>
-							<SelectItem value="Baik Sekali">Baik Sekali</SelectItem>
-							<SelectItem value="Baik">Baik</SelectItem>
-						</SelectContent>
-					</Select>
-				</AdminFieldRow>
-
-				<AdminFieldRow label="Skor rata-rata" optional>
-					<NumberInput
-						id="averageScore"
-						min={0}
-						placeholder="500"
-						value={averageScore}
-						onValueChange={setAverageScore}
-					/>
-				</AdminFieldRow>
-			</DialogBody>
-
-			<DialogFooter className="flex-row justify-between">
-				<Button size="xs" variant="outline" onClick={onBack} className="mr-auto">
-					<ArrowLeftIcon className="size-3.5" />
-					Kembali
-				</Button>
-				<Button size="xs" isPending={isLinking} onClick={handleSubmit}>
-					Tambah program studi
-				</Button>
-			</DialogFooter>
-		</>
+				<DialogFooter className="flex-row justify-between">
+					<Button type="button" size="xs" variant="outline" onClick={onBack} className="mr-auto">
+						<ArrowLeftIcon className="size-3.5" />
+						Kembali
+					</Button>
+					<form.SubmitButton>Tambah program studi</form.SubmitButton>
+				</DialogFooter>
+			</form.Form>
+		</form.AppForm>
 	);
 }
