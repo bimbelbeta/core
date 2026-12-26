@@ -6,10 +6,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useState } from "react";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
-import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
+import { AdminRowActions, AdminRowDeleteItem, AdminRowLinkItem } from "@/components/admin/admin-row-actions";
 import { AdminChip } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsCell,
 	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
@@ -242,7 +243,7 @@ function ClassesTableContent({
 			<AdminTableRoot>
 				<AdminTable className="table-fixed">
 					<AdminTableHeader>
-						<AdminTableHead className="w-1/2 lg:w-13/25">Kelas</AdminTableHead>
+						<AdminTableHead>Kelas</AdminTableHead>
 						<AdminTableHead className="w-1/5 text-right lg:w-3/25">Konten</AdminTableHead>
 						<AdminTableHead className="w-3/20 text-right lg:w-3/25">Soal</AdminTableHead>
 						<AdminTableHead className="hidden w-9/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
@@ -324,25 +325,23 @@ function SubjectRow({
 			<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 				{formatDateMedium(new Date(subject.updatedAt))}
 			</AdminTableCell>
-			<AdminTableCell className="relative z-10 text-right">
-				<div className="flex items-center justify-end">
-					<AdminRowActions label={`Aksi untuk ${subject.name}`}>
-						<DropdownMenuItem
-							render={<Link to="/admin/classes/$subjectId" params={{ subjectId: subject.id.toString() }} />}
-						>
-							Buka kelas
-						</DropdownMenuItem>
-						{isAdmin && (
-							<>
-								<DropdownMenuItem onSelect={onEdit}>
-									<PencilSimpleIcon className="size-4" /> Edit kelas
-								</DropdownMenuItem>
-								<AdminRowDeleteItem onSelect={onDelete}>Hapus kelas</AdminRowDeleteItem>
-							</>
-						)}
-					</AdminRowActions>
-				</div>
-			</AdminTableCell>
+			<AdminTableActionsCell>
+				<AdminRowActions label={`Aksi untuk ${subject.name}`}>
+					<AdminRowLinkItem
+						render={<Link to="/admin/classes/$subjectId" params={{ subjectId: subject.id.toString() }} />}
+					>
+						Buka kelas
+					</AdminRowLinkItem>
+					{isAdmin && (
+						<>
+							<DropdownMenuItem onSelect={onEdit}>
+								<PencilSimpleIcon className="size-4" /> Edit kelas
+							</DropdownMenuItem>
+							<AdminRowDeleteItem onSelect={onDelete}>Hapus kelas</AdminRowDeleteItem>
+						</>
+					)}
+				</AdminRowActions>
+			</AdminTableActionsCell>
 		</AdminTableRow>
 	);
 }

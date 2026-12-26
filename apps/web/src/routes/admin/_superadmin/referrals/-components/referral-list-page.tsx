@@ -1,10 +1,11 @@
 import { CheckCircleIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
-import { AdminRowActions } from "@/components/admin/admin-row-actions";
+import { AdminRowActions, AdminRowLinkItem } from "@/components/admin/admin-row-actions";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsCell,
 	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
@@ -80,7 +81,7 @@ export function ReferralListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-17/50 lg:w-9/25">Kode</AdminTableHead>
+							<AdminTableHead>Kode</AdminTableHead>
 							<AdminTableHead className="w-7/25 lg:w-7/50">Status</AdminTableHead>
 							<AdminTableHead className="w-23/100 text-right lg:w-7/50">Dipakai</AdminTableHead>
 							<AdminTableHead className="hidden w-11/100 text-right lg:table-cell">Durasi</AdminTableHead>
@@ -129,21 +130,24 @@ export function ReferralListPage() {
 										<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 											{formatDateMedium(new Date(item.updatedAt))}
 										</AdminTableCell>
-										<AdminTableCell className="relative z-10 text-right">
+										<AdminTableActionsCell>
 											<AdminRowActions label={`Aksi untuk ${item.code}`}>
+												<AdminRowLinkItem render={<Link to="/admin/referrals/$codeId" params={{ codeId: item.id }} />}>
+													Buka kode
+												</AdminRowLinkItem>
 												<DropdownMenuItem onSelect={() => handleToggleStatus(item.id, !item.status)}>
 													{item.status ? (
 														<>
-															<ProhibitIcon className="size-4" /> Nonaktifkan
+															<ProhibitIcon className="size-4" /> Nonaktifkan kode
 														</>
 													) : (
 														<>
-															<CheckCircleIcon className="size-4" /> Aktifkan
+															<CheckCircleIcon className="size-4" /> Aktifkan kode
 														</>
 													)}
 												</DropdownMenuItem>
 											</AdminRowActions>
-										</AdminTableCell>
+										</AdminTableActionsCell>
 									</AdminTableRow>
 								);
 							})}

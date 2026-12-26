@@ -1,4 +1,4 @@
-import { CalendarBlankIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, LinkBreakIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -13,6 +13,7 @@ import { AdminDeleteConfirm, AdminRowActions, AdminRowDeleteItem } from "@/compo
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsCell,
 	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
@@ -179,14 +180,14 @@ function RouteComponent() {
 					<AdminTableRoot>
 						<AdminTable className="table-fixed">
 							<AdminTableHeader>
-								<AdminTableHead className="w-17/20 lg:w-auto">Program studi</AdminTableHead>
+								<AdminTableHead>Program studi</AdminTableHead>
 								<AdminTableHead className="hidden w-28 xl:table-cell">Kategori</AdminTableHead>
 								<AdminTableHead className="hidden w-36 text-right lg:table-cell">Skor rata-rata</AdminTableHead>
 								<AdminTableHead className="hidden w-32 text-right xl:table-cell">Biaya</AdminTableHead>
 								<AdminTableHead className="hidden w-24 text-right lg:table-cell">Kapasitas</AdminTableHead>
 								<AdminTableHead className="hidden w-28 lg:table-cell">Akreditasi</AdminTableHead>
 								<AdminTableHead className="hidden w-24 lg:table-cell">Status</AdminTableHead>
-								<AdminTableActionsHead className="lg:w-16" />
+								<AdminTableActionsHead />
 							</AdminTableHeader>
 							<AdminTableBody
 								isLoading={programsQuery.isPending}
@@ -243,7 +244,7 @@ function RouteComponent() {
 										<AdminTableCell className="hidden lg:table-cell">
 											<AdminStatusLabel status={prog.isActive ? "active" : "inactive"} />
 										</AdminTableCell>
-										<AdminTableCell className="relative z-10 text-right">
+										<AdminTableActionsCell>
 											<AdminRowActions label={`Aksi program studi ${prog.studyProgram.name}`}>
 												<DropdownMenuItem onSelect={() => openEditDialog(prog)}>
 													<PencilSimpleIcon className="size-4" /> Edit program studi
@@ -254,13 +255,14 @@ function RouteComponent() {
 														setIsYearlyDataDialogOpen(true);
 													}}
 												>
-													<CalendarBlankIcon className="size-4" /> Data tahunan
+													<CalendarBlankIcon className="size-4" /> Kelola data tahunan
 												</DropdownMenuItem>
-												<AdminRowDeleteItem
+												<DropdownMenuItem
+													variant="destructive"
 													onSelect={() => setUnlinkingProgram({ id: prog.id, name: prog.studyProgram.name })}
 												>
-													Lepas dari universitas
-												</AdminRowDeleteItem>
+													<LinkBreakIcon className="size-4" /> Lepas dari universitas
+												</DropdownMenuItem>
 												<AdminRowDeleteItem
 													onSelect={() =>
 														setDeletingStudyProgram({ id: prog.studyProgram.id, name: prog.studyProgram.name })
@@ -269,7 +271,7 @@ function RouteComponent() {
 													Hapus dari semua universitas
 												</AdminRowDeleteItem>
 											</AdminRowActions>
-										</AdminTableCell>
+										</AdminTableActionsCell>
 									</AdminTableRow>
 								))}
 							</AdminTableBody>

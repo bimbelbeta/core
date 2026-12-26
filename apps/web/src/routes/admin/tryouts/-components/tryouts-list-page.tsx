@@ -1,11 +1,12 @@
 import { TRYOUT_STATUSES } from "@bimbelbeta/contract/common/enums";
-import { ArrowsDownUpIcon } from "@phosphor-icons/react";
+import { ArrowsDownUpIcon, CopyIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
-import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
+import { AdminRowActions, AdminRowDeleteItem, AdminRowLinkItem } from "@/components/admin/admin-row-actions";
 import { AdminStatusLabel } from "@/components/admin/admin-status";
 import {
 	AdminTable,
+	AdminTableActionsCell,
 	AdminTableActionsHead,
 	AdminTableBody,
 	AdminTableCell,
@@ -114,7 +115,7 @@ export function TryoutsListPage() {
 				<AdminTableRoot>
 					<AdminTable className="table-fixed">
 						<AdminTableHeader>
-							<AdminTableHead className="w-3/5 lg:w-9/25">Tryout</AdminTableHead>
+							<AdminTableHead>Tryout</AdminTableHead>
 							<AdminTableHead className="w-1/4 lg:w-4/25">Status</AdminTableHead>
 							<AdminTableHead className="hidden w-21/50 text-right lg:table-cell">Diperbarui</AdminTableHead>
 							<AdminTableActionsHead />
@@ -158,15 +159,15 @@ export function TryoutsListPage() {
 									<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 										{tryout.updatedAt ? formatDateMedium(new Date(tryout.updatedAt)) : "—"}
 									</AdminTableCell>
-									<AdminTableCell className="relative z-10 text-right">
+									<AdminTableActionsCell>
 										<AdminRowActions label={`Aksi untuk ${tryout.title}`}>
-											<DropdownMenuItem
+											<AdminRowLinkItem
 												render={<Link to="/admin/tryouts/$tryoutId" params={{ tryoutId: tryout.id.toString() }} />}
 											>
 												Buka tryout
-											</DropdownMenuItem>
+											</AdminRowLinkItem>
 											<DropdownMenuItem disabled={isDuplicating} onSelect={() => handleDuplicate(tryout.id)}>
-												Duplikat tryout
+												<CopyIcon className="size-4" /> Duplikat tryout
 											</DropdownMenuItem>
 											<AdminRowDeleteItem onSelect={() => setDeleteDialogOpen(tryout.id)}>
 												Hapus tryout
@@ -177,7 +178,7 @@ export function TryoutsListPage() {
 											open={deleteDialogOpen === tryout.id}
 											onOpenChange={(open) => setDeleteDialogOpen(open ? tryout.id : null)}
 										/>
-									</AdminTableCell>
+									</AdminTableActionsCell>
 								</AdminTableRow>
 							))}
 						</AdminTableBody>
