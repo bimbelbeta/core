@@ -16,6 +16,10 @@ export const TryoutCategorySchema = type.enumerated(...TRYOUT_CATEGORIES);
 export type TryoutCategory = typeof TryoutCategorySchema.infer;
 
 export const TryoutStatusSchema = type.enumerated(...TRYOUT_STATUSES);
+
+export const ATTEMPT_STATUS_FILTERS = ["finished", "ongoing"] as const;
+export const AttemptStatusFilterSchema = type.enumerated(...ATTEMPT_STATUS_FILTERS);
+export type AttemptStatusFilter = typeof AttemptStatusFilterSchema.infer;
 export type TryoutStatus = typeof TryoutStatusSchema.infer;
 
 export const QuestionTypeSchema = type.enumerated(...QUESTION_TYPES);

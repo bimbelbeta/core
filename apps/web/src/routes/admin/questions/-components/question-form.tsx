@@ -14,7 +14,7 @@ import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { DialogBody, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { DialogBody, DialogFooter } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,8 +59,6 @@ interface QuestionFormProps {
 	initialType?: QuestionType;
 	initialChoices?: Choice[];
 	subtestId?: number;
-	/** Shown above the form when adding to the subtest affects more than the subtest itself. */
-	subtestNote?: string;
 	/** Renders only the body and footer, for a dialog that has its own header. */
 	inDialog?: boolean;
 	onSuccess: () => void;
@@ -127,14 +125,12 @@ function AnswerEditorSection({
 
 function QuestionFormLayout({
 	questionId,
-	subtestNote,
 	inDialog,
 	onBack,
 	actions,
 	children,
 }: {
 	questionId?: number;
-	subtestNote?: string;
 	inDialog?: boolean;
 	onBack: () => void;
 	actions: React.ReactNode;
@@ -143,10 +139,7 @@ function QuestionFormLayout({
 	if (inDialog) {
 		return (
 			<>
-				<DialogBody variant="plain">
-					{subtestNote && <DialogDescription>{subtestNote}</DialogDescription>}
-					{children}
-				</DialogBody>
+				<DialogBody variant="plain">{children}</DialogBody>
 				<DialogFooter className="flex-row flex-wrap *:flex-1 max-sm:*:data-[slot=action-error]:order-first max-sm:*:data-[slot=action-error]:basis-full sm:*:flex-none">
 					{actions}
 				</DialogFooter>
@@ -183,7 +176,6 @@ export function QuestionForm({
 	initialType = "multiple_choice",
 	initialChoices = BLANK_CHOICES,
 	subtestId,
-	subtestNote,
 	inDialog,
 	onSuccess,
 	onCancel,
@@ -357,7 +349,6 @@ export function QuestionForm({
 	return (
 		<QuestionFormLayout
 			questionId={question?.id}
-			subtestNote={subtestNote}
 			inDialog={inDialog}
 			onBack={handleCancel}
 			actions={

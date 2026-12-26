@@ -1,9 +1,10 @@
 import { tryout, tryoutAccessCode } from "@bimbelbeta/db/schema/tryout";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
-import { TryoutCategorySchema, TryoutStatusSchema } from "@/common/enums";
+import { AttemptStatusFilterSchema, TryoutCategorySchema, TryoutStatusSchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { TryoutAttemptBaseSchema, TryoutSubtestSchema } from "@/common/tryout";
+import { ReviewQuestionSchema } from "@/definitions/tryout.contract";
 import { oc } from "@/lib/contract-definition";
 
 const TryoutSchema = createSelectSchema(tryout)
@@ -36,7 +37,14 @@ const AccessCodeSchema = createSelectSchema(tryoutAccessCode)
 export const adminTryoutAttemptContract = {
 	list: oc
 		.route({ path: "/admin/tryouts/{id}/attempts", method: "GET", tags: ["Admin - Tryouts"] })
-		.input(type({ "...": PaginationInputSchema, id: "number" }))
+		.input(
+			type({
+				"...": PaginationInputSchema,
+				id: "number",
+				"search?": "string",
+				"status?": AttemptStatusFilterSchema,
+			}),
+		)
 		.output(
 			type({
 				items: type(
@@ -62,6 +70,24 @@ export const adminTryoutAttemptContract = {
 				pageInfo: PageInfoSchema,
 			}),
 		),
+	find: oc
+		.route({ path: "/admin/tryouts/{id}/attempts/{attemptId}", method: "GET", tags: ["Admin - Tryouts"] })
+		.input(type({ id: "number", attemptId: "number" }))
+		.output(
+			type({
+				attemptNumber: "number",
+				user: { name: "string", email: "string" },
+				finishedSubtests: type({ id: "number", name: "string", correctCount: "number", questionCount: "number" }, "[]"),
+			}),
+		),
+	review: oc
+		.route({
+			path: "/admin/tryouts/{id}/attempts/{attemptId}/subtests/{subtestId}/review",
+			method: "GET",
+			tags: ["Admin - Tryouts"],
+		})
+		.input(type({ id: "number", attemptId: "number", subtestId: "number" }))
+		.output(type({ questions: ReviewQuestionSchema.array() })),
 	export: oc
 		.route({ path: "/admin/tryouts/{id}/attempts/export", method: "GET", tags: ["Admin - Tryouts"] })
 		.input(type({ id: "number", "includeRetakes?": "boolean" }))

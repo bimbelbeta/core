@@ -1,6 +1,5 @@
 import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { isContentCompleted } from "./classes-constants";
@@ -17,9 +16,6 @@ interface ContentListProps {
 	subtestOrder?: number;
 	searchQuery?: string;
 	showCount?: boolean;
-	hasMore?: boolean;
-	isLoadingMore?: boolean;
-	onLoadMore?: () => void;
 }
 
 export function ContentList({
@@ -32,9 +28,6 @@ export function ContentList({
 	subtestOrder,
 	searchQuery,
 	showCount,
-	hasMore,
-	isLoadingMore,
-	onLoadMore,
 }: ContentListProps) {
 	return (
 		<div>
@@ -73,14 +66,6 @@ export function ContentList({
 							subtestOrder={subtestOrder}
 						/>
 					))}
-				</div>
-			)}
-
-			{hasMore && onLoadMore && (
-				<div className="flex justify-center pt-4">
-					<Button type="button" variant="outline" isPending={isLoadingMore} onClick={onLoadMore}>
-						Muat lebih banyak
-					</Button>
 				</div>
 			)}
 		</div>

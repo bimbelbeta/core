@@ -1,4 +1,4 @@
-import type { TryoutCategory, TryoutStatus } from "@bimbelbeta/contract/common/enums";
+import type { AttemptStatusFilter, TryoutCategory, TryoutStatus } from "@bimbelbeta/contract/common/enums";
 import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
@@ -107,7 +107,7 @@ export type UpdateSubtestInput = {
 
 export type ReorderSubtestsInput = { tryoutId: number; subtestIds: number[] };
 
-export type PaginatedByTryoutInput = { id: number; limit?: number; after?: string; before?: string };
+export type ListAttemptInput = PageInput & { id: number; search?: string; status?: AttemptStatusFilter };
 export type BySubtestInput = { subtestId: number };
 export type AddQuestionInput = { subtestId: number; questionId: number; order?: number };
 export type BulkQuestionsInput = { subtestId: number; questionIds: number[] };
@@ -281,6 +281,19 @@ export function createTryoutService({
 	async function getSubtestNames(subtestIds: number[]) {
 		const rows = await tryoutRepository.getSubtestNamesByIds(Array.from(new Set(subtestIds)));
 		return new Map(rows.map((row) => [row.id, row.name]));
+	}
+
+	async function getReviewQuestions(
+		attempt: { id: number; subtestAttempts: { subtestId: number; status: string }[] },
+		subtestId: number,
+	) {
+		const subtestAttempt = attempt.subtestAttempts.find((item) => item.subtestId === subtestId);
+		if (subtestAttempt?.status !== "finished") {
+			throw new DomainError("BAD_REQUEST", "Subtest belum selesai atau tidak ditemukan.");
+		}
+		return flattenReviewQuestions(
+			await tryoutRepository.getReviewSubtestQuestionsBySubtestIdAndAttemptId(subtestId, attempt.id),
+		);
 	}
 
 	async function finalizeAttempt(attemptId: number, now = new Date()): Promise<void> {
@@ -528,13 +541,15 @@ export function createTryoutService({
 			return updated;
 		},
 
-		async getAttempts(input: PaginatedByTryoutInput) {
+		async getAttempts(input: ListAttemptInput) {
 			const { limit, backward: isBackward, cursorOrderId, hasCursor } = decodeOrderIdPage(input, 10);
 
 			const rows = await tryoutRepository.getAttemptsWithUsersByTryoutId(input.id, {
 				limit,
 				backward: isBackward,
 				cursor: cursorOrderId,
+				search: input.search?.trim() || undefined,
+				status: input.status,
 			});
 			const { items: pagedItems, pageInfo } = buildOrderIdCursorPage(rows, limit, isBackward, hasCursor);
 
@@ -559,6 +574,35 @@ export function createTryoutService({
 				})),
 				pageInfo,
 			};
+		},
+
+		async getAttemptForAdmin(input: { id: number; attemptId: number }) {
+			const attempt = await tryoutRepository.getAttemptWithUserByIdAndTryoutId(input.attemptId, input.id);
+			if (!attempt) throw new DomainError("NOT_FOUND", "Percobaan tidak ditemukan");
+
+			const scores = await getExportSubtestScores(tryoutRepository, [attempt.id]);
+			const scoreBySubtestId = new Map(scores.map((score) => [score.subtestId, score]));
+			const finishedSubtestIds = new Set(
+				attempt.subtestAttempts.flatMap(({ subtestId, status }) => (status === "finished" ? [subtestId] : [])),
+			);
+
+			return {
+				attemptNumber: attempt.attemptNumber,
+				user: attempt.user,
+				finishedSubtests: attempt.subtests
+					.filter((subtest) => finishedSubtestIds.has(subtest.id))
+					.map((subtest) => ({
+						...subtest,
+						correctCount: scoreBySubtestId.get(subtest.id)?.correctCount ?? 0,
+						questionCount: scoreBySubtestId.get(subtest.id)?.questionCount ?? 0,
+					})),
+			};
+		},
+
+		async getAttemptReviewForAdmin(input: { id: number; attemptId: number; subtestId: number }) {
+			const attempt = await tryoutRepository.getAttemptWithUserByIdAndTryoutId(input.attemptId, input.id);
+			if (!attempt) throw new DomainError("NOT_FOUND", "Percobaan tidak ditemukan");
+			return { questions: await getReviewQuestions(attempt, input.subtestId) };
 		},
 
 		async exportAttempts(input: { id: number; includeRetakes?: boolean }) {
@@ -1238,17 +1282,11 @@ export function createTryoutService({
 			const attempt = await tryoutRepository.getAttemptForReviewByIdAndUserId(input.attemptId, caller.id);
 			if (!attempt) throw new DomainError("NOT_FOUND", "Gagal menemukan pengerjaan tryout.");
 
-			const subtestAttempt = attempt.subtestAttempts.find((sa) => sa.subtestId === input.subtestId);
-			if (subtestAttempt?.status !== "finished") {
-				throw new DomainError("BAD_REQUEST", "Subtest belum selesai atau tidak ditemukan.");
-			}
-
-			const [rows, subtestData] = await Promise.all([
-				tryoutRepository.getReviewSubtestQuestionsBySubtestIdAndAttemptId(input.subtestId, attempt.id),
+			const [questions, subtestData] = await Promise.all([
+				getReviewQuestions(attempt, input.subtestId),
 				tryoutRepository.getSubtestNameById(input.subtestId),
 			]);
 			if (!subtestData) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
-			const questions = flattenReviewQuestions(rows);
 
 			return {
 				tryout: attempt.tryout

@@ -38,10 +38,12 @@ export function QuestionReviewItem({
 	number,
 	question,
 	showVerdict = true,
+	answerLabel = "Jawaban kamu",
 }: {
 	number: number;
 	question: ReviewQuestion;
 	showVerdict?: boolean;
+	answerLabel?: string;
 }) {
 	const isCorrect = isAnsweredCorrectly(question);
 
@@ -64,7 +66,7 @@ export function QuestionReviewItem({
 					<TiptapRenderer content={question.content} />
 
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-						<UserAnswer question={question} isCorrect={isCorrect} />
+						<UserAnswer question={question} isCorrect={isCorrect} label={answerLabel} />
 						<AnswerKey question={question} />
 					</div>
 				</div>
@@ -133,7 +135,7 @@ function ReviewHeader({
 	);
 }
 
-function UserAnswer({ question, isCorrect }: { question: ReviewQuestion; isCorrect: boolean }) {
+function UserAnswer({ question, isCorrect, label }: { question: ReviewQuestion; isCorrect: boolean; label: string }) {
 	const selectedChoiceIds = new Set(
 		question.userAnswer.selectedChoiceIds ??
 			(question.userAnswer.selectedChoiceId === null ? [] : [question.userAnswer.selectedChoiceId]),
@@ -142,7 +144,7 @@ function UserAnswer({ question, isCorrect }: { question: ReviewQuestion; isCorre
 	return (
 		<div className="flex flex-col gap-3">
 			<Typography weight="medium" tone="muted">
-				Jawaban kamu
+				{label}
 			</Typography>
 			{question.type === "essay" ? (
 				<EssayAnswer answer={question.userAnswer.essayAnswer} isCorrect={isCorrect} />

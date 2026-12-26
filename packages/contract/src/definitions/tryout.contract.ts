@@ -45,7 +45,7 @@ const TryoutQuestionSchema = type({
 	userAnswer: UserAnswerSchema,
 });
 
-const ReviewQuestionSchema = type({
+export const ReviewQuestionSchema = type({
 	"...": ReviewQuestionBaseSchema,
 	discussion: "Record<string, unknown> | null",
 	choices: ChoiceWithAnswerSchema.array(),

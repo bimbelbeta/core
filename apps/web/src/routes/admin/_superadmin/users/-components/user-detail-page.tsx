@@ -42,7 +42,7 @@ export function UserDetailPage() {
 								Ubah role
 							</Button>
 							<Button variant="outline" size="xs" disabled>
-								Beri kredit
+								Tambah kredit
 							</Button>
 							<Button size="xs" disabled>
 								Beri premium
@@ -97,7 +97,7 @@ export function UserDetailPage() {
 							Ubah role
 						</Button>
 						<Button variant="outline" size="xs" onClick={() => setIsGrantCreditsDialogOpen(true)}>
-							Beri kredit
+							Tambah kredit
 						</Button>
 						<Button size="xs" onClick={() => setIsGrantPremiumDialogOpen(true)}>
 							Beri premium

@@ -393,6 +393,28 @@ export function createTryoutRepository(client: DbClient) {
 		});
 	}
 
+	async function getAttemptWithUserByIdAndTryoutId(attemptId: number, tryoutId: number) {
+		const attempt = await client.query.tryoutAttempt.findFirst({
+			columns: { id: true, attemptNumber: true },
+			where: { id: { eq: attemptId }, tryoutId: { eq: tryoutId } },
+			with: {
+				user: { columns: { name: true, email: true } },
+				subtestAttempts: { columns: { subtestId: true, status: true } },
+				tryout: {
+					columns: {},
+					with: {
+						subtests: {
+							orderBy: (subtests, { asc }) => [asc(subtests.order)],
+							columns: { id: true, name: true },
+						},
+					},
+				},
+			},
+		});
+		if (!attempt?.user || !attempt.tryout) return undefined;
+		return { ...attempt, user: attempt.user, subtests: attempt.tryout.subtests };
+	}
+
 	async function getSubtestNameById(subtestId: number): Promise<Pick<SubtestRow, "name"> | undefined> {
 		const [row] = await client
 			.select({ name: tryoutSubtest.name })
@@ -1003,7 +1025,19 @@ export function createTryoutRepository(client: DbClient) {
 	/** Best rank first. Attempts without a rank (unfinished, revoked, retakes) follow, oldest first. */
 	async function getAttemptsWithUsersByTryoutId(
 		tryoutId: number,
-		{ limit, backward, cursor }: { limit: number; backward: boolean; cursor?: { order: number; id: number } },
+		{
+			limit,
+			backward,
+			cursor,
+			search,
+			status,
+		}: {
+			limit: number;
+			backward: boolean;
+			cursor?: { order: number; id: number };
+			search?: string;
+			status?: AttemptRow["status"];
+		},
 	) {
 		const ranked = client.$with("ranked").as(
 			client
@@ -1037,6 +1071,13 @@ export function createTryoutRepository(client: DbClient) {
 			.where(
 				and(
 					eq(tryoutAttempt.tryoutId, tryoutId),
+					search
+						? or(
+								ilike(user.name, `%${escapeLikePattern(search)}%`),
+								ilike(user.email, `%${escapeLikePattern(search)}%`),
+							)
+						: undefined,
+					status ? eq(tryoutAttempt.status, status) : undefined,
 					cursor &&
 						(backward
 							? sql`(${order}, ${tryoutAttempt.id}) < (${cursor.order}, ${cursor.id})`
@@ -1656,6 +1697,7 @@ export function createTryoutRepository(client: DbClient) {
 		getFinishedAttemptResultByIdAndUserId,
 		getFinishedAttemptsByTryoutIdAndUserId,
 		getAttemptForReviewByIdAndUserId,
+		getAttemptWithUserByIdAndTryoutId,
 		getSubtestNameById,
 		getActiveSubtestQuestionsBySubtestIdAndAttemptId,
 		getReviewSubtestQuestionsBySubtestIdAndAttemptId,

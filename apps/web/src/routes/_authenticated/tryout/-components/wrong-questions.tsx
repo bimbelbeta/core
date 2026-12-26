@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { LoadMore } from "@/components/shared/load-more";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -65,18 +66,6 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 		}),
 		placeholderData: (previousData) => previousData,
 	});
-
-	const loadMoreRef = (element: HTMLDivElement | null) => {
-		if (!element) return;
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				if (entry?.isIntersecting) void wrongQuestions.fetchNextPage();
-			},
-			{ rootMargin: "400px" },
-		);
-		observer.observe(element);
-		return () => observer.disconnect();
-	};
 
 	const subtests = wrongQuestions.data?.pages[0]?.subtests ?? [];
 	const questions = wrongQuestions.data?.pages.flatMap((page) => page.items) ?? [];
@@ -152,22 +141,14 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 							</ol>
 						</section>
 					))}
-					{wrongQuestions.isFetchingNextPage ? (
+					<LoadMore query={wrongQuestions} errorTitle="Soal berikutnya gagal dimuat">
 						<ol className="flex flex-col gap-3" aria-hidden>
 							{Array.from({ length: 2 }).map((_, i) => (
 								// eslint-disable-next-line react/no-array-index-key -- skeleton items
 								<QuestionSkeleton key={i.toString()} number={questions.length + i + 1} />
 							))}
 						</ol>
-					) : wrongQuestions.isFetchNextPageError ? (
-						<ErrorState
-							title="Soal berikutnya gagal dimuat"
-							error={wrongQuestions.error}
-							onRetry={() => wrongQuestions.fetchNextPage()}
-						/>
-					) : (
-						wrongQuestions.hasNextPage && !wrongQuestions.isFetching && <div ref={loadMoreRef} />
-					)}
+					</LoadMore>
 				</>
 			)}
 		</Card>

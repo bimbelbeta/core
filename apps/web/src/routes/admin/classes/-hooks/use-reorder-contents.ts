@@ -10,7 +10,8 @@ export function useReorderContents(subjectId: number) {
 	const reorderMutation = useMutation(
 		orpc.admin.content.reorder.mutationOptions({
 			meta: saveStatusMeta,
-			onMutate: ({ items }) => {
+			onMutate: async ({ items }) => {
+				await queryClient.cancelQueries({ queryKey: subjectContentsOptions(subjectId, "").queryKey });
 				queryClient.setQueryData(subjectContentsOptions(subjectId, "").queryKey, (current) => {
 					if (!current) return current;
 					const itemById = new Map(current.pages.flatMap((page) => page.items).map((item) => [item.id, item]));

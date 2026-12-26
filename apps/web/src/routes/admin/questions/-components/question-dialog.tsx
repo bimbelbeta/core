@@ -3,7 +3,15 @@ import { skipToken, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+	Dialog,
+	DialogBody,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import { useSearchDialog } from "@/hooks/use-search-dialog";
 import { orpc } from "@/lib/orpc";
 import { QuestionDetail } from "./question-detail";
@@ -59,12 +67,12 @@ export function QuestionDialog({ questionIds, openId, showQuestion, subtest, sub
 							</div>
 						)}
 					</div>
+					{isCreating && subtestNote && <DialogDescription>{subtestNote}</DialogDescription>}
 				</DialogHeader>
 				{isCreating ? (
 					<QuestionForm
 						inDialog
 						subtestId={subtest?.subtestId}
-						subtestNote={subtestNote}
 						onSuccess={() => close(true)}
 						onCancel={() => close(true)}
 					/>
