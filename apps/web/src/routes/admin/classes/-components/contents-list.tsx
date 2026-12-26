@@ -10,6 +10,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { Item, ItemActions, ItemContent, ItemHeader, ItemTitle } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SortableHandle, SortableList } from "@/components/ui/sortable-list";
+import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { Typography } from "@/components/ui/typography";
 
 const CONTENT_LINKS = [
@@ -69,17 +70,24 @@ function ContentRow({
 	onDelete?: (item: ContentListItem) => void;
 }) {
 	const params = { subjectId: subjectId.toString(), contentId: item.id.toString() };
+	const firstLinkKey = CONTENT_LINKS.find(({ enabled }) => enabled(item))?.key ?? "video";
 
 	return (
-		<Item variant="outline" size="sm">
-			{canReorder && <SortableHandle variant="boxed" />}
+		<Item variant="outline" size="sm" className="relative">
+			{canReorder && <SortableHandle variant="boxed" className="relative z-10" />}
 			<span className="text-muted-foreground w-6 shrink-0 text-center text-sm font-medium tabular-nums">
 				{index + 1}
 			</span>
 			<ItemContent className="min-w-0">
 				<ItemHeader className="justify-start">
 					<ItemTitle className="min-w-0 flex-1">
-						<span className="truncate">{item.title}</span>
+						<Link
+							to={`/admin/classes/$subjectId/$contentId/${firstLinkKey}`}
+							params={params}
+							className={tableRowLinkClass}
+						>
+							{item.title}
+						</Link>
 					</ItemTitle>
 				</ItemHeader>
 				<div className="flex flex-wrap items-center gap-1.5">
@@ -89,6 +97,7 @@ function ContentRow({
 							<Badge
 								key={key}
 								variant={completed(item) ? "success" : "outline"}
+								className="relative z-10"
 								render={<Link to={`/admin/classes/$subjectId/$contentId/${key}`} params={params} />}
 							>
 								{label}
@@ -97,7 +106,7 @@ function ContentRow({
 					})}
 				</div>
 			</ItemContent>
-			<ItemActions>
+			<ItemActions className="relative z-10">
 				<AdminRowActions label={`Aksi untuk ${item.title}`}>
 					<DropdownMenuItem onSelect={() => onEdit?.(item)}>
 						<PencilSimpleIcon className="size-4" /> Edit judul

@@ -70,8 +70,9 @@ export async function toXlsxBlob(table: ExportCell[][]) {
 	return writeXlsxFile(table.map((row) => row.map(sanitizeCell))).toBlob();
 }
 
-export function attemptsExportFileName(tryoutId: number, date: Date, extension: "csv" | "xlsx") {
+export function attemptsExportFileName(tryoutTitle: string, date: Date, extension: "csv" | "xlsx") {
 	const month = String(date.getMonth() + 1).padStart(2, "0");
 	const day = String(date.getDate()).padStart(2, "0");
-	return `Hasil_Tryout_${tryoutId}_${date.getFullYear()}${month}${day}.${extension}`;
+	const title = tryoutTitle.replaceAll(/[^\p{L}\p{N}]+/gu, "_").replaceAll(/^_|_$/g, "");
+	return `Hasil_${title}_${date.getFullYear()}${month}${day}.${extension}`;
 }
