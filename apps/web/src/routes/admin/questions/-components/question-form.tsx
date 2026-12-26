@@ -14,7 +14,7 @@ import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { DialogBody, DialogFooter } from "@/components/ui/dialog";
+import { DialogBody, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,7 +59,7 @@ interface QuestionFormProps {
 	initialType?: QuestionType;
 	initialChoices?: Choice[];
 	subtestId?: number;
-	/** Shown under the title when adding to the subtest affects more than the subtest itself. */
+	/** Shown above the form when adding to the subtest affects more than the subtest itself. */
 	subtestNote?: string;
 	/** Renders only the body and footer, for a dialog that has its own header. */
 	inDialog?: boolean;
@@ -127,7 +127,6 @@ function AnswerEditorSection({
 
 function QuestionFormLayout({
 	questionId,
-	subtestId,
 	subtestNote,
 	inDialog,
 	onBack,
@@ -135,7 +134,6 @@ function QuestionFormLayout({
 	children,
 }: {
 	questionId?: number;
-	subtestId?: number;
 	subtestNote?: string;
 	inDialog?: boolean;
 	onBack: () => void;
@@ -145,7 +143,10 @@ function QuestionFormLayout({
 	if (inDialog) {
 		return (
 			<>
-				<DialogBody variant="plain">{children}</DialogBody>
+				<DialogBody variant="plain">
+					{subtestNote && <DialogDescription>{subtestNote}</DialogDescription>}
+					{children}
+				</DialogBody>
 				<DialogFooter className="flex-row flex-wrap *:flex-1 max-sm:*:data-[slot=action-error]:order-first max-sm:*:data-[slot=action-error]:basis-full sm:*:flex-none">
 					{actions}
 				</DialogFooter>
@@ -156,16 +157,13 @@ function QuestionFormLayout({
 	return (
 		<AdminPageRoot className="max-w-none sm:gap-5">
 			<AdminPageHeader actions={actions}>
-				<AdminBackButton onClick={onBack}>
-					{questionId ? "Kembali ke soal" : subtestId ? "Kembali ke subtest" : "Kembali ke bank soal"}
-				</AdminBackButton>
+				<AdminBackButton onClick={onBack}>{questionId ? "Kembali ke soal" : "Kembali ke bank soal"}</AdminBackButton>
 				<Typography variant="title" weight="bold">
 					{questionId ? `Edit soal #${questionId}` : "Buat soal"}
 				</Typography>
 				{!questionId && (
 					<Typography variant="body" tone="muted">
-						{subtestId ? "Soal baru masuk ke bank soal dan subtest ini." : "Soal baru masuk ke bank soal."}{" "}
-						{subtestNote}
+						Soal baru masuk ke bank soal.
 					</Typography>
 				)}
 			</AdminPageHeader>
@@ -359,7 +357,6 @@ export function QuestionForm({
 	return (
 		<QuestionFormLayout
 			questionId={question?.id}
-			subtestId={subtestId}
 			subtestNote={subtestNote}
 			inDialog={inDialog}
 			onBack={handleCancel}

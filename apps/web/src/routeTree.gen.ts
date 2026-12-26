@@ -55,7 +55,6 @@ import { Route as AuthenticatedTryoutReviewAttemptIdSubtestIdRouteImport } from 
 import { Route as AdminClassesSubjectIdContentIdLatihanSoalRouteImport } from './routes/admin/classes/$subjectId/$contentId.latihan-soal'
 import { Route as AdminClassesSubjectIdContentIdNotesRouteImport } from './routes/admin/classes/$subjectId/$contentId.notes'
 import { Route as AdminClassesSubjectIdContentIdVideoRouteImport } from './routes/admin/classes/$subjectId/$contentId.video'
-import { Route as AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRouteImport } from './routes/admin/tryouts/$tryoutId/subtests/$subtestId.questions.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -313,12 +312,6 @@ const AdminClassesSubjectIdContentIdVideoRoute =
     path: '/video',
     getParentRoute: () => AdminClassesSubjectIdContentIdRoute,
   } as any)
-const AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRoute =
-  AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRouteImport.update({
-    id: '/tryouts/$tryoutId/subtests/$subtestId/questions/new',
-    path: '/tryouts/$tryoutId/subtests/$subtestId/questions/new',
-    getParentRoute: () => AdminRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -364,7 +357,6 @@ export interface FileRoutesByFullPath {
   '/admin/classes/$subjectId/$contentId/latihan-soal': typeof AdminClassesSubjectIdContentIdLatihanSoalRoute
   '/admin/classes/$subjectId/$contentId/notes': typeof AdminClassesSubjectIdContentIdNotesRoute
   '/admin/classes/$subjectId/$contentId/video': typeof AdminClassesSubjectIdContentIdVideoRoute
-  '/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new': typeof AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -409,7 +401,6 @@ export interface FileRoutesByTo {
   '/admin/classes/$subjectId/$contentId/latihan-soal': typeof AdminClassesSubjectIdContentIdLatihanSoalRoute
   '/admin/classes/$subjectId/$contentId/notes': typeof AdminClassesSubjectIdContentIdNotesRoute
   '/admin/classes/$subjectId/$contentId/video': typeof AdminClassesSubjectIdContentIdVideoRoute
-  '/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new': typeof AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -459,7 +450,6 @@ export interface FileRoutesById {
   '/admin/classes/$subjectId/$contentId/latihan-soal': typeof AdminClassesSubjectIdContentIdLatihanSoalRoute
   '/admin/classes/$subjectId/$contentId/notes': typeof AdminClassesSubjectIdContentIdNotesRoute
   '/admin/classes/$subjectId/$contentId/video': typeof AdminClassesSubjectIdContentIdVideoRoute
-  '/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new': typeof AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -507,7 +497,6 @@ export interface FileRouteTypes {
     | '/admin/classes/$subjectId/$contentId/latihan-soal'
     | '/admin/classes/$subjectId/$contentId/notes'
     | '/admin/classes/$subjectId/$contentId/video'
-    | '/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -552,7 +541,6 @@ export interface FileRouteTypes {
     | '/admin/classes/$subjectId/$contentId/latihan-soal'
     | '/admin/classes/$subjectId/$contentId/notes'
     | '/admin/classes/$subjectId/$contentId/video'
-    | '/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new'
   id:
     | '__root__'
     | '/'
@@ -601,7 +589,6 @@ export interface FileRouteTypes {
     | '/admin/classes/$subjectId/$contentId/latihan-soal'
     | '/admin/classes/$subjectId/$contentId/notes'
     | '/admin/classes/$subjectId/$contentId/video'
-    | '/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -935,13 +922,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminClassesSubjectIdContentIdVideoRouteImport
       parentRoute: typeof AdminClassesSubjectIdContentIdRoute
     }
-    '/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new': {
-      id: '/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new'
-      path: '/tryouts/$tryoutId/subtests/$subtestId/questions/new'
-      fullPath: '/admin/tryouts/$tryoutId/subtests/$subtestId/questions/new'
-      preLoaderRoute: typeof AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRouteImport
-      parentRoute: typeof AdminRoute
-    }
   }
 }
 
@@ -1080,7 +1060,6 @@ interface AdminRouteChildren {
   AdminClassesSubjectIdContentIdRoute: typeof AdminClassesSubjectIdContentIdRouteWithChildren
   AdminClassesSubjectIdIndexRoute: typeof AdminClassesSubjectIdIndexRoute
   AdminTryoutsTryoutIdIndexRoute: typeof AdminTryoutsTryoutIdIndexRoute
-  AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRoute: typeof AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -1098,8 +1077,6 @@ const AdminRouteChildren: AdminRouteChildren = {
     AdminClassesSubjectIdContentIdRouteWithChildren,
   AdminClassesSubjectIdIndexRoute: AdminClassesSubjectIdIndexRoute,
   AdminTryoutsTryoutIdIndexRoute: AdminTryoutsTryoutIdIndexRoute,
-  AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRoute:
-    AdminTryoutsTryoutIdSubtestsSubtestIdQuestionsNewRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

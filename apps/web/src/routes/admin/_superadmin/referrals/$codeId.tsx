@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { type } from "arktype";
 import { ReferralDetailPage } from "./-components/referral-detail-page";
 
 export const Route = createFileRoute("/admin/_superadmin/referrals/$codeId")({
@@ -6,5 +7,6 @@ export const Route = createFileRoute("/admin/_superadmin/referrals/$codeId")({
 		breadcrumb: "Detail kode referal",
 		breadcrumbParent: { label: "Kode referal", to: "/admin/referrals" },
 	},
+	validateSearch: type({ "user?": "string" }),
 	component: ReferralDetailPage,
 });

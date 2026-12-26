@@ -1,6 +1,7 @@
+import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { CalendarBlankIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useRouteContext, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { AdminSection } from "@/components/admin/admin-page";
 import {
@@ -19,8 +20,10 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { formatDateTime } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
+import { openInDialog } from "@/lib/open-in-dialog";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
+import { UserDetailDialog } from "@/routes/admin/_superadmin/users/-components/user-detail-dialog";
 import { ExportAttemptsButton } from "./export-attempts-button";
 
 interface TryoutAttemptsTabProps {
@@ -53,6 +56,10 @@ const getStatusConfig = (status: string) => {
 
 export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	const { tryoutId: id } = useParams({ from: "/admin/tryouts/$tryoutId/" });
+	const { user: openUserId } = useSearch({ from: "/admin/tryouts/$tryoutId/" });
+	const navigate = useNavigate({ from: "/admin/tryouts/$tryoutId/" });
+	const { session } = useRouteContext({ from: "/admin" });
+	const canOpenUsers = session?.user?.role === ROLES.SUPER_ADMIN;
 
 	const [after, setAfter] = useState<string | undefined>();
 	const [before, setBefore] = useState<string | undefined>();
@@ -154,9 +161,27 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 												</span>
 												<TableRowStack
 													title={
-														<Link to="/admin/users/$userId" params={{ userId: user.id }} className={tableRowLinkClass}>
-															{user.name}
-														</Link>
+														canOpenUsers ? (
+															<Link
+																to="/admin/users/$userId"
+																params={{ userId: user.id }}
+																onClick={(event) =>
+																	openInDialog(
+																		event,
+																		() =>
+																			void navigate({
+																				search: { tab: "attempts", user: user.id },
+																				resetScroll: false,
+																			}),
+																	)
+																}
+																className={tableRowLinkClass}
+															>
+																{user.name}
+															</Link>
+														) : (
+															user.name
+														)
 													}
 													subtitle={<span className="truncate">{user.email}</span>}
 												/>
@@ -216,6 +241,15 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 			</AdminTableRoot>
 
 			<PaginationButtons pageInfo={pageInfo} onPrevious={handlePrevious} onNext={handleNext} align="center" />
+
+			{canOpenUsers && (
+				<UserDetailDialog
+					openId={openUserId}
+					clear={(ignoreBlocker) =>
+						navigate({ search: { tab: "attempts" }, replace: true, resetScroll: false, ignoreBlocker })
+					}
+				/>
+			)}
 		</AdminSection>
 	);
 };
