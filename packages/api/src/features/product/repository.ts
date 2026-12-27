@@ -23,10 +23,7 @@ export type ForMemberRow = Pick<
 
 export type ForMemberOptions = { limit: number; cursorId: string | null; backward: boolean };
 
-export type ForAdminOptions = {
-	limit: number;
-	cursorId: string | null;
-	backward: boolean;
+export type ForAdminOptions = ForMemberOptions & {
 	search?: string;
 	variant?: ProductRow["variant"];
 	includeDeleted: boolean;

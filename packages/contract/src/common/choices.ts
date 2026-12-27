@@ -16,3 +16,8 @@ export const ChoiceSchema = createSelectSchema(questionChoice).pick("code").merg
 export const ChoiceWithAnswerSchema = createSelectSchema(questionChoice)
 	.pick("code", "content", "isCorrect")
 	.merge({ id: "number" });
+
+/** Full choice record for admin question management. */
+export const AdminChoiceSchema = ChoiceWithAnswerSchema.merge(
+	createSelectSchema(questionChoice).pick("questionId", "createdAt", "updatedAt"),
+);

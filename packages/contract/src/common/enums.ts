@@ -1,10 +1,13 @@
 import {
 	PRODUCT_TYPES,
 	PRODUCT_VARIANTS,
+	QUESTION_ORDERS,
 	QUESTION_TYPES,
 	STUDY_PROGRAM_CATEGORIES,
 	SUBJECT_CATEGORIES,
+	TRYOUT_ATTEMPT_STATUSES,
 	TRYOUT_CATEGORIES,
+	TRYOUT_LEVELS,
 	TRYOUT_STATUSES,
 } from "@bimbelbeta/db/schema/enum-values";
 import { type } from "arktype";
@@ -14,6 +17,15 @@ export type SubjectCategory = typeof SubjectCategorySchema.infer;
 
 export const TryoutCategorySchema = type.enumerated(...TRYOUT_CATEGORIES);
 export type TryoutCategory = typeof TryoutCategorySchema.infer;
+
+export const TryoutLevelSchema = type.enumerated(...TRYOUT_LEVELS);
+export type TryoutLevel = typeof TryoutLevelSchema.infer;
+
+export const TryoutAttemptStatusSchema = type.enumerated(...TRYOUT_ATTEMPT_STATUSES);
+export type TryoutAttemptStatus = typeof TryoutAttemptStatusSchema.infer;
+
+export const QuestionOrderSchema = type.enumerated(...QUESTION_ORDERS);
+export type QuestionOrder = typeof QuestionOrderSchema.infer;
 
 export const TryoutStatusSchema = type.enumerated(...TRYOUT_STATUSES);
 

@@ -1,42 +1,33 @@
-import { questionChoice } from "@bimbelbeta/db/schema/question";
 import { type } from "arktype";
-import { createSelectSchema } from "drizzle-orm/arktype";
+import { AdminChoiceSchema } from "@/common/choices";
 import { QuestionTypeSchema, SubjectCategorySchema } from "@/common/enums";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
 
 const ContentMaterialCountSchema = type({ "video?": "number", "note?": "number", "practiceQuestions?": "number" });
-const QuestionChoiceSchema = createSelectSchema(questionChoice)
-	.pick("questionId", "code", "content", "isCorrect", "createdAt", "updatedAt")
-	.merge({ id: "number" });
+
+const SubjectCreateInputSchema = type({
+	name: "string",
+	shortName: "string",
+	description: "string?",
+	order: "number?",
+	"category?": SubjectCategorySchema,
+	gradeLevel: "number | null?",
+});
+
+const SubjectUpdateInputSchema = type({
+	"...": SubjectCreateInputSchema.partial(),
+	id: "number",
+});
 
 export const adminSubjectContract = {
 	create: oc
 		.route({ path: "/admin/subjects", method: "POST", tags: ["Admin - Classes"] })
-		.input(
-			type({
-				name: "string",
-				shortName: "string",
-				description: "string?",
-				order: "number?",
-				"category?": SubjectCategorySchema,
-				gradeLevel: "number | null?",
-			}),
-		)
+		.input(SubjectCreateInputSchema)
 		.output(type({ message: "string", id: "number" })),
 	update: oc
 		.route({ path: "/admin/subjects/{id}", method: "PATCH", tags: ["Admin - Classes"] })
-		.input(
-			type({
-				id: "number",
-				name: "string?",
-				shortName: "string?",
-				description: "string?",
-				order: "number?",
-				"category?": SubjectCategorySchema,
-				gradeLevel: "number | null?",
-			}),
-		)
+		.input(SubjectUpdateInputSchema)
 		.output(MessageResponseSchema),
 	remove: oc
 		.route({ path: "/admin/subjects/{id}", method: "DELETE", tags: ["Admin - Classes"] })
@@ -111,7 +102,7 @@ export const adminContentContract = {
 						content: "Record<string, unknown>",
 						discussion: "Record<string, unknown> | null",
 						tags: "string[]",
-						choices: QuestionChoiceSchema.array(),
+						choices: AdminChoiceSchema.array(),
 					},
 					"[]",
 				),

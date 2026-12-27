@@ -25,22 +25,14 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { getErrorMessage } from "@/lib/error-message";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import { useReorderSubtests } from "../../-hooks/use-reorder-subtests";
 import { SubtestDetailPanel } from "./subtest-detail-panel";
 import { SubtestFormDialog } from "./subtest-form-dialog";
 
 interface TryoutSubtestsTabProps {
 	tryoutId: number;
-	subtests: {
-		id: number;
-		tryoutId: number;
-		name: string;
-		description: string | null;
-		duration: number;
-		questionOrder: string;
-		order: number;
-		questionCount: number;
-	}[];
+	subtests: BodyOutputs["admin"]["tryout"]["find"]["subtests"];
 	isLoading: boolean;
 	onUpdate: () => Promise<void>;
 }

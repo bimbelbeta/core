@@ -1,3 +1,4 @@
+import { TryoutLevelSchema } from "@bimbelbeta/contract/common/enums";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
 import { createMeta } from "@/lib/seo-utils";
@@ -10,13 +11,12 @@ import { TryoutList } from "./-components/tryout-list";
 import { TryoutRanking } from "./-components/tryout-ranking";
 import { TryoutTabs } from "./-components/tryout-tabs";
 
-const LevelSchema = type('"tka" | "utbk"');
 const TabSchema = type('"guideline" | "daftar" | "passing-grade" | "ranking" | "hasil"');
-const searchSchema = type({ "level?": LevelSchema, "tab?": TabSchema, "tryout?": "number" });
+const searchSchema = type({ "level?": TryoutLevelSchema, "tab?": TabSchema, "tryout?": "number" });
 
 export const Route = createFileRoute("/_authenticated/tryout/")({
 	validateSearch: (search): typeof searchSchema.infer => ({
-		level: LevelSchema.allows(search.level) ? search.level : undefined,
+		level: TryoutLevelSchema.allows(search.level) ? search.level : undefined,
 		tab: TabSchema.allows(search.tab) ? search.tab : undefined,
 		tryout: typeof search.tryout === "number" ? search.tryout : undefined,
 	}),

@@ -2,6 +2,7 @@ import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { buildStringIdCursorPage, decodeStringIdPage } from "@/lib/pagination/cursor";
+import type { PageInput } from "@/lib/pagination/cursor";
 import { createCreditRepository } from "./repository";
 import type { CreditRepository } from "./repository";
 
@@ -54,7 +55,7 @@ export function createCreditService({ creditRepository }: CreditServiceDependenc
 			return { user: targetUser, history };
 		},
 
-		async getCreditPackages(input: { limit?: number; after?: string; before?: string } | undefined) {
+		async getCreditPackages(input: PageInput | undefined) {
 			const { limit, backward, cursorId, hasCursor } = decodeStringIdPage(input);
 
 			const rows = await creditRepository.getCreditPackages({

@@ -1,10 +1,11 @@
+import type { PageInfo } from "@bimbelbeta/contract/common/pagination";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { formatCount } from "@/lib/formatter";
 import { cn } from "@/lib/utils";
 
 export type PaginationButtonsProps = {
-	pageInfo?: { hasNextPage?: boolean; hasPreviousPage?: boolean; totalCount?: number } | null;
+	pageInfo?: Partial<Pick<PageInfo, "hasNextPage" | "hasPreviousPage" | "totalCount">> | null;
 	onPrevious: () => void;
 	onNext: () => void;
 	align?: "end" | "center";

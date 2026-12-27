@@ -1,17 +1,17 @@
+import { TryoutLevelSchema } from "@bimbelbeta/contract/common/enums";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type } from "arktype";
 import { Button } from "@/components/ui/button";
 import { WrongQuestions } from "./-components/wrong-questions";
 
-const LevelSchema = type('"tka" | "utbk"');
 const AttemptIdSchema = type("number.integer > 0");
-const searchSchema = type({ "level?": LevelSchema, "attemptId?": AttemptIdSchema });
+const searchSchema = type({ "level?": TryoutLevelSchema, "attemptId?": AttemptIdSchema });
 
 export const Route = createFileRoute("/_authenticated/tryout/soal-salah")({
 	component: RouteComponent,
 	validateSearch: (search): typeof searchSchema.infer => ({
-		level: LevelSchema.allows(search.level) ? search.level : undefined,
+		level: TryoutLevelSchema.allows(search.level) ? search.level : undefined,
 		attemptId: AttemptIdSchema.allows(search.attemptId) ? search.attemptId : undefined,
 	}),
 });

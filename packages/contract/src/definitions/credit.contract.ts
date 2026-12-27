@@ -1,7 +1,7 @@
 import { product } from "@bimbelbeta/db/schema/transaction";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
-import { PageInfoSchema } from "@/common/pagination";
+import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { oc } from "@/lib/contract-definition";
 
 const CreditPackageSchema = createSelectSchema(product).pick("id", "name", "slug", "price", "credits");
@@ -23,13 +23,7 @@ export const creditContract = {
 			method: "GET",
 			tags: ["Credits"],
 		})
-		.input(
-			type({
-				"limit?": "number >= 1",
-				"after?": "string",
-				"before?": "string",
-			}),
-		)
+		.input(PaginationInputSchema)
 		.output(
 			type({
 				items: CreditPackageSchema.array(),

@@ -1,14 +1,14 @@
-import { tryoutSubtest } from "@bimbelbeta/db/schema/tryout";
 import { type } from "arktype";
-import { createSelectSchema } from "drizzle-orm/arktype";
+import { QuestionOrderSchema } from "@/common/enums";
+import { SubtestSchema } from "@/common/tryout";
 import { oc } from "@/lib/contract-definition";
 
-const SubtestSchema = createSelectSchema(tryoutSubtest)
-	.pick("tryoutId", "name", "description", "duration", "questionOrder", "order")
-	.merge({
-		id: "number",
-		scoringMap: "Record<string, number> | null",
-	});
+const SubtestFieldsSchema = type({
+	name: "string",
+	description: "string?",
+	duration: "number?",
+	"questionOrder?": QuestionOrderSchema,
+});
 
 export const adminSubtestContract = {
 	find: oc
@@ -19,11 +19,8 @@ export const adminSubtestContract = {
 		.route({ path: "/admin/tryouts/{tryoutId}/subtests", method: "POST", tags: ["Admin - Tryouts"] })
 		.input(
 			type({
+				"...": SubtestFieldsSchema,
 				tryoutId: "number",
-				name: "string",
-				description: "string?",
-				duration: "number?",
-				questionOrder: "'random' | 'sequential'?",
 			}),
 		)
 		.output(type({ message: "string", id: "number" })),
@@ -31,11 +28,8 @@ export const adminSubtestContract = {
 		.route({ path: "/admin/tryouts/subtests/{id}", method: "PATCH", tags: ["Admin - Tryouts"] })
 		.input(
 			type({
+				"...": SubtestFieldsSchema.partial(),
 				id: "number",
-				name: "string?",
-				description: "string?",
-				duration: "number?",
-				questionOrder: "'random' | 'sequential'?",
 				scoringMap: type("Record<string, number>").or("null").optional(),
 			}),
 		)

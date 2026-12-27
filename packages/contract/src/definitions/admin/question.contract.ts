@@ -1,14 +1,12 @@
-import { question, questionChoice } from "@bimbelbeta/db/schema/question";
+import { question } from "@bimbelbeta/db/schema/question";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
+import { AdminChoiceSchema } from "@/common/choices";
 import { QuestionTypeSchema, SubjectCategorySchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
 
-const ChoiceSchema = createSelectSchema(questionChoice)
-	.pick("questionId", "code", "content", "isCorrect", "createdAt", "updatedAt")
-	.merge({ id: "number" });
 const QuestionChoiceInputSchema = type({
 	content: "string",
 	isCorrect: "boolean",
@@ -74,7 +72,7 @@ export const adminQuestionContract = {
 	find: oc
 		.route({ path: "/admin/questions/{id}", method: "GET", tags: ["Admin - Questions"] })
 		.input(type({ id: "number" }))
-		.output(type({ question: QuestionDetailSchema, choices: ChoiceSchema.array() })),
+		.output(type({ question: QuestionDetailSchema, choices: AdminChoiceSchema.array() })),
 	update: oc
 		.route({ path: "/admin/questions/{id}", method: "PATCH", tags: ["Admin - Questions"] })
 		.input(

@@ -1,14 +1,13 @@
 import { user } from "@bimbelbeta/db/schema/auth";
-import { creditTransaction } from "@bimbelbeta/db/schema/credit";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { MessageResponseSchema } from "@/common/response";
 import { RoleSchema } from "@/common/roles";
+import { CreditTransactionSchema } from "@/definitions/admin/credit.contract";
 import { oc } from "@/lib/contract-definition";
 
 const UserSchema = createSelectSchema(user);
-const CreditTransactionSchema = createSelectSchema(creditTransaction);
 
 const UserListInputSchema = type({
 	"...": PaginationInputSchema,

@@ -13,6 +13,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { useAppForm } from "@/hooks/use-app-form";
+import type { BodyInputs } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { isValidCategory, validateGradeLevel } from "./classes-constants";
 
@@ -24,13 +25,7 @@ interface SubjectFormValues {
 	gradeLevel: string;
 }
 
-interface SubjectSubmitPayload {
-	name: string;
-	shortName: string;
-	description?: string;
-	category?: SubjectCategory;
-	gradeLevel: number | null;
-}
+type SubjectSubmitPayload = Omit<BodyInputs["admin"]["subject"]["create"], "order">;
 
 interface SubjectFormDialogProps {
 	open: boolean;

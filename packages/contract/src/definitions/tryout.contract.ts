@@ -1,56 +1,23 @@
-import { question } from "@bimbelbeta/db/schema/question";
-import { tryout, tryoutSubtestAttempt, tryoutUserAnswer } from "@bimbelbeta/db/schema/tryout";
+import { tryout, tryoutSubtestAttempt } from "@bimbelbeta/db/schema/tryout";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
-import { ChoiceSchema, ChoiceWithAnswerSchema } from "@/common/choices";
-import { TryoutCategorySchema } from "@/common/enums";
+import { TryoutAttemptStatusSchema, TryoutCategorySchema, TryoutLevelSchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
-import { TryoutAttemptBaseSchema, TryoutSubtestSchema } from "@/common/tryout";
+import {
+	ReviewQuestionSchema,
+	TryoutAttemptBaseSchema,
+	TryoutQuestionSchema,
+	TryoutSchema,
+	TryoutSubtestSchema,
+} from "@/common/tryout";
 import { oc } from "@/lib/contract-definition";
 
-const TryoutLevelSchema = type("'utbk' | 'tka'");
-const TryoutAttemptStatus = "'not_started' | 'ongoing' | 'finished'";
-
-// ChoiceSchema and ChoiceWithAnswerSchema imported from common/choices
-
-const UserAnswerSchema = createSelectSchema(tryoutUserAnswer)
-	.pick("selectedChoiceId", "selectedChoiceIds", "essayAnswer", "isDoubtful")
-	.merge({ selectedChoiceIds: "number[] | null" });
-
-const TryoutSchema = createSelectSchema(tryout)
-	.pick("title", "description", "passingGrade", "category", "status", "startsAt", "endsAt", "createdAt", "updatedAt")
-	.merge({
-		id: "number",
-		startsAt: "Date | null",
-		endsAt: "Date | null",
-		createdAt: "Date | null",
-		updatedAt: "Date | null",
-	});
+export type { ReviewQuestion, TryoutQuestion } from "@/common/tryout";
+export { ReviewQuestionSchema } from "@/common/tryout";
 
 const TryoutListItemSchema = createSelectSchema(tryout)
 	.pick("title", "passingGrade", "category", "startsAt", "endsAt")
 	.merge({ id: "number", startsAt: "Date | null", endsAt: "Date | null" });
-
-const QuestionBaseSchema = createSelectSchema(question)
-	.pick("type")
-	.merge({ id: "number", content: "Record<string, unknown>" });
-
-const ReviewQuestionBaseSchema = createSelectSchema(question)
-	.pick("type", "discussion", "essayCorrectAnswer")
-	.merge({ id: "number", content: "Record<string, unknown>" });
-
-const TryoutQuestionSchema = type({
-	"...": QuestionBaseSchema,
-	choices: ChoiceSchema.array(),
-	userAnswer: UserAnswerSchema,
-});
-
-export const ReviewQuestionSchema = type({
-	"...": ReviewQuestionBaseSchema,
-	discussion: "Record<string, unknown> | null",
-	choices: ChoiceWithAnswerSchema.array(),
-	userAnswer: UserAnswerSchema,
-});
 
 const TryoutAttemptSchema = TryoutAttemptBaseSchema.merge({
 	usedAccessCode: "boolean",
@@ -65,7 +32,7 @@ const TryoutHistoryItemSchema = type({
 	attemptNumber: "number",
 	score: "number | null",
 	maxScore: "number",
-	status: TryoutAttemptStatus,
+	status: TryoutAttemptStatusSchema,
 	startedAt: "Date",
 	completedAt: "Date | null",
 	tryout: {
@@ -75,17 +42,12 @@ const TryoutHistoryItemSchema = type({
 	},
 });
 
-export type TryoutQuestion = typeof TryoutQuestionSchema.infer;
-export type ReviewQuestion = typeof ReviewQuestionSchema.infer;
-
 export const tryoutContract = {
 	list: oc
 		.route({ path: "/tryouts", method: "GET", tags: ["Tryouts"] })
 		.input(
 			type({
-				"limit?": "number >= 1",
-				"after?": "string",
-				"before?": "string",
+				"...": PaginationInputSchema,
 				"level?": TryoutLevelSchema,
 				"category?": TryoutCategorySchema,
 			}),
@@ -97,7 +59,7 @@ export const tryoutContract = {
 						"...": TryoutListItemSchema,
 						attemptId: "number | null",
 						attemptNumber: "number | null",
-						attemptStatus: `${TryoutAttemptStatus} | null`,
+						attemptStatus: TryoutAttemptStatusSchema.or("null"),
 						isOpen: "boolean",
 					},
 					"[]",
@@ -137,7 +99,7 @@ export const tryoutContract = {
 				isOpen: "boolean",
 				attemptId: "number | null",
 				attemptNumber: "number | null",
-				attemptStatus: `${TryoutAttemptStatus} | null`,
+				attemptStatus: TryoutAttemptStatusSchema.or("null"),
 				subtests: type(
 					{
 						id: "number",
@@ -163,7 +125,7 @@ export const tryoutContract = {
 					"...": TryoutSubtestSchema,
 					questions: TryoutQuestionSchema.array(),
 					deadline: "Date | null",
-					status: TryoutAttemptStatus,
+					status: TryoutAttemptStatusSchema,
 				}).or("null"),
 				overallDeadline: "Date",
 				breakDeadline: "Date | null",
@@ -187,7 +149,7 @@ export const tryoutContract = {
 				deadline: "Date",
 				completedAt: "Date | null",
 				breakEndsAt: "Date | null",
-				status: TryoutAttemptStatus,
+				status: TryoutAttemptStatusSchema,
 				score: "number | null",
 				submittedImageUrl: "string | null",
 				isRevoked: "boolean",
@@ -312,7 +274,7 @@ export const tryoutContract = {
 				maxScore: "number",
 				deadline: "Date",
 				completedAt: "Date | null",
-				status: TryoutAttemptStatus,
+				status: TryoutAttemptStatusSchema,
 				usedCredit: "boolean",
 				usedAccessCode: "boolean",
 				tryout: {
@@ -334,7 +296,7 @@ export const tryoutContract = {
 					{
 						id: "number",
 						subtestId: "number",
-						status: TryoutAttemptStatus,
+						status: TryoutAttemptStatusSchema,
 						completedAt: "Date | null",
 						score: "number | null",
 						correctCount: "number",
@@ -347,7 +309,7 @@ export const tryoutContract = {
 						id: "number",
 						attemptNumber: "number",
 						score: "number | null",
-						status: TryoutAttemptStatus,
+						status: TryoutAttemptStatusSchema,
 						completedAt: "Date | null",
 					},
 					"[]",

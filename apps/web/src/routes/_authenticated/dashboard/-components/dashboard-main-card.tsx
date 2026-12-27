@@ -1,3 +1,4 @@
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
@@ -10,7 +11,7 @@ interface DashboardMainCardProps {
 	title: string;
 	description: string;
 	to: "/classes" | "/tryout";
-	search?: { level?: "tka" | "utbk" };
+	search?: { level?: TryoutLevel };
 	src: string;
 	accent: MainCardAccent;
 	imageClassName: string;

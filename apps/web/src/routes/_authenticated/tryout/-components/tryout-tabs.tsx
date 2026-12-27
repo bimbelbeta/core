@@ -1,3 +1,4 @@
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
@@ -11,7 +12,7 @@ const TRYOUT_TABS = [
 
 type TryoutTab = (typeof TRYOUT_TABS)[number]["value"];
 
-export function TryoutTabs({ level, activeTab }: { level: "tka" | "utbk"; activeTab: TryoutTab }) {
+export function TryoutTabs({ level, activeTab }: { level: TryoutLevel; activeTab: TryoutTab }) {
 	return (
 		<nav aria-label="Menu tryout" className="flex flex-wrap gap-2 sm:gap-3">
 			{TRYOUT_TABS.flatMap((tab) => {

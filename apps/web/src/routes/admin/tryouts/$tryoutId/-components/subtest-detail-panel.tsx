@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
 import { openInDialog } from "@/lib/open-in-dialog";
 import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { ScoringMapEditor } from "../../-components/scoring-map-editor";
 import { getRecalculationNote } from "../../-utils/recalculation-note";
@@ -19,13 +20,10 @@ import { SubtestQuestionDialog } from "./subtest-question-dialog";
 
 interface SubtestDetailPanelProps {
 	tryoutId: number;
-	subtest: {
-		id: number;
-		name: string;
-		duration: number;
-		questionOrder: string;
-		questionCount: number;
-	};
+	subtest: Pick<
+		BodyOutputs["admin"]["tryout"]["find"]["subtests"][number],
+		"id" | "name" | "duration" | "questionOrder" | "questionCount"
+	>;
 	onUpdate: () => void;
 }
 

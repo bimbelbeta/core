@@ -1,7 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
+import type { QuestionType, TryoutAttemptStatus, TryoutCategory, TryoutLevel } from "@bimbelbeta/contract/common/enums";
+import type { ReviewQuestion, TryoutQuestion } from "@bimbelbeta/contract/common/tryout";
 import { readTiptapContent } from "@/lib/content-utils";
-import type { ReviewQuestion, TryoutQuestion } from "@/types/question";
+
+export type { TryoutLevel };
 
 export interface SubtestScoreResult {
 	subtestAttemptId: number;
@@ -88,12 +90,12 @@ export type PersistedSubtestAttempt = {
 	startedAt: Date;
 	deadline: Date;
 	completedAt: Date | null;
-	status: "not_started" | "ongoing" | "finished";
+	status: TryoutAttemptStatus;
 	autoSubmitted: boolean;
 };
 
 export type AttemptTimelineInput = {
-	attemptStatus: "not_started" | "ongoing" | "finished";
+	attemptStatus: TryoutAttemptStatus;
 	attemptDeadline: Date;
 	breakEndsAt: Date | null;
 	subtests: SubtestSchedule[];
@@ -134,16 +136,7 @@ export type SubmitSubtestPlan =
 
 export type StartSubtestPlan =
 	| { kind: "existing"; subtestAttempt: PersistedSubtestAttempt; mutations: TimelineMutation[] }
-	| {
-			kind: "start";
-			subtestId: number;
-			startedAt: Date;
-			deadline: Date;
-			status: "ongoing" | "finished";
-			completedAt: Date | null;
-			autoSubmitted: boolean;
-			mutations: TimelineMutation[];
-	  }
+	| ({ kind: "start" } & Omit<InsertSubtestMutation, "kind"> & { mutations: TimelineMutation[] })
 	| { kind: "invalid"; reason: "subtest_not_found" | "attempt_finished" | "prerequisite_not_finished" };
 
 const MS_PER_MINUTE = 60_000;
@@ -606,7 +599,7 @@ export function areScoringMapsEqual(
 
 export function toTimelineInput(
 	attempt: {
-		status: "not_started" | "ongoing" | "finished";
+		status: TryoutAttemptStatus;
 		deadline: Date;
 		breakEndsAt: Date | null;
 		subtestAttempts: PersistedSubtestAttempt[];
@@ -654,21 +647,17 @@ export type ScoreAttemptInput = {
 	answerByQuestion: Map<number, ScoringAnswer> | undefined;
 };
 
+type ComplexChoice = { questionId: number; id: number; isCorrect: boolean };
+
 export type RecalculationScoringData = {
 	tryouts: { id: number; category: TryoutCategory }[];
 	finishedAttempts: { id: number; tryoutId: number }[];
 	subtests: { id: number; tryoutId: number; scoringMap: Record<string, number> | null }[];
 	subtestAttempts: { id: number; tryoutAttemptId: number; subtestId: number }[];
 	subtestQuestions: { subtestId: number; questionId: number }[];
-	questions: { id: number; type: QuestionType; essayCorrectAnswer: string | null }[];
-	userAnswers: {
-		attemptId: number;
-		questionId: number;
-		selectedChoiceIds: number[] | null;
-		essayAnswer: string | null;
-		selectedChoiceCorrect: boolean | null;
-	}[];
-	complexChoices: { questionId: number; id: number; isCorrect: boolean }[];
+	questions: ({ id: number } & ScoringQuestion)[];
+	userAnswers: ({ attemptId: number; questionId: number } & ScoringAnswer)[];
+	complexChoices: ComplexChoice[];
 };
 
 function isAnswerCorrect(
@@ -749,20 +738,9 @@ export function scoreAttempt({
 
 export type ExportSubtestScoreData = {
 	subtestAttempts: { tryoutAttemptId: number; subtestId: number; score: number | null }[];
-	subtestQuestions: {
-		subtestId: number;
-		questionId: number;
-		type: QuestionType;
-		essayCorrectAnswer: string | null;
-	}[];
-	userAnswers: {
-		attemptId: number;
-		questionId: number;
-		selectedChoiceIds: number[] | null;
-		essayAnswer: string | null;
-		selectedChoiceCorrect: boolean | null;
-	}[];
-	complexChoices: { questionId: number; id: number; isCorrect: boolean }[];
+	subtestQuestions: ({ subtestId: number; questionId: number } & ScoringQuestion)[];
+	userAnswers: ({ attemptId: number; questionId: number } & ScoringAnswer)[];
+	complexChoices: ComplexChoice[];
 };
 
 function indexChoicesAndAnswers(
@@ -872,8 +850,6 @@ export function computeRecalculatedScores(data: RecalculationScoringData): {
 
 	return { subtestUpdates, attemptUpdates };
 }
-
-export type TryoutLevel = "utbk" | "tka";
 
 export function isCategoryInLevel(category: TryoutCategory, level: TryoutLevel) {
 	return isTkaCategory(category) === (level === "tka");

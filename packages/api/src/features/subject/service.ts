@@ -7,32 +7,24 @@ import type { QuestionRepository } from "@/features/question/repository";
 import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import { buildOrderIdCursorPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
+import type { PageInput } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
 import { validateGradeLevel } from "./domain";
 import { createSubjectRepository } from "./repository";
-import type { SubjectChanges, SubjectRepository, SubjectRow } from "./repository";
+import type { SubjectChanges, SubjectRepository, SubjectRow, UpsertProgressInput } from "./repository";
 
-export type MemberListInput = {
+export type MemberListInput = PageInput & {
 	category?: SubjectRow["category"];
 	search?: string;
-	limit?: number;
-	after?: string;
-	before?: string;
 };
 
-export type ListContentInput = {
+export type ListContentInput = PageInput & {
 	subjectId: number;
 	search?: string;
-	limit?: number;
-	after?: string;
-	before?: string;
 };
 
-export type TrackProgressInput = {
+export type TrackProgressInput = Omit<UpsertProgressInput, "userId" | "contentItemId"> & {
 	contentId: number;
-	videoCompleted?: boolean;
-	noteCompleted?: boolean;
-	practiceQuestionsCompleted?: boolean;
 };
 
 export type CreateSubjectInput = {
@@ -44,14 +36,8 @@ export type CreateSubjectInput = {
 	gradeLevel?: number | null;
 };
 
-export type UpdateSubjectInput = {
+export type UpdateSubjectInput = Partial<CreateSubjectInput> & {
 	id: number;
-	name?: string;
-	shortName?: string;
-	description?: string | null;
-	order?: number;
-	category?: SubjectRow["category"];
-	gradeLevel?: number | null;
 };
 
 export type SubjectServiceDependencies = {

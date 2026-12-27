@@ -4,23 +4,19 @@ import { createUniversityRepository } from "@/features/university/repository";
 import type { UniversityRepository } from "@/features/university/repository";
 import { DomainError } from "@/lib/domain-error";
 import { buildDateStringIdCursorPage, decodeDateStringIdPage } from "@/lib/pagination/cursor";
+import type { PageInput } from "@/lib/pagination/cursor";
 import { createUserRepository } from "./repository";
-import type { UserRepository } from "./repository";
+import type { ListUsersParams, UserRepository } from "./repository";
 
 type UpdateTargetInput = {
 	universityId: number;
 	studyProgramId: number;
 };
 
-type ListUsersInput = {
-	limit?: number | undefined;
-	after?: string | undefined;
-	before?: string | undefined;
-	search?: string | undefined;
-	role?: Role | undefined;
-	isPremium?: boolean | undefined;
-	sort?: "terbaru" | "terlama" | undefined;
-};
+type ListUsersInput = PageInput &
+	Pick<ListUsersParams, "search" | "role" | "isPremium"> & {
+		sort?: "terbaru" | "terlama" | undefined;
+	};
 
 type UpdateUserInput = {
 	role?: Role | undefined;

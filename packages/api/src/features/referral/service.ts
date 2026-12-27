@@ -3,6 +3,7 @@ import { db } from "@bimbelbeta/db";
 import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { buildStringIdCursorPage, decodeStringIdPage } from "@/lib/pagination/cursor";
+import type { PageInput } from "@/lib/pagination/cursor";
 import { generateReferralCode } from "./domain";
 import { createReferralRepository } from "./repository";
 import type { ReferralRepository } from "./repository";
@@ -37,13 +38,12 @@ export function createReferralService({ referralRepository }: ReferralServiceDep
 			return created;
 		},
 
-		async getReferralCodes(input: {
-			after?: string;
-			before?: string;
-			limit?: number;
-			search?: string;
-			status?: "aktif" | "nonaktif" | "kedaluwarsa" | "kuota_habis";
-		}) {
+		async getReferralCodes(
+			input: PageInput & {
+				search?: string;
+				status?: "aktif" | "nonaktif" | "kedaluwarsa" | "kuota_habis";
+			},
+		) {
 			const { limit, backward, cursorId, hasCursor } = decodeStringIdPage(input);
 
 			const filter = input.status
@@ -86,7 +86,7 @@ export function createReferralService({ referralRepository }: ReferralServiceDep
 			return { message: `${input.codeIds.length} kode referal berhasil dinonaktifkan.` };
 		},
 
-		async getReferralUsages(input: { codeId: string; after?: string; before?: string; limit?: number }) {
+		async getReferralUsages(input: PageInput & { codeId: string }) {
 			const codeData = await referralRepository.getReferralCodeById(input.codeId);
 			if (!codeData) throw new DomainError("NOT_FOUND", "Kode referal tidak ditemukan.");
 

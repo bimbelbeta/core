@@ -21,6 +21,7 @@ import { hasTiptapContent } from "@/lib/content-text";
 import { orpc } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import type { Choice } from "./types";
 
 export function QuestionDetail({ questionId, onEdit }: { questionId: number; onEdit?: () => void }) {
 	const { data, isPending, isLoadingError, error, refetch } = useQuery(
@@ -128,20 +129,13 @@ export function QuestionDetail({ questionId, onEdit }: { questionId: number; onE
 	);
 }
 
-interface QuestionChoiceItem {
-	id: number;
-	code: string;
-	content: string;
-	isCorrect: boolean;
-}
-
 function QuestionAnswerSection({
 	type: questionType,
 	choices,
 	essayCorrectAnswer,
 }: {
 	type: string;
-	choices?: QuestionChoiceItem[] | null;
+	choices?: Choice[] | null;
 	essayCorrectAnswer?: string | null;
 }) {
 	if (questionType === "multiple_choice" && choices) {
