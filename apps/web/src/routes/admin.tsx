@@ -25,7 +25,7 @@ export const Route = createFileRoute("/admin")({
 	head: () => ({
 		meta: createMeta({
 			title: "Admin",
-			description: "Panel admin untuk mengelola konten bimbelbeta.",
+			description: "Panel admin untuk mengelola konten Bimbel Beta.",
 			noIndex: true,
 		}),
 	}),

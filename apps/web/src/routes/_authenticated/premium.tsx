@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_authenticated/premium")({
 	head: () => ({
 		meta: createMeta({
 			title: "Premium & paket tryout",
-			description: "Upgrade ke premium atau beli paket tryout untuk akses penuh ke semua fitur bimbelbeta.",
+			description: "Upgrade ke premium atau beli paket tryout untuk akses penuh ke semua fitur Bimbel Beta.",
 			noIndex: true,
 		}),
 	}),

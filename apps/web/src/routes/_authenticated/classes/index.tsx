@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/classes/")({
 	head: () => ({
 		meta: createMeta({
 			title: "Kelas",
-			description: "Ikuti kelas belajar bimbelbeta untuk meningkatkan pengetahuan.",
+			description: "Ikuti kelas belajar Bimbel Beta untuk meningkatkan pengetahuan.",
 			noIndex: true,
 		}),
 	}),

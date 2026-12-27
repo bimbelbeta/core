@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authenticated/profile/")({
 	head: () => ({
 		meta: createMeta({
 			title: "Profil",
-			description: "Lihat dan kelola informasi akun bimbelbeta kamu.",
+			description: "Lihat dan kelola informasi akun Bimbel Beta kamu.",
 			noIndex: true,
 		}),
 	}),
