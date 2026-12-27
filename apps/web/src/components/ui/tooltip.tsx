@@ -16,7 +16,7 @@ function TooltipContent({
 	return (
 		<TooltipContentPrimitive
 			sideOffset={sideOffset}
-			className={cn(popupSurface, "overflow-hidden px-3 py-1.5 text-sm", className)}
+			className={cn(popupSurface, "pointer-events-none overflow-hidden px-3 py-1.5 text-sm", className)}
 			{...props}
 		/>
 	);

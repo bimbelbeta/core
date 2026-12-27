@@ -21,15 +21,17 @@ export const Route = createFileRoute("/")({
 
 function HomeComponent() {
 	return (
-		<main className="bg-background">
+		<div className="bg-background">
 			<Header />
-			<Hero />
-			<Statement />
-			<Features />
-			<Testimonial />
-			<Pricing />
-			<FAQ />
+			<main id="main-content">
+				<Hero />
+				<Statement />
+				<Features />
+				<Testimonial />
+				<Pricing />
+				<FAQ />
+			</main>
 			<Footer />
-		</main>
+		</div>
 	);
 }

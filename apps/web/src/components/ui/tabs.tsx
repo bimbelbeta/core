@@ -24,8 +24,8 @@ const tabsListVariants: Record<TabsVariant, string> = {
 
 const tabsTriggerVariants: Record<TabsVariant, string> = {
 	underline: cn(
-		"text-muted-foreground hover:text-foreground relative z-10 -mb-px rounded-none border-b-[3px] border-transparent pt-1 pb-1.5 text-sm font-normal",
-		"data-selected:border-primary data-selected:text-foreground data-selected:font-medium",
+		"text-muted-foreground hover:text-foreground relative z-10 -mb-px rounded-none border-b-[3px] border-transparent pt-1 pb-1.5 text-sm font-medium",
+		"data-selected:border-primary data-selected:text-foreground",
 		"group-has-[>[data-slot=tabs-indicator][data-visible]]/tabs-list:data-selected:border-transparent",
 	),
 	pill: cn(
@@ -41,7 +41,7 @@ const tabsIndicatorVariants: Record<TabsVariant, string> = {
 		"bg-primary pointer-events-none absolute bottom-0 left-0 z-0 h-[3px] w-(--active-tab-width) translate-x-(--active-tab-left) transition-[translate,width,height,opacity] duration-200 ease-(--ease-out) not-data-visible:opacity-0 data-[activation-direction=none]:transition-none motion-reduce:transition-none",
 		"sm:data-[orientation=vertical]:top-0 sm:data-[orientation=vertical]:bottom-auto sm:data-[orientation=vertical]:-left-px sm:data-[orientation=vertical]:h-(--active-tab-height) sm:data-[orientation=vertical]:w-[2px] sm:data-[orientation=vertical]:translate-x-0 sm:data-[orientation=vertical]:translate-y-(--active-tab-top)",
 	),
-	pill: "bg-primary pointer-events-none absolute top-(--active-tab-top) left-(--active-tab-left) z-0 h-(--active-tab-height) w-(--active-tab-width) rounded-md transition-[top,left,width,height,opacity] duration-200 ease-(--ease-out) not-data-visible:opacity-0 data-[activation-direction=none]:transition-none motion-reduce:transition-none",
+	pill: "bg-primary pointer-events-none absolute top-0 left-0 z-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-md transition-[translate,width,height,opacity] duration-200 ease-(--ease-out) not-data-visible:opacity-0 data-[activation-direction=none]:transition-none motion-reduce:transition-none",
 };
 
 function TabsList({

@@ -31,7 +31,7 @@ function SheetContent({
 			>
 				{children}
 				{showCloseButton && (
-					<DrawerClose className="ring-offset-background focus:ring-ring absolute top-4 right-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none">
+					<DrawerClose className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring absolute top-[max(0.75rem,env(safe-area-inset-top,0px))] right-3 inline-flex size-8 items-center justify-center rounded-lg transition-[color,background-color,transform] duration-150 ease-(--ease-out) focus-visible:ring-2 focus-visible:outline-hidden active:scale-95 disabled:pointer-events-none">
 						<XIcon className="size-4" />
 						<span className="sr-only">Tutup</span>
 					</DrawerClose>

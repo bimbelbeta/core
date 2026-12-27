@@ -155,7 +155,7 @@ export function HeaderDashboard() {
 						</Button>
 					</div>
 
-					<nav className="mt-8 flex flex-col gap-4">
+					<nav aria-label="Navigasi utama" className="mt-8 flex flex-col gap-4">
 						{links.map((link) => {
 							const isActive = isLinkActive(location.pathname, location.searchStr, link, routeLevel);
 
@@ -164,6 +164,7 @@ export function HeaderDashboard() {
 									key={link.key}
 									to={link.to}
 									search={link.search}
+									aria-current={isActive ? "page" : undefined}
 									className={`hover:bg-accent rounded-md px-4 py-3 text-lg ${
 										isActive ? "bg-secondary-100/50 text-secondary-800 font-bold" : "text-secondary-900 font-medium"
 									}`}

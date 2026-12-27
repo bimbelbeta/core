@@ -36,16 +36,19 @@ function AdminLayout() {
 	return (
 		<SidebarProvider>
 			<AppSidebar />
-			<SidebarInset className="h-svh">
-				<header className="bg-sidebar sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b px-4 sm:px-5">
+			<SidebarInset className="h-dvh">
+				<header className="bg-sidebar pt-safe sticky top-0 z-20 flex min-h-14 shrink-0 items-center gap-3 border-b px-4 sm:px-5">
 					<SidebarTrigger title="Buka/tutup navigasi" />
 					<Separator orientation="vertical" className="h-full" />
 					<AdminBreadcrumb />
 					<AdminSaveStatus />
 				</header>
-				<div className="bg-primary-100/40 relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+				<main
+					id="main-content"
+					className="bg-primary-100/40 relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+				>
 					<Outlet />
-				</div>
+				</main>
 			</SidebarInset>
 		</SidebarProvider>
 	);
