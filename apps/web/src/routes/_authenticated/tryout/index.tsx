@@ -15,6 +15,11 @@ const TabSchema = type('"guideline" | "daftar" | "passing-grade" | "ranking" | "
 const searchSchema = type({ "level?": LevelSchema, "tab?": TabSchema, "tryout?": "number" });
 
 export const Route = createFileRoute("/_authenticated/tryout/")({
+	validateSearch: (search): typeof searchSchema.infer => ({
+		level: LevelSchema.allows(search.level) ? search.level : undefined,
+		tab: TabSchema.allows(search.tab) ? search.tab : undefined,
+		tryout: typeof search.tryout === "number" ? search.tryout : undefined,
+	}),
 	head: () => ({
 		meta: createMeta({
 			title: "Tryout",
@@ -23,11 +28,6 @@ export const Route = createFileRoute("/_authenticated/tryout/")({
 		}),
 	}),
 	component: RouteComponent,
-	validateSearch: (search): typeof searchSchema.infer => ({
-		level: LevelSchema.allows(search.level) ? search.level : undefined,
-		tab: TabSchema.allows(search.tab) ? search.tab : undefined,
-		tryout: typeof search.tryout === "number" ? search.tryout : undefined,
-	}),
 });
 
 function RouteComponent() {

@@ -214,6 +214,22 @@ function RouteComponent() {
 	);
 }
 
+function TargetUniversitySkeletonRow() {
+	return (
+		<div className="flex items-center gap-3">
+			<Skeleton className="size-10 shrink-0" />
+			<div className="flex min-w-0 flex-1 flex-col gap-1">
+				<div className="flex h-6 items-center">
+					<Skeleton className="h-4.5 w-48 max-w-full" />
+				</div>
+				<div className="flex h-4 items-center">
+					<Skeleton className="h-3 w-64 max-w-full" />
+				</div>
+			</div>
+		</div>
+	);
+}
+
 function TargetUniversitySummary() {
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const targetQuery = useQuery(orpc.userSettings.findTarget.queryOptions());
@@ -227,17 +243,7 @@ function TargetUniversitySummary() {
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<Typography tone="muted">Target PTN</Typography>
 					{targetQuery.isPending ? (
-						<div className="flex items-center gap-3">
-							<Skeleton className="size-10 shrink-0" />
-							<div className="flex min-w-0 flex-1 flex-col gap-1">
-								<div className="flex h-6 items-center">
-									<Skeleton className="h-4.5 w-48" />
-								</div>
-								<div className="flex h-4 items-center">
-									<Skeleton className="h-3 w-64 max-w-full" />
-								</div>
-							</div>
-						</div>
+						<TargetUniversitySkeletonRow />
 					) : targetQuery.isLoadingError ? (
 						<InlineError onRetry={targetQuery.refetch} />
 					) : university && studyProgram ? (
@@ -300,13 +306,7 @@ function DaftarSubtesSkeleton() {
 					<div className="flex h-5 items-center">
 						<Skeleton className="h-3.5 w-20" />
 					</div>
-					<div className="flex items-center gap-3">
-						<Skeleton className="size-10 shrink-0" />
-						<div className="flex min-w-0 flex-1 flex-col gap-1">
-							<Skeleton className="h-4.5 w-48 max-w-full" />
-							<Skeleton className="h-3 w-36 max-w-full" />
-						</div>
-					</div>
+					<TargetUniversitySkeletonRow />
 				</div>
 				<Skeleton className="h-9 w-28 self-start sm:self-center" />
 			</Card>
