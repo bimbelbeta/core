@@ -1,5 +1,5 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
-import { CrownIcon, UsersIcon } from "@phosphor-icons/react";
+import { UsersIcon } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import {
@@ -149,7 +149,7 @@ export function ReferralDetailPage() {
 							</div>
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Durasi premium</span>
-								<span className="font-semibold">{referralCode.premiumDays} hari</span>
+								<span className="font-semibold tabular-nums">{referralCode.premiumDays} hari</span>
 							</div>
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">Berlaku hingga</span>
@@ -214,12 +214,9 @@ export function ReferralDetailPage() {
 										<AdminTableCell variant="muted">{item.userEmail}</AdminTableCell>
 										<AdminTableCell>
 											{hasActivePremium(item.premiumExpiresAt) ? (
-												<Badge variant="outline">
-													<CrownIcon className="size-3" weight="fill" />
-													Premium
-												</Badge>
+												<Badge variant="outline">Premium</Badge>
 											) : (
-												<Badge variant="secondary">Non-Premium</Badge>
+												<Badge variant="secondary">Non-premium</Badge>
 											)}
 										</AdminTableCell>
 										<AdminTableCell variant="muted">{formatTimestamp(item.premiumExpiresAt)}</AdminTableCell>

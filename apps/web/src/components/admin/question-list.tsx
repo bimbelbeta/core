@@ -135,9 +135,10 @@ export function AdminQuestionList({
 					<span className="tabular-nums">{selectedCount > 0 ? `${selectedCount} dipilih` : "Pilih semua"}</span>
 				</label>
 				<div
+					inert={selectedCount === 0}
 					className={cn(
 						"flex items-center gap-1.5 transition-opacity duration-150 ease-(--ease-out) motion-reduce:transition-none",
-						selectedCount === 0 && "invisible opacity-0",
+						selectedCount === 0 && "pointer-events-none opacity-0",
 					)}
 				>
 					<Button size="xs" variant="ghost" onClick={clearSelection}>

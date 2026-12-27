@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon, CalendarBlankIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, CalendarBlankIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
@@ -87,7 +87,6 @@ function RouteComponent() {
 										}
 									>
 										Lihat hasil
-										<ArrowRightIcon className="size-5" weight="bold" />
 									</Button>
 								)}
 								{tryout.isOpen && <RetakeButton tryoutId={tryoutId} disabled={!tryout.isOpen} withIcon />}
@@ -98,14 +97,12 @@ function RouteComponent() {
 								render={<Link to="/tryout/$tryoutId" params={{ tryoutId: rawTryoutId }} />}
 							>
 								Lanjutkan
-								<ArrowRightIcon className="size-5" weight="bold" />
 							</Button>
 						) : (
 							<StartTryoutDialog
 								trigger={
 									<Button className="self-start sm:self-center" disabled={!tryout.isOpen}>
 										Mulai
-										<ArrowRightIcon className="size-5" weight="bold" />
 									</Button>
 								}
 								title={`Mulai “${tryout.title}”?`}
@@ -120,14 +117,38 @@ function RouteComponent() {
 
 					{!isTka && <TargetUniversitySummary />}
 
+					<Card variant="section" className="sm:flex-row sm:items-center">
+						<div className="flex min-w-0 flex-1 flex-col gap-1">
+							<div className="flex h-5 items-center">
+								<Skeleton className="h-3.5 w-20" />
+							</div>
+							<div className="flex items-center gap-3">
+								<Skeleton className="size-10 shrink-0" />
+								<div className="flex min-w-0 flex-1 flex-col gap-1">
+									<Skeleton className="h-4.5 w-48 max-w-full" />
+									<Skeleton className="h-3 w-36 max-w-full" />
+								</div>
+							</div>
+						</div>
+						<Skeleton className="h-9 w-28 self-start sm:self-center" />
+					</Card>
+
 					<Card variant="flush" className="max-sm:hidden">
 						<table className="w-full text-left text-sm">
 							<thead className="bg-primary-100 text-primary-800 text-xs">
 								<tr>
-									<th className="w-14 px-5 py-3 font-medium">No</th>
-									<th className="px-5 py-3 font-medium">Nama {unit}</th>
-									<th className="w-38 px-5 py-3 font-medium">Jumlah soal</th>
-									<th className="w-38 px-5 py-3 font-medium">Durasi</th>
+									<th scope="col" className="w-14 px-5 py-3 font-medium">
+										No
+									</th>
+									<th scope="col" className="px-5 py-3 font-medium">
+										Nama {unit}
+									</th>
+									<th scope="col" className="w-38 px-5 py-3 font-medium">
+										Jumlah soal
+									</th>
+									<th scope="col" className="w-38 px-5 py-3 font-medium">
+										Durasi
+									</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -193,6 +214,22 @@ function RouteComponent() {
 	);
 }
 
+function TargetUniversitySkeletonRow() {
+	return (
+		<div className="flex items-center gap-3">
+			<Skeleton className="size-10 shrink-0" />
+			<div className="flex min-w-0 flex-1 flex-col gap-1">
+				<div className="flex h-6 items-center">
+					<Skeleton className="h-4.5 w-48 max-w-full" />
+				</div>
+				<div className="flex h-4 items-center">
+					<Skeleton className="h-3 w-64 max-w-full" />
+				</div>
+			</div>
+		</div>
+	);
+}
+
 function TargetUniversitySummary() {
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const targetQuery = useQuery(orpc.userSettings.findTarget.queryOptions());
@@ -206,17 +243,7 @@ function TargetUniversitySummary() {
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<Typography tone="muted">Target PTN</Typography>
 					{targetQuery.isPending ? (
-						<div className="flex items-center gap-3">
-							<Skeleton className="size-10 shrink-0" />
-							<div className="flex min-w-0 flex-1 flex-col gap-1">
-								<div className="flex h-6 items-center">
-									<Skeleton className="h-4.5 w-48" />
-								</div>
-								<div className="flex h-4 items-center">
-									<Skeleton className="h-3 w-64 max-w-full" />
-								</div>
-							</div>
-						</div>
+						<TargetUniversitySkeletonRow />
 					) : targetQuery.isLoadingError ? (
 						<InlineError onRetry={targetQuery.refetch} />
 					) : university && studyProgram ? (
@@ -272,6 +299,16 @@ function DaftarSubtesSkeleton() {
 					</div>
 				</div>
 				<Skeleton className="h-10 w-28 self-start sm:self-center" />
+			</Card>
+
+			<Card variant="section" className="sm:flex-row sm:items-center">
+				<div className="flex min-w-0 flex-1 flex-col gap-1">
+					<div className="flex h-5 items-center">
+						<Skeleton className="h-3.5 w-20" />
+					</div>
+					<TargetUniversitySkeletonRow />
+				</div>
+				<Skeleton className="h-9 w-28 self-start sm:self-center" />
 			</Card>
 
 			<Card variant="flush" className="max-sm:hidden">

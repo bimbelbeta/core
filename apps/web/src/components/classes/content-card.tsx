@@ -66,9 +66,9 @@ export function ContentCard({
 			tone={showCompleted ? "secondary" : "default"}
 			className={cn("relative", isPremiumContent && "overflow-hidden")}
 		>
-			{isPremiumContent && <PremiumLockOverlay />}
+			{isPremiumContent && <div className="pointer-events-none absolute inset-0 z-10 bg-black/10 backdrop-blur-xs" />}
 
-			<div className="flex flex-row justify-between gap-3 sm:items-start">
+			<div className="flex flex-row items-start justify-between gap-3">
 				<div className="flex min-w-0 flex-1 items-start gap-3">
 					<div className="text-neutral-1000 flex h-7 w-8 shrink-0 items-center justify-center rounded-sm border border-neutral-300 bg-white text-xs font-bold tabular-nums sm:h-11 sm:w-13 sm:text-xl">
 						{index + 1}
@@ -80,6 +80,7 @@ export function ContentCard({
 						</Typography>
 					</div>
 				</div>
+				{isPremiumContent && <PremiumLockBadge title={item.title} />}
 			</div>
 
 			<ContentActionLinks
@@ -137,17 +138,16 @@ export function ContentActionLinks({
 	);
 }
 
-function PremiumLockOverlay() {
+function PremiumLockBadge({ title }: { title: string }) {
 	return (
-		<>
-			<div className="pointer-events-none absolute inset-0 z-10 bg-black/10 backdrop-blur-xs" />
-			<div className="absolute top-2 right-2 z-20 sm:top-3 sm:right-3">
-				<div className="flex items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 backdrop-blur-sm">
-					<LockIcon className="size-4 text-white" weight="fill" />
-					<span className="text-xs font-semibold text-white">Premium</span>
-				</div>
-			</div>
-		</>
+		<Link
+			to="/premium"
+			aria-label={`Upgrade ke Premium untuk membuka ${title}`}
+			className="relative z-20 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm transition duration-150 ease-(--ease-out) hover:bg-black active:scale-95"
+		>
+			<LockIcon className="size-3.5 text-white" weight="fill" />
+			<span>Premium</span>
+		</Link>
 	);
 }
 

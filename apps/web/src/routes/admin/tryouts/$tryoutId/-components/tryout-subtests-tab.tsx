@@ -75,7 +75,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 		<div className="flex flex-col gap-3">
 			<AdminSection title="Daftar subtest">
 				{subtests.length > 0 && (
-					<div className="text-muted-foreground text-meta flex items-center gap-1.5">
+					<div className="text-muted-foreground text-meta flex items-center gap-1.5 tabular-nums">
 						<ClockIcon className="size-3.5" />
 						<span>Total durasi: {totalDuration} menit</span>
 					</div>
@@ -135,7 +135,12 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 												{subtest.name}
 											</Link>
 										}
-										subtitle={`${formatCount(subtest.questionCount)} soal · ${subtest.duration} menit · ${subtest.questionOrder === "random" ? "Soal acak" : "Soal berurutan"}`}
+										subtitle={
+											<span className="tabular-nums">
+												{formatCount(subtest.questionCount)} soal · {subtest.duration} menit ·{" "}
+												{subtest.questionOrder === "random" ? "Soal acak" : "Soal berurutan"}
+											</span>
+										}
 									/>
 								</ItemContent>
 								<ItemActions>
@@ -175,17 +180,18 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 					subtestId={editingSubtestId}
 				/>
 			)}
-			{deletingSubtest && (
-				<AdminDeleteConfirm
-					open
-					onOpenChange={(open) => !open && setDeletingSubtest(null)}
-					title={`Hapus “${deletingSubtest.name}”?`}
-					description="Soalnya tetap tersimpan di bank soal, tetapi jawaban dan nilai siswa untuk subtest ini ikut terhapus."
-					onConfirm={async () => {
-						await deleteMutation.mutateAsync({ id: deletingSubtest.id });
-					}}
-				/>
-			)}
+			<AdminDeleteConfirm
+				open={deletingSubtest !== null}
+				onOpenChange={(open) => {
+					if (!open) setDeletingSubtest(null);
+				}}
+				title={deletingSubtest ? `Hapus “${deletingSubtest.name}”?` : "Hapus subtest?"}
+				description="Soalnya tetap tersimpan di bank soal, tetapi jawaban dan nilai siswa untuk subtest ini ikut terhapus."
+				confirmLabel="Hapus subtest"
+				onConfirm={async () => {
+					if (deletingSubtest) await deleteMutation.mutateAsync({ id: deletingSubtest.id });
+				}}
+			/>
 			<AlertDialog open={reorderMutation.isError} onOpenChange={(open) => !open && reorderMutation.reset()}>
 				<AlertDialogContent className="text-left">
 					<AlertDialogHeader>

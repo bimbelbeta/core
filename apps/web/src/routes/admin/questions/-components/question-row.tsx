@@ -51,14 +51,17 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 					}
 					subtitle={
 						<>
-							<span className="font-mono">#{question.id}</span>
+							<span className="font-mono tabular-nums">#{question.id}</span>
 							<span aria-hidden>·</span>
 							<span>{QUESTION_TYPE_SHORT_LABELS[question.type] ?? question.type}</span>
-							{question.tags?.map((tag) => (
+							{question.tags?.slice(0, 3).map((tag) => (
 								<Badge key={tag} variant="outline">
 									{tag}
 								</Badge>
 							))}
+							{question.tags && question.tags.length > 3 && (
+								<span className="tabular-nums">+{question.tags.length - 3}</span>
+							)}
 						</>
 					}
 				/>
@@ -80,6 +83,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 					onOpenChange={setDeleteOpen}
 					title={`Hapus soal #${question.id}?`}
 					description="Soal ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
+					confirmLabel="Hapus soal"
 					onConfirm={async () => {
 						await deleteMutation.mutateAsync({ id: question.id });
 					}}

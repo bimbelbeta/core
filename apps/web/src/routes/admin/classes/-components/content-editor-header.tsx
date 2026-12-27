@@ -56,9 +56,9 @@ export function AdminContentFormActions({
 }) {
 	return (
 		<AdminContentEditorActions>
-			{deletion && <AdminContentDeleteDialog triggerLabel="Hapus" {...deletion} />}
+			{deletion && <AdminContentDeleteDialog triggerLabel={deletion.confirmLabel} {...deletion} />}
 			<Button isPending={isSaving} size="xs" onClick={onSave}>
-				Simpan
+				Simpan perubahan
 			</Button>
 		</AdminContentEditorActions>
 	);

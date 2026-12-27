@@ -61,11 +61,16 @@ function ProgramPricingCard({
 
 				<div className="flex flex-wrap items-center gap-x-3 tabular-nums">
 					{originalPrice && (
-						<Typography tone="muted" variant="display" as="span" className="relative inline-block">
-							{formatRupiah(originalPrice)}
-
-							<span className="bg-destructive pointer-events-none absolute top-1/2 left-0 h-1 w-full rotate-6" />
-						</Typography>
+						<del className="relative inline-block no-underline">
+							<span className="sr-only">Harga awal </span>
+							<Typography tone="muted" variant="display" as="span">
+								{formatRupiah(originalPrice)}
+							</Typography>
+							<span
+								aria-hidden
+								className="bg-destructive pointer-events-none absolute top-1/2 left-0 h-1 w-full rotate-6"
+							/>
+						</del>
 					)}
 
 					<Typography variant="display" as="p" tone={variant === "highlight" ? "primary" : "default"}>
@@ -101,7 +106,7 @@ type TryoutPricingProps = {
 
 function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 	return (
-		<Card variant="panel" tone="muted">
+		<Card variant="panel" tone="muted" className="h-full">
 			<div>
 				<Typography weight="medium" variant="body" as="h3">
 					{title}
@@ -111,7 +116,7 @@ function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 				</Typography>
 			</div>
 
-			<ul className="space-y-1">
+			<ul className="flex-1 space-y-1">
 				{features.map((feature) => (
 					<li key={feature} className="flex items-start gap-2 text-sm">
 						<CheckIcon size={12} weight="bold" className="mt-1 shrink-0" />
@@ -120,7 +125,7 @@ function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 				))}
 			</ul>
 
-			<Button size="sm" className="w-full" render={<Link to="/register" />}>
+			<Button className="mt-auto w-full" render={<Link to="/register" />}>
 				Daftar akun
 			</Button>
 		</Card>

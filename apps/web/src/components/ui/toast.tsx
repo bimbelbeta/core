@@ -24,7 +24,7 @@ const stackClassName = [
 	"not-data-front:not-data-expanded:h-(--toast-front-height)",
 	"data-expanded:scale-100 data-expanded:[--y:calc(-1*(var(--toast-offset)+var(--toast-index)*10px))]",
 	"data-starting-style:transition-none data-starting-style:data-front:[--y:100%] data-swiping:transition-none",
-	"data-ending-style:opacity-0 data-starting-style:not-data-front:opacity-0",
+	"data-ending-style:pointer-events-none data-ending-style:opacity-0 data-starting-style:not-data-front:opacity-0",
 ].join(" ");
 
 const typeClassName = [
@@ -59,7 +59,10 @@ function Toaster() {
 						<ToastDescription className="opacity-80" />
 					</div>
 					<ToastAction className="bg-foreground text-background shrink-0 rounded px-2 py-1 text-xs font-medium empty:hidden" />
-					<ToastClose aria-label="Tutup" className="shrink-0 opacity-60 hover:opacity-100">
+					<ToastClose
+						aria-label="Tutup"
+						className="focus-visible:ring-ring -m-1.5 shrink-0 rounded-md p-1.5 opacity-60 transition-[opacity,transform] duration-150 ease-(--ease-out) hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none active:scale-95"
+					>
 						<XIcon className="size-3.5" />
 					</ToastClose>
 				</ToastPrimitive>

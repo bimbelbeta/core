@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 	head: () => ({
 		meta: createMeta({
 			title: "Dashboard",
-			description: "Dashboard belajar bimbelbeta untuk persiapan SNBT/UTBK.",
+			description: "Dashboard belajar Bimbel Beta untuk persiapan SNBT/UTBK.",
 			noIndex: true,
 		}),
 	}),
@@ -36,12 +36,12 @@ function RouteComponent() {
 				>
 					<div className="relative z-10 max-w-1/2 min-w-0 space-y-1 md:max-w-none">
 						<div className="text-neutral-1000">
-							<Typography truncate variant="title" weight="bold" title={firstName}>
+							<Typography truncate variant="title" as="h1" weight="bold" title={firstName}>
 								Halo, {firstName}!
 							</Typography>
 						</div>
 						<Typography variant="caption" tone="muted">
-							Kembali belajar bersama bimbel-beta
+							Kembali belajar bersama Bimbel Beta
 						</Typography>
 					</div>
 

@@ -146,7 +146,7 @@ export function ScoringMapEditor({
 					</Button>
 				</div>
 
-				<div className="grid-cols-auto-fit-24 grid gap-2">
+				<div className="grid-cols-auto-fit-24 grid gap-2 tabular-nums">
 					{scoreKeys.map((key) => {
 						const num = Number(key);
 						return (

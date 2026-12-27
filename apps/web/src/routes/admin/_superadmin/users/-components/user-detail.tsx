@@ -82,7 +82,7 @@ export function UserDetail({ userId }: { userId: string }) {
 					{user.premiumExpiresAt && (
 						<div className="flex items-center justify-between">
 							<span className="text-muted-foreground">Berakhir</span>
-							<span className="font-semibold">{formatDateTime(user.premiumExpiresAt)}</span>
+							<span className="font-semibold tabular-nums">{formatDateTime(user.premiumExpiresAt)}</span>
 						</div>
 					)}
 					<div className="flex items-center justify-between">
@@ -124,7 +124,7 @@ export function UserDetail({ userId }: { userId: string }) {
 										</span>
 									</AdminTableCell>
 									<AdminTableCell>{tx.balanceAfter}</AdminTableCell>
-									<AdminTableCell>{tx.note || "-"}</AdminTableCell>
+									<AdminTableCell className="max-w-xs break-words whitespace-normal">{tx.note || "-"}</AdminTableCell>
 								</AdminTableRow>
 							))}
 						</AdminTableBody>

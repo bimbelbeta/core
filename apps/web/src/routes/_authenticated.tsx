@@ -23,8 +23,7 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthedLayout() {
 	const location = useLocation();
-	const routerState = useRouterState();
-	const isPending = routerState.isLoading;
+	const isPending = useRouterState({ select: (state) => state.isLoading });
 	const [stablePathname, setStablePathname] = useState(location.pathname);
 
 	if (!isPending && stablePathname !== location.pathname) {
@@ -34,17 +33,19 @@ function AuthedLayout() {
 	const pathname = isPending ? stablePathname : location.pathname;
 
 	return (
-		<main className="min-h-dvh">
+		<div className="min-h-dvh">
 			<HeaderDashboard />
 			<AdminShortcut />
 
-			{/^\/classes\/[^/]+\/[^/]+\/(video|notes|latihan-soal)/.test(pathname) ? (
-				<Outlet />
-			) : (
-				<Container variant="page">
+			<main id="main-content">
+				{/^\/classes\/[^/]+\/[^/]+\/(video|notes|latihan-soal)/.test(pathname) ? (
 					<Outlet />
-				</Container>
-			)}
-		</main>
+				) : (
+					<Container variant="page">
+						<Outlet />
+					</Container>
+				)}
+			</main>
+		</div>
 	);
 }

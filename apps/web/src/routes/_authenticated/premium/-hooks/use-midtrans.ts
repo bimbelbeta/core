@@ -95,5 +95,7 @@ export function useMidtrans() {
 		handlePurchase,
 		purchaseStatus,
 		isPending: FEATURE_FLAGS.payments ? transactionMutation.isPending : false,
+		pendingSlug:
+			FEATURE_FLAGS.payments && transactionMutation.isPending ? transactionMutation.variables?.slug : undefined,
 	};
 }

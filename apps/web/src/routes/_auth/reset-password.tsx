@@ -46,7 +46,8 @@ export const Route = createFileRoute("/_auth/reset-password")({
 	head: () => ({
 		meta: createMeta({
 			title: "Reset password",
-			description: "Atur ulang password akun bimbelbeta kamu.",
+			description: "Atur ulang password akun Bimbel Beta kamu.",
+			noIndex: true,
 		}),
 	}),
 	component: RouteComponent,
@@ -118,6 +119,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 			description="Buat password baru untuk akunmu."
 		>
 			<form
+				onChange={() => setError(null)}
 				action={() => {
 					void form.handleSubmit();
 				}}
@@ -130,6 +132,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 							label="Password baru"
 							placeholder="Minimal 8 karakter"
 							autoComplete="new-password"
+							enterKeyHint="next"
 							value={field.state.value}
 							onBlur={field.handleBlur}
 							onValueChange={field.handleChange}
@@ -152,6 +155,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 							label="Ulangi password baru"
 							placeholder="Ulangi password baru"
 							autoComplete="new-password"
+							enterKeyHint="done"
 							value={field.state.value}
 							onBlur={field.handleBlur}
 							onValueChange={field.handleChange}
@@ -169,7 +173,7 @@ function ResetPasswordForm({ token }: { token: string }) {
 							className="w-full"
 							disabled={!state.canSubmit || state.isSubmitting}
 						>
-							Simpan
+							Simpan password
 						</Button>
 					)}
 				</form.Subscribe>

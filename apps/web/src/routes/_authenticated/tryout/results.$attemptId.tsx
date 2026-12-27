@@ -328,9 +328,16 @@ function OfficialRankCard({ attemptId }: { attemptId: number }) {
 		<Card
 			variant="stat"
 			tone="accent"
+			className="group"
 			render={<Link to="/tryout" search={{ level, tab: "ranking", tryout: result?.tryout.id }} />}
 		>
-			<Typography weight="medium">Peringkat</Typography>
+			<div className="flex items-center justify-between gap-2">
+				<Typography weight="medium">Peringkat</Typography>
+				<ArrowRightIcon
+					aria-hidden
+					className="text-muted-foreground size-4 transition-transform duration-150 ease-(--ease-out) group-hover:translate-x-0.5"
+				/>
+			</div>
 			{isPending ? (
 				<Skeleton className="h-9 w-32 sm:h-12" />
 			) : (

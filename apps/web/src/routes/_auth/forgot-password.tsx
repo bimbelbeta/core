@@ -23,6 +23,7 @@ export const Route = createFileRoute("/_auth/forgot-password")({
 		meta: createMeta({
 			title: "Lupa password",
 			description: "Lupa password akun Bimbel Beta? Atur ulang password kamu melalui email yang terdaftar.",
+			noIndex: true,
 		}),
 	}),
 	component: RouteComponent,
@@ -95,6 +96,7 @@ function RouteComponent() {
 						{(field) => (
 							<AuthEmailField
 								name={field.name}
+								enterKeyHint="send"
 								value={field.state.value}
 								onValueChange={field.handleChange}
 								onBlur={field.handleBlur}

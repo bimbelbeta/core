@@ -126,7 +126,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 				) {
 					return ctx.reject({
 						path: ["fixedExpiryDay"],
-						message: "Tanggal expired harus antara 1 sampai 31",
+						message: "Tanggal berakhir harus antara 1 sampai 31",
 					});
 				}
 				return true;

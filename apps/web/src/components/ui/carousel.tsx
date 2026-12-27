@@ -21,7 +21,7 @@ function CarouselViewport({ className, ...props }: WithClassName<ComponentProps<
 	return (
 		<CarouselViewportPrimitive
 			data-slot="carousel-viewport"
-			className={cn("[scrollbar-width:none] overflow-hidden py-1 [&::-webkit-scrollbar]:hidden", className)}
+			className={cn("touch-pan-y [scrollbar-width:none] overflow-hidden py-1 [&::-webkit-scrollbar]:hidden", className)}
 			{...props}
 		/>
 	);
@@ -79,7 +79,7 @@ function CarouselIndicator({ className, ...props }: WithClassName<ComponentProps
 		<CarouselIndicatorPrimitive
 			data-slot="carousel-indicator"
 			className={cn(
-				"bg-primary-200 hover:bg-primary-300 data-selected:bg-secondary-700 h-2 w-2 rounded-full transition-all duration-200 ease-(--ease-out) data-selected:w-6 motion-reduce:transition-none",
+				"bg-primary-200 hover:bg-primary-300 data-selected:bg-secondary-700 relative h-2 w-2 rounded-full transition-[width,background-color] duration-200 ease-(--ease-out) before:absolute before:-inset-2 before:content-[''] data-selected:w-6 motion-reduce:transition-none",
 				className,
 			)}
 			{...props}

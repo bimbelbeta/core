@@ -8,7 +8,7 @@ function Copyable({ value, children, className }: { value: string; children?: Re
 
 	return (
 		<span data-slot="copyable" className={cn("inline-flex min-w-0 items-center gap-1", className)}>
-			{children ?? value}
+			<span className="min-w-0 truncate">{children ?? value}</span>
 			<Button
 				type="button"
 				size="icon-xs"

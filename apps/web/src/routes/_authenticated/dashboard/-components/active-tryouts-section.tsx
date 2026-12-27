@@ -49,12 +49,14 @@ export function ActiveTryoutsSection() {
 					return (
 						<Card key={item.attemptId} variant="panel" tone="secondary">
 							<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-								<div className="space-y-1.5">
+								<div className="min-w-0 flex-1 space-y-1.5">
 									<div className="flex flex-wrap items-center gap-2">
-										<Typography variant="subtitle4" weight="bold">
+										<Typography variant="subtitle4" weight="bold" className="break-words">
 											{item.title}
 										</Typography>
-										<Badge variant="info">{SUBJECT_CATEGORY_LABELS[item.category]}</Badge>
+										<Badge variant="info" className="shrink-0">
+											{SUBJECT_CATEGORY_LABELS[item.category]}
+										</Badge>
 									</div>
 
 									<div className="tabular-nums">

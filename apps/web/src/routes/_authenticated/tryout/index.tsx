@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
+import { createMeta } from "@/lib/seo-utils";
 import { GuidelineActivity } from "./-components/guideline-activity";
 import { PassingGradeTable } from "./-components/passing-grade-dialog";
 import { ProgressActivity } from "./-components/progress-activity";
@@ -14,12 +15,19 @@ const TabSchema = type('"guideline" | "daftar" | "passing-grade" | "ranking" | "
 const searchSchema = type({ "level?": LevelSchema, "tab?": TabSchema, "tryout?": "number" });
 
 export const Route = createFileRoute("/_authenticated/tryout/")({
-	component: RouteComponent,
 	validateSearch: (search): typeof searchSchema.infer => ({
 		level: LevelSchema.allows(search.level) ? search.level : undefined,
 		tab: TabSchema.allows(search.tab) ? search.tab : undefined,
 		tryout: typeof search.tryout === "number" ? search.tryout : undefined,
 	}),
+	head: () => ({
+		meta: createMeta({
+			title: "Tryout",
+			description: "Kerjakan tryout UTBK dan TKA serta lihat peringkat dan pembahasan di Bimbel Beta.",
+			noIndex: true,
+		}),
+	}),
+	component: RouteComponent,
 });
 
 function RouteComponent() {

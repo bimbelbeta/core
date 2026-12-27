@@ -15,7 +15,7 @@ function Switch({
 			)}
 			{...props}
 		>
-			<SwitchThumb className="bg-background pointer-events-none block size-5 rounded-full ring-0 transition-transform duration-150 ease-(--ease-out) data-checked:translate-x-5 data-unchecked:translate-x-0" />
+			<SwitchThumb className="bg-background pointer-events-none block size-5 rounded-full ring-0 transition-transform duration-150 ease-(--ease-out) data-checked:translate-x-5 data-unchecked:translate-x-0 motion-reduce:transition-none" />
 		</SwitchPrimitive>
 	);
 }

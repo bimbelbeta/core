@@ -47,7 +47,7 @@ export function RecentQuestions() {
 				<AdminTable>
 					<AdminTableHeader>
 						<AdminTableHead>Soal</AdminTableHead>
-						<AdminTableHead className="w-10">
+						<AdminTableHead className="hidden w-10 sm:table-cell">
 							<span className="sr-only">Buka</span>
 						</AdminTableHead>
 					</AdminTableHeader>
@@ -81,13 +81,13 @@ export function RecentQuestions() {
 										}
 										subtitle={
 											<>
-												<span className="font-mono">#{question.id}</span>
+												<span className="font-mono tabular-nums">#{question.id}</span>
 												<span aria-hidden>·</span>
 												{TYPE_LABELS[question.type] ?? question.type}
 												{question.createdAt && (
 													<>
 														<span aria-hidden>·</span>
-														{formatDateMedium(new Date(question.createdAt))}
+														<span className="tabular-nums">{formatDateMedium(new Date(question.createdAt))}</span>
 													</>
 												)}
 											</>

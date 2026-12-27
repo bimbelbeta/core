@@ -178,17 +178,24 @@ function YearlyDataList({ universityProgramId, onAdd, onEdit }: YearlyDataListPr
 					</Button>
 				</DialogFooter>
 			)}
-			{program && deletingYear !== null && (
-				<AdminDeleteConfirm
-					open
-					onOpenChange={(open) => !open && setDeletingYear(null)}
-					title={`Hapus data tahun ${deletingYear}?`}
-					description={`Data tahun ${deletingYear} akan dihapus dari ${program.studyProgram.name}. Kamu tidak dapat membatalkan tindakan ini.`}
-					onConfirm={async () => {
+			<AdminDeleteConfirm
+				open={Boolean(program && deletingYear !== null)}
+				onOpenChange={(open) => {
+					if (!open) setDeletingYear(null);
+				}}
+				title={deletingYear !== null ? `Hapus data tahun ${deletingYear}?` : "Hapus data tahunan?"}
+				description={
+					program && deletingYear !== null
+						? `Data tahun ${deletingYear} akan dihapus dari ${program.studyProgram.name}. Kamu tidak dapat membatalkan tindakan ini.`
+						: "Data tahunan akan dihapus permanen."
+				}
+				confirmLabel="Hapus data tahunan"
+				onConfirm={async () => {
+					if (deletingYear !== null) {
 						await deleteYearlyData.mutateAsync({ id: universityProgramId, year: deletingYear });
-					}}
-				/>
-			)}
+					}
+				}}
+			/>
 		</>
 	);
 }

@@ -35,7 +35,8 @@ export function UsersTable() {
 	const now = useNow(60_000);
 	const queryClient = useQueryClient();
 	const refreshUsers = () => queryClient.invalidateQueries({ queryKey: orpc.admin.users.key() });
-	const { data, tableState, handleNext, handlePrevious } = useUsersList();
+	const { data, tableState, searchInput, role, isPremium, handleReset, handleNext, handlePrevious } = useUsersList();
+	const hasFilters = Boolean(searchInput || role || isPremium !== undefined);
 	const pageInfo = data?.pageInfo;
 	const [editRoleUserId, setEditRoleUserId] = useState<string | null>(null);
 	const [grantCreditsUserId, setGrantCreditsUserId] = useState<string | null>(null);
@@ -55,7 +56,12 @@ export function UsersTable() {
 					<AdminTableHead className="hidden w-1/5 text-right lg:table-cell">Terdaftar</AdminTableHead>
 					<AdminTableActionsHead />
 				</AdminTableHeader>
-				<AdminTableBody {...tableState} emptyMessage="Tidak ada pengguna yang cocok" columns={5}>
+				<AdminTableBody
+					{...tableState}
+					emptyMessage="Tidak ada pengguna yang cocok"
+					onResetFilters={hasFilters ? handleReset : undefined}
+					columns={5}
+				>
 					{data?.items.map((user) => {
 						const roleInfo = roleConfig[user.role];
 						const premiumDate = user.premiumExpiresAt ? new Date(user.premiumExpiresAt) : null;
@@ -76,7 +82,15 @@ export function UsersTable() {
 												<span className="truncate">{user.email}</span>
 												{premiumDate && (
 													<Tooltip>
-														<TooltipTrigger render={<span className="relative z-10 inline-flex" />}>
+														<TooltipTrigger
+															render={
+																<button
+																	type="button"
+																	aria-label={`Status premium berakhir ${formatPremiumExpiry(premiumDate)}`}
+																	className="relative z-10 inline-flex"
+																/>
+															}
+														>
 															<AdminStatus tone="positive">
 																<span className={cn(isPremiumExpired && "line-through decoration-1")}>Premium</span>
 															</AdminStatus>
@@ -107,7 +121,15 @@ export function UsersTable() {
 
 								<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 									<Tooltip>
-										<TooltipTrigger render={<span className="relative z-10" />}>
+										<TooltipTrigger
+											render={
+												<button
+													type="button"
+													aria-label={`Terdaftar ${formatDateTime(registeredDate)}`}
+													className="relative z-10"
+												/>
+											}
+										>
 											{formatDateMedium(registeredDate)}
 										</TooltipTrigger>
 										<TooltipContent>{formatDateTime(registeredDate)}</TooltipContent>

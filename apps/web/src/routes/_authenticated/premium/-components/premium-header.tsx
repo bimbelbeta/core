@@ -12,7 +12,7 @@ export function PremiumHeader() {
 		<PageBanner
 			title="Premium & paket tryout"
 			description="Investasikan masa depanmu sekarang! Dapatkan akses penuh ke semua fitur atau beli paket tryout sesuai kebutuhanmu."
-			image={{ src: "/images/main-card-kelas.webp", alt: "Premium Avatar" }}
+			image={{ src: "/images/main-card-kelas.webp", alt: "" }}
 		>
 			<div className="min-h-8">
 				{creditBalance > 0 && (

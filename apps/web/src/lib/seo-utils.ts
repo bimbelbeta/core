@@ -39,3 +39,17 @@ export function createMeta({ title, description, image, noIndex, canonical }: Me
 		...(noIndex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
 	];
 }
+
+export function createCanonicalLink(canonical?: string) {
+	return {
+		rel: "canonical",
+		href: canonical || siteConfig.url,
+	};
+}
+
+export function createJsonLdScript(data: Record<string, unknown>) {
+	return {
+		type: "application/ld+json",
+		children: JSON.stringify(data),
+	};
+}

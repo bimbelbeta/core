@@ -24,11 +24,7 @@ function PopoverContent({
 		<PopoverContentPrimitive
 			align={align}
 			sideOffset={sideOffset}
-			className={cn(
-				popupSurface,
-				"not-sheet:duration-200 not-sheet:data-ending-style:scale-90 not-sheet:data-starting-style:scale-90 w-72 p-4",
-				className,
-			)}
+			className={cn(popupSurface, "w-72 p-4", className)}
 			{...props}
 		/>
 	);

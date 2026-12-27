@@ -1,7 +1,7 @@
 import { ATTEMPT_STATUS_FILTERS, AttemptStatusFilterSchema } from "@bimbelbeta/contract/common/enums";
 import type { AttemptStatusFilter } from "@bimbelbeta/contract/common/enums";
 import { ROLES } from "@bimbelbeta/contract/common/roles";
-import { CalendarBlankIcon, ChartBarIcon, TimerIcon, UserIcon } from "@phosphor-icons/react";
+import { UserIcon } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useRouteContext, useSearch } from "@tanstack/react-router";
 import { AdminSection } from "@/components/admin/admin-page";
@@ -39,14 +39,9 @@ interface TryoutAttemptsTabProps {
 	}[];
 }
 
-function AttemptDate({ date, icon }: { date: Date | null; icon: React.ReactNode }) {
+function AttemptDate({ date }: { date: Date | null }) {
 	if (!date) return <span className="text-muted-foreground text-meta">-</span>;
-	return (
-		<span className="text-muted-foreground text-meta flex items-center gap-1.5 whitespace-nowrap tabular-nums">
-			{icon}
-			{formatDateTime(date)}
-		</span>
-	);
+	return <span className="text-muted-foreground text-meta whitespace-nowrap tabular-nums">{formatDateTime(date)}</span>;
 }
 
 const getStatusConfig = (status: string) => {
@@ -107,12 +102,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 	return (
 		<AdminSection
 			className="gap-6"
-			title={
-				<span className="flex items-center gap-2">
-					<UserIcon className="size-4" />
-					Daftar percobaan
-				</span>
-			}
+			title="Daftar percobaan"
 			description="Riwayat pengerjaan tryout oleh peserta"
 			actions={<ExportAttemptsButton tryoutId={Number(id)} />}
 		>
@@ -193,7 +183,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 												</span>
 											)}
 										</AdminTableCell>
-										<AdminTableCell>
+										<AdminTableCell className="max-w-64">
 											<div className="flex min-w-0 items-center gap-2.5">
 												<span
 													aria-hidden
@@ -235,19 +225,16 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 										</AdminTableCell>
 
 										<AdminTableCell>
-											<div className="flex items-center gap-1.5">
-												<ChartBarIcon className="text-muted-foreground size-3.5" />
-												<span
-													className={cn(
-														"text-row-title tabular-nums",
-														attempt.score === null || attempt.score === undefined
-															? "text-muted-foreground"
-															: "text-foreground",
-													)}
-												>
-													{attempt.score === null || attempt.score === undefined ? "-" : formatCount(attempt.score)}
-												</span>
-											</div>
+											<span
+												className={cn(
+													"text-row-title tabular-nums",
+													attempt.score === null || attempt.score === undefined
+														? "text-muted-foreground"
+														: "text-foreground",
+												)}
+											>
+												{attempt.score === null || attempt.score === undefined ? "-" : formatCount(attempt.score)}
+											</span>
 										</AdminTableCell>
 
 										<AdminTableCell>
@@ -286,10 +273,10 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 										})}
 
 										<AdminTableCell>
-											<AttemptDate date={startedAt} icon={<CalendarBlankIcon className="size-3.5" />} />
+											<AttemptDate date={startedAt} />
 										</AdminTableCell>
 										<AdminTableCell>
-											<AttemptDate date={completedAt} icon={<TimerIcon className="size-3.5" />} />
+											<AttemptDate date={completedAt} />
 										</AdminTableCell>
 									</AdminTableRow>
 								);

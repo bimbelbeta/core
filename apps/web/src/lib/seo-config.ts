@@ -1,5 +1,5 @@
 export const siteConfig = {
-	name: "BimbelBeta",
+	name: "Bimbel Beta",
 	description:
 		"Platform persiapan SNBT/UTBK terbaik dengan materi lengkap, latihan soal interaktif, dan analisis progres belajar.",
 	url: "https://bimbelbeta.com",
