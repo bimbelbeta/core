@@ -23,9 +23,9 @@ jobs:
           - 5432:5432
         options: >-
           --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 15
     env:
       E2E_DATABASE_URL: postgresql://postgres:password@localhost:5432/bimbelbeta_e2e
       DATABASE_URL: postgresql://postgres:password@localhost:5432/bimbelbeta_e2e
@@ -56,9 +56,15 @@ jobs:
       - name: Install Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: bunx playwright install chromium
-      - name: Install Chromium system deps
-        run: bunx playwright install-deps chromium
-      - run: bun run build
+      - name: Build app and install Chromium system deps
+        run: |
+          bunx playwright install-deps chromium > /tmp/playwright-deps.log 2>&1 &
+          deps_pid=$!
+          bun run build
+          if ! wait "$deps_pid"; then
+            cat /tmp/playwright-deps.log
+            exit 1
+          fi
       - run: bun run test:e2e
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() && failure() }}
