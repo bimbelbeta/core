@@ -71,14 +71,10 @@ jobs:
               ? fs.readFileSync("/tmp/knip-report.json", "utf8").trim()
               : "{}";
             const knip = knipRaw ? JSON.parse(knipRaw) : {};
-            const unusedFiles = knip.files ?? [];
             const knipIssues = [];
 
-            for (const file of unusedFiles) {
-              knipIssues.push({ kind: "Unused file", file, name: file });
-            }
-
             const categories = [
+              ["files", "Unused file"],
               ["dependencies", "Unused dependency"],
               ["devDependencies", "Unused devDependency"],
               ["unlisted", "Unlisted dependency"],
@@ -92,8 +88,10 @@ jobs:
             for (const entry of knip.issues ?? []) {
               for (const [key, label] of categories) {
                 for (const item of entry[key] ?? []) {
-                  const name = typeof item === "string" ? item : item.name;
-                  const line = typeof item === "object" && item.line ? `:${item.line}` : "";
+                  // Duplicate exports are arrays of the names that share one value.
+                  const symbols = [item].flat();
+                  const name = symbols.map((s) => (typeof s === "string" ? s : s.name)).join(", ");
+                  const line = symbols[0].line ? `:${symbols[0].line}` : "";
                   knipIssues.push({ kind: label, file: `${entry.file}${line}`, name });
                 }
               }
