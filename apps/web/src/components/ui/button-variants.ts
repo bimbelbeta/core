@@ -24,6 +24,8 @@ export const buttonVariants = cva(
 				"ghost-destructive": "text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50",
 				link: "text-primary underline-offset-4 hover:underline disabled:opacity-50",
 				white: "text-foreground bg-white hover:bg-white/90 disabled:opacity-50",
+				floating:
+					"border-primary-1000/10 text-secondary-900 hover:border-primary-1000/18 border bg-white/85 shadow-[0_6px_20px_-6px_rgba(13,55,93,0.18),0_1px_3px_rgba(13,55,93,0.08)] backdrop-blur-md hover:bg-white hover:shadow-[0_10px_24px_-6px_rgba(13,55,93,0.22),0_2px_4px_rgba(13,55,93,0.08)] active:translate-y-0 disabled:opacity-50 pointer-fine:hover:-translate-y-0.5",
 			},
 			size: {
 				default: "h-10 px-4 py-2.5",
@@ -32,7 +34,7 @@ export const buttonVariants = cva(
 				lg: "h-11 px-4.5 py-2.5",
 				xl: "h-12 px-6 py-4",
 				cta: "h-12 w-40 px-6 py-4 lg:w-51",
-				fab: "h-11 rounded-full pr-5 pl-4 shadow-lg",
+				fab: "h-10 rounded-full pr-3.5 pl-3 text-[0.8125rem]",
 				icon: "size-9",
 				"icon-md": "size-10",
 				"icon-xs": "size-8",
