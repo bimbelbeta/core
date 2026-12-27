@@ -1,5 +1,5 @@
 import { ROLES } from "@bimbelbeta/contract/common/roles";
-import { GaugeIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon, ShieldStarIcon } from "@phosphor-icons/react";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
@@ -10,9 +10,19 @@ export function AdminShortcut() {
 	if (role !== ROLES.ADMIN && role !== ROLES.SUPER_ADMIN) return null;
 
 	return (
-		<Button size="fab" className="bottom-safe-4 fixed right-4 z-40" render={<Link to="/admin" />}>
-			<GaugeIcon weight="bold" className="size-5" />
-			Admin
+		<Button
+			variant="floating"
+			size="fab"
+			aria-label="Buka panel admin"
+			className="bottom-safe-4 fixed right-4 z-40"
+			render={<Link to="/admin" />}
+		>
+			<ShieldStarIcon weight="duotone" className="text-primary size-4" />
+			<span>Admin</span>
+			<ArrowUpRightIcon
+				weight="bold"
+				className="text-muted-foreground/80 pointer-fine:group-hover/button:text-primary size-3.5 transition duration-150 ease-(--ease-out) pointer-fine:group-hover/button:translate-x-0.5 pointer-fine:group-hover/button:-translate-y-0.5"
+			/>
 		</Button>
 	);
 }
