@@ -167,7 +167,13 @@ function RouteComponent() {
 
 			<AdminPageContent>
 				<AdminSection title="Program studi">
-					<SearchInput value={search} onChange={setSearch} debounceMs={0} placeholder="Cari program studi..." />
+					<SearchInput
+						value={search}
+						onChange={setSearch}
+						debounceMs={0}
+						placeholder="Cari program studi..."
+						onReset={search ? () => setSearch("") : undefined}
+					/>
 					<AdminTableRoot>
 						<AdminTable className="table-fixed">
 							<AdminTableHeader>
@@ -188,9 +194,13 @@ function RouteComponent() {
 								isEmpty={programs?.length === 0}
 								emptyMessage={search ? "Tidak ada program studi yang cocok" : "Belum ada program studi yang ditautkan"}
 								emptyAction={
-									search && (
+									search ? (
 										<Button variant="outline" size="xs" onClick={() => setSearch("")}>
 											Hapus pencarian
+										</Button>
+									) : (
+										<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
+											Tambah program studi
 										</Button>
 									)
 								}

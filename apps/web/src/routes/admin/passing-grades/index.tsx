@@ -25,6 +25,7 @@ import {
 import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 import { adminTableState } from "@/components/admin/admin-table-state";
 import { UniversityLogo } from "@/components/shared/university-logo";
+import { Button } from "@/components/ui/button";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
@@ -149,12 +150,19 @@ function RouteComponent() {
 							{...adminTableState(universities)}
 							columns={6}
 							emptyMessage={hasFilters ? "Tidak ada universitas yang cocok dengan filter ini" : "Belum ada universitas"}
+							emptyAction={
+								!hasFilters && (
+									<Button size="xs" onClick={() => setIsAddDialogOpen(true)}>
+										Tambah universitas
+									</Button>
+								)
+							}
 							onResetFilters={hasFilters ? handleReset : undefined}
 						>
 							{data?.items.map((uni) => (
 								<AdminTableRow key={uni.id}>
 									<AdminTableCell>
-										<div className="flex items-center gap-3">
+										<div className="flex min-w-0 items-center gap-3">
 											<UniversityLogo logo={uni.logo} />
 											<TableRowStack
 												title={

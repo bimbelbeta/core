@@ -20,23 +20,23 @@ function SaveStatus() {
 	const status = saves.some((save) => save.status === "pending") ? "pending" : lastSave?.status;
 
 	return (
-		<output className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs">
+		<output className="text-muted-foreground flex min-w-0 shrink-0 items-center gap-1.5 text-xs">
 			{status === "pending" && (
 				<>
-					<Spinner className="size-3.5" />
+					<Spinner className="size-3.5 shrink-0" />
 					Menyimpan…
 				</>
 			)}
 			{status === "success" && (
 				<>
-					<CheckIcon className="size-3.5" />
+					<CheckIcon className="size-3.5 shrink-0" />
 					Tersimpan
 				</>
 			)}
 			{status === "error" && (
-				<span className="text-destructive bg-sidebar flex items-center gap-1.5 max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:left-16 max-sm:pr-4">
+				<span className="text-destructive bg-sidebar flex min-w-0 items-center gap-1.5 max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:left-16 max-sm:pr-4">
 					<WarningCircleIcon className="size-3.5 shrink-0" />
-					Gagal disimpan. {getErrorMessage(lastSave?.error)}
+					<span className="truncate">Gagal disimpan. {getErrorMessage(lastSave?.error)}</span>
 				</span>
 			)}
 		</output>

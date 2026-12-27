@@ -42,7 +42,7 @@ export function RecentTryouts() {
 						<AdminTableHead>Judul</AdminTableHead>
 						<AdminTableHead className="w-28">Status</AdminTableHead>
 						<AdminTableHead className="hidden w-32 sm:table-cell">Diperbarui</AdminTableHead>
-						<AdminTableHead className="w-10">
+						<AdminTableHead className="hidden w-10 sm:table-cell">
 							<span className="sr-only">Buka</span>
 						</AdminTableHead>
 					</AdminTableHeader>
@@ -75,13 +75,13 @@ export function RecentTryouts() {
 											</Link>
 										}
 										subtitle={
-											<>
+											<span className="tabular-nums">
 												{SUBJECT_CATEGORY_LABELS[tryout.category]}
-												<span aria-hidden>·</span>
+												<span aria-hidden> · </span>
 												{formatCount(tryout.subtestCount)} subtest
-												<span aria-hidden>·</span>
+												<span aria-hidden> · </span>
 												{formatCount(tryout.attemptCount)} percobaan
-											</>
+											</span>
 										}
 									/>
 								</AdminTableCell>

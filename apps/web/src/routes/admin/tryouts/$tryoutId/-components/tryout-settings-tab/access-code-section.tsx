@@ -106,7 +106,12 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 							placeholder="Contoh: TRYOUT2026"
 						/>
 					</AdminFieldRow>
-					<AdminFieldRow label="Maksimal penggunaan" optional invalid={maxUsesError !== undefined}>
+					<AdminFieldRow
+						label="Maksimal penggunaan"
+						htmlFor="access-code-max-uses"
+						optional
+						invalid={maxUsesError !== undefined}
+					>
 						<div className="flex flex-col gap-1.5">
 							<NumberInput
 								id="access-code-max-uses"
@@ -173,7 +178,9 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 											</Copyable>
 										</AdminTableCell>
 										<AdminTableCell>
-											{accessCodeItem.label || "Tanpa label"}
+											<span className="block max-w-xs truncate" title={accessCodeItem.label ?? undefined}>
+												{accessCodeItem.label || "Tanpa label"}
+											</span>
 											{toggleAccessCodeMutation.variables?.accessCodeId === accessCodeItem.id && (
 												<ActionError error={toggleAccessCodeMutation.error} />
 											)}
@@ -187,7 +194,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 										</AdminTableCell>
 										<AdminTableCell className="text-right">
 											<div className="flex items-center justify-end gap-2">
-												<span className="text-muted-foreground text-xs">
+												<span className="text-muted-foreground w-14 text-right text-xs">
 													{adminStatusLabel(accessCodeItem.isActive ? "active" : "inactive")}
 												</span>
 												<Switch

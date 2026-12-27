@@ -208,6 +208,11 @@ export function AdminQuestionPickerDialog({
 									<EmptyTitle>Tidak ada soal ditemukan</EmptyTitle>
 									<EmptyDescription>Coba ubah kata kunci pencarian atau filter.</EmptyDescription>
 								</EmptyHeader>
+								{(search || categoryFilter !== "all" || typeFilter !== "all") && (
+									<Button variant="outline" size="xs" onClick={resetFilters}>
+										Hapus filter
+									</Button>
+								)}
 							</Empty>
 						) : (
 							<div className="divide-y">

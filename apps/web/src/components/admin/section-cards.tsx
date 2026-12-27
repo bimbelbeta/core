@@ -54,19 +54,17 @@ function Stat({
 	trend?: number | null;
 }) {
 	return (
-		<div className="relative px-4 py-2">
+		<div className="px-4 py-2">
 			<div className="flex items-center justify-between gap-4 sm:block">
 				<div className="min-w-0">
-					<p className="text-muted-foreground text-meta leading-tight">{label}</p>
+					<div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+						<p className="text-muted-foreground text-meta leading-tight">{label}</p>
+						{trend !== undefined && <Trend value={trend} />}
+					</div>
 					{meta && <div className="text-muted-foreground text-meta mt-0.5 tabular-nums sm:hidden">{meta}</div>}
 				</div>
 				<div className="text-foreground text-metric shrink-0 tabular-nums sm:mt-2">{value}</div>
 			</div>
-			{trend !== undefined && (
-				<div className="absolute top-2 right-4 hidden sm:block">
-					<Trend value={trend} />
-				</div>
-			)}
 			{meta && <div className="text-muted-foreground text-meta mt-1 hidden tabular-nums sm:block">{meta}</div>}
 		</div>
 	);
