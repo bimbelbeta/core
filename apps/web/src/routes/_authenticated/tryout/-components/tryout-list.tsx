@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CalendarBlankIcon, CheckIcon, ClockIcon, TrayIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, CheckIcon, ClockIcon, TrayIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -206,11 +206,15 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 		>
 			<div className="flex flex-col gap-3.5">
 				<div className="flex items-start justify-between gap-3">
-					<div className="space-y-1">
-						<Typography variant="subtitle4">{tryout.title}</Typography>
+					<div className="min-w-0 flex-1 space-y-1">
+						<Typography variant="subtitle4" className="break-words">
+							{tryout.title}
+						</Typography>
 						<Typography variant="caption">{categoryLabel}</Typography>
 					</div>
-					<Badge variant={STATUS_BADGE[tryout.status].variant}>{STATUS_BADGE[tryout.status].label}</Badge>
+					<Badge variant={STATUS_BADGE[tryout.status].variant} className="shrink-0">
+						{STATUS_BADGE[tryout.status].label}
+					</Badge>
 				</div>
 				<Separator />
 				<Typography tone="muted">{description[tryout.status]}</Typography>
@@ -226,16 +230,12 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 
 			{tryout.status === "dibuka" && (
 				<TryoutStartConfirmation tryoutId={tryout.id} isUtbk={level === "utbk"}>
-					<Button className="w-full">
-						Kerjakan tryout
-						<ArrowRightIcon weight="bold" />
-					</Button>
+					<Button className="w-full">Kerjakan tryout</Button>
 				</TryoutStartConfirmation>
 			)}
 			{tryout.status === "berlangsung" && (
 				<Button className="w-full" render={<Link to="/tryout/$tryoutId" params={{ tryoutId: tryout.id.toString() }} />}>
 					Lanjutkan tryout
-					<ArrowRightIcon weight="bold" />
 				</Button>
 			)}
 			{tryout.status === "selesai" && tryout.attemptId !== null && (

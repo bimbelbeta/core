@@ -144,13 +144,13 @@ function AnswerOption({
 		>
 			<span
 				className={cn(
-					"border-foreground/20 rounded-xs border px-2.5 py-0.5 text-sm font-medium transition-colors duration-100",
+					"border-foreground/20 shrink-0 rounded-xs border px-2.5 py-0.5 text-sm font-medium transition-colors duration-100",
 					selected && "bg-primary text-primary-foreground",
 				)}
 			>
 				{code}
 			</span>
-			{content}
+			<span className="min-w-0 flex-1 break-words whitespace-normal">{content}</span>
 		</Item>
 	);
 }

@@ -1,4 +1,3 @@
-import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { Button } from "@/components/ui/button";
@@ -10,12 +9,12 @@ const BACKGROUND_IMAGE = "/footer.webp";
 
 export default function Footer() {
 	return (
-		<footer className="relative overflow-hidden">
+		<footer className="pb-safe relative overflow-hidden">
 			{/* Background Image */}
 			<div className="pointer-events-none absolute inset-0 opacity-20">
 				<Image
 					src={BACKGROUND_IMAGE}
-					alt="background"
+					alt=""
 					width={623}
 					height={400}
 					className="absolute inset-0 size-full object-cover object-top xl:-translate-y-1/10"
@@ -39,10 +38,7 @@ export default function Footer() {
 				</div>
 
 				{/* CTA Button */}
-				<Button render={<Link to="/login" />}>
-					Mulai bersama Bimbel Beta
-					<ArrowRightIcon size={20} weight="bold" />
-				</Button>
+				<Button render={<Link to="/login" />}>Mulai belajar</Button>
 
 				{/* Gradient Decoration */}
 			</div>
@@ -68,7 +64,6 @@ export default function Footer() {
 								<Button
 									key={social.label}
 									size="icon"
-									aria-label={social.label}
 									render={<a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.label} />}
 								>
 									<social.icon className="size-5" weight="bold" />
@@ -76,7 +71,7 @@ export default function Footer() {
 							))}
 						</div>
 						<div className="text-neutral-1000 flex items-center gap-3 text-base">
-							Build together with{" "}
+							Dibangun bersama{" "}
 							<a
 								href="https://www.instagram.com/omahti_ugm"
 								className="flex items-center gap-2 hover:opacity-80"

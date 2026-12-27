@@ -1,4 +1,3 @@
-import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { Button } from "@/components/ui/button";
@@ -41,12 +40,12 @@ export function Hero() {
 					<div className="flex w-full flex-wrap items-center justify-center gap-2 *:max-sm:text-xs">
 						<div>
 							<Button size="lg" render={<Link to="/login" />}>
-								Mulai perjalananmu <ArrowRightIcon size={20} weight="bold" />
+								Mulai perjalananmu
 							</Button>
 						</div>
 						<div>
 							<Button variant="white" size="lg" render={<Link to="/" hash="features" />}>
-								Pelajari tentang Bimbel Beta
+								Lihat fitur
 							</Button>
 						</div>
 					</div>
@@ -56,7 +55,7 @@ export function Hero() {
 			<div className="animate-rise w-full -translate-y-1.5">
 				<Image
 					src="/images/home/hero.webp"
-					alt="Hero Illustration"
+					alt=""
 					layout="fullWidth"
 					loading="eager"
 					fetchPriority="high"

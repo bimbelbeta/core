@@ -109,6 +109,15 @@ function RouteComponent() {
 					</BreadcrumbList>
 				</Breadcrumb>
 				<ClassHeaderSkeleton category={category} />
+				{!searchQuery && (
+					<Card variant="content" aria-hidden>
+						<div className="flex items-center justify-between gap-4">
+							<Skeleton className="h-4 w-28" />
+							<Skeleton className="h-4 w-24" />
+						</div>
+						<Skeleton className="h-2.5 w-full" />
+					</Card>
+				)}
 				<div className="space-y-2">
 					{Array.from({ length: 4 }).map((_, i) => (
 						// eslint-disable-next-line react/no-array-index-key -- skeleton items

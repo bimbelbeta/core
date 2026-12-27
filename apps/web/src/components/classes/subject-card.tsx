@@ -27,15 +27,16 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 	return (
 		<Card variant="subject" className="relative overflow-hidden">
 			{isLocked && (
-				<>
-					<div className="absolute inset-0 z-5 bg-black/40" />
-					<div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40">
-						<div className="flex items-center justify-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 backdrop-blur-sm">
-							<LockKeyIcon size={16} className="text-white" weight="fill" />
-							<span className="text-xs font-semibold text-white">Premium dulu yuk!</span>
-						</div>
-					</div>
-				</>
+				<Link
+					to="/premium"
+					aria-label={`Upgrade ke Premium untuk membuka ${subject.name}`}
+					className="group/lock absolute inset-0 z-10 flex items-center justify-center bg-black/55 transition-colors duration-150 ease-(--ease-out) hover:bg-black/65 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none focus-visible:ring-inset"
+				>
+					<span className="flex items-center justify-center gap-1.5 rounded-full bg-black/70 px-3.5 py-1.5 backdrop-blur-sm transition-transform duration-150 ease-(--ease-out) group-active/lock:scale-95">
+						<LockKeyIcon size={16} className="text-white" weight="fill" />
+						<span className="text-xs font-semibold text-white">Buka dengan Premium</span>
+					</span>
+				</Link>
 			)}
 			{!isLocked && <div className="flex justify-end gap-1 sm:hidden">{badges}</div>}
 

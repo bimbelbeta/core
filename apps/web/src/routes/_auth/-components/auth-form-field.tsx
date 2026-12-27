@@ -28,9 +28,10 @@ interface AuthEmailFieldProps {
 	onValueChange: (value: string) => void;
 	onBlur: () => void;
 	errors: readonly AuthFieldError[];
+	enterKeyHint?: ComponentProps<typeof Input>["enterKeyHint"];
 }
 
-export function AuthEmailField({ name, value, onValueChange, onBlur, errors }: AuthEmailFieldProps) {
+export function AuthEmailField({ name, value, onValueChange, onBlur, errors, enterKeyHint }: AuthEmailFieldProps) {
 	return (
 		<AuthFormField
 			name={name}
@@ -41,6 +42,7 @@ export function AuthEmailField({ name, value, onValueChange, onBlur, errors }: A
 			autoComplete="email"
 			autoCapitalize="none"
 			spellCheck={false}
+			enterKeyHint={enterKeyHint}
 			value={value}
 			onBlur={() => {
 				onValueChange(value.trim());

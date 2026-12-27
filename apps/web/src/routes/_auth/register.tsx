@@ -18,7 +18,8 @@ export const Route = createFileRoute("/_auth/register")({
 	head: () => ({
 		meta: createMeta({
 			title: "Daftar",
-			description: "Buat akun baru di bimbelbeta dan mulai persiapan SNBT/UTBK kamu sekarang.",
+			description: "Buat akun baru di Bimbel Beta dan mulai persiapan SNBT/UTBK kamu sekarang.",
+			noIndex: true,
 		}),
 	}),
 	component: RouteComponent,
@@ -143,6 +144,7 @@ function SignUpForm() {
 							size="lg"
 							placeholder="Nama lengkap"
 							autoComplete="name"
+							enterKeyHint="next"
 							value={field.state.value}
 							onBlur={field.handleBlur}
 							onValueChange={field.handleChange}
@@ -155,6 +157,7 @@ function SignUpForm() {
 					{(field) => (
 						<AuthEmailField
 							name={field.name}
+							enterKeyHint="next"
 							value={field.state.value}
 							onValueChange={field.handleChange}
 							onBlur={field.handleBlur}
@@ -170,6 +173,7 @@ function SignUpForm() {
 							label="Password"
 							placeholder="Minimal 8 karakter"
 							autoComplete="new-password"
+							enterKeyHint="next"
 							value={field.state.value}
 							onBlur={field.handleBlur}
 							onValueChange={field.handleChange}
@@ -192,6 +196,7 @@ function SignUpForm() {
 							label="Konfirmasi password"
 							placeholder="Ulangi password"
 							autoComplete="new-password"
+							enterKeyHint="done"
 							value={field.state.value}
 							onBlur={field.handleBlur}
 							onValueChange={field.handleChange}

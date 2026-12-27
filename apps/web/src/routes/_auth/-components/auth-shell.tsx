@@ -13,12 +13,15 @@ interface AuthShellProps {
 
 export function AuthShell({ backTo, children }: AuthShellProps) {
 	return (
-		<main className="from-primary-300 to-primary-600 relative isolate flex min-h-dvh w-full flex-col items-center justify-end bg-linear-to-r pt-5 md:justify-center md:bg-none md:px-8 md:py-12">
+		<main
+			id="main-content"
+			className="from-primary-300 to-primary-600 pt-safe-6 relative isolate flex min-h-dvh w-full flex-col items-center justify-end bg-linear-to-r md:justify-center md:bg-none md:px-8 md:py-12"
+		>
 			<div className="mb-auto w-full px-4 md:mb-6 md:max-w-5xl md:px-0">
 				<Link
 					to={backTo}
 					aria-label="Kembali"
-					className="inline-flex size-10 items-center justify-center rounded-full bg-white/25 text-white transition duration-150 ease-(--ease-out) hover:bg-white/35 active:scale-95 md:hidden"
+					className="inline-flex size-11 items-center justify-center rounded-full bg-white/25 text-white transition duration-150 ease-(--ease-out) hover:bg-white/35 active:scale-95 md:hidden"
 				>
 					<CaretLeftIcon weight="bold" className="size-5" />
 				</Link>
@@ -52,16 +55,16 @@ export function AuthCard({ panel, mobileTitle, mobileDescription, title, descrip
 	return (
 		<div className="relative mt-28 w-full md:mt-0 md:max-w-5xl">
 			<div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-full scale-160 md:hidden">
-				<Image src="/images/tos.webp" alt="Study Avatar" width={180} height={135} className="aspect-4/3" />
+				<Image src="/images/tos.webp" alt="" width={180} height={135} className="aspect-4/3" />
 			</div>
 
 			<Card variant="auth" className="relative z-10 w-full overflow-hidden">
 				<div className="grid flex-1 md:grid-cols-12">
 					<AuthHighlightPanel {...panel} />
 
-					<div className="flex flex-col justify-start px-6 pt-12 pb-8 sm:px-8 md:col-span-7 md:justify-center md:p-10">
+					<div className="pb-safe-6 flex flex-col justify-start px-6 pt-12 sm:px-8 md:col-span-7 md:justify-center md:p-10">
 						<div className="flex flex-col items-center gap-1.5 pb-3 text-center md:items-start md:text-left">
-							<Typography tone="primary" variant="display" weight="bold" className="md:hidden">
+							<Typography tone="primary" variant="display" as="h1" weight="bold" className="md:hidden">
 								<span className="text-neutral-1000">{mobileTitle.lead}</span> {mobileTitle.rest}
 							</Typography>
 							{mobileDescription && <Typography className="md:hidden">{mobileDescription}</Typography>}
@@ -107,7 +110,7 @@ function AuthHighlightPanel({ title, description, highlights }: AuthCardProps["p
 			<div className="mt-8 flex w-full justify-center">
 				<Image
 					src="/images/tos.webp"
-					alt="Study Avatar"
+					alt=""
 					layout="fullWidth"
 					className="block aspect-4/3 h-auto w-full translate-y-6 scale-125 object-cover object-bottom"
 				/>

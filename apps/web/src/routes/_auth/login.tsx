@@ -23,7 +23,8 @@ export const Route = createFileRoute("/_auth/login")({
 	head: () => ({
 		meta: createMeta({
 			title: "Masuk",
-			description: "Masuk ke akun bimbelbeta untuk memulai persiapan SNBT/UTBK kamu.",
+			description: "Masuk ke akun Bimbel Beta untuk memulai persiapan SNBT/UTBK kamu.",
+			noIndex: true,
 		}),
 	}),
 	component: RouteComponent,
@@ -183,6 +184,7 @@ function SignInForm() {
 							autoCapitalize="none"
 							autoCorrect="off"
 							spellCheck={false}
+							enterKeyHint="next"
 							value={field.state.value}
 							onBlur={() => {
 								field.handleChange(normalizeIdentifier(field.state.value));
@@ -202,6 +204,7 @@ function SignInForm() {
 								label="Password"
 								placeholder="Minimal 8 karakter"
 								autoComplete="current-password"
+								enterKeyHint="done"
 								value={field.state.value}
 								onBlur={field.handleBlur}
 								onValueChange={field.handleChange}
@@ -210,7 +213,10 @@ function SignInForm() {
 						)}
 					</form.Field>
 					<div className="mt-2 flex justify-end">
-						<Link to="/forgot-password" className="text-primary text-xs font-medium hover:underline">
+						<Link
+							to="/forgot-password"
+							className="text-primary -my-1 inline-flex items-center py-2 text-xs font-medium hover:underline"
+						>
 							Lupa password?
 						</Link>
 					</div>
@@ -230,7 +236,13 @@ function SignInForm() {
 				</form.Subscribe>
 			</form>
 
-			<GoogleAuthOption placement="mobile" label="Masuk dengan Google" dividerLabel="ATAU" onError={setError} />
+			<GoogleAuthOption
+				placement="mobile"
+				label="Masuk dengan Google"
+				dividerLabel="ATAU"
+				onError={setError}
+				redirectTo={safeRedirect}
+			/>
 
 			{error && (
 				<Alert variant="destructive" className="mt-4">

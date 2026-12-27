@@ -43,7 +43,7 @@ function SecurityAction({
 		<button
 			type="button"
 			onClick={onClick}
-			className="group flex w-full cursor-(--cursor-interactive) items-center justify-between py-4 text-left text-sm outline-none first:pt-0 last:pb-0 focus-visible:underline"
+			className="group flex min-h-11 w-full cursor-(--cursor-interactive) items-center justify-between py-3.5 text-left text-sm transition-opacity duration-150 outline-none focus-visible:underline active:opacity-70"
 		>
 			<span className={cn(destructive ? "text-red-200" : "text-foreground")}>{label}</span>
 			<CaretRightIcon
