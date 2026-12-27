@@ -1,10 +1,11 @@
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-export function GuidelineActivity({ level }: { level: "tka" | "utbk" }) {
+export function GuidelineActivity({ level }: { level: TryoutLevel }) {
 	const unit = level === "tka" ? "mapel TKA" : "subtest";
 
 	return (

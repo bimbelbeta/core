@@ -18,7 +18,7 @@ const CreditAdjustmentOutputSchema = type({
 });
 
 const UserCreditSummarySchema = createSelectSchema(user).pick("id", "name", "email", "tryoutCredits");
-const CreditTransactionSchema = createSelectSchema(creditTransaction);
+export const CreditTransactionSchema = createSelectSchema(creditTransaction);
 
 const UserCreditsOutputSchema = type({
 	user: UserCreditSummarySchema,

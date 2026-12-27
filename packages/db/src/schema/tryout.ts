@@ -13,7 +13,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
 import { user } from "@/schema/auth";
-import { TRYOUT_CATEGORIES, TRYOUT_STATUSES } from "@/schema/enum-values";
+import type { QUESTION_ORDERS } from "@/schema/enum-values";
+import { TRYOUT_ATTEMPT_STATUSES, TRYOUT_CATEGORIES, TRYOUT_STATUSES } from "@/schema/enum-values";
 import { question, questionChoice } from "@/schema/question";
 
 /*
@@ -79,7 +80,7 @@ export const tryoutSubtest = app.table(
 		name: text().notNull(),
 		description: text(),
 		duration: integer().notNull(),
-		questionOrder: text("question_order").notNull().default("sequential"),
+		questionOrder: text("question_order").$type<(typeof QUESTION_ORDERS)[number]>().notNull().default("sequential"),
 		order: integer().notNull().default(1),
 		scoringMap: jsonb("scoring_map").$type<Record<string, number>>(),
 	},
@@ -111,7 +112,7 @@ export const tryoutSubtestQuestion = app.table(
 /*
   Attempts & User Answers
 */
-export const tryoutAttemptStatus = app.enum("tryout_attempt_status", ["not_started", "ongoing", "finished"]);
+export const tryoutAttemptStatus = app.enum("tryout_attempt_status", TRYOUT_ATTEMPT_STATUSES);
 
 export const tryoutAttempt = app.table(
 	"tryout_attempt",

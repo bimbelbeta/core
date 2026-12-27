@@ -2,15 +2,13 @@ import { generateSlug } from "@bimbelbeta/contract/utils";
 import { db } from "@bimbelbeta/db";
 import { DomainError } from "@/lib/domain-error";
 import { buildStringIdCursorPage, decodeStringIdPage } from "@/lib/pagination/cursor";
+import type { PageInput } from "@/lib/pagination/cursor";
 import { createProductRepository } from "./repository";
 import type { ProductChanges, ProductRepository, ProductRow } from "./repository";
 
-export type MemberListInput = { limit?: number; after?: string; before?: string };
+export type MemberListInput = PageInput;
 
-export type AdminListInput = {
-	limit?: number;
-	after?: string;
-	before?: string;
+export type AdminListInput = PageInput & {
 	search?: string;
 	variant?: ProductRow["variant"];
 	includeDeleted?: boolean;
@@ -29,18 +27,8 @@ export type CreateProductInput = {
 	credits?: number | null;
 };
 
-export type UpdateProductInput = {
+export type UpdateProductInput = Partial<CreateProductInput> & {
 	productId: string;
-	name?: string;
-	slug?: string | null;
-	description?: string | null;
-	price?: string;
-	type?: ProductRow["type"];
-	variant?: ProductRow["variant"];
-	fixedExpiryMonth?: number | null;
-	fixedExpiryDay?: number | null;
-	durationDays?: number | null;
-	credits?: number | null;
 };
 
 function productNotFound() {

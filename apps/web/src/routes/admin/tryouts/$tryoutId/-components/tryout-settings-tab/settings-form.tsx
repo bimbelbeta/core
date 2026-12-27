@@ -1,5 +1,5 @@
-import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
-import type { SubjectCategory, TryoutStatus as TryoutStatusValue } from "@bimbelbeta/contract/common/enums";
+import { TryoutCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
+import type { TryoutStatus as TryoutStatusValue } from "@bimbelbeta/contract/common/enums";
 import { ArrowCounterClockwiseIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { type } from "arktype";
@@ -11,6 +11,7 @@ import { toISODate } from "@/components/ui/date-picker";
 import { useAppForm } from "@/hooks/use-app-form";
 import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
 import { canPublish } from "../../-utils/can-publish";
@@ -20,15 +21,10 @@ import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
 import { PublishBlockedDialog } from "../publish-blocked-dialog";
 
 interface TryoutSettingsTabProps {
-	tryout: {
-		id: number;
-		title: string;
-		description: string | null;
-		category: SubjectCategory;
-		status: TryoutStatusValue;
-		startsAt: Date | null;
-		endsAt: Date | null;
-	};
+	tryout: Pick<
+		BodyOutputs["admin"]["tryout"]["find"]["tryout"],
+		"id" | "title" | "description" | "category" | "status" | "startsAt" | "endsAt"
+	>;
 	onUpdate: () => void;
 }
 
@@ -97,7 +93,7 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 			onChange: type({
 				title: "string >= 1",
 				"description?": "string",
-				category: SubjectCategorySchema,
+				category: TryoutCategorySchema,
 				status: TryoutStatusSchema,
 			}),
 		},

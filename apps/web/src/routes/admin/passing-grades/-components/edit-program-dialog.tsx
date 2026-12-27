@@ -1,5 +1,4 @@
 import { StudyProgramCategorySchema } from "@bimbelbeta/contract/common/enums";
-import type { StudyProgramCategory } from "@bimbelbeta/contract/common/enums";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { ActionError } from "@/components/ui/action-error";
@@ -7,6 +6,7 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTi
 import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import {
 	categoryOptions,
 	NO_ACCREDITATION,
@@ -15,19 +15,10 @@ import {
 	programDetailsSchema,
 } from "./program-fields";
 
-export interface UniversityProgram {
-	id: number;
-	studyProgram: {
-		id: number;
-		name: string;
-		category: StudyProgramCategory | null;
-	};
-	tuition: number | null;
-	capacity: number | null;
-	accreditation: string | null;
-	averageScore: number | null;
-	isActive: boolean;
-}
+export type UniversityProgram = Omit<
+	BodyOutputs["admin"]["university"]["universityPrograms"]["list"]["items"][number],
+	"university"
+>;
 
 interface EditProgramDialogProps {
 	universityProgram: UniversityProgram | null;

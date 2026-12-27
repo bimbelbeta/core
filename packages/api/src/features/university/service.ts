@@ -2,11 +2,12 @@ import type { StudyProgramCategory } from "@bimbelbeta/contract/common/enums";
 import { db } from "@bimbelbeta/db";
 import { DomainError } from "@/lib/domain-error";
 import { buildIdCursorPage, decodeIdPage } from "@/lib/pagination/cursor";
+import type { PageInput } from "@/lib/pagination/cursor";
 import { pickDefined } from "@/lib/utils";
 import { createUniversityRepository } from "./repository";
 import type { UniversityProgramData, UniversityRepository } from "./repository";
 
-type PageServiceInput = { limit?: number; after?: string; before?: string };
+type PageServiceInput = PageInput;
 
 export type UniversityServiceDependencies = {
 	universityRepository: UniversityRepository;

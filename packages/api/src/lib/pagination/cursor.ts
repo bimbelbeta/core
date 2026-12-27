@@ -1,3 +1,4 @@
+import type { PageInfo, PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
 import { DomainError } from "@/lib/domain-error";
 
 export function encodeCursor(cursor: string): string {
@@ -113,11 +114,7 @@ export function parseRankingCursor(cursor: string): RankingCursor {
 	}
 	return { score: match[1], completedAt, id };
 }
-export interface PageInput {
-	limit?: number | undefined;
-	after?: string | undefined;
-	before?: string | undefined;
-}
+export type PageInput = typeof PaginationInputSchema.infer;
 
 export function decodePageInput(input: PageInput | undefined, defaultLimit = 20, maxLimit = 100) {
 	const cursor = input?.after ?? input?.before;
@@ -158,12 +155,7 @@ export function decodeRankingPage(input: PageInput | undefined, defaultLimit = 2
 	return { limit, backward, cursorRanking: cursor ? parseRankingCursor(cursor) : undefined, hasCursor };
 }
 
-export interface IdCursorPageInfo {
-	hasNextPage: boolean;
-	hasPreviousPage: boolean;
-	startCursor: string | null;
-	endCursor: string | null;
-}
+export type IdCursorPageInfo = Omit<PageInfo, "totalCount">;
 
 /**
  * Applies the standard cursor pagination post-processing: slices the extra

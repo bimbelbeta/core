@@ -83,6 +83,7 @@
  *   are outside this oracle's owned functions.
  */
 
+import type { TryoutAttemptStatus } from "@bimbelbeta/contract/common/enums";
 import { differs, oracleProperty, pass, violation } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
 import fc from "fast-check";
@@ -120,12 +121,12 @@ type NormalizedSubtestAttempt = {
 	startedAtMs: number;
 	deadlineMs: number;
 	completedAtMs: number | null;
-	status: "not_started" | "ongoing" | "finished";
+	status: TryoutAttemptStatus;
 	autoSubmitted: boolean;
 };
 
 type NormalizedState = {
-	attemptStatus: "not_started" | "ongoing" | "finished";
+	attemptStatus: TryoutAttemptStatus;
 	attemptDeadlineMs: number;
 	breakEndsAtMs: number | null;
 	subtestAttempts: NormalizedSubtestAttempt[];

@@ -1,3 +1,4 @@
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { ListIcon, SignOutIcon, UserCircleIcon, XIcon } from "@phosphor-icons/react";
 import { Link, useLocation, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -51,7 +52,7 @@ function isLinkActive(
 	pathname: string,
 	searchStr: string,
 	link: (typeof links)[number],
-	routeLevel: "utbk" | "tka" | undefined,
+	routeLevel: TryoutLevel | undefined,
 ) {
 	if (!pathname.startsWith(link.to)) return false;
 	if (!link.level) return true;

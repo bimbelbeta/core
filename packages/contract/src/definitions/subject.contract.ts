@@ -3,7 +3,7 @@ import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
 import { ChoiceWithAnswerSchema } from "@/common/choices";
 import { QuestionTypeSchema, SubjectCategorySchema } from "@/common/enums";
-import { PageInfoSchema } from "@/common/pagination";
+import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
 
@@ -110,11 +110,9 @@ export const subjectContract = {
 		})
 		.input(
 			type({
+				"...": PaginationInputSchema,
 				"category?": SubjectCategorySchema,
 				"search?": "string",
-				"limit?": "number >= 1",
-				"after?": "string",
-				"before?": "string",
 			}),
 		)
 		.output(
@@ -131,11 +129,9 @@ export const subjectContract = {
 		})
 		.input(
 			type({
+				"...": PaginationInputSchema,
 				subjectId: "number",
 				"search?": "string",
-				"limit?": "number >= 1",
-				"after?": "string",
-				"before?": "string",
 			}),
 		)
 		.output(SubjectContentSchema),

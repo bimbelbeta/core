@@ -1,7 +1,7 @@
 import { product } from "@bimbelbeta/db/schema/transaction";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
-import { ProductVariantSchema } from "@/common/enums";
+import { ProductTypeSchema, ProductVariantSchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
@@ -29,6 +29,24 @@ const ProductCreateOutputSchema = type({
 	id: "string",
 });
 
+const ProductCreateInputSchema = type({
+	name: "string",
+	slug: "string | null?",
+	description: "string | null?",
+	price: "string",
+	type: ProductTypeSchema,
+	variant: ProductVariantSchema,
+	fixedExpiryMonth: "number | null?",
+	fixedExpiryDay: "number | null?",
+	durationDays: "number | null?",
+	credits: "number | null?",
+});
+
+const ProductUpdateInputSchema = type({
+	"...": ProductCreateInputSchema.partial(),
+	productId: "string",
+});
+
 export const adminProductContract = {
 	list: oc
 		.route({
@@ -52,20 +70,7 @@ export const adminProductContract = {
 			method: "POST",
 			tags: ["Admin - Products"],
 		})
-		.input(
-			type({
-				name: "string",
-				slug: "string | null?",
-				description: "string | null?",
-				price: "string",
-				type: "'product' | 'subscription'",
-				variant: ProductVariantSchema,
-				fixedExpiryMonth: "number | null?",
-				fixedExpiryDay: "number | null?",
-				durationDays: "number | null?",
-				credits: "number | null?",
-			}),
-		)
+		.input(ProductCreateInputSchema)
 		.output(ProductCreateOutputSchema),
 	update: oc
 		.route({
@@ -73,21 +78,7 @@ export const adminProductContract = {
 			method: "PATCH",
 			tags: ["Admin - Products"],
 		})
-		.input(
-			type({
-				productId: "string",
-				name: "string?",
-				slug: "string | null?",
-				description: "string | null?",
-				price: "string?",
-				type: "'product' | 'subscription'?",
-				"variant?": ProductVariantSchema,
-				fixedExpiryMonth: "number | null?",
-				fixedExpiryDay: "number | null?",
-				durationDays: "number | null?",
-				credits: "number | null?",
-			}),
-		)
+		.input(ProductUpdateInputSchema)
 		.output(MessageResponseSchema),
 	remove: oc
 		.route({

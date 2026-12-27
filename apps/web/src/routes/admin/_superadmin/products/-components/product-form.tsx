@@ -1,5 +1,4 @@
 import { ProductVariantSchema } from "@bimbelbeta/contract/common/enums";
-import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
 import { FloppyDiskIcon, XIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
@@ -10,22 +9,24 @@ import { Separator } from "@/components/ui/separator";
 import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import { isSubscriptionVariant } from "@/lib/schemas";
 import { months } from "../-utils";
 
 interface ProductFormProps {
-	initialData?: {
-		id: string;
-		name: string;
-		slug: string;
-		description: string | null;
-		price: string;
-		variant: ProductVariant;
-		fixedExpiryMonth: number | null;
-		fixedExpiryDay: number | null;
-		durationDays: number | null;
-		credits: number | null;
-	};
+	initialData?: Pick<
+		BodyOutputs["admin"]["products"]["find"]["product"],
+		| "id"
+		| "name"
+		| "slug"
+		| "description"
+		| "price"
+		| "variant"
+		| "fixedExpiryMonth"
+		| "fixedExpiryDay"
+		| "durationDays"
+		| "credits"
+	>;
 	onSuccess: (productId: string) => void;
 	onCancel?: () => void;
 }

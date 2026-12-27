@@ -1,3 +1,4 @@
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { CaretLeftIcon, CaretRightIcon, TrophyIcon } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -15,13 +16,13 @@ import { authClient } from "@/lib/auth-client";
 import { formatDaysAgo } from "@/lib/format-date";
 import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
+import type { BodyInputs } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { RANKING_PAGE_SIZE, useRankingOverview } from "../-hooks/use-ranking-overview";
 import { MEDAL_BY_RANK, RankingPodium, RankingPodiumSkeleton } from "./ranking-podium";
 import type { Medal } from "./ranking-podium";
 
-type TryoutLevel = "tka" | "utbk";
-type Cursor = { after?: string; before?: string };
+type Cursor = Pick<BodyInputs["tryout"]["ranking"], "after" | "before">;
 
 const ALL_UNIVERSITIES = "semua";
 const ROW_SKELETON_KEYS = ["first", "second", "third", "fourth", "fifth"];

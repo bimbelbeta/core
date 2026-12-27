@@ -1,3 +1,4 @@
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { db } from "@bimbelbeta/db";
 import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
@@ -116,7 +117,7 @@ export type MemberListQuery = {
 	limit: number;
 	backward: boolean;
 	cursorStartsAt: { date: Date | null; id: number } | null;
-	level?: "utbk" | "tka";
+	level?: TryoutLevel;
 	category?: TryoutRow["category"];
 };
 
@@ -161,17 +162,14 @@ type TryoutChanges = Partial<TryoutInsert>;
 type SubtestChanges = Partial<SubtestInsert>;
 export type TryoutStatus = TryoutRow["status"];
 
-type AdminListQuery = {
+type AdminFilters = { search?: string; category?: TryoutRow["category"]; status?: TryoutStatus };
+
+type AdminListQuery = AdminFilters & {
 	limit: number;
 	backward: boolean;
 	cursorId?: number;
-	search?: string;
-	category?: TryoutRow["category"];
-	status?: TryoutStatus;
 	newestFirst: boolean;
 };
-
-type AdminFilters = { search?: string; category?: TryoutRow["category"]; status?: TryoutStatus };
 
 function adminFilters({ search, category, status }: AdminFilters) {
 	return and(

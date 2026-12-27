@@ -11,7 +11,7 @@ export type ChoiceRow = typeof questionChoice.$inferSelect;
 export type QuestionInsertData = typeof question.$inferInsert;
 export type ChoiceInsertData = typeof questionChoice.$inferInsert;
 export type QuestionUpdateData = Partial<QuestionRow>;
-export type ChoiceUpdateData = { content?: string; isCorrect?: boolean };
+export type ChoiceUpdateData = Partial<Pick<ChoiceRow, "content" | "isCorrect">>;
 
 export type ListQuestionsQuery = {
 	limit: number;
@@ -51,7 +51,7 @@ export type QuestionRepository = {
 	createChoice: (data: ChoiceInsertData) => Promise<ChoiceRow | undefined>;
 	updateQuestion: (id: number, data: QuestionUpdateData) => Promise<QuestionRow | undefined>;
 	updateChoice: (id: number, data: ChoiceUpdateData) => Promise<ChoiceRow | undefined>;
-	updateChoices: (rows: { id: number; code: string; content: string; isCorrect: boolean }[]) => Promise<void>;
+	updateChoices: (rows: Pick<ChoiceRow, "id" | "code" | "content" | "isCorrect">[]) => Promise<void>;
 	deleteQuestion: (id: number) => Promise<QuestionRow | undefined>;
 	deleteChoice: (id: number) => Promise<ChoiceRow | undefined>;
 	deleteChoices: (ids: number[]) => Promise<void>;

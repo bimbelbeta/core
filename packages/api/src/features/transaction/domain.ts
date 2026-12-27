@@ -91,7 +91,7 @@ export function settlementColumns(event: PaymentEvent): Settlement {
 }
 
 /** Provider-independent payment state. `unknown` means "do not act on this" rather than "error". */
-export type PaymentStatus = "paid" | "pending" | "failed" | "unknown";
+export type PaymentStatus = PaymentEvent["status"];
 
 export type CheckoutInput = {
 	orderId: string;

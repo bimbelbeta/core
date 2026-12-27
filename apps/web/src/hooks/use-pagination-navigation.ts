@@ -1,12 +1,7 @@
+import type { PageInfo as ContractPageInfo } from "@bimbelbeta/contract/common/pagination";
+
 type PageInfo =
-	| {
-			endCursor?: string | null;
-			startCursor?: string | null;
-			hasNextPage?: boolean;
-			hasPreviousPage?: boolean;
-	  }
-	| null
-	| undefined;
+	Partial<Pick<ContractPageInfo, "endCursor" | "startCursor" | "hasNextPage" | "hasPreviousPage">> | null | undefined;
 
 type NavigateFn = (opts: { search: Record<string, unknown>; resetScroll?: boolean }) => Promise<void>;
 

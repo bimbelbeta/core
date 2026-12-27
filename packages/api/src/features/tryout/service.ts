@@ -1,4 +1,10 @@
-import type { AttemptStatusFilter, TryoutCategory, TryoutStatus } from "@bimbelbeta/contract/common/enums";
+import type {
+	AttemptStatusFilter,
+	QuestionOrder,
+	TryoutCategory,
+	TryoutLevel,
+	TryoutStatus,
+} from "@bimbelbeta/contract/common/enums";
 import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
@@ -44,7 +50,7 @@ import {
 	subtestNameKey,
 	toTimelineInput,
 } from "./domain";
-import type { TimelineMutation, TryoutLevel, TryoutScoreResult } from "./domain";
+import type { TimelineMutation, TryoutScoreResult } from "./domain";
 import { createTryoutRepository, runInTransaction } from "./repository";
 import type { ActiveAnswerWrite, TimelineWrites, TryoutRepository, TryoutTransaction } from "./repository";
 
@@ -56,20 +62,12 @@ export type CreateTryoutInput = {
 	endsAt?: string;
 };
 
-export type UpdateTryoutInput = {
+export type UpdateTryoutInput = Partial<CreateTryoutInput> & {
 	id: number;
-	title?: string;
-	description?: string | null;
-	category?: TryoutCategory;
 	status?: TryoutStatus;
-	startsAt?: string;
-	endsAt?: string;
 };
 
-export type ListTryoutInput = {
-	limit?: number;
-	after?: string;
-	before?: string;
+export type ListTryoutInput = PageInput & {
 	search?: string;
 	category?: TryoutCategory;
 	status?: TryoutStatus;
@@ -93,7 +91,7 @@ export type CreateSubtestInput = {
 	name: string;
 	description?: string;
 	duration?: number;
-	questionOrder?: "random" | "sequential";
+	questionOrder?: QuestionOrder;
 };
 
 export type UpdateSubtestInput = {
@@ -101,7 +99,7 @@ export type UpdateSubtestInput = {
 	name?: string;
 	description?: string | null;
 	duration?: number;
-	questionOrder?: "random" | "sequential";
+	questionOrder?: QuestionOrder;
 	scoringMap?: Record<string, number> | null;
 };
 
@@ -872,13 +870,10 @@ export function createTryoutService({
 
 		async getTryouts(
 			input:
-				| {
-						limit?: number;
-						after?: string;
-						before?: string;
-						level?: "utbk" | "tka";
+				| (PageInput & {
+						level?: TryoutLevel;
 						category?: TryoutCategory;
-				  }
+				  })
 				| undefined,
 			caller: Session["user"],
 		) {
@@ -1224,7 +1219,7 @@ export function createTryoutService({
 		},
 
 		async getRankings(
-			input: { id: number; limit?: number; after?: string; before?: string; search?: string; universityId?: number },
+			input: PageInput & { id: number; search?: string; universityId?: number },
 			caller: Session["user"],
 		) {
 			const myRankRow = await tryoutRepository.getRankingByTryoutIdAndUserId(input.id, caller.id);

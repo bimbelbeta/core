@@ -1,3 +1,4 @@
+import { QuestionOrderSchema } from "@bimbelbeta/contract/common/enums";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { type } from "arktype";
 import { ActionError } from "@/components/ui/action-error";
@@ -10,7 +11,7 @@ const subtestSchema = type({
 	name: "string >= 1",
 	description: "string",
 	duration: type("number.integer >= 1").configure({ message: "Isi dengan angka bulat, minimal 1 menit" }),
-	questionOrder: "'random' | 'sequential'",
+	questionOrder: QuestionOrderSchema,
 });
 
 const defaultValues: typeof subtestSchema.infer = {

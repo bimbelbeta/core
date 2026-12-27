@@ -1,25 +1,33 @@
-import { tryout, tryoutAccessCode } from "@bimbelbeta/db/schema/tryout";
+import { tryoutAccessCode } from "@bimbelbeta/db/schema/tryout";
 import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
-import { AttemptStatusFilterSchema, TryoutCategorySchema, TryoutStatusSchema } from "@/common/enums";
+import {
+	AttemptStatusFilterSchema,
+	TryoutAttemptStatusSchema,
+	TryoutCategorySchema,
+	TryoutStatusSchema,
+} from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
-import { TryoutAttemptBaseSchema, TryoutSubtestSchema } from "@/common/tryout";
-import { ReviewQuestionSchema } from "@/definitions/tryout.contract";
+import { ReviewQuestionSchema, TryoutAttemptBaseSchema, TryoutSchema, TryoutSubtestSchema } from "@/common/tryout";
 import { oc } from "@/lib/contract-definition";
-
-const TryoutSchema = createSelectSchema(tryout)
-	.pick("title", "description", "passingGrade", "category", "status", "startsAt", "endsAt", "createdAt", "updatedAt")
-	.merge({
-		id: "number",
-		startsAt: "Date | null",
-		endsAt: "Date | null",
-		createdAt: "Date | null",
-		updatedAt: "Date | null",
-	});
 
 const TryoutListSchema = TryoutSchema.merge({
 	subtestCount: "number",
 	attemptCount: "number",
+});
+
+const TryoutCreateInputSchema = type({
+	title: "string",
+	description: "string | null?",
+	category: TryoutCategorySchema,
+	startsAt: "string?",
+	endsAt: "string?",
+});
+
+const TryoutUpdateInputSchema = type({
+	"...": TryoutCreateInputSchema.partial(),
+	id: "number",
+	"status?": TryoutStatusSchema,
 });
 
 const TryoutAttemptSchema = TryoutAttemptBaseSchema;
@@ -116,7 +124,7 @@ export const adminTryoutAttemptContract = {
 						userEmail: "string",
 						targetUniversityName: "string | null",
 						targetStudyProgramName: "string | null",
-						status: "'not_started' | 'ongoing' | 'finished'",
+						status: TryoutAttemptStatusSchema,
 						startedAt: "Date",
 						completedAt: "Date | null",
 						totalScore: "number | null",
@@ -139,15 +147,7 @@ export const adminTryoutAttemptContract = {
 export const adminTryoutContract = {
 	create: oc
 		.route({ path: "/admin/tryouts", method: "POST", tags: ["Admin - Tryouts"] })
-		.input(
-			type({
-				title: "string",
-				description: "string | null?",
-				category: TryoutCategorySchema,
-				startsAt: "string?",
-				endsAt: "string?",
-			}),
-		)
+		.input(TryoutCreateInputSchema)
 		.output(type({ message: "string", id: "number" })),
 	duplicate: oc
 		.route({ path: "/admin/tryouts/{id}/duplicate", method: "POST", tags: ["Admin - Tryouts"] })
@@ -171,17 +171,7 @@ export const adminTryoutContract = {
 		.output(type({ tryout: TryoutSchema, subtests: TryoutSubtestSchema.array() })),
 	update: oc
 		.route({ path: "/admin/tryouts/{id}", method: "PATCH", tags: ["Admin - Tryouts"] })
-		.input(
-			type({
-				id: "number",
-				title: "string?",
-				description: "string | null?",
-				"category?": TryoutCategorySchema,
-				"status?": TryoutStatusSchema,
-				startsAt: "string?",
-				endsAt: "string?",
-			}),
-		)
+		.input(TryoutUpdateInputSchema)
 		.output(type({ message: "string" })),
 	remove: oc
 		.route({ path: "/admin/tryouts/{id}", method: "DELETE", tags: ["Admin - Tryouts"] })

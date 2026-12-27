@@ -10,6 +10,7 @@ import {
 	decodeStringIdPage,
 	encodeCursor,
 } from "@/lib/pagination/cursor";
+import type { PageInput } from "@/lib/pagination/cursor";
 import {
 	buildImageKey,
 	CHOICE_CODES,
@@ -29,10 +30,7 @@ import type {
 	QuestionTryoutRepository,
 } from "./repository";
 
-type ListQuestionsInput = {
-	limit?: number;
-	before?: string;
-	after?: string;
+type ListQuestionsInput = PageInput & {
 	search?: string;
 	type?: QuestionRow["type"];
 	tag?: string;
@@ -237,7 +235,7 @@ export function createQuestionService({
 				await recalculateTryoutScores(tryoutRepository, tryoutIds);
 			});
 		},
-		async getQuestionImages(input: { limit?: number; after?: string; before?: string; search?: string }) {
+		async getQuestionImages(input: PageInput & { search?: string }) {
 			if (input.limit !== undefined && (!Number.isSafeInteger(input.limit) || input.limit < 1)) {
 				throw new DomainError("BAD_REQUEST", "Batas jumlah gambar harus berupa bilangan bulat positif");
 			}

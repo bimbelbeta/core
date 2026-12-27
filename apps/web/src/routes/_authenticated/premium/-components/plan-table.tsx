@@ -1,4 +1,3 @@
-import type { ProductVariant } from "@bimbelbeta/contract/common/enums";
 import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
@@ -7,21 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatRupiah } from "@/lib/formatter";
+import type { BodyOutputs } from "@/lib/orpc";
 import { isSubscriptionVariant } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { usePremium } from "../-hooks/use-premium";
 
-export interface Plan {
-	slug: string;
-	name: string;
-	price: string;
-	credits: number | null;
-	type: "product" | "subscription";
-	variant: ProductVariant;
-	fixedExpiryMonth?: number | null;
-	fixedExpiryDay?: number | null;
-	durationDays?: number | null;
-}
+export type Plan = Pick<
+	BodyOutputs["product"]["list"]["items"][number],
+	"slug" | "name" | "price" | "credits" | "type" | "variant" | "fixedExpiryMonth" | "fixedExpiryDay" | "durationDays"
+>;
 
 function planMeta(plan: Plan) {
 	const isPremiumPlan = plan.type === "subscription" || isSubscriptionVariant(plan.variant);

@@ -1,6 +1,7 @@
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import type { BodyOutputs } from "@/lib/orpc";
 
-export type TryoutLevel = "utbk" | "tka";
+export type { TryoutLevel };
 
 export const SCORE_SCALE = { utbk: 1000, tka: 100 } as const;
 

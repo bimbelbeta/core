@@ -1,3 +1,4 @@
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -12,7 +13,7 @@ import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { RetakeButton } from "./retake-button";
 
-export function ResultsActivity({ level }: { level: "utbk" | "tka" }) {
+export function ResultsActivity({ level }: { level: TryoutLevel }) {
 	const attempts = useQuery(orpc.tryout.history.queryOptions());
 	const tryoutsQuery = useQuery(orpc.tryout.list.queryOptions({ input: { limit: 100, level } }));
 	const isOpenByTryoutId = new Map((tryoutsQuery.data?.items ?? []).map((item) => [item.id, item.isOpen]));

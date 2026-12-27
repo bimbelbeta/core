@@ -1,3 +1,4 @@
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { CalendarBlankIcon, CheckIcon, ClockIcon, TrayIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -16,10 +17,10 @@ import { useNow } from "@/hooks/use-now";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
+import type { BodyOutputs } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { TryoutStartConfirmation } from "./tryout-start-confirmation";
 
-type TryoutLevel = "tka" | "utbk";
 type TryoutStatus = "dibuka" | "berlangsung" | "selesai" | "segera" | "berakhir";
 
 const FILTERS = [
@@ -154,14 +155,11 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 
 interface TryoutCardProps {
 	level: TryoutLevel;
-	tryout: {
-		id: number;
-		title: string;
-		category: keyof typeof SUBJECT_CATEGORY_LABELS;
+	tryout: Pick<
+		BodyOutputs["tryout"]["list"]["items"][number],
+		"id" | "title" | "category" | "attemptId" | "startsAt" | "endsAt"
+	> & {
 		status: TryoutStatus;
-		attemptId: number | null;
-		startsAt: Date | null;
-		endsAt: Date | null;
 	};
 }
 
