@@ -48,27 +48,41 @@ export function AdminContentEditorActions({ children }: { children: React.ReactN
 export function AdminContentFormActions({
 	deletion,
 	isSaving,
+	isUploading = false,
 	onSave,
 }: {
 	deletion: Omit<AdminContentDeleteDialogProps, "triggerLabel"> | false;
 	isSaving: boolean;
+	isUploading?: boolean;
 	onSave: () => void;
 }) {
 	return (
 		<AdminContentEditorActions>
+			{isUploading && <span className="text-muted-foreground text-xs">Menunggu unggahan gambar...</span>}
 			{deletion && <AdminContentDeleteDialog triggerLabel={deletion.confirmLabel} {...deletion} />}
-			<Button isPending={isSaving} size="xs" onClick={onSave}>
+			<Button isPending={isSaving} disabled={isUploading} size="xs" onClick={onSave}>
 				Simpan perubahan
 			</Button>
 		</AdminContentEditorActions>
 	);
 }
 
-export function ContentEditorField({ label }: { label: string }) {
+export function ContentEditorField({
+	label,
+	onUploadingChange,
+}: {
+	label: string;
+	onUploadingChange?: (isUploading: boolean) => void;
+}) {
 	const field = useFieldContext<Record<string, unknown>>();
 	return (
 		<div className="space-y-2">
-			<TiptapSimpleEditor label={label} content={field.state.value} onChange={field.handleChange} />
+			<TiptapSimpleEditor
+				label={label}
+				content={field.state.value}
+				onChange={field.handleChange}
+				onUploadingChange={onUploadingChange}
+			/>
 			<FieldError errors={field.state.meta.errors} />
 		</div>
 	);

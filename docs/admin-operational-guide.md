@@ -29,7 +29,7 @@ Catatan fitur nonaktif saat ini:
 | Menambah, mengubah, mengurutkan, dan menghapus subtest                      | Ya                       | Gunakan tab **Subtest**                                                                                                 |
 | Menambah, menyalin, menempel, mengurutkan, dan mengedit soal                | Ya                       | Gunakan **Bank soal** atau tab **Subtest**                                                                              |
 | Mengatur skor subtest (UTBK)                                                | Ya                       | Gunakan tab **Skoring** (TKA otomatis 0-100)                                                                            |
-| Mengunggah dan memakai ulang gambar                                         | Ya                       | Gunakan **Unggah gambar (maks. 5 MB)** atau **Pilih gambar dari bank soal**                                             |
+| Mengunggah dan memakai ulang gambar                                         | Ya                       | Gunakan **Unggah gambar**, tempel/seret langsung ke editor, atau **Pilih gambar dari bank soal**                        |
 | Menghitung ulang hasil lama                                                 | Otomatis                 | Perubahan kunci jawaban, daftar soal subtest, atau tabel skor otomatis menghitung ulang percobaan berstatus **Selesai** |
 | Mengunduh hasil tryout (CSV/Excel)                                          | Ya                       | Gunakan tombol **Ekspor hasil** di tab **Percobaan**                                                                    |
 | Memeriksa jawaban peserta per subtest                                       | Ya                       | Gunakan tombol **Lihat jawaban** di tab **Percobaan**                                                                   |
@@ -202,13 +202,14 @@ Form **Edit soal** mendukung penggantian tipe soal (misalnya dari **Pilihan gand
 
 Editor soal TipTap menyediakan tiga cara untuk menyisipkan gambar:
 
-1. **Unggah langsung dari perangkat**: klik ikon gambar pada toolbar editor lalu pilih **Unggah gambar (maks. 5 MB)**. Browser meminta URL unggah bertanda tangan (presigned PUT) ke object storage S3 melalui prosedur oRPC `admin.tryout.questions.createImageUpload`, lalu mengunggah gambar langsung ke S3. Tidak ada rute HTTP `/upload` terpisah.
+1. **Unggah langsung dari perangkat**: klik ikon gambar pada toolbar editor lalu pilih **Unggah gambar**, atau langsung tempel (paste) maupun seret dan lepas (drag-and-drop) file gambar ke dalam editor. Sebelum diunggah, browser mengompresi gambar secara otomatis ke format WebP (format GIF dan SVG dilewati; file asli dipakai bila browser tidak mendukung kompresi atau ukuran hasil kompresi tidak lebih kecil). Setelah itu, browser meminta URL unggah bertanda tangan (presigned PUT) ke object storage S3 melalui prosedur oRPC `admin.tryout.questions.createImageUpload`, lalu mengunggah gambar langsung ke S3. Tidak ada rute HTTP `/upload` terpisah.
 2. **Tempel alamat gambar (URL)**: masukkan URL gambar (`https://...`) pada popover gambar lalu simpan.
 3. **Galeri Bank soal**: klik tombol **Pilih gambar dari bank soal** pada toolbar editor, cari berdasarkan potongan isi soal atau URL, lalu klik gambar untuk memakainya ulang tanpa membuat salinan file baru.
 
 Aturan unggah gambar:
 
-- Ukuran file maksimal 5 MB dan bertipe gambar (`image/*`).
+- Fitur unggah gambar langsung dikendalikan oleh flag `FEATURE_FLAGS.directImageUpload` di `packages/contract/src/common/feature-flags.ts` (saat ini aktif/`true`).
+- Ukuran file input maksimal 20 MB dan bertipe gambar (`image/*`); setelah dikompresi otomatis di browser, ukuran file yang diunggah tidak boleh melebihi 5 MB.
 - Hanya akun **Admin** dan **Superadmin** yang dapat membuat URL unggah gambar.
 - Pastikan gambar tampil jelas di halaman siswa sebelum tryout diterbitkan.
 
@@ -348,7 +349,7 @@ Tryout yang sudah memiliki percobaan peserta sengaja tidak dapat dihapus. Pilih 
 
 ### Gambar gagal diunggah
 
-Pastikan file bertipe gambar (`image/*`), ukuran tidak melebihi 5 MB, dan Anda login sebagai **Admin** atau **Superadmin**. Jika error tetap muncul, periksa koneksi ke object storage S3 atau laporkan ke tim teknis agar dicek melalui Grafana dan Tempo.
+Pastikan file bertipe gambar (`image/*`), ukuran input tidak melebihi 20 MB, ukuran setelah kompresi otomatis tidak melebihi 5 MB (gunakan gambar beresolusi lebih kecil jika masih melebihi batas), flag `FEATURE_FLAGS.directImageUpload` aktif di `packages/contract/src/common/feature-flags.ts`, dan Anda login sebagai **Admin** atau **Superadmin**. Jika error tetap muncul, periksa koneksi ke object storage S3 atau laporkan ke tim teknis agar dicek melalui Grafana dan Tempo.
 
 ### Hasil kosong atau peringkat tidak muncul
 

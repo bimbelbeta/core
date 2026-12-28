@@ -2,7 +2,7 @@ import { VideoCamera, VideoCameraSlash } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import { FieldError } from "@/components/ui/field";
@@ -58,6 +58,13 @@ function VideoEditorForm({
 }) {
 	const { saveOptions, deleteOptions } = useContentMutationOptions();
 	const [showPreview, setShowPreview] = useState(true);
+	const [isUploading, setIsUploading] = useState(false);
+	const isUploadingRef = useRef(false);
+
+	const handleUploadingChange = (uploading: boolean) => {
+		isUploadingRef.current = uploading;
+		setIsUploading(uploading);
+	};
 
 	const saveMutation = useMutation(orpc.admin.content.upsertVideo.mutationOptions(saveOptions));
 	const deleteMutation = useMutation(orpc.admin.content.removeVideo.mutationOptions(deleteOptions));
@@ -68,6 +75,7 @@ function VideoEditorForm({
 			content: isRecord(initialVideo?.content) ? initialVideo.content : {},
 		},
 		onSubmit: async ({ value }) => {
+			if (isUploadingRef.current) return;
 			await saveMutation.mutateAsync({
 				id: contentId,
 				videoUrl: value.videoUrl,
@@ -91,7 +99,7 @@ function VideoEditorForm({
 
 	return (
 		<div className="flex flex-col gap-3">
-			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
+			<UnsavedChangesGuard hasChanges={() => isUploading || !form.state.isDefaultValue} />
 			<AdminContentFormActions
 				deletion={
 					hasVideo && {
@@ -104,6 +112,7 @@ function VideoEditorForm({
 					}
 				}
 				isSaving={saveMutation.isPending}
+				isUploading={isUploading}
 				onSave={() => form.handleSubmit()}
 			/>
 
@@ -142,7 +151,7 @@ function VideoEditorForm({
 					<div className="space-y-2">
 						<Label>Konten video (deskripsi)</Label>
 						<form.AppField name="content">
-							{() => <ContentEditorField label="Konten video (deskripsi)" />}
+							{() => <ContentEditorField label="Konten video (deskripsi)" onUploadingChange={handleUploadingChange} />}
 						</form.AppField>
 					</div>
 				</form.Form>

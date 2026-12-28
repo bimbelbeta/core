@@ -15,9 +15,11 @@ export function createS3ImageStorage(getClient: () => Bun.S3Client): ImageStorag
 }
 
 export function createS3ClientFromEnv() {
+	const rawEndpoint = process.env.S3_ENDPOINT ?? "";
 	const protocol = process.env.S3_SECURE === "true" ? "https" : "http";
+	const endpoint = /^https?:\/\//i.test(rawEndpoint) ? rawEndpoint : `${protocol}://${rawEndpoint}`;
 	return new Bun.S3Client({
-		endpoint: `${protocol}://${process.env.S3_ENDPOINT ?? ""}`,
+		endpoint,
 		region: "us-east-1",
 		accessKeyId: process.env.S3_ACCESS_KEY ?? "",
 		secretAccessKey: process.env.S3_SECRET_KEY ?? "",
