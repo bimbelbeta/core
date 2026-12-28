@@ -1,0 +1,50 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3ab8a853-4f24-4943-bc48-7352ff4732f3",
+  "prevIds": [
+    "c8ef481f-15f5-47f4-9e05-98cb5e80c3fe"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "question",
+        "content_words"
+      ],
+      "writes": [
+        "s|col|app.question.content_words",
+        "n|col|app.question.content_words",
+        "e|col|app.question.content_words"
+      ],
+      "reads": [
+        "n|tbl|app.question",
+        "n|sch|app"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "question",
+        "name": "content_words",
+        "type": "tsvector",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": {
+          "as": "strip(CASE WHEN jsonb_typeof(content_json) = 'object' THEN jsonb_to_tsvector('simple', jsonb_path_query_array(content_json, 'strict $.** ? (@.type() == \"object\").keyvalue() ? (@.key == \"text\" || @.key == \"latex\").value'), '[\"string\"]') ELSE to_tsvector('simple', content) END)",
+          "type": "stored"
+        },
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

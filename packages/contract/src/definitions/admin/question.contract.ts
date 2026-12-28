@@ -4,6 +4,7 @@ import { createSelectSchema } from "drizzle-orm/arktype";
 import { AdminChoiceSchema } from "@/common/choices";
 import { QuestionTypeSchema, SubjectCategorySchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
+import { SimilarQuestionTextSchema } from "@/common/question";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
 
@@ -69,6 +70,10 @@ export const adminQuestionContract = {
 			}),
 		)
 		.output(type({ items: QuestionListItemSchema.array(), pageInfo: PageInfoSchema })),
+	listSimilar: oc
+		.route({ path: "/admin/questions/similar", method: "POST", tags: ["Admin - Questions"] })
+		.input(type({ text: SimilarQuestionTextSchema, excludeId: "number?" }))
+		.output(type({ items: type({ id: "number", preview: "string", similarity: "number" }, "[]") })),
 	find: oc
 		.route({ path: "/admin/questions/{id}", method: "GET", tags: ["Admin - Questions"] })
 		.input(type({ id: "number" }))

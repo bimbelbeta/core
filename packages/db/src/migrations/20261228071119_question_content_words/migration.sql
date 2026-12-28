@@ -1,0 +1,1 @@
+ALTER TABLE "app"."question" ADD COLUMN "content_words" tsvector GENERATED ALWAYS AS (strip(CASE WHEN jsonb_typeof(content_json) = 'object' THEN jsonb_to_tsvector('simple', jsonb_path_query_array(content_json, 'strict $.** ? (@.type() == "object").keyvalue() ? (@.key == "text" || @.key == "latex").value'), '["string"]') ELSE to_tsvector('simple', content) END)) STORED;

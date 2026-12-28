@@ -12,6 +12,10 @@ const list = admin.admin.tryout.questions.list.handler(async ({ input }) => {
 	return await questionService.getQuestions(input);
 });
 
+const listSimilar = admin.admin.tryout.questions.listSimilar.handler(async ({ input }) => {
+	return { items: await questionService.getSimilarQuestions(input) };
+});
+
 const find = admin.admin.tryout.questions.find.handler(async ({ input }) => {
 	return await questionService.getQuestion(input);
 });
@@ -52,6 +56,7 @@ const removeChoice = admin.admin.tryout.questions.removeChoice.handler(async ({ 
 export const questionAdminRouter = {
 	create,
 	list,
+	listSimilar,
 	find,
 	update,
 	remove,

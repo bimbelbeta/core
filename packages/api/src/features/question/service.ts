@@ -19,6 +19,7 @@ import {
 	didChoicesAffectScoring,
 	hasInvalidChoiceIds,
 	QUESTION_VALIDATION_MESSAGES,
+	SIMILAR_QUESTIONS,
 	validateQuestion,
 } from "./domain";
 import type { ImageStorage } from "./domain";
@@ -177,6 +178,9 @@ export function createQuestionService({
 				})),
 				pageInfo,
 			};
+		},
+		async getSimilarQuestions(input: { text: string; excludeId?: number }) {
+			return await questionRepository.getSimilarQuestions({ ...input, ...SIMILAR_QUESTIONS });
 		},
 		async updateQuestion(input: UpdateQuestionInput) {
 			const content = normalizeQuestionContent(input);

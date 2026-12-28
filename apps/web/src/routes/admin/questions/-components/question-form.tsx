@@ -24,6 +24,7 @@ import { ChoicesEditor } from "./choices-editor";
 import { QuestionFormLayout } from "./question-form-layout";
 import { QuestionPreviewDialog } from "./question-preview-dialog";
 import { QuestionTypeSwitcher } from "./question-type-switcher";
+import { SimilarQuestionsNotice } from "./similar-questions-notice";
 import { CHOICE_CODES } from "./types";
 import type { Choice } from "./types";
 import { UnattachedQuestionDialog } from "./unattached-question-dialog";
@@ -398,6 +399,7 @@ export function QuestionForm({
 												</>
 											}
 										/>
+										<SimilarQuestionsNotice content={field.state.value} questionId={question?.id} />
 										<FieldError ref={scrollToError} errors={field.state.meta.errors} />
 									</>
 								)}
