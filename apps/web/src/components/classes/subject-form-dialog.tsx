@@ -12,6 +12,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { modalFormSurface } from "@/components/ui/surfaces";
 import { useAppForm } from "@/hooks/use-app-form";
 import type { BodyInputs } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_OPTIONS } from "@/lib/schemas";
@@ -97,7 +98,7 @@ export function SubjectFormDialog({
 				</DialogHeader>
 
 				<form.AppForm>
-					<form.Form className="flex min-h-0 flex-1 flex-col">
+					<form.Form className={modalFormSurface}>
 						<DialogBody>
 							{description && <DialogDescription>{description}</DialogDescription>}
 							<form.AppField name="name">

@@ -15,6 +15,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { modalFormSurface } from "@/components/ui/surfaces";
 import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { useNow } from "@/hooks/use-now";
@@ -144,7 +145,7 @@ export function TargetSelectionForm({
 	});
 	return (
 		<form.AppForm>
-			<form.Form className="flex min-h-0 flex-1 flex-col">
+			<form.Form className={modalFormSurface}>
 				<DialogBody>
 					{description && <DialogDescription>{description}</DialogDescription>}
 					<form.Field

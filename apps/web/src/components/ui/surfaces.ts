@@ -17,11 +17,15 @@ export const modalSurface =
 export const modalHeaderSurface =
 	"flex shrink-0 flex-col gap-0.5 px-3 pt-2 pb-2.5 text-left group-data-[has-close]/dialog:pr-10";
 
+/** flex-basis: 0% (flex-1) collapses inside h-fit dialogs in WebKit 17 and 18. */
 export const modalBodySurface =
-	"bg-card border-primary-1000/10 flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-[14px] border p-4 sm:p-5";
+	"bg-card border-primary-1000/10 flex min-h-0 flex-auto flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-[14px] border p-4 sm:p-5";
 
 /** For content that brings its own cards, so they are not nested in another one. */
-export const modalBodyPlainSurface = "flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain rounded-xl";
+export const modalBodyPlainSurface =
+	"flex min-h-0 flex-auto flex-col gap-5 overflow-y-auto overscroll-contain rounded-xl";
+
+export const modalFormSurface = "flex min-h-0 flex-auto flex-col";
 
 export const modalFooterSurface = [
 	"flex shrink-0 flex-col-reverse gap-2 px-1.5 pt-2.5 pb-1 sm:flex-row sm:items-center sm:justify-end",

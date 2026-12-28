@@ -8,6 +8,7 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTi
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
+import { modalFormSurface } from "@/components/ui/surfaces";
 import { useDone } from "@/components/ui/use-done";
 import { orpc } from "@/lib/orpc";
 
@@ -73,7 +74,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => Promise<v
 					<DialogHeader>
 						<DialogTitle>Buat kode referal</DialogTitle>
 					</DialogHeader>
-					<form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+					<form onSubmit={handleSubmit} className={modalFormSurface}>
 						<DialogBody>
 							<AdminFieldRow
 								label="Kode"
