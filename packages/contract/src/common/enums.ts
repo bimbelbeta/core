@@ -32,6 +32,13 @@ export const TryoutStatusSchema = type.enumerated(...TRYOUT_STATUSES);
 export const ATTEMPT_STATUS_FILTERS = ["finished", "ongoing"] as const;
 export const AttemptStatusFilterSchema = type.enumerated(...ATTEMPT_STATUS_FILTERS);
 export type AttemptStatusFilter = typeof AttemptStatusFilterSchema.infer;
+
+/** "idle" means no saved activity for LIVE_IDLE_MINUTES; the student may still be reading. */
+export const LiveAttemptStatusSchema = type.enumerated("idle", "working", "break", "finished");
+export type LiveAttemptStatus = typeof LiveAttemptStatusSchema.infer;
+export const LIVE_IDLE_MINUTES = 5;
+export const LIVE_FINISHED_HOURS = 24;
+
 export type TryoutStatus = typeof TryoutStatusSchema.infer;
 
 export const QuestionTypeSchema = type.enumerated(...QUESTION_TYPES);

@@ -18,14 +18,16 @@ import { canPublish } from "../../-utils/can-publish";
 import { TryoutPeriodPicker } from "../../../-components/tryout-period-picker";
 import type { TryoutPeriod } from "../../../-components/tryout-period-picker";
 import { TryoutStatusSelect } from "../../../-components/tryout-status-select";
+import { usePublishCheck } from "../../../-hooks/use-publish-check";
 import { PublishBlockedDialog } from "../publish-blocked-dialog";
+import { PublishWarningsDialog } from "../publish-warnings-dialog";
 
 interface TryoutSettingsTabProps {
 	tryout: Pick<
 		BodyOutputs["admin"]["tryout"]["find"]["tryout"],
 		"id" | "title" | "description" | "category" | "status" | "startsAt" | "endsAt"
 	>;
-	onUpdate: () => void;
+	onUpdate: () => Promise<void>;
 }
 
 const statusHints: Record<TryoutStatusValue, string> = {
@@ -51,6 +53,7 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 
 	const { data, refetch } = useQuery(orpc.admin.tryout.find.queryOptions({ input: { id: tryout.id } }));
 	const [isBlockedOpen, setIsBlockedOpen] = useState(false);
+	const { confirmPublish, isChecking, review } = usePublishCheck(tryout.id);
 
 	const showPublishBlocked = () => {
 		form.setFieldValue("status", tryout.status);
@@ -60,9 +63,7 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 	const updateMutation = useMutation(
 		orpc.admin.tryout.update.mutationOptions({
 			meta: saveStatusMeta,
-			onSuccess: () => {
-				onUpdate();
-			},
+			onSuccess: onUpdate,
 			onError: async (_error, { status }) => {
 				if (status !== "published" || tryout.status === "published") return;
 				const { data: latest } = await refetch();
@@ -79,15 +80,21 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 				showPublishBlocked();
 				return;
 			}
-			await updateMutation.mutateAsync({
+			const changes = {
 				id: tryout.id,
 				title: value.title,
 				description: value.description,
 				category: value.category,
-				status: value.status,
 				startsAt: value.period.startsAt ? localDateFromISO(value.period.startsAt).toISOString() : "",
 				endsAt: value.period.endsAt ? localEndOfDayFromISO(value.period.endsAt).toISOString() : "",
-			});
+			};
+			if (isPublishing) {
+				// Saved before the check, so leaving to fix a question loses nothing and publishing later keeps the schedule.
+				await updateMutation.mutateAsync({ ...changes, status: tryout.status });
+				const onDecline = () => form.setFieldValue("status", tryout.status);
+				if (!(await confirmPublish({ onDecline }))) return;
+			}
+			await updateMutation.mutateAsync({ ...changes, status: value.status });
 		},
 		validators: {
 			onChange: type({
@@ -128,10 +135,11 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 		<form.AppForm>
 			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
 			<PublishBlockedDialog tryoutId={tryout.id} open={isBlockedOpen} onOpenChange={setIsBlockedOpen} />
+			<PublishWarningsDialog tryoutId={tryout.id} review={review} isRetrying={isChecking} />
 			<form.Form>
 				<AdminSection title="Pengaturan tryout" description="Kelola informasi dasar, klasifikasi, dan jadwal tryout">
 					<AdminFormShell>
-						<div className="flex flex-col gap-4">
+						<fieldset disabled={isChecking} className="flex min-w-0 flex-col gap-4">
 							<form.AppField name="title">
 								{(field) => <field.TextField label="Judul" placeholder="Masukkan judul tryout" />}
 							</form.AppField>
@@ -188,7 +196,7 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 									</div>
 								)}
 							</form.Subscribe>
-						</div>
+						</fieldset>
 					</AdminFormShell>
 				</AdminSection>
 			</form.Form>

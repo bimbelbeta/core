@@ -10,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
+import { TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
 import { ActionError } from "@/components/ui/action-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -238,7 +239,10 @@ export function AdminQuestionPickerDialog({
 														className="flex-1"
 														title={
 															<span className="line-clamp-2">
-																{text || (hasImage ? "Soal ini hanya berisi gambar" : "(Konten kosong)")}
+																<TiptapTextPreview
+																	content={question.content}
+																	fallback={hasImage ? "Soal ini hanya berisi gambar" : "(Konten kosong)"}
+																/>
 															</span>
 														}
 														subtitle={

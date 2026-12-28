@@ -1,12 +1,14 @@
 import { db } from "@bimbelbeta/db";
 import type { DbClient } from "@bimbelbeta/db";
-import { question, questionChoice } from "@bimbelbeta/db/schema/question";
-import { and, asc, count, desc, eq, gt, ilike, inArray, lt, sql } from "drizzle-orm";
+import { question, QUESTION_TEXT_PATH, questionChoice } from "@bimbelbeta/db/schema/question";
+import { and, asc, count, desc, eq, getColumns, gt, gte, ilike, inArray, lt, ne, sql } from "drizzle-orm";
 import { createTryoutRepository } from "@/features/tryout/repository";
 import type { TryoutRepository } from "@/features/tryout/repository";
 import { escapeLikePattern } from "@/lib/utils";
 
-export type QuestionRow = typeof question.$inferSelect;
+const { contentWords: _contentWords, ...questionColumns } = getColumns(question);
+
+export type QuestionRow = Omit<typeof question.$inferSelect, "contentWords">;
 export type ChoiceRow = typeof questionChoice.$inferSelect;
 export type QuestionInsertData = typeof question.$inferInsert;
 export type ChoiceInsertData = typeof questionChoice.$inferInsert;
@@ -38,9 +40,24 @@ export type ListImagesQuery = {
 	search?: string;
 };
 
+export type SimilarQuestionRow = {
+	id: number;
+	preview: string;
+	similarity: number;
+};
+
+export type SimilarQuestionsQuery = {
+	text: string;
+	excludeId?: number;
+	minSimilarity: number;
+	minWords: number;
+	limit: number;
+};
+
 export type QuestionRepository = {
 	getQuestionImages: (query: ListImagesQuery) => Promise<QuestionImageRow[]>;
 	getQuestions: (query: ListQuestionsQuery) => Promise<QuestionRow[]>;
+	getSimilarQuestions: (query: SimilarQuestionsQuery) => Promise<SimilarQuestionRow[]>;
 	countQuestions: () => Promise<{ total: number; essay: number }>;
 	getQuestionById: (id: number) => Promise<QuestionRow | undefined>;
 	getChoiceById: (id: number) => Promise<ChoiceRow | undefined>;
@@ -72,7 +89,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 
 		async getQuestions(query: ListQuestionsQuery): Promise<QuestionRow[]> {
 			return await client
-				.select()
+				.select(questionColumns)
 				.from(question)
 				.where(
 					and(
@@ -101,6 +118,52 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 				)
 				.orderBy(query.backward ? asc(question.id) : desc(question.id))
 				.limit(query.limit + 1);
+		},
+
+		async getSimilarQuestions(query: SimilarQuestionsQuery): Promise<SimilarQuestionRow[]> {
+			// Two questions with very different word counts cannot reach the minimum, so those rows skip the word comparison.
+			// Both CTEs are materialized: inlined, Postgres would rebuild the draft's words for every row.
+			const scored = sql`(
+                WITH draft AS MATERIALIZED (
+                    SELECT tsvector_to_array(to_tsvector('simple', ${query.text})) AS words
+                ), overlap AS MATERIALIZED (
+                    SELECT q.id,
+                        length(q.content_words) + cardinality(draft.words) AS total,
+                        length(q.content_words) - length(ts_delete(q.content_words, draft.words)) AS shared
+                    FROM ${question} AS q
+                    CROSS JOIN draft
+                    WHERE cardinality(draft.words) >= ${query.minWords}
+                        AND length(q.content_words) BETWEEN cardinality(draft.words) * ${query.minSimilarity}::float8
+                            AND cardinality(draft.words) / ${query.minSimilarity}::float8
+                )
+                SELECT id, shared::float8 / (total - shared) AS similarity
+                FROM overlap
+            ) AS scored`;
+			const similarity = sql<number>`scored.similarity`;
+
+			return await client
+				.select({
+					id: question.id,
+					preview: sql<string>`(
+                        SELECT CASE WHEN length(content) > 160 THEN rtrim(left(content, 160)) || '…' ELSE content END
+                        FROM (
+                            SELECT COALESCE(string_agg(part #>> '{}', ' ' ORDER BY position), ${question.content}) AS content
+                            FROM jsonb_path_query(${question.contentJson}, ${QUESTION_TEXT_PATH}::jsonpath)
+                                WITH ORDINALITY AS t(part, position)
+                        ) AS full_text
+                    )`,
+					similarity,
+				})
+				.from(question)
+				.innerJoin(scored, sql`scored.id = ${question.id}`)
+				.where(
+					and(
+						gte(similarity, query.minSimilarity),
+						query.excludeId === undefined ? undefined : ne(question.id, query.excludeId),
+					),
+				)
+				.orderBy(desc(similarity), desc(question.id))
+				.limit(query.limit);
 		},
 
 		async getQuestionImages(query: ListImagesQuery): Promise<QuestionImageRow[]> {
@@ -175,7 +238,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 		},
 
 		async getQuestionById(id: number): Promise<QuestionRow | undefined> {
-			const [row] = await client.select().from(question).where(eq(question.id, id)).limit(1);
+			const [row] = await client.select(questionColumns).from(question).where(eq(question.id, id)).limit(1);
 			return row;
 		},
 
@@ -198,7 +261,7 @@ export function createQuestionRepository(client: DbClient): QuestionRepository {
 			if (questionIds.length === 0) return [];
 
 			const rows = await client
-				.select({ question, choice: questionChoice })
+				.select({ question: questionColumns, choice: questionChoice })
 				.from(question)
 				.leftJoin(questionChoice, eq(questionChoice.questionId, question.id))
 				.where(inArray(question.id, questionIds))

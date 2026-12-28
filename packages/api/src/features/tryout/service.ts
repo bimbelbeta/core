@@ -5,6 +5,7 @@ import type {
 	TryoutLevel,
 	TryoutStatus,
 } from "@bimbelbeta/contract/common/enums";
+import { LIVE_FINISHED_HOURS, LIVE_IDLE_MINUTES } from "@bimbelbeta/contract/common/enums";
 import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
@@ -13,6 +14,7 @@ import { matchSubjectByName } from "@/features/subject/domain";
 import { createSubjectRepository } from "@/features/subject/repository";
 import type { SubjectRepository } from "@/features/subject/repository";
 import { readTiptapContent } from "@/lib/content-utils";
+import type { TiptapDocument } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import {
 	buildDateIdCursorPage,
@@ -37,6 +39,7 @@ import {
 	flattenTryoutQuestions,
 	generateAccessCode,
 	hashAccessCode,
+	INTER_SUBTEST_BREAK_MS,
 	isCategoryInLevel,
 	isTkaCategory,
 	planMissingSubtestsForFinalization,
@@ -271,6 +274,32 @@ async function applyTimelineMutations(
 	});
 }
 
+type DocumentNode = TiptapDocument["content"][number];
+
+function flattenNodes(nodes: DocumentNode[]): DocumentNode[] {
+	return nodes.flatMap((node) => [node, ...flattenNodes(node.content ?? [])]);
+}
+
+function getImageUrls({ type, attrs }: DocumentNode) {
+	if (type !== "image" || typeof attrs !== "object" || attrs === null || !("src" in attrs)) return [];
+	return typeof attrs.src === "string" ? [attrs.src] : [];
+}
+
+function isFormula({ type, attrs }: DocumentNode) {
+	if (type !== "inlineMath" && type !== "blockMath") return false;
+	if (typeof attrs !== "object" || attrs === null || !("latex" in attrs)) return false;
+	return typeof attrs.latex === "string" && attrs.latex.trim() !== "";
+}
+
+function isVisibleNode(node: DocumentNode) {
+	return node.type === "image" || Boolean(node.text?.trim()) || isFormula(node);
+}
+
+function hasDuplicateChoices(choices: { content: string }[]) {
+	const texts = choices.map((choice) => choice.content.trim().replaceAll(/\s+/g, " ").toLowerCase());
+	return new Set(texts).size < texts.length;
+}
+
 export function createTryoutService({
 	tryoutRepository,
 	subjectRepository,
@@ -448,6 +477,38 @@ export function createTryoutService({
 			};
 		},
 
+		/** TL;DR: images can only be checked by a browser, so every question that uses one is returned with its URLs. */
+		async getPublishWarnings(input: { id: number }) {
+			const tryoutData = await tryoutRepository.getTryoutWithQuestionsById(input.id);
+			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+
+			return {
+				questions: tryoutData.subtests.flatMap((subtest) =>
+					subtest.questions.flatMap(({ question }, index) => {
+						if (!question) return [];
+						const content = flattenNodes(readTiptapContent(question.contentJson, question.content).content);
+						const discussion = flattenNodes(readTiptapContent(question.discussionJson, question.discussion).content);
+						const problems = [
+							...(discussion.some(isVisibleNode) ? [] : ["missingDiscussion" as const]),
+							...(hasDuplicateChoices(question.choices) ? ["duplicateChoices" as const] : []),
+						];
+						const imageUrls = Array.from(new Set([...content, ...discussion].flatMap(getImageUrls)));
+						if (problems.length === 0 && imageUrls.length === 0) return [];
+						return [
+							{
+								id: question.id,
+								subtestId: subtest.id,
+								subtestName: subtest.name,
+								position: index + 1,
+								problems,
+								imageUrls,
+							},
+						];
+					}),
+				),
+			};
+		},
+
 		async updateTryout(input: UpdateTryoutInput) {
 			const updateData = {
 				...pickDefined({
@@ -570,6 +631,79 @@ export function createTryoutService({
 					user,
 					subtestAttempts: subtestAttemptsByAttemptId.get(id) ?? [],
 				})),
+				pageInfo,
+			};
+		},
+
+		/** Read only: the timeline is projected in memory and never saved, so polling cannot advance or close an attempt. */
+		async getLiveAttempts(input: PageInput & { id: number; search?: string }, now = new Date()) {
+			const { limit, backward, cursorOrderId, hasCursor } = decodeOrderIdPage(input);
+			const [subtests, live] = await Promise.all([
+				tryoutRepository.getSubtestsByTryoutId(input.id),
+				tryoutRepository.getLiveAttemptsByTryoutId(input.id, {
+					now,
+					breakSince: new Date(now.getTime() - INTER_SUBTEST_BREAK_MS),
+					idleSince: new Date(now.getTime() - LIVE_IDLE_MINUTES * 60_000),
+					finishedSince: new Date(now.getTime() - LIVE_FINISHED_HOURS * 3_600_000),
+					limit,
+					backward,
+					cursor: cursorOrderId,
+					search: input.search?.trim() || undefined,
+				}),
+			]);
+			const { items, pageInfo } = buildOrderIdCursorPage(live.attempts, limit, backward, hasCursor);
+			const attemptIds = items.map((item) => item.id);
+			const [attempts, answerCounts] =
+				attemptIds.length > 0
+					? await Promise.all([
+							tryoutRepository.getAttemptsWithTimelineByIds(attemptIds),
+							tryoutRepository.getOngoingSubtestAnswerCountsByAttemptIds(attemptIds),
+						])
+					: [[], []];
+			const attemptById = new Map(attempts.map((attempt) => [attempt.id, attempt]));
+			const answersByAttemptId = new Map(answerCounts.map((row) => [row.attemptId, row]));
+
+			return {
+				summary: live.summary,
+				items: items.flatMap(({ id, status }) => {
+					const attempt = attemptById.get(id);
+					if (!attempt?.user) return [];
+					const isFinished = status === "finished";
+					const { phase } = reconcileTimeline(toTimelineInput(attempt, subtests), now);
+					const current =
+						isFinished || phase.phase === "finished"
+							? null
+							: phase.phase === "break"
+								? { subtestId: phase.nextSubtestId, deadline: phase.breakEndsAt }
+								: { subtestId: phase.subtestId, deadline: phase.deadline };
+					const position = subtests.findIndex((subtest) => subtest.id === current?.subtestId);
+					const subtest = subtests[position];
+					const answers = answersByAttemptId.get(id);
+					const activityTimes = [
+						answers?.lastAnsweredAt,
+						...attempt.subtestAttempts.flatMap(({ startedAt, completedAt }) => [startedAt, completedAt]),
+					].flatMap((date) => (date ? [date.getTime()] : []));
+
+					return [
+						{
+							attemptId: id,
+							attemptNumber: attempt.attemptNumber,
+							user: attempt.user,
+							status,
+							subtest: subtest
+								? {
+										name: subtest.name,
+										position: position + 1,
+										answeredCount: answers?.subtestId === subtest.id ? answers.answeredCount : 0,
+										questionCount: subtest.questionCount,
+									}
+								: null,
+							deadline: current?.deadline ?? null,
+							lastActivityAt: isFinished || activityTimes.length === 0 ? null : new Date(Math.max(...activityTimes)),
+							finishedAt: isFinished ? (attempt.completedAt ?? attempt.deadline) : null,
+						},
+					];
+				}),
 				pageInfo,
 			};
 		},

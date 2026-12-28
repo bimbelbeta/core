@@ -1,9 +1,11 @@
 import { contract } from "@bimbelbeta/contract";
 import { implement } from "@orpc/server";
+import type { Implementer, ImplementerInternalWithMiddlewares } from "@orpc/server";
 import type { Context } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 
-export const bareImplementer = implement(contract).$context<Context>();
+// Annotated so the built declarations name the contract: written out in full it exceeds TypeScript's limit (TS7056).
+export const bareImplementer: Implementer<typeof contract, Context, Context> = implement(contract).$context<Context>();
 
 export const domainErrorMiddleware = bareImplementer.middleware(async function translateDomainError({ next, errors }) {
 	try {
@@ -17,4 +19,5 @@ export const domainErrorMiddleware = bareImplementer.middleware(async function t
 	}
 });
 
-export const baseImplementer = bareImplementer.use(domainErrorMiddleware);
+export const baseImplementer: ImplementerInternalWithMiddlewares<typeof contract, Context, Context> =
+	bareImplementer.use(domainErrorMiddleware);

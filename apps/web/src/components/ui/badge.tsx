@@ -26,6 +26,7 @@ const badgeVariants = cva(
 			size: {
 				default: "",
 				lg: "h-8 gap-2 rounded-md text-[0.8125rem]",
+				xl: "h-10 gap-2 rounded-md text-sm",
 			},
 		},
 		defaultVariants: {

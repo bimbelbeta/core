@@ -1,18 +1,25 @@
 import { CaretDownIcon, CheckIcon, CheckSquareIcon, SquareIcon, XCircleIcon } from "@phosphor-icons/react";
-import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
+import { TiptapRenderer, TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Typography } from "@/components/ui/typography";
-import { extractTextFromTiptap, hasTiptapContent } from "@/lib/content-text";
+import { hasTiptapContent } from "@/lib/content-text";
 import type { BodyOutputs } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 
 type ReviewQuestion = BodyOutputs["tryout"]["review"]["questions"][number];
 
+export type ReviewQuestionData = Pick<
+	ReviewQuestion,
+	"type" | "content" | "discussion" | "essayCorrectAnswer" | "choices"
+> & {
+	userAnswer: Pick<ReviewQuestion["userAnswer"], "selectedChoiceId" | "selectedChoiceIds" | "essayAnswer">;
+};
+
 function normalizeEssay(answer: string | null) {
 	return answer?.trim().toLowerCase() ?? "";
 }
 
-function isAnsweredCorrectly(question: ReviewQuestion) {
+function isAnsweredCorrectly(question: ReviewQuestionData) {
 	const correctChoiceIds = question.choices.filter((choice) => choice.isCorrect).map((choice) => choice.id);
 
 	if (question.type === "essay") {
@@ -39,16 +46,23 @@ export function QuestionReviewItem({
 	question,
 	showVerdict = true,
 	answerLabel = "Jawaban kamu",
+	defaultOpen = false,
+	emptyContentLabel,
+	emptyChoiceLabel,
 }: {
 	number: number;
-	question: ReviewQuestion;
+	question: ReviewQuestionData;
 	showVerdict?: boolean;
 	answerLabel?: string;
+	defaultOpen?: boolean;
+	emptyContentLabel?: string;
+	emptyChoiceLabel?: string;
 }) {
 	const isCorrect = isAnsweredCorrectly(question);
+	const hasContent = hasTiptapContent(question.content);
 
 	return (
-		<Collapsible className="group/review flex flex-col items-center">
+		<Collapsible defaultOpen={defaultOpen} className="group/review flex flex-col items-center">
 			<CollapsibleTrigger
 				render={
 					<button
@@ -62,12 +76,21 @@ export function QuestionReviewItem({
 			</CollapsibleTrigger>
 
 			<CollapsibleContent className="mx-2.25 self-stretch">
-				<div className="text-neutral-1000 flex flex-col gap-4 rounded-b-lg border border-t-0 border-neutral-200 bg-white px-5.5 py-4 text-xs">
-					<TiptapRenderer content={question.content} />
+				<div className="text-neutral-1000 @container flex flex-col gap-4 rounded-b-lg border border-t-0 border-neutral-200 bg-white px-5.5 py-4 text-xs">
+					{emptyContentLabel && !hasContent ? (
+						<p className="text-muted-foreground text-sm italic">{emptyContentLabel}</p>
+					) : (
+						<TiptapRenderer content={question.content} />
+					)}
 
-					<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-						<UserAnswer question={question} isCorrect={isCorrect} label={answerLabel} />
-						<AnswerKey question={question} />
+					<div className="grid grid-cols-1 gap-4 @[44rem]:grid-cols-2">
+						<UserAnswer
+							question={question}
+							isCorrect={isCorrect}
+							label={answerLabel}
+							emptyChoiceLabel={emptyChoiceLabel}
+						/>
+						<AnswerKey question={question} emptyChoiceLabel={emptyChoiceLabel} />
 					</div>
 				</div>
 			</CollapsibleContent>
@@ -82,12 +105,10 @@ function ReviewHeader({
 	showVerdict,
 }: {
 	number: number;
-	question: ReviewQuestion;
+	question: ReviewQuestionData;
 	isCorrect: boolean;
 	showVerdict: boolean;
 }) {
-	const previewText = extractTextFromTiptap(question.content).replaceAll(/\s+/g, " ");
-
 	return (
 		<>
 			<div
@@ -109,7 +130,7 @@ function ReviewHeader({
 					{number}
 				</span>
 				<div className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-medium">
-					{previewText || `Soal ${number}`}
+					<TiptapTextPreview content={question.content} fallback={`Soal ${number}`} />
 				</div>
 				{!showVerdict ? (
 					<CaretDownIcon
@@ -135,7 +156,24 @@ function ReviewHeader({
 	);
 }
 
-function UserAnswer({ question, isCorrect, label }: { question: ReviewQuestion; isCorrect: boolean; label: string }) {
+function ReviewChoiceContent({ content, emptyChoiceLabel }: { content: string; emptyChoiceLabel?: string }) {
+	if (emptyChoiceLabel && content.trim() === "") {
+		return <span className="text-muted-foreground text-sm italic">{emptyChoiceLabel}</span>;
+	}
+	return <TiptapRenderer content={content} className="text-sm" />;
+}
+
+function UserAnswer({
+	question,
+	isCorrect,
+	label,
+	emptyChoiceLabel,
+}: {
+	question: ReviewQuestionData;
+	isCorrect: boolean;
+	label: string;
+	emptyChoiceLabel?: string;
+}) {
 	const selectedChoiceIds = new Set(
 		question.userAnswer.selectedChoiceIds ??
 			(question.userAnswer.selectedChoiceId === null ? [] : [question.userAnswer.selectedChoiceId]),
@@ -165,7 +203,7 @@ function UserAnswer({ question, isCorrect, label }: { question: ReviewQuestion; 
 								isSelected={isSelected}
 								isCorrect={choice.isCorrect}
 							/>
-							<TiptapRenderer content={choice.content} className="text-sm" />
+							<ReviewChoiceContent content={choice.content} emptyChoiceLabel={emptyChoiceLabel} />
 						</div>
 					);
 				})
@@ -174,7 +212,7 @@ function UserAnswer({ question, isCorrect, label }: { question: ReviewQuestion; 
 	);
 }
 
-function AnswerKey({ question }: { question: ReviewQuestion }) {
+function AnswerKey({ question, emptyChoiceLabel }: { question: ReviewQuestionData; emptyChoiceLabel?: string }) {
 	const hasDiscussion = hasTiptapContent(question.discussion);
 	const correctChoices = question.choices.filter((choice) => choice.isCorrect);
 
@@ -183,18 +221,20 @@ function AnswerKey({ question }: { question: ReviewQuestion }) {
 			<Typography weight="medium" tone="muted">
 				Kunci jawaban{hasDiscussion && " & pembahasan"}
 			</Typography>
-			<div className="bg-primary-navy-50 flex flex-col gap-3 rounded-lg border p-3 sm:p-4">
+			<div className="bg-primary-navy-50 flex flex-col gap-3 rounded-lg border p-3 @[40rem]:p-4">
 				{question.type === "essay" ? (
 					<Typography weight="medium" tone="success">
 						{question.essayCorrectAnswer || "-"}
 					</Typography>
+				) : correctChoices.length === 0 ? (
+					<Typography tone="muted">Jawaban benar belum ditandai.</Typography>
 				) : (
 					correctChoices.map((choice) => (
 						<div key={choice.id} className="flex items-center gap-2 text-green-800">
 							<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-green-100/35 text-xs">
 								{choice.code}
 							</span>
-							<TiptapRenderer content={choice.content} className="text-sm" />
+							<ReviewChoiceContent content={choice.content} emptyChoiceLabel={emptyChoiceLabel} />
 						</div>
 					))
 				)}

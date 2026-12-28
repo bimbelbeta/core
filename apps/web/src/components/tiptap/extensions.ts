@@ -2,6 +2,7 @@ import Highlight from "@tiptap/extension-highlight";
 import TiptapHorizontalRule from "@tiptap/extension-horizontal-rule";
 import Image from "@tiptap/extension-image";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { BlockMath, InlineMath } from "@tiptap/extension-mathematics";
 import { Subscript } from "@tiptap/extension-subscript";
 import { Superscript } from "@tiptap/extension-superscript";
 import TextAlign from "@tiptap/extension-text-align";
@@ -40,6 +41,8 @@ export const TIPTAP_EXTENSIONS = [
 			referrerpolicy: "no-referrer",
 		},
 	}),
+	InlineMath.configure({ katexOptions: { throwOnError: false } }),
+	BlockMath.configure({ katexOptions: { displayMode: true, throwOnError: false } }),
 	TaskList,
 	TaskItem.configure({ nested: true }),
 	Superscript,

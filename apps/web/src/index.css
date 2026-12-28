@@ -110,14 +110,24 @@
 	* {
 		@apply border-border outline-ring/50 text-pretty;
 	}
+	/* text-pretty also turns wrapping back on, which breaks KaTeX's one-line boxes. */
+	.katex,
+	.katex * {
+		text-wrap: inherit;
+	}
 	html {
 		scrollbar-gutter: stable;
+		transition: background-color 200ms var(--ease-out);
 		-webkit-tap-highlight-color: transparent;
 		-webkit-text-size-adjust: 100%;
 	}
 	/* The admin panel scrolls inside itself, so the page's own gutter would stay an empty strip. */
 	html:has([data-slot="sidebar-wrapper"]) {
 		scrollbar-gutter: auto;
+	}
+	/* Paints the page's gutter like the full-screen image viewer, which cannot reach it. */
+	html:has([data-image-viewer]:not([data-starting-style], [data-ending-style])) {
+		background-color: color-mix(in srgb, var(--color-primary-1000) 90%, white);
 	}
 	body {
 		@apply bg-background text-foreground;

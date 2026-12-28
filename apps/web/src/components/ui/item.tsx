@@ -13,7 +13,8 @@ const itemVariants = cva(
 				default: "bg-transparent",
 				outline: "border-border bg-card",
 				success: "border-green-200 bg-green-100/40",
-				muted: "bg-muted/50",
+				warning: "border-yellow-300/60 bg-yellow-100/20",
+				muted: "bg-muted/50 [a]:hover:bg-neutral-200/60",
 				destructive: "border-destructive/50 bg-destructive/5",
 			},
 			size: {

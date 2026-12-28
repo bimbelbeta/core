@@ -146,3 +146,18 @@
 .tiptap s {
 	text-decoration: line-through;
 }
+
+.tiptap .katex-display {
+	overflow: auto hidden;
+	padding-block: 0.25em;
+}
+
+.tiptap .tiptap-mathematics-render--editable {
+	border-radius: 0.25rem;
+	cursor: pointer;
+}
+
+.tiptap .tiptap-mathematics-render--editable.ProseMirror-selectednode {
+	background-color: var(--muted);
+	outline: 2px solid var(--ring);
+}

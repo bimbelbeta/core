@@ -3,6 +3,7 @@ import { FileTextIcon, LinkBreakIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
+import { TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
@@ -57,7 +58,7 @@ export function AdminQuestionList({
 	removalNote?: string;
 	emptyAction?: ReactNode;
 	/** The link that opens the question, around its preview text. */
-	renderTitle: (questionId: number, preview: string) => ReactNode;
+	renderTitle: (questionId: number, preview: ReactNode) => ReactNode;
 	onRemove: (questionId: number) => Promise<void>;
 	onBulkRemove: (questionIds: number[]) => Promise<void>;
 	onReorder: (questionIds: number[]) => void;
@@ -193,7 +194,7 @@ export function AdminQuestionList({
 							<QuestionNumber index={index} />
 							<ItemContent className="min-w-0">
 								<TableRowStack
-									title={renderTitle(item.id, getPreview(item))}
+									title={renderTitle(item.id, <TiptapTextPreview content={item.content} fallback="(Konten kosong)" />)}
 									subtitle={QUESTION_TYPE_SHORT_LABELS[item.type]}
 								/>
 							</ItemContent>

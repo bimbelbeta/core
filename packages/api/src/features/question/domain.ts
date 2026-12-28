@@ -2,6 +2,12 @@ import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 
 export const CHOICE_CODES = ["A", "B", "C", "D", "E", "F", "G"] as const;
 
+/**
+ * Similarity is the share of distinct words two questions have in common, from 0 to 1.
+ * Drafts under `minWords` are mostly stock phrases such as "Perhatikan gambar di bawah ini".
+ */
+export const SIMILAR_QUESTIONS = { minSimilarity: 0.65, minWords: 6, limit: 3 } as const;
+
 export type ImageUpload = {
 	uploadUrl: string;
 	url: string;

@@ -9,6 +9,8 @@ const searchSchema = type({
 	"search?": "string",
 	"category?": SubjectCategorySchema,
 	"status?": TryoutStatusSchema,
+	/** Opens the page with the create dialog showing. */
+	"create?": "boolean",
 	"sort?": "'terbaru' | 'terlama'",
 });
 
