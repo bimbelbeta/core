@@ -22,6 +22,7 @@ export const Route = createFileRoute("/admin/questions/$questionId")({
 		breadcrumbParent: { label: "Bank soal", to: "/admin/questions" },
 	},
 	validateSearch: searchSchema,
+	remountDeps: ({ params }) => params,
 	component: QuestionDetailPage,
 });
 

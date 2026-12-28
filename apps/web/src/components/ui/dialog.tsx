@@ -99,4 +99,4 @@ function DialogDescription({ className, ...props }: WithClassName<ComponentProps
 }
 
 export { DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle };
-export { Dialog, DialogTrigger, DialogClose } from "@ui-sdk/react/dialog";
+export { Dialog, DialogTrigger, DialogClose, DialogShortcut } from "@ui-sdk/react/dialog";

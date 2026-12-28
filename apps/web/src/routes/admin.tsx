@@ -1,6 +1,7 @@
 import { ROLES } from "@bimbelbeta/contract/common/roles";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AdminBreadcrumb } from "@/components/admin/admin-breadcrumb";
+import { AdminCommandPalette } from "@/components/admin/admin-command-palette";
 import { AdminSaveStatus } from "@/components/admin/admin-save-status";
 import { AppSidebar } from "@/components/admin/app-sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -42,6 +43,7 @@ function AdminLayout() {
 					<Separator orientation="vertical" className="h-full" />
 					<AdminBreadcrumb />
 					<AdminSaveStatus />
+					<AdminCommandPalette />
 				</header>
 				<main
 					id="main-content"

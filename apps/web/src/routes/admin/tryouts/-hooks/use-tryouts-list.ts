@@ -9,7 +9,16 @@ import { orpc } from "@/lib/orpc";
 export function useTryoutsList() {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate({ from: "/admin/tryouts/" });
-	const { after, before, limit = 10, search, category, status, sort } = useSearch({ from: "/admin/tryouts/" });
+	const {
+		after,
+		before,
+		limit = 10,
+		search,
+		category,
+		status,
+		sort,
+		create = false,
+	} = useSearch({ from: "/admin/tryouts/" });
 
 	const query = useQuery(
 		orpc.admin.tryout.list.queryOptions({
@@ -29,7 +38,11 @@ export function useTryoutsList() {
 	const { data, isPlaceholderData, refetch } = query;
 	const pageInfo = data?.pageInfo;
 
-	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+	const [isAddOpen, setIsAddOpen] = useState(false);
+	const setIsAddDialogOpen = (open: boolean) => {
+		setIsAddOpen(open);
+		if (create) void navigate({ search: (previous) => ({ ...previous, create: undefined }), replace: true });
+	};
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState<number | null>(null);
 
 	const duplicateMutation = useMutation(
@@ -64,7 +77,7 @@ export function useTryoutsList() {
 		status,
 		sort,
 		searchInput: search ?? "",
-		isAddDialogOpen,
+		isAddDialogOpen: isAddOpen || create,
 		setIsAddDialogOpen,
 		deleteDialogOpen,
 		setDeleteDialogOpen,
