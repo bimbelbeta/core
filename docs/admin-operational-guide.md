@@ -21,6 +21,10 @@ Catatan fitur nonaktif saat ini:
 - Modul pembayaran Midtrans, **Produk**, **Kode referal**, dan penguncian konten premium sedang dinonaktifkan (`FEATURE_FLAGS.payments` dan `FEATURE_FLAGS.premiumContentGate` bernilai `false`).
 - Tab **Kode akses** pada detail tryout tersedia untuk manajemen daftar kode, tetapi belum diperiksa saat siswa memulai tryout.
 
+### Mencari dengan cepat
+
+Tekan **Ctrl+K** (atau **Cmd+K** di Mac) dari halaman admin mana pun untuk mencari halaman, tryout, soal, atau kelas. Ketik nomor soal seperti `#412` untuk langsung membuka soal tersebut.
+
 ### Pekerjaan yang dapat dilakukan melalui halaman admin
 
 | Pekerjaan                                                                   | Dapat dilakukan sendiri? | Tindakan                                                                                                                |
@@ -109,6 +113,12 @@ Perlu diperhatikan bahwa kode akses belum berfungsi di sisi peserta. Halaman adm
 
 Sistem memblokir penerbitan tryout yang belum memiliki subtest atau masih memiliki subtest tanpa soal, lalu menampilkan dialog yang menyebutkan subtest yang masih kosong beserta tombol **Buka tab subtest**.
 
+Sistem juga memeriksa soal saat Anda menerbitkan tryout. Jika ada soal tanpa pembahasan, pilihan jawaban yang sama, atau gambar yang gagal dimuat, dialog menampilkan daftar soalnya. Klik soal untuk memperbaikinya. Setelah soal ditutup, sistem memeriksa ulang dan menampilkan soal yang tersisa. Pilih **Terbitkan tetap** untuk menerbitkan tanpa memperbaiki semuanya.
+
+### 3.7 Memantau tryout yang sedang berjalan
+
+Tab **Langsung** menampilkan peserta yang sedang mengerjakan, sedang istirahat, belum mengirim jawaban baru selama 5 menit, dan selesai dalam 24 jam terakhir. Data diperbarui otomatis setiap sekitar 10 detik. Siswa yang hanya membaca soal juga terhitung belum mengirim jawaban baru, jadi jangan langsung menganggapnya bermasalah. Gunakan kolom pencarian untuk menemukan peserta berdasarkan nama atau email. Tab ini hanya untuk melihat dan tidak mengubah pengerjaan peserta.
+
 ## 4. Menambah dan mengelola soal
 
 ### 4.1 Membuat soal dari Bank soal
@@ -120,7 +130,12 @@ Sistem memblokir penerbitan tryout yang belum memiliki subtest atau masih memili
 5. Isi pilihan jawaban atau kunci jawaban.
 6. Isi pembahasan (dapat berupa teks, gambar, atau keduanya).
 7. Tambahkan tag agar soal mudah dicari.
-8. Pilih **Simpan soal**.
+8. Pilih **Lihat sebagai siswa** untuk memeriksa tampilan soal dan pembahasan di ponsel atau desktop. Soal tidak perlu disimpan dulu.
+9. Pilih **Simpan soal**.
+
+Untuk menulis rumus, klik ikon **Rumus matematika** pada toolbar editor, lalu ketik LaTeX atau pilih contoh yang tersedia, isi atau hapus setiap kotak □, dan tekan **Tab** untuk pindah ke kotak berikutnya. Pilih **Baris sendiri** untuk rumus yang panjang. Klik rumus di editor untuk mengubahnya.
+
+Jika isi soal mirip dengan soal yang sudah ada, form menampilkan **Cek dulu, ada soal yang mirip**. Periksa soal tersebut agar tidak membuat soal ganda.
 
 Soal yang dibuat langsung dari **Bank soal** belum otomatis masuk ke subtest.
 
