@@ -157,7 +157,7 @@ function TiptapNode({ node }: { node: unknown }): ReactNode {
 		case "image":
 			return (
 				<div className="my-4">
-					<TiptapImage attrs={attrs} />
+					<TiptapImage attrs={attrs} zoomable />
 				</div>
 			);
 		case "inlineMath":

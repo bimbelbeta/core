@@ -26,7 +26,7 @@ function SubtestCountdownBadge() {
 
 	return (
 		<Badge
-			size="lg"
+			size={compact ? "xl" : "lg"}
 			variant={remainingMs <= ONE_MINUTE_MS ? "danger" : remainingMs <= 5 * ONE_MINUTE_MS ? "warning" : "outline"}
 		>
 			Sisa waktu:
