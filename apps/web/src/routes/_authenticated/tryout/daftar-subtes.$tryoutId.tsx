@@ -117,22 +117,6 @@ function RouteComponent() {
 
 					{!isTka && <TargetUniversitySummary />}
 
-					<Card variant="section" className="sm:flex-row sm:items-center">
-						<div className="flex min-w-0 flex-1 flex-col gap-1">
-							<div className="flex h-5 items-center">
-								<Skeleton className="h-3.5 w-20" />
-							</div>
-							<div className="flex items-center gap-3">
-								<Skeleton className="size-10 shrink-0" />
-								<div className="flex min-w-0 flex-1 flex-col gap-1">
-									<Skeleton className="h-4.5 w-48 max-w-full" />
-									<Skeleton className="h-3 w-36 max-w-full" />
-								</div>
-							</div>
-						</div>
-						<Skeleton className="h-9 w-28 self-start sm:self-center" />
-					</Card>
-
 					<Card variant="flush" className="max-sm:hidden">
 						<table className="w-full text-left text-sm">
 							<thead className="bg-primary-100 text-primary-800 text-xs">
