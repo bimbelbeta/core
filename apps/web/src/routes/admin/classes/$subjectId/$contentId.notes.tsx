@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
+import { useRef, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import { useAppForm } from "@/hooks/use-app-form";
 import { isRecord } from "@/lib/content-text";
@@ -25,6 +26,13 @@ function NotesEditorForm({
 	initialNote: { content: unknown } | null | undefined;
 }) {
 	const { saveOptions, deleteOptions } = useContentMutationOptions();
+	const [isUploading, setIsUploading] = useState(false);
+	const isUploadingRef = useRef(false);
+
+	const handleUploadingChange = (uploading: boolean) => {
+		isUploadingRef.current = uploading;
+		setIsUploading(uploading);
+	};
 
 	const saveMutation = useMutation(orpc.admin.content.upsertNote.mutationOptions(saveOptions));
 	const deleteMutation = useMutation(orpc.admin.content.removeNote.mutationOptions(deleteOptions));
@@ -34,6 +42,7 @@ function NotesEditorForm({
 			content: isRecord(initialNote?.content) ? initialNote.content : {},
 		},
 		onSubmit: async ({ value }) => {
+			if (isUploadingRef.current) return;
 			await saveMutation.mutateAsync({
 				id: contentId,
 				content: value.content,
@@ -51,7 +60,7 @@ function NotesEditorForm({
 
 	return (
 		<div className="flex flex-col gap-3">
-			<UnsavedChangesGuard hasChanges={() => !form.state.isDefaultValue} />
+			<UnsavedChangesGuard hasChanges={() => isUploading || !form.state.isDefaultValue} />
 			<AdminContentFormActions
 				deletion={
 					hasNote && {
@@ -64,12 +73,15 @@ function NotesEditorForm({
 					}
 				}
 				isSaving={saveMutation.isPending}
+				isUploading={isUploading}
 				onSave={() => form.handleSubmit()}
 			/>
 
 			<form.AppForm>
 				<form.Form className="space-y-3">
-					<form.AppField name="content">{() => <ContentEditorField label="Catatan materi" />}</form.AppField>
+					<form.AppField name="content">
+						{() => <ContentEditorField label="Catatan materi" onUploadingChange={handleUploadingChange} />}
+					</form.AppField>
 				</form.Form>
 			</form.AppForm>
 		</div>

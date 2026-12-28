@@ -1,3 +1,5 @@
+import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
+import type { FeatureFlags } from "@bimbelbeta/contract/common/feature-flags";
 import { db } from "@bimbelbeta/db";
 import { computeRecalculatedScores } from "@/features/tryout/domain";
 import { createTryoutRepository } from "@/features/tryout/repository";
@@ -113,6 +115,7 @@ export type QuestionServiceDependencies = {
 	questionRepository: QuestionRepository;
 	imageStorage: ImageStorage;
 	tryoutRepository?: QuestionTryoutRepository;
+	featureFlags?: Pick<FeatureFlags, "directImageUpload">;
 	withTransaction?: <T>(fn: (tx: QuestionTransaction) => Promise<T>) => Promise<T>;
 };
 
@@ -120,6 +123,7 @@ export function createQuestionService({
 	questionRepository,
 	imageStorage,
 	tryoutRepository = noopQuestionTryoutRepository,
+	featureFlags = FEATURE_FLAGS,
 	withTransaction = (fn) =>
 		questionRepository.transaction((questionRepository) => fn({ questionRepository, tryoutRepository })),
 }: QuestionServiceDependencies) {
@@ -336,6 +340,9 @@ export function createQuestionService({
 			};
 		},
 		createImageUpload(input: { name: string }) {
+			if (!featureFlags.directImageUpload) {
+				throw new DomainError("FORBIDDEN", "Unggah gambar langsung sedang dinonaktifkan");
+			}
 			return imageStorage.createUpload(buildImageKey(crypto.randomUUID(), input.name));
 		},
 	};

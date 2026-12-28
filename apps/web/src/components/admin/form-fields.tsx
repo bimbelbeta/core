@@ -167,10 +167,7 @@ export function Form(props: Omit<ComponentProps<"form">, "ref" | "onSubmit" | "a
 	);
 }
 
-export function SubmitButton({
-	children,
-	...props
-}: Omit<ComponentProps<typeof Button>, "type" | "isPending" | "disabled">) {
+export function SubmitButton({ children, ...props }: Omit<ComponentProps<typeof Button>, "type" | "isPending">) {
 	const form = useFormContext();
 	return (
 		<form.Subscribe selector={(state) => state.isSubmitting}>

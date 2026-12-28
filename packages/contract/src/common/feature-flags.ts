@@ -1,11 +1,13 @@
 export type FeatureFlags = {
 	readonly payments: boolean;
 	readonly premiumContentGate: boolean;
+	readonly directImageUpload: boolean;
 };
 
 export const FEATURE_FLAGS: FeatureFlags = {
 	payments: false,
 	premiumContentGate: false,
+	directImageUpload: true,
 };
 
 export const BYPASS_ROLES = ["admin", "superadmin"] as const;

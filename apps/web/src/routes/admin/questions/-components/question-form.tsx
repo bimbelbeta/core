@@ -185,6 +185,9 @@ export function QuestionForm({
 
 	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
 	const [invalidChoiceAttempts, setInvalidChoiceAttempts] = useState(0);
+	const [isContentUploading, setIsContentUploading] = useState(false);
+	const [isDiscussionUploading, setIsDiscussionUploading] = useState(false);
+	const isUploadingImages = isContentUploading || isDiscussionUploading;
 	const choicesError = getChoicesError(questionType, choices);
 
 	const changeChoices = (nextChoices: Choice[]) => {
@@ -266,7 +269,10 @@ export function QuestionForm({
 
 	const [initialAnswers] = useState({ questionType, choices });
 	const hasChanges = () =>
-		!form.state.isDefaultValue || questionType !== initialAnswers.questionType || choices !== initialAnswers.choices;
+		isUploadingImages ||
+		!form.state.isDefaultValue ||
+		questionType !== initialAnswers.questionType ||
+		choices !== initialAnswers.choices;
 
 	const handleCancel = () => {
 		if (hasChanges()) setIsDiscardOpen(true);
@@ -354,11 +360,14 @@ export function QuestionForm({
 			actions={
 				<>
 					<ActionError error={question ? updateMutation.error : createMutation.error} />
+					{isUploadingImages && <span className="text-muted-foreground text-xs">Menunggu unggahan gambar...</span>}
 					<Button type="button" variant="outline" size="xs" onClick={handleCancel}>
 						Batal
 					</Button>
 					<form.AppForm>
-						<form.SubmitButton form="question-form">{question ? "Simpan perubahan" : "Simpan soal"}</form.SubmitButton>
+						<form.SubmitButton form="question-form" disabled={isUploadingImages}>
+							{question ? "Simpan perubahan" : "Simpan soal"}
+						</form.SubmitButton>
 					</form.AppForm>
 				</>
 			}
@@ -394,6 +403,7 @@ export function QuestionForm({
 										<TiptapSimpleEditor
 											label="Konten soal"
 											content={field.state.value}
+											onUploadingChange={setIsContentUploading}
 											onChange={(content) => {
 												setClipboardError(undefined);
 												field.handleChange(content);
@@ -441,7 +451,9 @@ export function QuestionForm({
 								{(field) => (
 									<TiptapSimpleEditor
 										label="Pembahasan"
+										showUploadInfo={false}
 										content={field.state.value}
+										onUploadingChange={setIsDiscussionUploading}
 										onChange={(content) => field.handleChange(content)}
 									/>
 								)}
