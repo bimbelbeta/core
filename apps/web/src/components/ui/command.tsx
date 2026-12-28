@@ -84,7 +84,7 @@ function CommandInput({
 	trailing?: ReactNode;
 }) {
 	return (
-		<div data-slot="command-input-wrapper" className="flex h-12 shrink-0 items-center gap-2.5 border-b px-3.5">
+		<div data-slot="command-input-wrapper" className="flex h-12 shrink-0 items-center gap-2.5 border-b px-4">
 			<MagnifyingGlassIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
 			<CommandInputPrimitive
 				data-slot="command-input"

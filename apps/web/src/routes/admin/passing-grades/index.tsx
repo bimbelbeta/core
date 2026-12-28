@@ -109,7 +109,7 @@ function RouteComponent() {
 					/>
 				}
 			>
-				<Typography variant="title">Passing grade</Typography>
+				<Typography variant="page">Passing grade</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

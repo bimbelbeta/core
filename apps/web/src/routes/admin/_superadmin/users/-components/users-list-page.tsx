@@ -7,7 +7,7 @@ export function UsersListPage() {
 	return (
 		<AdminPageRoot>
 			<AdminPageHeader>
-				<Typography variant="title">Pengguna</Typography>
+				<Typography variant="page">Pengguna</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

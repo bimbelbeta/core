@@ -88,7 +88,7 @@ function RouteComponent() {
 				}
 			>
 				<AdminBackLink to="/admin/classes">Kembali ke kelas</AdminBackLink>
-				<Typography variant="title">{subject.name}</Typography>
+				<Typography variant="page">{subject.name}</Typography>
 				<Typography variant="body" tone="muted">
 					{gradeLabel(subject.category, subject.gradeLevel)}
 				</Typography>

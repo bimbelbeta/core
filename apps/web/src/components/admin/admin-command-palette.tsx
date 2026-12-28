@@ -217,7 +217,7 @@ export function AdminCommandPalette() {
 					<MagnifyingGlassIcon aria-hidden="true" className="text-muted-foreground" />
 					<span className="text-muted-foreground hidden sm:inline">Cari…</span>
 					<span className="sr-only sm:hidden">Cari</span>
-					<kbd className="bg-muted text-muted-foreground hidden rounded border px-1.5 py-0.5 font-sans text-xs sm:inline">
+					<kbd className="bg-muted text-muted-foreground hidden rounded-xs border px-1.5 py-0.5 font-sans text-xs sm:inline">
 						<DialogShortcut />
 					</kbd>
 				</DialogTrigger>

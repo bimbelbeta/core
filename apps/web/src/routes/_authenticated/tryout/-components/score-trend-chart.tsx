@@ -43,7 +43,7 @@ export function ScoreTrendChart({ level }: { level: TryoutLevel }) {
 					</span>
 				</figcaption>
 			)}
-			<div className="pt-2 pr-3.5 pl-13">
+			<div className="pt-2 pr-4 pl-14">
 				<div className="relative h-44 sm:h-56">
 					<div className="text-meta absolute -inset-y-2 right-full mr-5 flex flex-col items-end justify-between text-neutral-700 tabular-nums">
 						<span>{formatCount(scale)}</span>

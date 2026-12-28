@@ -468,7 +468,7 @@ function ImageViewerBody({
 						<Button
 							type="button"
 							variant="ghost"
-							size="icon-md"
+							size="icon"
 							aria-label="Perkecil gambar"
 							disabled={zoom <= MIN_ZOOM}
 							onClick={() => applyZoom(zoomRef.current - ZOOM_STEP)}
@@ -490,7 +490,7 @@ function ImageViewerBody({
 						<Button
 							type="button"
 							variant="ghost"
-							size="icon-md"
+							size="icon"
 							aria-label="Perbesar gambar"
 							disabled={zoom >= MAX_ZOOM}
 							onClick={() => applyZoom(zoomRef.current + ZOOM_STEP)}
@@ -504,7 +504,7 @@ function ImageViewerBody({
 							<Button
 								type="button"
 								variant="ghost"
-								size="icon-md"
+								size="icon"
 								aria-label="Tutup gambar"
 								className={cn(viewerControlClass, "bg-primary-1000/80 inset-ring inset-ring-neutral-100/15")}
 							/>

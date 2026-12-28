@@ -26,7 +26,7 @@ export function AuthShell({ backTo, children }: AuthShellProps) {
 					<CaretLeftIcon weight="bold" className="size-5" />
 				</Link>
 				<Button variant="outline-primary" className="hidden md:inline-flex" render={<Link to={backTo} />}>
-					<ArrowLeftIcon className="h-5 w-5" />
+					<ArrowLeftIcon />
 					Kembali
 				</Button>
 			</div>
@@ -69,7 +69,7 @@ export function AuthCard({ panel, mobileTitle, mobileDescription, title, descrip
 							</Typography>
 							{mobileDescription && <Typography className="md:hidden">{mobileDescription}</Typography>}
 							<div className="text-secondary-1000 hidden md:block">
-								<Typography variant="subtitle1" as="h1" weight="bold">
+								<Typography variant="page" as="h1" weight="bold">
 									{title}
 								</Typography>
 							</div>

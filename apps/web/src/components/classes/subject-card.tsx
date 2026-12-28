@@ -32,17 +32,17 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 					aria-label={`Upgrade ke Premium untuk membuka ${subject.name}`}
 					className="group/lock absolute inset-0 z-10 flex items-center justify-center bg-black/55 transition-colors duration-150 ease-(--ease-out) hover:bg-black/65 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none focus-visible:ring-inset"
 				>
-					<span className="flex items-center justify-center gap-1.5 rounded-full bg-black/70 px-3.5 py-1.5 backdrop-blur-sm transition-transform duration-150 ease-(--ease-out) group-active/lock:scale-95">
+					<span className="flex items-center justify-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 backdrop-blur-sm transition-transform duration-150 ease-(--ease-out) group-active/lock:scale-95">
 						<LockKeyIcon size={16} className="text-white" weight="fill" />
 						<span className="text-xs font-semibold text-white">Buka dengan Premium</span>
 					</span>
 				</Link>
 			)}
-			{!isLocked && <div className="flex justify-end gap-1 sm:hidden">{badges}</div>}
+			{!isLocked && <div className="flex justify-end gap-2 sm:hidden">{badges}</div>}
 
 			<div className="flex items-end justify-between gap-4 sm:items-center">
 				<div className="min-w-0">
-					<Typography variant="subtitle1" weight="bold" title={subject.name} clampTwoLines>
+					<Typography variant="section" weight="bold" title={subject.name} clampTwoLines>
 						{isLocked ? (
 							subject.name
 						) : (
@@ -63,16 +63,16 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 
 				{isLocked ? (
 					<div inert className="z-10 shrink-0 opacity-50">
-						<Button size="icon-md" aria-label="Terkunci">
-							<LockIcon size={20} weight="bold" />
+						<Button size="icon" aria-label="Terkunci">
+							<LockIcon />
 						</Button>
 					</div>
 				) : (
 					<div className="flex shrink-0 flex-col items-end gap-4">
-						<div className="hidden gap-4.5 sm:flex">{badges}</div>
+						<div className="hidden gap-2 sm:flex">{badges}</div>
 
-						<Button size="icon-md" aria-hidden tabIndex={-1} className="pointer-events-none">
-							<ArrowRightIcon size={20} weight="bold" />
+						<Button size="icon" aria-hidden tabIndex={-1} className="pointer-events-none">
+							<ArrowRightIcon />
 						</Button>
 					</div>
 				)}
@@ -100,8 +100,8 @@ export function SubjectCardSkeleton() {
 
 				<div className="flex shrink-0 flex-col items-end gap-4">
 					<Skeleton className="hidden h-5.5 w-14 sm:block" />
-					<Button size="icon-md" aria-label="Buka kelas">
-						<ArrowRightIcon size={20} weight="bold" />
+					<Button size="icon" aria-label="Buka kelas">
+						<ArrowRightIcon />
 					</Button>
 				</div>
 			</div>

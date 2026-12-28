@@ -30,9 +30,7 @@ export function QuestionFormLayout({
 		<AdminPageRoot className="max-w-none sm:gap-5">
 			<AdminPageHeader actions={actions}>
 				<AdminBackButton onClick={onBack}>{questionId ? "Kembali ke soal" : "Kembali ke bank soal"}</AdminBackButton>
-				<Typography variant="title" weight="bold">
-					{questionId ? `Edit soal #${questionId}` : "Buat soal"}
-				</Typography>
+				<Typography variant="page">{questionId ? `Edit soal #${questionId}` : "Buat soal"}</Typography>
 				{!questionId && (
 					<Typography variant="body" tone="muted">
 						Soal baru masuk ke bank soal.

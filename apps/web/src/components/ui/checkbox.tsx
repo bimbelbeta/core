@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const checkboxVariants = {
-	default: "size-4 rounded-[4px] border",
+	default: "size-4 rounded-xs border",
 	lg: "size-6 rounded-md border-2",
 } as const;
 

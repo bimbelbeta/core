@@ -11,7 +11,7 @@ export const Route = createFileRoute("/admin/dashboard/")({
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<Typography variant="title">Dashboard</Typography>
+					<Typography variant="page">Dashboard</Typography>
 				</AdminPageHeader>
 
 				<AdminPageContent>

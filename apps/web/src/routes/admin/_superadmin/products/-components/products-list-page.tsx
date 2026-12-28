@@ -61,7 +61,7 @@ export function ProductsListPage() {
 					</Button>
 				}
 			>
-				<Typography variant="title">Produk</Typography>
+				<Typography variant="page">Produk</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

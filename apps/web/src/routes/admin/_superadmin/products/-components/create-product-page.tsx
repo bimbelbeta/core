@@ -16,7 +16,7 @@ export function CreateProductPage() {
 		<AdminPageRoot>
 			<AdminPageHeader>
 				<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
-				<Typography variant="title">Buat produk</Typography>
+				<Typography variant="page">Buat produk</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent className="max-w-none">

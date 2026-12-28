@@ -27,7 +27,7 @@ function PageBanner({ title, description, image, backdrop, children }: PageBanne
 			)}
 			<div className="grid grid-cols-1 gap-6 px-6 py-8 sm:grid-cols-3 sm:items-center sm:px-10 sm:py-10">
 				<div className="relative z-10 flex flex-col gap-2 sm:col-span-2">
-					<Typography tone="inverse" variant="subtitle1" weight="bold" as="h1">
+					<Typography tone="inverse" variant="page" as="h1">
 						{title}
 					</Typography>
 					{description && <Typography tone="inverse">{description}</Typography>}

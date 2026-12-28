@@ -1,4 +1,4 @@
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import { TrayIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Typography } from "@/components/ui/typography";
 
@@ -15,8 +15,8 @@ export function EmptyState({
 }) {
 	return (
 		<div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
-			{icon ?? <WarningCircleIcon size={80} className="text-secondary-700" />}
-			<Typography variant="subtitle2" as="p">
+			{icon ?? <TrayIcon size={80} className="text-secondary-700" />}
+			<Typography variant="section" as="p">
 				{title}
 			</Typography>
 			{desc && (

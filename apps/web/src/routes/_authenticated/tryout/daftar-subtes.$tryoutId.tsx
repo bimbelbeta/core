@@ -7,6 +7,7 @@ import { ErrorState, InlineError } from "@/components/shared/error-state";
 import { UniversityLogo } from "@/components/shared/university-logo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { IndexMarker } from "@/components/ui/index-marker";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatCount } from "@/lib/formatter";
@@ -47,24 +48,24 @@ function RouteComponent() {
 	);
 
 	return (
-		<div className="flex flex-col gap-5">
+		<div className="flex flex-col gap-6">
 			<Button
 				variant="outline-secondary"
 				className="self-start"
 				render={<Link to="/tryout" search={{ level: isTka ? "tka" : "utbk", tab: "daftar" }} />}
 			>
-				<ArrowLeftIcon className="size-5" weight="bold" />
+				<ArrowLeftIcon />
 				Kembali
 			</Button>
 
 			{isPending ? (
 				<DaftarSubtesSkeleton />
 			) : isLoadingError ? (
-				<Card variant="section">
+				<Card variant="panel">
 					<ErrorState title="Tryout gagal dimuat" error={error} onRetry={refetch} />
 				</Card>
 			) : !tryout ? (
-				<Card variant="section">
+				<Card variant="panel">
 					<EmptyState
 						icon={<CalendarBlankIcon size={80} />}
 						title="Tryout tidak ditemukan"
@@ -73,10 +74,12 @@ function RouteComponent() {
 				</Card>
 			) : (
 				<>
-					<Card variant="section" className="sm:flex-row sm:items-center">
+					<Card variant="panel" className="sm:flex-row sm:items-center">
 						<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 							<Typography tone="muted">Daftar {unit}</Typography>
-							<Typography variant="display">{tryout.title}</Typography>
+							<Typography variant="page" as="h1">
+								{tryout.title}
+							</Typography>
 						</div>
 						{tryout.attemptStatus === "finished" ? (
 							<div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
@@ -144,9 +147,9 @@ function RouteComponent() {
 									</tr>
 								) : (
 									tryout.subtests.map((subtest, index) => (
-										<tr key={subtest.id} className="border-t border-neutral-200">
-											<td className="px-5 py-3.5 tabular-nums">{index + 1}</td>
-											<td className="px-5 py-3.5">
+										<tr key={subtest.id} className="border-t">
+											<td className="px-5 py-3 tabular-nums">{index + 1}</td>
+											<td className="px-5 py-3">
 												<Typography weight="medium">{subtest.name}</Typography>
 												{subtest.description && (
 													<Typography variant="caption" tone="muted">
@@ -154,8 +157,8 @@ function RouteComponent() {
 													</Typography>
 												)}
 											</td>
-											<td className="px-5 py-3.5 tabular-nums">{formatCount(subtest.questionCount)} soal</td>
-											<td className="px-5 py-3.5 tabular-nums">{formatCount(subtest.duration)} menit</td>
+											<td className="px-5 py-3 tabular-nums">{formatCount(subtest.questionCount)} soal</td>
+											<td className="px-5 py-3 tabular-nums">{formatCount(subtest.duration)} menit</td>
 										</tr>
 									))
 								)}
@@ -164,18 +167,16 @@ function RouteComponent() {
 					</Card>
 
 					<section className="flex flex-col gap-3 sm:hidden">
-						<Typography variant="subtitle2">{unit} yang dikerjakan</Typography>
+						<Typography variant="section">{unit} yang dikerjakan</Typography>
 						{tryout.subtests.length === 0 ? (
 							<Card className="text-center">
 								<Typography tone="muted">{emptySubtestsMessage}</Typography>
 							</Card>
 						) : (
-							<ol className="flex flex-col gap-2.5">
+							<ol className="flex flex-col gap-3">
 								{tryout.subtests.map((subtest, index) => (
 									<Card key={subtest.id} variant="row" render={<li />}>
-										<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums">
-											{index + 1}
-										</span>
+										<IndexMarker variant="dot">{index + 1}</IndexMarker>
 										<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 											<Typography weight="medium">{subtest.name}</Typography>
 											{subtest.description && (
@@ -223,7 +224,7 @@ function TargetUniversitySummary() {
 
 	return (
 		<>
-			<Card variant="section" className="sm:flex-row sm:items-center">
+			<Card variant="panel" className="sm:flex-row sm:items-center">
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<Typography tone="muted">Target PTN</Typography>
 					{targetQuery.isPending ? (
@@ -234,14 +235,14 @@ function TargetUniversitySummary() {
 						<div className="flex items-center gap-3">
 							<UniversityLogo logo={university.logo} />
 							<div className="flex min-w-0 flex-col gap-1">
-								<Typography variant="subtitle4">{studyProgram.name}</Typography>
+								<Typography variant="item">{studyProgram.name}</Typography>
 								<Typography variant="caption" tone="muted">
 									{university.name}
 								</Typography>
 							</div>
 						</div>
 					) : (
-						<Typography variant="subtitle4">Belum ada target</Typography>
+						<Typography variant="item">Belum ada target</Typography>
 					)}
 				</div>
 				<div className="flex items-center gap-6">
@@ -273,19 +274,19 @@ function TargetUniversitySummary() {
 function DaftarSubtesSkeleton() {
 	return (
 		<>
-			<Card variant="section" className="sm:flex-row sm:items-center">
+			<Card variant="panel" className="sm:flex-row sm:items-center">
 				<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 					<div className="flex h-5 items-center">
 						<Skeleton className="h-3.5 w-28" />
 					</div>
-					<div className="flex h-9.5 items-center sm:h-11">
-						<Skeleton className="h-7 w-72 max-w-full sm:h-8" />
+					<div className="flex h-7.5 items-center">
+						<Skeleton className="h-6 w-72 max-w-full" />
 					</div>
 				</div>
 				<Skeleton className="h-10 w-28 self-start sm:self-center" />
 			</Card>
 
-			<Card variant="section" className="sm:flex-row sm:items-center">
+			<Card variant="panel" className="sm:flex-row sm:items-center">
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<div className="flex h-5 items-center">
 						<Skeleton className="h-3.5 w-20" />
@@ -301,7 +302,7 @@ function DaftarSubtesSkeleton() {
 					<div
 						// eslint-disable-next-line react/no-array-index-key -- skeleton items
 						key={i.toString()}
-						className="flex h-12 items-center gap-10 border-t border-neutral-200 px-5"
+						className="flex h-12 items-center gap-10 border-t px-5"
 					>
 						<Skeleton className="h-4 w-4" />
 						<Skeleton className="h-4 w-64" />
@@ -313,7 +314,7 @@ function DaftarSubtesSkeleton() {
 				<div className="flex h-7 items-center">
 					<Skeleton className="h-4.5 w-44" />
 				</div>
-				<ol className="flex flex-col gap-2.5">
+				<ol className="flex flex-col gap-3">
 					{Array.from({ length: 4 }).map((_, i) => (
 						<Card
 							// eslint-disable-next-line react/no-array-index-key -- skeleton items
@@ -321,9 +322,7 @@ function DaftarSubtesSkeleton() {
 							variant="row"
 							render={<li />}
 						>
-							<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums">
-								{i + 1}
-							</span>
+							<IndexMarker variant="dot">{i + 1}</IndexMarker>
 							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 								<div className="flex h-5 items-center">
 									<Skeleton className="h-3.5 w-40" />

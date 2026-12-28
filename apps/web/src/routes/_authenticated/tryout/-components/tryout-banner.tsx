@@ -24,13 +24,13 @@ export function TryoutBanner({ level }: { level: keyof typeof BANNERS }) {
 			<div
 				className={cn(
 					"from-primary-500 to-secondary-400 flex min-h-22 flex-col justify-center gap-1 rounded-xl bg-linear-to-r py-5 sm:min-h-38.5 sm:gap-0",
-					isTka ? "pr-5 pl-36 sm:pl-66" : "pr-36 pl-5 sm:pr-72 sm:pl-14",
+					isTka ? "pr-6 pl-36 sm:pl-66" : "pr-36 pl-6 sm:pr-72 sm:pl-10",
 				)}
 			>
-				<Typography variant="subtitle1" tone="inverse" as="h1">
+				<Typography variant="page" tone="inverse" as="h1">
 					{banner.title}
 				</Typography>
-				<Typography variant="subtitle3" weight="semibold">
+				<Typography variant="card" weight="semibold">
 					{banner.description}
 				</Typography>
 			</div>

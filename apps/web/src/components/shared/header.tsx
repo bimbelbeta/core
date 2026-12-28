@@ -67,7 +67,7 @@ export default function Header() {
 
 				<Button
 					variant="ghost"
-					size="icon"
+					size="icon-sm"
 					aria-label="Buka menu"
 					className="md:hidden"
 					onClick={() => setMobileMenuOpen(true)}
@@ -85,7 +85,7 @@ export default function Header() {
 								<span className="text-tertiary-1000">Beta</span>
 							</span>
 						</SheetTitle>
-						<Button variant="ghost" size="icon" aria-label="Tutup menu" onClick={closeMenu}>
+						<Button variant="ghost" size="icon-sm" aria-label="Tutup menu" onClick={closeMenu}>
 							<XIcon className="size-6" />
 						</Button>
 					</div>
@@ -103,7 +103,7 @@ export default function Header() {
 						))}
 					</nav>
 
-					<div className="mt-auto flex flex-col gap-2.5 border-t border-neutral-200 pt-5">
+					<div className="mt-auto flex flex-col gap-2.5 border-t pt-5">
 						{actions.map((action, i) => (
 							<Button
 								key={action.to}

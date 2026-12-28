@@ -1,6 +1,7 @@
 import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Typography } from "@/components/ui/typography";
 
 export function PracticeQuestion({
 	questionNumber,
@@ -14,13 +15,10 @@ export function PracticeQuestion({
 	answer: React.ReactNode;
 }) {
 	return (
-		<div className="flex flex-col rounded-lg border border-neutral-200 p-4">
-			<div className="flex space-x-4">
-				<div className="w-fit rounded-sm border border-neutral-200 px-4 py-2">Soal</div>
-				<div className="w-fit rounded-sm border border-neutral-200 px-4 py-2 tabular-nums">
-					{questionNumber}/{totalQuestions}
-				</div>
-			</div>
+		<div className="flex flex-col rounded-lg border p-4">
+			<Typography weight="medium" tone="muted" tabularNums>
+				Soal {questionNumber}/{totalQuestions}
+			</Typography>
 			<div>{question}</div>
 
 			<Collapsible className="mt-4">

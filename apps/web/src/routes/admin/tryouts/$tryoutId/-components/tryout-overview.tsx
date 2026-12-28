@@ -32,9 +32,7 @@ export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 			<AdminBackLink to="/admin/tryouts">Kembali ke tryout</AdminBackLink>
 			{tryout ? (
 				<>
-					<Typography variant="title" weight="bold">
-						{tryout.title}
-					</Typography>
+					<Typography variant="page">{tryout.title}</Typography>
 					<div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 						<AdminStatusLabel status={tryout.status} />
 						<Badge variant="outline">{SUBJECT_CATEGORY_LABELS[tryout.category]}</Badge>

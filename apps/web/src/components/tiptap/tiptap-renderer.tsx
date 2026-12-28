@@ -213,7 +213,7 @@ function renderMark(children: ReactNode, mark: Json): ReactNode {
 					href={getSafeHref(attrs.href)}
 					target="_blank"
 					rel="noopener noreferrer nofollow"
-					className="text-primary-700 underline hover:text-blue-800"
+					className="text-primary-700 hover:text-primary-800 underline"
 				>
 					{children}
 				</a>

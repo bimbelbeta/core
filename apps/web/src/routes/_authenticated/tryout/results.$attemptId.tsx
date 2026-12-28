@@ -10,6 +10,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ErrorState, InlineError } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { IndexMarker } from "@/components/ui/index-marker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
@@ -31,9 +32,9 @@ function RouteComponent() {
 
 	if (isPending) {
 		return (
-			<div className="flex flex-col gap-6 sm:gap-9" aria-busy>
+			<div className="flex flex-col gap-6 sm:gap-8" aria-busy>
 				<Button variant="outline-secondary" className="self-start" render={<Link to="/tryout" />}>
-					<ArrowLeftIcon className="size-5" weight="bold" />
+					<ArrowLeftIcon />
 					Kembali
 				</Button>
 
@@ -43,7 +44,7 @@ function RouteComponent() {
 							<Skeleton className="h-6 w-64 max-w-full" />
 						</div>
 						<Button variant="outline-secondary" disabled className="max-sm:flex-1">
-							<ArrowCounterClockwiseIcon className="size-4" weight="bold" />
+							<ArrowCounterClockwiseIcon />
 							Kerjakan ulang
 						</Button>
 					</div>
@@ -76,9 +77,7 @@ function RouteComponent() {
 								variant="row"
 								render={<li />}
 							>
-								<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs tabular-nums">
-									{i + 1}
-								</span>
+								<IndexMarker variant="dot">{i + 1}</IndexMarker>
 								<div className="flex min-w-0 flex-1 flex-col gap-1">
 									<div className="flex h-6 items-center">
 										<Skeleton className="h-4 w-48 max-w-full" />
@@ -128,19 +127,19 @@ function RouteComponent() {
 	});
 
 	return (
-		<div className="flex flex-col gap-6 sm:gap-9">
+		<div className="flex flex-col gap-6 sm:gap-8">
 			<Button
 				variant="outline-secondary"
 				className="self-start"
 				render={<Link to="/tryout" search={{ level: isTka ? "tka" : "utbk", tab: "hasil" }} />}
 			>
-				<ArrowLeftIcon className="size-5" weight="bold" />
+				<ArrowLeftIcon />
 				Kembali
 			</Button>
 
 			<section className="flex flex-col gap-4">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<Typography variant="subtitle1" as="h1" weight="bold">
+					<Typography variant="page" as="h1">
 						{data.tryout.title}
 					</Typography>
 					<div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -178,7 +177,7 @@ function RouteComponent() {
 			<section className="flex flex-col gap-4 sm:gap-6">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<div className="flex flex-col gap-1.5">
-						<Typography variant="subtitle2" as="h2" weight="bold">
+						<Typography variant="section" as="h2" weight="bold">
 							Pembahasan per {unit}
 						</Typography>
 						<Typography tone="muted">Buka untuk melihat jawaban dan pembahasan tiap {unit}</Typography>
@@ -196,19 +195,19 @@ function RouteComponent() {
 					<table className="w-full text-left">
 						<thead className="bg-primary-100 text-primary-600">
 							<tr>
-								<th className="w-24 py-3 pl-4 font-semibold">No</th>
+								<th className="w-24 py-3 pr-4 pl-5 font-semibold">No</th>
 								<th className="px-4 py-3 font-normal">Nama {unit}</th>
 								<th className="w-56 px-4 py-3 font-normal">Skor</th>
 								<th className="w-44 px-4 py-3 font-normal">Durasi</th>
-								<th className="w-20 py-3 pr-8">
+								<th className="w-20 py-3 pr-5">
 									<span className="sr-only">Pembahasan</span>
 								</th>
 							</tr>
 						</thead>
 						<tbody className="text-base">
 							{subtests.map((subtest) => (
-								<tr key={subtest.id} className="border-b border-neutral-200 last:border-b-0">
-									<td className="py-3 pl-4 tabular-nums">{subtest.number}</td>
+								<tr key={subtest.id} className="border-b last:border-b-0">
+									<td className="py-3 pr-4 pl-5 tabular-nums">{subtest.number}</td>
 									<td className="px-4 py-3">{subtest.name}</td>
 									<td className="px-4 py-3">
 										<span className="tabular-nums">{formatCount(subtest.score)}</span>
@@ -219,7 +218,7 @@ function RouteComponent() {
 										)}
 									</td>
 									<td className="px-4 py-3 tabular-nums">{subtest.durationLabel}</td>
-									<td className="py-3 pr-8 text-right">
+									<td className="py-3 pr-5 text-right">
 										<ReviewLink attemptId={rawAttemptId} subtestId={subtest.id} name={subtest.name} />
 									</td>
 								</tr>
@@ -231,9 +230,7 @@ function RouteComponent() {
 				<ol className="flex flex-col gap-3 sm:hidden">
 					{subtests.map((subtest) => (
 						<Card key={subtest.id} variant="row" render={<li />}>
-							<span className="bg-primary-100 text-primary-800 flex size-7 shrink-0 items-center justify-center rounded-full text-xs tabular-nums">
-								{subtest.number}
-							</span>
+							<IndexMarker variant="dot">{subtest.number}</IndexMarker>
 							<div className="flex min-w-0 flex-1 flex-col gap-1">
 								<Typography weight="medium">{subtest.name}</Typography>
 								<Typography variant="caption" tabularNums>
@@ -262,7 +259,7 @@ function AttemptSelector({ attemptId }: { attemptId: number }) {
 			value={attemptId.toString()}
 			onValueChange={(value) => navigate({ to: "/tryout/results/$attemptId", params: { attemptId: value } })}
 		>
-			<SelectTrigger aria-label="Pilih percobaan" className="h-10 max-sm:flex-auto sm:w-56">
+			<SelectTrigger aria-label="Pilih percobaan" size="lg" className="max-sm:flex-auto sm:w-56">
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>
@@ -300,7 +297,7 @@ function LockedRankCard() {
 				Peringkat
 			</Typography>
 			<div className="flex flex-wrap items-end gap-x-2">
-				<LockSimpleIcon className="size-8 text-neutral-600 sm:size-12" weight="bold" />
+				<LockSimpleIcon className="size-8 text-neutral-600 sm:size-12" />
 				<Typography tone="muted" weight="medium">
 					Tidak dihitung untuk latihan
 				</Typography>
@@ -357,7 +354,7 @@ function OfficialRankCard({ attemptId }: { attemptId: number }) {
 function ReviewLink({ attemptId, subtestId, name }: { attemptId: string; subtestId: number; name: string }) {
 	return (
 		<Button
-			size="icon"
+			size="icon-sm"
 			render={
 				<Link
 					to="/tryout/review/$attemptId/$subtestId"
@@ -366,7 +363,7 @@ function ReviewLink({ attemptId, subtestId, name }: { attemptId: string; subtest
 				/>
 			}
 		>
-			<ArrowRightIcon className="size-5" weight="bold" />
+			<ArrowRightIcon />
 		</Button>
 	);
 }

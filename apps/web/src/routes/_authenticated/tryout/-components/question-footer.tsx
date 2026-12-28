@@ -105,7 +105,7 @@ export function QuestionFooter() {
 								isPending={submitSubtestMutation.isPending}
 								disabled={!previousQuestion}
 							>
-								<ArrowLeftIcon weight="bold" />
+								<ArrowLeftIcon />
 								Sebelumnya
 							</Button>
 
@@ -128,12 +128,12 @@ export function QuestionFooter() {
 						{nextQuestion ? (
 							<>
 								Selanjutnya
-								<ArrowRightIcon weight="bold" />
+								<ArrowRightIcon />
 							</>
 						) : (
 							<>
 								Selesai
-								<CheckIcon weight="bold" />
+								<CheckIcon />
 							</>
 						)}
 					</Button>

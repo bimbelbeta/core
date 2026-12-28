@@ -9,7 +9,7 @@ export default function NotFound() {
 		<Container className="flex h-dvh items-center justify-center">
 			<div className="flex flex-col items-center text-center">
 				<CompassIcon size={120} weight="duotone" className="text-primary" />
-				<Typography variant="display" className="mt-4">
+				<Typography variant="page" className="mt-4">
 					Halaman tidak ditemukan
 				</Typography>
 				<Typography variant="body" tone="muted" className="mt-2">

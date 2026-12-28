@@ -7,7 +7,7 @@ import type { WithClassName } from "./surfaces";
 
 const togglePressedVariants: Partial<Record<NonNullable<VariantProps<typeof buttonVariants>["variant"]>, string>> = {
 	ghost: "data-pressed:bg-muted data-pressed:text-foreground",
-	warning: "data-pressed:bg-yellow-600 data-pressed:ring-2 data-pressed:ring-yellow-300 data-pressed:ring-offset-1",
+	warning: "data-pressed:bg-yellow-200 data-pressed:ring-2 data-pressed:ring-yellow-300 data-pressed:ring-offset-1",
 };
 
 function Toggle({

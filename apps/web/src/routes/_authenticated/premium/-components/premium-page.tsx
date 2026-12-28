@@ -20,11 +20,11 @@ export function PremiumPage() {
 				{productsQuery.isLoading ? (
 					<PlanTableSkeleton />
 				) : productsQuery.isLoadingError ? (
-					<Card variant="section">
+					<Card variant="panel">
 						<ErrorState title="Paket gagal dimuat" error={productsQuery.error} onRetry={productsQuery.refetch} />
 					</Card>
 				) : plans.length === 0 ? (
-					<Card variant="section">
+					<Card variant="panel">
 						<EmptyState
 							title="Belum ada paket tersedia"
 							desc="Paket langganan dan kredit tryout akan tampil di sini saat sudah tersedia."

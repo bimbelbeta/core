@@ -92,7 +92,7 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 		<section className="flex flex-col gap-5">
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<div className="space-y-1">
-					<Typography variant="subtitle2">Tryout yang tersedia</Typography>
+					<Typography variant="section">Tryout yang tersedia</Typography>
 					<Typography tone="muted">{LEVEL_COPY[level].subtitle}</Typography>
 				</div>
 				<ToggleGroup
@@ -117,11 +117,11 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 					<TryoutCardSkeleton />
 				</div>
 			) : isLoadingError ? (
-				<Card variant="section">
+				<Card variant="panel">
 					<ErrorState title="Daftar tryout gagal dimuat" error={error} onRetry={refetch} />
 				</Card>
 			) : tryouts.length === 0 && filter !== "semua" && data.items.length > 0 ? (
-				<Card variant="section">
+				<Card variant="panel">
 					<EmptyState
 						icon={EMPTY_ICON}
 						title={`Belum ada tryout ${level.toUpperCase()} yang ${filter}`}
@@ -130,7 +130,7 @@ export function TryoutList({ level }: { level: TryoutLevel }) {
 					/>
 				</Card>
 			) : tryouts.length === 0 ? (
-				<Card variant="section">
+				<Card variant="panel">
 					<EmptyState
 						icon={EMPTY_ICON}
 						title={`Belum ada tryout ${level.toUpperCase()} yang tersedia`}
@@ -202,10 +202,10 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 			className="justify-between"
 			render={<article />}
 		>
-			<div className="flex flex-col gap-3.5">
+			<div className="flex flex-col gap-4">
 				<div className="flex items-start justify-between gap-3">
 					<div className="min-w-0 flex-1 space-y-1">
-						<Typography variant="subtitle4" className="break-words">
+						<Typography variant="item" className="break-words">
 							{tryout.title}
 						</Typography>
 						<Typography variant="caption">{categoryLabel}</Typography>
@@ -257,7 +257,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 function TryoutCardSkeleton() {
 	return (
 		<Card aria-hidden className="justify-between">
-			<div className="flex flex-col gap-3.5">
+			<div className="flex flex-col gap-4">
 				<div className="flex items-start justify-between gap-3">
 					<div className="min-w-0 flex-1 space-y-1">
 						<div className="flex h-6 items-center">

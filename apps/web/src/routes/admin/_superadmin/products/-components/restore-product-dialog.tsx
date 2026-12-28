@@ -56,7 +56,7 @@ export function RestoreProductDialog({ productId, open, onOpenChange, onSuccess 
 						size="xs"
 						isPending={restoreMutation.isPending}
 						isDone={isDone}
-						icon={<ArrowCounterClockwiseIcon className="size-3.5" />}
+						icon={<ArrowCounterClockwiseIcon />}
 						variant="outline"
 						onClick={() => restoreMutation.mutate({ productId })}
 					>

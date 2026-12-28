@@ -107,7 +107,7 @@ function AttemptAnswers({ tryoutId, attemptId }: { tryoutId: number; attemptId: 
 							))
 						: Array.from({ length: 5 }).map((_, i) => (
 								// eslint-disable-next-line react/no-array-index-key -- skeleton items
-								<li key={i.toString()} className="flex h-31.5 items-center gap-4.5 rounded-lg border px-4">
+								<li key={i.toString()} className="flex h-31.5 items-center gap-4 rounded-lg border px-4">
 									<Skeleton className="size-10 shrink-0" />
 									<div className="flex min-w-0 flex-1 flex-col gap-2">
 										<Skeleton className="h-4 w-full" />

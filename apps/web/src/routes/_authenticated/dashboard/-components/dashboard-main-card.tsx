@@ -45,7 +45,7 @@ export function DashboardMainCard({
 			className="group block h-full transition-transform duration-150 ease-(--ease-out) active:scale-99"
 		>
 			<Card variant="tile" className="h-full items-center">
-				<div className="bg-primary-100 relative h-20 w-24 shrink-0 self-stretch overflow-hidden rounded-xl sm:h-auto sm:min-h-22 sm:w-36 sm:rounded-2xl">
+				<div className="bg-primary-100 relative h-20 w-24 shrink-0 self-stretch overflow-hidden rounded-lg sm:h-auto sm:min-h-22 sm:w-36">
 					<img
 						src={src}
 						width={1280}
@@ -57,7 +57,7 @@ export function DashboardMainCard({
 
 				<div className="min-w-0 flex-1 space-y-1.5">
 					<div className={ACCENT_TEXT_CLASSES[accent]}>
-						<Typography variant="subtitle2" weight="bold">
+						<Typography variant="section" weight="bold">
 							{title}
 						</Typography>
 					</div>
@@ -75,7 +75,7 @@ export function DashboardMainCard({
 						ACCENT_BUTTON_CLASSES[accent],
 					)}
 				>
-					<ArrowRightIcon className="size-5" weight="bold" />
+					<ArrowRightIcon className="size-4" weight="bold" />
 				</span>
 			</Card>
 		</Link>

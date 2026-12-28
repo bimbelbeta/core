@@ -56,7 +56,7 @@ function QuestionDetailPage() {
 			<AdminPageHeader
 				actions={
 					<Button size="xs" disabled={!data} onClick={() => setIsEditing(true)}>
-						<PencilSimpleIcon className="size-4" />
+						<PencilSimpleIcon />
 						Edit soal
 					</Button>
 				}
@@ -72,9 +72,7 @@ function QuestionDetailPage() {
 				) : (
 					<AdminBackLink to="/admin/questions">Kembali ke bank soal</AdminBackLink>
 				)}
-				<Typography variant="title" weight="bold">
-					Soal #{questionId}
-				</Typography>
+				<Typography variant="page">Soal #{questionId}</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent className="gap-5">

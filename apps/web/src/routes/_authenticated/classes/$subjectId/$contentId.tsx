@@ -120,7 +120,7 @@ function RouteComponent() {
 			<div className="flex items-center justify-between">
 				{backToDashboard ? (
 					<Button variant="outline-secondary" render={<Link to="/dashboard" />}>
-						<ArrowLeftIcon weight="bold" />
+						<ArrowLeftIcon />
 						Kembali
 					</Button>
 				) : (
@@ -128,7 +128,7 @@ function RouteComponent() {
 						variant="outline-secondary"
 						render={<Link to="/classes/$subjectId" params={{ subjectId }} search={subjectSearch} />}
 					>
-						<ArrowLeftIcon weight="bold" />
+						<ArrowLeftIcon />
 						Kembali
 					</Button>
 				)}
@@ -143,13 +143,13 @@ function RouteComponent() {
 						}
 					>
 						Materi berikutnya
-						<ArrowRightIcon weight="bold" />
+						<ArrowRightIcon />
 					</Button>
 				)}
 				{nextTab && (
 					<Button render={<Link to={nextTab} params={params} search={preservedSearch} replace />}>
 						Selanjutnya
-						<ArrowRightIcon weight="bold" />
+						<ArrowRightIcon />
 					</Button>
 				)}
 			</div>

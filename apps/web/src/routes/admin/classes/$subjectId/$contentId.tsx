@@ -61,7 +61,7 @@ function RouteComponent() {
 				{content.isPending ? (
 					<Skeleton className="h-7 w-48" />
 				) : (
-					content.data && <Typography variant="title">{content.data.title}</Typography>
+					content.data && <Typography variant="page">{content.data.title}</Typography>
 				)}
 			</AdminPageHeader>
 

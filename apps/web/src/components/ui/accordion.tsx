@@ -16,12 +16,7 @@ function Accordion<T extends string>(props: ComponentProps<typeof AccordionPrimi
 }
 
 function AccordionItem({ className, ...props }: WithClassName<ComponentProps<typeof AccordionItemPrimitive>>) {
-	return (
-		<AccordionItemPrimitive
-			className={cn("rounded-lg border border-neutral-200 bg-neutral-100", className)}
-			{...props}
-		/>
-	);
+	return <AccordionItemPrimitive className={cn("rounded-lg border bg-neutral-100", className)} {...props} />;
 }
 
 function AccordionTrigger({

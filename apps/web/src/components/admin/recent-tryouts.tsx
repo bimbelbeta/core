@@ -27,12 +27,12 @@ export function RecentTryouts() {
 	return (
 		<section>
 			<header className="flex min-h-8 flex-wrap items-center justify-between gap-3 pb-3">
-				<Typography variant="subtitle4" as="h2">
+				<Typography variant="section" as="h2">
 					Tryout terbaru
 				</Typography>
 				<Button variant="ghost-muted" size="xs" render={<Link to="/admin/tryouts" />}>
 					Lihat semua tryout
-					<CaretRightIcon className="size-3" />
+					<CaretRightIcon />
 				</Button>
 			</header>
 

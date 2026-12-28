@@ -60,7 +60,7 @@ export function ComplexChoiceEditRow({ choice, inputRef, onUpdate, onDelete }: C
 					onClick={onDelete}
 					aria-label={`Hapus pilihan ${choice.code}`}
 				>
-					<TrashIcon className="size-4" />
+					<TrashIcon />
 				</Button>
 			</AdminTableCell>
 		</AdminTableRow>

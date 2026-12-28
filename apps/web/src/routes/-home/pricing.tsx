@@ -12,7 +12,7 @@ export function Pricing() {
 	return (
 		<Container render={<section id="harga" />} className="max-w-7xl scroll-mt-20 items-center">
 			<div className="text-center *:text-pretty">
-				<Typography variant="subtitle2" as="p">
+				<Typography variant="section" as="p">
 					Jangan sampai menyesal pas UTBK.
 				</Typography>
 				<Typography variant="display" as="h2">
@@ -57,7 +57,7 @@ function ProgramPricingCard({
 	return (
 		<Card variant="panel" tone="muted" className="h-full">
 			<div className="mb-6">
-				<Typography variant="subtitle4">{title}</Typography>
+				<Typography variant="item">{title}</Typography>
 
 				<div className="flex flex-wrap items-center gap-x-3 tabular-nums">
 					{originalPrice && (
@@ -111,7 +111,7 @@ function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 				<Typography weight="medium" variant="body" as="h3">
 					{title}
 				</Typography>
-				<Typography tabularNums variant="title" as="p">
+				<Typography tabularNums variant="metric" as="p">
 					{formatRupiah(price)}
 				</Typography>
 			</div>

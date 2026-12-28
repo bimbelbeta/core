@@ -22,7 +22,7 @@ function Copyable({ value, children, className }: { value: string; children?: Re
 						.catch(() => {});
 				}}
 			>
-				<CopyIcon className="size-3.5" />
+				<CopyIcon />
 			</Button>
 		</span>
 	);

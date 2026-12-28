@@ -28,15 +28,15 @@ function RouteComponent() {
 	const firstName = getGreetingName(session?.user.name ?? "");
 
 	return (
-		<div className="space-y-8 pb-15">
+		<div className="space-y-8 pb-16">
 			<section className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-stretch md:gap-6">
 				<Card
-					variant="greeting"
+					variant="panel"
 					className="relative flex min-h-44 flex-col justify-between overflow-hidden md:col-span-4 md:min-h-93"
 				>
 					<div className="relative z-10 max-w-1/2 min-w-0 space-y-1 md:max-w-none">
 						<div className="text-neutral-1000">
-							<Typography truncate variant="title" as="h1" weight="bold" title={firstName}>
+							<Typography truncate variant="page" as="h1" title={firstName}>
 								Halo, {firstName}!
 							</Typography>
 						</div>

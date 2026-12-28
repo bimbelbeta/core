@@ -3,6 +3,7 @@ import { DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerTi
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { modalBackdrop } from "./surfaces";
 import type { WithClassName } from "./surfaces";
 
 const sheetVariants = {
@@ -24,14 +25,14 @@ function SheetContent({
 }) {
 	return (
 		<>
-			<DrawerBackdrop className="bg-black/80" />
+			<DrawerBackdrop className={modalBackdrop} />
 			<DrawerContent
 				className={cn("gap-4 overflow-y-auto overscroll-contain", sheetVariants[variant], className)}
 				{...props}
 			>
 				{children}
 				{showCloseButton && (
-					<DrawerClose className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring absolute top-[max(0.75rem,env(safe-area-inset-top,0px))] right-3 inline-flex size-8 items-center justify-center rounded-lg transition-[color,background-color,transform] duration-150 ease-(--ease-out) focus-visible:ring-2 focus-visible:outline-hidden active:scale-95 disabled:pointer-events-none">
+					<DrawerClose className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring/50 absolute top-[max(0.75rem,env(safe-area-inset-top,0px))] right-3 inline-flex size-8 items-center justify-center rounded-lg transition-[color,background-color,transform] duration-150 ease-(--ease-out) focus-visible:ring-[3px] focus-visible:outline-hidden active:scale-95 disabled:pointer-events-none">
 						<XIcon className="size-4" />
 						<span className="sr-only">Tutup</span>
 					</DrawerClose>

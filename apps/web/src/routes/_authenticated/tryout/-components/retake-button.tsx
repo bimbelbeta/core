@@ -22,7 +22,7 @@ export function RetakeButton({
 		<StartTryoutDialog
 			trigger={
 				<Button variant="outline-secondary" size={size} className={className} disabled={disabled}>
-					{withIcon && <ArrowCounterClockwiseIcon className="size-4" weight="bold" />}
+					{withIcon && <ArrowCounterClockwiseIcon />}
 					Kerjakan ulang
 				</Button>
 			}

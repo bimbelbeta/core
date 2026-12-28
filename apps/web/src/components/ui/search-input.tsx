@@ -100,7 +100,7 @@ export function SearchInput({
 						}}
 						className={cn(
 							searchSegment,
-							"disabled:text-muted-foreground/50 w-9 justify-center rounded-r-[5px] px-0 [&_svg]:size-4",
+							"disabled:text-muted-foreground/50 w-9 justify-center rounded-r-md px-0 [&_svg]:size-4",
 						)}
 					>
 						<ArrowCounterClockwiseIcon />

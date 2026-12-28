@@ -51,7 +51,7 @@ function SelectTrigger({
 	children,
 	...props
 }: WithClassName<ComponentProps<typeof SelectTriggerPrimitive>> & {
-	size?: "sm" | "default";
+	size?: "sm" | "default" | "lg";
 	/** `segment` sits inside a search bar's `filters`. */
 	variant?: "default" | "segment";
 	children?: ReactNode;
@@ -64,7 +64,7 @@ function SelectTrigger({
 				"data-placeholder:text-muted-foreground [&_svg:not([class*='text-'])]:text-muted-foreground flex items-center gap-2 text-sm outline-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 				variant === "segment"
 					? searchSegment
-					: "border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 w-fit min-w-0 justify-between rounded-md border bg-white px-3 py-2 whitespace-nowrap transition-[color,box-shadow] duration-150 ease-(--ease-out) focus-visible:ring-[3px] data-disabled:cursor-not-allowed data-[size=default]:h-9 data-[size=sm]:h-8",
+					: "border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 w-fit min-w-0 justify-between rounded-md border bg-white px-3 py-2 whitespace-nowrap transition-[color,box-shadow] duration-150 ease-(--ease-out) focus-visible:ring-[3px] data-disabled:cursor-not-allowed data-[size=default]:h-9 data-[size=lg]:h-10 data-[size=sm]:h-8",
 				className,
 			)}
 			{...props}

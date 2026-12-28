@@ -33,7 +33,7 @@ export function QuestionDetail({ questionId, onEdit }: { questionId: number; onE
 			<div className="flex flex-col gap-5" aria-busy>
 				<Card variant="panel">
 					<AdminSection title="Konten soal" actions={<Skeleton className="h-5.5 w-24" />}>
-						<div className="flex flex-col gap-2 rounded-md border p-4">
+						<div className="flex flex-col gap-2 rounded-lg border p-4">
 							<Skeleton className="h-4 w-full" />
 							<Skeleton className="h-4 w-full" />
 							<Skeleton className="h-4 w-2/3" />
@@ -54,7 +54,7 @@ export function QuestionDetail({ questionId, onEdit }: { questionId: number; onE
 				</Card>
 				<Card variant="panel">
 					<AdminSection title="Pembahasan">
-						<div className="flex flex-col gap-2 rounded-md border p-4">
+						<div className="flex flex-col gap-2 rounded-lg border p-4">
 							<Skeleton className="h-4 w-full" />
 							<Skeleton className="h-4 w-1/2" />
 						</div>
@@ -77,7 +77,7 @@ export function QuestionDetail({ questionId, onEdit }: { questionId: number; onE
 					title="Konten soal"
 					actions={<Badge variant="outline">{QUESTION_TYPE_SHORT_LABELS[question.type]}</Badge>}
 				>
-					<TiptapRenderer content={question.content} className="max-w-none rounded-md border p-4" />
+					<TiptapRenderer content={question.content} className="max-w-none rounded-lg border p-4" />
 				</AdminSection>
 				<QuestionAnswerSection
 					type={question.type}
@@ -89,7 +89,7 @@ export function QuestionDetail({ questionId, onEdit }: { questionId: number; onE
 			<Card variant="panel">
 				<AdminSection title="Pembahasan">
 					{hasTiptapContent(question.discussion) ? (
-						<TiptapRenderer content={question.discussion} className="bg-muted/30 max-w-none rounded-md border p-4" />
+						<TiptapRenderer content={question.discussion} className="bg-muted/30 max-w-none rounded-lg border p-4" />
 					) : (
 						<div className="rounded-md border">
 							<Empty className="min-h-40">
@@ -102,7 +102,7 @@ export function QuestionDetail({ questionId, onEdit }: { questionId: number; onE
 								</EmptyHeader>
 								{onEdit && (
 									<Button variant="outline" size="xs" onClick={onEdit}>
-										<PencilSimpleIcon className="size-3.5" />
+										<PencilSimpleIcon />
 										Tulis pembahasan
 									</Button>
 								)}

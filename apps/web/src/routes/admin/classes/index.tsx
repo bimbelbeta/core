@@ -98,7 +98,7 @@ function RouteComponent() {
 								<>
 									{canReorder && (
 										<Button size="xs" variant="outline" onClick={() => setIsReordering(true)}>
-											<ArrowsDownUpIcon className="size-3.5" /> Ubah urutan
+											<ArrowsDownUpIcon /> Ubah urutan
 										</Button>
 									)}
 									<Button size="xs" onClick={() => setCreateOpen(true)}>
@@ -110,7 +110,7 @@ function RouteComponent() {
 					)
 				}
 			>
-				<Typography variant="title">Kelas</Typography>
+				<Typography variant="page">Kelas</Typography>
 			</AdminPageHeader>
 
 			{showReorderList ? (

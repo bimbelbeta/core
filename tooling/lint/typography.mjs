@@ -17,7 +17,7 @@ const noRawHeadings = {
 
 				context.report({
 					node,
-					message: `Avoid raw <${tag}> elements. Use <Typography variant="..."> from @/components/ui/typography (variants: hero, display, title, subtitle1, subtitle2, subtitle3, subtitle4; pass as="${tag}" to override the rendered element).`,
+					message: `Avoid raw <${tag}> elements. Use <Typography variant="..."> from @/components/ui/typography (variants: page, section, card, item; hero and display on the landing and login pages; pass as="${tag}" to override the rendered element).`,
 				});
 			},
 		};

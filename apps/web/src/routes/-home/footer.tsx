@@ -22,7 +22,7 @@ export default function Footer() {
 			</div>
 
 			{/* CTA Section */}
-			<div className="relative z-10 flex flex-col items-center gap-7 px-4 py-20">
+			<div className="relative z-10 flex flex-col items-center gap-8 px-4 py-20">
 				<div className="flex flex-col items-center text-center">
 					{/* Heading */}
 					<Typography variant="display" as="h2">
@@ -50,7 +50,7 @@ export default function Footer() {
 				<Container className="justify-between sm:flex-row sm:items-end">
 					<div className="flex flex-col gap-3">
 						<div className="flex items-center gap-2.5">
-							<Typography variant="title" as="h3" className="w-full text-center sm:text-left">
+							<Typography variant="metric" as="h3" className="w-full text-center sm:text-left">
 								<span className="text-secondary-900">Bimbel</span> <span className="text-tertiary-1000">Beta</span>
 							</Typography>
 						</div>
@@ -63,11 +63,11 @@ export default function Footer() {
 							{HOME_PAGE_CONTENT.footer.socials.map((social) => (
 								<Button
 									key={social.label}
-									size="icon"
+									size="icon-sm"
 									aria-label={social.label}
 									render={<a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.label} />}
 								>
-									<social.icon className="size-5" weight="bold" />
+									<social.icon />
 								</Button>
 							))}
 						</div>

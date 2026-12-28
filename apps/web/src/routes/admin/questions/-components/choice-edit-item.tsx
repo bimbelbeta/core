@@ -43,8 +43,8 @@ export function ChoiceEditItem({ choice, inputRef, onUpdate, onDelete }: ChoiceE
 					<span className="text-meta">Jawaban benar</span>
 				</label>
 			</div>
-			<Button type="button" variant="ghost-destructive" size="icon-xs" onClick={onDelete} className="mt-0.5 shrink-0">
-				<TrashIcon className="size-4" />
+			<Button type="button" variant="ghost-destructive" size="icon-sm" onClick={onDelete} className="shrink-0">
+				<TrashIcon />
 				<span className="sr-only">Hapus pilihan {choice.code}</span>
 			</Button>
 		</Item>

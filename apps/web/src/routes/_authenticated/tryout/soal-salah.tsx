@@ -32,7 +32,7 @@ function RouteComponent() {
 					)
 				}
 			>
-				<ArrowLeftIcon className="size-5" weight="bold" />
+				<ArrowLeftIcon />
 				Kembali
 			</Button>
 			<WrongQuestions key={level} level={level} />

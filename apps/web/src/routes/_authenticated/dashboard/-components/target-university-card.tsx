@@ -24,10 +24,10 @@ export function TargetUniversityCard() {
 	if (failedQuery) {
 		return (
 			<section>
-				<Typography variant="subtitle2" className="mb-4">
+				<Typography variant="section" className="mb-4">
 					Target PTN
 				</Typography>
-				<Card variant="section">
+				<Card variant="panel">
 					<ErrorState
 						title="Target PTN gagal dimuat"
 						error={failedQuery.error}
@@ -67,14 +67,14 @@ export function TargetUniversityCard() {
 	return (
 		<section>
 			<div className="mb-4 flex items-center justify-between gap-4">
-				<Typography variant="subtitle2">Target PTN</Typography>
+				<Typography variant="section">Target PTN</Typography>
 				<Button variant="outline" size="sm" onClick={() => setIsDialogOpen(true)}>
 					<PencilSimpleIcon />
 					{isPending || hasTarget ? "Ubah target" : "Pilih target"}
 				</Button>
 			</div>
 
-			<Card variant="section" className="sm:flex-row sm:items-center sm:justify-between">
+			<Card variant="panel" className="sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 items-center gap-3">
 					{isPending ? (
 						<Skeleton className="size-12 shrink-0" />
@@ -89,7 +89,7 @@ export function TargetUniversityCard() {
 							</>
 						) : (
 							<>
-								<Typography variant="subtitle4">
+								<Typography variant="item">
 									{university && studyProgram ? studyProgram.name : "Belum ada target"}
 								</Typography>
 								<Typography variant="caption" tone="muted">

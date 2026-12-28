@@ -45,7 +45,7 @@ function CarouselPrevious({ className, ...props }: WithClassName<ComponentProps<
 	return (
 		<CarouselPreviousPrimitive
 			data-slot="carousel-previous"
-			className={cn(buttonVariants({ size: "icon" }), className)}
+			className={cn(buttonVariants({ size: "icon-sm" }), className)}
 			{...props}
 		/>
 	);
@@ -55,7 +55,7 @@ function CarouselNext({ className, ...props }: WithClassName<ComponentProps<type
 	return (
 		<CarouselNextPrimitive
 			data-slot="carousel-next"
-			className={cn(buttonVariants({ size: "icon" }), className)}
+			className={cn(buttonVariants({ size: "icon-sm" }), className)}
 			{...props}
 		/>
 	);

@@ -38,11 +38,11 @@ function RouteComponent() {
 
 	return (
 		<div className="space-y-6">
-			<Typography variant="subtitle1" weight="bold" as="h2">
+			<Typography variant="page" as="h1">
 				{content.data.title}
 			</Typography>
 
-			<hr className="border-neutral-300" />
+			<hr />
 
 			<TiptapRenderer content={note.content} />
 		</div>

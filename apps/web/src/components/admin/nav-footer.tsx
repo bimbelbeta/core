@@ -12,6 +12,7 @@ export function NavFooter() {
 
 	return (
 		<SidebarFooter>
+			{/* eslint-disable-next-line design-tokens/on-scale -- centers the avatar in the collapsed rail */}
 			<div className="flex min-w-0 items-center gap-2.5 px-0.75 py-1.5">
 				<span
 					aria-hidden
