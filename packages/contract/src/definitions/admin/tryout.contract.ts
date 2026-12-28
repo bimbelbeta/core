@@ -3,6 +3,7 @@ import { type } from "arktype";
 import { createSelectSchema } from "drizzle-orm/arktype";
 import {
 	AttemptStatusFilterSchema,
+	LiveAttemptStatusSchema,
 	TryoutAttemptStatusSchema,
 	TryoutCategorySchema,
 	TryoutStatusSchema,
@@ -72,6 +73,33 @@ export const adminTryoutAttemptContract = {
 							},
 							"[]",
 						),
+					},
+					"[]",
+				),
+				pageInfo: PageInfoSchema,
+			}),
+		),
+	live: oc
+		.route({ path: "/admin/tryouts/{id}/attempts/live", method: "GET", tags: ["Admin - Tryouts"] })
+		.input(type({ "...": PaginationInputSchema, id: "number", "search?": "string" }))
+		.output(
+			type({
+				summary: { idle: "number", working: "number", break: "number", finished: "number" },
+				items: type(
+					{
+						attemptId: "number",
+						attemptNumber: "number",
+						user: { name: "string", email: "string" },
+						status: LiveAttemptStatusSchema,
+						subtest: type({
+							name: "string",
+							position: "number",
+							answeredCount: "number",
+							questionCount: "number",
+						}).or("null"),
+						deadline: "Date | null",
+						lastActivityAt: "Date | null",
+						finishedAt: "Date | null",
 					},
 					"[]",
 				),

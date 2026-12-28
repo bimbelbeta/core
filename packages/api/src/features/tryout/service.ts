@@ -5,6 +5,7 @@ import type {
 	TryoutLevel,
 	TryoutStatus,
 } from "@bimbelbeta/contract/common/enums";
+import { LIVE_FINISHED_HOURS, LIVE_IDLE_MINUTES } from "@bimbelbeta/contract/common/enums";
 import { canAccessContent } from "@bimbelbeta/contract/common/feature-flags";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
@@ -38,6 +39,7 @@ import {
 	flattenTryoutQuestions,
 	generateAccessCode,
 	hashAccessCode,
+	INTER_SUBTEST_BREAK_MS,
 	isCategoryInLevel,
 	isTkaCategory,
 	planMissingSubtestsForFinalization,
@@ -629,6 +631,79 @@ export function createTryoutService({
 					user,
 					subtestAttempts: subtestAttemptsByAttemptId.get(id) ?? [],
 				})),
+				pageInfo,
+			};
+		},
+
+		/** Read only: the timeline is projected in memory and never saved, so polling cannot advance or close an attempt. */
+		async getLiveAttempts(input: PageInput & { id: number; search?: string }, now = new Date()) {
+			const { limit, backward, cursorOrderId, hasCursor } = decodeOrderIdPage(input);
+			const [subtests, live] = await Promise.all([
+				tryoutRepository.getSubtestsByTryoutId(input.id),
+				tryoutRepository.getLiveAttemptsByTryoutId(input.id, {
+					now,
+					breakSince: new Date(now.getTime() - INTER_SUBTEST_BREAK_MS),
+					idleSince: new Date(now.getTime() - LIVE_IDLE_MINUTES * 60_000),
+					finishedSince: new Date(now.getTime() - LIVE_FINISHED_HOURS * 3_600_000),
+					limit,
+					backward,
+					cursor: cursorOrderId,
+					search: input.search?.trim() || undefined,
+				}),
+			]);
+			const { items, pageInfo } = buildOrderIdCursorPage(live.attempts, limit, backward, hasCursor);
+			const attemptIds = items.map((item) => item.id);
+			const [attempts, answerCounts] =
+				attemptIds.length > 0
+					? await Promise.all([
+							tryoutRepository.getAttemptsWithTimelineByIds(attemptIds),
+							tryoutRepository.getOngoingSubtestAnswerCountsByAttemptIds(attemptIds),
+						])
+					: [[], []];
+			const attemptById = new Map(attempts.map((attempt) => [attempt.id, attempt]));
+			const answersByAttemptId = new Map(answerCounts.map((row) => [row.attemptId, row]));
+
+			return {
+				summary: live.summary,
+				items: items.flatMap(({ id, status }) => {
+					const attempt = attemptById.get(id);
+					if (!attempt?.user) return [];
+					const isFinished = status === "finished";
+					const { phase } = reconcileTimeline(toTimelineInput(attempt, subtests), now);
+					const current =
+						isFinished || phase.phase === "finished"
+							? null
+							: phase.phase === "break"
+								? { subtestId: phase.nextSubtestId, deadline: phase.breakEndsAt }
+								: { subtestId: phase.subtestId, deadline: phase.deadline };
+					const position = subtests.findIndex((subtest) => subtest.id === current?.subtestId);
+					const subtest = subtests[position];
+					const answers = answersByAttemptId.get(id);
+					const activityTimes = [
+						answers?.lastAnsweredAt,
+						...attempt.subtestAttempts.flatMap(({ startedAt, completedAt }) => [startedAt, completedAt]),
+					].flatMap((date) => (date ? [date.getTime()] : []));
+
+					return [
+						{
+							attemptId: id,
+							attemptNumber: attempt.attemptNumber,
+							user: attempt.user,
+							status,
+							subtest: subtest
+								? {
+										name: subtest.name,
+										position: position + 1,
+										answeredCount: answers?.subtestId === subtest.id ? answers.answeredCount : 0,
+										questionCount: subtest.questionCount,
+									}
+								: null,
+							deadline: current?.deadline ?? null,
+							lastActivityAt: isFinished || activityTimes.length === 0 ? null : new Date(Math.max(...activityTimes)),
+							finishedAt: isFinished ? (attempt.completedAt ?? attempt.deadline) : null,
+						},
+					];
+				}),
 				pageInfo,
 			};
 		},

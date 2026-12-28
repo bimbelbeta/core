@@ -1,6 +1,6 @@
 import { AttemptStatusFilterSchema } from "@bimbelbeta/contract/common/enums";
 import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
-import { GearIcon, KeyIcon, ListBulletsIcon, UsersIcon } from "@phosphor-icons/react";
+import { BroadcastIcon, GearIcon, KeyIcon, ListBulletsIcon, UsersIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { type } from "arktype";
@@ -19,12 +19,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { TryoutAttemptsTab } from "./-components/tryout-attempts-tab";
+import { TryoutLiveTab } from "./-components/tryout-live-tab";
 import { TryoutHeaderActions, TryoutTitle } from "./-components/tryout-overview";
 import { TryoutSettingsTab } from "./-components/tryout-settings-tab";
 import { AccessCodeSection } from "./-components/tryout-settings-tab/access-code-section";
 import { TryoutSubtestsTab } from "./-components/tryout-subtests-tab";
 
-const TRYOUT_TABS = ["settings", "subtests", "attempts", "access"] as const;
+const TRYOUT_TABS = ["settings", "subtests", "attempts", "live", "access"] as const;
 
 const searchSchema = type({
 	"...": PaginationInputSchema,
@@ -111,6 +112,9 @@ function TryoutDetailPage() {
 						<TabsContent value="attempts">
 							<TryoutAttemptsTab subtests={subtests} />
 						</TabsContent>
+						<TabsContent value="live">
+							<TryoutLiveTab />
+						</TabsContent>
 						<TabsContent value="access">
 							<AccessCodeSection tryoutId={tryoutId} />
 						</TabsContent>
@@ -152,6 +156,10 @@ function TryoutTabsList({ subtestCount }: { subtestCount?: number }) {
 			<TabsTrigger value="attempts" variant="pill">
 				<UsersIcon />
 				Percobaan
+			</TabsTrigger>
+			<TabsTrigger value="live" variant="pill">
+				<BroadcastIcon />
+				Langsung
 			</TabsTrigger>
 			<TabsTrigger value="access" variant="pill">
 				<KeyIcon />

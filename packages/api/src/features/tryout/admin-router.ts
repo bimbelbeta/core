@@ -33,6 +33,10 @@ const updateAccessCodeStatus = admin.admin.tryout.updateAccessCodeStatus.handler
 
 const listAttempts = admin.admin.tryout.attempts.list.handler(async ({ input }) => tryoutService.getAttempts(input));
 
+const listLiveAttempts = admin.admin.tryout.attempts.live.handler(async ({ input }) =>
+	tryoutService.getLiveAttempts(input),
+);
+
 const findAttempt = admin.admin.tryout.attempts.find.handler(async ({ input }) =>
 	tryoutService.getAttemptForAdmin(input),
 );
@@ -100,6 +104,7 @@ export const adminTryoutRouter = {
 	updateAccessCodeStatus,
 	attempts: {
 		list: listAttempts,
+		live: listLiveAttempts,
 		find: findAttempt,
 		review: reviewAttempt,
 		export: exportAttempts,

@@ -34,6 +34,7 @@ export const queryClient = new QueryClient({
 			}
 			// A first load has nothing on screen yet, so its component renders ErrorState instead.
 			if (query.state.data === undefined) return;
+			if (query.meta?.showsRefreshError) return;
 			toast.error("Data gagal diperbarui. Periksa koneksi internet lalu coba lagi.", {
 				id: "query-refresh-failed",
 				action: {

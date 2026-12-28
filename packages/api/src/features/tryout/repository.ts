@@ -1,4 +1,4 @@
-import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
+import type { LiveAttemptStatus, TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { db } from "@bimbelbeta/db";
 import type { DbClient } from "@bimbelbeta/db";
 import { user } from "@bimbelbeta/db/schema/auth";
@@ -25,11 +25,14 @@ import {
 	isNotNull,
 	isNull,
 	lt,
+	max,
 	not,
+	notExists,
 	or,
 	sql,
 } from "drizzle-orm";
 import type { SQL, WithSubquery } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { createCreditRepository } from "@/features/credit/repository";
 import type { CreditRepository } from "@/features/credit/repository";
 import type { RankingCursor } from "@/lib/pagination/cursor";
@@ -153,6 +156,10 @@ const reviewQuestionColumns = {
 	discussionJson: question.discussionJson,
 	isCorrectChoice: questionChoice.isCorrect,
 };
+
+function timestampParam(date: Date) {
+	return sql`${sql.param(date, tryoutAttempt.deadline)}::timestamp`;
+}
 
 function userAnswerForAttempt(attemptId: number) {
 	return and(eq(tryoutUserAnswer.questionId, question.id), eq(tryoutUserAnswer.attemptId, attemptId));
@@ -808,6 +815,7 @@ export function createTryoutRepository(client: DbClient) {
 								selectedChoiceId: sql`excluded.selected_choice_id`,
 								selectedChoiceIds: sql`excluded.selected_choice_ids`,
 								essayAnswer: sql`excluded.essay_answer`,
+								updatedAt: sql`now()`,
 							},
 						})
 						.returning({ attemptId: tryoutUserAnswer.attemptId })
@@ -824,7 +832,7 @@ export function createTryoutRepository(client: DbClient) {
 						)
 						.onConflictDoUpdate({
 							target: [tryoutUserAnswer.attemptId, tryoutUserAnswer.questionId],
-							set: { isDoubtful: sql`not ${tryoutUserAnswer.isDoubtful}` },
+							set: { isDoubtful: sql`not ${tryoutUserAnswer.isDoubtful}`, updatedAt: sql`now()` },
 						})
 						.returning({ attemptId: tryoutUserAnswer.attemptId }),
 		);
@@ -1109,6 +1117,205 @@ export function createTryoutRepository(client: DbClient) {
 			)
 			.orderBy(backward ? desc(order) : asc(order), backward ? desc(tryoutAttempt.id) : asc(tryoutAttempt.id))
 			.limit(limit + 1);
+	}
+
+	/**
+	 * TL;DR: counts for the whole tryout plus one page of attempt ids: the longest idle first, finished last.
+	 *
+	 * Each student appears once, with their latest attempt; a retake only starts once the previous attempt is finished.
+	 * An ongoing attempt past its deadline counts as finished, because the cron has not closed it yet. Only the current
+	 * subtest's answers are read: submitting a subtest is already activity, so older answers cannot be the latest.
+	 * A subtest whose time ran out after `breakSince` counts as a break, even before the student's next request saves it.
+	 */
+	async function getLiveAttemptsByTryoutId(
+		tryoutId: number,
+		{
+			now,
+			breakSince,
+			idleSince,
+			finishedSince,
+			limit,
+			backward,
+			cursor,
+			search,
+		}: {
+			now: Date;
+			breakSince: Date;
+			idleSince: Date;
+			finishedSince: Date;
+			limit: number;
+			backward: boolean;
+			cursor?: { order: number; id: number };
+			/** Narrows the page, not the counts. */
+			search?: string;
+		},
+	) {
+		const newerAttempt = alias(tryoutAttempt, "newer_attempt");
+		const isInTryout = and(eq(tryoutAttempt.tryoutId, tryoutId), eq(tryoutAttempt.isRevoked, false));
+		const isRunning = sql`(${tryoutAttempt.status} = 'ongoing' and ${tryoutAttempt.deadline} > ${timestampParam(now)})`;
+
+		const progress = client
+			.select({
+				subtestId:
+					sql<number>`max(${tryoutSubtestAttempt.subtestId}) filter (where ${tryoutSubtestAttempt.status} = 'ongoing')`.as(
+						"ongoing_subtest_id",
+					),
+				deadline:
+					sql`max(${tryoutSubtestAttempt.deadline}) filter (where ${tryoutSubtestAttempt.status} = 'ongoing')`.as(
+						"ongoing_deadline",
+					),
+				lastStepAt: sql`max(greatest(${tryoutSubtestAttempt.startedAt}, ${tryoutSubtestAttempt.completedAt}))`.as(
+					"last_step_at",
+				),
+			})
+			.from(tryoutSubtestAttempt)
+			.where(eq(tryoutSubtestAttempt.tryoutAttemptId, tryoutAttempt.id))
+			.as("progress");
+		const answers = client
+			.select({ lastAnsweredAt: max(tryoutUserAnswer.updatedAt).as("last_answered_at") })
+			.from(tryoutSubtestQuestion)
+			.innerJoin(
+				tryoutUserAnswer,
+				and(
+					eq(tryoutUserAnswer.questionId, tryoutSubtestQuestion.questionId),
+					eq(tryoutUserAnswer.attemptId, tryoutAttempt.id),
+				),
+			)
+			.where(eq(tryoutSubtestQuestion.subtestId, progress.subtestId))
+			.as("answers");
+		const lastChangeAt = sql`greatest(${progress.lastStepAt}, ${answers.lastAnsweredAt}, ${tryoutAttempt.startedAt})`;
+		const running = client
+			.select({
+				id: tryoutAttempt.id,
+				status: sql<LiveAttemptStatus>`case
+					when ${tryoutAttempt.breakEndsAt} > ${timestampParam(now)} then 'break'
+					when ${progress.deadline} > ${timestampParam(breakSince)} and ${progress.deadline} <= ${timestampParam(now)} then 'break'
+					when ${lastChangeAt} > ${timestampParam(idleSince)} then 'working'
+					else 'idle'
+				end`.as("live_status"),
+				lastChange: sql<number>`extract(epoch from ${lastChangeAt})::bigint`.as("last_change"),
+			})
+			.from(tryoutAttempt)
+			.leftJoinLateral(progress, sql`true`)
+			.leftJoinLateral(answers, sql`true`)
+			.where(and(isInTryout, isRunning));
+		const recentlyFinished = client
+			.select({
+				id: tryoutAttempt.id,
+				status: sql<LiveAttemptStatus>`'finished'`.as("live_status"),
+				lastChange: sql<number>`0::bigint`.as("last_change"),
+			})
+			.from(tryoutAttempt)
+			.where(
+				and(
+					isInTryout,
+					not(isRunning),
+					sql`coalesce(${tryoutAttempt.completedAt}, ${tryoutAttempt.deadline}) > ${timestampParam(finishedSince)}`,
+					notExists(
+						client
+							.select({ id: newerAttempt.id })
+							.from(newerAttempt)
+							.where(
+								and(
+									eq(newerAttempt.userId, tryoutAttempt.userId),
+									eq(newerAttempt.tryoutId, tryoutAttempt.tryoutId),
+									gt(newerAttempt.attemptNumber, tryoutAttempt.attemptNumber),
+								),
+							),
+					),
+				),
+			);
+		const participant = client.$with("participant").as(running.unionAll(recentlyFinished));
+		const countOf = (status: LiveAttemptStatus) =>
+			sql<number>`(count(*) filter (where ${participant.status} = ${status}))::int`;
+		const summary = client.$with("summary").as(
+			client
+				.select({
+					idle: countOf("idle").as("idle_count"),
+					working: countOf("working").as("working_count"),
+					break: countOf("break").as("break_count"),
+					finished: countOf("finished").as("finished_count"),
+				})
+				.from(participant),
+		);
+		// Idle rows sort by the second of their last change, which is always below the two fixed values.
+		const order = sql<number>`case ${participant.status} when 'idle' then ${participant.lastChange} when 'finished' then 20000000000 else 10000000000 end`;
+		const page = client.$with("page").as(
+			client
+				.select({ id: participant.id, status: participant.status, order: order.as("live_order") })
+				.from(participant)
+				.innerJoin(tryoutAttempt, eq(tryoutAttempt.id, participant.id))
+				.innerJoin(user, eq(user.id, tryoutAttempt.userId))
+				.where(
+					and(
+						cursor &&
+							(backward
+								? sql`(${order}, ${participant.id}) < (${cursor.order}, ${cursor.id})`
+								: sql`(${order}, ${participant.id}) > (${cursor.order}, ${cursor.id})`),
+						search
+							? or(
+									ilike(user.name, `%${escapeLikePattern(search)}%`),
+									ilike(user.email, `%${escapeLikePattern(search)}%`),
+								)
+							: undefined,
+					),
+				)
+				.orderBy(backward ? desc(order) : asc(order), backward ? desc(participant.id) : asc(participant.id))
+				.limit(limit + 1),
+		);
+
+		const rows = await client
+			.with(participant, summary, page)
+			.select({
+				summary: {
+					idle: summary.idle,
+					working: summary.working,
+					break: summary.break,
+					finished: summary.finished,
+				},
+				attempt: { id: page.id, status: page.status, order: sql<number>`${page.order}`.mapWith(Number) },
+			})
+			.from(summary)
+			.leftJoin(page, sql`true`)
+			.orderBy(backward ? desc(page.order) : asc(page.order), backward ? desc(page.id) : asc(page.id));
+
+		return {
+			summary: rows[0]?.summary ?? { idle: 0, working: 0, break: 0, finished: 0 },
+			attempts: rows.flatMap(({ attempt }) => (attempt ? [attempt] : [])),
+		};
+	}
+
+	async function getAttemptsWithTimelineByIds(attemptIds: number[]) {
+		return client.query.tryoutAttempt.findMany({
+			columns: { id: true, attemptNumber: true, status: true, deadline: true, breakEndsAt: true, completedAt: true },
+			where: { id: { in: attemptIds } },
+			with: { user: { columns: { name: true, email: true } }, subtestAttempts: true },
+		});
+	}
+
+	async function getOngoingSubtestAnswerCountsByAttemptIds(attemptIds: number[]) {
+		return client
+			.select({
+				attemptId: tryoutSubtestAttempt.tryoutAttemptId,
+				subtestId: tryoutSubtestAttempt.subtestId,
+				answeredCount: sql<number>`(count(*) filter (
+					where ${tryoutUserAnswer.selectedChoiceId} is not null
+					or cardinality(${tryoutUserAnswer.selectedChoiceIds}) > 0
+					or trim(${tryoutUserAnswer.essayAnswer}) <> ''
+				))::int`,
+				lastAnsweredAt: max(tryoutUserAnswer.updatedAt),
+			})
+			.from(tryoutSubtestAttempt)
+			.innerJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtestAttempt.subtestId))
+			.innerJoin(
+				tryoutUserAnswer,
+				and(
+					eq(tryoutUserAnswer.attemptId, tryoutSubtestAttempt.tryoutAttemptId),
+					eq(tryoutUserAnswer.questionId, tryoutSubtestQuestion.questionId),
+				),
+			)
+			.where(and(inArray(tryoutSubtestAttempt.tryoutAttemptId, attemptIds), eq(tryoutSubtestAttempt.status, "ongoing")))
+			.groupBy(tryoutSubtestAttempt.tryoutAttemptId, tryoutSubtestAttempt.subtestId);
 	}
 
 	async function getSubtestAttemptScoresByAttemptIds(tryoutAttemptIds: number[]) {
@@ -1750,6 +1957,9 @@ export function createTryoutRepository(client: DbClient) {
 		hasActiveAttemptsByTryoutId,
 		deleteTryout,
 		getAttemptsWithUsersByTryoutId,
+		getLiveAttemptsByTryoutId,
+		getAttemptsWithTimelineByIds,
+		getOngoingSubtestAnswerCountsByAttemptIds,
 		getSubtestAttemptScoresByAttemptIds,
 		getExportAttemptsByTryoutId,
 		getSubtestById,
