@@ -6,6 +6,7 @@ import { AdminCreateDialog } from "@/components/admin/admin-create-dialog";
 import { AdminFieldRow } from "@/components/admin/admin-page";
 import { ActionError } from "@/components/ui/action-error";
 import { DialogBody, DialogFooter } from "@/components/ui/dialog";
+import { modalFormSurface } from "@/components/ui/surfaces";
 import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { localDateFromISO, localEndOfDayFromISO } from "@/lib/format-date";
@@ -78,7 +79,7 @@ export function AddTryoutDialog({
 			}}
 		>
 			<form.AppForm>
-				<form.Form className="flex min-h-0 flex-1 flex-col">
+				<form.Form className={modalFormSurface}>
 					<DialogBody>
 						<form.AppField name="title">
 							{(field) => <field.TextField label="Judul" placeholder="Judul tryoutmu..." />}

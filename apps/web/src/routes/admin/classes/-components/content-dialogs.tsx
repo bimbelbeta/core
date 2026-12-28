@@ -15,6 +15,7 @@ import {
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { modalFormSurface } from "@/components/ui/surfaces";
 import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
@@ -71,7 +72,7 @@ function ContentTitleForm({ description, defaultTitle, isDone, error, onSubmit }
 
 	return (
 		<form.AppForm>
-			<form.Form className="flex min-h-0 flex-1 flex-col">
+			<form.Form className={modalFormSurface}>
 				<DialogBody>
 					{description && <DialogDescription>{description}</DialogDescription>}
 					<form.Field name="title">

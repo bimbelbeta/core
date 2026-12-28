@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { modalFormSurface } from "@/components/ui/surfaces";
 import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { formatCount } from "@/lib/formatter";
@@ -290,7 +291,7 @@ function YearlyDataForm({ universityProgramId, year, onClose }: YearlyDataFormPr
 
 	return (
 		<form.AppForm>
-			<form.Form className="flex min-h-0 flex-1 flex-col">
+			<form.Form className={modalFormSurface}>
 				<DialogBody>
 					<form.AppField
 						name="year"

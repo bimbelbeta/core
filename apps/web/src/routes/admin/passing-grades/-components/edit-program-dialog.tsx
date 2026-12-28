@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 import { ActionError } from "@/components/ui/action-error";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { modalFormSurface } from "@/components/ui/surfaces";
 import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
@@ -121,7 +122,7 @@ function EditProgramForm({
 
 	return (
 		<form.AppForm>
-			<form.Form className="flex min-h-0 flex-1 flex-col">
+			<form.Form className={modalFormSurface}>
 				<DialogBody>
 					<form.AppField name="name">
 						{(field) => (

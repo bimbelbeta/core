@@ -12,6 +12,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
+import { modalFormSurface } from "@/components/ui/surfaces";
 import { useDone } from "@/components/ui/use-done";
 import { useAppForm } from "@/hooks/use-app-form";
 import { orpc } from "@/lib/orpc";
@@ -87,7 +88,7 @@ function EditUniversityForm({ universityId, onSuccess }: { universityId: number;
 
 	return (
 		<form.AppForm>
-			<form.Form className="flex min-h-0 flex-1 flex-col">
+			<form.Form className={modalFormSurface}>
 				<DialogBody>
 					<form.AppField name="name">{(field) => <field.TextField label="Nama" />}</form.AppField>
 					<UniversityDetailsFields form={form} fields={universityDetailsFieldMap} />

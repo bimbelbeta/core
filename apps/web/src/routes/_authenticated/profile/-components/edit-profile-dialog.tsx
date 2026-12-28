@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { modalFormSurface } from "@/components/ui/surfaces";
 import { useDone } from "@/components/ui/use-done";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage, getErrorMessage } from "@/lib/error-message";
@@ -112,7 +113,7 @@ function EditProfileForm({ onClose }: { onClose: () => void }) {
 			action={() => {
 				void form.handleSubmit();
 			}}
-			className="flex min-h-0 flex-1 flex-col"
+			className={modalFormSurface}
 		>
 			<DialogBody>
 				<form.Field name="name">
