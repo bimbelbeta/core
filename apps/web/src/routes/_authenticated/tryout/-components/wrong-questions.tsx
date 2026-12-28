@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadMore } from "@/components/shared/load-more";
 import { Card } from "@/components/ui/card";
+import { IndexMarker } from "@/components/ui/index-marker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
@@ -37,10 +38,8 @@ function groupBySubtest(questions: WrongQuestion[]) {
 
 function QuestionSkeleton({ number }: { number: number }) {
 	return (
-		<li className="flex min-h-20.25 w-full items-center gap-4.5 rounded-lg border border-neutral-200 px-4 py-2">
-			<span className="text-neutral-1000 flex h-10 w-10.25 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-xl font-bold tabular-nums">
-				{number}
-			</span>
+		<li className="flex min-h-20 w-full items-center gap-4 rounded-lg border px-4 py-2">
+			<IndexMarker>{number}</IndexMarker>
 			<div className="flex min-w-0 flex-1 flex-col gap-2">
 				<Skeleton className="h-4 w-full" />
 				<Skeleton className="h-4 w-2/3" />
@@ -76,10 +75,10 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 	];
 
 	return (
-		<Card variant="section">
+		<Card variant="panel">
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex flex-col gap-1">
-					<Typography variant="subtitle3" as="h1">
+					<Typography variant="page" as="h1">
 						Soal salah
 					</Typography>
 					{questions.length > 0 && (
@@ -104,7 +103,7 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 				)}
 			</div>
 			{wrongQuestions.isPending ? (
-				<ol className="flex flex-col gap-5" aria-hidden>
+				<ol className="flex flex-col gap-3" aria-hidden>
 					{Array.from({ length: 4 }).map((_, i) => (
 						// eslint-disable-next-line react/no-array-index-key -- skeleton items
 						<QuestionSkeleton key={i.toString()} number={i + 1} />

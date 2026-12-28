@@ -24,7 +24,7 @@ function ClassBackButton({ category }: { category?: SubjectCategory }) {
 			variant="outline-secondary"
 			render={<Link to="/classes" search={getLastSearch("/classes") ?? (category ? { category } : undefined)} />}
 		>
-			<ArrowLeftIcon weight="bold" />
+			<ArrowLeftIcon />
 			Kembali ke kelas
 		</Button>
 	);
@@ -32,17 +32,17 @@ function ClassBackButton({ category }: { category?: SubjectCategory }) {
 
 export function ClassHeader({ subject, category }: { subject: SubjectHeaderProps; category?: SubjectCategory }) {
 	return (
-		<Card variant="content">
+		<Card variant="panel">
 			<div className="flex items-start justify-between gap-4">
 				<ClassBackButton category={category} />
-				<div className="hidden gap-4.5 sm:flex">
+				<div className="hidden gap-2 sm:flex">
 					<Badge variant="navy">{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>
 					{subject.hasViewed && <Badge variant="navy">Sudah dibuka</Badge>}
 				</div>
 			</div>
 
-			<div className="sm:px-2.5">
-				<Typography variant="subtitle1" weight="bold" as="h1">
+			<div>
+				<Typography variant="page" as="h1">
 					{subject.name}
 				</Typography>
 				<Typography variant="caption" tone="default">
@@ -55,13 +55,13 @@ export function ClassHeader({ subject, category }: { subject: SubjectHeaderProps
 
 export function ClassHeaderSkeleton({ category }: { category?: SubjectCategory }) {
 	return (
-		<Card variant="content">
+		<Card variant="panel">
 			<div className="flex items-start justify-between gap-4">
 				<ClassBackButton category={category} />
 				<Skeleton className="hidden h-5.5 w-14 sm:block" />
 			</div>
 
-			<div className="space-y-0 sm:px-2.5">
+			<div>
 				<div className="flex h-7.5 items-center">
 					<Skeleton className="h-6 w-72 max-w-full" />
 				</div>

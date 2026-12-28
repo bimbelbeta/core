@@ -16,7 +16,7 @@ export const LastClasses = () => {
 	if (isPending) {
 		return (
 			<section>
-				<Typography variant="subtitle2" className="mb-4">
+				<Typography variant="section" className="mb-4">
 					Kelas terakhirmu
 				</Typography>
 				<div className="space-y-6">
@@ -30,10 +30,10 @@ export const LastClasses = () => {
 	if (isLoadingError) {
 		return (
 			<section>
-				<Typography variant="subtitle2" className="mb-4">
+				<Typography variant="section" className="mb-4">
 					Kelas terakhirmu
 				</Typography>
-				<Card variant="section">
+				<Card variant="panel">
 					<ErrorState title="Kelas terakhirmu gagal dimuat" error={error} onRetry={refetch} />
 				</Card>
 			</section>
@@ -43,10 +43,10 @@ export const LastClasses = () => {
 	if (!data || data.length === 0) {
 		return (
 			<section>
-				<Typography variant="subtitle2" className="mb-4">
+				<Typography variant="section" className="mb-4">
 					Kelas terakhirmu
 				</Typography>
-				<Card variant="section">
+				<Card variant="panel">
 					<EmptyState
 						icon={<BookOpenTextIcon className="text-muted-foreground size-14" weight="duotone" />}
 						title="Kamu belum melihat kelas apapun"
@@ -64,7 +64,7 @@ export const LastClasses = () => {
 
 	return (
 		<section>
-			<Typography variant="subtitle2" className="mb-4">
+			<Typography variant="section" className="mb-4">
 				Kelas terakhirmu
 			</Typography>
 			<div className="space-y-6">

@@ -45,7 +45,7 @@ export default function Testimonial() {
 						defaultPage={2}
 						slidesPerPage={1}
 						loop
-						className="mx-auto mt-8 max-w-292 lg:mt-17"
+						className="mx-auto mt-8 max-w-292 lg:mt-16"
 					>
 						<CarouselViewport>
 							<CarouselContent>
@@ -97,7 +97,7 @@ function TestimonialCard({ testimonial }: { testimonial: (typeof testimonials)[n
 	return (
 		<article
 			className={cn(
-				"flex min-h-64 flex-col gap-5.5 rounded-xl border border-neutral-200 bg-white p-5 transition-colors duration-200 ease-(--ease-out) motion-reduce:transition-none lg:min-h-67 lg:rounded-lg lg:p-6",
+				"flex min-h-64 flex-col gap-5 rounded-xl border bg-white p-5 transition-colors duration-200 ease-(--ease-out) motion-reduce:transition-none lg:min-h-67 lg:rounded-lg lg:p-6",
 				"group-data-active/slide:bg-primary-300 group-data-active/slide:border-primary-400",
 			)}
 		>

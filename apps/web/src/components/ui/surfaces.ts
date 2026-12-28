@@ -11,15 +11,16 @@ export const popupSurface = [
 export const modalBackdrop =
 	"bg-primary-1000/30 fixed inset-0 backdrop-blur-[4px] transition-opacity duration-200 ease-(--ease-out) data-ending-style:pointer-events-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none";
 
+/** The 20px corner minus the 6px frame leaves the 14px corner of `modalBodySurface`, so the two curves run parallel. */
 export const modalSurface =
-	"bg-background ring-primary-1000/12 group/dialog fixed inset-0 m-auto flex h-fit max-h-[85dvh] w-full max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-[20px] p-1.5 shadow-[0_24px_48px_-14px_rgba(13,55,93,0.28)] ring-1 outline-none transition-[opacity,scale] duration-200 ease-(--ease-out) data-ending-style:pointer-events-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
+	"bg-background ring-primary-1000/12 group/dialog fixed inset-0 m-auto flex h-fit max-h-[85dvh] w-full max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl p-1.5 shadow-[0_24px_48px_-14px_rgba(13,55,93,0.28)] ring-1 outline-none transition-[opacity,scale] duration-200 ease-(--ease-out) data-ending-style:pointer-events-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
 
 export const modalHeaderSurface =
 	"flex shrink-0 flex-col gap-0.5 px-3 pt-2 pb-2.5 text-left group-data-[has-close]/dialog:pr-10";
 
 /** flex-basis: 0% (flex-1) collapses inside h-fit dialogs in WebKit 17 and 18. */
 export const modalBodySurface =
-	"bg-card border-primary-1000/10 flex min-h-0 flex-auto flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-[14px] border p-4 sm:p-5";
+	"bg-card border-primary-1000/10 flex min-h-0 flex-auto flex-col gap-4 overflow-y-auto overscroll-contain rounded-xl border p-4 sm:p-5";
 
 /** For content that brings its own cards, so they are not nested in another one. */
 export const modalBodyPlainSurface =

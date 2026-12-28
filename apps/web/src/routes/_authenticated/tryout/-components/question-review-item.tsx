@@ -1,6 +1,7 @@
 import { CaretDownIcon, CheckIcon, CheckSquareIcon, SquareIcon, XCircleIcon } from "@phosphor-icons/react";
 import { TiptapRenderer, TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { IndexMarker } from "@/components/ui/index-marker";
 import { Typography } from "@/components/ui/typography";
 import { hasTiptapContent } from "@/lib/content-text";
 import type { BodyOutputs } from "@/lib/orpc";
@@ -75,8 +76,8 @@ export function QuestionReviewItem({
 				<ReviewHeader number={number} question={question} isCorrect={isCorrect} showVerdict={showVerdict} />
 			</CollapsibleTrigger>
 
-			<CollapsibleContent className="mx-2.25 self-stretch">
-				<div className="text-neutral-1000 @container flex flex-col gap-4 rounded-b-lg border border-t-0 border-neutral-200 bg-white px-5.5 py-4 text-xs">
+			<CollapsibleContent className="self-stretch">
+				<div className="text-neutral-1000 @container flex flex-col gap-4 rounded-b-lg border border-t-0 bg-white p-4 text-xs">
 					{emptyContentLabel && !hasContent ? (
 						<p className="text-muted-foreground text-sm italic">{emptyContentLabel}</p>
 					) : (
@@ -113,43 +114,28 @@ function ReviewHeader({
 		<>
 			<div
 				className={cn(
-					"text-neutral-1000 flex min-h-20.25 w-full items-center gap-4.5 rounded-lg px-4 py-2",
-					!showVerdict ? "border border-neutral-200 bg-white" : isCorrect ? "bg-green-100" : "bg-red-100/40",
+					"text-neutral-1000 flex min-h-20 w-full items-center gap-4 px-4 py-2",
+					showVerdict
+						? ["rounded-t-lg", isCorrect ? "bg-green-100" : "bg-red-100/40"]
+						: "rounded-lg border bg-white group-data-open/review:rounded-b-none",
 				)}
 			>
-				<span
-					className={cn(
-						"flex h-10 w-10.25 shrink-0 items-center justify-center rounded-lg border bg-white text-xl font-bold tabular-nums",
-						!showVerdict
-							? "border-neutral-300"
-							: isCorrect
-								? "border-green-200 text-green-200"
-								: "border-red-200 text-red-200",
-					)}
-				>
-					{number}
-				</span>
+				<IndexMarker tone={!showVerdict ? "default" : isCorrect ? "correct" : "wrong"}>{number}</IndexMarker>
 				<div className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-medium">
 					<TiptapTextPreview content={question.content} fallback={`Soal ${number}`} />
 				</div>
 				{!showVerdict ? (
-					<CaretDownIcon
-						className="size-5 shrink-0 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
-						weight="bold"
-					/>
+					<CaretDownIcon className="size-5 shrink-0 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180" />
 				) : isCorrect ? (
-					<CheckIcon className="size-6 shrink-0" weight="bold" />
+					<CheckIcon className="size-6 shrink-0" />
 				) : (
-					<XCircleIcon className="size-6 shrink-0" weight="bold" />
+					<XCircleIcon className="size-6 shrink-0" />
 				)}
 			</div>
 			{showVerdict && (
-				<div className="text-neutral-1000 mx-2.25 flex h-11.25 items-center justify-between self-stretch rounded-b-sm border border-t-0 border-neutral-200 bg-white px-4.25 text-xs group-data-open/review:rounded-none">
+				<div className="text-neutral-1000 flex h-11 items-center justify-between self-stretch rounded-b-lg border border-t-0 bg-white px-4 text-xs group-data-open/review:rounded-none">
 					Penjelasan
-					<CaretDownIcon
-						className="size-5 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180"
-						weight="bold"
-					/>
+					<CaretDownIcon className="size-5 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180" />
 				</div>
 			)}
 		</>
@@ -286,11 +272,7 @@ function ChoiceMarker({
 	if (isComplex) {
 		return (
 			<span className={cn("flex size-6 shrink-0 items-center justify-center rounded-sm", tone)}>
-				{isSelected ? (
-					<CheckSquareIcon weight="fill" className="size-4" />
-				) : (
-					<SquareIcon weight="bold" className="size-4" />
-				)}
+				{isSelected ? <CheckSquareIcon weight="fill" className="size-4" /> : <SquareIcon className="size-4" />}
 			</span>
 		);
 	}

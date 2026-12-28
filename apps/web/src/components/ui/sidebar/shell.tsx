@@ -112,7 +112,7 @@ function SidebarTrigger({ className, onClick, title, ...props }: ComponentProps<
 			data-sidebar="trigger"
 			data-slot="sidebar-trigger"
 			variant="ghost"
-			size="icon"
+			size="icon-sm"
 			aria-keyshortcuts={shortcutHint.ariaKeyshortcuts}
 			title={`${label} (${shortcutHint.text})`}
 			className={cn("text-muted-foreground hover:bg-muted hover:text-foreground size-8 rounded-md", className)}

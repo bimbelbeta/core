@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { IndexMarker } from "@/components/ui/index-marker";
 import { Typography } from "@/components/ui/typography";
 import type { LastContentViewedItem } from "./classes-types";
 import { ContentActionLinks } from "./content-card";
@@ -23,15 +24,13 @@ export function LastContentViewedCard({
 	};
 
 	return (
-		<Card variant="content" className="relative">
+		<Card variant="panel" className="relative">
 			<div className="flex flex-row justify-between gap-3 sm:items-start">
-				<div className="flex min-w-0 flex-1 items-start gap-3">
-					<div className="text-neutral-1000 flex h-7 w-8 shrink-0 items-center justify-center rounded-sm border border-neutral-300 bg-white text-xs font-bold tabular-nums sm:h-11 sm:w-13 sm:text-xl">
-						{index + 1}
-					</div>
+				<div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
+					<IndexMarker variant="box-responsive">{index + 1}</IndexMarker>
 
-					<div className="min-w-0 self-center pl-2 sm:pl-5">
-						<Typography variant="subtitle2" weight="bold" as="p" className="wrap-anywhere">
+					<div className="min-w-0 self-center">
+						<Typography variant="section" weight="bold" as="p" className="wrap-anywhere">
 							{item.title}
 						</Typography>
 					</div>

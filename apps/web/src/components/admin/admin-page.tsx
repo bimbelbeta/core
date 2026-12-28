@@ -74,7 +74,7 @@ function AdminSection({ className, title, description, actions, children, ...pro
 		<section className={cn("flex flex-col gap-3", className)} {...props}>
 			<div className="flex flex-wrap items-start justify-between gap-3">
 				<div className="flex min-w-0 flex-col gap-1">
-					<Typography variant="subtitle4">{title}</Typography>
+					<Typography variant="section">{title}</Typography>
 					{description && (
 						<Typography variant="body" tone="muted">
 							{description}
@@ -102,6 +102,7 @@ interface AdminFieldRowProps {
 function AdminFieldRow({ label, hint, name, htmlFor, invalid, optional, children, className }: AdminFieldRowProps) {
 	return (
 		<Field variant="row" name={name} invalid={invalid ? true : undefined} className={className}>
+			{/* eslint-disable-next-line design-tokens/on-scale -- centers the 14px label on a 36px control */}
 			<div className="min-w-0 md:pt-2.75">
 				<FieldLabel htmlFor={htmlFor}>
 					{label}

@@ -132,7 +132,7 @@ export function HeaderDashboard() {
 
 					<Button
 						variant="ghost"
-						size="icon"
+						size="icon-sm"
 						aria-label="Buka menu"
 						className="md:hidden"
 						onClick={() => setMobileMenuOpen(true)}
@@ -151,7 +151,7 @@ export function HeaderDashboard() {
 								<span className="text-tertiary-1000">Beta</span>
 							</span>
 						</SheetTitle>
-						<Button variant="ghost" size="icon" aria-label="Tutup menu" onClick={() => setMobileMenuOpen(false)}>
+						<Button variant="ghost" size="icon-sm" aria-label="Tutup menu" onClick={() => setMobileMenuOpen(false)}>
 							<XIcon className="size-6" />
 						</Button>
 					</div>
@@ -177,7 +177,7 @@ export function HeaderDashboard() {
 						})}
 					</nav>
 
-					<div className="mt-auto border-t border-neutral-200 pt-6">
+					<div className="mt-auto border-t pt-6">
 						<Link
 							to="/profile"
 							className="hover:bg-accent mb-4 flex items-center gap-3 rounded-md p-2"

@@ -20,9 +20,9 @@ export function WeakestSubtests({ level }: { level: TryoutLevel }) {
 	const heading = level === "tka" ? "Mapel terlemah" : "Subtest terlemah";
 
 	return (
-		<Card variant="section">
+		<Card variant="panel">
 			<div className="flex flex-wrap items-baseline justify-between gap-x-4">
-				<Typography variant="subtitle3" as="h2">
+				<Typography variant="card" as="h2">
 					{heading}
 				</Typography>
 				{weakest.data && weakest.data.tryoutCount > 0 && (
@@ -99,7 +99,7 @@ export function WeakestSubtests({ level }: { level: TryoutLevel }) {
 												/>
 											}
 										>
-											<PlayCircleIcon weight="fill" />
+											<PlayCircleIcon />
 											Tonton video
 										</Button>
 									)}

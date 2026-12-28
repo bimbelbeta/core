@@ -30,8 +30,8 @@ export function ResultsActivity({ level }: { level: TryoutLevel }) {
 	const officialAttempts = [...officialByTryout.values()];
 
 	return (
-		<Card variant="section">
-			<Typography variant="subtitle3" as="h2">
+		<Card variant="panel">
+			<Typography variant="card" as="h2">
 				Riwayat tryout
 			</Typography>
 			{attempts.isPending ? (

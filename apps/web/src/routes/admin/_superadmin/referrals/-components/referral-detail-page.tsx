@@ -113,7 +113,7 @@ export function ReferralDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<Typography variant="title">Kode tidak ditemukan</Typography>
+					<Typography variant="page">Kode tidak ditemukan</Typography>
 				</AdminPageHeader>
 			</AdminPageRoot>
 		);
@@ -127,7 +127,7 @@ export function ReferralDetailPage() {
 				<AdminBackButton onClick={handleBack}>Kembali ke kode referal</AdminBackButton>
 				<div className="flex flex-wrap items-center gap-2">
 					<Copyable value={referralCode.code}>
-						<Typography variant="title">{referralCode.code}</Typography>
+						<Typography variant="page">{referralCode.code}</Typography>
 					</Copyable>
 					<AdminStatusLabel status={referralStatus(referralCode, now)} />
 				</div>

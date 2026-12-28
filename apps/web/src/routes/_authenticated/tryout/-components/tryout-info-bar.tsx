@@ -14,9 +14,9 @@ export function TryoutInfoBar() {
 	if (!data) return null;
 
 	return (
-		<div className="sm:border-primary-200 flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3 sm:rounded-xl sm:border sm:bg-white sm:px-5.5 sm:py-1.5 sm:shadow-sm">
+		<div className="sm:border-primary-200 flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3 sm:rounded-xl sm:border sm:bg-white sm:px-5 sm:py-1.5 sm:shadow-sm">
 			<div className="flex min-w-0 items-center gap-3">
-				<Typography as="h1" variant="subtitle2" tone="accent" truncate>
+				<Typography as="h1" variant="section" tone="accent" truncate>
 					{data.title}
 				</Typography>
 				<Badge variant="accent">{levelLabel}</Badge>

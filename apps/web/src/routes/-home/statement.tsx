@@ -3,7 +3,7 @@ import { Typography } from "@/components/ui/typography";
 
 export function Statement() {
 	return (
-		<section className="bg-background py-20 xl:py-35">
+		<section className="bg-background py-20 xl:py-36">
 			<Container variant="flush" className="max-w-3xl xl:max-w-5xl">
 				<Typography variant="display" as="h2" className="text-center">
 					<span className="text-secondary-700 font-semibold">Masalah terbesarmu</span> bukan kurang pintar,{" "}

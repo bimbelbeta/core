@@ -78,7 +78,7 @@ function TabsTrigger({
 	return (
 		<TabsTab
 			className={cn(
-				"group/tab focus-visible:ring-ring/50 inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-2 data-disabled:pointer-events-none data-disabled:opacity-50",
+				"group/tab focus-visible:ring-ring/50 inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] data-disabled:pointer-events-none data-disabled:opacity-50",
 				tabsTriggerVariants[variant],
 				"sm:data-[orientation=vertical]:mb-0 sm:data-[orientation=vertical]:-ml-px sm:data-[orientation=vertical]:justify-start sm:data-[orientation=vertical]:border-b-0 sm:data-[orientation=vertical]:border-l-2 sm:data-[orientation=vertical]:py-2 sm:data-[orientation=vertical]:pr-3 sm:data-[orientation=vertical]:pl-3",
 				"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

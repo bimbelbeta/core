@@ -110,7 +110,7 @@ function RouteComponent() {
 				</Breadcrumb>
 				<ClassHeaderSkeleton category={category} />
 				{!searchQuery && (
-					<Card variant="content" aria-hidden>
+					<Card variant="panel" aria-hidden>
 						<div className="flex items-center justify-between gap-4">
 							<Skeleton className="h-4 w-28" />
 							<Skeleton className="h-4 w-24" />
@@ -118,7 +118,7 @@ function RouteComponent() {
 						<Skeleton className="h-2.5 w-full" />
 					</Card>
 				)}
-				<div className="space-y-2">
+				<div className="space-y-3">
 					{Array.from({ length: 4 }).map((_, i) => (
 						// eslint-disable-next-line react/no-array-index-key -- skeleton items
 						<ContentCardSkeleton key={i.toString()} index={i} />
@@ -169,7 +169,7 @@ function RouteComponent() {
 			<ClassHeader subject={firstPage.subject} category={category} />
 
 			{!searchQuery && allItems.length > 0 && !contents.hasNextPage && (
-				<Card variant="content">
+				<Card variant="panel">
 					<Progress
 						value={completedCount}
 						min={0}
@@ -189,7 +189,7 @@ function RouteComponent() {
 				</Card>
 			)}
 
-			<div className="space-y-2">
+			<div className="space-y-3">
 				<ContentList
 					items={allItems}
 					category={category}

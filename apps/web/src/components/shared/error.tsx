@@ -20,7 +20,7 @@ export default function ErrorComponent({ error }: { error: unknown }) {
 				<div className="bg-destructive/10 rounded-full p-4">
 					<WarningOctagonIcon className="text-destructive size-12" weight="fill" />
 				</div>
-				<Typography variant="display" className="mt-4">
+				<Typography variant="page" className="mt-4">
 					Halaman gagal dimuat
 				</Typography>
 				<Typography variant="body" tone="muted" className="mt-2 max-w-md">

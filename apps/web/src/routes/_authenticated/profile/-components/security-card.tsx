@@ -13,12 +13,12 @@ export function SecurityCard({ className }: { className?: string }) {
 	return (
 		<section className={className}>
 			<div className="mb-4 flex min-h-9 items-center">
-				<Typography variant="subtitle2" as="h2">
+				<Typography variant="section" as="h2">
 					Keamanan
 				</Typography>
 			</div>
 
-			<Card variant="section">
+			<Card variant="flush">
 				<div className="divide-y">
 					<SecurityAction label="Ubah password" onClick={() => setIsPasswordOpen(true)} />
 					<SecurityAction label="Keluar" destructive onClick={() => void confirmLogout()} />
@@ -43,7 +43,7 @@ function SecurityAction({
 		<button
 			type="button"
 			onClick={onClick}
-			className="group flex min-h-11 w-full cursor-(--cursor-interactive) items-center justify-between py-3.5 text-left text-sm transition-opacity duration-150 outline-none focus-visible:underline active:opacity-70"
+			className="group hover:bg-muted focus-visible:ring-ring/50 flex min-h-12 w-full cursor-(--cursor-interactive) items-center justify-between px-4 text-left text-sm transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-inset sm:px-5"
 		>
 			<span className={cn(destructive ? "text-red-200" : "text-foreground")}>{label}</span>
 			<CaretRightIcon

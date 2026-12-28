@@ -95,7 +95,7 @@ export function PlanTable() {
 							scope="col"
 							className="sticky left-0 z-10 flex flex-col border-b bg-white px-4 py-3 text-left font-normal"
 						>
-							<Typography variant="subtitle4">Paket</Typography>
+							<Typography variant="item">Paket</Typography>
 						</th>
 						{plans.map((plan) => {
 							const { isPremiumPlan, validity } = planMeta(plan);
@@ -110,10 +110,10 @@ export function PlanTable() {
 										isPremiumPlan && "border-t-primary bg-primary-100 border-t-2",
 									)}
 								>
-									<Typography variant="subtitle4" clampTwoLines title={plan.name}>
+									<Typography variant="item" clampTwoLines title={plan.name}>
 										{plan.name}
 									</Typography>
-									<Typography variant="subtitle2" as="p" tabularNums>
+									<Typography variant="section" as="p" tabularNums>
 										{formatRupiah(plan.price)}
 									</Typography>
 									<Typography variant="caption" tabularNums>

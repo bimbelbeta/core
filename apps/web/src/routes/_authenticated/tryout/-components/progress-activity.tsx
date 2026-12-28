@@ -24,8 +24,8 @@ export function ProgressActivity({ level }: { level: TryoutLevel }) {
 
 	return (
 		<>
-			<Card variant="section">
-				<Typography variant="subtitle3" as="h2">
+			<Card variant="panel">
+				<Typography variant="card" as="h2">
 					Perkembangan skor
 				</Typography>
 				<dl className="grid grid-cols-2 gap-3 max-sm:*:last:col-span-2 sm:grid-cols-3">
@@ -48,9 +48,9 @@ function WrongQuestionsLink({ level }: { level: TryoutLevel }) {
 	if (wrongCount === 0) return null;
 
 	return (
-		<Card variant="section" className="sm:flex-row sm:items-center sm:justify-between">
+		<Card variant="panel" className="sm:flex-row sm:items-center sm:justify-between">
 			<div className="flex min-w-0 flex-col gap-1">
-				<Typography variant="subtitle3" as="h2">
+				<Typography variant="card" as="h2">
 					Soal salah
 				</Typography>
 				{wrongQuestions.isPending ? (

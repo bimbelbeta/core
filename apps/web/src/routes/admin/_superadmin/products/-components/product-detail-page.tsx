@@ -29,7 +29,7 @@ export function ProductDetailPage() {
 			<AdminPageRoot>
 				<AdminPageHeader>
 					<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
-					<Typography variant="title">Edit produk</Typography>
+					<Typography variant="page">Edit produk</Typography>
 				</AdminPageHeader>
 				<AdminPageContent className="max-w-none">
 					<AdminFormShell>
@@ -63,7 +63,7 @@ export function ProductDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<Typography variant="title">Produk tidak ditemukan</Typography>
+					<Typography variant="page">Produk tidak ditemukan</Typography>
 				</AdminPageHeader>
 			</AdminPageRoot>
 		);
@@ -75,7 +75,7 @@ export function ProductDetailPage() {
 		<AdminPageRoot>
 			<AdminPageHeader>
 				<AdminBackLink to="/admin/products">Kembali ke produk</AdminBackLink>
-				<Typography variant="title">Edit produk</Typography>
+				<Typography variant="page">Edit produk</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent className="max-w-none">

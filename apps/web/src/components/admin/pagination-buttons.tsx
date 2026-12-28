@@ -25,7 +25,7 @@ export function PaginationButtons({ pageInfo, onPrevious, onNext, align = "end" 
 					disabled={!pageInfo.hasPreviousPage}
 					onClick={onPrevious}
 				>
-					<CaretLeftIcon className="size-3.5" />
+					<CaretLeftIcon />
 					Sebelumnya
 				</Button>
 				<Button
@@ -35,7 +35,7 @@ export function PaginationButtons({ pageInfo, onPrevious, onNext, align = "end" 
 					onClick={onNext}
 				>
 					Berikutnya
-					<CaretRightIcon className="size-3.5" />
+					<CaretRightIcon />
 				</Button>
 			</nav>
 		</div>

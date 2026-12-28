@@ -58,7 +58,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	if (isPending) {
 		return (
 			<section className="flex flex-col gap-4" aria-busy>
-				<Card variant="section" tone="secondary" className="flex-row items-center">
+				<Card variant="panel" tone="secondary" className="flex-row items-center">
 					<div className="flex min-w-0 flex-1 flex-col gap-1">
 						<Typography>Posisimu saat ini</Typography>
 						<div className="flex h-7 items-center sm:h-9">
@@ -67,7 +67,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						<Skeleton className="h-4 w-28" />
 					</div>
 				</Card>
-				<Card variant="section">
+				<Card variant="panel">
 					<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
 						<div className="flex h-7 items-center max-sm:justify-center">
 							<Skeleton className="h-5 w-64 max-w-full" />
@@ -94,7 +94,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 
 	if (isLoadingError) {
 		return (
-			<Card variant="section">
+			<Card variant="panel">
 				<ErrorState title="Peringkat gagal dimuat" error={error} onRetry={refetch} />
 			</Card>
 		);
@@ -102,7 +102,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 
 	if (!tryout) {
 		return (
-			<Card variant="section">
+			<Card variant="panel">
 				<EmptyState
 					icon={
 						<span className="bg-secondary-100/50 text-secondary-700 flex size-16 items-center justify-center rounded-full">
@@ -168,7 +168,7 @@ function RankingPosition({ tryoutId }: { tryoutId: number }) {
 	const myRank = data?.myRank;
 
 	return (
-		<Card variant="section" tone="secondary" className="flex-row items-center">
+		<Card variant="panel" tone="secondary" className="flex-row items-center">
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<Typography>Posisimu saat ini</Typography>
 				{isPending ? (
@@ -241,9 +241,9 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 	const showOwnRow = !isFiltered && myRank && !items.some((item) => item.userId === userId);
 
 	return (
-		<Card variant="section">
+		<Card variant="panel">
 			<div className="flex flex-col gap-3">
-				<Typography variant="subtitle2" as="h2" weight="bold" className="max-sm:text-center">
+				<Typography variant="section" as="h2" weight="bold" className="max-sm:text-center">
 					Papan peringkat {title}
 				</Typography>
 				<SearchInput
@@ -367,7 +367,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								disabled={!pageInfo.hasPreviousPage || !pageInfo.startCursor}
 								onClick={() => !ranking.isPlaceholderData && setCursor({ before: pageInfo.startCursor ?? undefined })}
 							>
-								<CaretLeftIcon weight="bold" />
+								<CaretLeftIcon />
 								Sebelumnya
 							</Button>
 							<Button
@@ -377,7 +377,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 								onClick={() => !ranking.isPlaceholderData && setCursor({ after: pageInfo.endCursor ?? undefined })}
 							>
 								Selanjutnya
-								<CaretRightIcon weight="bold" />
+								<CaretRightIcon />
 							</Button>
 						</div>
 					)}

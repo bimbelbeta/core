@@ -12,7 +12,7 @@ const toggleGroupItemVariants = {
 		"group-has-[>[data-slot=segmented-control-indicator][data-visible]]/toggle-group:data-checked:border-transparent group-has-[>[data-slot=segmented-control-indicator][data-visible]]/toggle-group:data-checked:bg-transparent group-has-[>[data-slot=segmented-control-indicator][data-visible]]/toggle-group:data-checked:hover:bg-transparent",
 	),
 	pill: cn(
-		"text-muted-foreground hover:border-secondary-700 focus-visible:ring-ring/50 relative z-10 cursor-(--cursor-interactive) rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap transition duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-97 data-disabled:pointer-events-none data-disabled:opacity-50",
+		"text-muted-foreground hover:border-secondary-700 focus-visible:ring-ring/50 relative z-10 cursor-(--cursor-interactive) rounded-full border bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap transition duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-97 data-disabled:pointer-events-none data-disabled:opacity-50",
 		"data-checked:border-secondary-700 data-checked:bg-secondary-100/50 data-checked:text-secondary-800",
 		"group-has-[>[data-slot=segmented-control-indicator][data-visible]]/toggle-group:data-checked:border-transparent group-has-[>[data-slot=segmented-control-indicator][data-visible]]/toggle-group:data-checked:bg-transparent",
 	),

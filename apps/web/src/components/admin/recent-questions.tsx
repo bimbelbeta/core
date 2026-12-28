@@ -34,12 +34,12 @@ export function RecentQuestions() {
 	return (
 		<section>
 			<header className="flex min-h-8 flex-wrap items-center justify-between gap-3 pb-3">
-				<Typography variant="subtitle4" as="h2">
+				<Typography variant="section" as="h2">
 					Soal terbaru
 				</Typography>
 				<Button variant="ghost-muted" size="xs" render={<Link to="/admin/questions" />}>
 					Lihat semua soal
-					<CaretRightIcon className="size-3" />
+					<CaretRightIcon />
 				</Button>
 			</header>
 

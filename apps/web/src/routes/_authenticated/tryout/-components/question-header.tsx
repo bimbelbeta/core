@@ -55,7 +55,7 @@ export function QuestionHeader() {
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-col">
 					{currentQuestion && (
-						<Typography tabularNums variant="subtitle2" as="p">
+						<Typography tabularNums variant="section" as="p">
 							Soal {currentQuestionIndex + 1}
 							<span className="sr-only"> dari {questions.length}</span>
 						</Typography>

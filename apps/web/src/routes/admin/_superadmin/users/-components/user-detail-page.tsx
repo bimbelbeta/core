@@ -80,7 +80,7 @@ export function UserDetailPage() {
 		return (
 			<AdminPageRoot>
 				<AdminPageHeader>
-					<Typography variant="title">Pengguna tidak ditemukan</Typography>
+					<Typography variant="page">Pengguna tidak ditemukan</Typography>
 				</AdminPageHeader>
 			</AdminPageRoot>
 		);
@@ -130,7 +130,7 @@ export function UserDetailPage() {
 				}
 			>
 				<AdminBackButton onClick={handleBack}>Kembali ke pengguna</AdminBackButton>
-				<Typography variant="title">{user.name}</Typography>
+				<Typography variant="page">{user.name}</Typography>
 				<Typography variant="body" tone="muted">
 					{user.email}
 				</Typography>

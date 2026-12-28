@@ -32,7 +32,7 @@ const typeClassName = [
 	"data-[type=success]:border-green-200 data-[type=success]:bg-green-50 data-[type=success]:text-green-800",
 	"data-[type=error]:border-red-200 data-[type=error]:bg-red-50 data-[type=error]:text-red-800",
 	"data-[type=warning]:border-yellow-200 data-[type=warning]:bg-yellow-50 data-[type=warning]:text-yellow-800",
-	"data-[type=info]:border-blue-200 data-[type=info]:bg-blue-50 data-[type=info]:text-blue-800",
+	"data-[type=info]:border-primary-200 data-[type=info]:bg-primary-100 data-[type=info]:text-primary-800",
 ].join(" ");
 
 function Toaster() {
@@ -58,10 +58,10 @@ function Toaster() {
 						<ToastTitle className="font-medium" />
 						<ToastDescription className="opacity-80" />
 					</div>
-					<ToastAction className="bg-foreground text-background shrink-0 rounded px-2 py-1 text-xs font-medium empty:hidden" />
+					<ToastAction className="bg-foreground text-background shrink-0 rounded-sm px-2 py-1 text-xs font-medium empty:hidden" />
 					<ToastClose
 						aria-label="Tutup"
-						className="focus-visible:ring-ring -m-1.5 shrink-0 rounded-md p-1.5 opacity-60 transition-[opacity,transform] duration-150 ease-(--ease-out) hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none active:scale-95"
+						className="focus-visible:ring-ring/50 -m-1.5 shrink-0 rounded-md p-1.5 opacity-60 transition-[opacity,transform] duration-150 ease-(--ease-out) hover:opacity-100 focus-visible:ring-[3px] focus-visible:outline-none active:scale-95"
 					>
 						<XIcon className="size-3.5" />
 					</ToastClose>

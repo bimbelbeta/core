@@ -47,12 +47,12 @@ function RouteComponent() {
 				<YouTubePlayer videoId={videoId} />
 			</div>
 
-			<Typography variant="subtitle1" weight="bold" as="h2">
+			<Typography variant="page" as="h1">
 				{content.data.title}
 			</Typography>
 			{hasTiptapContent(video.content) && (
 				<>
-					<hr className="border-neutral-300" />
+					<hr />
 					<TiptapRenderer content={video.content} />
 				</>
 			)}

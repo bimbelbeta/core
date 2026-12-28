@@ -59,7 +59,7 @@ function QuestionsListPage() {
 					</Button>
 				}
 			>
-				<Typography variant="title">Bank soal</Typography>
+				<Typography variant="page">Bank soal</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

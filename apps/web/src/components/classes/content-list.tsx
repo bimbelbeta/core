@@ -33,7 +33,7 @@ export function ContentList({
 		<div>
 			<div className="flex items-center justify-between">
 				{title && (
-					<Typography variant="subtitle2" as="h3">
+					<Typography variant="section" as="h3">
 						{title}
 					</Typography>
 				)}
@@ -48,12 +48,12 @@ export function ContentList({
 
 			{!items || items.length === 0 ? (
 				!isLoading ? (
-					<Card variant="section">
+					<Card variant="panel">
 						<EmptyState title="Belum ada materi" desc="Materi untuk kelas ini akan muncul di sini setelah tersedia." />
 					</Card>
 				) : null
 			) : (
-				<div className="space-y-2">
+				<div className="space-y-3">
 					{items.map((item, index) => (
 						<ContentCard
 							key={item.id}

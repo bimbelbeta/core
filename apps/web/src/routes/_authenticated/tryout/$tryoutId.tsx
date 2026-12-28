@@ -37,7 +37,7 @@ function BackButton() {
 			className="self-start"
 			render={<Link to="/tryout" search={{ level, tab: "daftar" }} />}
 		>
-			<ArrowLeftIcon className="size-5" weight="bold" />
+			<ArrowLeftIcon />
 			Kembali
 		</Button>
 	);

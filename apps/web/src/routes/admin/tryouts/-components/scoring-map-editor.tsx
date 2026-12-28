@@ -141,7 +141,7 @@ export function ScoringMapEditor({
 						<span>Skor</span>
 					</div>
 					<Button type="button" variant="outline" size="xs" onClick={() => setIsPasteDialogOpen(true)}>
-						<ClipboardTextIcon className="size-3.5" />
+						<ClipboardTextIcon />
 						Tempel skor
 					</Button>
 				</div>
@@ -171,7 +171,7 @@ export function ScoringMapEditor({
 					<ActionError error={scoreError} className="mr-auto" />
 					{hasAnyScore && (
 						<Button type="button" variant="ghost" size="xs" onClick={handleClear}>
-							<ArrowCounterClockwiseIcon className="size-3.5" />
+							<ArrowCounterClockwiseIcon />
 							Kembalikan ke linear
 						</Button>
 					)}
@@ -182,7 +182,7 @@ export function ScoringMapEditor({
 						onClick={handleSave}
 						disabled={updateMutation.isPending}
 					>
-						<FloppyDiskIcon className="size-3.5" />
+						<FloppyDiskIcon />
 						Simpan skoring
 					</Button>
 				</div>

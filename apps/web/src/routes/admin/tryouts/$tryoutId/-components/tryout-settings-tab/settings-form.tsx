@@ -186,11 +186,11 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 								{({ isDirty, isSubmitting }) => (
 									<div className="flex items-center justify-end gap-1">
 										<Button type="button" variant="outline" size="xs" disabled={!isDirty} onClick={() => form.reset()}>
-											<ArrowCounterClockwiseIcon className="size-3.5" />
+											<ArrowCounterClockwiseIcon />
 											Batalkan
 										</Button>
 										<Button type="submit" size="xs" isPending={isSubmitting} disabled={!isDirty}>
-											<FloppyDiskIcon className="size-3.5" />
+											<FloppyDiskIcon />
 											Simpan perubahan
 										</Button>
 									</div>

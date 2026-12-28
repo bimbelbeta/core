@@ -31,11 +31,11 @@ function RouteComponent() {
 
 	return (
 		<div className="space-y-4">
-			<Typography variant="subtitle1" weight="bold" as="h2">
+			<Typography variant="page" as="h1">
 				{content.data.title}
 			</Typography>
 
-			<hr className="border-neutral-300" />
+			<hr />
 
 			{questions.length > 0 ? (
 				questions.map((practiceQuestion, index) => (
@@ -74,7 +74,7 @@ function RouteComponent() {
 										</Typography>
 									)}
 								{Boolean(practiceQuestion.discussion) && (
-									<div className="mt-3 border-t border-neutral-200 pt-3">
+									<div className="mt-3 border-t pt-3">
 										<Typography weight="medium" variant="body" as="p" className="mb-1">
 											Pembahasan:
 										</Typography>

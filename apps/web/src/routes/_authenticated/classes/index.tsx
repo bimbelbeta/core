@@ -64,11 +64,11 @@ function RouteComponent() {
 				</div>
 			</div>
 
-			<div className="space-y-3.5">
+			<div className="space-y-3">
 				{searchQuery && <Typography>Hasil pencarian “{searchQuery}”</Typography>}
 
 				{!subjectsQuery.data && subjectsQuery.isPending && (
-					<div className="space-y-3.5">
+					<div className="space-y-3">
 						{Array.from({ length: 6 }).map((_, i) => (
 							// eslint-disable-next-line react/no-array-index-key -- skeleton items
 							<SubjectCardSkeleton key={i.toString()} />
@@ -77,13 +77,13 @@ function RouteComponent() {
 				)}
 
 				{subjectsQuery.isLoadingError && (
-					<Card variant="section">
+					<Card variant="panel">
 						<ErrorState title="Daftar kelas gagal dimuat" error={subjectsQuery.error} onRetry={subjectsQuery.refetch} />
 					</Card>
 				)}
 
 				{subjectsQuery.data && subjectsQuery.data.items.length === 0 && (
-					<Card variant="section">
+					<Card variant="panel">
 						<EmptyState
 							title="Tidak ada kelas ditemukan"
 							desc="Coba ubah kata kunci pencarian atau pilih kategori lain."

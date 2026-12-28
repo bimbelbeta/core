@@ -74,7 +74,7 @@ export function ProgramDetailsStep({ universityId, programId, onSuccess, onBack,
 							onBack();
 						}}
 					>
-						<ArrowLeftIcon className="size-3.5" />
+						<ArrowLeftIcon />
 						Kembali
 					</Button>
 					<ActionError error={linkProgram.error} />

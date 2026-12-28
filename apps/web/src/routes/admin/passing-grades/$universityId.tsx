@@ -157,7 +157,7 @@ function RouteComponent() {
 				<div className="flex items-center gap-3">
 					<UniversityLogo logo={university.logo} className="size-12" />
 					<div className="flex min-w-0 flex-col gap-1">
-						<Typography variant="title">{university.name}</Typography>
+						<Typography variant="page">{university.name}</Typography>
 						<Typography variant="body" tone="muted">
 							{university.location}
 						</Typography>

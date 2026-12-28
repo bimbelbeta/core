@@ -7,15 +7,14 @@ export const buttonVariants = cva(
 			variant: {
 				default:
 					"bg-primary hover:bg-primary/90 disabled:bg-card disabled:text-muted-foreground disabled:border-border text-white disabled:border",
-				secondary: "border-border text-foreground hover:bg-muted bg-white disabled:opacity-50",
-				warning: "bg-yellow-500 hover:bg-yellow-600 disabled:opacity-50",
+				warning: "bg-yellow-500 hover:bg-yellow-200 disabled:opacity-50",
 				destructive:
 					"bg-destructive hover:bg-destructive/80 disabled:bg-destructive/15 disabled:text-destructive/75 text-white",
 				outline: "border-border bg-card text-foreground hover:bg-muted border disabled:opacity-50",
 				"outline-primary":
 					"border-primary-600 text-foreground border bg-transparent hover:bg-transparent disabled:opacity-50",
 				"outline-secondary":
-					"border-secondary-700 text-secondary-700 hover:bg-secondary-100 border bg-white font-normal shadow-xs disabled:opacity-50",
+					"border-secondary-700 text-secondary-700 hover:bg-secondary-100 border bg-white shadow-xs disabled:opacity-50",
 				"outline-subtle":
 					"bg-primary-100 text-primary-800 hover:bg-primary-200 border border-transparent disabled:opacity-50",
 				choice: "border-primary-300 text-primary-800 hover:bg-primary-100 border bg-white disabled:opacity-50",
@@ -27,16 +26,17 @@ export const buttonVariants = cva(
 				floating:
 					"border-primary-1000/10 text-secondary-900 hover:border-primary-1000/18 border bg-white/85 shadow-[0_6px_20px_-6px_rgba(13,55,93,0.18),0_1px_3px_rgba(13,55,93,0.08)] backdrop-blur-md hover:bg-white hover:shadow-[0_10px_24px_-6px_rgba(13,55,93,0.22),0_2px_4px_rgba(13,55,93,0.08)] active:translate-y-0 disabled:opacity-50 pointer-fine:hover:-translate-y-0.5",
 			},
+			/** `icon`, `icon-sm` and `icon-xs` are as tall as `default`, `sm` and `xs`, so they line up in one row. */
 			size: {
-				default: "h-10 px-4 py-2.5",
-				xs: "h-8 px-2 py-1 text-[0.8125rem]",
-				sm: "h-9 px-3.5 py-2",
-				lg: "h-11 px-4.5 py-2.5",
-				xl: "h-12 px-6 py-4",
-				cta: "h-12 w-40 px-6 py-4 lg:w-51",
-				fab: "h-10 rounded-full pr-3.5 pl-3 text-[0.8125rem]",
-				icon: "size-9",
-				"icon-md": "size-10",
+				default: "h-10 px-4",
+				xs: "h-8 px-2 text-[0.8125rem]",
+				sm: "h-9 px-3",
+				lg: "h-11 px-5",
+				xl: "h-12 px-6",
+				cta: "h-12 w-40 px-6 lg:w-51",
+				fab: "h-10 rounded-full pr-4 pl-3 text-[0.8125rem]",
+				icon: "size-10",
+				"icon-sm": "size-9",
 				"icon-xs": "size-8",
 				none: "",
 			},

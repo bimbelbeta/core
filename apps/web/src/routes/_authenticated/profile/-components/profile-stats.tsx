@@ -11,7 +11,7 @@ const SUBJECT_PAGE_LIMIT = 100;
 
 export function ProfileStats() {
 	return (
-		<div className="grid grid-cols-3 gap-2.5 md:gap-4">
+		<div className="grid grid-cols-3 gap-2 md:gap-4">
 			<FollowedClassesStat />
 			<FinishedTryoutsStat />
 			<CompletedMaterialsStat />

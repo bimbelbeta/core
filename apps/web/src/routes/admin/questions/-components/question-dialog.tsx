@@ -116,7 +116,7 @@ function QuestionPanel({ questionId, subtest }: { questionId: number; subtest: Q
 					Buka soal
 				</Button>
 				<Button size="xs" disabled={!data} onClick={() => setIsEditing(true)}>
-					<PencilSimpleIcon className="size-4" />
+					<PencilSimpleIcon />
 					Edit soal
 				</Button>
 			</DialogFooter>

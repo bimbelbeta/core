@@ -36,7 +36,7 @@ export function ActiveTryoutsSection() {
 
 	return (
 		<section className="space-y-3">
-			<Typography variant="subtitle2" tone="accent">
+			<Typography variant="section" tone="accent">
 				Tryout yang sedang berjalan
 			</Typography>
 
@@ -51,7 +51,7 @@ export function ActiveTryoutsSection() {
 							<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 								<div className="min-w-0 flex-1 space-y-1.5">
 									<div className="flex flex-wrap items-center gap-2">
-										<Typography variant="subtitle4" weight="bold" className="break-words">
+										<Typography variant="item" weight="bold" className="break-words">
 											{item.title}
 										</Typography>
 										<Badge variant="info" className="shrink-0">

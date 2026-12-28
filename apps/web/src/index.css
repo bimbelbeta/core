@@ -63,10 +63,12 @@
 
 @theme inline {
 	--font-sans: "Lexend Variable", "Lexend Fallback", sans-serif;
+	--radius-xs: calc(var(--radius) - 6px);
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) + 4px);
+	--radius-2xl: calc(var(--radius) + 10px);
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-card: var(--card);
@@ -209,11 +211,13 @@
 	--color-tertiary-1000: #1e0f32;
 
 	/* Red */
+	--color-red-50: #ffe7e9;
 	--color-red-100: #fb3748;
 	--color-red-200: #d00416;
 	--color-red-800: #920e1c;
 
 	/* Yellow */
+	--color-yellow-50: #fff8d9;
 	--color-yellow-100: #ffdb43;
 	--color-yellow-200: #dfb400;
 	--color-yellow-300: #ffce45;
@@ -221,6 +225,7 @@
 	--color-yellow-800: #7c5c06;
 
 	/* Green */
+	--color-green-50: #e6fbf0;
 	--color-green-100: #84ebb4;
 	--color-green-200: #1fc16b;
 	--color-green-800: #0b7a47;
@@ -306,6 +311,7 @@
 
 	& .text-section-title {
 		font-size: 0.875rem;
+		line-height: 1.4;
 		letter-spacing: -0.01em;
 	}
 
@@ -350,13 +356,19 @@
 }
 
 @utility text-page-title {
-	font-size: 1.375rem;
+	font-size: 1.5rem;
 	line-height: 1.25;
 	font-weight: 600;
 	letter-spacing: -0.02em;
 }
 
 @utility text-section-title {
+	font-size: 1.125rem;
+	line-height: 1.75rem;
+	font-weight: 600;
+}
+
+@utility text-item-title {
 	font-size: 0.9375rem;
 	line-height: 1.4;
 	font-weight: 600;

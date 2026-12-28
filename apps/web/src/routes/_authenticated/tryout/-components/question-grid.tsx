@@ -24,7 +24,7 @@ export function QuestionGridToggle({ size }: Pick<ComponentProps<typeof Button>,
 			</PopoverTrigger>
 			<PopoverContent align="end" className="w-auto">
 				<div className="flex items-center justify-between gap-4">
-					<Typography variant="subtitle3">Daftar soal</Typography>
+					<Typography variant="card">Daftar soal</Typography>
 					<PopoverClose aria-label="Tutup daftar soal" className="-m-2 inline-flex size-10 items-center justify-center">
 						<XCircleIcon className="size-6" />
 					</PopoverClose>

@@ -131,6 +131,7 @@ export function AdminQuestionList({
 			disabled={isPending}
 		>
 			<div className="bg-card sticky top-0 z-20 flex h-12 items-center justify-between gap-2">
+				{/* eslint-disable-next-line design-tokens/on-scale -- adds the 1px row border so the checkboxes line up */}
 				<label className="text-muted-foreground flex h-full cursor-(--cursor-interactive) items-center gap-2.5 pr-3 pl-4.25 text-xs select-none">
 					<Checkbox ref={selectAllRef} parent aria-label="Pilih semua soal" />
 					<span className="tabular-nums">{selectedCount > 0 ? `${selectedCount} dipilih` : "Pilih semua"}</span>
@@ -206,7 +207,7 @@ export function AdminQuestionList({
 											size="icon-xs"
 											aria-label={`Lepas soal nomor ${index + 1} dari ${owner}`}
 										>
-											<LinkBreakIcon className="size-4" />
+											<LinkBreakIcon />
 										</Button>
 									}
 									title={`Lepas soal nomor ${index + 1} dari ${owner}?`}

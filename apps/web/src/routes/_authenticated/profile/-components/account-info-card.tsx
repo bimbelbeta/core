@@ -22,7 +22,7 @@ export function AccountInfoCard({ className }: { className?: string }) {
 	return (
 		<section className={className}>
 			<div className="mb-4 flex min-h-9 items-center justify-between gap-4">
-				<Typography variant="subtitle2" as="h2">
+				<Typography variant="section" as="h2">
 					Informasi akun
 				</Typography>
 				<Button variant="outline" size="sm" disabled={isPending} onClick={() => setIsEditOpen(true)}>
@@ -31,7 +31,7 @@ export function AccountInfoCard({ className }: { className?: string }) {
 				</Button>
 			</div>
 
-			<Card variant="section">
+			<Card variant="panel">
 				<dl className="divide-y">
 					<InfoRow label="Nama lengkap">{session?.user.name}</InfoRow>
 					<InfoRow label="Email">{session?.user.email}</InfoRow>

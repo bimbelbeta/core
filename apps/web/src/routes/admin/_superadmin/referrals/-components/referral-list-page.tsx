@@ -61,7 +61,7 @@ export function ReferralListPage() {
 					/>
 				}
 			>
-				<Typography variant="title">Kode referal</Typography>
+				<Typography variant="page">Kode referal</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

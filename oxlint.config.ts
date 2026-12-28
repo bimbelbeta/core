@@ -20,7 +20,12 @@ export default {
 	],
 	// bun check runs the type check in check-types.
 	options: { ...cloudflare.options, typeCheck: false },
-	jsPlugins: [...cloudflare.jsPlugins, "@shadcn/lint", "./tooling/lint/typography.mjs"],
+	jsPlugins: [
+		...cloudflare.jsPlugins,
+		"@shadcn/lint",
+		"./tooling/lint/typography.mjs",
+		"./tooling/lint/design-tokens.mjs",
+	],
 	categories: {
 		...cloudflare.categories,
 		correctness: "error",
@@ -89,6 +94,7 @@ export default {
 		"shadcn/no-inline-styles": "error",
 		"shadcn/require-static-classes": "error",
 		"typography/no-raw-headings": "error",
+		"design-tokens/on-scale": "error",
 		"no-restricted-imports": [
 			"error",
 			{
@@ -144,6 +150,7 @@ export default {
 				"jsx-a11y/no-autofocus": "off",
 				"no-restricted-imports": "off",
 				"typography/no-raw-headings": "off",
+				"design-tokens/on-scale": "off",
 				"max-lines": "off",
 			},
 		},

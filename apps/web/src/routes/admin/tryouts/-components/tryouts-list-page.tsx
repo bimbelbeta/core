@@ -74,7 +74,7 @@ export function TryoutsListPage() {
 					/>
 				}
 			>
-				<Typography variant="title">Tryout</Typography>
+				<Typography variant="page">Tryout</Typography>
 			</AdminPageHeader>
 
 			<AdminPageContent>

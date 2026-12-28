@@ -108,7 +108,7 @@ function SearchProgramResults({
 				aria-label={`Hapus program studi ${prog.name} dari semua universitas`}
 				onClick={() => onRequestDelete({ id: prog.id, name: prog.name })}
 			>
-				<TrashIcon className="size-4" />
+				<TrashIcon />
 			</Button>
 		</Item>
 	));

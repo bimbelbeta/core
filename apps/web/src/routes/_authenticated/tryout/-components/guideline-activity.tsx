@@ -1,5 +1,5 @@
 import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
@@ -14,17 +14,17 @@ export function GuidelineActivity({ level }: { level: TryoutLevel }) {
 				to="/tryout"
 				search={{ level, tab: "daftar" }}
 				resetScroll={false}
-				className="border-secondary-500 bg-secondary-100 hover:border-secondary-700 flex min-h-21.5 w-full items-center justify-between gap-4 rounded-xl border-2 px-5 py-4 transition duration-150 ease-(--ease-out) active:scale-99 sm:px-7"
+				className="border-secondary-500 bg-secondary-100 hover:border-secondary-700 flex min-h-21.5 w-full items-center justify-between gap-4 rounded-xl border p-4 transition duration-150 ease-(--ease-out) active:scale-99 sm:px-5"
 			>
-				<Typography variant="subtitle1" tone="accent" as="span">
+				<Typography variant="section" tone="accent" as="span">
 					Mulai tryout sekarang
 				</Typography>
 				<span className="bg-secondary-700 flex size-10 shrink-0 items-center justify-center rounded-lg text-white shadow-xs">
-					<ArrowUpRightIcon className="size-5" weight="bold" />
+					<ArrowRightIcon className="size-4" weight="bold" />
 				</span>
 			</Link>
 			<section className="flex flex-col gap-4">
-				<Typography variant="subtitle2">Petunjuk pengerjaan tryout</Typography>
+				<Typography variant="section">Petunjuk pengerjaan tryout</Typography>
 				<div className="grid gap-4 md:grid-cols-2">
 					<GuidelineCard
 						title="Aturan pengerjaan"
@@ -50,8 +50,8 @@ export function GuidelineActivity({ level }: { level: TryoutLevel }) {
 						]}
 					/>
 				</div>
-				<div className="bg-primary-600 rounded-xl px-6 py-4.5 text-center">
-					<Typography variant="subtitle3" tone="inverse">
+				<div className="bg-primary-600 rounded-xl px-4 py-4 text-center sm:px-5">
+					<Typography variant="card" tone="inverse">
 						Siap? Yuk mulai tryoutnya! Semangat!
 					</Typography>
 				</div>
@@ -63,12 +63,12 @@ export function GuidelineActivity({ level }: { level: TryoutLevel }) {
 function GuidelineCard({ title, tone, items }: { title: string; tone: "primary" | "secondary"; items: string[] }) {
 	return (
 		<Card variant="flush">
-			<div className={cn("px-5 py-3.5", tone === "primary" ? "bg-primary-600" : "bg-secondary-700")}>
-				<Typography variant="subtitle3" tone="inverse">
+			<div className={cn("px-4 py-3 sm:px-5", tone === "primary" ? "bg-primary-600" : "bg-secondary-700")}>
+				<Typography variant="card" tone="inverse">
 					{title}
 				</Typography>
 			</div>
-			<ul className="flex flex-col gap-3 p-5">
+			<ul className="flex flex-col gap-3 p-4 sm:p-5">
 				{items.map((item) => (
 					<li key={item} className="flex gap-3">
 						<span

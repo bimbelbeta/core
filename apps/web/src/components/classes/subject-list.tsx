@@ -4,7 +4,7 @@ import { SubjectCard } from "./subject-card";
 
 export function SubjectList({ items, category }: { items: SubjectListItem[]; category?: SubjectCategory }) {
 	return (
-		<div className="space-y-3.5">
+		<div className="space-y-3">
 			{items.map((item) => (
 				<SubjectCard key={item.id} subject={item} category={category} />
 			))}
