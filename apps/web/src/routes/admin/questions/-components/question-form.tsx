@@ -1,20 +1,13 @@
 import type { QuestionType } from "@bimbelbeta/contract/common/enums";
-import { ClipboardTextIcon, CopyIcon } from "@phosphor-icons/react";
+import { ClipboardTextIcon, CopyIcon, EyeIcon } from "@phosphor-icons/react";
 import { type } from "arktype";
-import { useState } from "react";
-import {
-	AdminBackButton,
-	AdminPageContent,
-	AdminPageHeader,
-	AdminPageRoot,
-	AdminSection,
-} from "@/components/admin/admin-page";
+import { useRef, useState } from "react";
+import { AdminSection } from "@/components/admin/admin-page";
 import { UnsavedChangesDialog, UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
 import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
 import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { DialogBody, DialogFooter } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +21,8 @@ import type { BodyOutputs } from "@/lib/orpc";
 import { useSaveQuestion } from "../-hooks/use-save-question";
 import { parseQuestionSnapshot, serializeQuestionSnapshot } from "../-utils/question-clipboard";
 import { ChoicesEditor } from "./choices-editor";
+import { QuestionFormLayout } from "./question-form-layout";
+import { QuestionPreviewDialog } from "./question-preview-dialog";
 import { QuestionTypeSwitcher } from "./question-type-switcher";
 import { CHOICE_CODES } from "./types";
 import type { Choice } from "./types";
@@ -123,49 +118,6 @@ function AnswerEditorSection({
 	);
 }
 
-function QuestionFormLayout({
-	questionId,
-	inDialog,
-	onBack,
-	actions,
-	children,
-}: {
-	questionId?: number;
-	inDialog?: boolean;
-	onBack: () => void;
-	actions: React.ReactNode;
-	children: React.ReactNode;
-}) {
-	if (inDialog) {
-		return (
-			<>
-				<DialogBody variant="plain">{children}</DialogBody>
-				<DialogFooter className="flex-row flex-wrap *:flex-1 max-sm:*:data-[slot=action-error]:order-first max-sm:*:data-[slot=action-error]:basis-full sm:*:flex-none">
-					{actions}
-				</DialogFooter>
-			</>
-		);
-	}
-
-	return (
-		<AdminPageRoot className="max-w-none sm:gap-5">
-			<AdminPageHeader actions={actions}>
-				<AdminBackButton onClick={onBack}>{questionId ? "Kembali ke soal" : "Kembali ke bank soal"}</AdminBackButton>
-				<Typography variant="title" weight="bold">
-					{questionId ? `Edit soal #${questionId}` : "Buat soal"}
-				</Typography>
-				{!questionId && (
-					<Typography variant="body" tone="muted">
-						Soal baru masuk ke bank soal.
-					</Typography>
-				)}
-			</AdminPageHeader>
-
-			<AdminPageContent>{children}</AdminPageContent>
-		</AdminPageRoot>
-	);
-}
-
 function keepSingleCorrect(choices: Choice[]) {
 	const firstCorrectId = choices.find((choice) => choice.isCorrect)?.id;
 	return choices.map((choice) => ({ ...choice, isCorrect: choice.id === firstCorrectId }));
@@ -184,6 +136,8 @@ export function QuestionForm({
 	const [choices, setChoices] = useState<Choice[]>(initialChoices);
 
 	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+	const previewButtonRef = useRef<HTMLButtonElement>(null);
 	const [invalidChoiceAttempts, setInvalidChoiceAttempts] = useState(0);
 	const [isContentUploading, setIsContentUploading] = useState(false);
 	const [isDiscussionUploading, setIsDiscussionUploading] = useState(false);
@@ -361,6 +315,16 @@ export function QuestionForm({
 				<>
 					<ActionError error={question ? updateMutation.error : createMutation.error} />
 					{isUploadingImages && <span className="text-muted-foreground text-xs">Menunggu unggahan gambar...</span>}
+					<Button
+						ref={previewButtonRef}
+						type="button"
+						variant="outline"
+						size="xs"
+						icon={<EyeIcon />}
+						onClick={() => setIsPreviewOpen(true)}
+					>
+						Lihat sebagai siswa
+					</Button>
 					<Button type="button" variant="outline" size="xs" onClick={handleCancel}>
 						Batal
 					</Button>
@@ -374,6 +338,12 @@ export function QuestionForm({
 		>
 			<UnsavedChangesGuard hasChanges={hasChanges} />
 			<UnsavedChangesDialog open={isDiscardOpen} onKeepEditing={() => setIsDiscardOpen(false)} onDiscard={onCancel} />
+			<QuestionPreviewDialog
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+				triggerRef={previewButtonRef}
+				question={{ type: questionType, choices, ...form.state.values }}
+			/>
 			{subtestId !== undefined && unattachedQuestionId !== undefined && (
 				<UnattachedQuestionDialog
 					questionId={unattachedQuestionId}

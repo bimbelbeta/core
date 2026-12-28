@@ -11,7 +11,7 @@ import { QuestionGridToggle } from "./question-grid";
 
 const ONE_MINUTE_MS = 60_000;
 
-function SubtestCountdownBadge() {
+export function SubtestCountdownBadge({ compact = false }: { compact?: boolean }) {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
 	const { data } = useQuery(
@@ -29,7 +29,7 @@ function SubtestCountdownBadge() {
 			size={compact ? "xl" : "lg"}
 			variant={remainingMs <= ONE_MINUTE_MS ? "danger" : remainingMs <= 5 * ONE_MINUTE_MS ? "warning" : "outline"}
 		>
-			Sisa waktu:
+			<span className={compact ? "sr-only" : undefined}>Sisa waktu:</span>
 			<span className="font-semibold tabular-nums">
 				{hours}:{minutes}:{seconds}
 			</span>
