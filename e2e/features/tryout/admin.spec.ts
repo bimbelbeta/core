@@ -40,6 +40,9 @@ test.describe("authoring", () => {
 		await expect(page.getByRole("link", { name: "Ibu kota Jawa Barat adalah" })).toBeVisible();
 
 		await page.getByRole("button", { name: "Terbitkan tryout" }).click();
+		const publishWarning = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+		await expect(publishWarning.getByText("Belum ada pembahasan")).toBeVisible();
+		await publishWarning.getByRole("button", { name: "Terbitkan tetap" }).click();
 		await expect(page.getByRole("button", { name: "Terbitkan tryout" })).toBeHidden();
 
 		const studentContext = await browser.newContext({

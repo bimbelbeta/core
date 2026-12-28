@@ -11,6 +11,10 @@ const list = admin.admin.tryout.list.handler(async ({ input }) => tryoutService.
 
 const find = admin.admin.tryout.find.handler(async ({ input }) => tryoutService.getTryoutForAdmin(input));
 
+const publishCheck = admin.admin.tryout.publishCheck.handler(async ({ input }) =>
+	tryoutService.getPublishWarnings(input),
+);
+
 const update = admin.admin.tryout.update.handler(async ({ input }) => tryoutService.updateTryout(input));
 
 const remove = admin.admin.tryout.remove.handler(async ({ input }) => tryoutService.removeTryout(input));
@@ -88,6 +92,7 @@ export const adminTryoutRouter = {
 	duplicate,
 	list,
 	find,
+	publishCheck,
 	update,
 	remove,
 	listAccessCodes,

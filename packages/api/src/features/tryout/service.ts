@@ -13,6 +13,7 @@ import { matchSubjectByName } from "@/features/subject/domain";
 import { createSubjectRepository } from "@/features/subject/repository";
 import type { SubjectRepository } from "@/features/subject/repository";
 import { readTiptapContent } from "@/lib/content-utils";
+import type { TiptapDocument } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import {
 	buildDateIdCursorPage,
@@ -271,6 +272,32 @@ async function applyTimelineMutations(
 	});
 }
 
+type DocumentNode = TiptapDocument["content"][number];
+
+function flattenNodes(nodes: DocumentNode[]): DocumentNode[] {
+	return nodes.flatMap((node) => [node, ...flattenNodes(node.content ?? [])]);
+}
+
+function getImageUrls({ type, attrs }: DocumentNode) {
+	if (type !== "image" || typeof attrs !== "object" || attrs === null || !("src" in attrs)) return [];
+	return typeof attrs.src === "string" ? [attrs.src] : [];
+}
+
+function isFormula({ type, attrs }: DocumentNode) {
+	if (type !== "inlineMath" && type !== "blockMath") return false;
+	if (typeof attrs !== "object" || attrs === null || !("latex" in attrs)) return false;
+	return typeof attrs.latex === "string" && attrs.latex.trim() !== "";
+}
+
+function isVisibleNode(node: DocumentNode) {
+	return node.type === "image" || Boolean(node.text?.trim()) || isFormula(node);
+}
+
+function hasDuplicateChoices(choices: { content: string }[]) {
+	const texts = choices.map((choice) => choice.content.trim().replaceAll(/\s+/g, " ").toLowerCase());
+	return new Set(texts).size < texts.length;
+}
+
 export function createTryoutService({
 	tryoutRepository,
 	subjectRepository,
@@ -445,6 +472,38 @@ export function createTryoutService({
 			return {
 				tryout: tryoutData,
 				subtests: subtestsData,
+			};
+		},
+
+		/** TL;DR: images can only be checked by a browser, so every question that uses one is returned with its URLs. */
+		async getPublishWarnings(input: { id: number }) {
+			const tryoutData = await tryoutRepository.getTryoutWithQuestionsById(input.id);
+			if (!tryoutData) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
+
+			return {
+				questions: tryoutData.subtests.flatMap((subtest) =>
+					subtest.questions.flatMap(({ question }, index) => {
+						if (!question) return [];
+						const content = flattenNodes(readTiptapContent(question.contentJson, question.content).content);
+						const discussion = flattenNodes(readTiptapContent(question.discussionJson, question.discussion).content);
+						const problems = [
+							...(discussion.some(isVisibleNode) ? [] : ["missingDiscussion" as const]),
+							...(hasDuplicateChoices(question.choices) ? ["duplicateChoices" as const] : []),
+						];
+						const imageUrls = Array.from(new Set([...content, ...discussion].flatMap(getImageUrls)));
+						if (problems.length === 0 && imageUrls.length === 0) return [];
+						return [
+							{
+								id: question.id,
+								subtestId: subtest.id,
+								subtestName: subtest.name,
+								position: index + 1,
+								problems,
+								imageUrls,
+							},
+						];
+					}),
+				),
 			};
 		},
 

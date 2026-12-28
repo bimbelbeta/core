@@ -225,6 +225,31 @@ export function createTryoutRepository(client: DbClient) {
 		});
 	}
 
+	async function getTryoutWithQuestionsById(id: number) {
+		return client.query.tryout.findFirst({
+			columns: { id: true },
+			where: { id: { eq: id } },
+			with: {
+				subtests: {
+					columns: { id: true, name: true },
+					orderBy: (subtests, { asc }) => [asc(subtests.order)],
+					with: {
+						questions: {
+							columns: {},
+							orderBy: (links, { asc }) => [asc(links.order), asc(links.questionId)],
+							with: {
+								question: {
+									columns: { id: true, content: true, contentJson: true, discussion: true, discussionJson: true },
+									with: { choices: { columns: { content: true } } },
+								},
+							},
+						},
+					},
+				},
+			},
+		});
+	}
+
 	async function getTryoutPreviewById(id: number) {
 		const [[tryoutRow], subtests] = await Promise.all([
 			client
@@ -1688,6 +1713,7 @@ export function createTryoutRepository(client: DbClient) {
 	return {
 		getTryoutById,
 		getTryoutWithSubtestsById,
+		getTryoutWithQuestionsById,
 		getTryoutPreviewById,
 		getTryoutsForMember,
 		getActiveAttemptsByUserId,

@@ -169,6 +169,24 @@ export const adminTryoutContract = {
 		.route({ path: "/admin/tryouts/{id}", method: "GET", tags: ["Admin - Tryouts"] })
 		.input(type({ id: "number" }))
 		.output(type({ tryout: TryoutSchema, subtests: TryoutSubtestSchema.array() })),
+	publishCheck: oc
+		.route({ path: "/admin/tryouts/{id}/publish-check", method: "GET", tags: ["Admin - Tryouts"] })
+		.input(type({ id: "number" }))
+		.output(
+			type({
+				questions: type(
+					{
+						id: "number",
+						subtestId: "number",
+						subtestName: "string",
+						position: "number",
+						problems: "('missingDiscussion' | 'duplicateChoices')[]",
+						imageUrls: "string[]",
+					},
+					"[]",
+				),
+			}),
+		),
 	update: oc
 		.route({ path: "/admin/tryouts/{id}", method: "PATCH", tags: ["Admin - Tryouts"] })
 		.input(TryoutUpdateInputSchema)

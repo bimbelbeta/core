@@ -31,6 +31,8 @@ const searchSchema = type({
 	"tab?": type.enumerated(...TRYOUT_TABS),
 	"subtest?": "number",
 	"question?": "number | 'new'",
+	/** The question was opened from the publish check, so closing it runs the check again. */
+	"fromPublishCheck?": "boolean",
 	"search?": "string",
 	"status?": AttemptStatusFilterSchema,
 	"user?": "string",
