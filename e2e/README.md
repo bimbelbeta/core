@@ -46,6 +46,7 @@ e2e/
   tsconfig.json
   fixtures/
     accounts.ts              # Shared URLs, seeded UAT accounts, storageState paths
+    api.ts                   # RPC calls and new student accounts for data.ts builders and specs
     auth.setup.ts            # Signs in via /api/auth/sign-in/email once per role
   features/
     <feature>/               # Matches packages/api/src/features/<feature>/

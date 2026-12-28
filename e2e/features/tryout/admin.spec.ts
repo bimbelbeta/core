@@ -1,5 +1,69 @@
 import { expect, test } from "@playwright/test";
+import { E2E_WEB_URL, STORAGE_STATE_PATHS } from "../../fixtures/accounts";
 import { createSubtestWithQuestions } from "./data";
+
+test.describe("authoring", () => {
+	test("publishes a tryout built from scratch that a student can take and get graded on", async ({ page, browser }) => {
+		const title = `Tryout baru ${Date.now()}`;
+
+		await page.goto("/admin/tryouts");
+		await page.getByRole("button", { name: "Tambah tryout" }).click();
+		const tryoutDialog = page.getByRole("dialog", { name: "Tambah tryout" });
+		await tryoutDialog.getByLabel("Judul").fill(title);
+		await tryoutDialog.getByRole("button", { name: "Tambah tryout" }).click();
+		await expect(tryoutDialog).toBeHidden();
+		await page.getByRole("link", { name: title }).click();
+
+		await page.getByRole("tab", { name: "Subtest" }).click();
+		await page.getByRole("button", { name: "Buat subtest pertama" }).click();
+		const subtestDialog = page.getByRole("dialog", { name: "Tambah subtest" });
+		await subtestDialog.getByLabel("Nama").fill("Penalaran baru");
+		await subtestDialog.getByRole("button", { name: "Tambah subtest" }).click();
+		await expect(subtestDialog).toBeHidden();
+		await page.getByRole("link", { name: "Penalaran baru" }).click();
+
+		await page.getByRole("link", { name: "Buat soal" }).click();
+		const questionDialog = page.getByRole("dialog", { name: "Buat soal" });
+		await questionDialog.getByRole("textbox", { name: "Konten soal" }).fill("Ibu kota Jawa Barat adalah");
+		for (const [code, city] of Object.entries({
+			A: "Semarang",
+			B: "Bandung",
+			C: "Surabaya",
+			D: "Serang",
+			E: "Medan",
+		})) {
+			await questionDialog.getByRole("textbox", { name: `Pilihan ${code}` }).fill(city);
+		}
+		await questionDialog.getByRole("checkbox", { name: "Jawaban benar" }).nth(1).click();
+		await questionDialog.getByRole("button", { name: "Simpan soal" }).click();
+		await expect(questionDialog).toBeHidden();
+		await expect(page.getByRole("link", { name: "Ibu kota Jawa Barat adalah" })).toBeVisible();
+
+		await page.getByRole("button", { name: "Terbitkan tryout" }).click();
+		await expect(page.getByRole("button", { name: "Terbitkan tryout" })).toBeHidden();
+
+		const studentContext = await browser.newContext({
+			baseURL: E2E_WEB_URL,
+			storageState: STORAGE_STATE_PATHS.student,
+		});
+		const studentPage = await studentContext.newPage();
+		await studentPage.goto("/tryout?level=utbk&tab=daftar");
+		await studentPage
+			.getByRole("article")
+			.filter({ hasText: title })
+			.getByRole("button", { name: "Kerjakan tryout" })
+			.click();
+		await studentPage.getByRole("button", { name: "Mulai", exact: true }).click();
+		await studentPage.getByRole("alertdialog").getByRole("button", { name: "Mulai sekarang" }).click();
+		await expect(studentPage.getByText("Ibu kota Jawa Barat adalah")).toBeVisible();
+		await studentPage.getByRole("radio", { name: "Bandung" }).click();
+		await studentPage.getByRole("button", { name: "Selesai" }).click();
+		await studentPage.getByRole("button", { name: "Ya, selesaikan" }).click();
+		await expect(studentPage).toHaveURL(/\/tryout\/results\/\d+/);
+		await expect(studentPage.getByRole("row", { name: "Penalaran baru 1.000" })).toBeVisible();
+		await studentContext.close();
+	});
+});
 
 test.describe("subtest questions", () => {
 	test("removes a selected range, and keeps the selection when the removal fails", async ({ page }) => {
