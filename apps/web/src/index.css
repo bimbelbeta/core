@@ -110,6 +110,11 @@
 	* {
 		@apply border-border outline-ring/50 text-pretty;
 	}
+	/* text-pretty also turns wrapping back on, which breaks KaTeX's one-line boxes. */
+	.katex,
+	.katex * {
+		text-wrap: inherit;
+	}
 	html {
 		scrollbar-gutter: stable;
 		-webkit-tap-highlight-color: transparent;

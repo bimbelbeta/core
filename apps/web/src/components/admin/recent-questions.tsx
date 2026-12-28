@@ -10,11 +10,11 @@ import {
 	AdminTableRoot,
 	AdminTableRow,
 } from "@/components/admin/admin-table";
+import { TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
 import { Button } from "@/components/ui/button";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Typography } from "@/components/ui/typography";
-import { extractTextFromTiptap } from "@/lib/content-text";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
@@ -76,7 +76,7 @@ export function RecentQuestions() {
 												params={{ questionId: question.id.toString() }}
 												className={cn(tableRowLinkClass, "line-clamp-2")}
 											>
-												{extractTextFromTiptap(question.content) || "(Konten kosong)"}
+												<TiptapTextPreview content={question.content} fallback="(Konten kosong)" />
 											</Link>
 										}
 										subtitle={

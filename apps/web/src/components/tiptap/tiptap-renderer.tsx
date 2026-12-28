@@ -1,6 +1,16 @@
+import { Fragment, lazy, Suspense } from "react";
 import type { ReactNode } from "react";
+import { getTiptapTextParts } from "@/lib/content-text";
+import { cn } from "@/lib/utils";
 import { TiptapImage } from "./tiptap-image";
 import "./tiptap-styles.css";
+
+/** Shows the LaTeX source when KaTeX cannot be downloaded, so a dropped connection never breaks an exam page. */
+const TiptapFormula = lazy(() =>
+	import("./tiptap-formula").catch(() => ({
+		default: ({ latex }: { latex: string; isBlock: boolean }) => <>{latex}</>,
+	})),
+);
 
 const SAFE_LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
 const TEXT_ALIGNMENTS = ["left", "center", "right", "justify"] as const;
@@ -22,6 +32,26 @@ export function TiptapRenderer({ content, className }: TiptapRendererProps) {
 			</div>
 		</div>
 	);
+}
+
+/** One run of text for headings and lists, with real formulas instead of their LaTeX source. */
+export function TiptapTextPreview({ content, fallback }: { content: unknown; fallback: ReactNode }) {
+	const parts = getTiptapTextParts(content);
+	if (parts.every((part) => part.value.trim() === "")) return fallback;
+
+	return parts.map(({ type, value }, index) => (
+		// eslint-disable-next-line react/no-array-index-key -- parts have no id and never reorder
+		<Fragment key={index}>
+			{index > 0 && " "}
+			{type === "text" ? (
+				value
+			) : (
+				<Suspense fallback={value}>
+					<TiptapFormula latex={value} isBlock={false} />
+				</Suspense>
+			)}
+		</Fragment>
+	));
 }
 
 function isJson(value: unknown): value is Json {
@@ -130,6 +160,24 @@ function TiptapNode({ node }: { node: unknown }): ReactNode {
 					<TiptapImage attrs={attrs} />
 				</div>
 			);
+		case "inlineMath":
+		case "blockMath": {
+			const isBlock = node.type === "blockMath";
+			return (
+				<Suspense
+					fallback={
+						<span
+							className={cn(
+								"animate-pulse rounded-md bg-neutral-200",
+								isBlock ? "my-4 block h-12" : "inline-block h-4 w-12 align-middle",
+							)}
+						/>
+					}
+				>
+					<TiptapFormula latex={typeof attrs.latex === "string" ? attrs.latex : ""} isBlock={isBlock} />
+				</Suspense>
+			);
+		}
 		default:
 			return <TiptapChildren node={node} />;
 	}

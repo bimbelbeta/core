@@ -8,10 +8,10 @@ import {
 	AdminRowLinkItem,
 } from "@/components/admin/admin-row-actions";
 import { AdminTableActionsCell, AdminTableCell, AdminTableRow } from "@/components/admin/admin-table";
+import { TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
-import { extractTextFromTiptap } from "@/lib/content-text";
 import { formatDateMedium } from "@/lib/format-date";
 import { orpc } from "@/lib/orpc";
 import type { BodyOutputs } from "@/lib/orpc";
@@ -23,7 +23,6 @@ type QuestionListItem = BodyOutputs["admin"]["tryout"]["questions"]["list"]["ite
 export function QuestionRow({ question }: { question: QuestionListItem }) {
 	const queryClient = useQueryClient();
 	const [deleteOpen, setDeleteOpen] = useState(false);
-	const contentPreview = extractTextFromTiptap(question.content);
 
 	const deleteMutation = useMutation(
 		orpc.admin.tryout.questions.remove.mutationOptions({
@@ -46,7 +45,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 							params={{ questionId: question.id.toString() }}
 							className={cn(tableRowLinkClass, "line-clamp-2")}
 						>
-							{contentPreview || "(Konten kosong)"}
+							<TiptapTextPreview content={question.content} fallback="(Konten kosong)" />
 						</Link>
 					}
 					subtitle={

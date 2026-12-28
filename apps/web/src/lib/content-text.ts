@@ -2,34 +2,33 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/**
- * Extracts plain text from a Tiptap/ProseMirror document or HTML string.
- * Handles both JSON document objects and raw HTML strings.
- */
+type TextPart = { type: "text" | "latex"; value: string };
+
+/** Splits a Tiptap document, or an HTML string, into its text and formulas in reading order. */
+export function getTiptapTextParts(content: unknown): TextPart[] {
+	if (typeof content === "string") return [{ type: "text", value: content.replaceAll(/<[^>]*>/g, " ") }];
+	if (typeof content === "number" || typeof content === "boolean") return [{ type: "text", value: String(content) }];
+
+	const parts: TextPart[] = [];
+	const collect = (node: unknown) => {
+		if (typeof node === "string") parts.push({ type: "text", value: node });
+		if (!isRecord(node)) return;
+		if (typeof node.text === "string") parts.push({ type: "text", value: node.text });
+		if ((node.type === "inlineMath" || node.type === "blockMath") && isRecord(node.attrs)) {
+			if (typeof node.attrs.latex === "string") parts.push({ type: "latex", value: node.attrs.latex });
+		}
+		if (Array.isArray(node.content)) node.content.forEach(collect);
+	};
+	collect(content);
+	return parts;
+}
+
+/** The plain text of a Tiptap document or HTML string. A formula counts as its LaTeX source. */
 export function extractTextFromTiptap(content: unknown): string {
-	if (typeof content === "string") {
-		return content.replaceAll(/<[^>]*>/g, " ").trim();
-	}
-	if (typeof content === "object" && content !== null) {
-		const text: string[] = [];
-		const extract = (node: unknown) => {
-			if (typeof node === "string") {
-				text.push(node);
-			} else if (typeof node === "object" && node !== null) {
-				if ("text" in node && typeof node.text === "string") {
-					text.push(node.text);
-				}
-				if ("content" in node && Array.isArray(node.content)) {
-					for (const child of node.content) {
-						extract(child);
-					}
-				}
-			}
-		};
-		extract(content);
-		return text.join(" ").trim();
-	}
-	return typeof content === "number" || typeof content === "boolean" ? String(content) : "";
+	return getTiptapTextParts(content)
+		.map((part) => part.value)
+		.join(" ")
+		.trim();
 }
 
 export function hasTiptapImage(node: unknown): boolean {

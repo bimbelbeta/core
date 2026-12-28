@@ -53,6 +53,8 @@ import { compressImage } from "./image-compression";
 import type { CompressImageResult } from "./image-compression";
 import { ImageGalleryDialog } from "./image-gallery-dialog";
 import { normalizeImageUrl, probeImageUrl } from "./image-url";
+import { FormulaPopover } from "./tiptap-formula-popover";
+import katexCss from "katex/dist/katex.min.css?url";
 import "./tiptap-styles.css";
 
 interface TiptapSimpleEditorProps {
@@ -682,6 +684,7 @@ function selectToolbarState({ editor }: { editor: Editor }) {
 		underline: editor.isActive("underline"),
 		highlight: editor.isActive("highlight"),
 		link: editor.isActive("link"),
+		formula: editor.isActive("inlineMath") || editor.isActive("blockMath"),
 		superscript: editor.isActive("superscript"),
 		subscript: editor.isActive("subscript"),
 		alignment: ALIGNMENTS.find((item) => editor.isActive({ textAlign: item.value }))?.value,
@@ -847,6 +850,7 @@ function EditorToolbar({
 
 			<ToolbarSeparator />
 
+			<FormulaPopover editor={editor} isActive={state.formula} />
 			<ImagePopover editor={editor} onUploadStart={onUploadStart} onUploadEnd={onUploadEnd} />
 			<ImageGalleryDialog editor={editor} />
 
@@ -1122,6 +1126,7 @@ export default function TiptapSimpleEditor({
 
 	return (
 		<div className="flex flex-col gap-2">
+			<link rel="stylesheet" href={katexCss} precedence="default" />
 			{FEATURE_FLAGS.directImageUpload && showUploadInfo && (
 				<Alert variant="info">
 					<InfoIcon />
