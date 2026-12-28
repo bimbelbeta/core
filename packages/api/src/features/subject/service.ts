@@ -53,6 +53,12 @@ function classNotFound() {
 	return new DomainError("NOT_FOUND", "Kelas tidak ditemukan");
 }
 
+function assertShortNameFree(owner: { id: number } | undefined, shortName: string, id?: number) {
+	if (owner && owner.id !== id) {
+		throw new DomainError("BAD_REQUEST", `Singkatan "${shortName}" sudah dipakai kelas lain. Gunakan singkatan lain.`);
+	}
+}
+
 export function createSubjectService({ subjectRepository, questionRepository }: SubjectServiceDependencies) {
 	return {
 		async getSubjects(input: MemberListInput | undefined, caller: Session["user"]) {
@@ -220,6 +226,8 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 				if (!result.valid) throw new DomainError("BAD_REQUEST", result.message);
 			}
 
+			assertShortNameFree(await subjectRepository.getSubjectIdByShortName(input.shortName), input.shortName);
+
 			const created = await subjectRepository.createSubject({
 				name: input.name,
 				shortName: input.shortName,
@@ -250,6 +258,11 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 					const result = validateGradeLevel(category, gradeLevel);
 					if (!result.valid) throw new DomainError("BAD_REQUEST", result.message);
 				}
+			}
+
+			if (input.shortName !== undefined) {
+				const owner = await subjectRepository.getSubjectIdByShortName(input.shortName);
+				assertShortNameFree(owner, input.shortName, input.id);
 			}
 
 			const updateData: SubjectChanges = {

@@ -19,7 +19,7 @@ ADR 0003 established fixed file names per feature in `packages/api/src/features/
   - `data.ts` — API/DB precondition builders (never UI clicks)
 - **High-value tests only.** Because every Playwright spec costs CI/CD minutes, only critical cross-stack journeys belong in `e2e/` (no copy checks, static pages, styling tweaks, validation matrices, or logic already covered by API integration tests/oracles). See `docs/agents/testing.md`.
 - Sub-features (e.g. choices, answers, rankings, access codes) are grouped as `test.describe("<sub-feature>", ...)` blocks inside the matching fixed file — never as new files.
-- Shared cross-feature auth setup and account constants live in `e2e/fixtures/` (`accounts.ts`, `auth.setup.ts`).
+- Shared cross-feature auth setup, account constants, and API calls live in `e2e/fixtures/` (`accounts.ts`, `api.ts`, `auth.setup.ts`).
 - Playwright projects match the fixed filenames directly:
   - `setup` → `fixtures/auth.setup.ts`
   - `public` → `features/*/public.spec.ts`

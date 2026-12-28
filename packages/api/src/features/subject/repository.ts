@@ -289,6 +289,15 @@ export function createSubjectRepository(client: DbClient) {
 		});
 	}
 
+	async function getSubjectIdByShortName(shortName: string): Promise<{ id: number } | undefined> {
+		const [row] = await client
+			.select({ id: subject.id })
+			.from(subject)
+			.where(eq(subject.shortName, shortName))
+			.limit(1);
+		return row;
+	}
+
 	async function getSubjectCategoryById(
 		subjectId: number,
 	): Promise<{ category: SubjectRow["category"]; gradeLevel: SubjectRow["gradeLevel"] } | undefined> {
@@ -419,6 +428,7 @@ export function createSubjectRepository(client: DbClient) {
 		updateSubject,
 		deleteSubject,
 		updateSubjectOrders,
+		getSubjectIdByShortName,
 		getSubjectCategoryById,
 		getRecentViewsByUserId,
 		deleteRecentView,

@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { STORAGE_STATE_PATHS } from "../../fixtures/accounts";
+import { createPublishedTryout } from "./data";
 
 const TRYOUT_TITLE = "Tryout TKA SMP 2025";
 const FAST_DEVICE_CLOCK_MS = 20 * 60 * 1000;
@@ -67,5 +69,41 @@ test.describe("attempt lifecycle", () => {
 
 		await page.goto("/tryout?level=tka&tab=ranking");
 		await expect(page.getByText("Bimo Siswa UAT").first()).toBeVisible();
+	});
+
+	test("submits the answers when time runs out and lets the student finish the next subtest", async ({
+		page,
+		playwright,
+	}) => {
+		// The server owns the deadline, so this waits out the shortest subtest the app allows: 1 minute.
+		test.setTimeout(120_000);
+		const admin = await playwright.request.newContext({ storageState: STORAGE_STATE_PATHS.superadmin });
+		const tryoutId = await createPublishedTryout(admin, "Tryout waktu habis", [
+			{ name: "Subtest singkat", duration: 1, questionTexts: ["Soal sebelum waktu habis"] },
+			{ name: "Subtest lanjutan", duration: 10, questionTexts: ["Soal setelah waktu habis"] },
+		]);
+		await admin.dispose();
+
+		await page.goto(`/tryout/daftar-subtes/${tryoutId}`);
+		await page.getByRole("button", { name: "Mulai", exact: true }).click();
+		await page.getByRole("alertdialog").getByRole("button", { name: "Mulai sekarang" }).click();
+		await expect(page.getByText("Soal sebelum waktu habis")).toBeVisible();
+		await page.getByRole("textbox", { name: "Jawaban" }).fill("1");
+		await expect(page.getByText("Tersimpan", { exact: true })).toBeVisible();
+
+		const timeUpDialog = page.getByRole("alertdialog").filter({ hasText: "Waktu habis" });
+		await expect(timeUpDialog).toBeVisible({ timeout: 75_000 });
+		await timeUpDialog.getByRole("button", { name: "Subtest berikutnya" }).click();
+		await page.getByRole("button", { name: "Mulai sekarang" }).click();
+
+		await expect(page.getByText("Soal setelah waktu habis")).toBeVisible();
+		await page.getByRole("textbox", { name: "Jawaban" }).fill("1");
+		await expect(page.getByText("Tersimpan", { exact: true })).toBeVisible();
+		await page.getByRole("button", { name: "Selesai" }).click();
+		await page.getByRole("button", { name: "Ya, selesaikan" }).click();
+
+		await expect(page).toHaveURL(/\/tryout\/results\/\d+/);
+		await expect(page.getByRole("row", { name: "Subtest singkat 1.000" })).toBeVisible();
+		await expect(page.getByRole("row", { name: "Subtest lanjutan 1.000" })).toBeVisible();
 	});
 });
