@@ -100,11 +100,11 @@ function RouteComponent() {
 				</div>
 			</section>
 
-			<ActiveTryoutsSection />
-
 			<TargetUniversityCard />
 
 			<LastClasses />
+
+			<ActiveTryoutsSection />
 		</div>
 	);
 }

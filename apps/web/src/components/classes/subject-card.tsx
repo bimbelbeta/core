@@ -103,9 +103,7 @@ export function SubjectCardSkeleton() {
 
 				<div className="flex shrink-0 flex-col items-end gap-4">
 					<Skeleton className="hidden h-6.5 w-14 sm:block" />
-					<Button size="icon" aria-label="Buka kelas">
-						<ArrowRightIcon />
-					</Button>
+					<Skeleton className="size-10 shrink-0" />
 				</div>
 			</div>
 		</Card>

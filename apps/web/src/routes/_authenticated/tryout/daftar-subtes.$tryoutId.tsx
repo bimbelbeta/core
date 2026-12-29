@@ -311,7 +311,7 @@ function DaftarSubtesSkeleton() {
 					</div>
 					<TargetUniversitySkeletonRow />
 				</div>
-				<div className="flex items-center gap-6">
+				<div className="flex shrink-0 items-center gap-6">
 					<dl className="shrink-0 space-y-2 sm:text-right">
 						<Typography as="dt" variant="caption" tone="muted">
 							Passing grade
@@ -320,7 +320,7 @@ function DaftarSubtesSkeleton() {
 							<Skeleton className="h-5.5 w-12 sm:ml-auto" />
 						</dd>
 					</dl>
-					<Skeleton className="ml-auto h-9 w-28" />
+					<Skeleton className="ml-auto h-9 w-33 shrink-0" />
 				</div>
 			</Card>
 

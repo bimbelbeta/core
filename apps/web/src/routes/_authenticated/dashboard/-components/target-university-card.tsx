@@ -68,10 +68,13 @@ export function TargetUniversityCard() {
 		<section>
 			<div className="mb-4 flex items-center justify-between gap-4">
 				<Typography variant="section">Target PTN</Typography>
-				<Button variant="outline" size="sm" className="shrink-0" onClick={() => setIsDialogOpen(true)}>
-					<PencilSimpleIcon />
-					{isPending || hasTarget ? "Ubah target" : "Pilih target"}
-				</Button>
+				<div className="flex shrink-0 items-center gap-4">
+					{!isPending && averageUtbkScore !== null && <TargetProgressLink className="hidden sm:inline-flex" />}
+					<Button variant="outline" size="sm" className="shrink-0" onClick={() => setIsDialogOpen(true)}>
+						<PencilSimpleIcon />
+						{isPending || hasTarget ? "Ubah target" : "Pilih target"}
+					</Button>
+				</div>
 			</div>
 
 			<Card variant="panel" className="sm:flex-row sm:items-center sm:justify-between">
@@ -90,6 +93,9 @@ export function TargetUniversityCard() {
 								<div className="flex h-4 items-center">
 									<Skeleton className="h-3 w-40 max-w-full" />
 								</div>
+								<div className="flex h-5 items-center sm:hidden">
+									<Skeleton className="h-3.5 w-36" />
+								</div>
 							</>
 						) : (
 							<>
@@ -101,16 +107,7 @@ export function TargetUniversityCard() {
 										? university.name
 										: "Pilih universitas dan program studi untuk membandingkan skormu dengan passing grade."}
 								</Typography>
-								{averageUtbkScore !== null && (
-									<Button
-										variant="link"
-										size="none"
-										render={<Link to="/tryout" search={{ level: "utbk", tab: "hasil" }} />}
-									>
-										Lihat perkembangan
-										<ArrowRightIcon />
-									</Button>
-								)}
+								{averageUtbkScore !== null && <TargetProgressLink className="sm:hidden" />}
 							</>
 						)}
 					</div>
@@ -148,12 +145,27 @@ export function TargetUniversityCard() {
 								</dd>
 							</div>
 						)}
-						{gap !== null && (
+						{(isPending || gap !== null) && (
 							<div className="space-y-2">
-								<Typography as="dt" variant="caption" tone="muted">
-									{gap < 0 ? "Kurang" : "Lebih"}
-								</Typography>
-								<dd className="text-metric tabular-nums">{formatScore(Math.abs(gap))}</dd>
+								{isPending ? (
+									<>
+										<dt className="flex h-4 items-center sm:justify-end">
+											<Skeleton className="h-3 w-12" />
+										</dt>
+										<dd className="text-metric tabular-nums">
+											<Skeleton className="h-5.5 w-12 sm:ml-auto" />
+										</dd>
+									</>
+								) : (
+									gap !== null && (
+										<>
+											<Typography as="dt" variant="caption" tone="muted">
+												{gap < 0 ? "Kurang" : "Lebih"}
+											</Typography>
+											<dd className="text-metric tabular-nums">{formatScore(Math.abs(gap))}</dd>
+										</>
+									)
+								)}
 							</div>
 						)}
 					</dl>
@@ -162,5 +174,19 @@ export function TargetUniversityCard() {
 
 			<TargetSelectionDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
 		</section>
+	);
+}
+
+function TargetProgressLink({ className }: { className: string }) {
+	return (
+		<Button
+			variant="link"
+			size="none"
+			className={className}
+			render={<Link to="/tryout" search={{ level: "utbk", tab: "hasil" }} />}
+		>
+			Lihat perkembangan
+			<ArrowRightIcon />
+		</Button>
 	);
 }
