@@ -1,3 +1,4 @@
+import { EyeIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -11,6 +12,8 @@ import { AdminTableActionsCell, AdminTableCell, AdminTableRow } from "@/componen
 import { prefetchTiptapEditor } from "@/components/tiptap/prefetch-tiptap-editor";
 import { TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { formatDateMedium } from "@/lib/format-date";
@@ -18,12 +21,14 @@ import { orpc } from "@/lib/orpc";
 import type { BodyOutputs } from "@/lib/orpc";
 import { QUESTION_TYPE_SHORT_LABELS } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { QuestionPreviewByIdDialog } from "./question-preview-dialog";
 
 type QuestionListItem = BodyOutputs["admin"]["tryout"]["questions"]["list"]["items"][number];
 
-export function QuestionRow({ question }: { question: QuestionListItem }) {
+export function QuestionRow({ question, selected = false }: { question: QuestionListItem; selected?: boolean }) {
 	const queryClient = useQueryClient();
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+	const [previewOpen, setPreviewOpen] = useState(false);
 
 	const deleteMutation = useMutation(
 		orpc.admin.tryout.questions.remove.mutationOptions({
@@ -37,7 +42,10 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 	);
 
 	return (
-		<AdminTableRow>
+		<AdminTableRow selected={selected}>
+			<AdminTableCell className="relative z-10 w-11">
+				<Checkbox value={question.id.toString()} aria-label={`Pilih soal #${question.id}`} />
+			</AdminTableCell>
 			<AdminTableCell>
 				<TableRowStack
 					title={
@@ -73,6 +81,9 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 			</AdminTableCell>
 			<AdminTableActionsCell>
 				<AdminRowActions label={`Aksi untuk soal ${question.id}`}>
+					<DropdownMenuItem onSelect={() => setPreviewOpen(true)}>
+						<EyeIcon className="size-4" /> Pratinjau soal
+					</DropdownMenuItem>
 					<AdminRowLinkItem
 						render={
 							<Link
@@ -87,6 +98,7 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 					</AdminRowLinkItem>
 					<AdminRowDeleteItem onSelect={() => setIsDeleteDialogOpen(true)}>Hapus soal</AdminRowDeleteItem>
 				</AdminRowActions>
+				<QuestionPreviewByIdDialog questionId={question.id} open={previewOpen} onOpenChange={setPreviewOpen} />
 				<AdminDeleteConfirm
 					open={isDeleteDialogOpen}
 					onOpenChange={setIsDeleteDialogOpen}

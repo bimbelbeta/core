@@ -1,11 +1,15 @@
 import type { QuestionType } from "@bimbelbeta/contract/common/enums";
 import { DesktopIcon, DeviceMobileIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { RefObject } from "react";
+import { ErrorState } from "@/components/shared/error-state";
 import { AnswerPanelView, QuestionExamView, QuestionPanelView } from "@/components/shared/question-exam-view";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { hasTiptapContent } from "@/lib/content-text";
+import { hasTiptapContent, isRecord } from "@/lib/content-text";
+import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { QuestionReviewItem } from "@/routes/_authenticated/tryout/-components/question-review-item";
 import type { Choice } from "./types";
@@ -37,6 +41,55 @@ export function QuestionPreviewDialog({ open, onOpenChange, triggerRef, question
 					<DialogTitle>Pratinjau siswa</DialogTitle>
 				</DialogHeader>
 				<QuestionPreviewBody {...question} />
+			</DialogContent>
+		</Dialog>
+	);
+}
+
+interface QuestionPreviewByIdDialogProps {
+	questionId: number;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}
+
+export function QuestionPreviewByIdDialog({ questionId, open, onOpenChange }: QuestionPreviewByIdDialogProps) {
+	const container = typeof document === "undefined" ? undefined : document.body;
+	const { data, isPending, isLoadingError, error, refetch } = useQuery(
+		orpc.admin.tryout.questions.find.queryOptions({
+			input: { id: questionId },
+			enabled: open,
+		}),
+	);
+
+	return (
+		<Dialog open={open} onOpenChange={onOpenChange} container={container}>
+			<DialogContent size="full" className="sm:max-w-5xl">
+				<DialogHeader>
+					<DialogTitle>Pratinjau soal #{questionId}</DialogTitle>
+				</DialogHeader>
+				{isPending ? (
+					<DialogBody>
+						<div className="mx-auto flex w-full max-w-83 flex-col gap-4 py-4" aria-busy>
+							<Skeleton className="h-5 w-32" />
+							<Skeleton className="h-28 w-full" />
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+						</div>
+					</DialogBody>
+				) : isLoadingError ? (
+					<DialogBody>
+						<ErrorState title="Pratinjau soal gagal dimuat" error={error} onRetry={refetch} />
+					</DialogBody>
+				) : data ? (
+					<QuestionPreviewBody
+						type={data.question.type}
+						choices={data.choices}
+						content={isRecord(data.question.content) ? data.question.content : undefined}
+						discussion={isRecord(data.question.discussion) ? data.question.discussion : undefined}
+						essayCorrectAnswer={data.question.essayCorrectAnswer ?? ""}
+					/>
+				) : null}
 			</DialogContent>
 		</Dialog>
 	);

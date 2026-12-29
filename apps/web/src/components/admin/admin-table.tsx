@@ -169,12 +169,14 @@ export function AdminTableBody({
 interface AdminTableRowProps {
 	children: React.ReactNode;
 	className?: string;
+	selected?: boolean;
 	tone?: "default" | "muted" | "success";
 }
 
-export function AdminTableRow({ children, className, tone = "default" }: AdminTableRowProps) {
+export function AdminTableRow({ children, className, selected, tone = "default" }: AdminTableRowProps) {
 	return (
 		<TableRow
+			data-state={selected ? "selected" : undefined}
 			className={cn(
 				"group hover:bg-muted/70 relative",
 				tone === "muted" && "opacity-50",
