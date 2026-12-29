@@ -27,7 +27,7 @@ function normalizeEssay(answer: string | null) {
 	return answer?.trim().toLowerCase() ?? "";
 }
 
-export function isAnsweredCorrectly(question: ReviewQuestionData) {
+function isAnsweredCorrectly(question: ReviewQuestionData) {
 	const correctChoiceIds = question.choices.filter((choice) => choice.isCorrect).map((choice) => choice.id);
 
 	if (question.type === "essay") {
