@@ -260,21 +260,25 @@ function TryoutCardSkeleton() {
 			<div className="flex flex-col gap-4">
 				<div className="flex items-start justify-between gap-3">
 					<div className="min-w-0 flex-1 space-y-1">
-						<div className="flex h-6 items-center">
-							<Skeleton className="h-4.5 w-3/4" />
+						<div className="flex h-5.25 items-center">
+							<Skeleton className="h-4 w-3/4" />
 						</div>
 						<div className="flex h-4 items-center">
 							<Skeleton className="h-3 w-16" />
 						</div>
 					</div>
-					<Skeleton className="h-6 w-16 shrink-0" />
+					<Skeleton className="h-5.5 w-16 shrink-0" />
 				</div>
 				<Separator />
-				<div className="space-y-1.5 py-0.5">
-					<Skeleton className="h-3.5 w-full" />
-					<Skeleton className="h-3.5 w-2/3" />
+				<div>
+					<div className="flex h-5 items-center">
+						<Skeleton className="h-3.5 w-full" />
+					</div>
+					<div className="flex h-5 items-center">
+						<Skeleton className="h-3.5 w-2/3" />
+					</div>
 				</div>
-				<Skeleton className="h-7 w-36" />
+				<Skeleton className="h-8 w-36" />
 			</div>
 			<Skeleton className="h-10 w-full" />
 		</Card>

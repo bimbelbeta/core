@@ -100,22 +100,32 @@ function RouteComponent() {
 						</BreadcrumbItem>
 						<BreadcrumbSeparator className="[&>svg]:size-5" />
 						<BreadcrumbItem>
-							<Skeleton className="h-4 w-12" />
+							<div className="flex h-5 items-center">
+								<Skeleton className="h-3.5 w-12" />
+							</div>
 						</BreadcrumbItem>
 						<BreadcrumbSeparator className="[&>svg]:size-5" />
 						<BreadcrumbItem>
-							<Skeleton className="h-4 w-32" />
+							<div className="flex h-5 items-center">
+								<Skeleton className="h-3.5 w-32" />
+							</div>
 						</BreadcrumbItem>
 					</BreadcrumbList>
 				</Breadcrumb>
 				<ClassHeaderSkeleton category={category} />
 				{!searchQuery && (
 					<Card variant="panel" aria-hidden>
-						<div className="flex items-center justify-between gap-4">
-							<Skeleton className="h-4 w-28" />
-							<Skeleton className="h-4 w-24" />
+						<div className="flex w-full flex-col gap-1.5">
+							<div className="flex items-center justify-between gap-4">
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-28" />
+								</div>
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-24" />
+								</div>
+							</div>
+							<Skeleton className="h-2 w-full" />
 						</div>
-						<Skeleton className="h-2.5 w-full" />
 					</Card>
 				)}
 				<div className="space-y-3">

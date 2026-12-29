@@ -39,8 +39,10 @@ export function WeakestSubtests({ level }: { level: TryoutLevel }) {
 							className="flex-wrap sm:flex-nowrap"
 							render={<li />}
 						>
-							<div className="flex w-full min-w-0 flex-col gap-2 sm:flex-1">
-								<Skeleton className="h-4 w-48 max-w-full" />
+							<div className="flex w-full min-w-0 flex-col gap-1.5 sm:mr-3 sm:flex-1">
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-48 max-w-full" />
+								</div>
 								<Skeleton className="h-2 w-full" />
 							</div>
 							<div className="flex w-full shrink-0 sm:w-64 sm:justify-end">

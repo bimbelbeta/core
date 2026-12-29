@@ -81,34 +81,49 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 					<Typography variant="page" as="h1">
 						Soal salah
 					</Typography>
-					{questions.length > 0 && (
-						<Typography variant="caption">
-							Soal hilang dari daftar ini setelah kamu menjawabnya benar saat mengerjakan ulang tryout.
-						</Typography>
+					{wrongQuestions.isPending ? (
+						<div className="flex h-4 items-center" aria-hidden>
+							<Skeleton className="h-3 w-72 max-w-full" />
+						</div>
+					) : (
+						questions.length > 0 && (
+							<Typography variant="caption">
+								Soal hilang dari daftar ini setelah kamu menjawabnya benar saat mengerjakan ulang tryout.
+							</Typography>
+						)
 					)}
 				</div>
-				{subtests.length > 0 && (
-					<Select value={subtest} onValueChange={setSubtest}>
-						<SelectTrigger className="w-full sm:w-80 sm:shrink-0" aria-label={`Filter ${unit}`}>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							{options.map((option) => (
-								<SelectItem key={option.value} value={option.value}>
-									{option.label}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+				{wrongQuestions.isPending ? (
+					<Skeleton className="h-9 w-full sm:w-80 sm:shrink-0" aria-hidden />
+				) : (
+					subtests.length > 0 && (
+						<Select value={subtest} onValueChange={setSubtest}>
+							<SelectTrigger className="w-full sm:w-80 sm:shrink-0" aria-label={`Filter ${unit}`}>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								{options.map((option) => (
+									<SelectItem key={option.value} value={option.value}>
+										{option.label}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					)
 				)}
 			</div>
 			{wrongQuestions.isPending ? (
-				<ol className="flex flex-col gap-3" aria-hidden>
-					{Array.from({ length: 4 }).map((_, i) => (
-						// eslint-disable-next-line react/no-array-index-key -- skeleton items
-						<QuestionSkeleton key={i.toString()} number={i + 1} />
-					))}
-				</ol>
+				<section className="flex flex-col gap-3" aria-hidden>
+					<div className="flex h-5 items-center">
+						<Skeleton className="h-4 w-56 max-w-full" />
+					</div>
+					<ol className="flex flex-col gap-3">
+						{Array.from({ length: 4 }).map((_, i) => (
+							// eslint-disable-next-line react/no-array-index-key -- skeleton items
+							<QuestionSkeleton key={i.toString()} number={i + 1} />
+						))}
+					</ol>
+				</section>
 			) : wrongQuestions.isLoadingError ? (
 				<ErrorState title="Soal salah gagal dimuat" error={wrongQuestions.error} onRetry={wrongQuestions.refetch} />
 			) : questions.length === 0 ? (

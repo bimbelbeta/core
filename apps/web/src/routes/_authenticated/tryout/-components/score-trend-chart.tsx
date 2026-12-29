@@ -31,17 +31,24 @@ export function ScoreTrendChart({ level }: { level: TryoutLevel }) {
 
 	return (
 		<figure className="flex flex-col gap-3">
-			{targetScore !== null && (
-				<figcaption className="text-meta flex flex-wrap gap-x-4 gap-y-1 text-neutral-800">
-					<span className="flex items-center gap-1.5">
-						<span className="bg-primary-700 h-0.5 w-4" />
-						Skor kamu
-					</span>
-					<span className="flex items-center gap-1.5">
-						<span className="w-4 border-t-2 border-dashed border-neutral-700" />
-						Target {formatScore(targetScore)}
-					</span>
-				</figcaption>
+			{level === "utbk" && target.isPending ? (
+				<div className="text-meta flex h-4 items-center gap-4" aria-hidden>
+					<Skeleton className="h-3 w-20" />
+					<Skeleton className="h-3 w-24" />
+				</div>
+			) : (
+				targetScore !== null && (
+					<figcaption className="text-meta flex flex-wrap gap-x-4 gap-y-1 text-neutral-800">
+						<span className="flex items-center gap-1.5">
+							<span className="bg-primary-700 h-0.5 w-4" />
+							Skor kamu
+						</span>
+						<span className="flex items-center gap-1.5">
+							<span className="w-4 border-t-2 border-dashed border-neutral-700" />
+							Target {formatScore(targetScore)}
+						</span>
+					</figcaption>
+				)
 			)}
 			<div className="pt-2 pr-4 pl-14">
 				<div className="relative h-44 sm:h-56">

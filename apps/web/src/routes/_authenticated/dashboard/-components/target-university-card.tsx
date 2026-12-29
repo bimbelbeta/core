@@ -84,8 +84,12 @@ export function TargetUniversityCard() {
 					<div className="min-w-0 flex-1 space-y-1">
 						{isPending ? (
 							<>
-								<Skeleton className="h-6 w-56 max-w-full" />
-								<Skeleton className="h-4 w-40 max-w-full" />
+								<div className="flex h-5.25 items-center">
+									<Skeleton className="h-4 w-56 max-w-full" />
+								</div>
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-40 max-w-full" />
+								</div>
 							</>
 						) : (
 							<>
