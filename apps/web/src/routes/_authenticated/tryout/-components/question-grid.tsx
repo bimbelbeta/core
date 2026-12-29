@@ -10,19 +10,29 @@ import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { isAnswered } from "../-utils/answers";
 
-export function QuestionGridToggle({ size }: Pick<ComponentProps<typeof Button>, "size">) {
-	const [isOpen, setIsOpen] = useState(false);
+export function QuestionGridToggle({
+	size,
+	open,
+	onOpenChange,
+}: Pick<ComponentProps<typeof Button>, "size"> & {
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
+}) {
+	const [localOpen, setLocalOpen] = useState(false);
+	const isControlled = open !== undefined && onOpenChange !== undefined;
+	const isOpen = isControlled ? open : localOpen;
+	const handleOpenChange = isControlled ? onOpenChange : setLocalOpen;
 	const { questions } = useExamQuestions();
 
 	if (questions.length === 0) return null;
 
 	return (
-		<Popover open={isOpen} onOpenChange={setIsOpen}>
-			<PopoverTrigger render={<Button size={size} />}>
+		<Popover open={isOpen} onOpenChange={handleOpenChange}>
+			<PopoverTrigger data-exam-grid-trigger={isControlled ? "" : undefined} render={<Button size={size} />}>
 				<ListIcon className="size-5" />
 				Daftar soal
 			</PopoverTrigger>
-			<PopoverContent align="end" className="w-auto">
+			<PopoverContent align="end" data-exam-popover="" className="w-auto">
 				<div className="flex items-center justify-between gap-4">
 					<Typography variant="card">Daftar soal</Typography>
 					<PopoverClose
@@ -34,7 +44,7 @@ export function QuestionGridToggle({ size }: Pick<ComponentProps<typeof Button>,
 				</div>
 				<Separator className="my-3" />
 				<div className="max-h-96 overflow-y-auto overscroll-contain">
-					<QuestionGrid onSelect={() => setIsOpen(false)} />
+					<QuestionGrid onSelect={() => handleOpenChange(false)} />
 				</div>
 			</PopoverContent>
 		</Popover>

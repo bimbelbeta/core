@@ -11,12 +11,18 @@ interface Draft {
 
 interface TryoutStore {
 	currentQuestionId: number | null;
+	isQuestionGridOpen: boolean;
+	isShortcutsOpen: boolean;
 	/** Answers the server has not confirmed yet, by question id. Confirmed answers live in the `tryout.find` query. */
 	drafts: Record<number, Draft>;
 	/** Why the server refused an answer, by question id, until the student answers that question again. */
 	rejections: Record<number, string>;
 
 	setCurrentQuestionId: (questionId: number) => void;
+	setQuestionGridOpen: (open: boolean) => void;
+	setShortcutsOpen: (open: boolean) => void;
+	toggleQuestionGrid: () => void;
+	toggleShortcuts: () => void;
 	setDraft: (input: SaveAnswerInput, replacedAnswer: UserAnswer) => void;
 	/** Drops the draft unless the student has changed the answer since it was sent. */
 	clearDraft: (input: SaveAnswerInput) => void;
@@ -34,10 +40,42 @@ export const useTryoutStore = create<TryoutStore>()(
 	persist(
 		(set, _get, store) => ({
 			currentQuestionId: null,
+			isQuestionGridOpen: false,
+			isShortcutsOpen: false,
 			drafts: {},
 			rejections: {},
 
 			setCurrentQuestionId: (questionId) => set({ currentQuestionId: questionId }),
+
+			setQuestionGridOpen: (open) =>
+				set((state) => ({
+					isQuestionGridOpen: open,
+					isShortcutsOpen: open ? false : state.isShortcutsOpen,
+				})),
+
+			setShortcutsOpen: (open) =>
+				set((state) => ({
+					isShortcutsOpen: open,
+					isQuestionGridOpen: open ? false : state.isQuestionGridOpen,
+				})),
+
+			toggleQuestionGrid: () =>
+				set((state) => {
+					const nextOpen = !state.isQuestionGridOpen;
+					return {
+						isQuestionGridOpen: nextOpen,
+						isShortcutsOpen: nextOpen ? false : state.isShortcutsOpen,
+					};
+				}),
+
+			toggleShortcuts: () =>
+				set((state) => {
+					const nextOpen = !state.isShortcutsOpen;
+					return {
+						isShortcutsOpen: nextOpen,
+						isQuestionGridOpen: nextOpen ? false : state.isQuestionGridOpen,
+					};
+				}),
 
 			setDraft: (input, replacedAnswer) =>
 				set((state) => {
@@ -67,6 +105,8 @@ export const useTryoutStore = create<TryoutStore>()(
 				void store.persist.rehydrate();
 				set((state) => ({
 					rejections: {},
+					isQuestionGridOpen: false,
+					isShortcutsOpen: false,
 					currentQuestionId: (questions.find(({ id }) => id === state.currentQuestionId) ?? questions[0])?.id ?? null,
 					drafts: Object.fromEntries(
 						questions.flatMap(({ id, userAnswer }) => {
@@ -81,7 +121,13 @@ export const useTryoutStore = create<TryoutStore>()(
 
 			forgetAttempt: (attemptId) => {
 				store.persist.setOptions({ name: draftStorageName(attemptId) });
-				set({ currentQuestionId: null, drafts: {}, rejections: {} });
+				set({
+					currentQuestionId: null,
+					isQuestionGridOpen: false,
+					isShortcutsOpen: false,
+					drafts: {},
+					rejections: {},
+				});
 				store.persist.clearStorage();
 			},
 		}),

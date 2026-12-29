@@ -8,6 +8,7 @@ import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useIsReconnecting } from "../-hooks/use-answer-autosave";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
+import { useExamShortcuts } from "../-hooks/use-exam-shortcuts";
 import { useExamUnit } from "../-hooks/use-exam-unit";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
 import { QuestionBody } from "./question-body";
@@ -21,6 +22,8 @@ export function TryoutQuestions() {
 	const { questions, currentQuestion } = useExamQuestions();
 	const rejections = useTryoutStore((state) => state.rejections);
 	const isReconnecting = useIsReconnecting();
+
+	useExamShortcuts();
 
 	if (data?.currentSubtest?.status !== "ongoing") return null;
 
