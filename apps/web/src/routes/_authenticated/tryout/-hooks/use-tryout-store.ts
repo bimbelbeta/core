@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { answerKey, applyAnswer } from "../-utils/answers";
 import type { SaveAnswerInput, TryoutQuestion, UserAnswer } from "../-utils/answers";
+import { clearAttemptScratchpad } from "./use-scratchpad-storage";
 
 interface Draft {
 	input: SaveAnswerInput;
@@ -83,6 +84,7 @@ export const useTryoutStore = create<TryoutStore>()(
 				store.persist.setOptions({ name: draftStorageName(attemptId) });
 				set({ currentQuestionId: null });
 				store.persist.clearStorage();
+				clearAttemptScratchpad(attemptId);
 			},
 		}),
 		{

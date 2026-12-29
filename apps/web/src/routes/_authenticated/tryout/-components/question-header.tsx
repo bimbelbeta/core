@@ -1,12 +1,16 @@
+import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import useCountdown from "../-hooks/use-countdown";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
+import { ExamScratchpadSheet } from "./exam-scratchpad-sheet";
 import { QuestionGridToggle } from "./question-grid";
 
 const ONE_MINUTE_MS = 60_000;
@@ -40,6 +44,7 @@ export function SubtestCountdownBadge({ compact = false }: { compact?: boolean }
 export function QuestionHeader() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
 	const tryoutId = parseRouteParamToNumber(rawTryoutId);
+	const [isScratchpadOpen, setIsScratchpadOpen] = useState(false);
 
 	const { questions, currentQuestion, currentQuestionIndex } = useExamQuestions();
 	const isDoubtful = currentQuestion?.userAnswer.isDoubtful ?? false;
@@ -75,12 +80,17 @@ export function QuestionHeader() {
 						Ragu-ragu
 					</Badge>
 					<SubtestCountdownBadge />
+					<Button type="button" variant="outline" size="xs" onClick={() => setIsScratchpadOpen(true)}>
+						<PencilSimpleIcon />
+						Coret-coret
+					</Button>
 					<div className="max-sm:hidden">
 						<QuestionGridToggle size="xs" />
 					</div>
 				</div>
 			</div>
 			<Separator className="w-full" />
+			<ExamScratchpadSheet tryoutId={tryoutId} open={isScratchpadOpen} onOpenChange={setIsScratchpadOpen} />
 		</div>
 	);
 }
