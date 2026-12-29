@@ -194,7 +194,7 @@ prometheus.exporter.blackbox "uptime" {
 
 	target {
 		name    = "api"
-		address = "https://api.bimbelbeta.com"
+		address = "https://api.bimbelbeta.com/ready"
 		module  = "http"
 	}
 }

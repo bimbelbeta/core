@@ -13,11 +13,13 @@ import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
+import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { receiveClientError } from "./client-errors";
 import { reportError } from "./error-reporting";
 import { log } from "./logger";
 import { traceProcedure } from "./request-tracing";
+import { receiveWebVital } from "./web-vitals";
 
 const CORS_ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const CORS_ALLOW_HEADERS = "Content-Type, Authorization, Content-Length";
@@ -134,12 +136,47 @@ async function handleOrpc(
 	return mutable;
 }
 
+const READINESS_TIMEOUT_MS = 2000;
+
+async function checkReadiness(): Promise<Response> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeout = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new Error("Readiness check timed out")), READINESS_TIMEOUT_MS);
+	});
+	try {
+		await Promise.race([
+			// Swallow late rejections after timeout wins so no unhandled rejection escapes.
+			db.execute(sql`SELECT 1`).then(
+				() => undefined,
+				(error: unknown) => {
+					if (timer !== undefined) throw error;
+				},
+			),
+			timeout,
+		]);
+		return new Response("OK");
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		log("error", "readiness", { error: message });
+		return new Response("Service Unavailable", { status: 503 });
+	} finally {
+		if (timer !== undefined) {
+			clearTimeout(timer);
+			timer = undefined;
+		}
+	}
+}
+
 /** Returns `undefined` when no route matches. */
 async function routeRequest(request: Request, pathname: string): Promise<Response | undefined> {
 	const { method } = request;
 
 	if (pathname === "/" && method === "GET") {
 		return new Response("OK");
+	}
+
+	if (pathname === "/ready" && method === "GET") {
+		return checkReadiness();
 	}
 
 	if (pathname.startsWith("/api/auth/") && (method === "GET" || method === "POST")) {
@@ -150,6 +187,7 @@ async function routeRequest(request: Request, pathname: string): Promise<Respons
 	}
 
 	if (pathname === "/client-errors" && method === "POST") return receiveClientError(request);
+	if (pathname === "/web-vitals" && method === "POST") return receiveWebVital(request);
 
 	if (pathname === "/rpc" || pathname.startsWith("/rpc/")) {
 		const response = await handleOrpc(request, rpcHandler, "/rpc");
@@ -218,8 +256,8 @@ const server = Bun.serve({
 		const { method } = request;
 		const pathname = getPathname(request.url);
 		if (method === "OPTIONS") return handlePreflight(request);
-		// Uptime checks hit this every few seconds and would drown out real traffic.
-		if (pathname === "/") return (await handleRequest(request, pathname)) ?? notFound();
+		// Uptime checks hit these every few seconds and would drown out real traffic.
+		if (pathname === "/" || pathname === "/ready") return (await handleRequest(request, pathname)) ?? notFound();
 
 		return tracer.startActiveSpan(method, { kind: SpanKind.SERVER }, async (span) => {
 			const start = performance.now();
