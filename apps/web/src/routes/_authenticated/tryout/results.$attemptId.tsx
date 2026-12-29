@@ -4,20 +4,29 @@ import {
 	ArrowRightIcon,
 	InfoIcon,
 	LockSimpleIcon,
+	ScalesIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { ErrorState, InlineError } from "@/components/shared/error-state";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IndexMarker } from "@/components/ui/index-marker";
+import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { formatDaysAgo } from "@/lib/format-date";
-import { formatCount } from "@/lib/formatter";
+import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
+import {
+	AttemptComparisonPanel,
+	formatAttemptLabel,
+	getDefaultCompareAttemptId,
+} from "./-components/attempt-comparison-panel";
 import { RetakeButton } from "./-components/retake-button";
 import { useRankingOverview } from "./-hooks/use-ranking-overview";
 
@@ -29,6 +38,8 @@ function RouteComponent() {
 	const { attemptId: rawAttemptId } = Route.useParams();
 	const attemptId = parseRouteParamToNumber(rawAttemptId);
 	const { data, isPending, error, refetch } = useQuery(orpc.tryout.result.queryOptions({ input: { attemptId } }));
+	const [isComparing, setIsComparing] = useState(false);
+	const [compareSelection, setCompareSelection] = useState<{ forAttemptId: number; targetId: number } | null>(null);
 
 	if (isPending) {
 		return (
@@ -89,8 +100,9 @@ function RouteComponent() {
 								<div className="flex-1">
 									<Skeleton className="h-4 w-56 max-w-full" />
 								</div>
-								<div className="w-48">
+								<div className="flex w-48 flex-col gap-1.5">
 									<Skeleton className="h-4 w-14" />
+									<Skeleton className="h-2 w-full" />
 								</div>
 								<div className="w-36">
 									<Skeleton className="h-4 w-20" />
@@ -116,6 +128,7 @@ function RouteComponent() {
 									<div className="flex h-4 items-center">
 										<Skeleton className="h-3 w-36" />
 									</div>
+									<Skeleton className="h-2 w-full" />
 								</div>
 								<Skeleton className="size-9 shrink-0" />
 							</Card>
@@ -143,19 +156,41 @@ function RouteComponent() {
 
 	const isTka = data.tryout.category !== "utbk";
 	const unit = isTka ? "mapel" : "subtest";
+	const finishedAttempts = data.allAttempts.filter((attempt) => attempt.status === "finished");
+	const otherAttempts = finishedAttempts.filter((attempt) => attempt.id !== attemptId);
+	const canCompare = finishedAttempts.length >= 2 && otherAttempts.length >= 1;
+	const defaultCompareAttemptId = getDefaultCompareAttemptId(finishedAttempts, attemptId, data.isRetake);
+	const compareAttemptId =
+		compareSelection?.forAttemptId === attemptId &&
+		otherAttempts.some((attempt) => attempt.id === compareSelection.targetId)
+			? compareSelection.targetId
+			: defaultCompareAttemptId;
+
 	const subtestAttempts = new Map(data.subtestAttempts.map((attempt) => [attempt.subtestId, attempt]));
 	const subtests = data.tryout.subtests.map((subtest, index) => {
 		const attempt = subtestAttempts.get(subtest.id);
+		const correctCount = attempt?.correctCount ?? 0;
+		const questionCount = attempt?.questionCount ?? 0;
 		return {
 			...subtest,
 			number: index + 1,
 			score: attempt?.score ?? 0,
-			correctLabel: isTka
-				? `${formatCount(attempt?.correctCount ?? 0)} / ${formatCount(attempt?.questionCount ?? 0)} benar`
-				: null,
+			correctCount,
+			questionCount,
+			correctLabel: questionCount > 0 ? `${formatCount(correctCount)} / ${formatCount(questionCount)} benar` : null,
 			durationLabel: `${formatCount(subtest.duration)} menit`,
 		};
 	});
+	const subtestScores = subtests.map((subtest) => subtest.score);
+	const maxSubtestScore = subtestScores.length > 0 ? Math.max(...subtestScores) : 0;
+	const minSubtestScore = subtestScores.length > 0 ? Math.min(...subtestScores) : 0;
+	const hasScoreVariance = subtests.length >= 2 && maxSubtestScore > minSubtestScore;
+	const getSubtestBadge = (score: number) => {
+		if (!hasScoreVariance) return null;
+		if (score === maxSubtestScore) return "strongest";
+		if (score === minSubtestScore) return "weakest";
+		return null;
+	};
 
 	return (
 		<div className="flex flex-col gap-6 sm:gap-8">
@@ -175,6 +210,18 @@ function RouteComponent() {
 					</Typography>
 					<div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
 						<AttemptSelector attemptId={attemptId} />
+						{canCompare && (
+							<Button
+								variant={isComparing ? "outline-subtle" : "outline-secondary"}
+								aria-expanded={isComparing}
+								aria-controls={isComparing ? "attempt-comparison-panel" : undefined}
+								onClick={() => setIsComparing((prev) => !prev)}
+								className="max-sm:flex-auto"
+							>
+								<ScalesIcon />
+								Bandingkan
+							</Button>
+						)}
 						<RetakeButton
 							tryoutId={data.tryout.id}
 							disabled={!data.tryout.isOpen}
@@ -204,6 +251,16 @@ function RouteComponent() {
 					<RankCard attemptId={attemptId} />
 				</div>
 			</section>
+
+			{canCompare && isComparing && compareAttemptId !== null && (
+				<section id="attempt-comparison-panel" aria-label="Perbandingan percobaan">
+					<AttemptComparisonPanel
+						attemptId={attemptId}
+						compareAttemptId={compareAttemptId}
+						onSelectCompareAttemptId={(targetId) => setCompareSelection({ forAttemptId: attemptId, targetId })}
+					/>
+				</section>
+			)}
 
 			<section className="flex flex-col gap-4 sm:gap-6">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -239,14 +296,24 @@ function RouteComponent() {
 							{subtests.map((subtest) => (
 								<tr key={subtest.id} className="border-b last:border-b-0">
 									<td className="py-3 pr-4 pl-5 tabular-nums">{subtest.number}</td>
-									<td className="px-4 py-3 wrap-break-word">{subtest.name}</td>
+									<td className="px-4 py-3 wrap-break-word">
+										<div className="flex flex-wrap items-center gap-2">
+											<span>{subtest.name}</span>
+											<SubtestBadge status={getSubtestBadge(subtest.score)} />
+										</div>
+									</td>
 									<td className="px-4 py-3">
-										<span className="tabular-nums">{formatCount(subtest.score)}</span>
-										{subtest.correctLabel && (
-											<Typography variant="caption" tabularNums>
-												{subtest.correctLabel}
-											</Typography>
-										)}
+										<div className="flex flex-col gap-1.5">
+											<div className="flex items-baseline justify-between gap-2">
+												<span className="font-medium tabular-nums">{formatScore(subtest.score)}</span>
+												{subtest.correctLabel && (
+													<Typography variant="caption" tabularNums>
+														{subtest.correctLabel}
+													</Typography>
+												)}
+											</div>
+											<SubtestAccuracyBar correctCount={subtest.correctCount} questionCount={subtest.questionCount} />
+										</div>
 									</td>
 									<td className="px-4 py-3 tabular-nums">{subtest.durationLabel}</td>
 									<td className="py-3 pr-5 text-right">
@@ -262,14 +329,18 @@ function RouteComponent() {
 					{subtests.map((subtest) => (
 						<Card key={subtest.id} variant="row" render={<li />}>
 							<IndexMarker variant="dot">{subtest.number}</IndexMarker>
-							<div className="flex min-w-0 flex-1 flex-col gap-1">
-								<Typography weight="medium" className="wrap-break-word">
-									{subtest.name}
-								</Typography>
+							<div className="flex min-w-0 flex-1 flex-col gap-1.5">
+								<div className="flex flex-wrap items-center gap-1.5">
+									<Typography weight="medium" className="wrap-break-word">
+										{subtest.name}
+									</Typography>
+									<SubtestBadge status={getSubtestBadge(subtest.score)} />
+								</div>
 								<Typography variant="caption" tabularNums>
-									Skor {formatCount(subtest.score)}
+									Skor {formatScore(subtest.score)}
 									{subtest.correctLabel && ` (${subtest.correctLabel})`} · {subtest.durationLabel}
 								</Typography>
+								<SubtestAccuracyBar correctCount={subtest.correctCount} questionCount={subtest.questionCount} />
 							</div>
 							<ReviewLink attemptId={rawAttemptId} subtestId={subtest.id} name={subtest.name} />
 						</Card>
@@ -307,7 +378,7 @@ function AttemptSelector({ attemptId }: { attemptId: number }) {
 							.filter(Boolean)
 							.join(" · ")}
 					>
-						{`Percobaan ${attempt.attemptNumber} (${attempt.attemptNumber === 1 ? "Resmi" : "Latihan"})`}
+						{formatAttemptLabel(attempt.attemptNumber)}
 					</SelectItem>
 				))}
 			</SelectContent>
@@ -381,6 +452,26 @@ function OfficialRankCard({ attemptId }: { attemptId: number }) {
 				</div>
 			)}
 		</Card>
+	);
+}
+
+function SubtestBadge({ status }: { status: "strongest" | "weakest" | null }) {
+	if (status === "strongest") return <Badge variant="success">Terkuat</Badge>;
+	if (status === "weakest") return <Badge variant="warning">Perlu ditingkatkan</Badge>;
+	return null;
+}
+
+function SubtestAccuracyBar({ correctCount, questionCount }: { correctCount: number; questionCount: number }) {
+	return (
+		<Progress
+			value={correctCount}
+			max={questionCount > 0 ? questionCount : 1}
+			getValueLabel={() => (questionCount > 0 ? `${correctCount} dari ${questionCount} soal benar` : "Belum ada soal")}
+		>
+			<ProgressTrack>
+				<ProgressIndicator />
+			</ProgressTrack>
+		</Progress>
 	);
 }
 
