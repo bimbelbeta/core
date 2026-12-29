@@ -99,12 +99,55 @@ export type AnswerFields = {
 
 type RankingListQuery = {
 	tryoutId: number;
+	userId: string;
 	limit: number;
 	backward: boolean;
 	cursor?: RankingCursor;
 	search?: string;
 	universityId?: number;
 };
+
+function tryoutLevelFilter(level: TryoutLevel) {
+	return level === "utbk" ? eq(tryout.category, "utbk") : inArray(tryout.category, ["sd", "smp", "sma"]);
+}
+
+function trimWhitespaceSql(expr: SQL) {
+	return sql`regexp_replace(${expr}, '^[[:space:]]+|[[:space:]]+$', '', 'g')`;
+}
+
+function isAnswerCorrectSql() {
+	const normalizedUserEssay = trimWhitespaceSql(sql`coalesce(${tryoutUserAnswer.essayAnswer}, '')`);
+	const normalizedCorrectEssay = trimWhitespaceSql(sql`coalesce(${question.essayCorrectAnswer}, '')`);
+	const selectedChoiceIds = sql`coalesce(${tryoutUserAnswer.selectedChoiceIds}, array[]::int[])`;
+	return sql<boolean>`(
+		${tryoutUserAnswer.attemptId} is not null and case ${question.type}
+			when 'multiple_choice' then coalesce(${questionChoice.isCorrect}, false)
+			when 'multiple_choice_complex' then (
+				exists (
+					select 1 from ${questionChoice} as correct_choice
+					where correct_choice.question_id = ${question.id}
+						and correct_choice.is_correct = true
+				)
+				and not exists (
+					select 1 from ${questionChoice} as correct_choice
+					where correct_choice.question_id = ${question.id}
+						and correct_choice.is_correct = true
+						and not (correct_choice.id = any(${selectedChoiceIds}))
+				)
+				and not exists (
+					select 1 from unnest(${selectedChoiceIds}) as selected_choice(id)
+					where not exists (
+						select 1 from ${questionChoice} as correct_choice
+						where correct_choice.question_id = ${question.id}
+							and correct_choice.is_correct = true
+							and correct_choice.id = selected_choice.id
+					)
+				)
+			)
+			else (${normalizedUserEssay} <> '' and lower(${normalizedUserEssay}) = lower(${normalizedCorrectEssay}))
+		end
+	)`;
+}
 
 export function officialRankEligibility() {
 	return and(
@@ -518,11 +561,292 @@ export function createTryoutRepository(client: DbClient) {
 			.orderBy(asc(questionChoice.code));
 	}
 
-	async function getSubtestNamesByIds(subtestIds: number[]) {
-		return client
-			.select({ id: tryoutSubtest.id, name: tryoutSubtest.name })
-			.from(tryoutSubtest)
-			.where(inArray(tryoutSubtest.id, subtestIds));
+	async function getRecentSubtestAccuraciesByUserIdAndLevel(userId: string, level: TryoutLevel, attemptLimit: number) {
+		const recentAttempts = client.$with("recent_attempts").as(
+			client
+				.select({
+					attemptId: sql<number>`${tryoutAttempt.id}`.as("attempt_id"),
+					category: tryout.category,
+				})
+				.from(tryoutAttempt)
+				.innerJoin(tryout, eq(tryout.id, tryoutAttempt.tryoutId))
+				.where(
+					and(
+						eq(tryoutAttempt.userId, userId),
+						eq(tryoutAttempt.status, "finished"),
+						eq(tryoutAttempt.isRevoked, false),
+						eq(tryoutAttempt.attemptNumber, 1),
+						tryoutLevelFilter(level),
+					),
+				)
+				.orderBy(desc(tryoutAttempt.startedAt), desc(tryoutAttempt.id))
+				.limit(attemptLimit),
+		);
+
+		const attemptCount = client.$with("attempt_count").as(
+			client
+				.select({
+					tryoutCount: sql<number>`count(*)::int`.as("tryout_count"),
+				})
+				.from(recentAttempts),
+		);
+
+		const subtestStats = client.$with("subtest_stats").as(
+			client
+				.select({
+					attemptId: sql<number>`${tryoutSubtestAttempt.tryoutAttemptId}`.as("attempt_id"),
+					subtestOrder: sql<number>`${tryoutSubtest.order}`.as("subtest_order"),
+					name: tryoutSubtest.name,
+					category: recentAttempts.category,
+					questionCount: sql<number>`count(${tryoutSubtestQuestion.questionId})::int`.as("question_count"),
+					correctCount:
+						sql<number>`count(*) filter (where ${tryoutSubtestQuestion.questionId} is not null and ${isAnswerCorrectSql()})::int`.as(
+							"correct_count",
+						),
+				})
+				.from(recentAttempts)
+				.innerJoin(tryoutSubtestAttempt, eq(tryoutSubtestAttempt.tryoutAttemptId, recentAttempts.attemptId))
+				.innerJoin(tryoutSubtest, eq(tryoutSubtest.id, tryoutSubtestAttempt.subtestId))
+				.leftJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtestAttempt.subtestId))
+				.leftJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
+				.leftJoin(
+					tryoutUserAnswer,
+					and(
+						eq(tryoutUserAnswer.attemptId, recentAttempts.attemptId),
+						eq(tryoutUserAnswer.questionId, tryoutSubtestQuestion.questionId),
+					),
+				)
+				.leftJoin(questionChoice, eq(questionChoice.id, tryoutUserAnswer.selectedChoiceId))
+				.groupBy(
+					tryoutSubtestAttempt.tryoutAttemptId,
+					tryoutSubtestAttempt.subtestId,
+					tryoutSubtest.order,
+					tryoutSubtest.name,
+					recentAttempts.category,
+				),
+		);
+
+		const rows = await client
+			.with(recentAttempts, attemptCount, subtestStats)
+			.select({
+				tryoutCount: attemptCount.tryoutCount,
+				subtest: {
+					name: subtestStats.name,
+					category: subtestStats.category,
+					correctCount: subtestStats.correctCount,
+					questionCount: subtestStats.questionCount,
+				},
+			})
+			.from(attemptCount)
+			.leftJoin(subtestStats, sql`true`)
+			.orderBy(asc(subtestStats.attemptId), asc(subtestStats.subtestOrder));
+
+		return {
+			tryoutCount: rows[0]?.tryoutCount ?? 0,
+			subtests: rows.flatMap(({ subtest }) => {
+				if (
+					!subtest ||
+					subtest.name === null ||
+					subtest.category === null ||
+					subtest.correctCount === null ||
+					subtest.questionCount === null
+				) {
+					return [];
+				}
+				return [
+					{
+						name: subtest.name,
+						category: subtest.category,
+						correctCount: subtest.correctCount,
+						questionCount: subtest.questionCount,
+					},
+				];
+			}),
+		};
+	}
+
+	async function getWrongQuestionSliceByUserIdAndLevel({
+		userId,
+		level,
+		subtestKey,
+		limit,
+		backward,
+		cursorId,
+	}: {
+		userId: string;
+		level: TryoutLevel;
+		subtestKey?: string;
+		limit: number;
+		backward: boolean;
+		cursorId?: number;
+	}) {
+		const latestRaw = client.$with("latest_raw").as(
+			client
+				.selectDistinctOn([tryoutSubtestQuestion.questionId], {
+					questionId: tryoutSubtestQuestion.questionId,
+					attemptId: sql<number>`${tryoutAttempt.id}`.as("attempt_id"),
+					tryoutTitle: sql<string>`${tryout.title}`.as("tryout_title"),
+					subtestName: sql<string>`${tryoutSubtest.name}`.as("subtest_name"),
+					startedAt: sql<Date>`${tryoutAttempt.startedAt}`.as("started_at"),
+					subtestOrder: sql<number>`${tryoutSubtest.order}`.as("subtest_order"),
+					questionOrder: sql<number | null>`${tryoutSubtestQuestion.order}`.as("question_order"),
+					isCorrect: isAnswerCorrectSql().as("is_correct"),
+				})
+				.from(tryoutAttempt)
+				.innerJoin(tryout, eq(tryout.id, tryoutAttempt.tryoutId))
+				.innerJoin(tryoutSubtestAttempt, eq(tryoutSubtestAttempt.tryoutAttemptId, tryoutAttempt.id))
+				.innerJoin(tryoutSubtest, eq(tryoutSubtest.id, tryoutSubtestAttempt.subtestId))
+				.innerJoin(tryoutSubtestQuestion, eq(tryoutSubtestQuestion.subtestId, tryoutSubtestAttempt.subtestId))
+				.innerJoin(question, eq(question.id, tryoutSubtestQuestion.questionId))
+				.leftJoin(
+					tryoutUserAnswer,
+					and(
+						eq(tryoutUserAnswer.attemptId, tryoutAttempt.id),
+						eq(tryoutUserAnswer.questionId, tryoutSubtestQuestion.questionId),
+					),
+				)
+				.leftJoin(questionChoice, eq(questionChoice.id, tryoutUserAnswer.selectedChoiceId))
+				.where(
+					and(
+						eq(tryoutAttempt.userId, userId),
+						eq(tryoutAttempt.status, "finished"),
+						eq(tryoutAttempt.isRevoked, false),
+						tryoutLevelFilter(level),
+					),
+				)
+				.orderBy(
+					tryoutSubtestQuestion.questionId,
+					desc(tryoutAttempt.startedAt),
+					desc(tryoutAttempt.id),
+					asc(tryoutSubtest.order),
+					asc(tryoutSubtestQuestion.order),
+				),
+		);
+
+		const orderedAnswers = client.$with("ordered_answers").as(
+			client
+				.select({
+					questionId: latestRaw.questionId,
+					attemptId: latestRaw.attemptId,
+					tryoutTitle: latestRaw.tryoutTitle,
+					subtestName: latestRaw.subtestName,
+					subtestKey: sql<string>`lower(btrim(regexp_replace(${latestRaw.subtestName}, '[[:space:]]+', ' ', 'g')))`.as(
+						"subtest_key",
+					),
+					isCorrect: latestRaw.isCorrect,
+					pos: sql<number>`row_number() over (order by ${latestRaw.startedAt} desc, ${latestRaw.attemptId} desc, ${latestRaw.subtestOrder} asc, ${latestRaw.questionOrder} asc, ${latestRaw.questionId} asc)::int`.as(
+						"pos",
+					),
+				})
+				.from(latestRaw),
+		);
+
+		const wrongAnswers = client.$with("wrong_answers").as(
+			client
+				.select({
+					questionId: orderedAnswers.questionId,
+					attemptId: orderedAnswers.attemptId,
+					tryoutTitle: orderedAnswers.tryoutTitle,
+					subtestName: orderedAnswers.subtestName,
+					subtestKey: orderedAnswers.subtestKey,
+					pos: orderedAnswers.pos,
+				})
+				.from(orderedAnswers)
+				.where(not(orderedAnswers.isCorrect)),
+		);
+
+		const cursorRow = client.$with("cursor_row").as(
+			cursorId !== undefined
+				? client
+						.select({ pos: orderedAnswers.pos })
+						.from(orderedAnswers)
+						.where(eq(orderedAnswers.questionId, cursorId))
+						.limit(1)
+				: client
+						.select({ pos: sql<number>`null::int`.as("pos") })
+						.from(sql`(select 1) as empty_cursor`)
+						.where(sql`false`),
+		);
+
+		const subtestCounts = client.$with("subtest_counts").as(
+			client
+				.select({
+					name: sql<string>`(array_agg(${wrongAnswers.subtestName} order by ${wrongAnswers.pos} asc))[1]`.as("name"),
+					wrongCount: sql<number>`count(*)::int`.as("wrong_count"),
+					firstPos: sql<number>`min(${wrongAnswers.pos})::int`.as("first_pos"),
+				})
+				.from(wrongAnswers)
+				.groupBy(wrongAnswers.subtestKey),
+		);
+
+		const page = client.$with("page").as(
+			client
+				.select({
+					questionId: wrongAnswers.questionId,
+					attemptId: wrongAnswers.attemptId,
+					tryoutTitle: wrongAnswers.tryoutTitle,
+					subtestName: wrongAnswers.subtestName,
+					pos: wrongAnswers.pos,
+				})
+				.from(wrongAnswers)
+				.where(
+					and(
+						subtestKey !== undefined ? eq(wrongAnswers.subtestKey, subtestKey) : undefined,
+						cursorId !== undefined
+							? sql`exists (select 1 from ${cursorRow} where ${backward ? lt(wrongAnswers.pos, cursorRow.pos) : gt(wrongAnswers.pos, cursorRow.pos)})`
+							: undefined,
+					),
+				)
+				.orderBy(backward ? desc(wrongAnswers.pos) : asc(wrongAnswers.pos))
+				.limit(limit + 1),
+		);
+
+		const cursorValidSql =
+			cursorId !== undefined ? sql<boolean>`exists (select 1 from ${cursorRow})` : sql<boolean>`true`;
+
+		const rows = await client
+			.with(latestRaw, orderedAnswers, wrongAnswers, cursorRow, subtestCounts, page)
+			.select({
+				cursorValid: cursorValidSql,
+				subtests: sql<{ name: string; wrongCount: number }[]>`coalesce(
+					(select json_agg(json_build_object('name', ${subtestCounts.name}, 'wrongCount', ${subtestCounts.wrongCount}) order by ${subtestCounts.firstPos} asc) from ${subtestCounts}),
+					'[]'::json
+				)`,
+				item: {
+					id: page.questionId,
+					attemptId: page.attemptId,
+					tryoutTitle: page.tryoutTitle,
+					subtestName: page.subtestName,
+				},
+			})
+			.from(sql`(select 1) as anchor`)
+			.leftJoin(page, sql`true`)
+			.orderBy(backward ? desc(page.pos) : asc(page.pos));
+
+		const firstRow = rows[0];
+		return {
+			cursorValid: firstRow?.cursorValid ?? cursorId === undefined,
+			subtests: firstRow?.subtests ?? [],
+			rows: rows.flatMap(({ item }) => {
+				if (
+					!item ||
+					item.id === null ||
+					item.attemptId === null ||
+					item.tryoutTitle === null ||
+					item.subtestName === null
+				) {
+					return [];
+				}
+				return [
+					{
+						id: item.id,
+						attemptId: item.attemptId,
+						tryoutTitle: item.tryoutTitle,
+						subtestName: item.subtestName,
+					},
+				];
+			}),
+		};
 	}
 
 	async function lockAttemptByIdForUpdate(id: number): Promise<AttemptRow | undefined> {
@@ -883,7 +1207,15 @@ export function createTryoutRepository(client: DbClient) {
 		return row;
 	}
 
-	async function getRankingsByTryoutId({ tryoutId, limit, backward, cursor, search, universityId }: RankingListQuery) {
+	async function getRankingsByTryoutIdAndUserId({
+		tryoutId,
+		userId,
+		limit,
+		backward,
+		cursor,
+		search,
+		universityId,
+	}: RankingListQuery) {
 		const ranked = client.$with("ranked").as(
 			client
 				.select({
@@ -892,9 +1224,26 @@ export function createTryoutRepository(client: DbClient) {
 					score: tryoutAttempt.score,
 					completedAt: tryoutAttempt.completedAt,
 					rank: sql<number>`dense_rank() over (order by ${tryoutAttempt.score} desc)::int`.as("rank"),
+					totalParticipants: sql<number>`count(*) over ()::int`.as("total_participants"),
+					countStrictlyHigher: sql<number>`(rank() over (order by ${tryoutAttempt.score} desc) - 1)::int`.as(
+						"count_strictly_higher",
+					),
 				})
 				.from(tryoutAttempt)
 				.where(and(eq(tryoutAttempt.tryoutId, tryoutId), officialRankEligibility())),
+		);
+
+		const myRank = client.$with("my_rank").as(
+			client
+				.select({
+					rank: ranked.rank,
+					score: ranked.score,
+					totalParticipants: ranked.totalParticipants,
+					countStrictlyHigher: ranked.countStrictlyHigher,
+				})
+				.from(ranked)
+				.where(eq(ranked.userId, userId))
+				.limit(1),
 		);
 
 		const cursorFilter = (() => {
@@ -929,69 +1278,98 @@ export function createTryoutRepository(client: DbClient) {
 			);
 		})();
 
-		const rows = await client
-			.with(ranked)
-			.select({
-				id: ranked.id,
-				rank: ranked.rank,
-				userId: user.id,
-				name: user.name,
-				targetUniversityName: university.name,
-				targetStudyProgramName: studyProgram.name,
-				score: ranked.score,
-				completedAt: ranked.completedAt,
-			})
-			.from(ranked)
-			.innerJoin(user, eq(user.id, ranked.userId))
-			.leftJoin(university, eq(university.id, user.targetUniversityId))
-			.leftJoin(studyProgram, eq(studyProgram.id, user.targetStudyProgramId))
-			.where(
-				and(
-					universityId !== undefined ? eq(user.targetUniversityId, universityId) : undefined,
-					search ? ilike(user.name, `%${escapeLikePattern(search)}%`) : undefined,
-					cursorFilter,
-				),
-			)
-			.orderBy(
-				backward ? asc(ranked.score) : desc(ranked.score),
-				backward ? sql`${ranked.completedAt} desc nulls first` : sql`${ranked.completedAt} asc nulls last`,
-				backward ? desc(ranked.id) : asc(ranked.id),
-			)
-			.limit(limit + 1);
-
-		return rows.flatMap((row) => (row.score === null ? [] : [{ ...row, score: row.score }]));
-	}
-
-	async function getRankingByTryoutIdAndUserId(tryoutId: number, userId: string) {
-		const ranked = client.$with("ranked").as(
+		const page = client.$with("page").as(
 			client
 				.select({
-					userId: tryoutAttempt.userId,
-					score: tryoutAttempt.score,
-					rank: sql<number>`dense_rank() over (order by ${tryoutAttempt.score} desc)::int`.as("rank"),
-					totalParticipants: sql<number>`count(*) over ()::int`.as("total_participants"),
-					countStrictlyHigher: sql<number>`(rank() over (order by ${tryoutAttempt.score} desc) - 1)::int`.as(
-						"count_strictly_higher",
-					),
+					id: ranked.id,
+					rank: ranked.rank,
+					userId: sql<string>`${user.id}`.as("page_user_id"),
+					name: sql<string>`${user.name}`.as("page_user_name"),
+					targetUniversityName: sql<string | null>`${university.name}`.as("target_university_name"),
+					targetStudyProgramName: sql<string | null>`${studyProgram.name}`.as("target_study_program_name"),
+					score: ranked.score,
+					completedAt: ranked.completedAt,
 				})
-				.from(tryoutAttempt)
-				.where(and(eq(tryoutAttempt.tryoutId, tryoutId), officialRankEligibility())),
+				.from(myRank)
+				.innerJoin(ranked, sql`true`)
+				.innerJoin(user, eq(user.id, ranked.userId))
+				.leftJoin(university, eq(university.id, user.targetUniversityId))
+				.leftJoin(studyProgram, eq(studyProgram.id, user.targetStudyProgramId))
+				.where(
+					and(
+						universityId !== undefined ? eq(user.targetUniversityId, universityId) : undefined,
+						search ? ilike(user.name, `%${escapeLikePattern(search)}%`) : undefined,
+						cursorFilter,
+					),
+				)
+				.orderBy(
+					backward ? asc(ranked.score) : desc(ranked.score),
+					backward ? sql`${ranked.completedAt} desc nulls first` : sql`${ranked.completedAt} asc nulls last`,
+					backward ? desc(ranked.id) : asc(ranked.id),
+				)
+				.limit(limit + 1),
 		);
 
-		const [row] = await client
-			.with(ranked)
+		const rows = await client
+			.with(ranked, myRank, page)
 			.select({
-				rank: ranked.rank,
-				score: ranked.score,
-				totalParticipants: ranked.totalParticipants,
-				countStrictlyHigher: ranked.countStrictlyHigher,
+				myRank: {
+					rank: myRank.rank,
+					score: myRank.score,
+					totalParticipants: myRank.totalParticipants,
+					countStrictlyHigher: myRank.countStrictlyHigher,
+				},
+				item: {
+					id: page.id,
+					rank: page.rank,
+					userId: page.userId,
+					name: page.name,
+					targetUniversityName: page.targetUniversityName,
+					targetStudyProgramName: page.targetStudyProgramName,
+					score: page.score,
+					completedAt: page.completedAt,
+				},
 			})
-			.from(ranked)
-			.where(eq(ranked.userId, userId))
-			.limit(1);
+			.from(myRank)
+			.leftJoin(page, sql`true`)
+			.orderBy(
+				backward ? asc(page.score) : desc(page.score),
+				backward ? sql`${page.completedAt} desc nulls first` : sql`${page.completedAt} asc nulls last`,
+				backward ? desc(page.id) : asc(page.id),
+			);
 
-		if (!row || row.score === null) return undefined;
-		return { ...row, score: row.score };
+		const firstMyRank = rows[0]?.myRank;
+		if (!firstMyRank || firstMyRank.score === null) {
+			return { myRank: undefined, rows: [] };
+		}
+
+		return {
+			myRank: { ...firstMyRank, score: firstMyRank.score },
+			rows: rows.flatMap(({ item }) => {
+				if (
+					!item ||
+					item.id === null ||
+					item.rank === null ||
+					item.userId === null ||
+					item.name === null ||
+					item.score === null
+				) {
+					return [];
+				}
+				return [
+					{
+						id: item.id,
+						rank: item.rank,
+						userId: item.userId,
+						name: item.name,
+						targetUniversityName: item.targetUniversityName,
+						targetStudyProgramName: item.targetStudyProgramName,
+						score: item.score,
+						completedAt: item.completedAt,
+					},
+				];
+			}),
+		};
 	}
 
 	async function createTryout(values: TryoutInsert): Promise<TryoutRow | undefined> {
@@ -1933,7 +2311,8 @@ export function createTryoutRepository(client: DbClient) {
 		getActiveSubtestQuestionsBySubtestIdAndAttemptId,
 		getReviewSubtestQuestionsBySubtestIdAndAttemptId,
 		getReviewQuestionsByAttemptAnswers,
-		getSubtestNamesByIds,
+		getRecentSubtestAccuraciesByUserIdAndLevel,
+		getWrongQuestionSliceByUserIdAndLevel,
 		lockAttemptByIdForUpdate,
 		lockAttemptByTryoutIdAndUserIdForUpdate,
 		getAttemptByTryoutIdAndUserId,
@@ -1945,8 +2324,7 @@ export function createTryoutRepository(client: DbClient) {
 		applyTimelineWrites,
 		writeAnswerInActiveSubtest,
 		getExpiredOngoingAttemptIds,
-		getRankingsByTryoutId,
-		getRankingByTryoutIdAndUserId,
+		getRankingsByTryoutIdAndUserId,
 		getSubtestsByTryoutId,
 		getTryoutIdById,
 		createTryout,
