@@ -21,7 +21,10 @@ function CarouselViewport({ className, ...props }: WithClassName<ComponentProps<
 	return (
 		<CarouselViewportPrimitive
 			data-slot="carousel-viewport"
-			className={cn("touch-pan-y [scrollbar-width:none] overflow-hidden py-1 [&::-webkit-scrollbar]:hidden", className)}
+			className={cn(
+				"touch-pan-y [scrollbar-width:none] overflow-hidden overscroll-x-contain py-1 [&::-webkit-scrollbar]:hidden",
+				className,
+			)}
 			{...props}
 		/>
 	);

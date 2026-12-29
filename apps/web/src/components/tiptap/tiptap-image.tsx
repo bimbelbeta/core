@@ -24,7 +24,12 @@ const KEYBOARD_PAN_STEP = 64;
 const WHEEL_ZOOM_SENSITIVITY = 0.002;
 
 const viewerControlClass =
-	"text-neutral-100 hover:bg-neutral-100/15 hover:text-neutral-100 focus-visible:border-neutral-100/60 focus-visible:ring-neutral-100/70 disabled:text-neutral-100/40";
+	"relative text-neutral-100 hover:bg-neutral-100/15 hover:text-neutral-100 focus-visible:border-neutral-100/60 focus-visible:ring-neutral-100/70 disabled:text-neutral-100/40 after:absolute after:-inset-0.5 after:content-['']";
+
+function parsePositiveDimension(value: unknown) {
+	const numeric = typeof value === "number" ? value : typeof value === "string" ? Number(value) : Number.NaN;
+	return Number.isFinite(numeric) && numeric > 0 ? numeric : undefined;
+}
 
 interface TiptapImageProps {
 	attrs: Record<string, unknown>;
@@ -84,6 +89,8 @@ export function TiptapImage({ attrs, className, zoomable = false, errorDetail, e
 	const src = typeof attrs.src === "string" ? attrs.src : "";
 	const alt = typeof attrs.alt === "string" ? attrs.alt : "";
 	const title = typeof attrs.title === "string" ? attrs.title : undefined;
+	const width = parsePositiveDimension(attrs.width);
+	const height = parsePositiveDimension(attrs.height);
 
 	if (src && failedSrc !== src) {
 		const image = (
@@ -92,6 +99,8 @@ export function TiptapImage({ attrs, className, zoomable = false, errorDetail, e
 				src={src}
 				alt={alt}
 				title={title}
+				width={width}
+				height={height}
 				referrerPolicy="no-referrer"
 				onError={() => setFailedSrc(src)}
 				className={cn(
@@ -115,7 +124,7 @@ export function TiptapImage({ attrs, className, zoomable = false, errorDetail, e
 						<button
 							type="button"
 							aria-label={triggerLabel}
-							className="group/zoom flex w-fit max-w-full cursor-zoom-in flex-col items-end gap-1 rounded-lg border-0 bg-transparent p-0 text-left outline-none"
+							className="group/zoom flex w-fit max-w-full cursor-zoom-in flex-col items-end gap-1 rounded-lg border-0 bg-transparent p-0 text-left transition-opacity duration-150 ease-(--ease-out) outline-none active:opacity-85 motion-reduce:transition-none"
 						/>
 					}
 				>
@@ -138,14 +147,14 @@ export function TiptapImage({ attrs, className, zoomable = false, errorDetail, e
 	return (
 		<div
 			role="alert"
-			className="border-destructive/40 bg-destructive/5 flex flex-col gap-2 rounded-lg border p-3 text-xs"
+			className="border-destructive/40 bg-destructive/5 flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-xs"
 		>
 			<div className="text-destructive flex items-center gap-1.5 font-medium">
 				<ImageBrokenIcon className="size-4 shrink-0" />
 				<span>Gambar gagal dimuat</span>
 			</div>
 			{errorDetail}
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2">
 				{src && (
 					<Button
 						type="button"
@@ -461,9 +470,12 @@ function ImageViewerBody({
 	return (
 		<div ref={rootRef} role="presentation" className="flex h-full min-h-0 flex-col" onClick={handleClick}>
 			<div className="pt-safe shrink-0">
-				<div ref={toolbarRef} className="flex items-center justify-end gap-1.5 px-3 py-2.5 sm:px-4">
+				<div
+					ref={toolbarRef}
+					className="flex items-center justify-end gap-1.5 py-2.5 pr-[max(0.75rem,env(safe-area-inset-right,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))] sm:pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1rem,env(safe-area-inset-left,0px))]"
+				>
 					{/* The timer turns see-through yellow or red near the end, so it needs white behind it. */}
-					{status && <div className="mr-auto flex rounded-md bg-white">{status}</div>}
+					{status && <div className="mr-auto flex min-w-0 shrink-0 rounded-md bg-white">{status}</div>}
 					<div className="bg-primary-1000/80 flex items-center rounded-md inset-ring inset-ring-neutral-100/15">
 						<Button
 							type="button"
@@ -522,7 +534,7 @@ function ImageViewerBody({
 				onPointerUp={handlePointerUp}
 				onPointerCancel={handlePointerUp}
 				className={cn(
-					"pb-safe flex min-h-0 flex-1 touch-pan-x touch-pan-y overflow-auto overscroll-contain p-4",
+					"flex min-h-0 flex-1 touch-pan-x touch-pan-y overflow-auto overscroll-contain pt-4 pr-[max(1rem,env(safe-area-inset-right,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))]",
 					isZoomed && "cursor-grab active:cursor-grabbing",
 				)}
 			>

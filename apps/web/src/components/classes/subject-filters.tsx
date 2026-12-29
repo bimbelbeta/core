@@ -25,7 +25,7 @@ export function SubjectFilters({
 				if (value) onChange(value);
 			}}
 			aria-label="Kategori kelas"
-			className="justify-start overflow-x-auto sm:overflow-visible"
+			className="justify-start overflow-x-auto overscroll-x-contain sm:overflow-visible"
 		>
 			{FILTERS.map((filter) => (
 				<ToggleGroupItem key={filter.value} value={filter.value}>

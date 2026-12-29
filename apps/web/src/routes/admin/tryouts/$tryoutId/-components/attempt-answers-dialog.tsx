@@ -39,8 +39,8 @@ export function AttemptAnswersDialog() {
 		<Dialog open={openId !== undefined} onOpenChange={(open) => !open && close()}>
 			<DialogContent className="sm:max-w-5xl">
 				<DialogHeader>
-					<DialogTitle>{data ? `Jawaban ${data.user.name}` : "Jawaban peserta"}</DialogTitle>
-					<DialogDescription>
+					<DialogTitle className="wrap-anywhere">{data ? `Jawaban ${data.user.name}` : "Jawaban peserta"}</DialogTitle>
+					<DialogDescription className="wrap-anywhere">
 						{data ? `${data.user.email} · Percobaan ${data.attemptNumber}` : "\u00a0"}
 					</DialogDescription>
 				</DialogHeader>
@@ -89,7 +89,10 @@ function AttemptAnswers({ tryoutId, attemptId }: { tryoutId: number; attemptId: 
 					<SelectContent>
 						{subtests.map(({ id, name, correctCount, questionCount }) => (
 							<SelectItem key={id} value={id.toString()}>
-								{name} ({correctCount}/{questionCount} benar)
+								<span className="truncate">{name}</span>{" "}
+								<span className="tabular-nums">
+									({correctCount}/{questionCount} benar)
+								</span>
 							</SelectItem>
 						))}
 					</SelectContent>

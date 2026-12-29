@@ -205,7 +205,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 			<div className="flex flex-col gap-4">
 				<div className="flex items-start justify-between gap-3">
 					<div className="min-w-0 flex-1 space-y-1">
-						<Typography variant="item" className="break-words">
+						<Typography variant="item" className="wrap-break-word">
 							{tryout.title}
 						</Typography>
 						<Typography variant="caption">{categoryLabel}</Typography>

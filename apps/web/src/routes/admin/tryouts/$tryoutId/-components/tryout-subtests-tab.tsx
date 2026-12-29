@@ -68,8 +68,8 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 			<AdminSection title="Daftar subtest">
 				{subtests.length > 0 && (
 					<div className="text-muted-foreground text-meta flex items-center gap-1.5 tabular-nums">
-						<ClockIcon className="size-3.5" />
-						<span>Total durasi: {totalDuration} menit</span>
+						<ClockIcon className="size-3.5 shrink-0" />
+						<span>Total durasi: {formatCount(totalDuration)} menit</span>
 					</div>
 				)}
 
@@ -122,7 +122,7 @@ export function TryoutSubtestsTab({ tryoutId, subtests, isLoading, onUpdate }: T
 												to="/admin/tryouts/$tryoutId"
 												params={{ tryoutId: tryoutId.toString() }}
 												search={{ tab: "subtests", subtest: subtest.id }}
-												className="line-clamp-2 hover:underline"
+												className="line-clamp-2 wrap-anywhere hover:underline"
 											>
 												{subtest.name}
 											</Link>

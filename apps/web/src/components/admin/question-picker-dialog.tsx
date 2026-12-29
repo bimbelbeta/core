@@ -117,19 +117,21 @@ export function AdminQuestionPickerDialog({
 		>
 			<DialogContent size="full" className="sm:max-w-5xl">
 				<DialogHeader>
-					<div className="flex items-center gap-1">
+					<div className="flex min-w-0 items-center gap-1">
 						{previewId !== undefined && (
 							<Button
 								variant="ghost"
 								size="icon-xs"
 								aria-label="Kembali ke daftar soal"
 								onClick={() => setPreviewId(undefined)}
-								className="-my-1.5 -ml-2"
+								className="-my-1.5 -ml-2 shrink-0"
 							>
 								<ArrowLeftIcon />
 							</Button>
 						)}
-						<DialogTitle>{previewId === undefined ? title : `Soal #${previewId}`}</DialogTitle>
+						<DialogTitle className="min-w-0">
+							<span className="block truncate">{previewId === undefined ? title : `Soal #${previewId}`}</span>
+						</DialogTitle>
 					</div>
 				</DialogHeader>
 
@@ -193,7 +195,11 @@ export function AdminQuestionPickerDialog({
 						}
 					/>
 
-					<div ref={scrollRef} onScroll={handleScroll} className="-mx-1 min-h-0 flex-1 overflow-y-auto">
+					<div
+						ref={scrollRef}
+						onScroll={handleScroll}
+						className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain"
+					>
 						{isPending ? (
 							<div className="text-muted-foreground flex items-center justify-center py-8">
 								<Spinner />
@@ -290,8 +296,9 @@ export function AdminQuestionPickerDialog({
 									);
 								})}
 								{isFetchingNextPage && (
-									<div className="text-muted-foreground flex animate-pulse items-center justify-center py-4 text-sm">
-										Memuat lebih banyak soal...
+									<div className="text-muted-foreground flex items-center justify-center gap-2 py-4 text-sm">
+										<Spinner size="sm" />
+										<span>Memuat lebih banyak soal...</span>
 									</div>
 								)}
 							</div>

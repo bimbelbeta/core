@@ -32,10 +32,10 @@ export function PublishBlockedDialog({
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent className="text-left">
 				<AlertDialogHeader>
-					<AlertDialogTitle>“{data.tryout.title}” belum bisa diterbitkan</AlertDialogTitle>
+					<AlertDialogTitle className="wrap-anywhere">“{data.tryout.title}” belum bisa diterbitkan</AlertDialogTitle>
 				</AlertDialogHeader>
 				<AlertDialogBody>
-					<AlertDialogDescription>
+					<AlertDialogDescription className="wrap-anywhere">
 						{data.subtests.length === 0
 							? "Tryout ini belum punya subtest, jadi siswa tidak bisa mengerjakannya. Tambahkan minimal 1 subtest dulu."
 							: `Subtest ini belum punya soal: ${emptySubtests.map((subtest) => subtest.name).join(", ")}. Tambahkan soal atau hapus subtestnya dulu.`}

@@ -77,7 +77,7 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 	return (
 		<Card variant="panel">
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex flex-col gap-1">
+				<div className="flex min-w-0 flex-col gap-1">
 					<Typography variant="page" as="h1">
 						Soal salah
 					</Typography>
@@ -136,7 +136,7 @@ export function WrongQuestions({ level }: { level: TryoutLevel }) {
 				<>
 					{groupBySubtest(questions).map((group) => (
 						<section key={`${group.attemptId}-${group.subtestName}`} className="flex flex-col gap-3">
-							<Typography variant="body" weight="medium" as="h2">
+							<Typography variant="body" weight="medium" as="h2" className="wrap-break-word">
 								<Link
 									to="/tryout/results/$attemptId"
 									params={{ attemptId: group.attemptId.toString() }}

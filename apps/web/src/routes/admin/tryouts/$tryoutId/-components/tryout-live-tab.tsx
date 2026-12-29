@@ -185,7 +185,9 @@ export function TryoutLiveTab() {
 												subtitle={
 													<>
 														<span className="truncate">{user.email}</span>
-														{attemptNumber > 1 && <span>Percobaan {attemptNumber}</span>}
+														{attemptNumber > 1 && (
+															<span className="shrink-0 whitespace-nowrap">Percobaan {attemptNumber}</span>
+														)}
 													</>
 												}
 											/>
@@ -215,7 +217,7 @@ export function TryoutLiveTab() {
 										<AdminTableCell>
 											{deadline ? <RemainingTime deadline={deadline} /> : <AdminMeta>-</AdminMeta>}
 										</AdminTableCell>
-										<AdminTableCell>
+										<AdminTableCell className="whitespace-nowrap">
 											{finishedAt ? (
 												<AdminMeta>{formatDateTime(finishedAt)}</AdminMeta>
 											) : lastActivityAt ? (

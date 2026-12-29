@@ -144,7 +144,7 @@ function SortableHandle({
 	return (
 		<parts.Handle
 			className={cn(
-				"text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex shrink-0 cursor-grab touch-none items-center justify-center outline-none focus-visible:ring-2 active:cursor-grabbing",
+				"text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex shrink-0 cursor-grab touch-none items-center justify-center transition-[color,background-color,transform] duration-150 ease-(--ease-out) outline-none focus-visible:ring-2 active:scale-95 active:cursor-grabbing",
 				handleVariants[variant],
 				className,
 			)}

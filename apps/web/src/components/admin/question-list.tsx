@@ -134,12 +134,14 @@ export function AdminQuestionList({
 				{/* eslint-disable-next-line design-tokens/on-scale -- adds the 1px row border so the checkboxes line up */}
 				<label className="text-muted-foreground flex h-full cursor-(--cursor-interactive) items-center gap-2.5 pr-3 pl-4.25 text-xs select-none">
 					<Checkbox ref={selectAllRef} parent aria-label="Pilih semua soal" />
-					<span className="tabular-nums">{selectedCount > 0 ? `${selectedCount} dipilih` : "Pilih semua"}</span>
+					<span className="min-w-28 whitespace-nowrap tabular-nums">
+						{selectedCount > 0 ? `${selectedCount} dipilih` : "Pilih semua"}
+					</span>
 				</label>
 				<div
 					inert={selectedCount === 0}
 					className={cn(
-						"flex items-center gap-1.5 transition-opacity duration-150 ease-(--ease-out) motion-reduce:transition-none",
+						"flex shrink-0 items-center gap-1.5 transition-opacity duration-150 ease-(--ease-out) motion-reduce:transition-none",
 						selectedCount === 0 && "pointer-events-none opacity-0",
 					)}
 				>

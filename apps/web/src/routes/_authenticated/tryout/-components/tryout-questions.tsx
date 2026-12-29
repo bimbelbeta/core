@@ -25,7 +25,7 @@ export function TryoutQuestions() {
 	if (data?.currentSubtest?.status !== "ongoing") return null;
 
 	return (
-		<div className="enter-fade flex min-h-0 flex-1 flex-col max-lg:pb-16 max-sm:pb-24">
+		<div className="enter-fade pb-exam-bar flex min-h-0 flex-1 flex-col">
 			<Card variant="panel" className="flex-1">
 				<QuestionHeader />
 				{isReconnecting && (

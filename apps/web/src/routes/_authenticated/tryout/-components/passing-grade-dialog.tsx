@@ -53,7 +53,7 @@ export function PassingGradeTable() {
 			<div
 				ref={scrollRef}
 				onScroll={handleScroll}
-				className="border-input @container max-h-160 overflow-auto rounded-lg border bg-white"
+				className="border-input @container max-h-160 overflow-auto overscroll-contain rounded-lg border bg-white"
 			>
 				<Table>
 					<TableHeader>

@@ -38,7 +38,7 @@ function PopoverClose({
 		<PopoverClosePrimitive
 			data-slot="popover-close"
 			className={cn(
-				"hover:text-secondary-700 rounded-full transition-[color,scale] duration-150 ease-(--ease-out) active:scale-90",
+				"hover:text-secondary-700 relative rounded-full transition-[color,scale] duration-150 ease-(--ease-out) active:scale-95 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:content-['']",
 				className,
 			)}
 			{...props}

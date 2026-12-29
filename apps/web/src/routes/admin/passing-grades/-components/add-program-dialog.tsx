@@ -93,7 +93,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 
 						<div className="flex flex-col gap-1.5 pt-1">
 							<div className="flex items-baseline justify-between gap-2">
-								<Typography variant="caption">
+								<Typography variant="caption" tabularNums>
 									Langkah {stepIndex + 1} dari {STEPS.length}
 								</Typography>
 								<Typography weight="medium" variant="caption">
@@ -131,7 +131,7 @@ export function AddProgramDialog({ universityId, onSuccess, open, onOpenChange }
 								<TabsContent value="search" className="flex min-h-0 flex-1 flex-col">
 									<SearchProgramTab onProgramSelect={handleProgramSelect} />
 								</TabsContent>
-								<TabsContent value="create" className="min-h-0 flex-1 overflow-y-auto">
+								<TabsContent value="create" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
 									<CreateProgramTab onProgramCreate={handleProgramSelect} />
 								</TabsContent>
 							</Tabs>

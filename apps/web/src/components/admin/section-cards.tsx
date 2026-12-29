@@ -26,7 +26,7 @@ function Trend({ value }: { value: number | null }) {
 				direction === "flat" && "text-muted-foreground",
 			)}
 		>
-			<Icon className="size-3" weight="bold" />
+			<Icon className="size-3 shrink-0" weight="bold" />
 			{direction === "flat" ? (
 				"Stabil"
 			) : (
@@ -54,7 +54,7 @@ function Stat({
 	trend?: number | null;
 }) {
 	return (
-		<div className="px-4 py-2">
+		<div className="min-w-0 px-4 py-2">
 			<div className="flex items-center justify-between gap-4 sm:block">
 				<div className="min-w-0">
 					<div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
@@ -91,13 +91,30 @@ export function SectionCards() {
 		return (
 			<Card variant="flush">
 				<div className="grid gap-px sm:grid-cols-3">
-					{["Total pengguna", "Total soal", "Pendapatan bulan ini"].map((label) => (
-						<Stat
-							key={label}
-							label={label}
-							value={<Skeleton className="h-5.5 w-20" />}
-							meta={<Skeleton className="h-4 w-36" />}
-						/>
+					{[
+						{ label: "Total pengguna", hasTrend: true },
+						{ label: "Total soal", hasTrend: false },
+						{ label: "Pendapatan bulan ini", hasTrend: true },
+					].map(({ label, hasTrend }) => (
+						<div key={label} className="min-w-0 px-4 py-2">
+							<div className="flex items-center justify-between gap-4 sm:block">
+								<div className="min-w-0">
+									<div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+										<p className="text-muted-foreground text-meta leading-tight">{label}</p>
+										{hasTrend && <Skeleton className="h-4 w-24 shrink-0" />}
+									</div>
+									<div className="mt-0.5 sm:hidden">
+										<Skeleton className="h-4 w-32" />
+									</div>
+								</div>
+								<div className="shrink-0 sm:mt-2">
+									<Skeleton className="h-5.5 w-20" />
+								</div>
+							</div>
+							<div className="mt-1 hidden sm:block">
+								<Skeleton className="h-4 w-36" />
+							</div>
+						</div>
 					))}
 				</div>
 			</Card>

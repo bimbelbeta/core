@@ -122,7 +122,7 @@ export function ReferralListPage() {
 													toggleError?.codeId === item.id ? (
 														<ActionError error={toggleError.error} className="whitespace-normal" />
 													) : (
-														<span className="truncate">
+														<span className="min-w-0 truncate">
 															{item.validUntil ? `Berlaku hingga ${formatDate(item.validUntil)}` : "Tanpa batas waktu"}
 														</span>
 													)
@@ -135,11 +135,11 @@ export function ReferralListPage() {
 										<AdminTableCell className="text-right">
 											<span className="tabular-nums">
 												{formatCount(item.usageCount)}
-												{item.maxUsages !== null ? ` / ${item.maxUsages}` : " / ∞"}
+												{item.maxUsages !== null ? ` / ${formatCount(item.maxUsages)}` : " / ∞"}
 											</span>
 										</AdminTableCell>
 										<AdminTableCell className="hidden text-right lg:table-cell">
-											<span className="tabular-nums">{item.premiumDays} hari</span>
+											<span className="tabular-nums">{formatCount(item.premiumDays)} hari</span>
 										</AdminTableCell>
 										<AdminTableCell variant="muted" className="hidden text-right whitespace-nowrap lg:table-cell">
 											{formatDateMedium(new Date(item.updatedAt))}

@@ -68,14 +68,14 @@ export function TargetUniversityCard() {
 		<section>
 			<div className="mb-4 flex items-center justify-between gap-4">
 				<Typography variant="section">Target PTN</Typography>
-				<Button variant="outline" size="sm" onClick={() => setIsDialogOpen(true)}>
+				<Button variant="outline" size="sm" className="shrink-0" onClick={() => setIsDialogOpen(true)}>
 					<PencilSimpleIcon />
 					{isPending || hasTarget ? "Ubah target" : "Pilih target"}
 				</Button>
 			</div>
 
 			<Card variant="panel" className="sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex min-w-0 items-center gap-3">
+				<div className="flex min-w-0 items-start gap-3 sm:items-center">
 					{isPending ? (
 						<Skeleton className="size-12 shrink-0" />
 					) : (

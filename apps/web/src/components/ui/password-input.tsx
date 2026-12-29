@@ -13,7 +13,7 @@ function PasswordInput({ className, ...props }: WithClassName<ComponentProps<typ
 		<PasswordInputPrimitive
 			data-slot="password-input"
 			className={cn(
-				"border-primary-100 has-[input:focus-visible]:border-primary-600 has-[input:focus-visible]:ring-primary-600/20 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 relative flex w-full min-w-0 items-center rounded-md border transition outline-none has-[input:focus-visible]:ring-3",
+				"border-primary-100 has-[input:focus-visible]:border-primary-600 has-[input:focus-visible]:ring-primary-600/20 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 relative flex w-full min-w-0 items-center rounded-md border transition-[color,border-color,box-shadow] duration-150 ease-(--ease-out) outline-none has-[input:focus-visible]:ring-3",
 				className,
 			)}
 			{...props}
@@ -46,7 +46,7 @@ function PasswordInputToggle({
 		<PasswordInputTogglePrimitive
 			data-slot="password-input-toggle"
 			className={cn(
-				"group/password-toggle text-secondary-700 hover:bg-muted focus-visible:ring-ring/50 mr-2 flex size-6 shrink-0 items-center justify-center rounded-sm transition-colors outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50",
+				"group/password-toggle text-secondary-700 hover:bg-muted focus-visible:ring-ring/50 relative mr-2 flex size-6 shrink-0 items-center justify-center rounded-sm transition-[color,background-color,transform] duration-150 ease-(--ease-out) outline-none focus-visible:ring-2 active:scale-95 disabled:pointer-events-none disabled:opacity-50 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:content-['']",
 				className,
 			)}
 			{...props}

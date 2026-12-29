@@ -77,12 +77,12 @@ function RouteComponent() {
 					<Card variant="panel" className="sm:flex-row sm:items-center">
 						<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 							<Typography tone="muted">Daftar {unit}</Typography>
-							<Typography variant="page" as="h1">
+							<Typography variant="page" as="h1" className="wrap-break-word">
 								{tryout.title}
 							</Typography>
 						</div>
 						{tryout.attemptStatus === "finished" ? (
-							<div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+							<div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
 								{tryout.attemptId !== null && (
 									<Button
 										render={
@@ -150,7 +150,9 @@ function RouteComponent() {
 										<tr key={subtest.id} className="border-t">
 											<td className="px-5 py-3 tabular-nums">{index + 1}</td>
 											<td className="px-5 py-3">
-												<Typography weight="medium">{subtest.name}</Typography>
+												<Typography weight="medium" className="wrap-break-word">
+													{subtest.name}
+												</Typography>
 												{subtest.description && (
 													<Typography variant="caption" tone="muted">
 														{subtest.description}
@@ -178,7 +180,9 @@ function RouteComponent() {
 									<Card key={subtest.id} variant="row" render={<li />}>
 										<IndexMarker variant="dot">{index + 1}</IndexMarker>
 										<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-											<Typography weight="medium">{subtest.name}</Typography>
+											<Typography weight="medium" className="wrap-break-word">
+												{subtest.name}
+											</Typography>
 											{subtest.description && (
 												<Typography variant="caption" tone="muted">
 													{subtest.description}
@@ -235,8 +239,10 @@ function TargetUniversitySummary() {
 						<div className="flex items-center gap-3">
 							<UniversityLogo logo={university.logo} />
 							<div className="flex min-w-0 flex-col gap-1">
-								<Typography variant="item">{studyProgram.name}</Typography>
-								<Typography variant="caption" tone="muted">
+								<Typography variant="item" className="wrap-break-word">
+									{studyProgram.name}
+								</Typography>
+								<Typography variant="caption" tone="muted" className="wrap-break-word">
 									{university.name}
 								</Typography>
 							</div>
@@ -245,7 +251,7 @@ function TargetUniversitySummary() {
 						<Typography variant="item">Belum ada target</Typography>
 					)}
 				</div>
-				<div className="flex items-center gap-6">
+				<div className="flex shrink-0 items-center gap-6">
 					{targetQuery.isPending ? (
 						<dl className="shrink-0 space-y-2 sm:text-right">
 							<Typography as="dt" variant="caption" tone="muted">

@@ -59,39 +59,47 @@ export function UserDetail({ userId }: { userId: string }) {
 		<div className="lg:grid-cols-split grid gap-4">
 			<AdminSection title="Informasi pengguna">
 				<Card variant="list">
-					<div className="flex items-center justify-between">
-						<span className="text-muted-foreground">Role</span>
-						<Badge variant="outline">{roleConfig[user.role].label}</Badge>
+					<div className="flex items-center justify-between gap-3">
+						<span className="text-muted-foreground min-w-0">Role</span>
+						<Badge variant="outline" className="shrink-0">
+							{roleConfig[user.role].label}
+						</Badge>
 					</div>
-					<div className="flex items-center justify-between">
-						<span className="text-muted-foreground">Email</span>
-						<Badge variant={user.emailVerified ? "default" : "secondary"}>
+					<div className="flex items-center justify-between gap-3">
+						<span className="text-muted-foreground min-w-0">Email</span>
+						<Badge variant={user.emailVerified ? "default" : "secondary"} className="shrink-0">
 							{user.emailVerified ? "Terverifikasi" : "Belum terverifikasi"}
 						</Badge>
 					</div>
-					<div className="flex items-center justify-between">
-						<span className="text-muted-foreground">Kredit tryout</span>
-						<span className="font-semibold tabular-nums">{formatCount(user.tryoutCredits ?? 0)}</span>
+					<div className="flex items-center justify-between gap-3">
+						<span className="text-muted-foreground min-w-0">Kredit tryout</span>
+						<span className="shrink-0 font-semibold tabular-nums">{formatCount(user.tryoutCredits ?? 0)}</span>
 					</div>
-					<div className="flex items-center justify-between">
-						<span className="text-muted-foreground">Premium</span>
-						<Badge variant={hasActivePremium(user.premiumExpiresAt) ? "default" : "secondary"}>
+					<div className="flex items-center justify-between gap-3">
+						<span className="text-muted-foreground min-w-0">Premium</span>
+						<Badge variant={hasActivePremium(user.premiumExpiresAt) ? "default" : "secondary"} className="shrink-0">
 							{hasActivePremium(user.premiumExpiresAt) ? "Aktif" : "Tidak aktif"}
 						</Badge>
 					</div>
 					{user.premiumExpiresAt && (
-						<div className="flex items-center justify-between">
-							<span className="text-muted-foreground">Berakhir</span>
-							<span className="font-semibold tabular-nums">{formatDateTime(user.premiumExpiresAt)}</span>
+						<div className="flex items-center justify-between gap-3">
+							<span className="text-muted-foreground min-w-0">Berakhir</span>
+							<span className="shrink-0 text-right font-semibold tabular-nums">
+								{formatDateTime(user.premiumExpiresAt)}
+							</span>
 						</div>
 					)}
-					<div className="flex items-center justify-between">
-						<span className="text-muted-foreground">Terdaftar</span>
-						<span className="tabular-nums">{user.createdAt ? formatDateTime(user.createdAt) : "-"}</span>
+					<div className="flex items-center justify-between gap-3">
+						<span className="text-muted-foreground min-w-0">Terdaftar</span>
+						<span className="shrink-0 text-right tabular-nums">
+							{user.createdAt ? formatDateTime(user.createdAt) : "-"}
+						</span>
 					</div>
-					<div className="flex items-center justify-between">
-						<span className="text-muted-foreground">Diperbarui</span>
-						<span className="tabular-nums">{user.updatedAt ? formatDateTime(user.updatedAt) : "-"}</span>
+					<div className="flex items-center justify-between gap-3">
+						<span className="text-muted-foreground min-w-0">Diperbarui</span>
+						<span className="shrink-0 text-right tabular-nums">
+							{user.updatedAt ? formatDateTime(user.updatedAt) : "-"}
+						</span>
 					</div>
 				</Card>
 			</AdminSection>
@@ -118,13 +126,17 @@ export function UserDetail({ userId }: { userId: string }) {
 										{formatDateTime(tx.createdAt)}
 									</AdminTableCell>
 									<AdminTableCell>
-										<span className={tx.amount < 0 ? "text-destructive font-medium" : "font-medium"}>
+										<span
+											className={
+												tx.amount < 0 ? "text-destructive font-medium tabular-nums" : "font-medium tabular-nums"
+											}
+										>
 											{tx.amount > 0 ? "+" : ""}
-											{tx.amount}
+											{formatCount(tx.amount)}
 										</span>
 									</AdminTableCell>
-									<AdminTableCell>{tx.balanceAfter}</AdminTableCell>
-									<AdminTableCell className="max-w-xs break-words whitespace-normal">{tx.note || "-"}</AdminTableCell>
+									<AdminTableCell>{formatCount(tx.balanceAfter)}</AdminTableCell>
+									<AdminTableCell className="max-w-xs wrap-anywhere whitespace-normal">{tx.note || "-"}</AdminTableCell>
 								</AdminTableRow>
 							))}
 						</AdminTableBody>

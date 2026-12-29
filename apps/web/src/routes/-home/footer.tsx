@@ -46,7 +46,7 @@ export default function Footer() {
 			<div className="from-primary-400 via-primary-200 pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-linear-to-t to-transparent" />
 
 			{/* Footer Content */}
-			<div className="relative z-10 px-10 pt-30 pb-10">
+			<div className="relative z-10 px-6 pt-30 pb-10 sm:px-10">
 				<Container className="justify-between sm:flex-row sm:items-end">
 					<div className="flex flex-col gap-3">
 						<div className="flex items-center gap-2.5">
@@ -65,6 +65,7 @@ export default function Footer() {
 									key={social.label}
 									size="icon-sm"
 									aria-label={social.label}
+									className="hit-area-1"
 									render={<a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.label} />}
 								>
 									<social.icon />
@@ -75,7 +76,7 @@ export default function Footer() {
 							Dibangun bersama{" "}
 							<a
 								href="https://www.instagram.com/omahti_ugm"
-								className="flex items-center gap-2 hover:opacity-80"
+								className="hit-area-2 transition-press flex items-center gap-2 duration-150 ease-(--ease-out) hover:opacity-80 active:scale-97 motion-reduce:transition-none"
 								target="_blank"
 								rel="noopener noreferrer"
 							>

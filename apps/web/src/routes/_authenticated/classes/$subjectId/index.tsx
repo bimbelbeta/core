@@ -171,7 +171,9 @@ function RouteComponent() {
 					</BreadcrumbItem>
 					<BreadcrumbSeparator className="[&>svg]:size-5" />
 					<BreadcrumbItem>
-						<BreadcrumbPage>{firstPage.subject.name}</BreadcrumbPage>
+						<BreadcrumbPage className="max-w-48 sm:max-w-none" title={firstPage.subject.name}>
+							<span className="block truncate">{firstPage.subject.name}</span>
+						</BreadcrumbPage>
 					</BreadcrumbItem>
 				</BreadcrumbList>
 			</Breadcrumb>
@@ -187,8 +189,10 @@ function RouteComponent() {
 						getValueLabel={(_, { max }) => `${completedCount}/${max} materi selesai`}
 					>
 						<div className="flex items-center justify-between gap-4">
-							<ProgressLabel>Progres belajar</ProgressLabel>
-							<ProgressValue>
+							<ProgressLabel>
+								<span className="block truncate">Progres belajar</span>
+							</ProgressLabel>
+							<ProgressValue className="shrink-0">
 								{completedCount}/{allItems.length} materi selesai
 							</ProgressValue>
 						</div>

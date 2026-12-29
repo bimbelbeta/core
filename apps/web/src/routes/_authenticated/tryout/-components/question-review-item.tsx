@@ -146,7 +146,7 @@ function ReviewChoiceContent({ content, emptyChoiceLabel }: { content: string; e
 	if (emptyChoiceLabel && content.trim() === "") {
 		return <span className="text-muted-foreground text-sm italic">{emptyChoiceLabel}</span>;
 	}
-	return <TiptapRenderer content={content} className="text-sm" />;
+	return <TiptapRenderer content={content} className="min-w-0 flex-1 text-sm wrap-break-word" />;
 }
 
 function UserAnswer({
@@ -179,7 +179,7 @@ function UserAnswer({
 						<div
 							key={choice.id}
 							className={cn(
-								"flex items-center gap-3 rounded-lg border p-3",
+								"flex items-start gap-3 rounded-lg border p-3",
 								isSelected && (choice.isCorrect ? "border-green-200 bg-green-100/35" : "border-red-200 bg-red-100/10"),
 							)}
 						>
@@ -216,7 +216,7 @@ function AnswerKey({ question, emptyChoiceLabel }: { question: ReviewQuestionDat
 					<Typography tone="muted">Jawaban benar belum ditandai.</Typography>
 				) : (
 					correctChoices.map((choice) => (
-						<div key={choice.id} className="flex items-center gap-2 text-green-800">
+						<div key={choice.id} className="flex items-start gap-2 text-green-800">
 							<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-green-100/35 text-xs">
 								{choice.code}
 							</span>
@@ -239,7 +239,7 @@ function EssayAnswer({ answer, isCorrect }: { answer: string | null; isCorrect: 
 	return (
 		<div
 			className={cn(
-				"rounded-lg border p-3 text-sm",
+				"rounded-lg border p-3 text-sm wrap-anywhere",
 				!answer
 					? "text-muted-foreground"
 					: isCorrect

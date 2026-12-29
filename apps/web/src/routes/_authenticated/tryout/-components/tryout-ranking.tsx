@@ -346,7 +346,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 							))}
 							{showOwnRow && (
 								<>
-									<li aria-hidden className="flex h-11 items-center gap-3 pr-4 pl-3 text-sm">
+									<li aria-hidden className="flex h-11 items-center gap-4 pr-4 pl-3 text-sm">
 										<span className="flex w-11 justify-center">…</span>
 										<span className="flex-1">…</span>
 										<span>…</span>

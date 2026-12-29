@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
+import { formatCount } from "@/lib/formatter";
 import { openInDialog } from "@/lib/open-in-dialog";
 import { orpc } from "@/lib/orpc";
 import type { BodyOutputs } from "@/lib/orpc";
@@ -126,8 +127,8 @@ export function SubtestDetailPanel({ tryoutId, subtest, onUpdate }: SubtestDetai
 						{detail.name}
 					</Typography>
 					<Typography variant="body" tone="muted" tabularNums>
-						{questionsQuery.data?.questions.length ?? subtest.questionCount} soal
-						{detail.duration ? ` · ${detail.duration} menit` : ""}
+						{formatCount(questionsQuery.data?.questions.length ?? subtest.questionCount)} soal
+						{detail.duration ? ` · ${formatCount(detail.duration)} menit` : ""}
 					</Typography>
 				</div>
 				<div className="ml-auto grid grid-cols-2 items-center gap-2 max-sm:w-full sm:flex sm:gap-1">

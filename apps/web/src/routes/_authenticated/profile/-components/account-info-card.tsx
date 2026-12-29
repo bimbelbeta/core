@@ -25,7 +25,13 @@ export function AccountInfoCard({ className }: { className?: string }) {
 				<Typography variant="section" as="h2">
 					Informasi akun
 				</Typography>
-				<Button variant="outline" size="sm" disabled={isPending} onClick={() => setIsEditOpen(true)}>
+				<Button
+					variant="outline"
+					size="sm"
+					className="shrink-0"
+					disabled={isPending}
+					onClick={() => setIsEditOpen(true)}
+				>
 					<PencilSimpleIcon />
 					Ubah profil
 				</Button>
@@ -66,7 +72,7 @@ function TargetValue() {
 	if (!data?.studyProgram || !data.university) return "Belum dipilih";
 
 	return (
-		<div className="flex items-center gap-3">
+		<div className="flex items-start gap-3">
 			<UniversityLogo logo={data.university.logo} />
 			<div className="min-w-0">
 				{data.studyProgram.name}
@@ -84,7 +90,7 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
 			<Typography as="dt" tone="muted" className="shrink-0 sm:w-40">
 				{label}
 			</Typography>
-			<dd className="min-w-0 flex-1 text-sm wrap-break-word">{children}</dd>
+			<dd className="min-w-0 flex-1 text-sm wrap-anywhere">{children}</dd>
 		</div>
 	);
 }

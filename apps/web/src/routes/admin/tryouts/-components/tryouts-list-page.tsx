@@ -106,7 +106,7 @@ export function TryoutsListPage() {
 							<Select value={sort ?? "terbaru"} onValueChange={handleSortChange}>
 								<SelectTrigger variant="segment" aria-label="Urutkan tryout">
 									<span className="flex min-w-0 items-center gap-2">
-										<ArrowsDownUpIcon className="text-foreground" />
+										<ArrowsDownUpIcon className="text-foreground shrink-0" />
 										<span className="max-sm:hidden">
 											<SelectValue />
 										</span>
@@ -155,13 +155,13 @@ export function TryoutsListPage() {
 											}
 											subtitle={
 												duplicateError && duplicatedId === tryout.id ? (
-													<ActionError error={duplicateError} />
+													<ActionError error={duplicateError} className="whitespace-normal" />
 												) : (
-													<>
+													<span className="tabular-nums">
 														<span>{SUBJECT_CATEGORY_LABELS[tryout.category]}</span>
-														<span>· {formatCount(tryout.subtestCount)} subtest</span>
-														<span>· {formatCount(tryout.attemptCount)} percobaan</span>
-													</>
+														<span> · {formatCount(tryout.subtestCount)} subtest</span>
+														<span> · {formatCount(tryout.attemptCount)} percobaan</span>
+													</span>
 												)
 											}
 										/>

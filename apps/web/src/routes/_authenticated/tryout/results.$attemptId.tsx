@@ -170,10 +170,10 @@ function RouteComponent() {
 
 			<section className="flex flex-col gap-4">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<Typography variant="page" as="h1">
+					<Typography variant="page" as="h1" className="min-w-0 wrap-break-word">
 						{data.tryout.title}
 					</Typography>
-					<div className="flex flex-wrap items-center gap-2 sm:gap-3">
+					<div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
 						<AttemptSelector attemptId={attemptId} />
 						<RetakeButton
 							tryoutId={data.tryout.id}
@@ -239,7 +239,7 @@ function RouteComponent() {
 							{subtests.map((subtest) => (
 								<tr key={subtest.id} className="border-b last:border-b-0">
 									<td className="py-3 pr-4 pl-5 tabular-nums">{subtest.number}</td>
-									<td className="px-4 py-3">{subtest.name}</td>
+									<td className="px-4 py-3 wrap-break-word">{subtest.name}</td>
 									<td className="px-4 py-3">
 										<span className="tabular-nums">{formatCount(subtest.score)}</span>
 										{subtest.correctLabel && (
@@ -263,7 +263,9 @@ function RouteComponent() {
 						<Card key={subtest.id} variant="row" render={<li />}>
 							<IndexMarker variant="dot">{subtest.number}</IndexMarker>
 							<div className="flex min-w-0 flex-1 flex-col gap-1">
-								<Typography weight="medium">{subtest.name}</Typography>
+								<Typography weight="medium" className="wrap-break-word">
+									{subtest.name}
+								</Typography>
 								<Typography variant="caption" tabularNums>
 									Skor {formatCount(subtest.score)}
 									{subtest.correctLabel && ` (${subtest.correctLabel})`} · {subtest.durationLabel}

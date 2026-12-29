@@ -137,7 +137,7 @@ export function ScoringMapEditor({
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<div className="text-muted-foreground text-meta flex items-center gap-1.5">
 						<span>Jumlah benar</span>
-						<ArrowRightIcon className="size-3" />
+						<ArrowRightIcon className="size-3 shrink-0" />
 						<span>Skor</span>
 					</div>
 					<Button type="button" variant="outline" size="xs" onClick={() => setIsPasteDialogOpen(true)}>
@@ -167,7 +167,7 @@ export function ScoringMapEditor({
 					})}
 				</div>
 
-				<div className="flex items-center justify-end gap-1">
+				<div className="flex flex-wrap items-center justify-end gap-2">
 					<ActionError error={scoreError} className="mr-auto" />
 					{hasAnyScore && (
 						<Button type="button" variant="ghost" size="xs" onClick={handleClear}>

@@ -77,12 +77,13 @@ export function HeaderDashboard() {
 		return () => window.removeEventListener("scroll", update);
 	}, []);
 
+	const userName = session?.user.name?.trim() || session?.user.email || "Akun";
 	const userInitials = (session?.user.name && getInitials(session.user.name)) || "U";
 
 	return (
 		<header
 			className={cn(
-				"pt-safe fixed inset-x-0 top-0 z-50 transition-colors duration-200 ease-(--ease-out)",
+				"pt-safe fixed inset-x-0 top-0 z-50 transition-colors duration-200 ease-(--ease-out) motion-reduce:transition-none",
 				scrolled ? "bg-white/70 shadow-xs backdrop-blur-md" : "bg-transparent",
 			)}
 		>
@@ -108,14 +109,14 @@ export function HeaderDashboard() {
 					<div className="hidden md:flex md:items-center md:gap-4">
 						<DropdownMenu>
 							<DropdownMenuTrigger aria-label="Menu akun">
-								<div className="bg-secondary-800 hover:bg-secondary-700 flex size-10 items-center justify-center rounded-lg text-sm font-normal text-white transition duration-150 ease-(--ease-out) active:scale-97">
+								<div className="bg-secondary-800 hover:bg-secondary-700 transition-press flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-normal text-white duration-150 ease-(--ease-out) select-none active:scale-97 motion-reduce:transition-none">
 									{userInitials}
 								</div>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end">
 								<DropdownMenuLabel>
-									<span className="block max-w-56 truncate" title={session?.user.name}>
-										{session?.user.name}
+									<span className="block max-w-56 truncate" title={userName}>
+										{userName}
 									</span>
 								</DropdownMenuLabel>
 								<DropdownMenuItem render={<Link to="/profile" />}>
@@ -134,7 +135,7 @@ export function HeaderDashboard() {
 						variant="ghost"
 						size="icon-sm"
 						aria-label="Buka menu"
-						className="md:hidden"
+						className="hit-area-1 md:hidden"
 						onClick={() => setMobileMenuOpen(true)}
 					>
 						<ListIcon className="size-6" />
@@ -151,7 +152,13 @@ export function HeaderDashboard() {
 								<span className="text-tertiary-1000">Beta</span>
 							</span>
 						</SheetTitle>
-						<Button variant="ghost" size="icon-sm" aria-label="Tutup menu" onClick={() => setMobileMenuOpen(false)}>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							aria-label="Tutup menu"
+							className="hit-area-1"
+							onClick={() => setMobileMenuOpen(false)}
+						>
 							<XIcon className="size-6" />
 						</Button>
 					</div>
@@ -166,7 +173,7 @@ export function HeaderDashboard() {
 									to={link.to}
 									search={link.search}
 									aria-current={isActive ? "page" : undefined}
-									className={`hover:bg-accent rounded-md px-4 py-3 text-lg ${
+									className={`hover:bg-accent active:bg-accent transition-press flex min-h-11 items-center rounded-md px-4 py-3 text-lg duration-150 ease-(--ease-out) active:scale-99 motion-reduce:transition-none ${
 										isActive ? "bg-secondary-100/50 text-secondary-800 font-bold" : "text-secondary-900 font-medium"
 									}`}
 									onClick={() => setMobileMenuOpen(false)}
@@ -180,15 +187,15 @@ export function HeaderDashboard() {
 					<div className="mt-auto border-t pt-6">
 						<Link
 							to="/profile"
-							className="hover:bg-accent mb-4 flex items-center gap-3 rounded-md p-2"
+							className="hover:bg-accent active:bg-accent transition-press mb-4 flex items-center gap-3 rounded-md p-2 duration-150 ease-(--ease-out) active:scale-99 motion-reduce:transition-none"
 							onClick={() => setMobileMenuOpen(false)}
 						>
 							<div className="bg-secondary-800 flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-normal text-white">
 								{userInitials}
 							</div>
 							<span className="flex min-w-0 flex-col">
-								<span className="truncate font-medium" title={session?.user.name}>
-									{session?.user.name}
+								<span className="truncate font-medium" title={userName}>
+									{userName}
 								</span>
 								<span className="text-muted-foreground text-xs">Lihat profil</span>
 							</span>
@@ -210,7 +217,7 @@ export function HeaderDashboard() {
 
 			{isNavigating && (
 				<output aria-label="Memuat halaman" className="absolute inset-x-0 bottom-0 block h-0.5 overflow-hidden">
-					<div className="bg-primary animate-nav-progress h-full w-2/5 rounded-full" />
+					<div className="bg-primary animate-nav-progress h-full w-2/5 rounded-full motion-reduce:w-full motion-reduce:translate-x-0 motion-reduce:animate-pulse" />
 				</output>
 			)}
 		</header>

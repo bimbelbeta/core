@@ -154,11 +154,13 @@ function RouteComponent() {
 				}
 			>
 				<AdminBackLink to="/admin/passing-grades">Kembali ke passing grade</AdminBackLink>
-				<div className="flex items-center gap-3">
-					<UniversityLogo logo={university.logo} className="size-12" />
+				<div className="flex min-w-0 items-center gap-3">
+					<UniversityLogo logo={university.logo} className="size-12 shrink-0" />
 					<div className="flex min-w-0 flex-col gap-1">
-						<Typography variant="page">{university.name}</Typography>
-						<Typography variant="body" tone="muted">
+						<Typography variant="page" className="wrap-anywhere">
+							{university.name}
+						</Typography>
+						<Typography variant="body" tone="muted" className="wrap-anywhere">
 							{university.location}
 						</Typography>
 					</div>
@@ -208,13 +210,13 @@ function RouteComponent() {
 							>
 								{programs?.map((prog) => (
 									<AdminTableRow key={prog.id}>
-										<AdminTableCell className="whitespace-normal">
+										<AdminTableCell className="wrap-anywhere whitespace-normal">
 											<Button
 												type="button"
 												variant="link"
 												size="none"
 												onClick={() => openEditDialog(prog)}
-												className="text-left whitespace-normal after:absolute after:inset-0 active:scale-none"
+												className="max-w-full text-left wrap-anywhere whitespace-normal after:absolute after:inset-0 active:scale-none"
 											>
 												{prog.studyProgram.name}
 											</Button>

@@ -73,7 +73,7 @@ function RouteComponent() {
 								{practiceQuestion.answers && practiceQuestion.answers.length > 0 && (
 									<ul className="mt-3 space-y-2">
 										{practiceQuestion.answers.map((answer) => (
-											<li key={answer.id}>
+											<li key={answer.id} className="wrap-break-word">
 												{answer.code}. {answer.content}
 											</li>
 										))}

@@ -8,15 +8,20 @@ export const popupSurface = [
 	"sheet:before:bg-border sheet:before:mx-auto sheet:before:mb-3 sheet:before:block sheet:before:h-1 sheet:before:w-10 sheet:before:shrink-0 sheet:before:rounded-full",
 ].join(" ");
 
-export const modalBackdrop =
-	"bg-primary-1000/30 fixed inset-0 backdrop-blur-[4px] transition-opacity duration-200 ease-(--ease-out) data-ending-style:pointer-events-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none";
+/** Backdrop without CSS transitions, for WAAPI-driven sheets and instant keyboard-triggered command dialogs. */
+export const modalBackdropBase =
+	"bg-primary-1000/30 fixed inset-0 backdrop-blur-[4px] data-ending-style:pointer-events-none";
+
+export const modalBackdrop = `${modalBackdropBase} transition-opacity duration-200 ease-(--ease-out) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none`;
 
 /** The 20px corner minus the 6px frame leaves the 14px corner of `modalBodySurface`, so the two curves run parallel. */
-export const modalSurface =
-	"bg-background ring-primary-1000/12 group/dialog fixed inset-0 m-auto flex h-fit max-h-[85dvh] w-full max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl p-1.5 shadow-[0_24px_48px_-14px_rgba(13,55,93,0.28)] ring-1 outline-none transition-[opacity,scale] duration-200 ease-(--ease-out) data-ending-style:pointer-events-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none";
+export const modalSurfaceBase =
+	"bg-background ring-primary-1000/12 group/dialog fixed inset-0 m-auto flex h-fit max-h-[85dvh] w-full max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl p-1.5 shadow-[0_24px_48px_-14px_rgba(13,55,93,0.28)] ring-1 outline-none";
+
+export const modalSurface = `${modalSurfaceBase} transition-[opacity,scale] duration-200 ease-(--ease-out) data-ending-style:pointer-events-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none`;
 
 export const modalHeaderSurface =
-	"flex shrink-0 flex-col gap-0.5 px-3 pt-2 pb-2.5 text-left group-data-[has-close]/dialog:pr-10";
+	"flex min-w-0 shrink-0 flex-col gap-0.5 px-3 pt-2 pb-2.5 text-left group-data-[has-close]/dialog:pr-10";
 
 /** flex-basis: 0% (flex-1) collapses inside h-fit dialogs in WebKit 17 and 18. */
 export const modalBodySurface =
@@ -35,4 +40,4 @@ export const modalFooterSurface = [
 
 /** A control that sits inside the search bar, separated from its neighbour by a line. */
 export const searchSegment =
-	"hover:bg-muted focus-visible:ring-ring/50 data-popup-open:bg-muted flex h-full shrink-0 cursor-(--cursor-interactive) items-center gap-2 border-0 border-l bg-transparent px-3 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset disabled:pointer-events-none";
+	"hover:bg-muted focus-visible:ring-ring/50 data-popup-open:bg-muted flex h-full shrink-0 cursor-(--cursor-interactive) items-center gap-2 border-0 border-l bg-transparent px-3 text-sm whitespace-nowrap transition-colors duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] focus-visible:ring-inset disabled:pointer-events-none";

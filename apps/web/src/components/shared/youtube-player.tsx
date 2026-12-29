@@ -15,21 +15,22 @@ export default function YouTubePlayer({ videoId }: { videoId: string }) {
 	};
 
 	return (
-		<div className="relative aspect-video h-full w-full">
+		<div className="relative aspect-video h-full w-full overflow-hidden rounded-xl">
 			<div
-				className={`absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-200 ease-(--ease-out) ${
+				className={`absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-200 ease-(--ease-out) motion-reduce:transition-none ${
 					ready ? "pointer-events-none opacity-0" : "opacity-100"
 				}`}
 				aria-hidden={ready}
 			>
-				<div className="bg-muted aspect-video h-full w-full animate-pulse rounded-xl" />
+				<div className="bg-muted aspect-video h-full w-full animate-pulse rounded-xl motion-reduce:animate-none" />
 			</div>
 			<div
-				className={`transition-opacity duration-200 ease-(--ease-out) ${ready ? "opacity-100" : "pointer-events-none opacity-0"}`}
+				className={`absolute inset-0 transition-opacity duration-200 ease-(--ease-out) motion-reduce:transition-none ${ready ? "opacity-100" : "pointer-events-none opacity-0"}`}
 			>
 				<YouTube
 					videoId={videoId}
 					opts={opts}
+					className="h-full w-full"
 					iframeClassName="w-full h-full aspect-video rounded-xl"
 					onReady={() => setReady(true)}
 					onError={() => setReady(true)}

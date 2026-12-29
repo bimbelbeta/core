@@ -14,14 +14,14 @@ export function AdminShortcut() {
 			variant="floating"
 			size="fab"
 			aria-label="Buka panel admin"
-			className="bottom-safe-4 fixed right-4 z-40"
+			className="bottom-safe-4 right-safe-4 hit-area-half fixed z-40"
 			render={<Link to="/admin" />}
 		>
 			<ShieldStarIcon weight="duotone" className="text-primary size-4" />
 			<span>Admin</span>
 			<ArrowUpRightIcon
 				weight="bold"
-				className="text-muted-foreground/80 pointer-fine:group-hover/button:text-primary size-3.5 transition duration-150 ease-(--ease-out) pointer-fine:group-hover/button:translate-x-0.5 pointer-fine:group-hover/button:-translate-y-0.5"
+				className="text-muted-foreground/80 pointer-fine:group-hover/button:text-primary transition-press size-3.5 duration-150 ease-(--ease-out) motion-reduce:transition-none pointer-fine:group-hover/button:translate-x-0.5 pointer-fine:group-hover/button:-translate-y-0.5"
 			/>
 		</Button>
 	);

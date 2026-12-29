@@ -3,7 +3,7 @@ import { DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerTi
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { modalBackdrop } from "./surfaces";
+import { modalBackdropBase } from "./surfaces";
 import type { WithClassName } from "./surfaces";
 
 const sheetVariants = {
@@ -25,14 +25,14 @@ function SheetContent({
 }) {
 	return (
 		<>
-			<DrawerBackdrop className={modalBackdrop} />
+			<DrawerBackdrop className={modalBackdropBase} />
 			<DrawerContent
 				className={cn("gap-4 overflow-y-auto overscroll-contain", sheetVariants[variant], className)}
 				{...props}
 			>
 				{children}
 				{showCloseButton && (
-					<DrawerClose className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring/50 absolute top-[max(0.75rem,env(safe-area-inset-top,0px))] right-3 inline-flex size-8 items-center justify-center rounded-lg transition-[color,background-color,transform] duration-150 ease-(--ease-out) focus-visible:ring-[3px] focus-visible:outline-hidden active:scale-95 disabled:pointer-events-none">
+					<DrawerClose className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring/50 absolute top-[max(0.75rem,env(safe-area-inset-top,0px))] right-3 inline-flex size-8 items-center justify-center rounded-lg transition-[color,background-color,transform] duration-150 ease-(--ease-out) focus-visible:ring-[3px] focus-visible:outline-hidden active:scale-95 disabled:pointer-events-none pointer-coarse:before:absolute pointer-coarse:before:-inset-1.5 pointer-coarse:before:content-['']">
 						<XIcon className="size-4" />
 						<span className="sr-only">Tutup</span>
 					</DrawerClose>
@@ -47,7 +47,12 @@ function SheetHeader({ className, ...props }: ComponentProps<"div">) {
 }
 
 function SheetTitle({ className, ...props }: WithClassName<ComponentProps<typeof DrawerTitle>>) {
-	return <DrawerTitle className={cn("text-foreground text-lg font-semibold", className)} {...props} />;
+	return (
+		<DrawerTitle
+			className={cn("text-foreground min-w-0 text-lg font-semibold wrap-break-word", className)}
+			{...props}
+		/>
+	);
 }
 
 function SheetDescription({ className, ...props }: WithClassName<ComponentProps<typeof DrawerDescription>>) {

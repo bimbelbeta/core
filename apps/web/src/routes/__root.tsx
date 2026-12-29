@@ -95,7 +95,7 @@ function RootDocument() {
 			<body className="via-primary-100 to-primary-300/80 min-h-dvh bg-radial from-neutral-100 via-66% bg-fixed">
 				<a
 					href="#main-content"
-					className="bg-primary text-primary-foreground focus-visible:ring-ring sr-only fixed top-3 left-3 z-100 rounded-md px-3 py-2 text-sm font-medium shadow-md focus:not-sr-only focus:outline-none focus-visible:ring-2"
+					className="bg-primary text-primary-foreground focus-visible:ring-ring top-safe-3 sr-only fixed left-3 z-100 rounded-md px-3 py-2 text-sm font-medium shadow-md focus:not-sr-only focus:outline-none focus-visible:ring-2"
 				>
 					Lewati ke konten utama
 				</a>

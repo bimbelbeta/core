@@ -130,8 +130,10 @@ export function UserDetailPage() {
 				}
 			>
 				<AdminBackButton onClick={handleBack}>Kembali ke pengguna</AdminBackButton>
-				<Typography variant="page">{user.name}</Typography>
-				<Typography variant="body" tone="muted">
+				<Typography variant="page" className="wrap-anywhere">
+					{user.name}
+				</Typography>
+				<Typography variant="body" tone="muted" className="wrap-anywhere">
 					{user.email}
 				</Typography>
 			</AdminPageHeader>

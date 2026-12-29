@@ -83,15 +83,6 @@ function RouteComponent() {
 					}}
 					className="mt-6 space-y-4"
 				>
-					{status && (
-						<Alert variant={status.kind === "sent" ? "info" : "destructive"}>
-							<EnvelopeSimpleIcon />
-							<AlertDescription>
-								{status.kind === "sent" ? "Email terkirim. Cek emailmu untuk reset password" : status.message}
-							</AlertDescription>
-						</Alert>
-					)}
-
 					<form.Field name="email">
 						{(field) => (
 							<AuthEmailField
@@ -118,6 +109,15 @@ function RouteComponent() {
 						)}
 					</form.Subscribe>
 				</form>
+
+				{status && (
+					<Alert variant={status.kind === "sent" ? "info" : "destructive"} className="mt-4">
+						<EnvelopeSimpleIcon />
+						<AlertDescription>
+							{status.kind === "sent" ? "Email terkirim. Cek emailmu untuk reset password" : status.message}
+						</AlertDescription>
+					</Alert>
+				)}
 
 				<AuthAlternateLink prompt="Ingat password kamu?" to="/login" label="Masuk sekarang" />
 			</AuthCard>

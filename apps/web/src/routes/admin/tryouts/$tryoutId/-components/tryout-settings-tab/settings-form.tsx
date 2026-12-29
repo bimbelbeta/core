@@ -184,7 +184,7 @@ export function TryoutSettingsTab({ tryout, onUpdate }: TryoutSettingsTabProps) 
 								})}
 							>
 								{({ isDirty, isSubmitting }) => (
-									<div className="flex items-center justify-end gap-1">
+									<div className="flex flex-wrap items-center justify-end gap-2">
 										<Button type="button" variant="outline" size="xs" disabled={!isDirty} onClick={() => form.reset()}>
 											<ArrowCounterClockwiseIcon />
 											Batalkan

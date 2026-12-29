@@ -30,8 +30,8 @@ export function ReferralRow() {
 							{error}
 						</Typography>
 					) : success ? (
-						<Typography tone="accent" variant="caption" tabularNums className="flex items-center">
-							<CheckCircleIcon className="mr-1 size-3.5 shrink-0" weight="fill" />
+						<Typography tone="accent" variant="caption" tabularNums className="flex items-start">
+							<CheckCircleIcon className="mt-0.5 mr-1 size-3.5 shrink-0" weight="fill" />
 							{success.premiumDays} hari ditambahkan · aktif hingga {formatDateLong(new Date(success.premiumExpiresAt))}
 						</Typography>
 					) : (
@@ -49,6 +49,8 @@ export function ReferralRow() {
 						maxLength={20}
 						autoComplete="off"
 						autoCapitalize="characters"
+						autoCorrect="off"
+						enterKeyHint="done"
 						spellCheck={false}
 						disabled={isPending}
 					/>

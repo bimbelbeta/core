@@ -113,7 +113,7 @@ function RouteComponent() {
 						<Skeleton className="h-12 w-full sm:h-10.5 sm:w-72" />
 					</div>
 				</div>
-				<div className="flex min-h-0 flex-1 flex-col max-lg:pb-16 max-sm:pb-24">
+				<div className="pb-exam-bar flex min-h-0 flex-1 flex-col">
 					<Card variant="panel" className="flex-1" aria-hidden>
 						<div className="flex items-center justify-between gap-2">
 							<div className="flex min-w-0 flex-col">

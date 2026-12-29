@@ -37,14 +37,14 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 	}
 
 	return (
-		<div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+		<div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain">
 			<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
 				{items.map((image) => (
-					<li key={image.url}>
+					<li key={image.url} className="min-w-0">
 						<button
 							type="button"
 							onClick={() => onPick(image.url)}
-							className="hover:border-secondary-700 focus-visible:ring-ring/50 flex w-full cursor-(--cursor-interactive) flex-col overflow-hidden rounded-lg border bg-white text-left transition-[border-color,transform] duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-97"
+							className="hover:border-secondary-700 focus-visible:ring-ring/50 flex w-full cursor-(--cursor-interactive) flex-col overflow-hidden rounded-lg border bg-white text-left transition-[border-color,transform] duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-97 motion-reduce:transition-none"
 						>
 							<img
 								src={image.url}
@@ -53,7 +53,7 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 								referrerPolicy="no-referrer"
 								className="bg-muted aspect-video w-full object-contain"
 							/>
-							<span className="text-muted-foreground line-clamp-2 px-2 py-1.5 text-xs tabular-nums">
+							<span className="text-muted-foreground line-clamp-2 min-w-0 px-2 py-1.5 text-xs break-words tabular-nums">
 								#{image.questionId} · {image.questionPreview}
 							</span>
 						</button>

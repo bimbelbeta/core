@@ -16,9 +16,11 @@ export function PaginationButtons({ pageInfo, onPrevious, onNext, align = "end" 
 	return (
 		<div className={cn("flex items-center gap-3", align === "center" ? "justify-center" : "justify-end")}>
 			{pageInfo.totalCount !== undefined && (
-				<p className="text-muted-foreground mr-auto text-xs tabular-nums">Total {formatCount(pageInfo.totalCount)}</p>
+				<p className="text-muted-foreground mr-auto text-xs whitespace-nowrap tabular-nums">
+					Total {formatCount(pageInfo.totalCount)}
+				</p>
 			)}
-			<nav aria-label="Navigasi halaman" className="flex items-center gap-2">
+			<nav aria-label="Navigasi halaman" className="flex shrink-0 items-center gap-2">
 				<Button
 					variant="outline"
 					size={align === "center" ? "sm" : "xs"}

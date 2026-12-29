@@ -149,7 +149,7 @@ function TryoutTabsList({ subtestCount }: { subtestCount?: number }) {
 			<TabsTrigger value="subtests" variant="pill">
 				<ListBulletsIcon />
 				Subtest
-				<span className="text-meta rounded-full bg-neutral-200/80 px-1.5 font-semibold text-neutral-700 tabular-nums group-data-selected/tab:bg-white/25 group-data-selected/tab:text-white">
+				<span className="text-meta min-w-5 rounded-full bg-neutral-200/80 px-1.5 text-center font-semibold text-neutral-700 tabular-nums group-data-selected/tab:bg-white/25 group-data-selected/tab:text-white">
 					{subtestCount ?? "–"}
 				</span>
 			</TabsTrigger>

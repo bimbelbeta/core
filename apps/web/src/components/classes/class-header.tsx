@@ -35,7 +35,7 @@ export function ClassHeader({ subject, category }: { subject: SubjectHeaderProps
 		<Card variant="panel">
 			<div className="flex items-start justify-between gap-4">
 				<ClassBackButton category={category} />
-				<div className="hidden gap-2 sm:flex">
+				<div className="hidden shrink-0 gap-2 sm:flex">
 					<Badge variant="navy">{SUBJECT_CATEGORY_LABELS[subject.category]}</Badge>
 					{subject.hasViewed && <Badge variant="navy">Sudah dibuka</Badge>}
 				</div>

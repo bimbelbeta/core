@@ -42,7 +42,7 @@ export default function Header() {
 	return (
 		<header
 			className={cn(
-				"pt-safe fixed inset-x-0 top-0 z-50 transition-colors duration-200 ease-(--ease-out)",
+				"pt-safe fixed inset-x-0 top-0 z-50 transition-colors duration-200 ease-(--ease-out) motion-reduce:transition-none",
 				scrolled ? "bg-white/80 shadow-xs backdrop-blur-md" : "bg-transparent",
 			)}
 		>
@@ -69,7 +69,7 @@ export default function Header() {
 					variant="ghost"
 					size="icon-sm"
 					aria-label="Buka menu"
-					className="md:hidden"
+					className="hit-area-1 md:hidden"
 					onClick={() => setMobileMenuOpen(true)}
 				>
 					<ListIcon className="size-6" />
@@ -85,7 +85,7 @@ export default function Header() {
 								<span className="text-tertiary-1000">Beta</span>
 							</span>
 						</SheetTitle>
-						<Button variant="ghost" size="icon-sm" aria-label="Tutup menu" onClick={closeMenu}>
+						<Button variant="ghost" size="icon-sm" aria-label="Tutup menu" className="hit-area-1" onClick={closeMenu}>
 							<XIcon className="size-6" />
 						</Button>
 					</div>
@@ -96,7 +96,7 @@ export default function Header() {
 								key={item.href}
 								href={item.href}
 								onClick={closeMenu}
-								className="text-secondary-900 hover:bg-muted rounded-lg px-3 py-2.5 text-base font-medium transition-colors"
+								className="text-secondary-900 hover:bg-muted active:bg-muted transition-press flex min-h-11 items-center rounded-lg px-3 py-2.5 text-base font-medium duration-150 ease-(--ease-out) active:scale-99 motion-reduce:transition-none"
 							>
 								{item.label}
 							</a>

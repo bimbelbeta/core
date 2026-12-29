@@ -129,7 +129,7 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 					<AdminFieldRow label="Kedaluwarsa" htmlFor="access-code-expires-at" optional>
 						<DateTimePicker id="access-code-expires-at" value={expiresAt} onValueChange={setExpiresAt} />
 					</AdminFieldRow>
-					<div className="flex items-center justify-end gap-1">
+					<div className="flex flex-wrap items-center justify-end gap-2">
 						<ActionError error={createAccessCodeMutation.error} className="mr-auto" />
 						<Button
 							size="xs"
@@ -187,14 +187,14 @@ export function AccessCodeSection({ tryoutId }: { tryoutId: number }) {
 										</AdminTableCell>
 										<AdminTableCell variant="muted">
 											{formatCount(accessCodeItem.usedCount)}
-											{accessCodeItem.maxUses ? ` / ${accessCodeItem.maxUses}` : ""}
+											{accessCodeItem.maxUses ? ` / ${formatCount(accessCodeItem.maxUses)}` : ""}
 										</AdminTableCell>
-										<AdminTableCell variant="muted">
+										<AdminTableCell variant="muted" className="whitespace-nowrap">
 											{accessCodeItem.expiresAt ? formatDateTime(accessCodeItem.expiresAt) : "—"}
 										</AdminTableCell>
 										<AdminTableCell className="text-right">
 											<div className="flex items-center justify-end gap-2">
-												<span className="text-muted-foreground w-14 text-right text-xs">
+												<span className="text-muted-foreground w-14 shrink-0 text-right text-xs whitespace-nowrap">
 													{adminStatusLabel(accessCodeItem.isActive ? "active" : "inactive")}
 												</span>
 												<Switch

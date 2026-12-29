@@ -18,9 +18,16 @@ function SaveStatus() {
 	});
 	const lastSave = saves.at(-1);
 	const status = saves.some((save) => save.status === "pending") ? "pending" : lastSave?.status;
+	const errorMessage = status === "error" ? `Gagal disimpan. ${getErrorMessage(lastSave?.error)}` : undefined;
 
 	return (
-		<output className="text-muted-foreground flex min-w-0 shrink-0 items-center gap-1.5 text-xs">
+		<output
+			className={
+				status === "error"
+					? "text-muted-foreground flex max-w-80 min-w-0 items-center gap-1.5 text-xs whitespace-nowrap"
+					: "text-muted-foreground flex min-w-0 shrink-0 items-center gap-1.5 text-xs whitespace-nowrap"
+			}
+		>
 			{status === "pending" && (
 				<>
 					<Spinner className="size-3.5 shrink-0" />
@@ -34,9 +41,12 @@ function SaveStatus() {
 				</>
 			)}
 			{status === "error" && (
-				<span className="text-destructive bg-sidebar flex min-w-0 items-center gap-1.5 max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:left-16 max-sm:pr-4">
+				<span
+					title={errorMessage}
+					className="text-destructive bg-sidebar flex min-w-0 items-center gap-1.5 max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:left-16 max-sm:pr-4"
+				>
 					<WarningCircleIcon className="size-3.5 shrink-0" />
-					<span className="truncate">Gagal disimpan. {getErrorMessage(lastSave?.error)}</span>
+					<span className="min-w-0 truncate">{errorMessage}</span>
 				</span>
 			)}
 		</output>

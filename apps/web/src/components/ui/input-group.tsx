@@ -23,7 +23,7 @@ function InputGroup({
 		<InputGroupPrimitive
 			data-size={size}
 			className={cn(
-				"group/input-group dark:bg-input/30 relative flex w-full items-center rounded-md border transition-[color,box-shadow] outline-none",
+				"group/input-group dark:bg-input/30 relative flex w-full items-center rounded-md border transition-[color,box-shadow] duration-150 ease-(--ease-out) outline-none",
 				"min-w-0 has-[>textarea]:h-auto",
 				inputGroupSizes[size],
 
@@ -133,7 +133,7 @@ function InputGroupClear({
 	return (
 		<InputClear
 			className={cn(
-				"text-muted-foreground hover:bg-muted hover:text-foreground mr-1.5 flex size-6 shrink-0 items-center justify-center rounded-sm [&>svg:not([class*='size-'])]:size-3.5",
+				"text-muted-foreground hover:bg-muted hover:text-foreground relative mr-1.5 flex size-6 shrink-0 items-center justify-center rounded-sm transition-[color,background-color,transform] duration-150 ease-(--ease-out) active:scale-95 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:content-[''] [&>svg:not([class*='size-'])]:size-3.5",
 				className,
 			)}
 			{...props}

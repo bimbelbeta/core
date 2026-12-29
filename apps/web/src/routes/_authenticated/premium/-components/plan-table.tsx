@@ -87,7 +87,7 @@ export function PlanTable() {
 	];
 
 	return (
-		<div className="overflow-x-auto">
+		<div className="overflow-x-auto overscroll-x-contain">
 			<table aria-label="Perbandingan paket" className="grid-cols-plan grid w-full" style={gridStyle}>
 				<thead className="contents">
 					<tr className="contents">
@@ -179,7 +179,7 @@ export function PlanTable() {
 									<td
 										key={plan.slug}
 										className={cn(
-											"flex min-w-0 items-center justify-center border-l px-4 py-2 text-sm",
+											"flex min-w-0 items-center justify-center border-l px-4 py-2 text-sm tabular-nums",
 											rowIndex < rows.length - 1 && "border-b",
 											isPremiumPlan && "bg-primary-100",
 										)}

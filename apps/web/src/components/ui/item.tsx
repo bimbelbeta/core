@@ -6,7 +6,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const itemVariants = cva(
-	"group/item focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-accent/50 data-[selected=true]:border-primary data-[selected=true]:bg-primary/5 [button]:hover:bg-muted/50 [label]:hover:bg-muted/50 has-[>button:enabled]:hover:bg-muted/50 data-[selected=true]:has-[>button:enabled]:hover:bg-primary/5 flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-[3px] aria-disabled:opacity-60 [a]:transition-colors",
+	"group/item focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-accent/50 data-[selected=true]:border-primary data-[selected=true]:bg-primary/5 [button]:hover:bg-muted/50 [label]:hover:bg-muted/50 has-[>button:enabled]:hover:bg-muted/50 data-[selected=true]:has-[>button:enabled]:hover:bg-primary/5 transition-press flex flex-wrap items-center rounded-md border border-transparent text-sm duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] has-[>[data-slot=checkbox]]:duration-100 has-[>[data-slot=checkbox]]:active:scale-99 aria-disabled:opacity-60 data-[slot=radio]:duration-100 data-[slot=radio]:active:scale-99 motion-reduce:transition-none",
 	{
 		variants: {
 			variant: {
@@ -57,7 +57,7 @@ function ItemContent({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="item-content"
-			className={cn("flex flex-1 flex-col gap-1 [&+[data-slot=item-content]]:flex-none", className)}
+			className={cn("flex min-w-0 flex-1 flex-col gap-1 [&+[data-slot=item-content]]:flex-none", className)}
 			{...props}
 		/>
 	);
@@ -67,14 +67,14 @@ function ItemTitle({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="item-title"
-			className={cn("flex w-fit items-center gap-2 text-sm leading-snug font-medium", className)}
+			className={cn("flex w-fit max-w-full min-w-0 items-center gap-2 text-sm leading-snug font-medium", className)}
 			{...props}
 		/>
 	);
 }
 
 function ItemActions({ className, ...props }: ComponentProps<"div">) {
-	return <div data-slot="item-actions" className={cn("flex items-center gap-2", className)} {...props} />;
+	return <div data-slot="item-actions" className={cn("flex shrink-0 items-center gap-2", className)} {...props} />;
 }
 
 function ItemHeader({ className, ...props }: ComponentProps<"div">) {

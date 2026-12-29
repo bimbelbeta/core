@@ -29,8 +29,8 @@ export function UserDetailDialog({ openId, clear }: UserDetailDialogProps) {
 		<Dialog open={openId !== undefined} onOpenChange={(open) => !open && close()}>
 			<DialogContent className="sm:max-w-5xl">
 				<DialogHeader>
-					<DialogTitle>{data?.user.name ?? "Pengguna"}</DialogTitle>
-					<DialogDescription>{data?.user.email ?? "\u00a0"}</DialogDescription>
+					<DialogTitle className="wrap-anywhere">{data?.user.name ?? "Pengguna"}</DialogTitle>
+					<DialogDescription className="wrap-anywhere">{data?.user.email ?? "\u00a0"}</DialogDescription>
 				</DialogHeader>
 				{userId !== undefined && (
 					<>

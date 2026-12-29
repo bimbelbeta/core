@@ -116,7 +116,7 @@ export function ScoreTrendChart({ level }: { level: TryoutLevel }) {
 														to="/tryout/results/$attemptId"
 														params={{ attemptId: point.attemptId.toString() }}
 														aria-label={`${point.title}, ${formatDateMedium(point.date)}, skor ${formatScore(point.score)}`}
-														className="group flex size-7 items-center justify-center"
+														className="group flex size-7 items-center justify-center pointer-coarse:size-11"
 													/>
 												}
 											>
@@ -126,7 +126,7 @@ export function ScoreTrendChart({ level }: { level: TryoutLevel }) {
 												<Typography weight="semibold" tabularNums>
 													{formatScore(point.score)}
 												</Typography>
-												<Typography variant="caption">
+												<Typography variant="caption" tabularNums>
 													{point.title} · {formatDateMedium(point.date)}
 												</Typography>
 											</TooltipContent>
@@ -137,7 +137,7 @@ export function ScoreTrendChart({ level }: { level: TryoutLevel }) {
 						</ol>
 					)}
 				</div>
-				<div className="text-meta mt-4 flex h-4 justify-between text-neutral-700">
+				<div className="text-meta mt-4 flex h-4 justify-between text-neutral-700 tabular-nums">
 					{firstPoint && lastPoint && (
 						<>
 							<span>{formatDateMedium(firstPoint.date)}</span>
