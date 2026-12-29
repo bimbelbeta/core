@@ -122,7 +122,7 @@ export function ContentActionLinks({
 						tabIndex={isPremiumContent ? -1 : undefined}
 						aria-disabled={isPremiumContent || undefined}
 						className={cn(
-							"text-neutral-1000 border-input flex h-11 min-w-0 items-center gap-2 rounded-md border bg-white px-3 text-xs transition-transform duration-150 ease-(--ease-out) last:odd:col-span-2 active:scale-97 sm:min-w-46 sm:shrink-0 sm:gap-2.5 sm:border-transparent sm:px-4",
+							"text-neutral-1000 border-input focus-visible:ring-ring flex h-11 min-w-0 items-center gap-2 rounded-md border bg-white px-3 text-xs transition-transform duration-150 ease-(--ease-out) last:odd:col-span-2 focus-visible:ring-2 focus-visible:outline-none active:scale-97 sm:min-w-46 sm:shrink-0 sm:gap-2.5 sm:border-transparent sm:px-4",
 							desktopClassName(cardCompleted),
 							isPremiumContent && "pointer-events-none opacity-60",
 						)}
@@ -142,7 +142,7 @@ function PremiumLockBadge({ title }: { title: string }) {
 		<Link
 			to="/premium"
 			aria-label={`Upgrade ke Premium untuk membuka ${title}`}
-			className="transition-press relative z-20 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm duration-150 ease-(--ease-out) hover:bg-black active:scale-95"
+			className="transition-press focus-visible:ring-ring relative z-20 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm duration-150 ease-(--ease-out) hover:bg-black focus-visible:ring-2 focus-visible:outline-none active:scale-95"
 		>
 			<LockIcon className="size-3.5 text-white" weight="fill" />
 			<span>Premium</span>

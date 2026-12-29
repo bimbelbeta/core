@@ -1,6 +1,5 @@
 import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
-import type { CSSProperties } from "react";
 import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
@@ -39,18 +38,27 @@ function planMeta(plan: Plan) {
 }
 
 function Dash() {
-	return <MinusIcon className="text-muted-foreground/40 size-3.5" aria-label="tidak termasuk" />;
+	return (
+		<>
+			<MinusIcon className="text-muted-foreground/40 size-3.5" aria-hidden="true" />
+			<span className="sr-only">Tidak termasuk</span>
+		</>
+	);
 }
 
 function Tick() {
-	return <CheckIcon className="text-primary size-3.5" weight="bold" aria-label="termasuk" />;
+	return (
+		<>
+			<CheckIcon className="text-primary size-3.5" weight="bold" aria-hidden="true" />
+			<span className="sr-only">Termasuk</span>
+		</>
+	);
 }
 
 export function PlanTable() {
 	const { subscriptionProducts, productProducts, isPremium, handlePurchase, purchaseStatus, isPending, pendingSlug } =
 		usePremium();
 	const plans = [...(subscriptionProducts ?? []), ...(productProducts ?? [])];
-	const gridStyle: CSSProperties & Record<"--plan-count", number> = { "--plan-count": plans.length };
 
 	const rows: { label: string; render: (plan: Plan) => React.ReactNode }[] = [
 		{
@@ -88,25 +96,24 @@ export function PlanTable() {
 
 	return (
 		<div className="overflow-x-auto overscroll-x-contain">
-			<table aria-label="Perbandingan paket" className="grid-cols-plan grid w-full" style={gridStyle}>
-				<thead className="contents">
-					<tr className="contents">
+			<table aria-label="Perbandingan paket" className="w-full border-separate border-spacing-0">
+				<thead>
+					<tr>
 						<th
 							scope="col"
-							className="sticky left-0 z-10 flex flex-col border-b bg-white px-4 py-3 text-left font-normal"
+							className="sticky left-0 z-10 min-w-28 bg-white px-4 pt-3 pb-2 text-left align-top font-normal"
 						>
 							<Typography variant="item">Paket</Typography>
 						</th>
 						{plans.map((plan) => {
 							const { isPremiumPlan, validity } = planMeta(plan);
-							const isOwned = isPremium && isPremiumPlan;
 							const typeLabel = isPremiumPlan ? "Langganan" : "Kredit";
 							return (
 								<th
 									key={plan.slug}
 									scope="col"
 									className={cn(
-										"flex flex-col gap-0.5 border-b border-l px-4 py-3 text-left font-normal",
+										"min-w-36 space-y-0.5 border-l px-4 pt-3 pb-2 text-left align-top font-normal",
 										isPremiumPlan && "border-t-primary bg-primary-100 border-t-2",
 									)}
 								>
@@ -119,24 +126,44 @@ export function PlanTable() {
 									<Typography variant="caption" tabularNums>
 										{typeLabel} · {validity ?? "sekali bayar"}
 									</Typography>
-									<div className="mt-auto pt-2">
-										<Button
-											size="sm"
-											variant="outline"
-											className="w-full"
-											isPending={pendingSlug === plan.slug}
-											disabled={!FEATURE_FLAGS.payments || isOwned || isPending}
-											onClick={() => handlePurchase(plan.slug)}
-										>
-											{isOwned
-												? "Paket aktif"
-												: !FEATURE_FLAGS.payments
-													? "Segera hadir"
-													: isPremiumPlan
-														? "Langganan"
-														: "Beli"}
-										</Button>
-									</div>
+								</th>
+							);
+						})}
+					</tr>
+				</thead>
+
+				<tbody>
+					<tr>
+						<th scope="row" className="sticky left-0 z-10 min-w-28 border-b bg-white px-4 pt-0 pb-3 font-normal">
+							<span className="sr-only">Pilih paket</span>
+						</th>
+						{plans.map((plan) => {
+							const { isPremiumPlan } = planMeta(plan);
+							const isOwned = isPremium && isPremiumPlan;
+							return (
+								<td
+									key={plan.slug}
+									className={cn(
+										"min-w-36 border-b border-l px-4 pt-0 pb-3 align-bottom",
+										isPremiumPlan && "bg-primary-100",
+									)}
+								>
+									<Button
+										size="sm"
+										variant="outline"
+										className="w-full"
+										isPending={pendingSlug === plan.slug}
+										disabled={!FEATURE_FLAGS.payments || isOwned || isPending}
+										onClick={() => handlePurchase(plan.slug)}
+									>
+										{isOwned
+											? "Paket aktif"
+											: !FEATURE_FLAGS.payments
+												? "Segera hadir"
+												: isPremiumPlan
+													? "Langganan"
+													: "Beli"}
+									</Button>
 									{purchaseStatus?.slug === plan.slug &&
 										(purchaseStatus.isError ? (
 											<ActionError error={purchaseStatus.message} className="mt-1" />
@@ -145,29 +172,27 @@ export function PlanTable() {
 												{purchaseStatus.message}
 											</Typography>
 										))}
-								</th>
+								</td>
 							);
 						})}
 					</tr>
-				</thead>
 
-				<tbody className="contents">
-					<tr className="contents">
+					<tr>
 						<th
 							scope="colgroup"
 							colSpan={plans.length + 1}
-							className="text-foreground/80 bg-muted/40 col-span-full border-b text-left text-sm font-medium"
+							className="text-foreground/80 bg-muted/40 border-b text-left text-sm font-medium"
 						>
 							<span className="sticky left-0 inline-block px-4 py-2">Yang kamu dapatkan</span>
 						</th>
 					</tr>
 
 					{rows.map((row, rowIndex) => (
-						<tr key={row.label} className="contents">
+						<tr key={row.label}>
 							<th
 								scope="row"
 								className={cn(
-									"text-muted-foreground sticky left-0 z-10 flex items-center bg-white px-4 py-2 text-left text-sm font-normal",
+									"text-muted-foreground sticky left-0 z-10 min-w-28 bg-white px-4 py-2 text-left text-sm font-normal",
 									rowIndex < rows.length - 1 && "border-b",
 								)}
 							>
@@ -179,12 +204,12 @@ export function PlanTable() {
 									<td
 										key={plan.slug}
 										className={cn(
-											"flex min-w-0 items-center justify-center border-l px-4 py-2 text-sm tabular-nums",
+											"min-w-36 border-l px-4 py-2 text-center align-middle text-sm tabular-nums",
 											rowIndex < rows.length - 1 && "border-b",
 											isPremiumPlan && "bg-primary-100",
 										)}
 									>
-										{row.render(plan)}
+										<div className="flex items-center justify-center">{row.render(plan)}</div>
 									</td>
 								);
 							})}

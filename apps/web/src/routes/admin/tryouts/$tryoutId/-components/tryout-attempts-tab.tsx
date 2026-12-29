@@ -187,7 +187,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 											<div className="flex min-w-0 items-center gap-2.5">
 												<span
 													aria-hidden
-													className="bg-primary-100 text-primary-600 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase"
+													className="bg-primary-100 text-primary-800 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase"
 												>
 													{Array.from(user.name.trim())[0]?.toUpperCase() ?? "?"}
 												</span>

@@ -224,13 +224,21 @@ function RouteComponent() {
 
 				<Card variant="flush" className="max-sm:hidden">
 					<table className="w-full text-left">
-						<thead className="bg-primary-100 text-primary-600">
+						<thead className="bg-primary-100 text-primary-800">
 							<tr>
-								<th className="w-24 py-3 pr-4 pl-5 font-semibold">No</th>
-								<th className="px-4 py-3 font-normal">Nama {unit}</th>
-								<th className="w-56 px-4 py-3 font-normal">Skor</th>
-								<th className="w-44 px-4 py-3 font-normal">Durasi</th>
-								<th className="w-20 py-3 pr-5">
+								<th scope="col" className="w-24 py-3 pr-4 pl-5 font-semibold">
+									No
+								</th>
+								<th scope="col" className="px-4 py-3 font-normal">
+									Nama {unit}
+								</th>
+								<th scope="col" className="w-56 px-4 py-3 font-normal">
+									Skor
+								</th>
+								<th scope="col" className="w-44 px-4 py-3 font-normal">
+									Durasi
+								</th>
+								<th scope="col" className="w-20 py-3 pr-5">
 									<span className="sr-only">Pembahasan</span>
 								</th>
 							</tr>
@@ -372,7 +380,7 @@ function OfficialRankCard({ attemptId }: { attemptId: number }) {
 				<Skeleton className="h-9 w-32 sm:h-12" />
 			) : (
 				<div className="flex flex-wrap items-end gap-x-2">
-					<span className="text-3xl font-bold text-green-200 tabular-nums sm:text-5xl">
+					<span className="text-3xl font-bold text-green-800 tabular-nums sm:text-5xl">
 						{myRank ? `#${formatCount(myRank.rank)}` : "-"}
 					</span>
 					<Typography tone="muted" weight="medium" tabularNums>
