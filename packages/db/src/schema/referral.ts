@@ -2,25 +2,21 @@ import { boolean, index, integer, text, timestamp, unique } from "drizzle-orm/pg
 import { app } from "@/schema/app";
 import { user } from "@/schema/auth";
 
-export const referralCode = app.table(
-	"referral_code",
-	{
-		id: text("id").primaryKey(),
-		code: text("code").notNull().unique(),
-		status: boolean("status").default(true).notNull(),
-		usageCount: integer("usage_count").default(0).notNull(),
-		maxUsages: integer("max_usages"),
-		validUntil: timestamp("valid_until"),
-		premiumDays: integer("premium_days").notNull(),
-		createdAt: timestamp("created_at").defaultNow().notNull(),
-		updatedAt: timestamp("updated_at")
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date())
-			.notNull(),
-		createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
-	},
-	(table) => [index("idx_referral_code_code").on(table.code)],
-);
+export const referralCode = app.table("referral_code", {
+	id: text("id").primaryKey(),
+	code: text("code").notNull().unique(),
+	status: boolean("status").default(true).notNull(),
+	usageCount: integer("usage_count").default(0).notNull(),
+	maxUsages: integer("max_usages"),
+	validUntil: timestamp("valid_until"),
+	premiumDays: integer("premium_days").notNull(),
+	createdAt: timestamp("created_at").defaultNow().notNull(),
+	updatedAt: timestamp("updated_at")
+		.defaultNow()
+		.$onUpdate(() => /* @__PURE__ */ new Date())
+		.notNull(),
+	createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+});
 
 export const referralUsage = app.table(
 	"referral_usage",

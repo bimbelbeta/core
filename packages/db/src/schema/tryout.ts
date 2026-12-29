@@ -106,6 +106,7 @@ export const tryoutSubtestQuestion = app.table(
 	(table) => [
 		primaryKey({ columns: [table.subtestId, table.questionId] }),
 		index("idx_tryout_subtest_question_subtest_order").on(table.subtestId, table.order),
+		index("idx_tryout_subtest_question_question_id").on(table.questionId),
 	],
 );
 
@@ -142,6 +143,11 @@ export const tryoutAttempt = app.table(
 		index("idx_tryout_attempt_tryout_id").on(table.tryoutId),
 		index("idx_tryout_attempt_status_deadline").on(table.status, table.deadline),
 		index("idx_tryout_attempt_user_status_started_at").on(table.userId, table.status, table.startedAt),
+		index("idx_tryout_attempt_official_rank")
+			.on(table.tryoutId, table.score.desc(), table.completedAt, table.id)
+			.where(
+				sql`${table.attemptNumber} = 1 AND ${table.status} = 'finished' AND ${table.score} IS NOT NULL AND ${table.isRevoked} = false`,
+			),
 	],
 );
 
