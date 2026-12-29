@@ -84,7 +84,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						</div>
 						<Card variant="list" tone="primary" className="min-w-0 flex-1">
 							<div className="text-primary-800 flex h-11 items-center gap-4 pr-4 pl-3 text-xs">
-								<span className="flex w-11 justify-center">Rank</span>
+								<span className="flex w-14 shrink-0 justify-center">Peringkat</span>
 								<span className="flex-1">Nama</span>
 								<span className="min-w-10 text-right">Skor</span>
 							</div>
@@ -310,7 +310,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 
 				<Card variant="list" tone="primary" className="min-w-0 flex-1">
 					<div className="text-primary-800 flex h-11 items-center gap-4 pr-4 pl-3 text-xs">
-						<span className="flex w-11 justify-center">Rank</span>
+						<span className="flex w-14 shrink-0 justify-center">Peringkat</span>
 						<span className="flex-1">Nama</span>
 						<span className="min-w-10 text-right">Skor</span>
 					</div>
@@ -347,7 +347,7 @@ function RankingBoard({ tryoutId, level }: { tryoutId: number; level: TryoutLeve
 							{showOwnRow && (
 								<>
 									<li aria-hidden className="flex h-11 items-center gap-4 pr-4 pl-3 text-sm">
-										<span className="flex w-11 justify-center">…</span>
+										<span className="flex w-14 shrink-0 justify-center">…</span>
 										<span className="flex-1">…</span>
 										<span>…</span>
 									</li>
@@ -399,7 +399,7 @@ function RankingRowsSkeleton({ withTarget = false }: { withTarget?: boolean }) {
 					key={key}
 					className={cn("flex min-h-11 items-center gap-4 rounded-md border py-2 pr-4 pl-3", ROW_STYLES.default.row)}
 				>
-					<span className="flex min-w-11 shrink-0 justify-center">
+					<span className="flex min-w-14 shrink-0 justify-center">
 						<Skeleton className="size-7" />
 					</span>
 					<span className="flex min-w-0 flex-1 flex-col">
@@ -436,7 +436,7 @@ function RankingRow({ rank, name, score, target, isSelf }: RankingRowProps) {
 			aria-current={isSelf ? "true" : undefined}
 			className={cn("flex min-h-11 items-center gap-4 rounded-md border py-2 pr-4 pl-3 text-sm", style.row)}
 		>
-			<span className="flex min-w-11 shrink-0 justify-center">
+			<span className="flex min-w-14 shrink-0 justify-center">
 				<span
 					className={cn(
 						"flex h-7 min-w-7 items-center justify-center rounded-full px-1.5 tabular-nums",

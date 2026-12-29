@@ -29,9 +29,21 @@ export function getErrorMessage(error: unknown): string {
 }
 
 /** Turns a better-auth error into a message for the user. Only the messages our own auth hooks write have no code. */
-export function getAuthErrorMessage({ status, code, message }: { status: number; code?: string; message?: string }) {
-	if (status === 0) return CONNECTION_FAILED;
+export function getAuthErrorMessage(
+	{ status, code, message }: { status?: number; code?: string; message?: string },
+	options?: { viaEmail?: boolean },
+) {
+	if (!status) return CONNECTION_FAILED;
 	if (status === 429) return RATE_LIMITED;
+	if (status >= 500) return REQUEST_FAILED;
+	if (options?.viaEmail !== undefined) {
+		if (options.viaEmail && (status === 400 || status === 401)) {
+			return "Email atau password salah. Periksa lagi lalu coba masuk.";
+		}
+		if (!options.viaEmail && (status === 400 || status === 401 || status === 422)) {
+			return "Username atau password salah. Coba masuk dengan email.";
+		}
+	}
 	if (code) return AUTH_ERROR_MESSAGES[code] ?? REQUEST_FAILED;
 	return status === 400 && message ? message : REQUEST_FAILED;
 }

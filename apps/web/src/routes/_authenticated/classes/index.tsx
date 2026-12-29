@@ -8,6 +8,7 @@ import { SubjectHeader } from "@/components/classes/subject-header";
 import { SubjectList } from "@/components/classes/subject-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/_authenticated/classes/")({
 function RouteComponent() {
 	const { q: searchQuery = "", category } = Route.useSearch();
 	const activeFilter: SubjectFilter = category ?? "all";
+	const hasFilters = Boolean(searchQuery || category);
 
 	const navigate = Route.useNavigate();
 	const updateSearch = (updates: { q?: string; category?: SubjectCategory }) => {
@@ -87,6 +89,13 @@ function RouteComponent() {
 						<EmptyState
 							title="Tidak ada kelas ditemukan"
 							desc="Coba ubah kata kunci pencarian atau pilih kategori lain."
+							action={
+								hasFilters ? (
+									<Button variant="outline" onClick={() => updateSearch({ q: undefined, category: undefined })}>
+										Hapus filter
+									</Button>
+								) : undefined
+							}
 						/>
 					</Card>
 				)}

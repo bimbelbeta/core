@@ -189,7 +189,7 @@ export function QuestionFooter() {
 							pendingText={submitSubtestMutation.isPending ? "Mengumpulkan..." : "Menyimpan jawaban..."}
 							onClick={handleConfirmSubmit}
 						>
-							Ya, selesaikan
+							{nextSubtest ? `Selesaikan ${unitLower}` : "Selesaikan tryout"}
 						</Button>
 					</DialogFooter>
 				</DialogContent>

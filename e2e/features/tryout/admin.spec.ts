@@ -61,7 +61,7 @@ test.describe("authoring", () => {
 		await expect(studentPage.getByText("Ibu kota Jawa Barat adalah")).toBeVisible();
 		await studentPage.getByRole("radio", { name: "Bandung" }).click();
 		await studentPage.getByRole("button", { name: "Selesai" }).click();
-		await studentPage.getByRole("button", { name: "Ya, selesaikan" }).click();
+		await studentPage.getByRole("button", { name: "Selesaikan tryout" }).click();
 		await expect(studentPage).toHaveURL(/\/tryout\/results\/\d+/);
 		await expect(studentPage.getByRole("row", { name: "Penalaran baru 1.000" })).toBeVisible();
 		await studentContext.close();
