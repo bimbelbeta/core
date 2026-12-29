@@ -1,20 +1,32 @@
 import { SmileySadIcon } from "@phosphor-icons/react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { UniversityLogo } from "@/components/shared/university-logo";
+import { Badge } from "@/components/ui/badge";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
 import { TableRowStack } from "@/components/ui/table-row-stack";
 import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
+import { cn } from "@/lib/utils";
+import { getAverageScore, getOfficialScores, getReadinessStatus, READINESS_META } from "../-utils/scores";
+import { ProgramDetailSheet } from "./program-detail-sheet";
 
 const initialPageParam = (): string | undefined => undefined;
 
 export function PassingGradeTable() {
 	const [searchQuery, setSearchQuery] = useState("");
+	const [selectedProgram, setSelectedProgram] = useState<{
+		universityId: number;
+		studyProgramId: number;
+	} | null>(null);
 	const scrollRef = useRef<HTMLDivElement>(null);
+
+	const history = useQuery(orpc.tryout.history.queryOptions());
+	const studentAverage = getAverageScore(getOfficialScores(history.data ?? [], "utbk"), "utbk");
 
 	const { data, isPending, isLoadingError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
 		useInfiniteQuery(
@@ -60,7 +72,7 @@ export function PassingGradeTable() {
 						<TableRow>
 							<TableHead>Program studi</TableHead>
 							<TableHead className="w-16 text-right sm:w-24">Rank</TableHead>
-							<TableHead className="w-32 text-right">Passing grade</TableHead>
+							<TableHead className="w-36 text-right sm:w-44">Passing grade</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -85,28 +97,64 @@ export function PassingGradeTable() {
 							</TableRow>
 						) : (
 							<>
-								{programs.map((program) => (
-									<TableRow key={`${program.id}-${program.studyProgram}`}>
-										<TableCell className="whitespace-normal">
-											<div className="flex items-center gap-3">
-												<UniversityLogo logo={program.logo} />
-												<TableRowStack title={program.studyProgram} subtitle={program.name} />
-											</div>
-										</TableCell>
-										<TableCell className="text-right">
-											<span className="tabular-nums">{program.rank === null ? "–" : formatCount(program.rank)}</span>
-										</TableCell>
-										<TableCell className="text-right">
-											<span className="tabular-nums">{program.score === null ? "–" : formatScore(program.score)}</span>
-										</TableCell>
-									</TableRow>
-								))}
+								{programs.map((program) => {
+									const readiness =
+										studentAverage !== null && program.score !== null
+											? READINESS_META[getReadinessStatus(studentAverage, program.score)]
+											: null;
+									return (
+										<TableRow key={`${program.id}-${program.studyProgramId}`} className="relative cursor-pointer">
+											<TableCell className="whitespace-normal">
+												<div className="flex items-center gap-3">
+													<UniversityLogo logo={program.logo} />
+													<TableRowStack
+														title={
+															<button
+																type="button"
+																onClick={() =>
+																	setSelectedProgram({
+																		universityId: program.universityId,
+																		studyProgramId: program.studyProgramId,
+																	})
+																}
+																className={cn(tableRowLinkClass, "text-left")}
+															>
+																{program.studyProgram}
+															</button>
+														}
+														subtitle={program.name}
+													/>
+												</div>
+											</TableCell>
+											<TableCell className="text-right">
+												<span className="tabular-nums">{program.rank === null ? "–" : formatCount(program.rank)}</span>
+											</TableCell>
+											<TableCell className="text-right">
+												<div className="flex flex-col items-end gap-1">
+													<span className="tabular-nums">
+														{program.score === null ? "–" : formatScore(program.score)}
+													</span>
+													{readiness && <Badge variant={readiness.variant}>{readiness.label}</Badge>}
+												</div>
+											</TableCell>
+										</TableRow>
+									);
+								})}
 								{isFetchingNextPage && <PassingGradeRowsSkeleton rows={2} />}
 							</>
 						)}
 					</TableBody>
 				</Table>
 			</div>
+
+			<ProgramDetailSheet
+				open={selectedProgram !== null}
+				onOpenChange={(nextOpen) => {
+					if (!nextOpen) setSelectedProgram(null);
+				}}
+				universityId={selectedProgram?.universityId ?? null}
+				studyProgramId={selectedProgram?.studyProgramId ?? null}
+			/>
 		</section>
 	);
 }

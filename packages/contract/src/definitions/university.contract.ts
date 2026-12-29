@@ -20,6 +20,7 @@ const ListOutput = type({
 
 const ListStudyProgramsOutputItem = type({
 	id: "number",
+	universityId: "number",
 	studyProgramId: "number",
 	name: "string",
 	slug: "string",
@@ -51,7 +52,7 @@ const YearlyDataOutput = createSelectSchema(programYearlyData).pick(
 
 const StudyProgramWithYearlyDataOutput = type({
 	"...": createSelectSchema(universityStudyProgram)
-		.pick("tuition", "capacity", "accreditation")
+		.pick("tuition", "capacity", "accreditation", "averageScore")
 		.merge({ id: "number" }),
 	name: "string",
 	category: "string",

@@ -58,6 +58,7 @@ export function createUniversityService({ universityRepository }: UniversityServ
 					tuition: number | null;
 					capacity: number | null;
 					accreditation: string | null;
+					averageScore: number;
 					yearlyData: {
 						year: number;
 						averageGrade: number | null;
@@ -78,6 +79,7 @@ export function createUniversityService({ universityRepository }: UniversityServ
 						tuition: row.tuition,
 						capacity: row.capacity,
 						accreditation: row.accreditation,
+						averageScore: row.averageScore,
 						yearlyData: [],
 					};
 					programsMap.set(row.programId, program);
