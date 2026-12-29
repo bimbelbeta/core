@@ -39,8 +39,8 @@ function RouteComponent() {
 				</Button>
 				<Card variant="panel" className="sm:flex-row sm:items-center sm:justify-between" render={<header />}>
 					<div className="flex min-w-0 flex-col">
-						<div className="flex h-4 items-center sm:h-7.5">
-							<Skeleton className="h-3 w-48 sm:h-5 sm:w-80" />
+						<div className="flex h-5 items-center">
+							<Skeleton className="h-3.5 w-48 sm:w-80" />
 						</div>
 						<div className="flex h-7.5 items-center">
 							<Skeleton className="h-6 w-64 max-w-full" />
@@ -57,12 +57,17 @@ function RouteComponent() {
 						<li
 							// eslint-disable-next-line react/no-array-index-key -- skeleton items
 							key={i.toString()}
-							className="flex min-h-20 w-full items-center gap-4 rounded-lg bg-neutral-100 px-4 py-2"
+							className="flex flex-col"
 						>
-							<IndexMarker>{i + 1}</IndexMarker>
-							<div className="flex min-w-0 flex-1 flex-col gap-2">
-								<Skeleton className="h-4 w-full" />
-								<Skeleton className="h-4 w-2/3" />
+							<div className="flex min-h-20 w-full items-center gap-4 rounded-t-lg bg-neutral-100 px-4 py-2">
+								<IndexMarker>{i + 1}</IndexMarker>
+								<div className="flex min-w-0 flex-1 flex-col gap-2">
+									<Skeleton className="h-4 w-full" />
+									<Skeleton className="h-4 w-2/3" />
+								</div>
+							</div>
+							<div className="flex h-11 items-center justify-between rounded-b-lg border border-t-0 bg-white px-4">
+								<Skeleton className="h-3 w-20" />
 							</div>
 						</li>
 					))}

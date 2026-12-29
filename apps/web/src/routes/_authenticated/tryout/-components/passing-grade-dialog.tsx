@@ -4,9 +4,9 @@ import { useRef, useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { UniversityLogo } from "@/components/shared/university-logo";
 import { SearchInput } from "@/components/ui/search-input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableRowStack } from "@/components/ui/table-row-stack";
-import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { formatCount, formatScore } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 
@@ -65,7 +65,7 @@ export function PassingGradeTable() {
 					</TableHeader>
 					<TableBody>
 						{isPending ? (
-							<TableSkeleton columns={3} />
+							<PassingGradeRowsSkeleton rows={10} />
 						) : isLoadingError ? (
 							<TableRow>
 								<TableCell colSpan={3}>
@@ -101,12 +101,47 @@ export function PassingGradeTable() {
 										</TableCell>
 									</TableRow>
 								))}
-								{isFetchingNextPage && <TableSkeleton columns={3} rows={2} />}
+								{isFetchingNextPage && <PassingGradeRowsSkeleton rows={2} />}
 							</>
 						)}
 					</TableBody>
 				</Table>
 			</div>
 		</section>
+	);
+}
+
+function PassingGradeRowsSkeleton({ rows }: { rows: number }) {
+	return (
+		<>
+			{Array.from({ length: rows }).map((_, i) => (
+				// eslint-disable-next-line react/no-array-index-key -- skeleton items
+				<TableRow key={i.toString()}>
+					<TableCell className="whitespace-normal">
+						<div className="flex items-center gap-3">
+							<Skeleton className="size-10 shrink-0" />
+							<div className="min-w-0 flex-1">
+								<div className="flex h-5 items-center">
+									<Skeleton className="h-3.5 w-44 max-w-full" />
+								</div>
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-32 max-w-full" />
+								</div>
+							</div>
+						</div>
+					</TableCell>
+					<TableCell className="text-right">
+						<div className="flex h-5 items-center justify-end">
+							<Skeleton className="h-3.5 w-8" />
+						</div>
+					</TableCell>
+					<TableCell className="text-right">
+						<div className="flex h-5 items-center justify-end">
+							<Skeleton className="h-3.5 w-14" />
+						</div>
+					</TableCell>
+				</TableRow>
+			))}
+		</>
 	);
 }

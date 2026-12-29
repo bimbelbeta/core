@@ -66,23 +66,27 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						</div>
 						<Skeleton className="h-4 w-28" />
 					</div>
+					<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
+						<Typography>Skor resmimu</Typography>
+						<Skeleton className="h-9 w-24" />
+					</div>
 				</Card>
 				<Card variant="panel">
-					<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+					<div className="flex flex-col gap-3">
 						<div className="flex h-7 items-center max-sm:justify-center">
 							<Skeleton className="h-5 w-64 max-w-full" />
 						</div>
-						<Skeleton className="h-9 w-full lg:w-72" />
+						<Skeleton className="h-9 w-full" />
 					</div>
 					<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
 						<div className="lg:shrink-0">
 							<RankingPodiumSkeleton />
 						</div>
 						<Card variant="list" tone="primary" className="min-w-0 flex-1">
-							<div className="text-primary-800 flex h-11 items-center gap-3 pr-4 pl-3 text-xs">
+							<div className="text-primary-800 flex h-11 items-center gap-4 pr-4 pl-3 text-xs">
 								<span className="flex w-11 justify-center">Rank</span>
 								<span className="flex-1">Nama</span>
-								<span>Skor</span>
+								<span className="min-w-10 text-right">Skor</span>
 							</div>
 							<RankingRowsSkeleton withTarget={level === "utbk"} />
 						</Card>
@@ -393,14 +397,20 @@ function RankingRowsSkeleton({ withTarget = false }: { withTarget?: boolean }) {
 			{ROW_SKELETON_KEYS.map((key) => (
 				<li
 					key={key}
-					className={cn("flex min-h-11 items-center gap-3 rounded-md border py-2 pr-4 pl-3", ROW_STYLES.default.row)}
+					className={cn("flex min-h-11 items-center gap-4 rounded-md border py-2 pr-4 pl-3", ROW_STYLES.default.row)}
 				>
 					<span className="flex min-w-11 shrink-0 justify-center">
 						<Skeleton className="size-7" />
 					</span>
-					<span className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
-						<Skeleton className="h-3.5 w-40 max-w-full" />
-						{withTarget && <Skeleton className="h-3 w-56 max-w-full" />}
+					<span className="flex min-w-0 flex-1 flex-col">
+						<span className="flex h-5 items-center">
+							<Skeleton className="h-3.5 w-40 max-w-full" />
+						</span>
+						{withTarget && (
+							<span className="flex h-4 items-center">
+								<Skeleton className="h-3 w-56 max-w-full" />
+							</span>
+						)}
 					</span>
 					<Skeleton className="h-3.5 w-10 shrink-0" />
 				</li>

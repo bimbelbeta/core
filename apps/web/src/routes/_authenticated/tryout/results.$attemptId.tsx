@@ -61,15 +61,46 @@ function RouteComponent() {
 				</section>
 
 				<section className="flex flex-col gap-4 sm:gap-6">
-					<div className="flex flex-col gap-1.5">
-						<div className="flex h-7 items-center">
-							<Skeleton className="h-5 w-56" />
+					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+						<div className="flex flex-col gap-1.5">
+							<div className="flex h-7 items-center">
+								<Skeleton className="h-5 w-56" />
+							</div>
+							<div className="flex h-5 items-center">
+								<Skeleton className="h-3.5 w-80 max-w-full" />
+							</div>
 						</div>
-						<div className="flex h-6 items-center">
-							<Skeleton className="h-4 w-80 max-w-full" />
-						</div>
+						<Button variant="outline-secondary" disabled className="shrink-0">
+							Soal salah dari semua tryout
+						</Button>
 					</div>
-					<ol className="flex flex-col gap-3">
+
+					<Card variant="flush" className="max-sm:hidden">
+						<div className="bg-primary-100 h-12" />
+						{Array.from({ length: 4 }).map((_, i) => (
+							<div
+								// eslint-disable-next-line react/no-array-index-key -- skeleton items
+								key={i.toString()}
+								className="flex items-center gap-4 border-b px-5 py-3 last:border-b-0"
+							>
+								<div className="w-20">
+									<Skeleton className="h-4 w-5" />
+								</div>
+								<div className="flex-1">
+									<Skeleton className="h-4 w-56 max-w-full" />
+								</div>
+								<div className="w-48">
+									<Skeleton className="h-4 w-14" />
+								</div>
+								<div className="w-36">
+									<Skeleton className="h-4 w-20" />
+								</div>
+								<Skeleton className="size-9 shrink-0" />
+							</div>
+						))}
+					</Card>
+
+					<ol className="flex flex-col gap-3 sm:hidden">
 						{Array.from({ length: 4 }).map((_, i) => (
 							<Card
 								// eslint-disable-next-line react/no-array-index-key -- skeleton items
@@ -79,7 +110,7 @@ function RouteComponent() {
 							>
 								<IndexMarker variant="dot">{i + 1}</IndexMarker>
 								<div className="flex min-w-0 flex-1 flex-col gap-1">
-									<div className="flex h-6 items-center">
+									<div className="flex h-5 items-center">
 										<Skeleton className="h-4 w-48 max-w-full" />
 									</div>
 									<div className="flex h-4 items-center">

@@ -54,8 +54,8 @@ export function ResultsActivity({ level }: { level: TryoutLevel }) {
 							</div>
 							<div className="flex shrink-0 flex-col items-end">
 								<span className="text-xs text-neutral-700">Total skor</span>
-								<div className="flex h-7 items-center sm:h-8">
-									<Skeleton className="h-5 w-20 sm:h-6" />
+								<div className="flex h-5.5 items-center">
+									<Skeleton className="h-5 w-20" />
 								</div>
 							</div>
 							<div className="flex w-full gap-2 sm:w-auto">

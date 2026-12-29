@@ -2,8 +2,8 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PracticeQuestion } from "@/components/classes/practice-question";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import Loader from "@/components/shared/loader";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { useContentWithProgress } from "@/hooks/use-content-progress";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
@@ -18,7 +18,31 @@ function RouteComponent() {
 	const content = useContentWithProgress(contentId, "practiceQuestions");
 
 	if (content.isPending) {
-		return <Loader />;
+		return (
+			<div className="space-y-4" aria-busy>
+				<div className="flex h-7.5 items-center">
+					<Skeleton className="h-6 w-72 max-w-full" />
+				</div>
+				<hr />
+				{Array.from({ length: 3 }).map((_, i) => (
+					// eslint-disable-next-line react/no-array-index-key -- skeleton items
+					<div key={i.toString()} className="flex flex-col rounded-lg border p-4">
+						<div className="flex h-5 items-center">
+							<Skeleton className="h-3.5 w-20" />
+						</div>
+						<div className="mt-4 space-y-2">
+							<div className="flex h-5 items-center">
+								<Skeleton className="h-4 w-full" />
+							</div>
+							<div className="flex h-5 items-center">
+								<Skeleton className="h-4 w-3/4" />
+							</div>
+						</div>
+						<Skeleton className="mt-4 h-9 w-36" />
+					</div>
+				))}
+			</div>
+		);
 	}
 
 	if (content.isLoadingError) {

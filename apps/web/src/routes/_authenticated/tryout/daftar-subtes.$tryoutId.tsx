@@ -204,8 +204,8 @@ function TargetUniversitySkeletonRow() {
 		<div className="flex items-center gap-3">
 			<Skeleton className="size-10 shrink-0" />
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
-				<div className="flex h-6 items-center">
-					<Skeleton className="h-4.5 w-48 max-w-full" />
+				<div className="flex h-5.25 items-center">
+					<Skeleton className="h-4 w-48 max-w-full" />
 				</div>
 				<div className="flex h-4 items-center">
 					<Skeleton className="h-3 w-64 max-w-full" />
@@ -246,13 +246,25 @@ function TargetUniversitySummary() {
 					)}
 				</div>
 				<div className="flex items-center gap-6">
-					{studyProgram && studyProgram.averageScore !== null && (
+					{targetQuery.isPending ? (
 						<dl className="shrink-0 space-y-2 sm:text-right">
 							<Typography as="dt" variant="caption" tone="muted">
 								Passing grade
 							</Typography>
-							<dd className="text-metric tabular-nums">{formatCount(studyProgram.averageScore)}</dd>
+							<dd className="text-metric">
+								<Skeleton className="h-5.5 w-12 sm:ml-auto" />
+							</dd>
 						</dl>
+					) : (
+						studyProgram &&
+						studyProgram.averageScore !== null && (
+							<dl className="shrink-0 space-y-2 sm:text-right">
+								<Typography as="dt" variant="caption" tone="muted">
+									Passing grade
+								</Typography>
+								<dd className="text-metric tabular-nums">{formatCount(studyProgram.averageScore)}</dd>
+							</dl>
+						)
 					)}
 					<Button
 						variant="outline"
@@ -293,7 +305,17 @@ function DaftarSubtesSkeleton() {
 					</div>
 					<TargetUniversitySkeletonRow />
 				</div>
-				<Skeleton className="h-9 w-28 self-start sm:self-center" />
+				<div className="flex items-center gap-6">
+					<dl className="shrink-0 space-y-2 sm:text-right">
+						<Typography as="dt" variant="caption" tone="muted">
+							Passing grade
+						</Typography>
+						<dd className="text-metric">
+							<Skeleton className="h-5.5 w-12 sm:ml-auto" />
+						</dd>
+					</dl>
+					<Skeleton className="ml-auto h-9 w-28" />
+				</div>
 			</Card>
 
 			<Card variant="flush" className="max-sm:hidden">
@@ -302,10 +324,20 @@ function DaftarSubtesSkeleton() {
 					<div
 						// eslint-disable-next-line react/no-array-index-key -- skeleton items
 						key={i.toString()}
-						className="flex h-12 items-center gap-10 border-t px-5"
+						className="flex items-center gap-10 border-t px-5 py-3"
 					>
-						<Skeleton className="h-4 w-4" />
-						<Skeleton className="h-4 w-64" />
+						<div className="flex h-5 w-4 items-center">
+							<Skeleton className="h-3.5 w-4" />
+						</div>
+						<div className="flex h-5 flex-1 items-center">
+							<Skeleton className="h-3.5 w-64 max-w-full" />
+						</div>
+						<div className="flex h-5 w-28 items-center">
+							<Skeleton className="h-3.5 w-16" />
+						</div>
+						<div className="flex h-5 w-28 items-center">
+							<Skeleton className="h-3.5 w-16" />
+						</div>
 					</div>
 				))}
 			</Card>

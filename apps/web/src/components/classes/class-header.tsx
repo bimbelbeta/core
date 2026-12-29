@@ -58,7 +58,7 @@ export function ClassHeaderSkeleton({ category }: { category?: SubjectCategory }
 		<Card variant="panel">
 			<div className="flex items-start justify-between gap-4">
 				<ClassBackButton category={category} />
-				<Skeleton className="hidden h-5.5 w-14 sm:block" />
+				<Skeleton className="hidden h-6.5 w-14 sm:block" />
 			</div>
 
 			<div>

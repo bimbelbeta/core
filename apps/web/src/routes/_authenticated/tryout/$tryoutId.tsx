@@ -106,28 +106,37 @@ function RouteComponent() {
 	if (isPending) {
 		return (
 			<div className="h-exam flex flex-col gap-4">
-				<div className="flex items-center justify-between gap-3">
+				<div className="flex flex-wrap items-center justify-between gap-3">
 					<BackButton />
-					<Skeleton className="h-10 w-72" />
+					<Skeleton className="h-10 w-24 sm:hidden" />
+					<div className="min-w-0 max-sm:basis-full sm:ml-auto">
+						<Skeleton className="h-12 w-full sm:h-10.5 sm:w-72" />
+					</div>
 				</div>
-				<Card variant="panel" className="flex-1" aria-hidden>
-					<div className="flex items-center justify-between gap-4">
-						<div className="flex flex-col gap-1.5">
-							<Skeleton className="h-5 w-16" />
-							<Skeleton className="h-3 w-28" />
+				<div className="flex min-h-0 flex-1 flex-col max-lg:pb-16 max-sm:pb-24">
+					<Card variant="panel" className="flex-1" aria-hidden>
+						<div className="flex items-center justify-between gap-2">
+							<div className="flex min-w-0 flex-col">
+								<div className="flex h-7 items-center">
+									<Skeleton className="h-5 w-16" />
+								</div>
+								<div className="flex h-4 items-center">
+									<Skeleton className="h-3 w-28" />
+								</div>
+							</div>
+							<Skeleton className="h-8 w-38" />
 						</div>
-						<Skeleton className="h-8 w-38" />
-					</div>
-					<Separator />
-					<div className="flex-1 space-y-3 rounded-lg border p-4">
-						<Skeleton className="h-5 w-full" />
-						<Skeleton className="h-5 w-2/3" />
-					</div>
-					<div className="flex justify-between gap-2">
-						<Skeleton className="h-10 w-36" />
-						<Skeleton className="h-10 w-36" />
-					</div>
-				</Card>
+						<Separator />
+						<div className="flex-1 space-y-3 rounded-lg border p-4">
+							<Skeleton className="h-5 w-full" />
+							<Skeleton className="h-5 w-2/3" />
+						</div>
+						<div className="flex justify-between gap-2 max-lg:hidden">
+							<Skeleton className="h-10 w-36" />
+							<Skeleton className="h-10 w-36" />
+						</div>
+					</Card>
+				</div>
 			</div>
 		);
 	}

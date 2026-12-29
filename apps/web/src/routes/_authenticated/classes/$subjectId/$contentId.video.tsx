@@ -1,9 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import Loader from "@/components/shared/loader";
 import YouTubePlayer from "@/components/shared/youtube-player";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { useContentWithProgress } from "@/hooks/use-content-progress";
 import { hasTiptapContent } from "@/lib/content-text";
@@ -20,7 +20,14 @@ function RouteComponent() {
 	const content = useContentWithProgress(contentId, "video");
 
 	if (content.isPending) {
-		return <Loader />;
+		return (
+			<div className="space-y-6" aria-busy>
+				<Skeleton className="aspect-video w-full" />
+				<div className="flex h-7.5 items-center">
+					<Skeleton className="h-6 w-72 max-w-full" />
+				</div>
+			</div>
+		);
 	}
 
 	if (content.isLoadingError) {

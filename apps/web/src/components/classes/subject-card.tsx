@@ -85,13 +85,13 @@ export function SubjectCardSkeleton() {
 	return (
 		<Card variant="subject" aria-hidden inert>
 			<div className="flex justify-end sm:hidden">
-				<Skeleton className="h-5.5 w-14" />
+				<Skeleton className="h-6.5 w-14" />
 			</div>
 
 			<div className="flex items-end justify-between gap-4 sm:items-center">
-				<div className="min-w-0 flex-1 space-y-1">
-					<div className="flex h-7.5 items-center">
-						<Skeleton className="h-6 w-56 max-w-full" />
+				<div className="min-w-0 flex-1">
+					<div className="flex h-7 items-center">
+						<Skeleton className="h-5 w-56 max-w-full" />
 					</div>
 					<div className="flex h-4 items-center">
 						<Skeleton className="h-3 w-24" />
@@ -99,7 +99,7 @@ export function SubjectCardSkeleton() {
 				</div>
 
 				<div className="flex shrink-0 flex-col items-end gap-4">
-					<Skeleton className="hidden h-5.5 w-14 sm:block" />
+					<Skeleton className="hidden h-6.5 w-14 sm:block" />
 					<Button size="icon" aria-label="Buka kelas">
 						<ArrowRightIcon />
 					</Button>

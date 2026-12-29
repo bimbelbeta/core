@@ -71,5 +71,9 @@ function StatTile({ label, valueClassName, children }: { label: string; valueCla
 }
 
 function StatSkeleton() {
-	return <Skeleton className="my-1.5 h-6 w-10 md:h-7" />;
+	return (
+		<div className="flex h-9 items-center md:h-11.25">
+			<Skeleton className="h-6 w-10 md:h-7.5" />
+		</div>
+	);
 }
