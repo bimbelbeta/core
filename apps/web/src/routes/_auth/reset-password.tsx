@@ -8,13 +8,10 @@ import { Button } from "@/components/ui/button";
 import { useDone } from "@/components/ui/use-done";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/error-message";
+import { optionalString } from "@/lib/search-params";
 import { createMeta } from "@/lib/seo-utils";
 import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
 import { PasswordField } from "./-components/password-field";
-
-const searchSchema = type({
-	"token?": "string",
-});
 
 const RESET_PANEL = {
 	title: "Pulihkan Akunmu!",
@@ -42,7 +39,9 @@ const resetPasswordSchema = type({
 });
 
 export const Route = createFileRoute("/_auth/reset-password")({
-	validateSearch: searchSchema,
+	validateSearch: (search): { token?: string } => ({
+		token: optionalString(search.token),
+	}),
 	head: () => ({
 		meta: createMeta({
 			title: "Reset password",

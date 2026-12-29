@@ -1,6 +1,7 @@
-import { TryoutLevelSchema } from "@bimbelbeta/contract/common/enums";
+import { TRYOUT_LEVELS } from "@bimbelbeta/contract/common/enum-values";
+import type { TryoutLevel } from "@bimbelbeta/contract/common/enum-values";
 import { createFileRoute } from "@tanstack/react-router";
-import { type } from "arktype";
+import { optionalNumber, optionalOneOf } from "@/lib/search-params";
 import { createMeta } from "@/lib/seo-utils";
 import { GuidelineActivity } from "./-components/guideline-activity";
 import { PassingGradeTable } from "./-components/passing-grade-dialog";
@@ -11,14 +12,14 @@ import { TryoutList } from "./-components/tryout-list";
 import { TryoutRanking } from "./-components/tryout-ranking";
 import { TryoutTabs } from "./-components/tryout-tabs";
 
-const TabSchema = type('"guideline" | "daftar" | "passing-grade" | "ranking" | "hasil"');
-const searchSchema = type({ "level?": TryoutLevelSchema, "tab?": TabSchema, "tryout?": "number" });
+const TRYOUT_TABS = ["guideline", "daftar", "passing-grade", "ranking", "hasil"] as const;
+type TryoutTab = (typeof TRYOUT_TABS)[number];
 
 export const Route = createFileRoute("/_authenticated/tryout/")({
-	validateSearch: (search): typeof searchSchema.infer => ({
-		level: TryoutLevelSchema.allows(search.level) ? search.level : undefined,
-		tab: TabSchema.allows(search.tab) ? search.tab : undefined,
-		tryout: typeof search.tryout === "number" ? search.tryout : undefined,
+	validateSearch: (search): { level?: TryoutLevel; tab?: TryoutTab; tryout?: number } => ({
+		level: optionalOneOf(TRYOUT_LEVELS, search.level),
+		tab: optionalOneOf(TRYOUT_TABS, search.tab),
+		tryout: optionalNumber(search.tryout),
 	}),
 	head: () => ({
 		meta: createMeta({

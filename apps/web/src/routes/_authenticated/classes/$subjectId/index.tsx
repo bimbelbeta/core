@@ -1,9 +1,8 @@
-import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
+import { SUBJECT_CATEGORIES } from "@bimbelbeta/contract/common/enum-values";
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enum-values";
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useEffect } from "react";
 import { ClassHeader, ClassHeaderSkeleton } from "@/components/classes/class-header";
 import { isContentCompleted } from "@/components/classes/classes-constants";
@@ -26,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/lib/orpc";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { optionalOneOf, optionalString } from "@/lib/search-params";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 type SubjectContentSearch = {
@@ -34,14 +34,11 @@ type SubjectContentSearch = {
 	category?: SubjectCategory;
 };
 
-const validateSearch = (search: Record<string, unknown>): SubjectContentSearch => {
-	const parsedCategory = SubjectCategorySchema(search.category);
-	return {
-		q: typeof search.q === "string" ? search.q : undefined,
-		after: typeof search.after === "string" ? search.after : undefined,
-		category: parsedCategory instanceof type.errors ? undefined : parsedCategory,
-	};
-};
+const validateSearch = (search: Record<string, unknown>): SubjectContentSearch => ({
+	q: optionalString(search.q),
+	after: optionalString(search.after),
+	category: optionalOneOf(SUBJECT_CATEGORIES, search.category),
+});
 
 export const Route = createFileRoute("/_authenticated/classes/$subjectId/")({
 	component: RouteComponent,

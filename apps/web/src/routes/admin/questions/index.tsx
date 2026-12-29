@@ -1,7 +1,6 @@
-import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
+import { QUESTION_TYPES, SUBJECT_CATEGORIES } from "@bimbelbeta/contract/common/enum-values";
+import type { QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/enum-values";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { type } from "arktype";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import {
 	AdminTable,
@@ -17,21 +16,28 @@ import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { optionalOneOf, optionalString, parsePaginationSearch } from "@/lib/search-params";
+import type { PaginationSearch } from "@/lib/search-params";
 import { QuestionRow } from "./-components/question-row";
 import { useQuestionsSearch } from "./-hooks/use-questions-search";
-
-const searchSchema = type({
-	"...": PaginationInputSchema,
-	"search?": "string",
-	"type?": QuestionTypeSchema,
-	"category?": SubjectCategorySchema,
-	"tag?": "string",
-});
 
 export const Route = createFileRoute("/admin/questions/")({
 	staticData: { breadcrumb: "Bank soal" },
 	component: QuestionsListPage,
-	validateSearch: searchSchema,
+	validateSearch: (
+		search,
+	): PaginationSearch & {
+		search?: string;
+		type?: QuestionType;
+		category?: SubjectCategory;
+		tag?: string;
+	} => ({
+		...parsePaginationSearch(search),
+		search: optionalString(search.search),
+		type: optionalOneOf(QUESTION_TYPES, search.type),
+		category: optionalOneOf(SUBJECT_CATEGORIES, search.category),
+		tag: optionalString(search.tag),
+	}),
 });
 
 function QuestionsListPage() {

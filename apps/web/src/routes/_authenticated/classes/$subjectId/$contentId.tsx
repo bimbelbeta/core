@@ -1,16 +1,16 @@
-import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
+import { SUBJECT_CATEGORIES } from "@bimbelbeta/contract/common/enum-values";
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enum-values";
 import { isDefinedError } from "@orpc/client";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useEffect, useState } from "react";
 import { PremiumGateModal } from "@/components/premium/premium-gate-modal";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { orpc } from "@/lib/orpc";
+import { optionalOneOf } from "@/lib/search-params";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
 type ContentSearch = {
@@ -18,13 +18,10 @@ type ContentSearch = {
 	category?: SubjectCategory;
 };
 
-const validateSearch = (search: Record<string, unknown>): ContentSearch => {
-	const parsedCategory = SubjectCategorySchema(search.category);
-	return {
-		from: search.from === "dashboard" ? "dashboard" : undefined,
-		category: parsedCategory instanceof type.errors ? undefined : parsedCategory,
-	};
-};
+const validateSearch = (search: Record<string, unknown>): ContentSearch => ({
+	from: search.from === "dashboard" ? "dashboard" : undefined,
+	category: optionalOneOf(SUBJECT_CATEGORIES, search.category),
+});
 
 export const Route = createFileRoute("/_authenticated/classes/$subjectId/$contentId")({
 	validateSearch,

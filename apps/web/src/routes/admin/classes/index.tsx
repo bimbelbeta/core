@@ -1,9 +1,7 @@
-import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
-import { ROLES } from "@bimbelbeta/contract/common/roles";
+import { ROLES, SUBJECT_CATEGORIES } from "@bimbelbeta/contract/common/enum-values";
+import type { SubjectCategory } from "@bimbelbeta/contract/common/enum-values";
 import { ArrowsDownUpIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useState } from "react";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import { AdminRowActions, AdminRowDeleteItem, AdminRowLinkItem } from "@/components/admin/admin-row-actions";
@@ -36,18 +34,17 @@ import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subj
 import { formatDateMedium } from "@/lib/format-date";
 import { formatCount, gradeLabel } from "@/lib/formatter";
 import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import { optionalOneOf, optionalString } from "@/lib/search-params";
 import { createMeta } from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
 import { useReorderSubjects } from "./-hooks/use-reorder-subjects";
 
-const searchSchema = type({
-	"q?": "string",
-	"category?": SubjectCategorySchema,
-});
-
 export const Route = createFileRoute("/admin/classes/")({
 	staticData: { breadcrumb: "Kelas" },
-	validateSearch: searchSchema,
+	validateSearch: (search): { q?: string; category?: SubjectCategory } => ({
+		q: optionalString(search.q),
+		category: optionalOneOf(SUBJECT_CATEGORIES, search.category),
+	}),
 	head: () => ({
 		meta: createMeta({
 			title: "Kelas",
@@ -228,8 +225,7 @@ function ClassesTableContent({
 								key: "category",
 								label: "Kategori",
 								value: activeFilter,
-								onValueChange: (value) =>
-									onUpdateSearch({ category: SubjectCategorySchema.allows(value) ? value : undefined }),
+								onValueChange: (value) => onUpdateSearch({ category: optionalOneOf(SUBJECT_CATEGORIES, value) }),
 								options: Object.entries(SUBJECT_CATEGORY_LABELS).map(([value, label]) => ({
 									value,
 									label: <AdminChip>{label}</AdminChip>,

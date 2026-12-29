@@ -1,18 +1,17 @@
-import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
-import { RoleSchema } from "@bimbelbeta/contract/common/roles";
+import { USER_ROLES } from "@bimbelbeta/contract/common/enum-values";
+import type { Role } from "@bimbelbeta/contract/common/enum-values";
 import { createFileRoute } from "@tanstack/react-router";
-import { type } from "arktype";
+import { optionalBoolean, optionalOneOf, optionalString, parsePaginationSearch } from "@/lib/search-params";
+import type { PaginationSearch } from "@/lib/search-params";
 import { UsersListPage } from "./-components/users-list-page";
-
-const searchSchema = type({
-	"...": PaginationInputSchema,
-	"search?": "string",
-	"role?": RoleSchema,
-	"isPremium?": "boolean",
-});
 
 export const Route = createFileRoute("/admin/_superadmin/users/")({
 	staticData: { breadcrumb: "Pengguna" },
 	component: UsersListPage,
-	validateSearch: searchSchema,
+	validateSearch: (search): PaginationSearch & { search?: string; role?: Role; isPremium?: boolean } => ({
+		...parsePaginationSearch(search),
+		search: optionalString(search.search),
+		role: optionalOneOf(USER_ROLES, search.role),
+		isPremium: optionalBoolean(search.isPremium),
+	}),
 });

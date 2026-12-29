@@ -1,4 +1,3 @@
-import { type } from "arktype";
 import type { AdminStatusKey } from "@/components/admin/admin-status-labels";
 import { formatDateMedium, formatDateTime } from "@/lib/format-date";
 
@@ -12,14 +11,15 @@ export function formatTimestamp(date: Date | string | null | undefined) {
 	return formatDateTime(new Date(date));
 }
 
-export const ReferralStatusSchema = type("'aktif' | 'nonaktif' | 'kedaluwarsa' | 'kuota_habis'");
+export const REFERRAL_STATUSES = ["aktif", "nonaktif", "kedaluwarsa", "kuota_habis"] as const;
+export type ReferralStatus = (typeof REFERRAL_STATUSES)[number];
 
 export const REFERRAL_STATUS_FILTERS = [
 	{ value: "aktif", status: "active" },
 	{ value: "nonaktif", status: "inactive" },
 	{ value: "kedaluwarsa", status: "expired" },
 	{ value: "kuota_habis", status: "quotaExhausted" },
-] as const satisfies readonly { value: typeof ReferralStatusSchema.infer; status: AdminStatusKey }[];
+] as const satisfies readonly { value: ReferralStatus; status: AdminStatusKey }[];
 
 export function referralStatus(
 	code: { status: boolean; validUntil: Date | string | null; usageCount: number; maxUsages: number | null },

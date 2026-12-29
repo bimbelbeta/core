@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useState } from "react";
 import { AdminQuestionList } from "@/components/admin/question-list";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
@@ -10,13 +9,16 @@ import { Card } from "@/components/ui/card";
 import { openInDialog } from "@/lib/open-in-dialog";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
+import { optionalNumber } from "@/lib/search-params";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AdminContentDeleteDialog, AdminContentEditorActions } from "../-components/content-editor-header";
 import { QuestionDialog } from "../../questions/-components/question-dialog";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/latihan-soal")({
 	staticData: { breadcrumb: "Latihan soal" },
-	validateSearch: type({ "question?": "number" }),
+	validateSearch: (search): { question?: number } => ({
+		question: optionalNumber(search.question),
+	}),
 	component: RouteComponent,
 });
 

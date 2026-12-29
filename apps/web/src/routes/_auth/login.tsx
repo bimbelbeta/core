@@ -1,4 +1,4 @@
-import { ROLES } from "@bimbelbeta/contract/common/roles";
+import { ROLES } from "@bimbelbeta/contract/common/enum-values";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,18 +8,17 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { optionalString } from "@/lib/search-params";
 import { createMeta } from "@/lib/seo-utils";
 import { AuthFormField } from "./-components/auth-form-field";
 import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
 import { GoogleAuthOption } from "./-components/google-auth-option";
 import { PasswordField } from "./-components/password-field";
 
-const loginSearchSchema = type({
-	"redirect?": "string",
-});
-
 export const Route = createFileRoute("/_auth/login")({
-	validateSearch: loginSearchSchema,
+	validateSearch: (search): { redirect?: string } => ({
+		redirect: optionalString(search.redirect),
+	}),
 	head: () => ({
 		meta: createMeta({
 			title: "Masuk",

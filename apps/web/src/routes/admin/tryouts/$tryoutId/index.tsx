@@ -1,9 +1,8 @@
-import { AttemptStatusFilterSchema } from "@bimbelbeta/contract/common/enums";
-import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
+import { ATTEMPT_STATUS_FILTERS } from "@bimbelbeta/contract/common/enum-values";
+import type { AttemptStatusFilter } from "@bimbelbeta/contract/common/enum-values";
 import { BroadcastIcon, GearIcon, KeyIcon, ListBulletsIcon, UsersIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
-import { type } from "arktype";
 import {
 	AdminBackLink,
 	AdminFieldRow,
@@ -17,6 +16,14 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { orpc } from "@/lib/orpc";
+import {
+	optionalBoolean,
+	optionalNumber,
+	optionalOneOf,
+	optionalString,
+	parsePaginationSearch,
+} from "@/lib/search-params";
+import type { PaginationSearch } from "@/lib/search-params";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { TryoutAttemptsTab } from "./-components/tryout-attempts-tab";
 import { TryoutLiveTab } from "./-components/tryout-live-tab";
@@ -26,23 +33,33 @@ import { AccessCodeSection } from "./-components/tryout-settings-tab/access-code
 import { TryoutSubtestsTab } from "./-components/tryout-subtests-tab";
 
 const TRYOUT_TABS = ["settings", "subtests", "attempts", "live", "access"] as const;
-
-const searchSchema = type({
-	"...": PaginationInputSchema,
-	"tab?": type.enumerated(...TRYOUT_TABS),
-	"subtest?": "number",
-	"question?": "number | 'new'",
-	/** The question was opened from the publish check, so closing it runs the check again. */
-	"fromPublishCheck?": "boolean",
-	"search?": "string",
-	"status?": AttemptStatusFilterSchema,
-	"user?": "string",
-	"attempt?": "number",
-});
+type TryoutTab = (typeof TRYOUT_TABS)[number];
 
 export const Route = createFileRoute("/admin/tryouts/$tryoutId/")({
 	staticData: { breadcrumb: "Detail tryout", breadcrumbParent: { label: "Tryout", to: "/admin/tryouts" } },
-	validateSearch: searchSchema,
+	validateSearch: (
+		search,
+	): PaginationSearch & {
+		tab?: TryoutTab;
+		subtest?: number;
+		question?: number | "new";
+		fromPublishCheck?: boolean;
+		search?: string;
+		status?: AttemptStatusFilter;
+		user?: string;
+		attempt?: number;
+	} => ({
+		...parsePaginationSearch(search),
+		tab: optionalOneOf(TRYOUT_TABS, search.tab),
+		subtest: optionalNumber(search.subtest),
+		question: search.question === "new" ? "new" : optionalNumber(search.question),
+		/** The question was opened from the publish check, so closing it runs the check again. */
+		fromPublishCheck: optionalBoolean(search.fromPublishCheck),
+		search: optionalString(search.search),
+		status: optionalOneOf(ATTEMPT_STATUS_FILTERS, search.status),
+		user: optionalString(search.user),
+		attempt: optionalNumber(search.attempt),
+	}),
 	remountDeps: ({ params }) => params,
 	component: TryoutDetailPage,
 });

@@ -1,4 +1,6 @@
+import { type } from "arktype";
 import {
+	ATTEMPT_STATUS_FILTERS,
 	PRODUCT_TYPES,
 	PRODUCT_VARIANTS,
 	QUESTION_ORDERS,
@@ -9,8 +11,7 @@ import {
 	TRYOUT_CATEGORIES,
 	TRYOUT_LEVELS,
 	TRYOUT_STATUSES,
-} from "@bimbelbeta/db/schema/enum-values";
-import { type } from "arktype";
+} from "@/common/enum-values";
 
 export const SubjectCategorySchema = type.enumerated(...SUBJECT_CATEGORIES);
 export type SubjectCategory = typeof SubjectCategorySchema.infer;
@@ -29,7 +30,6 @@ export type QuestionOrder = typeof QuestionOrderSchema.infer;
 
 export const TryoutStatusSchema = type.enumerated(...TRYOUT_STATUSES);
 
-export const ATTEMPT_STATUS_FILTERS = ["finished", "ongoing"] as const;
 export const AttemptStatusFilterSchema = type.enumerated(...ATTEMPT_STATUS_FILTERS);
 export type AttemptStatusFilter = typeof AttemptStatusFilterSchema.infer;
 
@@ -53,4 +53,4 @@ export type ProductType = typeof ProductTypeSchema.infer;
 export const StudyProgramCategorySchema = type.enumerated(...STUDY_PROGRAM_CATEGORIES);
 export type StudyProgramCategory = typeof StudyProgramCategorySchema.infer;
 
-export { TRYOUT_STATUSES };
+export { ATTEMPT_STATUS_FILTERS, TRYOUT_STATUSES };
