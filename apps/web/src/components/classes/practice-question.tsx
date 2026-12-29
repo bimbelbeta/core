@@ -9,7 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Typography } from "@/components/ui/typography";
 import { hasTiptapContent } from "@/lib/content-text";
 
-export interface PracticeQuestionChoice {
+interface PracticeQuestionChoice {
 	id: number;
 	code: string;
 	content: string;
@@ -47,7 +47,7 @@ function normalizeEssay(answer: string | null) {
 	return answer?.trim().toLowerCase() ?? "";
 }
 
-export function hasPracticeAnswer(type: QuestionType, state: PracticeAnswerState): boolean {
+function hasPracticeAnswer(type: QuestionType, state: PracticeAnswerState): boolean {
 	if (type === "essay") return state.essayAnswer.trim().length > 0;
 	if (type === "multiple_choice_complex") return state.selectedChoiceIds.length > 0;
 	return state.selectedChoiceId !== null;
