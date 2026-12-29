@@ -15,9 +15,9 @@ export async function createContext({ headers, setCookie }: CreateContextOptions
 		role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN
 			? await auth.api.getSession({ headers, returnHeaders: true, query: { disableCookieCache: true } })
 			: undefined;
-	const cookies = [...cached.headers.getSetCookie(), ...(fresh?.headers.getSetCookie() ?? [])];
-	for (const cookie of cookies) setCookie(cookie);
-	return { session: (fresh ?? cached).response };
+	const active = fresh ?? cached;
+	for (const cookie of active.headers.getSetCookie()) setCookie(cookie);
+	return { session: active.response };
 }
 
 export type Context = {

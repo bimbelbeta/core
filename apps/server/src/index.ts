@@ -1,4 +1,4 @@
-import { tracer } from "./instrumentation";
+import { shutdownTracing, tracer } from "./instrumentation";
 
 import { createContext } from "@bimbelbeta/api/context";
 import type { Context } from "@bimbelbeta/api/context";
@@ -47,24 +47,29 @@ function setCorsHeaders(headers: Headers, origin: string, isPreflight = false) {
 	}
 }
 
-function applyCors(request: Request, response: Response): Response {
-	const origin = request.headers.get("origin");
-	if (!origin || !allowedOrigins.has(origin)) {
-		return response;
+function applySecurityHeaders(headers: Headers) {
+	headers.set("X-Content-Type-Options", "nosniff");
+	headers.set("X-Frame-Options", "DENY");
+	headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+	if (process.env.NODE_ENV === "production") {
+		headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
 	}
+}
 
+function applyHeaders(response: Response, apply: (headers: Headers) => void): Response {
 	try {
-		setCorsHeaders(response.headers, origin);
+		apply(response.headers);
 		return response;
 	} catch {
 		const cloned = new Response(response.body, response);
-		setCorsHeaders(cloned.headers, origin);
+		apply(cloned.headers);
 		return cloned;
 	}
 }
 
 function handlePreflight(request: Request): Response {
 	const response = new Response(null, { status: 204 });
+	applySecurityHeaders(response.headers);
 	const origin = request.headers.get("origin");
 	if (origin && allowedOrigins.has(origin)) {
 		setCorsHeaders(response.headers, origin, true);
@@ -168,21 +173,35 @@ if (process.env.NODE_ENV === "production") {
 	await migrate(db, { migrationsFolder: "./migrations" });
 }
 
-Bun.cron("*/5 * * * *", () =>
-	tracer.startActiveSpan("cron", async (span) => {
-		try {
-			const summary = await runScheduledJobs();
-			log("info", "cron", summary);
-			if (summary.failedAttemptIds.length > 0) {
-				reportError("cron", new Error("Some expired tryout attempts could not be finalized"));
+let isCronRunning = false;
+
+Bun.cron("*/5 * * * *", async () => {
+	if (isCronRunning) {
+		log("info", "cron.skipped", { reason: "previous run still active" });
+		return;
+	}
+	isCronRunning = true;
+	try {
+		await tracer.startActiveSpan("cron", async (span) => {
+			try {
+				const { errors, ...counts } = await runScheduledJobs();
+				log("info", "cron", { ...counts, failedJobs: errors.map(({ job }) => job) });
+				if (counts.failedAttemptIds.length > 0) {
+					reportError("cron", new Error("Some expired tryout attempts could not be finalized"));
+				}
+				for (const { job, error } of errors) {
+					reportError(`cron.${job}`, error);
+				}
+			} catch (error) {
+				reportError("cron", error);
+			} finally {
+				span.end();
 			}
-		} catch (error) {
-			reportError("cron", error);
-		} finally {
-			span.end();
-		}
-	}),
-);
+		});
+	} finally {
+		isCronRunning = false;
+	}
+});
 
 async function handleRequest(request: Request, pathname: string): Promise<Response | undefined> {
 	try {
@@ -219,12 +238,19 @@ const server = Bun.serve({
 		const pathname = getPathname(request.url);
 		if (method === "OPTIONS") return handlePreflight(request);
 		// Uptime checks hit this every few seconds and would drown out real traffic.
-		if (pathname === "/") return (await handleRequest(request, pathname)) ?? notFound();
+		if (pathname === "/") {
+			return applyHeaders((await handleRequest(request, pathname)) ?? notFound(), applySecurityHeaders);
+		}
 
 		return tracer.startActiveSpan(method, { kind: SpanKind.SERVER }, async (span) => {
 			const start = performance.now();
 			const routed = await handleRequest(request, pathname);
-			const response = applyCors(request, routed ?? notFound());
+			const origin = request.headers.get("origin");
+			const allowedOrigin = origin && allowedOrigins.has(origin) ? origin : undefined;
+			const response = applyHeaders(routed ?? notFound(), (headers) => {
+				applySecurityHeaders(headers);
+				if (allowedOrigin) setCorsHeaders(headers, allowedOrigin);
+			});
 			const { status } = response;
 			const path = getSafePath(pathname);
 			const route = getRoute(path, routed);
@@ -243,3 +269,29 @@ const server = Bun.serve({
 });
 
 log("info", `Server listening on http://localhost:${server.port}`);
+
+let isShuttingDown = false;
+
+async function shutdown() {
+	if (isShuttingDown) return;
+	isShuttingDown = true;
+	log("info", "Server shutting down");
+	let exitCode = 0;
+	try {
+		await server.stop();
+	} catch (error) {
+		exitCode = 1;
+		reportError("shutdown.server", error);
+	}
+	try {
+		await shutdownTracing();
+	} catch (error) {
+		exitCode = 1;
+		log("error", "shutdown.tracing", { error: error instanceof Error ? error.message : String(error) });
+	}
+	process.exit(exitCode);
+}
+
+process.once("SIGTERM", () => {
+	void shutdown();
+});

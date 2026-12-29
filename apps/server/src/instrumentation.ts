@@ -19,10 +19,12 @@ class BundledPgInstrumentation extends PgInstrumentation {
 	}
 }
 
+let provider: TracerProvider | undefined;
+
 // Without an endpoint, as in local development and tests, every span below is a no-op.
 if (process.env.OTEL_EXPORTER_OTLP_ENDPOINT) {
 	context.setGlobalContextManager(new AsyncLocalStorageContextManager());
-	const provider = new TracerProvider({
+	provider = new TracerProvider({
 		resource: resourceFromAttributes({ "service.name": "api" }),
 		spanProcessors: [new BatchSpanProcessor({ exporter: new OTLPTraceExporter() })],
 	});
@@ -31,10 +33,10 @@ if (process.env.OTEL_EXPORTER_OTLP_ENDPOINT) {
 	// Leave `ignoreConnectSpans` off: it drops the request context while a query waits for a pool connection,
 	// so under load queries end up in another request's trace.
 	new BundledPgInstrumentation({ requireParentSpan: true });
+}
 
-	process.once("SIGTERM", () => {
-		void provider.shutdown().finally(() => process.exit(0));
-	});
+export async function shutdownTracing() {
+	await provider?.shutdown();
 }
 
 export const tracer = trace.getTracer("server");
