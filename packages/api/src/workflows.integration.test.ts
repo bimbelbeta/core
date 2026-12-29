@@ -256,18 +256,21 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 		products.push(plan!.id);
 		const snap = spyOn(Snap.prototype, "createTransaction").mockRejectedValue(new Error("Midtrans unavailable"));
 		const response = () =>
-			new Response(JSON.stringify({ transaction_status: "settlement", fraud_status: "accept" }), { status: 200 });
-		const fetchStatus = spyOn(globalThis, "fetch")
-			.mockResolvedValueOnce(response())
-			.mockResolvedValueOnce(response())
-			.mockResolvedValueOnce(response());
+			new Response(
+				JSON.stringify({ transaction_status: "settlement", fraud_status: "accept", gross_amount: "10000" }),
+				{
+					status: 200,
+				},
+			);
+		const fetchStatus = spyOn(globalThis, "fetch").mockResolvedValueOnce(response()).mockResolvedValueOnce(response());
 		try {
 			await expect(call(appRouter.transaction.subscribe, { slug: plan!.slug }, options)).rejects.toMatchObject({
 				code: "INTERNAL_SERVER_ERROR",
 				message: "Pembayaran gagal diproses. Coba lagi.",
 			});
 			const [pending] = await db.select().from(transaction).where(eq(transaction.productId, plan!.id));
-			expect(pending!.status).toBe("pending");
+			expect(pending!.status).toBe("failed");
+			expect(pending!.failureCode).toBe("provider_error");
 			const notify = (orderId: string) => {
 				const statusCode = "200";
 				const amount = "10000";
@@ -288,6 +291,7 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 			await db.update(user).set({ tryoutCredits: 0 }).where(eq(user.id, id));
 			expect(await notify(pending!.id)).toEqual({ status: "ok" });
 			expect(await notify(pending!.id)).toEqual({ status: "already_processed" });
+			expect(fetchStatus).toHaveBeenCalledTimes(1);
 			expect((await db.select().from(user).where(eq(user.id, id)))[0]!.tryoutCredits).toBe(5);
 			const ledger = await db.select().from(creditTransaction).where(eq(creditTransaction.transactionId, pending!.id));
 			expect(ledger).toHaveLength(1);
@@ -340,9 +344,12 @@ describe.skipIf(!enabled)("API persistence workflows", () => {
 			async () => {
 				if (++arrived === 2) release();
 				await bothArrived;
-				return new Response(JSON.stringify({ transaction_status: "settlement", fraud_status: "accept" }), {
-					status: 200,
-				});
+				return new Response(
+					JSON.stringify({ transaction_status: "settlement", fraud_status: "accept", gross_amount: "10000" }),
+					{
+						status: 200,
+					},
+				);
 			},
 			{ preconnect: () => {} },
 		);
