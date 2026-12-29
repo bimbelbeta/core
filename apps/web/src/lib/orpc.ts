@@ -11,7 +11,49 @@ import { toast } from "@/components/ui/toast";
 import { getApiUrl } from "@/lib/api-url";
 import { applyDataMode } from "@/lib/data-mode";
 import { reportError } from "@/lib/report-error";
+import type { ErrorReportContext } from "@/lib/report-error";
 import { syncServerClock } from "@/lib/server-clock";
+
+type RpcErrorMeta = {
+	rpcMethod: string;
+	apiTraceId?: string;
+	httpStatus?: number;
+};
+
+const rpcCallMetaByContext = new WeakMap<object, RpcErrorMeta>();
+const rpcErrorMeta = new WeakMap<object, RpcErrorMeta>();
+
+function getRpcErrorContext(error: unknown, source: "query" | "mutation"): ErrorReportContext {
+	const meta = typeof error === "object" && error !== null ? rpcErrorMeta.get(error) : undefined;
+	return {
+		source,
+		rpcMethod: meta?.rpcMethod,
+		apiTraceId: meta?.apiTraceId,
+		httpStatus: meta?.httpStatus,
+	};
+}
+
+async function captureRpcError<
+	TContext extends Record<PropertyKey, unknown>,
+	TOptions extends {
+		path: readonly string[];
+		context: TContext;
+		next: (options: TOptions) => Promise<TResult>;
+	},
+	TResult,
+>(options: TOptions) {
+	const callContext = { ...options.context };
+	const meta: RpcErrorMeta = { rpcMethod: options.path.join(".") };
+	rpcCallMetaByContext.set(callContext, meta);
+	try {
+		return await options.next({ ...options, context: callContext });
+	} catch (error) {
+		if (typeof error === "object" && error !== null) {
+			rpcErrorMeta.set(error, meta);
+		}
+		throw error;
+	}
+}
 
 const serializer = new StandardRPCJsonSerializer();
 
@@ -24,13 +66,13 @@ const serializer = new StandardRPCJsonSerializer();
  * breaking changes across 75+ importers.
  */
 export const queryClient = new QueryClient({
-	mutationCache: new MutationCache({ onError: (error) => reportError(error) }),
+	mutationCache: new MutationCache({ onError: (error) => reportError(error, getRpcErrorContext(error, "mutation")) }),
 	queryCache: new QueryCache({
 		onError: (error, query) => {
 			if (!isDefinedError(error)) {
 				// eslint-disable-next-line no-console -- keep the raw message for debugging, not the toast
 				console.error(error);
-				reportError(error);
+				reportError(error, getRpcErrorContext(error, "query"));
 			}
 			// A first load has nothing on screen yet, so its component renders ErrorState instead.
 			if (query.state.data === undefined) return;
@@ -72,15 +114,23 @@ export const queryClient = new QueryClient({
 const client: RouterClient<typeof appRouter> = createORPCClient(
 	new RPCLink({
 		url: `${getApiUrl()}/rpc`,
-		async fetch(url, options) {
-			const response = await fetch(url, {
-				...options,
+		async fetch(request, init, options) {
+			const response = await fetch(request, {
+				...init,
 				credentials: "include",
 			});
 			syncServerClock(response.headers);
+			const meta = options.context ? rpcCallMetaByContext.get(options.context) : undefined;
+			if (meta) {
+				const traceId = response.headers.get("x-trace-id");
+				if (traceId) meta.apiTraceId = traceId;
+				meta.httpStatus = response.status;
+			}
 			return response;
 		},
-		interceptors: import.meta.env.DEV ? [async (options) => applyDataMode(await options.next(), options.path)] : [],
+		interceptors: import.meta.env.DEV
+			? [captureRpcError, async (options) => applyDataMode(await options.next(), options.path)]
+			: [captureRpcError],
 	}),
 );
 

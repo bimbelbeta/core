@@ -11,7 +11,7 @@ export default function ErrorComponent({ error }: { error: unknown }) {
 	useEffect(() => {
 		// eslint-disable-next-line no-console -- the error boundary leaves a trace for debugging
 		console.error(error);
-		reportError(error);
+		reportError(error, { source: "boundary" });
 	}, [error]);
 
 	return (
