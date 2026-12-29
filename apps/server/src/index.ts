@@ -15,7 +15,7 @@ import { onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { receiveClientError } from "./client-errors";
-import { reportError } from "./error-reporting";
+import { reportError, serializeError } from "./error-reporting";
 import { log } from "./logger";
 import { traceProcedure } from "./request-tracing";
 
@@ -171,10 +171,20 @@ if (process.env.NODE_ENV === "production") {
 Bun.cron("*/5 * * * *", () =>
 	tracer.startActiveSpan("cron", async (span) => {
 		try {
-			const summary = await runScheduledJobs();
+			const { failedAttempts, ...summary } = await runScheduledJobs();
 			log("info", "cron", summary);
 			if (summary.failedAttemptIds.length > 0) {
-				reportError("cron", new Error("Some expired tryout attempts could not be finalized"));
+				for (const { attemptId, error } of failedAttempts) {
+					log("error", "cron.finalize_attempt", { attemptId, ...serializeError(error) });
+				}
+				reportError(
+					"cron",
+					new Error(`Some expired tryout attempts could not be finalized: ${summary.failedAttemptIds.join(", ")}`, {
+						cause: failedAttempts[0]?.error,
+					}),
+					undefined,
+					{ failedAttemptIds: summary.failedAttemptIds },
+				);
 			}
 		} catch (error) {
 			reportError("cron", error);

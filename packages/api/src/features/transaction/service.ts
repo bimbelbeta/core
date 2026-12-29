@@ -134,8 +134,7 @@ export function createTransactionService<TNotification>({
 					expiresAt,
 				});
 			} catch (error) {
-				console.error("payment checkout failed", error);
-				throw new DomainError("INTERNAL_SERVER_ERROR", "Pembayaran gagal diproses. Coba lagi.");
+				throw new DomainError("INTERNAL_SERVER_ERROR", "Pembayaran gagal diproses. Coba lagi.", { cause: error });
 			}
 		},
 
@@ -144,8 +143,7 @@ export function createTransactionService<TNotification>({
 			try {
 				verified = paymentProvider.verifyNotification(payload);
 			} catch (error) {
-				console.error("payment notification verification failed", error);
-				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi pembayaran.");
+				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi pembayaran.", { cause: error });
 			}
 
 			if (!verified) throw new DomainError("UNAUTHORIZED", "Tanda tangan webhook tidak valid.");
@@ -158,8 +156,7 @@ export function createTransactionService<TNotification>({
 			try {
 				event = await paymentProvider.fetchStatus(orderId);
 			} catch (error) {
-				console.error("payment status fetch failed", error);
-				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi status transaksi.");
+				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi status transaksi.", { cause: error });
 			}
 
 			const outcome = resolveNotificationOutcome(event, existingTransaction, purchaseDate);
@@ -169,35 +166,35 @@ export function createTransactionService<TNotification>({
 			}
 
 			if (outcome.action === "amount_mismatch") {
-				console.error("payment amount does not match the order", outcome);
-				throw new DomainError("INTERNAL_SERVER_ERROR", "Nominal pembayaran tidak sesuai.");
+				throw new DomainError("INTERNAL_SERVER_ERROR", "Nominal pembayaran tidak sesuai.", {
+					cause: new Error("Payment amount mismatch"),
+				});
 			}
 
 			if (outcome.action === "process_success") {
-				const applied = await process({
-					orderId,
-					userId: outcome.userId,
-					existingTransaction,
-					purchaseDate,
-					benefits: outcome.benefits,
-					settlement: settlementColumns(event),
-				}).catch((error: unknown) => {
-					console.error("payment processing failed", error);
-					return null;
-				});
-				if (applied === null) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memproses transaksi.");
+				let applied: boolean;
+				try {
+					applied = await process({
+						orderId,
+						userId: outcome.userId,
+						existingTransaction,
+						purchaseDate,
+						benefits: outcome.benefits,
+						settlement: settlementColumns(event),
+					});
+				} catch (error) {
+					throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memproses transaksi.", { cause: error });
+				}
 				if (!applied) return { status: "already_processed" } as const;
 			} else if (outcome.action === "update_status") {
-				const updated = await transactionRepository
-					.updateTransactionStatus(orderId, { ...outcome.update, ...settlementColumns(event) })
-					.then(
-						() => true,
-						(error: unknown) => {
-							console.error("payment status update failed", error);
-							return false;
-						},
-					);
-				if (!updated) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memperbarui status transaksi.");
+				try {
+					await transactionRepository.updateTransactionStatus(orderId, {
+						...outcome.update,
+						...settlementColumns(event),
+					});
+				} catch (error) {
+					throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memperbarui status transaksi.", { cause: error });
+				}
 			}
 
 			return { status: "ok" } as const;

@@ -1601,9 +1601,12 @@ export function createTryoutService({
 			return writeInActiveSubtest(input, userId, { kind: "toggleDoubtful" }, "Gagal menyimpan status ragu-ragu.");
 		},
 
-		async sweepExpiredAttempts(now = new Date()): Promise<{ finalized: number; failedAttemptIds: number[] }> {
+		async sweepExpiredAttempts(
+			now = new Date(),
+		): Promise<{ finalized: number; failedAttemptIds: number[]; failures: { attemptId: number; error: unknown }[] }> {
 			const attemptIds = await tryoutRepository.getExpiredOngoingAttemptIds(now, EXPIRED_ATTEMPT_BATCH);
 			const failedAttemptIds: number[] = [];
+			const failures: { attemptId: number; error: unknown }[] = [];
 			let finalized = 0;
 
 			for (const attemptId of attemptIds) {
@@ -1612,11 +1615,11 @@ export function createTryoutService({
 					finalized++;
 				} catch (error) {
 					failedAttemptIds.push(attemptId);
-					console.error(`[cron] Gagal menyelesaikan pengerjaan ${attemptId}.`, error);
+					failures.push({ attemptId, error });
 				}
 			}
 
-			return { finalized, failedAttemptIds };
+			return { finalized, failedAttemptIds, failures };
 		},
 
 		async submitSubtest(input: { tryoutId: number; subtestId: number }, userId: string, now = new Date()) {

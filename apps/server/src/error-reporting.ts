@@ -9,6 +9,7 @@ const MAX_TITLE_LENGTH = 256;
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_DESCRIPTION_LENGTH = 3900;
 const MAX_NAMED_USERS = 20;
+const MAX_INCIDENTS = 1000;
 
 type AffectedUser = Pick<NonNullable<Context["session"]>["user"], "id" | "name" | "username">;
 type Incident = { occurrences: number; lastSeenAt: number; userIds: Set<string> };
@@ -25,14 +26,17 @@ const incidents = new Map<string, Incident>();
  *
  * @param source Where it happened, such as `tryout.find`. Must not contain user data.
  */
-export function reportError(source: string, error: unknown, user?: AffectedUser) {
-	trace.getActiveSpan()?.setStatus({ code: SpanStatusCode.ERROR });
+export function reportError(source: string, error: unknown, user?: AffectedUser, fields: Record<string, unknown> = {}) {
+	const span = trace.getActiveSpan();
+	span?.setStatus({ code: SpanStatusCode.ERROR });
+	const traceId = span?.spanContext().traceId;
 
 	const chain = getCauseChain(error);
 	const root = chain.at(-1);
 	const frames = root ? getStackFrames(root) : [];
 	log("error", source, {
-		errors: chain.map(({ name, message }) => `${name}: ${removeQueryParams(message)}`),
+		...fields,
+		errors: chain.map((item) => formatError(item)),
 		frames,
 	});
 
@@ -48,18 +52,43 @@ export function reportError(source: string, error: unknown, user?: AffectedUser)
 	if (!isNewUser && !Number.isInteger(Math.log10(occurrences))) return;
 
 	const summary = chain
-		.map(({ name, message }) => `${name}: ${removeQueryParams(message).slice(0, MAX_MESSAGE_LENGTH)}`)
+		.map((item) => formatError(item, MAX_MESSAGE_LENGTH))
 		.reverse()
 		.join("\nIn: ");
 	void postToDiscord(webhookUrl, {
 		content: occurrences === 1 ? "Error baru di server" : `Error server sudah terjadi ${occurrences} kali`,
 		title: source,
 		description: [
+			...(traceId ? [`Trace: ${traceId}`] : []),
 			...(user ? [`Pengguna: ${formatUser(user)}`] : []),
 			summary || "Tidak ada detail error",
 			...frames,
 		].join("\n"),
 	});
+}
+
+export function serializeError(error: unknown) {
+	const chain = getCauseChain(error);
+	const root = chain.at(-1);
+	return {
+		errors: chain.map((item) => formatError(item)),
+		frames: root ? getStackFrames(root) : [],
+	};
+}
+
+function pruneIncidents(now: number) {
+	for (const [key, entry] of incidents) {
+		if (now - entry.lastSeenAt >= QUIET_PERIOD_MS) {
+			incidents.delete(key);
+		} else {
+			break;
+		}
+	}
+	while (incidents.size >= MAX_INCIDENTS) {
+		const oldestKey = incidents.keys().next().value;
+		if (oldestKey === undefined) break;
+		incidents.delete(oldestKey);
+	}
 }
 
 function countOccurrence(fingerprint: string, userId: string | undefined) {
@@ -73,8 +102,17 @@ function countOccurrence(fingerprint: string, userId: string | undefined) {
 	if (isNewUser) incident.userIds.add(userId);
 	incident.occurrences += 1;
 	incident.lastSeenAt = now;
+	incidents.delete(fingerprint);
+	pruneIncidents(now);
 	incidents.set(fingerprint, incident);
 	return { occurrences: incident.occurrences, isNewUser };
+}
+
+function formatError(error: Error, maxMessageLength?: number) {
+	const code = "code" in error && typeof error.code === "string" ? ` (${error.code})` : "";
+	const cleaned = removeQueryParams(error.message);
+	const message = maxMessageLength === undefined ? cleaned : cleaned.slice(0, maxMessageLength);
+	return `${error.name}${code}: ${message}`;
 }
 
 function formatUser({ name, username }: AffectedUser) {
@@ -122,9 +160,9 @@ async function postToDiscord(
 			}),
 			signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
 		});
-		if (!response.ok) console.error("[discord]", response.status);
+		if (!response.ok) log("error", "discord", { status: response.status });
 	} catch (error) {
 		// The error can carry the webhook URL, which is a secret.
-		console.error("[discord]", error instanceof Error ? error.name : "unknown error");
+		log("error", "discord", { error: error instanceof Error ? error.name : "unknown error" });
 	}
 }
