@@ -23,8 +23,8 @@ groups:
       - uid: site-down
         title: Site is down
         condition: threshold
-        for: 3m
-        noDataState: OK
+        for: 5m
+        noDataState: Alerting
         annotations:
           summary: "{{ $labels.job }} does not answer over HTTPS."
         data:
@@ -85,6 +85,7 @@ groups:
               instant: true
               expr: >-
                 histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[10m])))
+                and sum(increase(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER"}[10m])) > 10
           - refId: threshold
             datasourceUid: __expr__
             model:
@@ -97,7 +98,7 @@ groups:
         title: Scheduled jobs stopped
         condition: threshold
         for: 10m
-        noDataState: OK
+        noDataState: Alerting
         annotations:
           summary: "No scheduled job ran in the last 20 minutes."
         data:
@@ -189,3 +190,147 @@ groups:
               expression: value
               conditions:
                 - evaluator: { type: gt, params: [0] }
+      - uid: cron-failed
+        title: Scheduled job failed
+        condition: threshold
+        for: 0s
+        noDataState: OK
+        annotations:
+          summary: "A scheduled job ended with an error in the last 10 minutes."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                sum(increase(traces_spanmetrics_calls_total{span_name="cron",status_code="STATUS_CODE_ERROR"}[10m]))
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: payment-errors
+        title: Payment endpoints returning 5xx
+        condition: threshold
+        for: 0s
+        noDataState: OK
+        annotations:
+          summary: "A payment endpoint returned a 5xx response in the last 5 minutes."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                sum(increase(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER",http_route=~"/rpc/transaction/.*",http_response_status_code=~"5.."}[5m]))
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: browser-error-spike
+        title: Browser error spike
+        condition: threshold
+        for: 2m
+        noDataState: OK
+        annotations:
+          summary: "More than 15 browser errors were reported in the last 5 minutes."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                sum(increase(traces_spanmetrics_calls_total{http_route="/client-errors"}[5m]))
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [15] }
+      - uid: pg-connections-high
+        title: Postgres connections are almost full
+        condition: threshold
+        for: 5m
+        noDataState: OK
+        annotations:
+          summary: "Postgres is using more than 80% of max_connections."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                sum(pg_stat_activity_count) / max(pg_settings_max_connections)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0.8] }
+      - uid: pg-deadlocks
+        title: Postgres deadlock detected
+        condition: threshold
+        for: 0s
+        noDataState: OK
+        annotations:
+          summary: "Postgres recorded a deadlock on {{ $labels.datname }} in the last 10 minutes."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                sum by (datname) (increase(pg_stat_database_deadlocks[10m]))
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: ssl-cert-expiring
+        title: SSL certificate expiring soon
+        condition: threshold
+        for: 1h
+        noDataState: OK
+        annotations:
+          summary: "{{ $labels.job }} SSL certificate expires in less than 14 days."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                min by (job) ((probe_ssl_earliest_cert_expiry - time()) / 86400)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: lt, params: [14] }
