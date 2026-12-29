@@ -34,8 +34,8 @@ function Command({ className, ...props }: WithClassName<ComponentProps<typeof Co
 }
 
 function CommandDialog({
-	title = "Cari di admin",
-	description = "Cari halaman, tryout, soal, kelas, atau pengguna.",
+	title = "Cari di Bimbel Beta",
+	description = "Cari halaman, tryout, kelas, riwayat, atau program studi.",
 	open,
 	onOpenChange,
 	trigger,

@@ -210,6 +210,8 @@ export function AdminCommandPalette() {
 
 	return (
 		<CommandDialog
+			title="Cari di admin"
+			description="Cari halaman, tryout, soal, kelas, atau pengguna."
 			open={open}
 			onOpenChange={handleOpenChange}
 			trigger={

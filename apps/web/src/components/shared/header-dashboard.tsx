@@ -16,6 +16,7 @@ import {
 	DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
+import { StudentCommandPalette } from "./student-command-palette";
 
 const links = [
 	{
@@ -93,7 +94,7 @@ export function HeaderDashboard() {
 					<span className="text-tertiary-1000">Beta</span>
 				</Link>
 
-				<div className="flex items-center gap-6">
+				<div className="flex items-center gap-2 md:gap-3 lg:gap-6">
 					<div className="hidden h-full items-center md:flex">
 						<NavLinks
 							label="Navigasi utama"
@@ -105,6 +106,8 @@ export function HeaderDashboard() {
 							}))}
 						/>
 					</div>
+
+					<StudentCommandPalette />
 
 					<div className="hidden md:flex md:items-center md:gap-4">
 						<DropdownMenu>
