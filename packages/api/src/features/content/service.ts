@@ -1,7 +1,8 @@
 import { db } from "@bimbelbeta/db";
 import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError } from "@/lib/domain-error";
-import { createContentRepository } from "./repository";
+import { assertReorderIdsMatch, assertReorderItemsMatch } from "@/lib/reorder";
+import { createContentRepository, runContentTransaction } from "./repository";
 import type { ContentRepository, CreateContentInput } from "./repository";
 
 type ContentServiceDependencies = {
@@ -16,6 +17,7 @@ type ContentServiceDependencies = {
 		| "upsertNoteMaterial"
 		| "deleteNoteMaterialByContentId"
 		| "getContentById"
+		| "getContentIdsBySubjectId"
 		| "getPracticeQuestionsByContentId"
 		| "getChoicesByQuestionIds"
 		| "getPracticeQuestionLinksByContentId"
@@ -25,13 +27,17 @@ type ContentServiceDependencies = {
 		| "updatePracticeQuestionLinkOrders"
 		| "deletePracticeQuestionLinkAndReorder"
 	>;
+	withTransaction?: <T>(fn: (contentRepository: ContentRepository) => Promise<T>) => Promise<T>;
 };
 
 function hasMaterials(input: CreateContentInput): boolean {
 	return !!input.video || !!input.note || (input.practiceQuestionIds?.length ?? 0) > 0;
 }
 
-export function createContentService({ contentRepository }: ContentServiceDependencies) {
+export function createContentService({
+	contentRepository,
+	withTransaction = runContentTransaction,
+}: ContentServiceDependencies) {
 	return {
 		async createContent(input: CreateContentInput) {
 			if (!hasMaterials(input)) {
@@ -61,7 +67,16 @@ export function createContentService({ contentRepository }: ContentServiceDepend
 		},
 
 		async reorderContents(subjectId: number, items: { id: number; order: number }[]) {
-			await contentRepository.updateContentOrders(subjectId, items);
+			await withTransaction(async (contentRepository) => {
+				const existing = await contentRepository.getContentIdsBySubjectId(subjectId);
+				assertReorderItemsMatch(
+					existing.map((item) => item.id),
+					items,
+					"Daftar konten sudah berubah. Muat ulang halaman lalu coba lagi.",
+				);
+				if (items.length === 0) return;
+				await contentRepository.updateContentOrders(subjectId, items);
+			});
 		},
 
 		async upsertVideoMaterial(contentItemId: number, video: { videoUrl: string; content: Record<string, unknown> }) {
@@ -136,12 +151,21 @@ export function createContentService({ contentRepository }: ContentServiceDepend
 		},
 
 		async reorderPracticeQuestions(contentItemId: number, questionIds: number[]) {
-			const content = await contentRepository.getContentById(contentItemId);
-			if (!content) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
-			await contentRepository.updatePracticeQuestionLinkOrders(
-				contentItemId,
-				questionIds.map((questionId, index) => ({ questionId, order: index + 1 })),
-			);
+			await withTransaction(async (contentRepository) => {
+				const content = await contentRepository.getContentById(contentItemId);
+				if (!content) throw new DomainError("NOT_FOUND", "Konten tidak ditemukan");
+				const existing = await contentRepository.getPracticeQuestionLinksByContentId(contentItemId);
+				assertReorderIdsMatch(
+					existing.map((link) => link.questionId),
+					questionIds,
+					"Daftar soal latihan sudah berubah. Muat ulang halaman lalu coba lagi.",
+				);
+				if (questionIds.length === 0) return;
+				await contentRepository.updatePracticeQuestionLinkOrders(
+					contentItemId,
+					questionIds.map((questionId, index) => ({ questionId, order: index + 1 })),
+				);
+			});
 		},
 
 		async addPracticeQuestions(contentItemId: number, questionIds: number[]) {

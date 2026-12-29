@@ -1,3 +1,4 @@
+import { db } from "@bimbelbeta/db";
 import type { DbClient } from "@bimbelbeta/db";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import { contentItem, contentPracticeQuestions, noteMaterial, videoMaterial } from "@bimbelbeta/db/schema/subject";
@@ -22,6 +23,10 @@ export function createContentRepository(client: DbClient) {
 				.where(eq(contentItem.id, id))
 				.limit(1);
 			return content;
+		},
+
+		async getContentIdsBySubjectId(subjectId: number) {
+			return client.select({ id: contentItem.id }).from(contentItem).where(eq(contentItem.subjectId, subjectId));
 		},
 
 		async createContent(values: { subjectId: number; title: string; order?: number }): Promise<{ id: number }> {
@@ -87,6 +92,7 @@ export function createContentRepository(client: DbClient) {
 			await reorderRows(client, {
 				table: contentItem,
 				idColumn: contentItem.id,
+				orderColumn: contentItem.order,
 				where: and(
 					eq(contentItem.subjectId, subjectId),
 					inArray(
@@ -224,6 +230,7 @@ export function createContentRepository(client: DbClient) {
 			await reorderRows(client, {
 				table: contentPracticeQuestions,
 				idColumn: contentPracticeQuestions.questionId,
+				orderColumn: contentPracticeQuestions.order,
 				where: and(
 					eq(contentPracticeQuestions.contentItemId, contentItemId),
 					inArray(
@@ -269,3 +276,6 @@ export function createContentRepository(client: DbClient) {
 }
 
 export type ContentRepository = ReturnType<typeof createContentRepository>;
+
+export const runContentTransaction = <T>(fn: (contentRepository: ContentRepository) => Promise<T>): Promise<T> =>
+	db.transaction((tx) => fn(createContentRepository(tx)));

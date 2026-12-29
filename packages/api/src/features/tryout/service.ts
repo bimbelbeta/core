@@ -27,6 +27,7 @@ import {
 	decodeRankingPage,
 } from "@/lib/pagination/cursor";
 import type { PageInput } from "@/lib/pagination/cursor";
+import { assertReorderIdsMatch } from "@/lib/reorder";
 import { setSpanAttributes, withSpan } from "@/lib/tracing";
 import { pickDefined } from "@/lib/utils";
 import {
@@ -332,10 +333,10 @@ export function createTryoutService({
 		await withTransaction(async ({ tryoutRepository }) => {
 			await tryoutRepository.lockAttemptByIdForUpdate(attemptId);
 			const attempt = await tryoutRepository.getAttemptForSubmissionById(attemptId);
-			if (attempt?.status === "finished") return;
+			if (!attempt || attempt.status === "finished") return;
 			await tryoutRepository.applyTimelineWrites(attemptId, {
 				...NO_TIMELINE_WRITES,
-				insertedSubtests: attempt?.tryout
+				insertedSubtests: attempt.tryout
 					? planMissingSubtestsForFinalization(toTimelineInput(attempt, attempt.tryout.subtests), now).map(
 							({ kind: _k, ...subtestAttempt }) => subtestAttempt,
 						)
@@ -343,8 +344,8 @@ export function createTryoutService({
 				finishedAttempt: { completedAt: now, autoSubmitted: true },
 			});
 			await calculateAndSaveScores(tryoutRepository, attemptId, {
-				category: attempt?.tryout?.category,
-				tryoutSubtestIds: attempt?.tryout?.subtests.map((subtest) => subtest.id),
+				category: attempt.tryout?.category,
+				tryoutSubtestIds: attempt.tryout?.subtests.map((subtest) => subtest.id),
 			});
 		});
 	}
@@ -856,22 +857,26 @@ export function createTryoutService({
 		},
 
 		async reorderSubtests({ tryoutId, subtestIds }: ReorderSubtestsInput) {
-			const subtests = await tryoutRepository.getSubtestsByTryoutId(tryoutId);
-			const listedIds = new Set(subtestIds);
-			if (subtests.length !== subtestIds.length || subtests.some((subtest) => !listedIds.has(subtest.id))) {
-				throw new DomainError("BAD_REQUEST", "Daftar subtest sudah berubah. Muat ulang halaman lalu coba lagi.");
-			}
-			// An attempt continues with the subtests after the current one, so moving them now could make a student skip some.
-			if (await tryoutRepository.hasActiveAttemptsByTryoutId(tryoutId, new Date())) {
-				throw new DomainError(
-					"BAD_REQUEST",
-					"Masih ada siswa yang mengerjakan tryout ini. Ubah urutan subtest setelah mereka selesai.",
+			await withTransaction(async ({ tryoutRepository }) => {
+				const subtests = await tryoutRepository.getSubtestsByTryoutId(tryoutId);
+				assertReorderIdsMatch(
+					subtests.map((subtest) => subtest.id),
+					subtestIds,
+					"Daftar subtest sudah berubah. Muat ulang halaman lalu coba lagi.",
 				);
-			}
-			await tryoutRepository.updateSubtestOrders(
-				tryoutId,
-				subtestIds.map((id, index) => ({ id, order: index + 1 })),
-			);
+				// An attempt continues with the subtests after the current one, so moving them now could make a student skip some.
+				if (await tryoutRepository.hasActiveAttemptsByTryoutId(tryoutId, new Date())) {
+					throw new DomainError(
+						"BAD_REQUEST",
+						"Masih ada siswa yang mengerjakan tryout ini. Ubah urutan subtest setelah mereka selesai.",
+					);
+				}
+				if (subtestIds.length === 0) return;
+				await tryoutRepository.updateSubtestOrders(
+					tryoutId,
+					subtestIds.map((id, index) => ({ id, order: index + 1 })),
+				);
+			});
 			return { message: "Urutan subtest berhasil disimpan" };
 		},
 
@@ -967,12 +972,21 @@ export function createTryoutService({
 		},
 
 		async reorderSubtestQuestions(input: BulkQuestionsInput) {
-			const subtest = await tryoutRepository.getSubtestById(input.subtestId);
-			if (!subtest) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
-			await tryoutRepository.updateSubtestQuestionOrders(
-				input.subtestId,
-				input.questionIds.map((questionId, index) => ({ questionId, order: index + 1 })),
-			);
+			await withTransaction(async ({ tryoutRepository }) => {
+				const subtest = await tryoutRepository.getSubtestById(input.subtestId);
+				if (!subtest) throw new DomainError("NOT_FOUND", "Subtest tidak ditemukan");
+				const existing = await tryoutRepository.getSubtestQuestionIdsBySubtestId(input.subtestId);
+				assertReorderIdsMatch(
+					existing.map((question) => question.questionId),
+					input.questionIds,
+					"Daftar soal sudah berubah. Muat ulang halaman lalu coba lagi.",
+				);
+				if (input.questionIds.length === 0) return;
+				await tryoutRepository.updateSubtestQuestionOrders(
+					input.subtestId,
+					input.questionIds.map((questionId, index) => ({ questionId, order: index + 1 })),
+				);
+			});
 			return { message: "Urutan soal berhasil disimpan" };
 		},
 

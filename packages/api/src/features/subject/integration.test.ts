@@ -4,7 +4,7 @@ import { user } from "@bimbelbeta/db/schema/auth";
 import { question, questionChoice } from "@bimbelbeta/db/schema/question";
 import { contentItem, contentPracticeQuestions, subject } from "@bimbelbeta/db/schema/subject";
 import { call } from "@orpc/server";
-import { eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import type { Session } from "@/context";
 import { encodeCursor } from "@/lib/pagination/cursor";
 import { appRouter } from "@/routers";
@@ -170,12 +170,20 @@ describe.skipIf(!enabled)("subject feature", () => {
 		const reorderIds = [first.id, second.id];
 
 		try {
+			const existing = await db
+				.select({ id: subject.id, order: subject.order })
+				.from(subject)
+				.orderBy(asc(subject.order), asc(subject.id));
+			const otherIds = existing.map((row) => row.id).filter((rowId) => rowId !== first.id && rowId !== second.id);
+			const baseOrder = otherIds.length;
+
 			await call(
 				appRouter.admin.subject.reorder,
 				{
 					items: [
-						{ id: first.id, order: 2 },
-						{ id: second.id, order: 1 },
+						...otherIds.map((rowId, index) => ({ id: rowId, order: index + 1 })),
+						{ id: first.id, order: baseOrder + 2 },
+						{ id: second.id, order: baseOrder + 1 },
 					],
 				},
 				adminOptions,
@@ -187,8 +195,8 @@ describe.skipIf(!enabled)("subject feature", () => {
 				.where(inArray(subject.id, reorderIds));
 
 			expect(rows.sort((left, right) => left.id - right.id)).toEqual([
-				{ id: first.id, order: 2 },
-				{ id: second.id, order: 1 },
+				{ id: first.id, order: baseOrder + 2 },
+				{ id: second.id, order: baseOrder + 1 },
 			]);
 		} finally {
 			await db.delete(subject).where(inArray(subject.id, reorderIds));

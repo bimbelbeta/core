@@ -1198,7 +1198,9 @@ export function createTryoutRepository(client: DbClient) {
 		const rows = await client
 			.select({ id: tryoutAttempt.id })
 			.from(tryoutAttempt)
-			.where(and(eq(tryoutAttempt.status, "ongoing"), lt(tryoutAttempt.deadline, now)))
+			.where(
+				and(eq(tryoutAttempt.status, "ongoing"), eq(tryoutAttempt.isRevoked, false), lt(tryoutAttempt.deadline, now)),
+			)
 			.orderBy(asc(tryoutAttempt.deadline))
 			.limit(limit);
 		return rows.map((row) => row.id);
@@ -1777,6 +1779,7 @@ export function createTryoutRepository(client: DbClient) {
 		await reorderRows(client, {
 			table: tryoutSubtest,
 			idColumn: tryoutSubtest.id,
+			orderColumn: tryoutSubtest.order,
 			where: eq(tryoutSubtest.tryoutId, tryoutId),
 			items,
 		});
@@ -2265,6 +2268,7 @@ export function createTryoutRepository(client: DbClient) {
 		await reorderRows(client, {
 			table: tryoutSubtestQuestion,
 			idColumn: tryoutSubtestQuestion.questionId,
+			orderColumn: tryoutSubtestQuestion.order,
 			where: and(
 				eq(tryoutSubtestQuestion.subtestId, subtestId),
 				inArray(
