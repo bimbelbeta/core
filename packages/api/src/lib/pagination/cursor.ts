@@ -36,11 +36,22 @@ export function parseDateIdCursor(cursor: string): { date: Date | null; id: numb
 	if (!match || rawId === undefined) {
 		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
 	}
-	const date = match[1] ? new Date(Number(match[1])) : null;
-	if (date !== null && Number.isNaN(date.getTime())) {
+	let date: Date | null = null;
+	if (match[1] !== undefined) {
+		const timestamp = Number(match[1]);
+		if (!Number.isSafeInteger(timestamp)) {
+			throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+		}
+		date = new Date(timestamp);
+		if (Number.isNaN(date.getTime())) {
+			throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+		}
+	}
+	const id = Number.parseInt(rawId, 10);
+	if (!Number.isSafeInteger(id)) {
 		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
 	}
-	return { date, id: Number.parseInt(rawId, 10) };
+	return { date, id };
 }
 
 export function createDateStringIdCursor(date: Date, id: string): string {
@@ -83,7 +94,12 @@ export function parseOrderIdCursor(cursor: string): { order: number; id: number 
 	if (!match?.[1] || !match[2]) {
 		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
 	}
-	return { order: Number.parseInt(match[1], 10), id: Number.parseInt(match[2], 10) };
+	const order = Number.parseInt(match[1], 10);
+	const id = Number.parseInt(match[2], 10);
+	if (!Number.isSafeInteger(order) || !Number.isSafeInteger(id)) {
+		throw new DomainError("BAD_REQUEST", "Kursor tidak valid");
+	}
+	return { order, id };
 }
 
 export type RankingCursor = {

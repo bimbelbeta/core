@@ -4,6 +4,7 @@ import type { Session } from "@/context";
 import { DomainError } from "@/lib/domain-error";
 import { buildStringIdCursorPage, decodeStringIdPage } from "@/lib/pagination/cursor";
 import type { PageInput } from "@/lib/pagination/cursor";
+import { isUniqueViolation } from "@/lib/pg-errors";
 import { generateReferralCode } from "./domain";
 import { createReferralRepository } from "./repository";
 import type { ReferralRepository } from "./repository";
@@ -24,14 +25,21 @@ export function createReferralService({ referralRepository }: ReferralServiceDep
 			if (existing) throw new DomainError("UNPROCESSABLE_CONTENT", "Kode referal sudah digunakan. Gunakan kode lain.");
 
 			const id = crypto.randomUUID();
-			const created = await referralRepository.createReferralCode({
-				id,
-				code,
-				premiumDays: input.premiumDays,
-				maxUsages: input.maxUsages ?? null,
-				validUntil: input.validUntil ?? null,
-				createdBy: user.id,
-			});
+			const created = await referralRepository
+				.createReferralCode({
+					id,
+					code,
+					premiumDays: input.premiumDays,
+					maxUsages: input.maxUsages ?? null,
+					validUntil: input.validUntil ?? null,
+					createdBy: user.id,
+				})
+				.catch((error: unknown) => {
+					if (isUniqueViolation(error)) {
+						throw new DomainError("UNPROCESSABLE_CONTENT", "Kode referal sudah digunakan. Gunakan kode lain.");
+					}
+					throw error;
+				});
 
 			if (!created) throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal membuat kode referal.");
 
