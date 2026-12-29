@@ -8,11 +8,21 @@ const textareaSizes = {
 	sm: "min-h-16 py-1.5 text-base md:text-sm",
 } as const;
 
+const textareaTones = {
+	default: "",
+	correct: "disabled:text-foreground border-green-200 bg-green-100/35 disabled:opacity-100",
+	incorrect: "disabled:text-foreground border-red-200 bg-red-100/10 disabled:opacity-100",
+} as const;
+
 function Textarea({
 	className,
 	size = "default",
+	tone = "default",
 	...props
-}: WithClassName<ComponentProps<typeof TextareaPrimitive>> & { size?: keyof typeof textareaSizes }) {
+}: WithClassName<ComponentProps<typeof TextareaPrimitive>> & {
+	size?: keyof typeof textareaSizes;
+	tone?: keyof typeof textareaTones;
+}) {
 	return (
 		<TextareaPrimitive
 			data-slot="textarea"
@@ -21,6 +31,7 @@ function Textarea({
 				"focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
 				"aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
 				textareaSizes[size],
+				textareaTones[tone],
 				className,
 			)}
 			{...props}
