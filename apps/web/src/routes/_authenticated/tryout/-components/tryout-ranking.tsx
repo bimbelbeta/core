@@ -58,7 +58,7 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 	if (isPending) {
 		return (
 			<section className="flex flex-col gap-4" aria-busy>
-				<Card variant="panel" tone="secondary" className="flex-row items-center">
+				<Card variant="panel" tone="secondary" className="sm:flex-row sm:items-center">
 					<div className="flex min-w-0 flex-1 flex-col gap-1">
 						<Typography>Posisimu saat ini</Typography>
 						<div className="flex h-7 items-center sm:h-9">
@@ -66,9 +66,9 @@ export function TryoutRanking({ level }: { level: TryoutLevel }) {
 						</div>
 						<Skeleton className="h-4 w-28" />
 					</div>
-					<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
+					<div className="border-secondary-300/60 flex shrink-0 items-center justify-between gap-2 border-t pt-3 sm:flex-col sm:items-end sm:gap-1 sm:border-t-0 sm:pt-0">
 						<Typography>Skor resmimu</Typography>
-						<Skeleton className="h-9 w-24" />
+						<Skeleton className="h-7 w-20 sm:h-9 sm:w-24" />
 					</div>
 				</Card>
 				<Card variant="panel">
@@ -172,7 +172,7 @@ function RankingPosition({ tryoutId }: { tryoutId: number }) {
 	const myRank = data?.myRank;
 
 	return (
-		<Card variant="panel" tone="secondary" className="flex-row items-center">
+		<Card variant="panel" tone="secondary" className="sm:flex-row sm:items-center">
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<Typography>Posisimu saat ini</Typography>
 				{isPending ? (
@@ -200,15 +200,15 @@ function RankingPosition({ tryoutId }: { tryoutId: number }) {
 				)}
 			</div>
 			{isPending ? (
-				<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
+				<div className="border-secondary-300/60 flex shrink-0 items-center justify-between gap-2 border-t pt-3 sm:flex-col sm:items-end sm:gap-1 sm:border-t-0 sm:pt-0">
 					<Typography>Skor resmimu</Typography>
-					<Skeleton className="h-9 w-24" />
+					<Skeleton className="h-7 w-20 sm:h-9 sm:w-24" />
 				</div>
 			) : (
 				myRank && (
-					<div className="flex shrink-0 flex-col items-end gap-1 max-sm:hidden">
+					<div className="border-secondary-300/60 flex shrink-0 items-baseline justify-between gap-2 border-t pt-3 sm:flex-col sm:items-end sm:gap-1 sm:border-t-0 sm:pt-0">
 						<Typography>Skor resmimu</Typography>
-						<p className="text-primary-800 text-3xl font-bold tabular-nums">{formatCount(myRank.score)}</p>
+						<p className="text-primary-800 text-xl font-bold tabular-nums sm:text-3xl">{formatCount(myRank.score)}</p>
 					</div>
 				)
 			)}

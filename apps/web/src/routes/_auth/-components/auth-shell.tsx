@@ -53,9 +53,16 @@ interface AuthCardProps {
 
 export function AuthCard({ panel, mobileTitle, mobileDescription, title, description, children }: AuthCardProps) {
 	return (
-		<div className="relative mt-28 w-full md:mt-0 md:max-w-5xl">
-			<div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-full scale-160 md:hidden">
-				<Image src="/images/tos.webp" alt="" width={180} height={135} decoding="async" className="aspect-4/3" />
+		<div className="relative mt-28 w-full md:mt-0 md:max-w-5xl [@media(max-height:700px)]:mt-4">
+			<div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-full md:hidden [@media(max-height:700px)]:hidden">
+				<Image
+					src="/images/tos.webp"
+					alt=""
+					width={180}
+					height={135}
+					decoding="async"
+					className="aspect-4/3 h-auto max-h-34 w-auto translate-y-6 object-contain object-bottom"
+				/>
 			</div>
 
 			<Card variant="auth" className="relative z-10 w-full overflow-hidden">
