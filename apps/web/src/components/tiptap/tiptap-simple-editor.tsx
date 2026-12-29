@@ -1,4 +1,6 @@
 import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
+import { ALLOWED_IMAGE_MIME_TYPES } from "@bimbelbeta/contract/common/question";
+import type { ImageMimeType } from "@bimbelbeta/contract/common/question";
 import {
 	ArrowClockwiseIcon,
 	ArrowCounterClockwiseIcon,
@@ -144,7 +146,12 @@ const MAX_RAW_IMAGE_SIZE_BYTES = 20 * 1024 * 1024;
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const UPLOAD_TIMEOUT_MS = 60_000;
 const UPLOAD_TIMEOUT_ERROR = "Waktu unggah gambar habis. Coba lagi.";
-const IMAGE_MIME_TYPE_PATTERN = /^image\/[\w.+-]+$/;
+const ALLOWED_IMAGE_MIME_TYPE_SET: ReadonlySet<string> = new Set(ALLOWED_IMAGE_MIME_TYPES);
+const UNSUPPORTED_IMAGE_FORMAT_ERROR = "Format gambar harus PNG, JPEG, WebP, GIF, atau AVIF.";
+
+function isAllowedImageMimeType(value: string): value is ImageMimeType {
+	return ALLOWED_IMAGE_MIME_TYPE_SET.has(value);
+}
 const RICH_HTML_SELECTOR = "table, ul, ol, pre, blockquote, h1, h2, h3, h4, h5, h6, video, audio, iframe";
 
 function hasMeaningfulHtmlBeyondSingleImage(html: string): boolean {
@@ -280,8 +287,8 @@ async function uploadQuestionImage(
 	if (signal?.aborted) {
 		return { ok: false, aborted: true };
 	}
-	if (!IMAGE_MIME_TYPE_PATTERN.test(file.type)) {
-		return { ok: false, error: "File harus berupa gambar." };
+	if (!isAllowedImageMimeType(file.type)) {
+		return { ok: false, error: UNSUPPORTED_IMAGE_FORMAT_ERROR };
 	}
 	if (file.size === 0) {
 		return { ok: false, error: "File gambar tidak valid." };
@@ -322,8 +329,9 @@ async function uploadQuestionImage(
 		}
 		const compressedFile = compression.file;
 
-		if (!IMAGE_MIME_TYPE_PATTERN.test(compressedFile.type)) {
-			return { ok: false, error: "File harus berupa gambar." };
+		const compressedType = compressedFile.type;
+		if (!isAllowedImageMimeType(compressedType)) {
+			return { ok: false, error: UNSUPPORTED_IMAGE_FORMAT_ERROR };
 		}
 		if (compressedFile.size === 0) {
 			return { ok: false, error: "File gambar tidak valid." };
@@ -340,7 +348,7 @@ async function uploadQuestionImage(
 		onStatusChange?.("uploading");
 		const upload = await orpc.admin.tryout.questions.createImageUpload
 			.call(
-				{ name: compressedFile.name, size: compressedFile.size, type: compressedFile.type },
+				{ name: compressedFile.name, size: compressedFile.size, type: compressedType },
 				{ signal: controller.signal },
 			)
 			.catch(() => undefined);
@@ -357,7 +365,7 @@ async function uploadQuestionImage(
 		try {
 			const putResponse = await fetch(upload.uploadUrl, {
 				method: "PUT",
-				headers: { "Content-Type": compressedFile.type },
+				headers: { "Content-Type": compressedType },
 				body: compressedFile,
 				signal: controller.signal,
 			});
@@ -637,7 +645,7 @@ function ImagePopover({
 				</div>
 				{FEATURE_FLAGS.directImageUpload && (
 					<FileInput
-						accept="image/*"
+						accept={ALLOWED_IMAGE_MIME_TYPES.join(",")}
 						maxSize={MAX_RAW_IMAGE_SIZE_BYTES}
 						disabled={isBusy}
 						value={[]}

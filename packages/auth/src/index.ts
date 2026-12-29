@@ -21,8 +21,19 @@ function assertDisplayName(name: string | undefined) {
 const imageFormat = type("string <= 2048");
 
 function assertImage(image: string | null | undefined) {
-	if (!image || imageFormat.allows(image)) return;
-	throw new APIError("BAD_REQUEST", { message: "Tautan foto profil maksimal 2048 karakter." });
+	if (!image) return;
+	if (!imageFormat.allows(image)) {
+		throw new APIError("BAD_REQUEST", { message: "Tautan foto profil maksimal 2048 karakter." });
+	}
+	let parsedUrl: URL;
+	try {
+		parsedUrl = new URL(image);
+	} catch {
+		throw new APIError("BAD_REQUEST", { message: "Tautan foto profil harus berupa URL http atau https yang valid." });
+	}
+	if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+		throw new APIError("BAD_REQUEST", { message: "Tautan foto profil harus menggunakan protokol http atau https." });
+	}
 }
 
 export const auth = betterAuth({
@@ -81,12 +92,17 @@ export const auth = betterAuth({
 	emailAndPassword: {
 		enabled: true,
 		sendResetPassword: async ({ user, url, token }) => {
-			await resend.emails.send({
+			const { error } = await resend.emails.send({
 				from: "bimbelbeta <noreply@bimbelbeta.com>",
 				to: user.email,
 				subject: "Pesan Otomatis: Permintaan Pengaturan Ulang Kata Sandi",
 				html: generateResetPasswordEmail(user.name, url, token),
 			});
+			if (error) {
+				throw new APIError("INTERNAL_SERVER_ERROR", {
+					message: "Gagal mengirim email pengaturan ulang kata sandi. Coba lagi nanti.",
+				});
+			}
 		},
 	},
 	plugins: [

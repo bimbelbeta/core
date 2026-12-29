@@ -29,17 +29,19 @@ const ProductCreateOutputSchema = type({
 	id: "string",
 });
 
+const PositivePriceSchema = type(/^\d+(\.\d{1,2})?$/).narrow((value) => Number(value) > 0);
+
 const ProductCreateInputSchema = type({
 	name: "string",
 	slug: "string | null?",
 	description: "string | null?",
-	price: "string",
+	price: PositivePriceSchema,
 	type: ProductTypeSchema,
 	variant: ProductVariantSchema,
-	fixedExpiryMonth: "number | null?",
-	fixedExpiryDay: "number | null?",
-	durationDays: "number | null?",
-	credits: "number | null?",
+	fixedExpiryMonth: "number.integer | null?",
+	fixedExpiryDay: "number.integer | null?",
+	durationDays: "number.integer | null?",
+	credits: "number.integer | null?",
 });
 
 const ProductUpdateInputSchema = type({

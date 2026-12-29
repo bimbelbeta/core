@@ -6,7 +6,7 @@ import { oc } from "@/lib/contract-definition";
 
 const CreditAdjustmentInputSchema = type({
 	userId: "string",
-	amount: "number",
+	amount: "number.integer",
 	note: "string?",
 });
 
