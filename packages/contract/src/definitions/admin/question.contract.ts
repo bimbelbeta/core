@@ -12,28 +12,12 @@ const QuestionChoiceInputSchema = type({
 	content: "string",
 	isCorrect: "boolean",
 });
-const QuestionBaseSchema = createSelectSchema(question)
-	.pick(
-		"type",
-		"content",
-		"discussion",
-		"contentJson",
-		"discussionJson",
-		"essayCorrectAnswer",
-		"tags",
-		"createdAt",
-		"updatedAt",
-	)
-	.merge({
+const QuestionListItemSchema = type({
+	"...": createSelectSchema(question).pick("type", "content", "tags", "createdAt", "updatedAt").merge({
 		id: "number",
 		tags: "string[] | null",
-		contentJson: "unknown",
-		discussionJson: "unknown",
-	});
-const QuestionListItemSchema = type({
-	"...": QuestionBaseSchema,
+	}),
 	content: "unknown",
-	discussion: "unknown",
 });
 const QuestionDetailSchema = type({
 	"...": createSelectSchema(question)
