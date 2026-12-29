@@ -140,33 +140,35 @@ export function ReferralDetailPage() {
 				<div className="grid gap-4 md:grid-cols-2">
 					<AdminSection title="Informasi kode">
 						<Card variant="list">
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Penggunaan</span>
-								<span className="font-semibold tabular-nums">
+							<div className="flex justify-between gap-3">
+								<span className="text-muted-foreground min-w-0">Penggunaan</span>
+								<span className="shrink-0 font-semibold tabular-nums">
 									{formatCount(referralCode.usageCount)} /{" "}
 									{referralCode.maxUsages === null ? "∞" : formatCount(referralCode.maxUsages)}
 								</span>
 							</div>
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Durasi premium</span>
-								<span className="font-semibold tabular-nums">{referralCode.premiumDays} hari</span>
+							<div className="flex justify-between gap-3">
+								<span className="text-muted-foreground min-w-0">Durasi premium</span>
+								<span className="shrink-0 font-semibold tabular-nums">
+									{formatCount(referralCode.premiumDays)} hari
+								</span>
 							</div>
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Berlaku hingga</span>
-								<span className="tabular-nums">{formatTimestamp(referralCode.validUntil)}</span>
+							<div className="flex justify-between gap-3">
+								<span className="text-muted-foreground min-w-0">Berlaku hingga</span>
+								<span className="shrink-0 text-right tabular-nums">{formatTimestamp(referralCode.validUntil)}</span>
 							</div>
 						</Card>
 					</AdminSection>
 
 					<AdminSection title="Ringkasan">
 						<Card variant="list">
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Total pengguna</span>
-								<span className="font-semibold tabular-nums">{formatCount(referralCode.usageCount)}</span>
+							<div className="flex justify-between gap-3">
+								<span className="text-muted-foreground min-w-0">Total pengguna</span>
+								<span className="shrink-0 font-semibold tabular-nums">{formatCount(referralCode.usageCount)}</span>
 							</div>
-							<div className="flex justify-between">
-								<span className="text-muted-foreground">Pengguna premium aktif</span>
-								<span className="font-semibold tabular-nums">{formatCount(activePremiumCount)}</span>
+							<div className="flex justify-between gap-3">
+								<span className="text-muted-foreground min-w-0">Pengguna premium aktif</span>
+								<span className="shrink-0 font-semibold tabular-nums">{formatCount(activePremiumCount)}</span>
 							</div>
 						</Card>
 					</AdminSection>
@@ -211,7 +213,9 @@ export function ReferralDetailPage() {
 												{item.userName}
 											</Link>
 										</AdminTableCell>
-										<AdminTableCell variant="muted">{item.userEmail}</AdminTableCell>
+										<AdminTableCell variant="muted" className="max-w-64 wrap-anywhere">
+											{item.userEmail}
+										</AdminTableCell>
 										<AdminTableCell>
 											{hasActivePremium(item.premiumExpiresAt) ? (
 												<Badge variant="outline">Premium</Badge>
@@ -219,8 +223,12 @@ export function ReferralDetailPage() {
 												<Badge variant="secondary">Non-premium</Badge>
 											)}
 										</AdminTableCell>
-										<AdminTableCell variant="muted">{formatTimestamp(item.premiumExpiresAt)}</AdminTableCell>
-										<AdminTableCell variant="muted">{formatTimestamp(item.claimedAt)}</AdminTableCell>
+										<AdminTableCell variant="muted" className="whitespace-nowrap">
+											{formatTimestamp(item.premiumExpiresAt)}
+										</AdminTableCell>
+										<AdminTableCell variant="muted" className="whitespace-nowrap">
+											{formatTimestamp(item.claimedAt)}
+										</AdminTableCell>
 									</AdminTableRow>
 								))}
 							</AdminTableBody>

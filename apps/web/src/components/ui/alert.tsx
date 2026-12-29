@@ -31,7 +31,7 @@ function AlertTitle({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="alert-title"
-			className={cn("col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight", className)}
+			className={cn("col-start-2 line-clamp-1 min-h-4 min-w-0 font-medium tracking-tight", className)}
 			{...props}
 		/>
 	);
@@ -42,7 +42,7 @@ function AlertDescription({ className, ...props }: ComponentProps<"div">) {
 		<div
 			data-slot="alert-description"
 			className={cn(
-				"text-muted-foreground col-start-2 grid justify-items-start gap-1 text-sm [&_p]:leading-relaxed",
+				"text-muted-foreground col-start-2 grid min-w-0 justify-items-start gap-1 text-sm wrap-break-word [&_p]:leading-relaxed",
 				className,
 			)}
 			{...props}

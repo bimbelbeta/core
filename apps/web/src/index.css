@@ -126,6 +126,7 @@
 	/* The admin panel scrolls inside itself, so the page's own gutter would stay an empty strip. */
 	html:has([data-slot="sidebar-wrapper"]) {
 		scrollbar-gutter: auto;
+		overscroll-behavior: none;
 	}
 	/* Paints the page's gutter like the full-screen image viewer, which cannot reach it. */
 	html:has([data-image-viewer]:not([data-starting-style], [data-ending-style])) {
@@ -151,10 +152,10 @@
 		cursor: var(--cursor-interactive);
 	}
 	@media (pointer: coarse) {
-		input,
+		input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
 		textarea,
 		select {
-			font-size: 16px;
+			font-size: max(1rem, 16px);
 		}
 	}
 }
@@ -264,7 +265,7 @@
 
 	--animate-nav-progress: nav-progress 1.1s ease-in-out 150ms infinite both;
 	--animate-rise: rise 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
-	--animate-pop: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 100ms both;
+	--animate-pop: pop 240ms cubic-bezier(0.23, 1, 0.32, 1) 80ms both;
 
 	@keyframes rise {
 		from {
@@ -276,7 +277,7 @@
 	@keyframes pop {
 		from {
 			opacity: 0;
-			scale: 0.5;
+			scale: 0.9;
 		}
 	}
 
@@ -360,12 +361,14 @@
 	line-height: 1.25;
 	font-weight: 600;
 	letter-spacing: -0.02em;
+	text-wrap: balance;
 }
 
 @utility text-section-title {
 	font-size: 1.125rem;
 	line-height: 1.75rem;
 	font-weight: 600;
+	text-wrap: balance;
 }
 
 @utility text-item-title {
@@ -438,6 +441,10 @@
 	padding-top: env(safe-area-inset-top, 0px);
 }
 
+@utility top-safe-3 {
+	top: max(0.75rem, env(safe-area-inset-top, 0px));
+}
+
 @utility pt-safe-6 {
 	padding-top: max(1.5rem, env(safe-area-inset-top, 0px));
 }
@@ -446,12 +453,83 @@
 	padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+@utility pb-safe-2 {
+	padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+@utility bottom-safe-3 {
+	bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
 @utility bottom-safe-4 {
 	bottom: max(1rem, env(safe-area-inset-bottom, 0px));
 }
 
 @utility pb-safe-6 {
 	padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+@utility right-safe-4 {
+	right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+@utility pb-exam-bar {
+	@media (width < 64rem) {
+		padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+	}
+	@media (width < 40rem) {
+		padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+	}
+}
+
+@utility hit-area-half {
+	position: relative;
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: -0.125rem;
+	}
+}
+
+@utility hit-area-1 {
+	position: relative;
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: -0.25rem;
+	}
+}
+
+@utility hit-area-2 {
+	position: relative;
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: -0.5rem;
+	}
+}
+
+@utility transition-press {
+	transition-property: color, background-color, border-color, opacity, transform;
+}
+
+@utility animate-rise-lead {
+	animation: rise 500ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@utility animate-rise-sub {
+	animation: rise 440ms cubic-bezier(0.23, 1, 0.32, 1) 70ms both;
+}
+
+@utility animate-rise-cta {
+	animation: rise 400ms cubic-bezier(0.23, 1, 0.32, 1) 120ms both;
+}
+
+@utility animate-rise-media {
+	animation: rise 500ms cubic-bezier(0.23, 1, 0.32, 1) 140ms both;
 }
 
 @utility clip-hero {
@@ -520,13 +598,5 @@
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
-	}
-}
-
-@media (pointer: coarse) {
-	input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
-	textarea,
-	select {
-		font-size: max(1rem, 16px);
 	}
 }

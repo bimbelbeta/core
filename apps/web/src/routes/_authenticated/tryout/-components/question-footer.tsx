@@ -101,6 +101,7 @@ export function QuestionFooter() {
 							)}
 							<Button
 								variant="outline-secondary"
+								className="pointer-coarse:hit-area-half"
 								onClick={() => previousQuestion && setCurrentQuestionId(previousQuestion.id)}
 								isPending={submitSubtestMutation.isPending}
 								disabled={!previousQuestion}
@@ -115,7 +116,7 @@ export function QuestionFooter() {
 									pressed={isDoubtful}
 									onPressedChange={() => handleRaguRagu()}
 									aria-busy={toggleRaguRaguMutation.isPending || undefined}
-									className="w-full"
+									className="w-full pointer-coarse:min-h-11"
 								>
 									{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
 									Ragu-ragu
@@ -124,7 +125,11 @@ export function QuestionFooter() {
 						</>
 					)}
 
-					<Button className="ml-auto min-w-34" onClick={handleNext} isPending={submitSubtestMutation.isPending}>
+					<Button
+						className="pointer-coarse:hit-area-half ml-auto min-w-34"
+						onClick={handleNext}
+						isPending={submitSubtestMutation.isPending}
+					>
 						{nextQuestion ? (
 							<>
 								Selanjutnya

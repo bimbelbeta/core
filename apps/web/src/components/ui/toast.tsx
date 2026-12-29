@@ -55,13 +55,13 @@ function Toaster() {
 						<CircleNotchIcon className="hidden animate-spin [[data-type=loading]_&]:block" />
 					</span>
 					<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-						<ToastTitle className="font-medium" />
-						<ToastDescription className="opacity-80" />
+						<ToastTitle className="font-medium wrap-break-word" />
+						<ToastDescription className="wrap-break-word opacity-80" />
 					</div>
 					<ToastAction className="bg-foreground text-background shrink-0 rounded-sm px-2 py-1 text-xs font-medium empty:hidden" />
 					<ToastClose
 						aria-label="Tutup"
-						className="focus-visible:ring-ring/50 -m-1.5 shrink-0 rounded-md p-1.5 opacity-60 transition-[opacity,transform] duration-150 ease-(--ease-out) hover:opacity-100 focus-visible:ring-[3px] focus-visible:outline-none active:scale-95"
+						className="focus-visible:ring-ring/50 relative -m-1.5 shrink-0 rounded-md p-1.5 opacity-60 transition-[opacity,transform] duration-150 ease-(--ease-out) hover:opacity-100 focus-visible:ring-[3px] focus-visible:outline-none active:scale-95 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:content-['']"
 					>
 						<XIcon className="size-3.5" />
 					</ToastClose>

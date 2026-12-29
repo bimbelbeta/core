@@ -25,12 +25,17 @@ export function QuestionGridToggle({ size }: Pick<ComponentProps<typeof Button>,
 			<PopoverContent align="end" className="w-auto">
 				<div className="flex items-center justify-between gap-4">
 					<Typography variant="card">Daftar soal</Typography>
-					<PopoverClose aria-label="Tutup daftar soal" className="-m-2 inline-flex size-10 items-center justify-center">
+					<PopoverClose
+						aria-label="Tutup daftar soal"
+						className="-m-2 inline-flex size-10 items-center justify-center pointer-coarse:size-11"
+					>
 						<XCircleIcon className="size-6" />
 					</PopoverClose>
 				</div>
 				<Separator className="my-3" />
-				<QuestionGrid onSelect={() => setIsOpen(false)} />
+				<div className="max-h-96 overflow-y-auto overscroll-contain">
+					<QuestionGrid onSelect={() => setIsOpen(false)} />
+				</div>
 			</PopoverContent>
 		</Popover>
 	);
@@ -53,7 +58,7 @@ function QuestionGrid({ onSelect }: { onSelect: () => void }) {
 							onSelect();
 						}}
 						className={cn(
-							"text-neutral-1000 flex h-10 min-w-11 items-center justify-center rounded-md border tabular-nums transition duration-150 ease-(--ease-out) active:scale-95",
+							"text-neutral-1000 transition-press flex h-10 min-w-11 items-center justify-center rounded-md border tabular-nums duration-150 ease-(--ease-out) active:scale-95 pointer-coarse:h-11",
 							question.userAnswer.isDoubtful
 								? "border-yellow-200 bg-yellow-100"
 								: isAnswered(question.userAnswer)

@@ -26,7 +26,9 @@ export function WeakestSubtests({ level }: { level: TryoutLevel }) {
 					{heading}
 				</Typography>
 				{weakest.data && weakest.data.tryoutCount > 0 && (
-					<Typography variant="caption">Dari {formatCount(weakest.data.tryoutCount)} tryout terakhir</Typography>
+					<Typography variant="caption" tabularNums>
+						Dari {formatCount(weakest.data.tryoutCount)} tryout terakhir
+					</Typography>
 				)}
 			</div>
 			{weakest.isPending ? (
@@ -73,7 +75,7 @@ export function WeakestSubtests({ level }: { level: TryoutLevel }) {
 								className="w-full sm:mr-3 sm:flex-1"
 							>
 								<div className="flex items-baseline justify-between gap-4">
-									<ProgressLabel>{subtest.name}</ProgressLabel>
+									<ProgressLabel className="wrap-break-word">{subtest.name}</ProgressLabel>
 									<ProgressValue className="shrink-0">
 										{formatCount(subtest.correctCount)}/{formatCount(subtest.questionCount)} benar
 									</ProgressValue>

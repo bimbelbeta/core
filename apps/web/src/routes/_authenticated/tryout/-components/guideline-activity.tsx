@@ -14,7 +14,7 @@ export function GuidelineActivity({ level }: { level: TryoutLevel }) {
 				to="/tryout"
 				search={{ level, tab: "daftar" }}
 				resetScroll={false}
-				className="border-secondary-500 bg-secondary-100 hover:border-secondary-700 flex min-h-21.5 w-full items-center justify-between gap-4 rounded-xl border p-4 transition duration-150 ease-(--ease-out) active:scale-99 sm:px-5"
+				className="border-secondary-500 bg-secondary-100 hover:border-secondary-700 transition-press flex min-h-21.5 w-full items-center justify-between gap-4 rounded-xl border p-4 duration-150 ease-(--ease-out) active:scale-99 sm:px-5"
 			>
 				<Typography variant="section" tone="accent" as="span">
 					Mulai tryout sekarang

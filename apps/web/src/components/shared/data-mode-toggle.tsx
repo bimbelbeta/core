@@ -15,7 +15,7 @@ export function DataModeToggle() {
 	const mode = useSyncExternalStore(subscribeDataMode, readDataMode, () => "demo");
 
 	return (
-		<div className="fixed inset-x-28 bottom-3 z-50 flex gap-0.5 overflow-x-auto rounded-full bg-neutral-200 p-0.5 font-sans text-xs shadow sm:inset-x-0 sm:mx-auto sm:w-fit">
+		<div className="bottom-safe-3 fixed inset-x-28 z-50 flex gap-0.5 overflow-x-auto rounded-full bg-neutral-200 p-0.5 font-sans text-xs shadow sm:inset-x-0 sm:mx-auto sm:w-fit">
 			{DATA_MODES.map((option) => (
 				<button
 					key={option}

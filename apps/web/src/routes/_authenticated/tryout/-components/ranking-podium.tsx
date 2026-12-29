@@ -67,7 +67,7 @@ export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 							<span
 								title={entry.name}
 								className={cn(
-									"line-clamp-2 w-full text-center text-xs leading-tight break-words sm:text-sm",
+									"line-clamp-2 w-full text-center text-xs leading-tight wrap-anywhere sm:text-sm",
 									style.name,
 								)}
 							>
@@ -75,7 +75,7 @@ export function RankingPodium({ tryoutId }: { tryoutId: number }) {
 							</span>
 							<span
 								className={cn(
-									"flex w-full items-center justify-center rounded-lg bg-white/70 px-2 py-0.5 text-base font-bold tabular-nums sm:text-xl",
+									"flex w-full items-center justify-center rounded-lg bg-white/70 px-2 py-0.5 text-base font-bold whitespace-nowrap tabular-nums sm:text-xl",
 									style.plate,
 								)}
 							>
@@ -127,10 +127,22 @@ function MedalBadge({ medal, rank }: { medal: Medal; rank: number }) {
 
 	return (
 		<div aria-hidden className="relative h-23 w-19.5 shrink-0">
-			<img alt="" src="/images/ranking/ribbon-left.svg" className="absolute top-10 left-5 h-11 w-5" />
-			<img alt="" src="/images/ranking/ribbon-right.svg" className="absolute top-10 left-9.5 h-11 w-5" />
-			<img alt="" src={style.disc} className="absolute top-0 left-1.75 size-16" />
-			<img alt="" src={style.ring} className="absolute top-1.75 left-3.5 size-12.5" />
+			<img
+				alt=""
+				width={20}
+				height={44}
+				src="/images/ranking/ribbon-left.svg"
+				className="absolute top-10 left-5 h-11 w-5"
+			/>
+			<img
+				alt=""
+				width={20}
+				height={44}
+				src="/images/ranking/ribbon-right.svg"
+				className="absolute top-10 left-9.5 h-11 w-5"
+			/>
+			<img alt="" width={64} height={64} src={style.disc} className="absolute top-0 left-1.75 size-16" />
+			<img alt="" width={50} height={50} src={style.ring} className="absolute top-1.75 left-3.5 size-12.5" />
 			<span
 				className={cn(
 					"absolute top-0 left-1.75 flex size-16 items-center justify-center text-3xl font-bold",
@@ -139,9 +151,27 @@ function MedalBadge({ medal, rank }: { medal: Medal; rank: number }) {
 			>
 				{rank}
 			</span>
-			<img alt="" src="/images/ranking/sparkle-large.svg" className="absolute top-2 left-4 size-3" />
-			<img alt="" src="/images/ranking/sparkle-large.svg" className="absolute top-11 left-13 size-3" />
-			<img alt="" src="/images/ranking/sparkle-small.svg" className="absolute top-1 left-7 size-1.5" />
+			<img
+				alt=""
+				width={12}
+				height={12}
+				src="/images/ranking/sparkle-large.svg"
+				className="absolute top-2 left-4 size-3"
+			/>
+			<img
+				alt=""
+				width={12}
+				height={12}
+				src="/images/ranking/sparkle-large.svg"
+				className="absolute top-11 left-13 size-3"
+			/>
+			<img
+				alt=""
+				width={6}
+				height={6}
+				src="/images/ranking/sparkle-small.svg"
+				className="absolute top-1 left-7 size-1.5"
+			/>
 		</div>
 	);
 }

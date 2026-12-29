@@ -47,7 +47,7 @@ export function DeleteTryoutDialog({
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent className="text-left">
 				<AlertDialogHeader>
-					<AlertDialogTitle>
+					<AlertDialogTitle className="wrap-anywhere">
 						{hasAttempts ? `“${tryout.title}” tidak bisa dihapus` : `Hapus “${tryout.title}”?`}
 					</AlertDialogTitle>
 				</AlertDialogHeader>

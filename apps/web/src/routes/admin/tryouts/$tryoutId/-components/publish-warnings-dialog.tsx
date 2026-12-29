@@ -47,7 +47,7 @@ export function PublishWarningsDialog({
 		<AlertDialog open={review.isOpen} onOpenChange={(open) => !open && review.answer(false)}>
 			<AlertDialogContent className="text-left">
 				<AlertDialogHeader>
-					<AlertDialogTitle>
+					<AlertDialogTitle className="wrap-anywhere">
 						{review.error
 							? `“${data.tryout.title}” belum bisa diperiksa`
 							: isReady
@@ -63,7 +63,7 @@ export function PublishWarningsDialog({
 					) : (
 						Array.from(subtests, ([subtestId, subtestName]) => (
 							<section key={subtestId} className="flex flex-col gap-2">
-								<Typography variant="body" weight="semibold">
+								<Typography variant="body" weight="semibold" className="wrap-anywhere">
 									{subtestName}
 								</Typography>
 								{review.warnings
@@ -92,13 +92,13 @@ export function PublishWarningsDialog({
 													/>
 												}
 											>
-												<ItemContent>
+												<ItemContent className="min-w-0">
 													<TableRowStack
 														title={`Soal ${warning.position}`}
 														subtitle={warning.problems.map((problem) => PROBLEM_LABELS[problem]).join(" · ")}
 													/>
 												</ItemContent>
-												<CaretRightIcon className="text-muted-foreground size-3.5" />
+												<CaretRightIcon className="text-muted-foreground size-3.5 shrink-0" />
 											</Item>
 										);
 									})}

@@ -13,7 +13,7 @@ export function ProfileHeader() {
 				<Typography variant="page" as="h1" tone="inverse" className="wrap-break-word">
 					{session?.user.name}
 				</Typography>
-				<p className="text-sm break-all">{session?.user.email}</p>
+				<p className="text-sm wrap-anywhere">{session?.user.email}</p>
 			</div>
 		</section>
 	);

@@ -32,7 +32,7 @@ export function AdminBreadcrumb() {
 	if (items.length === 0) return null;
 
 	return (
-		<Breadcrumb>
+		<Breadcrumb className="min-w-0">
 			<BreadcrumbList className="flex-nowrap">
 				{items.map((item, index) => {
 					const isLast = index === items.length - 1;

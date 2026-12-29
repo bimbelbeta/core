@@ -155,7 +155,11 @@ export function AdminTableBody({
 	return (
 		<TableBody
 			aria-busy={isPlaceholderData || undefined}
-			className={cn("transition-opacity", isPlaceholderData && "opacity-60", className)}
+			className={cn(
+				"transition-opacity duration-150 ease-(--ease-out) motion-reduce:transition-none",
+				isPlaceholderData && "opacity-60",
+				className,
+			)}
 		>
 			{children}
 		</TableBody>

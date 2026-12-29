@@ -29,11 +29,11 @@ type PickerProps = Omit<
 > & { id?: string; className?: string };
 
 const fieldClassName =
-	"border-input focus-within:border-ring focus-within:ring-ring/50 data-invalid:border-destructive data-invalid:ring-destructive/20 flex h-9 w-full min-w-0 items-center gap-1 rounded-md border bg-white pr-1 pl-3 text-sm transition-[color,box-shadow] focus-within:ring-[3px] data-disabled:opacity-50";
+	"border-input focus-within:border-ring focus-within:ring-ring/50 data-invalid:border-destructive data-invalid:ring-destructive/20 flex h-9 w-full min-w-0 items-center gap-1 rounded-md border bg-white pr-1 pl-3 text-sm transition-[color,box-shadow] duration-150 ease-(--ease-out) focus-within:ring-[3px] data-disabled:opacity-50";
 const inputClassName = "placeholder:text-muted-foreground w-full min-w-0 flex-1 bg-transparent outline-none";
 const navClassName = cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), "data-disabled:opacity-50");
 const dayClassName = cn(
-	"hover:bg-muted focus-visible:ring-ring/50 size-8 cursor-(--cursor-interactive) rounded-md text-center align-middle text-sm outline-none focus-visible:ring-[3px]",
+	"hover:bg-muted focus-visible:ring-ring/50 size-8 cursor-(--cursor-interactive) rounded-md text-center align-middle text-sm tabular-nums transition-[color,background-color,transform] duration-150 ease-(--ease-out) outline-none focus-visible:ring-[3px] active:scale-95",
 	"data-outside:text-muted-foreground data-today:text-primary data-today:font-semibold",
 	"not-data-range-middle:data-selected:bg-primary not-data-range-middle:data-selected:hover:bg-primary/90 not-data-range-middle:data-selected:text-white",
 	"data-range-end:not-data-range-start:rounded-l-none data-range-start:not-data-range-end:rounded-r-none",
@@ -59,7 +59,7 @@ function PickerContent() {
 				<CalendarPrevious aria-label="Bulan sebelumnya" className={navClassName}>
 					<CaretLeftIcon />
 				</CalendarPrevious>
-				<CalendarHeading className="text-sm font-medium" />
+				<CalendarHeading className="text-sm font-medium tabular-nums" />
 				<CalendarNext aria-label="Bulan berikutnya" className={navClassName}>
 					<CaretRightIcon />
 				</CalendarNext>

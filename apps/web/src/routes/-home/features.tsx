@@ -21,20 +21,23 @@ export function Features() {
 
 function FeatureOne() {
 	return (
-		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full overflow-hidden rounded-xl border bg-linear-to-t from-neutral-100 via-66% p-5 text-center md:mx-0 md:max-w-none md:p-6">
-			<Typography variant="section" as="h3">
-				{" "}
-				<span className="text-primary-900 font-semibold">Latihan Soal</span> dengan{" "}
-				<span className="text-primary-900 font-semibold">Feedback</span> Instan!
-			</Typography>
-			<Typography variant="body">Jawab dan langsung dapat nilai serta pembahasan ringkas.</Typography>
+		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 flex min-h-70 w-full flex-col overflow-hidden rounded-xl border bg-linear-to-t from-neutral-100 via-66% px-5 pt-5 text-center md:mx-0 md:max-w-none md:px-6 md:pt-6">
+			<div className="mb-4 min-w-0">
+				<Typography variant="section" as="h3" className="break-words">
+					<span className="text-primary-900 font-semibold">Latihan Soal</span> dengan{" "}
+					<span className="text-primary-900 font-semibold">Feedback</span> Instan!
+				</Typography>
+				<Typography variant="body" className="break-words">
+					Jawab dan langsung dapat nilai serta pembahasan ringkas.
+				</Typography>
+			</div>
 
 			<Image
 				src="/images/home/img-feature-1.webp"
 				alt="Ilustrasi latihan soal dengan feedback instan"
 				width={516}
 				height={242}
-				className="absolute bottom-0 left-1/2 aspect-516/242 w-4/5 -translate-x-1/2"
+				className="mx-auto mt-auto aspect-516/242 w-4/5"
 			/>
 		</div>
 	);
@@ -42,43 +45,51 @@ function FeatureOne() {
 
 function FeatureTwo() {
 	return (
-		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-70 w-full overflow-hidden rounded-xl border bg-linear-to-t from-neutral-100 via-66% p-5 text-center md:mx-0 md:max-w-none md:p-6">
-			<Typography variant="section" as="h3">
-				Simulasi <span className="text-primary-900 font-semibold">UTBK & Ranking</span> Nasional
-			</Typography>
-			<Typography variant="body">
-				Ukur kesiapanmu lewat Tryout terjadwal. Cek posisimu di antara pesaing dari seluruh sekolah.
-			</Typography>
+		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 flex min-h-70 w-full flex-col overflow-hidden rounded-xl border bg-linear-to-t from-neutral-100 via-66% px-5 pt-5 text-center md:mx-0 md:max-w-none md:px-6 md:pt-6">
+			<div className="mb-4 min-w-0">
+				<Typography variant="section" as="h3" className="break-words">
+					Simulasi <span className="text-primary-900 font-semibold">UTBK & Ranking</span> Nasional
+				</Typography>
+				<Typography variant="body" className="break-words">
+					Ukur kesiapanmu lewat Tryout terjadwal. Cek posisimu di antara pesaing dari seluruh sekolah.
+				</Typography>
+			</div>
 
-			<Image
-				src="/images/home/img-feature-2.webp"
-				alt="Ilustrasi simulasi UTBK dan ranking nasional"
-				width={566}
-				height={228}
-				className="absolute bottom-0 left-1/2 aspect-566/228 w-full -translate-x-1/2"
-			/>
+			<div className="-mx-5 mt-auto md:-mx-6">
+				<Image
+					src="/images/home/img-feature-2.webp"
+					alt="Ilustrasi simulasi UTBK dan ranking nasional"
+					width={566}
+					height={228}
+					className="aspect-566/228 w-full"
+				/>
+			</div>
 		</div>
 	);
 }
 
 function FeatureThree() {
 	return (
-		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 relative h-84 w-full overflow-hidden rounded-xl border bg-linear-to-r from-neutral-100 via-66% p-5 text-center md:mx-0 md:h-70 md:max-w-none md:p-6 last:md:col-span-2 last:md:text-left">
-			<Typography variant="section" as="h3" className="md:max-w-xs">
-				<span className="text-primary-900 font-semibold">Materi Video & Modul</span> yang Terstruktur Rapi
-			</Typography>
-			<Typography variant="body" className="md:mt-2 md:max-w-xs">
-				Tak perlu bingung mulai dari mana. Akses video teori dan rangkuman yang disusun urut per topik dalam satu
-				dashboard.
-			</Typography>
+		<div className="via-primary-100 to-primary-300/80 xs:mx-auto xs:max-w-105 flex min-h-84 w-full flex-col overflow-hidden rounded-xl border bg-linear-to-r from-neutral-100 via-66% px-5 pt-5 text-center md:mx-0 md:grid md:min-h-70 md:max-w-none md:grid-cols-2 md:items-end md:gap-4 md:px-6 md:pt-6 md:text-left last:md:col-span-2">
+			<div className="mb-4 min-w-0 md:mb-0 md:max-w-xs md:self-start md:pb-6">
+				<Typography variant="section" as="h3" className="break-words">
+					<span className="text-primary-900 font-semibold">Materi Video & Modul</span> yang Terstruktur Rapi
+				</Typography>
+				<Typography variant="body" className="break-words md:mt-2">
+					Tak perlu bingung mulai dari mana. Akses video teori dan rangkuman yang disusun urut per topik dalam satu
+					dashboard.
+				</Typography>
+			</div>
 
-			<Image
-				src="/images/home/img-feature-3.webp"
-				alt="Ilustrasi materi video dan modul terstruktur"
-				width={725}
-				height={350}
-				className="absolute right-0 bottom-0 left-0 aspect-725/350 w-full md:right-0 md:left-auto md:w-1/2"
-			/>
+			<div className="-mx-5 mt-auto md:-mr-6 md:ml-0">
+				<Image
+					src="/images/home/img-feature-3.webp"
+					alt="Ilustrasi materi video dan modul terstruktur"
+					width={725}
+					height={350}
+					className="aspect-725/350 w-full"
+				/>
+			</div>
 		</div>
 	);
 }

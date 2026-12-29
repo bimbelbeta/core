@@ -48,11 +48,11 @@ export function QuestionPanelView({
 	return (
 		<div
 			className={cn(
-				"flex h-full min-h-0 flex-col overflow-hidden",
+				"flex h-full min-h-0 min-w-0 flex-col overflow-hidden",
 				isComplexQuestion ? "border-b pb-4" : "border-b pb-4 @3xl:border-r @3xl:border-b-0 @3xl:pr-4 @3xl:pb-0",
 			)}
 		>
-			<div key={questionKey} className="enter-fade flex-1 overflow-y-auto">
+			<div key={questionKey} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
 				{isLoading ? (
 					<div className="space-y-3 py-1">
 						<Skeleton className="h-5 w-full" />
@@ -96,12 +96,12 @@ export function AnswerPanelView({
 	onEssayChange: (value: string) => void;
 }) {
 	return (
-		<div className="flex h-full min-h-0 flex-col">
+		<div className="flex h-full min-h-0 min-w-0 flex-col">
 			<div
 				key={questionKey}
 				className={cn(
-					"enter-fade flex flex-col gap-2",
-					type === "multiple_choice_complex" && "min-h-0 flex-1 overflow-y-auto pr-1",
+					"flex min-w-0 flex-col gap-2",
+					type === "multiple_choice_complex" && "min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1",
 				)}
 			>
 				{type === "multiple_choice" ? (
@@ -165,15 +165,15 @@ function EssayAnswerView({
 				onChange={(event) => onChange(event.target.value.trimStart())}
 				className="min-h-37.5"
 			/>
-			<div className="text-muted-foreground flex items-center justify-between text-xs">
-				<span className="tabular-nums">
+			<div className="text-muted-foreground flex min-h-4 items-center justify-between gap-2 text-xs">
+				<span className="shrink-0 tabular-nums">
 					{value.length}/{ESSAY_MAX_CHARACTERS} karakter
 				</span>
 				{showSavedStatus &&
 					(isSaving ? (
-						<span>Menyimpan...</span>
+						<span className="shrink-0">Menyimpan...</span>
 					) : value ? (
-						<span className="flex items-center gap-1">
+						<span className="flex shrink-0 items-center gap-1">
 							<CheckIcon className="size-3.5" weight="bold" />
 							Tersimpan
 						</span>
@@ -187,7 +187,7 @@ function ChoiceText({ content, emptyChoiceLabel }: { content: string; emptyChoic
 	if (emptyChoiceLabel && content.trim() === "") {
 		return <span className="text-muted-foreground min-w-0 flex-1 italic">{emptyChoiceLabel}</span>;
 	}
-	return <span className="min-w-0 flex-1 break-words whitespace-normal">{content}</span>;
+	return <span className="min-w-0 flex-1 wrap-anywhere whitespace-normal">{content}</span>;
 }
 
 function ComplexAnswerOptions({
@@ -212,7 +212,7 @@ function ComplexAnswerOptions({
 						variant="outline"
 						selected={isSelected}
 						size="lg"
-						className="relative w-full cursor-(--cursor-interactive) touch-manipulation flex-nowrap items-start justify-between text-left"
+						className="relative w-full min-w-0 cursor-(--cursor-interactive) touch-manipulation flex-nowrap items-start justify-between text-left"
 						render={(props) => <label {...props}>{props.children}</label>}
 					>
 						<ChoiceText content={choice.content} emptyChoiceLabel={emptyChoiceLabel} />
@@ -247,12 +247,12 @@ function AnswerOption({
 			variant="outline"
 			selected={selected}
 			size="lg"
-			className="w-full cursor-(--cursor-interactive) touch-manipulation flex-nowrap text-start"
+			className="w-full min-w-0 cursor-(--cursor-interactive) touch-manipulation flex-nowrap text-start"
 			render={(props) => <Radio {...props} data-slot="radio" value={String(choiceId)} />}
 		>
 			<span
 				className={cn(
-					"border-foreground/20 shrink-0 rounded-xs border px-2.5 py-0.5 text-sm font-medium transition-colors duration-100",
+					"border-foreground/20 shrink-0 rounded-xs border px-2.5 py-0.5 text-sm font-medium transition-colors duration-100 ease-(--ease-out) motion-reduce:transition-none",
 					selected && "bg-primary text-primary-foreground",
 				)}
 			>

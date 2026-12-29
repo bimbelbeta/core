@@ -189,7 +189,7 @@ export const TryoutAttemptsTab = ({ subtests }: TryoutAttemptsTabProps) => {
 													aria-hidden
 													className="bg-primary-100 text-primary-600 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase"
 												>
-													{user.name.trim().charAt(0)}
+													{Array.from(user.name.trim())[0]?.toUpperCase() ?? "?"}
 												</span>
 												<TableRowStack
 													title={

@@ -19,7 +19,9 @@ export function TryoutInfoBar() {
 				<Typography as="h1" variant="section" tone="accent" truncate>
 					{data.title}
 				</Typography>
-				<Badge variant="accent">{levelLabel}</Badge>
+				<Badge variant="accent" className="shrink-0">
+					{levelLabel}
+				</Badge>
 			</div>
 			{data.currentSubtest && (
 				<>

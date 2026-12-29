@@ -146,20 +146,24 @@ function QuestionAnswerSection({
 						<div
 							key={choice.id}
 							className={cn(
-								"flex items-center gap-3 rounded-md border p-3",
+								"flex items-start gap-3 rounded-md border p-3",
 								choice.isCorrect ? "border-green-200 bg-green-100/40" : "border-border",
 							)}
 						>
 							<span
 								className={cn(
-									"border-foreground/20 text-meta rounded-xs border px-2 py-0.5 font-medium",
+									"border-foreground/20 text-meta shrink-0 rounded-xs border px-2 py-0.5 font-medium",
 									choice.isCorrect && "border-green-800 bg-green-800 text-white",
 								)}
 							>
 								{choice.code}
 							</span>
-							<span className="text-row-title flex-1">{choice.content}</span>
-							{choice.isCorrect && <Badge variant="success">Benar</Badge>}
+							<span className="text-row-title min-w-0 flex-1 wrap-anywhere">{choice.content}</span>
+							{choice.isCorrect && (
+								<Badge variant="success" className="shrink-0">
+									Benar
+								</Badge>
+							)}
 						</div>
 					))}
 				</div>
@@ -179,8 +183,8 @@ function QuestionAnswerSection({
 						<AdminTableBody columns={2}>
 							{choices.map((choice) => (
 								<AdminTableRow key={choice.id}>
-									<AdminTableCell>
-										<span className="text-row-title">{choice.content}</span>
+									<AdminTableCell className="whitespace-normal">
+										<span className="text-row-title wrap-anywhere">{choice.content}</span>
 									</AdminTableCell>
 									<AdminTableCell>
 										{choice.isCorrect ? (
@@ -207,7 +211,12 @@ function QuestionAnswerSection({
 	if (questionType === "essay") {
 		return (
 			<AdminSection title="Jawaban benar" description="Acuan penilaian jawaban esai.">
-				<p className={cn("text-row-title rounded-md border p-3", !essayCorrectAnswer && "text-muted-foreground")}>
+				<p
+					className={cn(
+						"text-row-title rounded-md border p-3 wrap-anywhere",
+						!essayCorrectAnswer && "text-muted-foreground",
+					)}
+				>
 					{essayCorrectAnswer || "Belum diisi."}
 				</p>
 			</AdminSection>

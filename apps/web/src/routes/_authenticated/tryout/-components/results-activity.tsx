@@ -86,14 +86,16 @@ export function ResultsActivity({ level }: { level: TryoutLevel }) {
 					{officialAttempts.map((attempt) => (
 						<Card key={attempt.tryout.id} variant="row" className="flex-wrap sm:flex-nowrap" render={<li />}>
 							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-								<p className="text-neutral-1000 line-clamp-2 text-sm sm:text-base">{attempt.tryout.title}</p>
+								<p className="text-neutral-1000 line-clamp-2 text-sm wrap-anywhere sm:text-base">
+									{attempt.tryout.title}
+								</p>
 								<p className="text-xs text-neutral-700">
 									Dikerjakan {formatDateMedium(new Date(attempt.completedAt ?? attempt.startedAt))}
 								</p>
 							</div>
 							<div className="flex shrink-0 flex-col items-end">
 								<span className="text-xs text-neutral-700">Total skor</span>
-								<span className="text-neutral-1000 text-metric tabular-nums">
+								<span className="text-neutral-1000 text-metric whitespace-nowrap tabular-nums">
 									{formatCount(attempt.score ?? 0)} / {formatCount(attempt.maxScore)}
 								</span>
 							</div>

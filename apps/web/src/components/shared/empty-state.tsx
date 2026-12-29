@@ -14,13 +14,13 @@ export function EmptyState({
 	action?: ReactNode;
 }) {
 	return (
-		<div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
-			{icon ?? <TrayIcon size={80} className="text-secondary-700" />}
-			<Typography variant="section" as="p">
+		<div className="flex min-w-0 flex-col items-center justify-center gap-3 px-4 py-8 text-center">
+			{icon ?? <TrayIcon size={80} aria-hidden className="text-secondary-700 shrink-0" />}
+			<Typography variant="section" as="p" className="max-w-full min-w-0 break-words">
 				{title}
 			</Typography>
 			{desc && (
-				<Typography variant="caption" className="max-w-sm">
+				<Typography variant="caption" className="max-w-sm min-w-0 break-words">
 					{desc}
 				</Typography>
 			)}

@@ -70,7 +70,7 @@ export function QuestionHeader() {
 						size="lg"
 						variant="highlight"
 						aria-hidden={!isDoubtful}
-						className={isDoubtful ? undefined : "invisible max-sm:hidden"}
+						className={isDoubtful ? "shrink-0 whitespace-nowrap" : "invisible shrink-0 whitespace-nowrap max-sm:hidden"}
 					>
 						Ragu-ragu
 					</Badge>

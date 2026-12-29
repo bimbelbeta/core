@@ -27,11 +27,11 @@ export default function ErrorComponent({ error }: { error: unknown }) {
 					Coba muat ulang halaman ini. Jika masalah masih terjadi, hubungi tim bantuan.
 				</Typography>
 				{import.meta.env.DEV ? (
-					<pre className="mt-4 line-clamp-6 max-w-full overflow-auto rounded-lg bg-neutral-100 p-4 text-left text-xs">
+					<pre className="mt-4 line-clamp-6 w-full max-w-xl overflow-auto rounded-lg bg-neutral-100 p-4 text-left text-xs break-words whitespace-pre-wrap">
 						{message}
 					</pre>
 				) : null}
-				<div className="mt-8 flex gap-4">
+				<div className="mt-8 flex flex-wrap justify-center gap-4">
 					<Button
 						variant="outline"
 						onClick={() => {

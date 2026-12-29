@@ -41,7 +41,7 @@ export function ContentList({
 			</div>
 
 			{showCount && searchQuery && items !== undefined && (
-				<Typography variant="body" tone="muted" className="mb-4">
+				<Typography variant="body" tone="muted" tabularNums className="mb-4 wrap-break-word">
 					{items.length} hasil untuk "{searchQuery}"
 				</Typography>
 			)}

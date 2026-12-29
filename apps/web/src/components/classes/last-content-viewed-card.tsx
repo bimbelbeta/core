@@ -38,7 +38,10 @@ export function LastContentViewedCard({
 
 				<div className="flex shrink-0 items-start gap-2 sm:flex-col sm:items-end">
 					{subjectLabel && (
-						<span className="text-muted-foreground max-w-24 truncate text-xs uppercase sm:max-w-48">
+						<span
+							title={subjectLabel}
+							className="text-muted-foreground max-w-24 truncate text-xs uppercase sm:max-w-48"
+						>
 							{subjectLabel}
 						</span>
 					)}

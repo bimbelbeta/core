@@ -25,7 +25,10 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 	);
 
 	return (
-		<Card variant="subject" className="relative overflow-hidden">
+		<Card
+			variant="subject"
+			className={isLocked ? "relative overflow-hidden" : "relative overflow-hidden active:scale-99"}
+		>
 			{isLocked && (
 				<Link
 					to="/premium"
@@ -42,7 +45,7 @@ export function SubjectCard({ subject, category }: { subject: SubjectListItem; c
 
 			<div className="flex items-end justify-between gap-4 sm:items-center">
 				<div className="min-w-0">
-					<Typography variant="section" weight="bold" title={subject.name} clampTwoLines>
+					<Typography variant="section" weight="bold" title={subject.name} clampTwoLines className="wrap-break-word">
 						{isLocked ? (
 							subject.name
 						) : (

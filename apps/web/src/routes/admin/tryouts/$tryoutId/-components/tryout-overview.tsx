@@ -32,20 +32,22 @@ export function TryoutTitle({ tryoutId }: { tryoutId: number }) {
 			<AdminBackLink to="/admin/tryouts">Kembali ke tryout</AdminBackLink>
 			{tryout ? (
 				<>
-					<Typography variant="page">{tryout.title}</Typography>
+					<Typography variant="page" className="wrap-anywhere">
+						{tryout.title}
+					</Typography>
 					<div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 						<AdminStatusLabel status={tryout.status} />
 						<Badge variant="outline">{SUBJECT_CATEGORY_LABELS[tryout.category]}</Badge>
-						<span>{formatPeriod(tryout)}</span>
+						<span className="tabular-nums">{formatPeriod(tryout)}</span>
 					</div>
 				</>
 			) : (
 				<>
 					<div aria-hidden className="flex h-6.25 items-center">
-						<Skeleton className="h-5.5 w-48" />
+						<Skeleton className="h-5.5 w-48 max-w-full" />
 					</div>
 					<div aria-hidden className="flex h-5.5 items-center">
-						<Skeleton className="h-3.5 w-56" />
+						<Skeleton className="h-3.5 w-56 max-w-full" />
 					</div>
 				</>
 			)}

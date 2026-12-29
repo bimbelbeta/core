@@ -215,7 +215,7 @@ function SignInForm() {
 					<div className="mt-2 flex justify-end">
 						<Link
 							to="/forgot-password"
-							className="text-primary -my-1 inline-flex items-center py-2 text-xs font-medium hover:underline"
+							className="text-primary -my-1 inline-flex items-center py-2 text-xs font-medium hover:underline active:opacity-75"
 						>
 							Lupa password?
 						</Link>

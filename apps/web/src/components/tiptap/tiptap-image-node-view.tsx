@@ -10,7 +10,7 @@ export function TiptapImageNodeView({ node, selected, deleteNode }: NodeViewProp
 			<TiptapImage
 				attrs={node.attrs}
 				className={selected ? "ring-primary ring-2 ring-offset-2" : undefined}
-				errorDetail={<span className="text-muted-foreground break-all">{node.attrs.src}</span>}
+				errorDetail={<span className="text-muted-foreground min-w-0 wrap-anywhere select-text">{node.attrs.src}</span>}
 				errorAction={
 					<Button type="button" size="xs" variant="ghost" onClick={deleteNode}>
 						<TrashIcon />

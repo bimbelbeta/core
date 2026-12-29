@@ -37,6 +37,7 @@ export function AuthEmailField({ name, value, onValueChange, onBlur, errors, ent
 			name={name}
 			label="Email"
 			type="email"
+			inputMode="email"
 			size="lg"
 			placeholder="nama@email.com"
 			autoComplete="email"

@@ -70,7 +70,7 @@ export function TryoutBreak() {
 				<Typography as="h2" variant="page" tabularNums>
 					{unit} {data.completedSubtests} selesai, istirahat sebentar
 				</Typography>
-				<Typography tone="muted" tabularNums>
+				<Typography tone="muted" tabularNums className="wrap-break-word">
 					{unit} berikutnya: {nextSubtest.name} ({formatCount(nextSubtest.questionCount)} soal · {nextSubtest.duration}{" "}
 					menit)
 				</Typography>

@@ -69,7 +69,7 @@ export function ActiveTryoutsSection() {
 								</div>
 
 								<Button
-									className="w-full sm:w-auto"
+									className="w-full shrink-0 sm:w-auto"
 									render={<Link to="/tryout/$tryoutId" params={{ tryoutId: item.id.toString() }} />}
 								>
 									Lanjutkan

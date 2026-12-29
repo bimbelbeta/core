@@ -20,7 +20,7 @@ import { useShortcut } from "@ui-sdk/react/shortcuts";
 import { useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { modalBackdrop, modalSurface } from "./surfaces";
+import { modalBackdropBase, modalSurfaceBase } from "./surfaces";
 import type { WithClassName } from "./surfaces";
 
 function Command({ className, ...props }: WithClassName<ComponentProps<typeof CommandPrimitive>>) {
@@ -57,12 +57,12 @@ function CommandDialog({
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			{trigger}
-			<DialogBackdrop className={modalBackdrop} />
+			<DialogBackdrop className={modalBackdropBase} />
 			<DialogContentPrimitive
 				ref={contentRef}
 				data-slot="command-dialog"
 				className={cn(
-					modalSurface,
+					modalSurfaceBase,
 					"bg-popover top-[12dvh] bottom-auto my-0 max-h-[min(34rem,76dvh)] p-0 sm:max-w-xl",
 					className,
 				)}
@@ -97,7 +97,7 @@ function CommandInput({
 			{trailing}
 			<DialogClosePrimitive
 				aria-label="Tutup"
-				className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-hidden sm:hidden"
+				className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring relative inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-[color,background-color,transform] duration-150 ease-(--ease-out) focus-visible:ring-2 focus-visible:outline-hidden active:scale-95 sm:hidden pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:content-['']"
 			>
 				<XIcon weight="bold" className="size-4" />
 			</DialogClosePrimitive>

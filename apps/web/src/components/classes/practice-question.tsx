@@ -19,14 +19,16 @@ export function PracticeQuestion({
 			<Typography weight="medium" tone="muted" tabularNums>
 				Soal {questionNumber}/{totalQuestions}
 			</Typography>
-			<div>{question}</div>
+			<div className="min-w-0 wrap-break-word">{question}</div>
 
 			<Collapsible className="mt-4">
 				<CollapsibleTrigger render={<Button variant="outline-secondary" size="sm" className="group" />}>
 					<EyeIcon className="group-data-open:hidden" />
-					<span className="group-data-open:hidden">Lihat jawaban</span>
 					<EyeSlashIcon className="hidden group-data-open:block" />
-					<span className="hidden group-data-open:inline">Sembunyikan jawaban</span>
+					<span className="inline-grid text-left">
+						<span className="col-start-1 row-start-1 group-data-open:invisible">Lihat jawaban</span>
+						<span className="invisible col-start-1 row-start-1 group-data-open:visible">Sembunyikan jawaban</span>
+					</span>
 				</CollapsibleTrigger>
 				<CollapsibleContent>
 					<div className="text-muted-foreground pt-4 text-sm">{answer}</div>

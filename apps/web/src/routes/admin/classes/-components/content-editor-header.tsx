@@ -42,7 +42,7 @@ export function AdminContentDeleteDialog({
 }
 
 export function AdminContentEditorActions({ children }: { children: React.ReactNode }) {
-	return <div className="flex items-center justify-end gap-2">{children}</div>;
+	return <div className="flex flex-wrap items-center justify-end gap-2">{children}</div>;
 }
 
 export function AdminContentFormActions({

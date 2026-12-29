@@ -21,8 +21,12 @@ export function ErrorState({ title = "Data gagal dimuat", error, onRetry, action
 				<EmptyMedia variant="icon">
 					<WarningCircleIcon className="text-destructive" />
 				</EmptyMedia>
-				<EmptyTitle>{isPermanent ? getErrorMessage(error) : title}</EmptyTitle>
-				{!isPermanent && <EmptyDescription>{getErrorMessage(error)}</EmptyDescription>}
+				<EmptyTitle className="max-w-full min-w-0 wrap-anywhere">
+					{isPermanent ? getErrorMessage(error) : title}
+				</EmptyTitle>
+				{!isPermanent && (
+					<EmptyDescription className="max-w-full min-w-0 wrap-anywhere">{getErrorMessage(error)}</EmptyDescription>
+				)}
 			</EmptyHeader>
 			{(!isPermanent || action) && (
 				<div className="flex flex-wrap justify-center gap-2">
@@ -40,8 +44,8 @@ export function ErrorState({ title = "Data gagal dimuat", error, onRetry, action
 
 export function InlineError({ title = "Gagal dimuat", onRetry }: { title?: string; onRetry: () => void }) {
 	return (
-		<span role="alert" className="text-destructive flex flex-wrap items-center gap-x-2 text-sm font-normal">
-			{title}
+		<span role="alert" className="text-destructive flex min-w-0 flex-wrap items-center gap-x-2 text-sm font-normal">
+			<span className="min-w-0 wrap-anywhere">{title}</span>
 			<Button variant="link" size="none" onClick={() => onRetry()}>
 				Coba lagi
 			</Button>

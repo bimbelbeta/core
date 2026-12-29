@@ -126,7 +126,7 @@ export function SearchProgramTab({ onProgramSelect }: SearchProgramTabProps) {
 				placeholder="Cari program studi..."
 				className="shrink-0"
 			/>
-			<div className="-m-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1">
+			<div className="-m-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-1">
 				<SearchProgramResults
 					searchProgram={searchProgram}
 					onProgramSelect={onProgramSelect}

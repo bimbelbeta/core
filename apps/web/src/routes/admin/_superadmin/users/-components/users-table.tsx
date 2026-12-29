@@ -23,6 +23,7 @@ import { TableRowStack } from "@/components/ui/table-row-stack";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNow } from "@/hooks/use-now";
 import { formatDateMedium, formatDateTime } from "@/lib/format-date";
+import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { useUsersList } from "../-hooks/use-users-list";
@@ -87,7 +88,7 @@ export function UsersTable() {
 																<button
 																	type="button"
 																	aria-label={`Status premium berakhir ${formatPremiumExpiry(premiumDate)}`}
-																	className="relative z-10 inline-flex"
+																	className="relative z-10 inline-flex shrink-0"
 																/>
 															}
 														>
@@ -115,7 +116,7 @@ export function UsersTable() {
 
 								<AdminTableCell className="hidden text-right lg:table-cell">
 									<span className={cn("tabular-nums", !user.tryoutCredits && "text-muted-foreground")}>
-										{user.tryoutCredits || "—"}
+										{user.tryoutCredits ? formatCount(user.tryoutCredits) : "—"}
 									</span>
 								</AdminTableCell>
 

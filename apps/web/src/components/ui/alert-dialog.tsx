@@ -56,7 +56,10 @@ function AlertDialogTitle({ className, ...props }: WithClassName<ComponentProps<
 	return (
 		<AlertDialogTitlePrimitive
 			data-slot="alert-dialog-title"
-			className={cn("text-foreground text-[15px] leading-snug font-semibold tracking-[-0.015em]", className)}
+			className={cn(
+				"text-foreground min-w-0 text-[15px] leading-snug font-semibold tracking-[-0.015em] wrap-break-word",
+				className,
+			)}
 			{...props}
 		/>
 	);

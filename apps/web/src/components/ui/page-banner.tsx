@@ -26,7 +26,7 @@ function PageBanner({ title, description, image, backdrop, children }: PageBanne
 				/>
 			)}
 			<div className="grid grid-cols-1 gap-6 px-6 py-8 sm:grid-cols-3 sm:items-center sm:px-10 sm:py-10">
-				<div className="relative z-10 flex flex-col gap-2 sm:col-span-2">
+				<div className="relative z-10 flex min-w-0 flex-col gap-2 sm:col-span-2">
 					<Typography tone="inverse" variant="page" as="h1">
 						{title}
 					</Typography>
@@ -55,7 +55,7 @@ function PageBannerPill({ render, ...props }: PartProps<"span">) {
 		{
 			"data-slot": "page-banner-pill",
 			className:
-				"inline-flex w-fit items-center gap-2 rounded-full bg-black/25 px-4 py-2 text-sm font-medium text-white transition-colors [&_svg]:size-5 [&_svg]:shrink-0 [a]:hover:bg-black/35",
+				"inline-flex w-fit items-center gap-2 rounded-full bg-black/25 px-4 py-2 text-sm font-medium text-white transition-[color,background-color,transform] duration-150 ease-(--ease-out) [&_svg]:size-5 [&_svg]:shrink-0 [a]:hover:bg-black/35 [a]:active:scale-97",
 			...props,
 		},
 		render,

@@ -43,12 +43,12 @@ function SecurityAction({
 		<button
 			type="button"
 			onClick={onClick}
-			className="group hover:bg-muted focus-visible:ring-ring/50 flex min-h-12 w-full cursor-(--cursor-interactive) items-center justify-between px-4 text-left text-sm transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-inset sm:px-5"
+			className="group hover:bg-muted active:bg-muted/80 focus-visible:ring-ring/50 flex min-h-12 w-full cursor-(--cursor-interactive) items-center justify-between gap-3 px-4 text-left text-sm transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-inset sm:px-5"
 		>
 			<span className={cn(destructive ? "text-red-200" : "text-foreground")}>{label}</span>
 			<CaretRightIcon
 				weight="bold"
-				className="text-muted-foreground size-3.5 transition-transform duration-150 ease-(--ease-out) group-hover:translate-x-0.5"
+				className="text-muted-foreground size-3.5 shrink-0 transition-transform duration-150 ease-(--ease-out) group-hover:translate-x-0.5"
 			/>
 		</button>
 	);

@@ -117,7 +117,7 @@ function RouteComponent() {
 
 	return (
 		<Container variant="sheet">
-			<div className="flex items-center justify-between">
+			<div className="flex items-center justify-between gap-2">
 				{backToDashboard ? (
 					<Button variant="outline-secondary" render={<Link to="/dashboard" />}>
 						<ArrowLeftIcon />
@@ -164,7 +164,7 @@ function RouteComponent() {
 				}}
 			>
 				{lessonTabs.length > 1 && (
-					<TabsList className="mb-4">
+					<TabsList className="mb-4 max-w-full overflow-x-auto overscroll-x-contain">
 						{lessonTabs.map((tab) => (
 							<TabsTrigger key={tab.value} value={tab.value}>
 								{tab.label}

@@ -127,9 +127,9 @@ export function ContentActionLinks({
 							isPremiumContent && "pointer-events-none opacity-60",
 						)}
 					>
-						<Icon className="size-4.5" />
-						<span className="whitespace-nowrap">{label}</span>
-						<CaretRightIcon className="ml-auto size-4 max-sm:hidden" weight="bold" />
+						<Icon className="size-4.5 shrink-0" />
+						<span className="truncate whitespace-nowrap">{label}</span>
+						<CaretRightIcon className="ml-auto size-4 shrink-0 max-sm:hidden" weight="bold" />
 					</Link>
 				);
 			})}
@@ -142,7 +142,7 @@ function PremiumLockBadge({ title }: { title: string }) {
 		<Link
 			to="/premium"
 			aria-label={`Upgrade ke Premium untuk membuka ${title}`}
-			className="relative z-20 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm transition duration-150 ease-(--ease-out) hover:bg-black active:scale-95"
+			className="transition-press relative z-20 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm duration-150 ease-(--ease-out) hover:bg-black active:scale-95"
 		>
 			<LockIcon className="size-3.5 text-white" weight="fill" />
 			<span>Premium</span>

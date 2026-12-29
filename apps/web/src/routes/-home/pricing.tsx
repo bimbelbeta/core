@@ -27,7 +27,7 @@ export function Pricing() {
 					))}
 				</div>
 
-				<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-4">
+				<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
 					{HOME_PAGE_CONTENT.pricing.tryouts.map((item) => (
 						<TryoutPricingCard key={item.id} {...item} />
 					))}
@@ -55,9 +55,11 @@ function ProgramPricingCard({
 	variant = "default",
 }: ProgramPricingProps) {
 	return (
-		<Card variant="panel" tone="muted" className="h-full">
-			<div className="mb-6">
-				<Typography variant="item">{title}</Typography>
+		<Card variant="panel" tone="muted" className="h-full min-w-0">
+			<div className="mb-6 min-w-0">
+				<Typography variant="item" className="break-words">
+					{title}
+				</Typography>
 
 				<div className="flex flex-wrap items-center gap-x-3 tabular-nums">
 					{originalPrice && (
@@ -73,18 +75,23 @@ function ProgramPricingCard({
 						</del>
 					)}
 
-					<Typography variant="display" as="p" tone={variant === "highlight" ? "primary" : "default"}>
+					<Typography
+						variant="display"
+						as="p"
+						tone={variant === "highlight" ? "primary" : "default"}
+						className="min-w-0 break-words"
+					>
 						{formatRupiah(price)}
 						{period && <span className="text-base font-normal">{period}</span>}
 					</Typography>
 				</div>
 			</div>
 
-			<ul className="mb-6 grid flex-1 grid-cols-1 xl:grid-cols-2">
+			<ul className="mb-6 grid flex-1 grid-cols-1 gap-x-4 gap-y-1.5 xl:grid-cols-2">
 				{features.map((feature) => (
-					<li key={feature} className="flex items-start gap-2">
+					<li key={feature} className="flex min-w-0 items-start gap-2">
 						<CheckIcon size={16} weight="bold" className="mt-1 shrink-0" />
-						<span>{feature}</span>
+						<span className="min-w-0 break-words">{feature}</span>
 					</li>
 				))}
 			</ul>
@@ -106,21 +113,21 @@ type TryoutPricingProps = {
 
 function TryoutPricingCard({ title, price, features }: TryoutPricingProps) {
 	return (
-		<Card variant="panel" tone="muted" className="h-full">
-			<div>
-				<Typography weight="medium" variant="body" as="h3">
+		<Card variant="panel" tone="muted" className="h-full min-w-0">
+			<div className="min-w-0">
+				<Typography weight="medium" variant="body" as="h3" className="break-words">
 					{title}
 				</Typography>
-				<Typography tabularNums variant="metric" as="p">
+				<Typography tabularNums variant="metric" as="p" className="break-words">
 					{formatRupiah(price)}
 				</Typography>
 			</div>
 
-			<ul className="flex-1 space-y-1">
+			<ul className="flex-1 space-y-1.5">
 				{features.map((feature) => (
-					<li key={feature} className="flex items-start gap-2 text-sm">
+					<li key={feature} className="flex min-w-0 items-start gap-2 text-sm">
 						<CheckIcon size={12} weight="bold" className="mt-1 shrink-0" />
-						<span>{feature}</span>
+						<span className="min-w-0 break-words">{feature}</span>
 					</li>
 				))}
 			</ul>

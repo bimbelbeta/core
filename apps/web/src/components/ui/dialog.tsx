@@ -50,7 +50,7 @@ function DialogContent({
 			>
 				{children}
 				{showCloseButton && (
-					<DialogClosePrimitive className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring/50 absolute top-2.5 right-2.5 inline-flex size-7 items-center justify-center rounded-lg transition-[color,background-color,transform] duration-150 ease-(--ease-out) focus-visible:ring-[3px] focus-visible:outline-hidden active:scale-95 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+					<DialogClosePrimitive className="text-muted-foreground hover:bg-primary-1000/7 hover:text-foreground focus-visible:ring-ring/50 absolute top-2.5 right-2.5 inline-flex size-7 items-center justify-center rounded-lg transition-[color,background-color,transform] duration-150 ease-(--ease-out) focus-visible:ring-[3px] focus-visible:outline-hidden active:scale-95 disabled:pointer-events-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:content-[''] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
 						<XIcon weight="bold" />
 						<span className="sr-only">Tutup</span>
 					</DialogClosePrimitive>
@@ -82,7 +82,10 @@ function DialogTitle({ className, ...props }: WithClassName<ComponentProps<typeo
 	return (
 		<DialogTitlePrimitive
 			data-slot="dialog-title"
-			className={cn("text-foreground text-[15px] leading-snug font-semibold tracking-[-0.015em]", className)}
+			className={cn(
+				"text-foreground min-w-0 text-[15px] leading-snug font-semibold tracking-[-0.015em] wrap-break-word",
+				className,
+			)}
 			{...props}
 		/>
 	);

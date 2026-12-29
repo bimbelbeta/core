@@ -22,13 +22,19 @@ function BreadcrumbList({ className, ...props }: ComponentProps<"ol">) {
 }
 
 function BreadcrumbItem({ className, ...props }: ComponentProps<"li">) {
-	return <li data-slot="breadcrumb-item" className={cn("inline-flex items-center gap-1.5", className)} {...props} />;
+	return (
+		<li data-slot="breadcrumb-item" className={cn("inline-flex min-w-0 items-center gap-1.5", className)} {...props} />
+	);
 }
 
 function BreadcrumbLink({ className, render, ...props }: Omit<PartProps<"a">, "className"> & { className?: string }) {
 	return renderElement(
 		"a",
-		{ "data-slot": "breadcrumb-link", className: cn("hover:text-foreground transition-colors", className), ...props },
+		{
+			"data-slot": "breadcrumb-link",
+			className: cn("hover:text-foreground transition-colors duration-150 ease-(--ease-out)", className),
+			...props,
+		},
 		render,
 	);
 }
@@ -38,7 +44,7 @@ function BreadcrumbPage({ className, ...props }: ComponentProps<"span">) {
 		<span
 			data-slot="breadcrumb-page"
 			aria-current="page"
-			className={cn("text-foreground font-normal", className)}
+			className={cn("text-foreground min-w-0 font-normal wrap-break-word", className)}
 			{...props}
 		/>
 	);

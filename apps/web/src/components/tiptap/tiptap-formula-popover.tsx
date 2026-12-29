@@ -180,7 +180,7 @@ export function FormulaPopover({ editor, isActive }: { editor: Editor; isActive:
 				initialFocus={() => inputRef.current}
 				className="not-sheet:w-92 flex max-w-full flex-col gap-2 p-2.5"
 			>
-				<div className="flex items-center justify-between gap-0.5">
+				<div className="flex items-center justify-between gap-0.5 overflow-x-auto overscroll-x-contain">
 					{FORMULA_TEMPLATES.map((template) => (
 						<Button
 							key={template.label}
@@ -218,7 +218,7 @@ export function FormulaPopover({ editor, isActive }: { editor: Editor; isActive:
 				/>
 				<div
 					className={cn(
-						"tiptap bg-muted/50 flex min-h-20 flex-col justify-center overflow-x-auto rounded-md px-3 text-center text-sm",
+						"tiptap bg-muted/50 flex min-h-20 flex-col justify-center overflow-x-auto overscroll-x-contain rounded-md px-3 text-center text-sm",
 						isBlock && isValid && hasEmptySlot && "pb-4",
 					)}
 				>

@@ -78,7 +78,7 @@ export function PasteScoresDialog({ open, onOpenChange, expectedCount, onPaste }
 						placeholder={"167\n333\n500\n..."}
 						rows={10}
 					/>
-					<Typography variant="caption">
+					<Typography variant="caption" tabularNums>
 						{parsedScores.length} / {expectedCount} skor
 					</Typography>
 					{error && (

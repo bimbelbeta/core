@@ -148,7 +148,9 @@
 }
 
 .tiptap .katex-display {
+	max-width: 100%;
 	overflow: auto hidden;
+	overscroll-behavior-x: contain;
 	padding-block: 0.25em;
 }
 

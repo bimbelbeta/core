@@ -59,7 +59,7 @@ function ProgressLabel({ className, ...props }: WithClassName<ComponentProps<typ
 	return (
 		<ProgressLabelPrimitive
 			data-slot="progress-label"
-			className={cn("text-muted-foreground text-xs font-medium", className)}
+			className={cn("text-muted-foreground min-w-0 text-xs font-medium", className)}
 			{...props}
 		/>
 	);

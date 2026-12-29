@@ -9,10 +9,14 @@
 export const typographyVariants = {
 	hero: {
 		element: "h1",
-		className: "text-2xl leading-tight font-semibold min-[400px]:text-3xl sm:text-4xl xl:text-5xl",
+		className: "text-2xl leading-tight font-semibold text-balance min-[400px]:text-3xl sm:text-4xl xl:text-5xl",
 		tone: "default",
 	},
-	display: { element: "h1", className: "text-3xl leading-tight font-semibold sm:text-4xl", tone: "default" },
+	display: {
+		element: "h1",
+		className: "text-3xl leading-tight font-semibold text-balance sm:text-4xl",
+		tone: "default",
+	},
 	page: { element: "h1", className: "text-page-title", tone: "default" },
 	section: { element: "h3", className: "text-section-title", tone: "default" },
 	card: { element: "h4", className: "text-base leading-normal", tone: "default" },

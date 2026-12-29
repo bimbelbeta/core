@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 /** Icons in a button are bold and, through `buttonVariants`, 16px, so call sites pass neither. */
 const buttonIcon = { size: "1em", weight: "bold" } as const;
 
-const spinnerEaseClass = "duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+const spinnerEaseClass = "duration-180 ease-(--ease-out) motion-reduce:transition-none";
 
 const iconSwapLayerClass =
-	"col-start-1 row-start-1 inline-flex items-center justify-center transition-[opacity,translate] duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+	"col-start-1 row-start-1 inline-flex items-center justify-center transition-[opacity,translate] duration-180 ease-(--ease-out) motion-reduce:transition-none";
 
 function isIconOnlySize(size: VariantProps<typeof buttonVariants>["size"]) {
 	return typeof size === "string" && size.startsWith("icon");
@@ -75,7 +75,7 @@ function ButtonIconSlot({
 				aria-hidden="true"
 				className={cn(
 					"col-start-1 row-start-1 inline-flex transition-[opacity,scale] duration-200 ease-(--ease-out) motion-reduce:transition-none",
-					isDone ? "scale-100 opacity-100" : "scale-50 opacity-0",
+					isDone ? "scale-100 opacity-100" : "scale-90 opacity-0",
 				)}
 			>
 				<CheckIcon weight="bold" className={cn("size-4", checkClassName)} />

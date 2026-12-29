@@ -13,9 +13,10 @@ const cardVariants = cva("bg-card text-card-foreground rounded-xl border", {
 	variants: {
 		variant: {
 			panel: "flex flex-col gap-4 p-4 shadow-xs sm:p-5",
-			subject: "hover:border-primary-300 flex flex-col gap-2 p-4 shadow-xs transition-colors sm:p-5",
-			tile: "flex gap-3 border-transparent p-3 shadow-xs transition-shadow hover:shadow-md sm:gap-5 sm:pr-5",
-			stat: "flex min-w-0 flex-col gap-1.5 p-3 shadow-xs sm:p-5",
+			subject:
+				"hover:border-primary-300 transition-press flex flex-col gap-2 p-4 shadow-xs duration-150 ease-(--ease-out) sm:p-5",
+			tile: "flex gap-3 border-transparent p-3 shadow-xs transition-shadow duration-150 ease-(--ease-out) hover:shadow-md sm:gap-5 sm:pr-5",
+			stat: "transition-press flex min-w-0 flex-col gap-1.5 p-3 shadow-xs duration-150 ease-(--ease-out) sm:p-5 [a&]:active:scale-99",
 			flush: "overflow-clip shadow-xs",
 			list: "text-meta flex flex-col gap-2 rounded-lg p-3",
 			row: "flex items-center gap-3 rounded-lg px-4 py-3 text-sm",

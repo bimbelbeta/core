@@ -83,7 +83,7 @@ export function ProductsListPage() {
 										return {
 											value,
 											label: (
-												<span className="text-muted-foreground inline-flex items-center gap-1.5">
+												<span className="text-muted-foreground inline-flex items-center gap-1.5 whitespace-nowrap">
 													<VariantIcon className="size-3.5 shrink-0" />
 													{config.label}
 												</span>
@@ -145,7 +145,7 @@ export function ProductsListPage() {
 												}
 												subtitle={
 													<>
-														<span className="truncate font-mono max-lg:hidden">{product.slug}</span>
+														<span className="min-w-0 truncate font-mono max-lg:hidden">{product.slug}</span>
 														<span className="lg:hidden">
 															{product.type === "subscription" ? "Langganan" : "Sekali beli"} · {variantInfo.label}
 														</span>
@@ -155,7 +155,7 @@ export function ProductsListPage() {
 										</AdminTableCell>
 
 										<AdminTableCell className="hidden lg:table-cell">
-											<span className="text-muted-foreground inline-flex items-center gap-1.5">
+											<span className="text-muted-foreground inline-flex items-center gap-1.5 whitespace-nowrap">
 												<VariantIcon className="size-3.5 shrink-0" />
 												{variantInfo.label}
 											</span>

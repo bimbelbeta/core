@@ -56,7 +56,7 @@ function WrongQuestionsLink({ level }: { level: TryoutLevel }) {
 				{wrongQuestions.isPending ? (
 					<Skeleton className="h-4 w-44" />
 				) : (
-					<Typography variant="caption">
+					<Typography variant="caption" tabularNums>
 						{wrongCount === undefined
 							? "Jumlah soal gagal dimuat"
 							: `${formatCount(wrongCount)} soal untuk dipelajari lagi`}
@@ -85,7 +85,7 @@ function ScoreStat({
 }) {
 	return (
 		<Card variant="inset" className="relative">
-			<Typography variant="caption" as="dt" className={cn(action !== undefined && "mr-8")}>
+			<Typography variant="caption" as="dt" className={cn("wrap-break-word", action !== undefined && "mr-8")}>
 				{label}
 			</Typography>
 			<dd className="mt-1 flex flex-col gap-1">
@@ -97,7 +97,7 @@ function ScoreStat({
 				) : (
 					<>
 						<span className="text-metric text-neutral-1000 tabular-nums">{value}</span>
-						<Typography variant="caption" as="span">
+						<Typography variant="caption" as="span" tabularNums>
 							{caption}
 						</Typography>
 					</>
@@ -188,7 +188,7 @@ function TargetScore() {
 						variant="ghost-muted"
 						size="icon-xs"
 						aria-label="Ubah target"
-						className="absolute top-2 right-2"
+						className="absolute top-2 right-2 pointer-coarse:after:absolute pointer-coarse:after:-inset-2"
 						onClick={() => setIsDialogOpen(true)}
 					>
 						<PencilSimpleIcon />

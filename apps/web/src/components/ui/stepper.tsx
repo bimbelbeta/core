@@ -23,7 +23,7 @@ function StepperList({ className, ...props }: WithClassName<ComponentProps<typeo
 }
 
 function StepperItem({ className, ...props }: WithClassName<ComponentProps<typeof StepperItemPrimitive>>) {
-	return <StepperItemPrimitive data-slot="stepper-item" className={cn("flex-1", className)} {...props} />;
+	return <StepperItemPrimitive data-slot="stepper-item" className={cn("min-w-0 flex-1", className)} {...props} />;
 }
 
 function StepperTrigger({ className, ...props }: WithClassName<ComponentProps<typeof StepperTriggerPrimitive>>) {
@@ -44,7 +44,7 @@ function StepperIndicator({ className, ...props }: WithClassName<ComponentProps<
 		<StepperIndicatorPrimitive
 			data-slot="stepper-indicator"
 			className={cn(
-				"bg-primary-1000/10 group-data-complete:bg-primary group-data-current:bg-primary group-focus-visible:ring-ring/50 block h-1 w-full rounded-full transition-colors group-focus-visible:ring-2",
+				"bg-primary-1000/10 group-data-complete:bg-primary group-data-current:bg-primary group-focus-visible:ring-ring/50 block h-1 w-full rounded-full transition-colors duration-150 ease-(--ease-out) group-focus-visible:ring-2",
 				className,
 			)}
 			{...props}

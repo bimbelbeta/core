@@ -13,7 +13,7 @@ function AdminPageRoot({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div
 			className={cn(
-				"admin-tables mx-auto flex min-h-full w-full max-w-[1400px] shrink-0 flex-col gap-3 p-4 pb-8 sm:gap-4 sm:p-5",
+				"admin-tables mx-auto flex min-h-full w-full max-w-[1400px] shrink-0 flex-col gap-3 p-4 pb-[max(2rem,env(safe-area-inset-bottom,0px))] sm:gap-4 sm:p-5",
 				className,
 			)}
 			{...props}
@@ -29,7 +29,7 @@ function AdminPageHeader({ actions, children }: { actions?: ReactNode; children:
 	return (
 		<div className="flex min-h-8 flex-wrap items-center justify-between gap-3">
 			<div className="flex min-w-0 flex-col gap-1">{children}</div>
-			{actions && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>}
+			{actions && <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">{actions}</div>}
 		</div>
 	);
 }
@@ -123,9 +123,9 @@ function AdminInfoListSkeleton({ labels }: { labels: string[] }) {
 	return (
 		<Card variant="list">
 			{labels.map((label) => (
-				<div key={label} className="flex items-center justify-between">
-					<span className="text-muted-foreground">{label}</span>
-					<Skeleton className="h-3 w-20" />
+				<div key={label} className="flex items-center justify-between gap-3">
+					<span className="text-muted-foreground min-w-0">{label}</span>
+					<Skeleton className="h-3 w-20 shrink-0" />
 				</div>
 			))}
 		</Card>

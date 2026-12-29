@@ -167,8 +167,9 @@ function TiptapNode({ node }: { node: unknown }): ReactNode {
 				<Suspense
 					fallback={
 						<span
+							aria-hidden="true"
 							className={cn(
-								"animate-pulse rounded-md bg-neutral-200",
+								"animate-pulse rounded-md bg-neutral-200 motion-reduce:animate-none",
 								isBlock ? "my-4 block h-12" : "inline-block h-4 w-12 align-middle",
 							)}
 						/>
@@ -213,7 +214,7 @@ function renderMark(children: ReactNode, mark: Json): ReactNode {
 					href={getSafeHref(attrs.href)}
 					target="_blank"
 					rel="noopener noreferrer nofollow"
-					className="text-primary-700 hover:text-primary-800 underline"
+					className="text-primary-700 hover:text-primary-800 wrap-anywhere underline"
 				>
 					{children}
 				</a>

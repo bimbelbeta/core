@@ -52,9 +52,9 @@ function GroupError({ heading, message }: { heading?: string; message: string })
 	return (
 		<div className="flex flex-col gap-1 px-2.5 py-2">
 			{heading && <div className="text-muted-foreground text-xs font-medium">{heading}</div>}
-			<div role="alert" className="text-destructive flex items-center gap-1.5 text-sm">
+			<div role="alert" className="text-destructive flex min-w-0 items-center gap-1.5 text-sm">
 				<WarningCircleIcon aria-hidden="true" className="size-4 shrink-0" />
-				<span>{message}</span>
+				<span className="min-w-0 wrap-anywhere">{message}</span>
 			</div>
 		</div>
 	);
@@ -254,7 +254,7 @@ export function AdminCommandPalette() {
 									onSelect={() => navigateAndClose(() => void navigate({ to: item.url }))}
 								>
 									<item.icon className="text-muted-foreground" />
-									<span className="truncate">{item.title}</span>
+									<span className="min-w-0 truncate">{item.title}</span>
 								</CommandItem>
 							))}
 						</CommandGroup>
@@ -295,7 +295,7 @@ export function AdminCommandPalette() {
 										}
 									>
 										<FileTextIcon className="text-muted-foreground" />
-										<span className="truncate">{tryout.title}</span>
+										<span className="min-w-0 truncate">{tryout.title}</span>
 									</CommandItem>
 								))}
 							</CommandGroup>
@@ -320,7 +320,7 @@ export function AdminCommandPalette() {
 								>
 									<ArchiveIcon className="text-muted-foreground" />
 									<span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">#{question.id}</span>
-									<span className="truncate">
+									<span className="min-w-0 truncate">
 										<TiptapTextPreview content={question.content} fallback="(Konten kosong)" />
 									</span>
 								</CommandItem>
@@ -351,7 +351,7 @@ export function AdminCommandPalette() {
 										}
 									>
 										<BooksIcon className="text-muted-foreground" />
-										<span className="truncate">{subject.name}</span>
+										<span className="min-w-0 truncate">{subject.name}</span>
 									</CommandItem>
 								))}
 							</CommandGroup>
@@ -379,8 +379,10 @@ export function AdminCommandPalette() {
 											}
 										>
 											<UserIcon className="text-muted-foreground" />
-											<span className="truncate">{item.name}</span>
-											<span className="text-muted-foreground ml-auto max-w-48 truncate text-xs">{item.email}</span>
+											<span className="min-w-0 truncate">{item.name}</span>
+											<span className="text-muted-foreground ml-auto max-w-48 shrink-0 truncate text-xs">
+												{item.email}
+											</span>
 										</CommandItem>
 									))}
 								</CommandGroup>

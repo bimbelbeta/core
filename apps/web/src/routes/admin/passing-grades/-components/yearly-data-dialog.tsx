@@ -78,9 +78,9 @@ function YearlyDataContent({ universityProgramId }: { universityProgramId: numbe
 	return (
 		<>
 			<DialogHeader>
-				<DialogTitle>
+				<DialogTitle className="wrap-anywhere">
 					{title} {program?.studyProgram.name}
-					{isPending && <Skeleton className="inline-block h-4 w-28 align-middle" />}
+					{isPending && <Skeleton className="ml-1.5 inline-block h-4 w-28 align-middle" />}
 				</DialogTitle>
 			</DialogHeader>
 			{formYear === null ? (

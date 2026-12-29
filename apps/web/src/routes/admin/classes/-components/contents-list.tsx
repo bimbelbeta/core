@@ -105,7 +105,7 @@ function ContentRow({
 					})}
 				</div>
 			</ItemContent>
-			<ItemActions className="relative z-10">
+			<ItemActions className="relative z-10 shrink-0">
 				<AdminRowActions label={`Aksi untuk ${item.title}`}>
 					<DropdownMenuItem onSelect={() => onEdit?.(item)}>
 						<PencilSimpleIcon className="size-4" /> Edit judul
@@ -150,7 +150,7 @@ export function ContentsList({
 	return (
 		<div className="flex flex-col gap-4">
 			{showCount && searchQuery && (
-				<Typography variant="body" tone="muted">
+				<Typography variant="body" tone="muted" tabularNums>
 					{items.length} hasil untuk "{searchQuery}"
 				</Typography>
 			)}

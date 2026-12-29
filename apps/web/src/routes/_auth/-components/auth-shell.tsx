@@ -21,7 +21,7 @@ export function AuthShell({ backTo, children }: AuthShellProps) {
 				<Link
 					to={backTo}
 					aria-label="Kembali"
-					className="inline-flex size-11 items-center justify-center rounded-full bg-white/25 text-white transition duration-150 ease-(--ease-out) hover:bg-white/35 active:scale-95 md:hidden"
+					className="transition-press inline-flex size-11 items-center justify-center rounded-full bg-white/25 text-white duration-150 ease-(--ease-out) hover:bg-white/35 active:scale-95 motion-reduce:transition-none md:hidden"
 				>
 					<CaretLeftIcon weight="bold" className="size-5" />
 				</Link>
@@ -87,7 +87,7 @@ export function AuthCard({ panel, mobileTitle, mobileDescription, title, descrip
 
 function AuthHighlightPanel({ title, description, highlights }: AuthCardProps["panel"]) {
 	return (
-		<div className="from-primary-300 to-primary-600 hidden flex-col justify-between bg-linear-to-b p-10 pb-0 text-white md:col-span-5 md:flex">
+		<div className="from-primary-300 to-primary-600 hidden min-w-0 flex-col justify-between bg-linear-to-b p-10 pb-0 text-white md:col-span-5 md:flex">
 			<div>
 				<p className="text-lg font-bold tracking-tight">Bimbel Beta</p>
 				<Typography as="h2" variant="display" weight="bold" className="mt-8">
@@ -131,7 +131,7 @@ export function AuthAlternateLink({
 	return (
 		<Typography className="mt-6 text-center">
 			{prompt}{" "}
-			<Link to={to} className="text-primary font-bold hover:underline">
+			<Link to={to} className="text-primary inline-block py-1 font-bold hover:underline active:opacity-75">
 				{label}
 			</Link>
 		</Typography>

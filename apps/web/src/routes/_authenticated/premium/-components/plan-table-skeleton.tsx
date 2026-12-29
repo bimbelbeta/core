@@ -9,7 +9,7 @@ export function PlanTableSkeleton() {
 
 	return (
 		<Card variant="flush">
-			<div className="overflow-x-auto">
+			<div className="overflow-x-auto overscroll-x-contain">
 				<div className="grid-cols-plan grid" style={gridStyle}>
 					<div className="flex flex-col border-b px-4 py-3">
 						<div className="flex h-5.25 items-center">
