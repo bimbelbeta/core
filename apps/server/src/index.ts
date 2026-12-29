@@ -230,8 +230,14 @@ Bun.cron("*/5 * * * *", () =>
 	tracer.startActiveSpan("cron", async (span) => {
 		try {
 			const { failedAttempts, ...summary } = await runScheduledJobs();
+			span.setAttributes({
+				"cron.finalized_attempts": summary.finalizedAttempts,
+				"cron.failed_attempts": summary.failedAttemptIds.length,
+				"cron.failed_transactions": summary.failedTransactions,
+			});
 			log("info", "cron", summary);
 			if (summary.failedAttemptIds.length > 0) {
+				span.setStatus({ code: SpanStatusCode.ERROR });
 				for (const { attemptId, error } of failedAttempts) {
 					log("error", "cron.finalize_attempt", { attemptId, ...serializeError(error) });
 				}
@@ -245,6 +251,8 @@ Bun.cron("*/5 * * * *", () =>
 				);
 			}
 		} catch (error) {
+			if (error instanceof Error) span.recordException(error);
+			span.setStatus({ code: SpanStatusCode.ERROR });
 			reportError("cron", error);
 		} finally {
 			span.end();

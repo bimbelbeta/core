@@ -23,6 +23,7 @@
 		"@bimbelbeta/auth": "workspace:*",
 		"@bimbelbeta/contract": "workspace:*",
 		"@bimbelbeta/db": "workspace:*",
+		"@opentelemetry/api": "^1.10.0",
 		"@orpc/contract": "catalog:",
 		"@orpc/experimental-ratelimit": "catalog:",
 		"@orpc/openapi": "catalog:",

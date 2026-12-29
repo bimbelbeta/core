@@ -1,11 +1,13 @@
 import { hasActivePremium } from "@bimbelbeta/contract/common/premium";
 import { db } from "@bimbelbeta/db";
+import { SpanKind } from "@opentelemetry/api";
 import type { Session } from "@/context";
 import type { CreditRepository } from "@/features/credit/repository";
 import { createProductRepository } from "@/features/product/repository";
 import type { ProductRepository } from "@/features/product/repository";
 import type { UserRepository } from "@/features/user/repository";
 import { DomainError } from "@/lib/domain-error";
+import { setSpanAttributes, withSpan } from "@/lib/tracing";
 import { resolveNotificationOutcome, settlementColumns } from "./domain";
 import type {
 	Checkout,
@@ -106,6 +108,11 @@ export function createTransactionService<TNotification>({
 }: TransactionServiceDependencies<TNotification>) {
 	return {
 		async subscribe(slug: string, user: Session["user"]): Promise<Checkout> {
+			setSpanAttributes({
+				"payment.provider": paymentProvider.name,
+				"product.slug": slug,
+			});
+
 			const plan = await productRepository.getProductBySlug(slug);
 			if (!plan || plan.deletedAt) throw new DomainError("NOT_FOUND", "Produk tidak ditemukan.");
 
@@ -114,6 +121,7 @@ export function createTransactionService<TNotification>({
 			}
 
 			const orderId = `tx_${crypto.randomUUID()}`;
+			setSpanAttributes({ "order.id": orderId });
 			const expiresAt = new Date(Date.now() + PAYMENT_WINDOW_MS);
 			await transactionRepository.createTransaction({
 				id: orderId,
@@ -139,6 +147,8 @@ export function createTransactionService<TNotification>({
 		},
 
 		async processNotification(payload: TNotification, purchaseDate: Date) {
+			setSpanAttributes({ "payment.provider": paymentProvider.name });
+
 			let verified: boolean;
 			try {
 				verified = paymentProvider.verifyNotification(payload);
@@ -149,17 +159,37 @@ export function createTransactionService<TNotification>({
 			if (!verified) throw new DomainError("UNAUTHORIZED", "Tanda tangan webhook tidak valid.");
 
 			const orderId = paymentProvider.getNotificationOrderId(payload);
+			setSpanAttributes({ "order.id": orderId });
 			const existingTransaction = await transactionRepository.getTransactionWithProductByOrderId(orderId);
-			if (!existingTransaction) return { status: "not_found" } as const;
+			if (!existingTransaction) {
+				setSpanAttributes({ "payment.outcome": "not_found" });
+				return { status: "not_found" } as const;
+			}
 
 			let event: PaymentEvent;
 			try {
-				event = await paymentProvider.fetchStatus(orderId);
+				event = await withSpan(
+					"payment.fetch_status",
+					{
+						kind: SpanKind.CLIENT,
+						attributes: {
+							"payment.provider": paymentProvider.name,
+							"order.id": orderId,
+						},
+					},
+					() => paymentProvider.fetchStatus(orderId),
+				);
 			} catch (error) {
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memverifikasi status transaksi.", { cause: error });
 			}
 
+			setSpanAttributes({
+				"payment.status": event.status,
+				"payment.failure_code": event.status === "failed" ? event.failure : undefined,
+			});
+
 			const outcome = resolveNotificationOutcome(event, existingTransaction, purchaseDate);
+			setSpanAttributes({ "payment.outcome": outcome.action });
 
 			if (outcome.action === "already_processed" || outcome.action === "user_deleted") {
 				return { status: outcome.action } as const;
@@ -185,7 +215,10 @@ export function createTransactionService<TNotification>({
 				} catch (error) {
 					throw new DomainError("INTERNAL_SERVER_ERROR", "Gagal memproses transaksi.", { cause: error });
 				}
-				if (!applied) return { status: "already_processed" } as const;
+				if (!applied) {
+					setSpanAttributes({ "payment.outcome": "already_processed" });
+					return { status: "already_processed" } as const;
+				}
 			} else if (outcome.action === "update_status") {
 				try {
 					await transactionRepository.updateTransactionStatus(orderId, {
