@@ -6,12 +6,13 @@ import {
 	AlertDialogDescription as AlertDialogDescriptionPrimitive,
 	AlertDialogTitle as AlertDialogTitlePrimitive,
 } from "@ui-sdk/react/alert-dialog";
+import { useEffect } from "react";
 import type { ComponentProps } from "react";
 import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { confirm } from "./confirm";
 import type { ConfirmDialogOptions } from "./confirm";
+import { confirmController } from "./confirm-controller";
 import { modalBackdrop, modalBodySurface, modalFooterSurface, modalHeaderSurface, modalSurface } from "./surfaces";
 import type { WithClassName } from "./surfaces";
 
@@ -104,9 +105,11 @@ function AlertDialogCancel({ size = "default", ...props }: ComponentProps<typeof
 	return <AlertDialogClose render={<Button variant="outline" size={size} {...props} />} />;
 }
 
-function ConfirmHost() {
+function ConfirmHost({ onReady }: { onReady?: () => void | (() => void) }) {
+	useEffect(() => onReady?.(), [onReady]);
+
 	return (
-		<AlertDialogPrimitive controller={confirm.controller} pendingAnnouncement="Memproses...">
+		<AlertDialogPrimitive controller={confirmController.controller} pendingAnnouncement="Memproses...">
 			<AlertDialogBackdrop className={modalBackdrop} />
 			<AlertDialogContentPrimitive<ConfirmDialogOptions>
 				data-slot="alert-dialog-content"

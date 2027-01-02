@@ -4,8 +4,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { DataModeToggle } from "@/components/shared/data-mode-toggle";
-import { ConfirmHost } from "@/components/ui/alert-dialog";
-import { Toaster } from "@/components/ui/toast";
+import { LazyConfirmHost, LazyToaster } from "@/components/ui/lazy-overlays";
 import type { Session } from "@/lib/auth-client";
 import type { orpc } from "@/lib/orpc";
 import { createMeta } from "@/lib/seo-utils";
@@ -100,8 +99,8 @@ function RootDocument() {
 					Lewati ke konten utama
 				</a>
 				<Outlet />
-				<Toaster />
-				<ConfirmHost />
+				<LazyToaster />
+				<LazyConfirmHost />
 				{import.meta.env.DEV && (
 					<>
 						<DataModeToggle />

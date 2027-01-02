@@ -14,6 +14,7 @@ import {
 	ToastRegion,
 	ToastTitle,
 } from "@ui-sdk/react/toast";
+import { useEffect } from "react";
 
 export { toast } from "@ui-sdk/react/toast";
 
@@ -35,7 +36,9 @@ const typeClassName = [
 	"data-[type=info]:border-primary-200 data-[type=info]:bg-primary-100 data-[type=info]:text-primary-800",
 ].join(" ");
 
-function Toaster() {
+function Toaster({ onReady }: { onReady?: () => void | (() => void) }) {
+	useEffect(() => onReady?.(), [onReady]);
+
 	return (
 		<ToastRegion
 			side="bottom"
