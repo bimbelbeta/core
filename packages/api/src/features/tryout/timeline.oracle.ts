@@ -86,7 +86,8 @@
 import type { TryoutAttemptStatus } from "@bimbelbeta/contract/common/enums";
 import { differs, oracleProperty, pass, violation } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
-import fc from "fast-check";
+import { array, boolean, constant, constantFrom, integer, record } from "fast-check";
+import type { Arbitrary } from "fast-check";
 import { computeOverallDeadline, planStartSubtest, planSubmitSubtest, reconcileTimeline } from "./domain";
 import type { AttemptTimelineInput, PersistedSubtestAttempt, SubtestSchedule, TimelineMutation } from "./domain";
 
@@ -304,50 +305,50 @@ function checkNoError(observations: readonly Observation[], law: string) {
 	return undefined;
 }
 
-const rawSubtestArb: fc.Arbitrary<RawSubtest> = fc.record({
-	order: fc.integer({ min: 1, max: 10 }),
-	durationMinutes: fc.integer({ min: 1, max: 30 }),
+const rawSubtestArb: Arbitrary<RawSubtest> = record({
+	order: integer({ min: 1, max: 10 }),
+	durationMinutes: integer({ min: 1, max: 30 }),
 });
 
-const scheduleHistoryArb: fc.Arbitrary<ScheduleHistory> = fc.record({
-	baseOffsetMinutes: fc.integer({ min: -120, max: 120 }),
-	subtests: fc.array(rawSubtestArb, { minLength: 0, maxLength: 6 }),
+const scheduleHistoryArb: Arbitrary<ScheduleHistory> = record({
+	baseOffsetMinutes: integer({ min: -120, max: 120 }),
+	subtests: array(rawSubtestArb, { minLength: 0, maxLength: 6 }),
 });
 
-const timelineHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
-	subtests: fc.array(rawSubtestArb, { minLength: 0, maxLength: 5 }),
-	alreadyFinished: fc.boolean(),
-	allSubtestsFinishedAttemptOngoing: fc.boolean(),
-	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
-	t1Seconds: fc.integer({ min: 0, max: 12_000 }),
-	t2DeltaSeconds: fc.integer({ min: 0, max: 12_000 }),
-	submitEarlySeconds: fc.integer({ min: 0, max: 1800 }),
-	skipBreakSeconds: fc.integer({ min: 0, max: 59 }),
-	skipFromExpiredOngoing: fc.boolean(),
+const timelineHistoryArb: Arbitrary<ReconcileHistory> = record({
+	subtests: array(rawSubtestArb, { minLength: 0, maxLength: 5 }),
+	alreadyFinished: boolean(),
+	allSubtestsFinishedAttemptOngoing: boolean(),
+	startOffsetMinutes: integer({ min: 0, max: 60 }),
+	t1Seconds: integer({ min: 0, max: 12_000 }),
+	t2DeltaSeconds: integer({ min: 0, max: 12_000 }),
+	submitEarlySeconds: integer({ min: 0, max: 1800 }),
+	skipBreakSeconds: integer({ min: 0, max: 59 }),
+	skipFromExpiredOngoing: boolean(),
 });
 
-const nonEmptyHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
-	subtests: fc.array(rawSubtestArb, { minLength: 1, maxLength: 5 }),
-	alreadyFinished: fc.constant(false),
-	allSubtestsFinishedAttemptOngoing: fc.constant(false),
-	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
-	t1Seconds: fc.integer({ min: 0, max: 12_000 }),
-	t2DeltaSeconds: fc.integer({ min: 0, max: 12_000 }),
-	submitEarlySeconds: fc.integer({ min: 0, max: 1800 }),
-	skipBreakSeconds: fc.integer({ min: 0, max: 59 }),
-	skipFromExpiredOngoing: fc.boolean(),
+const nonEmptyHistoryArb: Arbitrary<ReconcileHistory> = record({
+	subtests: array(rawSubtestArb, { minLength: 1, maxLength: 5 }),
+	alreadyFinished: constant(false),
+	allSubtestsFinishedAttemptOngoing: constant(false),
+	startOffsetMinutes: integer({ min: 0, max: 60 }),
+	t1Seconds: integer({ min: 0, max: 12_000 }),
+	t2DeltaSeconds: integer({ min: 0, max: 12_000 }),
+	submitEarlySeconds: integer({ min: 0, max: 1800 }),
+	skipBreakSeconds: integer({ min: 0, max: 59 }),
+	skipFromExpiredOngoing: boolean(),
 });
 
-const multiSubtestHistoryArb: fc.Arbitrary<ReconcileHistory> = fc.record({
-	subtests: fc.array(rawSubtestArb, { minLength: 2, maxLength: 5 }),
-	alreadyFinished: fc.constant(false),
-	allSubtestsFinishedAttemptOngoing: fc.constant(false),
-	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
-	t1Seconds: fc.integer({ min: 0, max: 12_000 }),
-	t2DeltaSeconds: fc.integer({ min: 0, max: 12_000 }),
-	submitEarlySeconds: fc.integer({ min: 0, max: 1800 }),
-	skipBreakSeconds: fc.integer({ min: 0, max: 59 }),
-	skipFromExpiredOngoing: fc.boolean(),
+const multiSubtestHistoryArb: Arbitrary<ReconcileHistory> = record({
+	subtests: array(rawSubtestArb, { minLength: 2, maxLength: 5 }),
+	alreadyFinished: constant(false),
+	allSubtestsFinishedAttemptOngoing: constant(false),
+	startOffsetMinutes: integer({ min: 0, max: 60 }),
+	t1Seconds: integer({ min: 0, max: 12_000 }),
+	t2DeltaSeconds: integer({ min: 0, max: 12_000 }),
+	submitEarlySeconds: integer({ min: 0, max: 1800 }),
+	skipBreakSeconds: integer({ min: 0, max: 59 }),
+	skipFromExpiredOngoing: boolean(),
 });
 
 oracleProperty({
@@ -1325,18 +1326,18 @@ type SubmitRetryHistory = {
 	retryDeltaSeconds: number;
 };
 
-const submitRetryHistoryArb: fc.Arbitrary<SubmitRetryHistory> = fc.record({
-	subtests: fc.array(rawSubtestArb, { minLength: 2, maxLength: 4 }),
-	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
-	autoSubmitted: fc.boolean(),
-	retryMode: fc.constantFrom(
+const submitRetryHistoryArb: Arbitrary<SubmitRetryHistory> = record({
+	subtests: array(rawSubtestArb, { minLength: 2, maxLength: 4 }),
+	startOffsetMinutes: integer({ min: 0, max: 60 }),
+	autoSubmitted: boolean(),
+	retryMode: constantFrom(
 		"finished-attempt",
 		"in-break",
 		"in-break-next-ongoing",
 		"after-break-active",
 		"after-attempt-elapsed",
 	),
-	retryDeltaSeconds: fc.integer({ min: 0, max: 50 }),
+	retryDeltaSeconds: integer({ min: 0, max: 50 }),
 });
 
 oracleProperty({
@@ -1515,10 +1516,10 @@ type StartGuardHistory = {
 		| "start-after-break-ends";
 };
 
-const startGuardHistoryArb: fc.Arbitrary<StartGuardHistory> = fc.record({
-	subtests: fc.array(rawSubtestArb, { minLength: 2, maxLength: 4 }),
-	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
-	caseKind: fc.constantFrom(
+const startGuardHistoryArb: Arbitrary<StartGuardHistory> = record({
+	subtests: array(rawSubtestArb, { minLength: 2, maxLength: 4 }),
+	startOffsetMinutes: integer({ min: 0, max: 60 }),
+	caseKind: constantFrom(
 		"unknown-subtest",
 		"finished-attempt-existing",
 		"finished-attempt-unstarted",
@@ -1689,10 +1690,10 @@ type InvalidSubmitHistory = {
 	invalidKind: "unknown-subtest" | "not-started-row" | "finished-attempt-ongoing-row";
 };
 
-const invalidSubmitHistoryArb: fc.Arbitrary<InvalidSubmitHistory> = fc.record({
-	subtests: fc.array(rawSubtestArb, { minLength: 1, maxLength: 4 }),
-	startOffsetMinutes: fc.integer({ min: 0, max: 60 }),
-	invalidKind: fc.constantFrom("unknown-subtest", "not-started-row", "finished-attempt-ongoing-row"),
+const invalidSubmitHistoryArb: Arbitrary<InvalidSubmitHistory> = record({
+	subtests: array(rawSubtestArb, { minLength: 1, maxLength: 4 }),
+	startOffsetMinutes: integer({ min: 0, max: 60 }),
+	invalidKind: constantFrom("unknown-subtest", "not-started-row", "finished-attempt-ongoing-row"),
 });
 
 oracleProperty({
