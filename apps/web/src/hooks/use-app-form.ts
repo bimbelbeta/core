@@ -1,4 +1,3 @@
-import "@/lib/arktype-config";
 import { createFormHook } from "@tanstack/react-form";
 import {
 	CheckboxField,

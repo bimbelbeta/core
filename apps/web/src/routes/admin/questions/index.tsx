@@ -11,7 +11,7 @@ import {
 	AdminTableRoot,
 } from "@/components/admin/admin-table";
 import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
-import { prefetchTiptapEditor } from "@/components/tiptap/lazy-tiptap-editor";
+import { prefetchTiptapEditor } from "@/components/tiptap/prefetch-tiptap-editor";
 import { Button } from "@/components/ui/button";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";

@@ -8,7 +8,7 @@ import {
 	AdminRowLinkItem,
 } from "@/components/admin/admin-row-actions";
 import { AdminTableActionsCell, AdminTableCell, AdminTableRow } from "@/components/admin/admin-table";
-import { prefetchTiptapEditor } from "@/components/tiptap/lazy-tiptap-editor";
+import { prefetchTiptapEditor } from "@/components/tiptap/prefetch-tiptap-editor";
 import { TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
