@@ -263,6 +263,7 @@ export function createUniversityRepository(client: DbClient) {
 			return client
 				.select({
 					id: universityStudyProgram.id,
+					universityId: university.id,
 					studyProgramId: studyProgram.id,
 					name: university.name,
 					slug: university.slug,
@@ -468,6 +469,7 @@ export function createUniversityRepository(client: DbClient) {
 					tuition: universityStudyProgram.tuition,
 					capacity: universityStudyProgram.capacity,
 					accreditation: universityStudyProgram.accreditation,
+					averageScore: universityStudyProgram.averageScore,
 					year: programYearlyData.year,
 					averageGrade: programYearlyData.averageGrade,
 					passingGrade: programYearlyData.passingGrade,

@@ -33,3 +33,18 @@ export function getAverageScore(scores: { score: number }[], level: TryoutLevel)
 	if (scores.length === 0) return null;
 	return roundScore(scores.reduce((sum, { score }) => sum + score, 0) / scores.length, level);
 }
+
+const CLOSE_GAP_THRESHOLD = 50;
+
+export function getReadinessStatus(studentScore: number, targetScore: number) {
+	const gap = studentScore - targetScore;
+	if (gap >= 0) return "above" as const;
+	if (gap >= -CLOSE_GAP_THRESHOLD) return "close" as const;
+	return "below" as const;
+}
+
+export const READINESS_META = {
+	above: { label: "Di atas target", variant: "success" },
+	close: { label: "Mendekati", variant: "warning" },
+	below: { label: "Perlu peningkatan", variant: "secondary" },
+} as const;
