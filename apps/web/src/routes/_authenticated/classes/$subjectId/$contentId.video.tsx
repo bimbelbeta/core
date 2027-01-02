@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import YouTubePlayer from "@/components/shared/youtube-player";
+import { LazyYouTubePlayer } from "@/components/shared/lazy-youtube-player";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
@@ -51,7 +51,7 @@ function RouteComponent() {
 	return (
 		<div className="space-y-6">
 			<div className="aspect-video w-full">
-				<YouTubePlayer videoId={videoId} />
+				<LazyYouTubePlayer videoId={videoId} />
 			</div>
 
 			<Typography variant="page" as="h1">

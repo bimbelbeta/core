@@ -1,18 +1,28 @@
-import { ProductVariantSchema } from "@bimbelbeta/contract/common/enums";
-import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
+import { PRODUCT_VARIANTS } from "@bimbelbeta/contract/common/constants";
+import type { ProductVariant } from "@bimbelbeta/contract/common/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import { type } from "arktype";
+import type { PaginationSearch } from "@/lib/search-params";
+import {
+	parseOptionalBoolean,
+	parseOptionalEnum,
+	parseOptionalString,
+	parsePaginationSearch,
+} from "@/lib/search-params";
 import { ProductsListPage } from "./-components/products-list-page";
 
-const searchSchema = type({
-	"...": PaginationInputSchema,
-	"search?": "string",
-	"variant?": ProductVariantSchema,
-	"includeDeleted?": "boolean",
-});
+interface ProductsSearch extends PaginationSearch {
+	search?: string;
+	variant?: ProductVariant;
+	includeDeleted?: boolean;
+}
 
 export const Route = createFileRoute("/admin/_superadmin/products/")({
 	staticData: { breadcrumb: "Produk" },
 	component: ProductsListPage,
-	validateSearch: searchSchema,
+	validateSearch: (search: Record<string, unknown>): ProductsSearch => ({
+		...parsePaginationSearch(search),
+		search: parseOptionalString(search.search),
+		variant: parseOptionalEnum(PRODUCT_VARIANTS, search.variant),
+		includeDeleted: parseOptionalBoolean(search.includeDeleted),
+	}),
 });

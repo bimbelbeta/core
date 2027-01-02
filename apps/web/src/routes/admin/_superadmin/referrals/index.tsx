@@ -1,17 +1,21 @@
-import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
 import { createFileRoute } from "@tanstack/react-router";
-import { type } from "arktype";
+import type { PaginationSearch } from "@/lib/search-params";
+import { parseOptionalEnum, parseOptionalString, parsePaginationSearch } from "@/lib/search-params";
 import { ReferralListPage } from "./-components/referral-list-page";
-import { ReferralStatusSchema } from "./-utils";
+import { REFERRAL_STATUSES } from "./-utils";
+import type { ReferralStatus } from "./-utils";
 
-const searchSchema = type({
-	"...": PaginationInputSchema,
-	"search?": "string",
-	status: ReferralStatusSchema.optional(),
-});
+interface ReferralsSearch extends PaginationSearch {
+	search?: string;
+	status?: ReferralStatus;
+}
 
 export const Route = createFileRoute("/admin/_superadmin/referrals/")({
 	staticData: { breadcrumb: "Kode referal" },
 	component: ReferralListPage,
-	validateSearch: searchSchema,
+	validateSearch: (search: Record<string, unknown>): ReferralsSearch => ({
+		...parsePaginationSearch(search),
+		search: parseOptionalString(search.search),
+		status: parseOptionalEnum(REFERRAL_STATUSES, search.status),
+	}),
 });

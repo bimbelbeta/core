@@ -1,4 +1,4 @@
-import { ROLES } from "@bimbelbeta/contract/common/roles";
+import { ROLES } from "@bimbelbeta/contract/common/constants";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { loadRouteSession, requireRouteSession } from "@/lib/route-guards";
 

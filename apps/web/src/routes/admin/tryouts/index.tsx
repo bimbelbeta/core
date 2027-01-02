@@ -1,21 +1,36 @@
-import { SubjectCategorySchema, TryoutStatusSchema } from "@bimbelbeta/contract/common/enums";
-import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
+import { SUBJECT_CATEGORIES, TRYOUT_STATUSES } from "@bimbelbeta/contract/common/constants";
+import type { SubjectCategory, TryoutStatus } from "@bimbelbeta/contract/common/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import { type } from "arktype";
+import type { PaginationSearch } from "@/lib/search-params";
+import {
+	parseOptionalBoolean,
+	parseOptionalEnum,
+	parseOptionalString,
+	parsePaginationSearch,
+} from "@/lib/search-params";
 import { TryoutsListPage } from "./-components/tryouts-list-page";
 
-const searchSchema = type({
-	"...": PaginationInputSchema,
-	"search?": "string",
-	"category?": SubjectCategorySchema,
-	"status?": TryoutStatusSchema,
+const TRYOUT_SORTS = ["terbaru", "terlama"] as const;
+type TryoutSort = (typeof TRYOUT_SORTS)[number];
+
+interface TryoutsSearch extends PaginationSearch {
+	search?: string;
+	category?: SubjectCategory;
+	status?: TryoutStatus;
 	/** Opens the page with the create dialog showing. */
-	"create?": "boolean",
-	"sort?": "'terbaru' | 'terlama'",
-});
+	create?: boolean;
+	sort?: TryoutSort;
+}
 
 export const Route = createFileRoute("/admin/tryouts/")({
 	staticData: { breadcrumb: "Tryout" },
 	component: TryoutsListPage,
-	validateSearch: searchSchema,
+	validateSearch: (search: Record<string, unknown>): TryoutsSearch => ({
+		...parsePaginationSearch(search),
+		search: parseOptionalString(search.search),
+		category: parseOptionalEnum(SUBJECT_CATEGORIES, search.category),
+		status: parseOptionalEnum(TRYOUT_STATUSES, search.status),
+		create: parseOptionalBoolean(search.create),
+		sort: parseOptionalEnum(TRYOUT_SORTS, search.sort),
+	}),
 });

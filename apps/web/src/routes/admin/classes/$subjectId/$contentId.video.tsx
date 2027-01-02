@@ -3,8 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type } from "arktype";
 import { useRef, useState } from "react";
+import { LazyYouTubePlayer } from "@/components/shared/lazy-youtube-player";
 import { UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
-import YouTubePlayer from "@/components/shared/youtube-player";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,7 +36,7 @@ function VideoPreview({ url }: { url: string }) {
 			<Label>Pratinjau</Label>
 			{videoId ? (
 				<div className="aspect-video w-full overflow-hidden rounded-lg border">
-					<YouTubePlayer videoId={videoId} />
+					<LazyYouTubePlayer videoId={videoId} />
 				</div>
 			) : (
 				<div className="border-muted-foreground/30 bg-muted/50 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed">

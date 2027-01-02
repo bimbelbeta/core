@@ -3,7 +3,7 @@ import { notFound } from "@tanstack/react-router";
 import { AdminDeleteConfirm } from "@/components/admin/admin-row-actions";
 import { ErrorState } from "@/components/shared/error-state";
 import Loader from "@/components/shared/loader";
-import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
+import { LazyTiptapEditor } from "@/components/tiptap/lazy-tiptap-editor";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { useFieldContext } from "@/lib/form-context";
@@ -77,7 +77,7 @@ export function ContentEditorField({
 	const field = useFieldContext<Record<string, unknown>>();
 	return (
 		<div className="space-y-2">
-			<TiptapSimpleEditor
+			<LazyTiptapEditor
 				label={label}
 				content={field.state.value}
 				onChange={field.handleChange}

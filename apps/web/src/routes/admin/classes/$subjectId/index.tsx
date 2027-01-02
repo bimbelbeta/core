@@ -1,5 +1,4 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useState } from "react";
 import {
 	AdminBackLink,
@@ -15,19 +14,18 @@ import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
+import { parseOptionalString } from "@/lib/search-params";
 import { CreateContentDialog, DeleteContentDialog, EditContentDialog } from "../-components/content-dialogs";
 import { ContentRowSkeleton, ContentsList } from "../-components/contents-list";
 import { useReorderContents } from "../-hooks/use-reorder-contents";
 import { useSubjectContents } from "../-hooks/use-subject-contents";
 
-const searchSchema = type({
-	"q?": "string",
-	"after?": "string",
-});
-
 export const Route = createFileRoute("/admin/classes/$subjectId/")({
 	staticData: { breadcrumb: "Detail kelas", breadcrumbParent: { label: "Kelas", to: "/admin/classes" } },
-	validateSearch: searchSchema,
+	validateSearch: (search: Record<string, unknown>): { q?: string; after?: string } => ({
+		q: parseOptionalString(search.q),
+		after: parseOptionalString(search.after),
+	}),
 	remountDeps: ({ params }) => params,
 	component: RouteComponent,
 });

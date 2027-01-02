@@ -1,4 +1,4 @@
-import { ROLES } from "@bimbelbeta/contract/common/roles";
+import { ROLES } from "@bimbelbeta/contract/common/constants";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AdminBreadcrumb } from "@/components/admin/admin-breadcrumb";
 import { AdminCommandPalette } from "@/components/admin/admin-command-palette";

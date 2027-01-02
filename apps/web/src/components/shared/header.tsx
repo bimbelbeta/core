@@ -1,11 +1,15 @@
-import { ROLES } from "@bimbelbeta/contract/common/roles";
-import { ListIcon, XIcon } from "@phosphor-icons/react";
+import { ROLES } from "@bimbelbeta/contract/common/constants";
+import { ListIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
-import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
+
+const LazyHeaderMobileSheet = lazy(() => import("./header-mobile-sheet"));
+const prefetchMobileSheet = () => {
+	void import("./header-mobile-sheet");
+};
 
 const navSections = [
 	{ label: "Fitur", href: "#features" },
@@ -17,6 +21,7 @@ const navSections = [
 export default function Header() {
 	const session = authClient.useSession();
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+	const [hasOpenedMenu, setHasOpenedMenu] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 
 	useEffect(() => {
@@ -37,7 +42,10 @@ export default function Header() {
 				{ label: "Daftar", to: "/register" },
 				{ label: "Masuk", to: "/login" },
 			] as const);
-	const closeMenu = () => setMobileMenuOpen(false);
+	const openMenu = () => {
+		setHasOpenedMenu(true);
+		setMobileMenuOpen(true);
+	};
 
 	return (
 		<header
@@ -70,54 +78,25 @@ export default function Header() {
 					size="icon-sm"
 					aria-label="Buka menu"
 					className="hit-area-1 md:hidden"
-					onClick={() => setMobileMenuOpen(true)}
+					onMouseEnter={prefetchMobileSheet}
+					onFocus={prefetchMobileSheet}
+					onTouchStart={prefetchMobileSheet}
+					onClick={openMenu}
 				>
 					<ListIcon className="size-6" />
 				</Button>
 			</div>
 
-			<Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen} side="right">
-				<SheetContent showCloseButton={false} className="flex flex-col">
-					<div className="flex items-center justify-between">
-						<SheetTitle render={<Link to="/" onClick={closeMenu} />}>
-							<span className="text-xl leading-none font-bold">
-								<span className="text-secondary-900">Bimbel</span>
-								<span className="text-tertiary-1000">Beta</span>
-							</span>
-						</SheetTitle>
-						<Button variant="ghost" size="icon-sm" aria-label="Tutup menu" className="hit-area-1" onClick={closeMenu}>
-							<XIcon className="size-6" />
-						</Button>
-					</div>
-
-					<nav aria-label="Navigasi halaman" className="mt-4 flex flex-col gap-1">
-						{navSections.map((item) => (
-							<a
-								key={item.href}
-								href={item.href}
-								onClick={closeMenu}
-								className="text-secondary-900 hover:bg-muted active:bg-muted transition-press flex min-h-11 items-center rounded-lg px-3 py-2.5 text-base font-medium duration-150 ease-(--ease-out) active:scale-99 motion-reduce:transition-none"
-							>
-								{item.label}
-							</a>
-						))}
-					</nav>
-
-					<div className="mt-auto flex flex-col gap-2.5 border-t pt-5">
-						{actions.map((action, i) => (
-							<Button
-								key={action.to}
-								variant={i === 0 ? "default" : "outline-subtle"}
-								size="xl"
-								className="w-full"
-								render={<Link to={action.to} onClick={closeMenu} />}
-							>
-								{action.label}
-							</Button>
-						))}
-					</div>
-				</SheetContent>
-			</Sheet>
+			{hasOpenedMenu && (
+				<Suspense fallback={null}>
+					<LazyHeaderMobileSheet
+						open={mobileMenuOpen}
+						onOpenChange={setMobileMenuOpen}
+						navSections={navSections}
+						actions={actions}
+					/>
+				</Suspense>
+			)}
 		</header>
 	);
 }

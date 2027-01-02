@@ -1,27 +1,25 @@
 import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useState } from "react";
 import { AdminBackLink, AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { orpc } from "@/lib/orpc";
+import { parseOptionalNumber } from "@/lib/search-params";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { QuestionDetail } from "./-components/question-detail";
 import { QuestionForm } from "./-components/question-form";
-
-const searchSchema = type({
-	"tryoutId?": "number",
-	"subtestId?": "number",
-});
 
 export const Route = createFileRoute("/admin/questions/$questionId")({
 	staticData: {
 		breadcrumb: "Detail soal",
 		breadcrumbParent: { label: "Bank soal", to: "/admin/questions" },
 	},
-	validateSearch: searchSchema,
+	validateSearch: (search: Record<string, unknown>): { tryoutId?: number; subtestId?: number } => ({
+		tryoutId: parseOptionalNumber(search.tryoutId),
+		subtestId: parseOptionalNumber(search.subtestId),
+	}),
 	remountDeps: ({ params }) => params,
 	component: QuestionDetailPage,
 });

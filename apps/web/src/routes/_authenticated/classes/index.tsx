@@ -1,7 +1,6 @@
-import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
+import { SUBJECT_CATEGORIES } from "@bimbelbeta/contract/common/constants";
+import type { SubjectCategory } from "@bimbelbeta/contract/common/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import { type } from "arktype";
 import type { SubjectFilter } from "@/components/classes/classes-types";
 import { SubjectCardSkeleton } from "@/components/classes/subject-card";
 import { SubjectFilters } from "@/components/classes/subject-filters";
@@ -13,17 +12,18 @@ import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subject-list";
+import { parseOptionalEnum, parseOptionalString } from "@/lib/search-params";
 import { createMeta } from "@/lib/seo-utils";
 
-const searchSchema = type({
-	"q?": "string",
-	"category?": SubjectCategorySchema,
-});
+type ClassesSearch = {
+	q?: string;
+	category?: SubjectCategory;
+};
 
 export const Route = createFileRoute("/_authenticated/classes/")({
-	validateSearch: (search): typeof searchSchema.infer => ({
-		q: typeof search.q === "string" ? search.q : undefined,
-		category: SubjectCategorySchema.allows(search.category) ? search.category : undefined,
+	validateSearch: (search: Record<string, unknown>): ClassesSearch => ({
+		q: parseOptionalString(search.q),
+		category: parseOptionalEnum(SUBJECT_CATEGORIES, search.category),
 	}),
 	head: () => ({
 		meta: createMeta({

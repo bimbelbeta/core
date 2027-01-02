@@ -1,6 +1,7 @@
 import type { TryoutLevel } from "@bimbelbeta/contract/common/enums";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { prefetchTryoutTab } from "./lazy-tryout-tabs";
 
 const TRYOUT_TABS = [
 	{ value: "guideline", label: "Guideline", utbkOnly: false },
@@ -22,6 +23,8 @@ export function TryoutTabs({ level, activeTab }: { level: TryoutLevel; activeTab
 						key={tab.value}
 						variant={tab.value === activeTab ? "default" : "choice"}
 						aria-current={tab.value === activeTab ? "page" : undefined}
+						onMouseEnter={() => prefetchTryoutTab(tab.value)}
+						onFocus={() => prefetchTryoutTab(tab.value)}
 						render={<Link to="/tryout" search={{ level, tab: tab.value }} resetScroll={false} />}
 					>
 						{tab.label}

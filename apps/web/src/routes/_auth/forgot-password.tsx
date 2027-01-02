@@ -7,18 +7,17 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/error-message";
+import { parseOptionalEmail } from "@/lib/search-params";
 import { createMeta } from "@/lib/seo-utils";
 import { AuthEmailField } from "./-components/auth-form-field";
 import { AuthAlternateLink, AuthCard, AuthShell } from "./-components/auth-shell";
 
-const resetPasswordSearchSchema = type({
-	email: "string.email?",
-});
-
 const HIGHLIGHTS = ["Masukkan email terdaftar", "Cek link reset di emailmu", "Buat password baru"];
 
 export const Route = createFileRoute("/_auth/forgot-password")({
-	validateSearch: resetPasswordSearchSchema,
+	validateSearch: (search: Record<string, unknown>): { email?: string } => ({
+		email: parseOptionalEmail(search.email),
+	}),
 	head: () => ({
 		meta: createMeta({
 			title: "Lupa password",
