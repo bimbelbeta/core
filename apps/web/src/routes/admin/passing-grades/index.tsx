@@ -1,7 +1,5 @@
-import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useState } from "react";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import {
@@ -35,18 +33,23 @@ import { useListSearch } from "@/hooks/use-list-search";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
+import type { PaginationSearchParams } from "@/lib/search-params";
+import { parseOptionalBoolean, parseOptionalString, parsePaginationSearch } from "@/lib/search-params";
 import { AddUniversityDialog } from "./-components/add-university-dialog";
 
-const searchSchema = type({
-	"...": PaginationInputSchema,
-	"search?": "string",
-	"isActive?": "boolean",
-});
+interface PassingGradesSearchParams extends PaginationSearchParams {
+	search?: string;
+	isActive?: boolean;
+}
 
 export const Route = createFileRoute("/admin/passing-grades/")({
 	staticData: { breadcrumb: "Passing grade" },
 	component: RouteComponent,
-	validateSearch: searchSchema,
+	validateSearch: (rawSearch: Record<string, unknown>): PassingGradesSearchParams => ({
+		...parsePaginationSearch(rawSearch),
+		search: parseOptionalString(rawSearch.search),
+		isActive: parseOptionalBoolean(rawSearch.isActive),
+	}),
 });
 
 function RouteComponent() {

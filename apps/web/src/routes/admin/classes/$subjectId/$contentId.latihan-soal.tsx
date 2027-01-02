@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useState } from "react";
 import { AdminQuestionList } from "@/components/admin/question-list";
 import { AdminQuestionPickerDialog } from "@/components/admin/question-picker-dialog";
@@ -10,13 +9,16 @@ import { Card } from "@/components/ui/card";
 import { openInDialog } from "@/lib/open-in-dialog";
 import { orpc } from "@/lib/orpc";
 import { saveStatusMeta } from "@/lib/save-status";
+import { parseOptionalNumber } from "@/lib/search-params";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { AdminContentDeleteDialog, AdminContentEditorActions } from "../-components/content-editor-header";
 import { QuestionDialog } from "../../questions/-components/question-dialog";
 
 export const Route = createFileRoute("/admin/classes/$subjectId/$contentId/latihan-soal")({
 	staticData: { breadcrumb: "Latihan soal" },
-	validateSearch: type({ "question?": "number" }),
+	validateSearch: (search: Record<string, unknown>): { question?: number } => ({
+		question: parseOptionalNumber(search.question),
+	}),
 	component: RouteComponent,
 });
 
@@ -26,7 +28,7 @@ function RouteComponent() {
 	const { question } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const queryClient = useQueryClient();
-	const [pickerOpen, setPickerOpen] = useState(false);
+	const [isPickerOpen, setIsPickerOpen] = useState(false);
 
 	const listOptions = orpc.admin.content.listPracticeQuestions.queryOptions({ input: { id: contentId } });
 	const practiceQuestions = useQuery(listOptions);
@@ -96,7 +98,7 @@ function RouteComponent() {
 							await clearMutation.mutateAsync({ id: contentId });
 						}}
 					/>
-					<Button variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
+					<Button variant="outline" size="xs" onClick={() => setIsPickerOpen(true)}>
 						Tambah soal
 					</Button>
 				</AdminContentEditorActions>
@@ -107,7 +109,7 @@ function RouteComponent() {
 				owner="konten"
 				isPending={practiceQuestions.isPending}
 				emptyAction={
-					<Button size="xs" onClick={() => setPickerOpen(true)}>
+					<Button size="xs" onClick={() => setIsPickerOpen(true)}>
 						Tambah soal
 					</Button>
 				}
@@ -142,8 +144,8 @@ function RouteComponent() {
 			/>
 
 			<AdminQuestionPickerDialog
-				open={pickerOpen}
-				onOpenChange={setPickerOpen}
+				open={isPickerOpen}
+				onOpenChange={setIsPickerOpen}
 				title="Tambah latihan soal"
 				attachedIds={questions.map((question) => question.questionId)}
 				onAttach={async (questionId) => {

@@ -62,8 +62,8 @@ export function EditRoleDialog({ userId, userName, currentRole, open, onOpenChan
 					<AdminFieldRow label="Role" htmlFor="edit-role">
 						<Select
 							value={role}
-							onValueChange={(val) => {
-								if (isValidRole(val)) setRole(val);
+							onValueChange={(selectedRole) => {
+								if (isValidRole(selectedRole)) setRole(selectedRole);
 							}}
 						>
 							<SelectTrigger id="edit-role" className="w-full">

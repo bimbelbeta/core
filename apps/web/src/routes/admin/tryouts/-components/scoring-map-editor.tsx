@@ -25,7 +25,7 @@ export function ScoringMapEditor({
 	onSaveSuccess,
 }: ScoringMapEditorProps) {
 	const [scoreError, setScoreError] = useState<string>();
-	const [scores, setScores] = useState<Record<string, string>>(() =>
+	const [scoreInputByCorrectCount, setScoreInputByCorrectCount] = useState<Record<string, string>>(() =>
 		Object.fromEntries(Object.entries(initialScoringMap ?? {}).map(([key, score]) => [key, String(score)])),
 	);
 	const [isPasteDialogOpen, setIsPasteDialogOpen] = useState(false);
@@ -39,17 +39,19 @@ export function ScoringMapEditor({
 
 	const scoreKeys = Array.from({ length: questionCount }, (_, i) => String(i + 1));
 	const hasChanges = () =>
-		scoreKeys.some((key) => (scores[key]?.trim() ?? "") !== (initialScoringMap?.[key]?.toString() ?? ""));
+		scoreKeys.some(
+			(key) => (scoreInputByCorrectCount[key]?.trim() ?? "") !== (initialScoringMap?.[key]?.toString() ?? ""),
+		);
 
 	const linearScore = (correctCount: number) => Math.round((correctCount / questionCount) * MAX_SCORE);
 
 	const effectiveScore = (key: string) => {
-		const value = scores[key]?.trim();
+		const value = scoreInputByCorrectCount[key]?.trim();
 		return value ? Number(value) : linearScore(Number(key));
 	};
 
 	const handleScoreChange = (key: string, value: string) => {
-		setScores((prev) => ({ ...prev, [key]: value }));
+		setScoreInputByCorrectCount((currentScores) => ({ ...currentScores, [key]: value }));
 		setScoreError(undefined);
 	};
 
@@ -59,7 +61,7 @@ export function ScoringMapEditor({
 			const key = String(i);
 			newScores[key] = pastedScores[i - 1] ?? "";
 		}
-		setScores(newScores);
+		setScoreInputByCorrectCount(newScores);
 		setScoreError(undefined);
 		setIsPasteDialogOpen(false);
 	};
@@ -69,7 +71,7 @@ export function ScoringMapEditor({
 		const invalidKeys: string[] = [];
 
 		for (const key of scoreKeys) {
-			const value = scores[key] ?? "";
+			const value = scoreInputByCorrectCount[key] ?? "";
 			const trimmed = value.trim();
 			if (trimmed === "") continue;
 
@@ -109,11 +111,11 @@ export function ScoringMapEditor({
 		for (let i = 1; i <= questionCount; i++) {
 			empty[String(i)] = "";
 		}
-		setScores(empty);
+		setScoreInputByCorrectCount(empty);
 		setScoreError(undefined);
 	};
 
-	const hasAnyScore = scoreKeys.some((key) => scores[key]?.trim());
+	const hasAnyScore = scoreKeys.some((key) => scoreInputByCorrectCount[key]?.trim());
 
 	if (questionCount === 0) {
 		return (
@@ -148,18 +150,18 @@ export function ScoringMapEditor({
 
 				<div className="grid-cols-auto-fit-24 grid gap-2 tabular-nums">
 					{scoreKeys.map((key) => {
-						const num = Number(key);
+						const correctCount = Number(key);
 						return (
 							<InputGroup key={key} className="h-8">
-								<InputGroupAddon>{num}</InputGroupAddon>
+								<InputGroupAddon>{correctCount}</InputGroupAddon>
 								<InputGroupInput
 									type="number"
 									min="0"
 									max={MAX_SCORE}
-									value={scores[key] ?? ""}
+									value={scoreInputByCorrectCount[key] ?? ""}
 									onChange={(event) => handleScoreChange(key, event.target.value)}
-									placeholder={String(linearScore(num))}
-									aria-label={`Skor untuk ${num} jawaban benar`}
+									placeholder={String(linearScore(correctCount))}
+									aria-label={`Skor untuk ${correctCount} jawaban benar`}
 									className="h-8"
 								/>
 							</InputGroup>

@@ -3,7 +3,8 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { adminTableState } from "@/components/admin/admin-table-state";
 import { useListSearch } from "@/hooks/use-list-search";
 import { orpc } from "@/lib/orpc";
-import { ReferralStatusSchema } from "../-utils";
+import { parseOptionalEnum } from "@/lib/search-params";
+import { REFERRAL_STATUSES } from "../-utils";
 
 export function useReferralsList() {
 	const queryClient = useQueryClient();
@@ -33,8 +34,7 @@ export function useReferralsList() {
 	);
 
 	const handleSearch = (value: string) => setFilter("search", value);
-	const handleStatusChange = (value: string) =>
-		setFilter("status", ReferralStatusSchema.allows(value) ? value : undefined);
+	const handleStatusChange = (value: string) => setFilter("status", parseOptionalEnum(REFERRAL_STATUSES, value));
 
 	const handleToggleStatus = (codeId: string, status: boolean) => toggleStatusMutation.mutate({ codeId, status });
 	const toggleError =

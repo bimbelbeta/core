@@ -1,4 +1,3 @@
-import "./lib/arktype-config";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import ErrorComponent from "./components/shared/error";

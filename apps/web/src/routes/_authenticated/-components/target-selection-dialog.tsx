@@ -53,17 +53,17 @@ export function TargetSelectionDialog({ open: controlledOpen, onOpenChange }: Ta
 	);
 	const recentlyDismissed =
 		dismissedAt !== null && now - new Date(dismissedAt).getTime() < TIME_ELAPSED_BEFORE_SHOWING_AGAIN;
-	const [closed, setClosed] = useState(false);
+	const [isDismissed, setIsDismissed] = useState(false);
 
 	const isControlled = controlledOpen !== undefined;
-	const open = isControlled ? controlledOpen : !!data && !data.studyProgram && !recentlyDismissed && !closed;
+	const open = isControlled ? controlledOpen : !!data && !data.studyProgram && !recentlyDismissed && !isDismissed;
 
 	const dismiss = () => {
 		if (isControlled) {
 			onOpenChange?.(false);
 			return;
 		}
-		setClosed(true);
+		setIsDismissed(true);
 		saveToStorage(`target-dialog-dismissed-${userKey}`, new Date().toISOString());
 	};
 
@@ -72,7 +72,7 @@ export function TargetSelectionDialog({ open: controlledOpen, onOpenChange }: Ta
 			onOpenChange?.(false);
 			return;
 		}
-		setClosed(true);
+		setIsDismissed(true);
 	};
 
 	const hasExistingTarget = Boolean(data?.university && data?.studyProgram);
@@ -179,7 +179,7 @@ export function TargetSelectionForm({
 										universityId={universityId}
 										name={field.name}
 										value={field.state.value}
-										onChange={(val) => field.handleChange(val)}
+										onChange={(selectedValue) => field.handleChange(selectedValue)}
 									/>
 								)}
 							</form.Field>

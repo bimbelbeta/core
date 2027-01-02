@@ -25,16 +25,16 @@ const universitySchema = type({
 });
 
 export function EditUniversityDialog({ universityId }: { universityId: number }) {
-	const [open, setOpen] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
+		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogTrigger render={<Button size="xs" variant="outline" />}>Edit universitas</DialogTrigger>
 			<DialogContent size="lg" aria-describedby={undefined}>
 				<DialogHeader>
 					<DialogTitle>Edit universitas</DialogTitle>
 				</DialogHeader>
-				<EditUniversityForm universityId={universityId} onSuccess={() => setOpen(false)} />
+				<EditUniversityForm universityId={universityId} onSuccess={() => setIsOpen(false)} />
 			</DialogContent>
 		</Dialog>
 	);

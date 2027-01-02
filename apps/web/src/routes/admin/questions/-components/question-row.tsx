@@ -8,6 +8,7 @@ import {
 	AdminRowLinkItem,
 } from "@/components/admin/admin-row-actions";
 import { AdminTableActionsCell, AdminTableCell, AdminTableRow } from "@/components/admin/admin-table";
+import { prefetchTiptapEditor } from "@/components/tiptap/prefetch-tiptap-editor";
 import { TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
 import { Badge } from "@/components/ui/badge";
 import { tableRowLinkClass } from "@/components/ui/table-row-link-class";
@@ -22,7 +23,7 @@ type QuestionListItem = BodyOutputs["admin"]["tryout"]["questions"]["list"]["ite
 
 export function QuestionRow({ question }: { question: QuestionListItem }) {
 	const queryClient = useQueryClient();
-	const [deleteOpen, setDeleteOpen] = useState(false);
+	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
 	const deleteMutation = useMutation(
 		orpc.admin.tryout.questions.remove.mutationOptions({
@@ -43,6 +44,8 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 						<Link
 							to="/admin/questions/$questionId"
 							params={{ questionId: question.id.toString() }}
+							onMouseEnter={prefetchTiptapEditor}
+							onFocus={prefetchTiptapEditor}
 							className={cn(tableRowLinkClass, "line-clamp-2")}
 						>
 							<TiptapTextPreview content={question.content} fallback="(Konten kosong)" />
@@ -71,15 +74,22 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 			<AdminTableActionsCell>
 				<AdminRowActions label={`Aksi untuk soal ${question.id}`}>
 					<AdminRowLinkItem
-						render={<Link to="/admin/questions/$questionId" params={{ questionId: question.id.toString() }} />}
+						render={
+							<Link
+								to="/admin/questions/$questionId"
+								params={{ questionId: question.id.toString() }}
+								onMouseEnter={prefetchTiptapEditor}
+								onFocus={prefetchTiptapEditor}
+							/>
+						}
 					>
 						Buka soal
 					</AdminRowLinkItem>
-					<AdminRowDeleteItem onSelect={() => setDeleteOpen(true)}>Hapus soal</AdminRowDeleteItem>
+					<AdminRowDeleteItem onSelect={() => setIsDeleteDialogOpen(true)}>Hapus soal</AdminRowDeleteItem>
 				</AdminRowActions>
 				<AdminDeleteConfirm
-					open={deleteOpen}
-					onOpenChange={setDeleteOpen}
+					open={isDeleteDialogOpen}
+					onOpenChange={setIsDeleteDialogOpen}
 					title={`Hapus soal #${question.id}?`}
 					description="Soal ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
 					confirmLabel="Hapus soal"

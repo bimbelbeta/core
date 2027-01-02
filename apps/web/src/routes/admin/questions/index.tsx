@@ -1,7 +1,6 @@
-import { QuestionTypeSchema, SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import { PaginationInputSchema } from "@bimbelbeta/contract/common/pagination";
+import { QUESTION_TYPES, SUBJECT_CATEGORIES } from "@bimbelbeta/contract/common/constants";
+import type { QuestionType, SubjectCategory } from "@bimbelbeta/contract/common/constants";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { type } from "arktype";
 import { AdminPageContent, AdminPageHeader, AdminPageRoot } from "@/components/admin/admin-page";
 import {
 	AdminTable,
@@ -12,26 +11,34 @@ import {
 	AdminTableRoot,
 } from "@/components/admin/admin-table";
 import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
+import { prefetchTiptapEditor } from "@/components/tiptap/prefetch-tiptap-editor";
 import { Button } from "@/components/ui/button";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
+import type { PaginationSearchParams } from "@/lib/search-params";
+import { parseOptionalEnum, parseOptionalString, parsePaginationSearch } from "@/lib/search-params";
 import { QuestionRow } from "./-components/question-row";
 import { useQuestionsSearch } from "./-hooks/use-questions-search";
 
-const searchSchema = type({
-	"...": PaginationInputSchema,
-	"search?": "string",
-	"type?": QuestionTypeSchema,
-	"category?": SubjectCategorySchema,
-	"tag?": "string",
-});
+interface QuestionsSearchParams extends PaginationSearchParams {
+	search?: string;
+	type?: QuestionType;
+	category?: SubjectCategory;
+	tag?: string;
+}
 
 export const Route = createFileRoute("/admin/questions/")({
 	staticData: { breadcrumb: "Bank soal" },
 	component: QuestionsListPage,
-	validateSearch: searchSchema,
+	validateSearch: (rawSearch: Record<string, unknown>): QuestionsSearchParams => ({
+		...parsePaginationSearch(rawSearch),
+		search: parseOptionalString(rawSearch.search),
+		type: parseOptionalEnum(QUESTION_TYPES, rawSearch.type),
+		category: parseOptionalEnum(SUBJECT_CATEGORIES, rawSearch.category),
+		tag: parseOptionalString(rawSearch.tag),
+	}),
 });
 
 function QuestionsListPage() {
@@ -54,7 +61,12 @@ function QuestionsListPage() {
 		<AdminPageRoot>
 			<AdminPageHeader
 				actions={
-					<Button size="xs" render={<Link to="/admin/questions/create" />}>
+					<Button
+						size="xs"
+						render={
+							<Link to="/admin/questions/create" onMouseEnter={prefetchTiptapEditor} onFocus={prefetchTiptapEditor} />
+						}
+					>
 						Tambah soal
 					</Button>
 				}

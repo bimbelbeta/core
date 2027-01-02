@@ -11,7 +11,7 @@ interface TryoutStatusSelectProps {
 
 export function TryoutStatusSelect({ id, value, onChange }: TryoutStatusSelectProps) {
 	return (
-		<Select value={value} onValueChange={(val) => onChange(TryoutStatusSchema.assert(val))}>
+		<Select value={value} onValueChange={(nextStatus) => onChange(TryoutStatusSchema.assert(nextStatus))}>
 			<SelectTrigger id={id} className="w-full">
 				<SelectValue placeholder="Pilih status">
 					<AdminStatusLabel status={value} />

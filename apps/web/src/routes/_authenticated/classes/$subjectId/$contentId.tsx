@@ -1,30 +1,27 @@
-import { SubjectCategorySchema } from "@bimbelbeta/contract/common/enums";
-import type { SubjectCategory } from "@bimbelbeta/contract/common/enums";
+import { SUBJECT_CATEGORIES } from "@bimbelbeta/contract/common/constants";
+import type { SubjectCategory } from "@bimbelbeta/contract/common/constants";
 import { isDefinedError } from "@orpc/client";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useEffect, useState } from "react";
 import { PremiumGateModal } from "@/components/premium/premium-gate-modal";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { orpc } from "@/lib/orpc";
+import { parseOptionalEnum } from "@/lib/search-params";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
-type ContentSearch = {
+type ContentSearchParams = {
 	from?: "dashboard";
 	category?: SubjectCategory;
 };
 
-const validateSearch = (search: Record<string, unknown>): ContentSearch => {
-	const parsedCategory = SubjectCategorySchema(search.category);
-	return {
-		from: search.from === "dashboard" ? "dashboard" : undefined,
-		category: parsedCategory instanceof type.errors ? undefined : parsedCategory,
-	};
-};
+const validateSearch = (rawSearch: Record<string, unknown>): ContentSearchParams => ({
+	from: rawSearch.from === "dashboard" ? "dashboard" : undefined,
+	category: parseOptionalEnum(SUBJECT_CATEGORIES, rawSearch.category),
+});
 
 export const Route = createFileRoute("/_authenticated/classes/$subjectId/$contentId")({
 	validateSearch,
@@ -75,20 +72,20 @@ function RouteComponent() {
 	const contentId = parseRouteParamToNumber(rawContentId);
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
-	const [premiumModalDismissed, setPremiumModalDismissed] = useState(false);
+	const [isPremiumModalDismissed, setIsPremiumModalDismissed] = useState(false);
 
 	const content = useQuery(orpc.subject.findContent.queryOptions({ input: { contentId } }));
 
 	useTrackContentView(contentId, Boolean(content.data));
 
 	const isForbiddenError = isDefinedError(content.error) && content.error.code === "FORBIDDEN";
-	const showPremiumModal = isForbiddenError && !premiumModalDismissed;
+	const showPremiumModal = isForbiddenError && !isPremiumModalDismissed;
 	const backToDashboard = from === "dashboard";
 	const subjectSearch = category ? { category } : undefined;
 	const preservedSearch = from || category ? { from, category } : undefined;
 
 	const handlePremiumModalClose = () => {
-		setPremiumModalDismissed(true);
+		setIsPremiumModalDismissed(true);
 		if (backToDashboard) {
 			void navigate({ to: "/dashboard" });
 			return;

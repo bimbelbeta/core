@@ -4,7 +4,7 @@ import { type } from "arktype";
 import { useRef, useState } from "react";
 import { AdminSection } from "@/components/admin/admin-page";
 import { UnsavedChangesDialog, UnsavedChangesGuard } from "@/components/shared/unsaved-changes-dialog";
-import TiptapSimpleEditor from "@/components/tiptap/tiptap-simple-editor";
+import { LazyTiptapEditor } from "@/components/tiptap/lazy-tiptap-editor";
 import { ActionError } from "@/components/ui/action-error";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -371,7 +371,7 @@ export function QuestionForm({
 							>
 								{(field) => (
 									<>
-										<TiptapSimpleEditor
+										<LazyTiptapEditor
 											label="Konten soal"
 											content={field.state.value}
 											onUploadingChange={setIsContentUploading}
@@ -421,7 +421,7 @@ export function QuestionForm({
 						<AdminSection title="Pembahasan" description="Tampil untuk peserta setelah soal selesai.">
 							<form.Field name="discussion">
 								{(field) => (
-									<TiptapSimpleEditor
+									<LazyTiptapEditor
 										label="Pembahasan"
 										showUploadInfo={false}
 										content={field.state.value}

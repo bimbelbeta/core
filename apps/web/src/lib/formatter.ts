@@ -8,9 +8,9 @@ const countFormatter = new Intl.NumberFormat("id-ID");
 const scoreFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
 
 export function formatRupiah(value: number | string) {
-	const num = typeof value === "string" ? Number.parseFloat(value) : value;
-	if (!Number.isFinite(num)) return "Rp0";
-	return rupiahFormatter.format(num).replaceAll(/\s/g, "");
+	const amount = typeof value === "string" ? Number.parseFloat(value) : value;
+	if (!Number.isFinite(amount)) return "Rp0";
+	return rupiahFormatter.format(amount).replaceAll(/\s/g, "");
 }
 
 export function formatCount(value: number) {

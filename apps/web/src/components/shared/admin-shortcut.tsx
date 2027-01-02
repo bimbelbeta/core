@@ -1,4 +1,4 @@
-import { ROLES } from "@bimbelbeta/contract/common/roles";
+import { ROLES } from "@bimbelbeta/contract/common/constants";
 import { ArrowUpRightIcon, ShieldStarIcon } from "@phosphor-icons/react";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";

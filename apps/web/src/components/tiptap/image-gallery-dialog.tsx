@@ -68,17 +68,17 @@ function ImageGalleryGrid({ search, onPick }: { search: string; onPick: (url: st
 }
 
 export function ImageGalleryDialog({ editor }: { editor: Editor }) {
-	const [open, setOpen] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 	const [search, setSearch] = useState("");
 
 	const handlePick = (url: string) => {
 		editor.chain().focus().setImage({ src: url }).run();
-		setOpen(false);
+		setIsOpen(false);
 		setSearch("");
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
+		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<ToolbarButton render={<DialogTrigger />} aria-label={LABEL} title={LABEL}>
 				<ImagesIcon />
 			</ToolbarButton>
@@ -94,7 +94,7 @@ export function ImageGalleryDialog({ editor }: { editor: Editor }) {
 						placeholder="Cari soal atau URL"
 						className="shrink-0"
 					/>
-					{open && <ImageGalleryGrid search={search.trim()} onPick={handlePick} />}
+					{isOpen && <ImageGalleryGrid search={search.trim()} onPick={handlePick} />}
 				</DialogBody>
 			</DialogContent>
 		</Dialog>

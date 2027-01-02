@@ -74,6 +74,10 @@ See `docs/adr/0001-feature-sliced-api-layers.md` and `docs/adr/0003-fixed-file-n
 - **Dependencies**: a repository is named after its type in camelCase (`UserRepository` → `userRepository`) everywhere it is injected, destructured, or bound to a transaction. A transaction callback reuses that name: `transaction(async (userRepository) => …)`
 - **Services**: `export function create<Feature>Service({ userRepository, … }: <Feature>ServiceDependencies)`; methods are verb + noun (`getTryouts`, `createProduct`, `startTryout`), using `get` for reads
 - Router handler names and contract keys follow the oRPC contract; renaming them is an API change
+- **State unions**: `<Domain><Subject>State` tagged with `kind` using domain-specific names (`UniversityDialogState`, `QuestionAttachState`, `ReferralRedemptionState`); every variant is an object (`{ kind: "attaching" } | { kind: "failed"; error: unknown }`), paired with a descriptive state variable (`activeDialog`, `redemptionState`)
+- **Maps & records**: `<value>By<Key>` (`attachStatusByQuestionId`, `draftByQuestionId`), never a singular noun for a `Record` or `Map`
+- **Booleans**: `is…` / `has…` / `can…` / `should…` / `show…` (`isMobileMenuOpen`, `hasOpenedMobileMenu`, `isConfirmHostRequested`)
+- **Props, options & search params**: `<ComponentName>Props`, `<Feature><Action>Options`, `<Route>SearchParams` (`PaginationSearchParams`, `TryoutSearchParams`). Spell out domain nouns (`currentState`, `redemptionResult`, `allowedValues`, `rawValue`, `previewedQuestionId`) instead of abbreviations (`prev`, `res`, `val`) or generic placeholders (`item`, `data`)
 
 ### Error Messages
 

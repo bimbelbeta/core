@@ -70,7 +70,7 @@ function SignUpForm() {
 	});
 	const queryClient = useQueryClient();
 	const [error, setError] = useState<string | null>(null);
-	const [submitted, setSubmitted] = useState(false);
+	const [hasSubmitted, setHasSubmitted] = useState(false);
 
 	const form = useForm({
 		defaultValues: {
@@ -81,7 +81,7 @@ function SignUpForm() {
 		},
 		onSubmit: async ({ value }) => {
 			setError(null);
-			setSubmitted(true);
+			setHasSubmitted(true);
 			try {
 				await authClient.signUp.email(
 					{
@@ -95,13 +95,13 @@ function SignUpForm() {
 							void navigate({ to: "/dashboard" });
 						},
 						onError: (ctx) => {
-							setSubmitted(false);
+							setHasSubmitted(false);
 							setError(getAuthErrorMessage(ctx.error));
 						},
 					},
 				);
 			} catch {
-				setSubmitted(false);
+				setHasSubmitted(false);
 				setError("Terjadi kesalahan saat mendaftar. Coba lagi.");
 			}
 		},
@@ -208,7 +208,7 @@ function SignUpForm() {
 				<form.Subscribe>
 					{(state) => (
 						<Button
-							isPending={state.isSubmitting || submitted}
+							isPending={state.isSubmitting || hasSubmitted}
 							type="submit"
 							className="w-full"
 							disabled={!state.canSubmit || state.isSubmitting}

@@ -18,6 +18,8 @@ import { GrantCreditsDialog } from "./grant-credits-dialog";
 import { GrantPremiumDialog } from "./grant-premium-dialog";
 import { UserDetail } from "./user-detail";
 
+type UserDetailDialogState = { kind: "editRole" } | { kind: "grantCredits" } | { kind: "grantPremium" };
+
 export function UserDetailPage() {
 	const { userId } = useParams({ from: "/admin/_superadmin/users/$userId" });
 	const { data, isLoading, isLoadingError, error, refetch } = useQuery(
@@ -28,9 +30,7 @@ export function UserDetailPage() {
 	const refreshUsers = () => queryClient.invalidateQueries({ queryKey: orpc.admin.users.key() });
 	const handleBack = () => navigate({ to: "/admin/users" });
 
-	const [isEditRoleDialogOpen, setIsEditRoleDialogOpen] = useState(false);
-	const [isGrantCreditsDialogOpen, setIsGrantCreditsDialogOpen] = useState(false);
-	const [isGrantPremiumDialogOpen, setIsGrantPremiumDialogOpen] = useState(false);
+	const [activeDialog, setActiveDialog] = useState<UserDetailDialogState | null>(null);
 
 	if (isLoading) {
 		return (
@@ -93,37 +93,37 @@ export function UserDetailPage() {
 			<AdminPageHeader
 				actions={
 					<>
-						<Button variant="outline" size="xs" onClick={() => setIsEditRoleDialogOpen(true)}>
+						<Button variant="outline" size="xs" onClick={() => setActiveDialog({ kind: "editRole" })}>
 							Ubah role
 						</Button>
-						<Button variant="outline" size="xs" onClick={() => setIsGrantCreditsDialogOpen(true)}>
+						<Button variant="outline" size="xs" onClick={() => setActiveDialog({ kind: "grantCredits" })}>
 							Tambah kredit
 						</Button>
-						<Button size="xs" onClick={() => setIsGrantPremiumDialogOpen(true)}>
+						<Button size="xs" onClick={() => setActiveDialog({ kind: "grantPremium" })}>
 							Beri premium
 						</Button>
 						<EditRoleDialog
 							userId={user.id}
 							userName={user.name}
 							currentRole={user.role}
-							open={isEditRoleDialogOpen}
-							onOpenChange={setIsEditRoleDialogOpen}
+							open={activeDialog?.kind === "editRole"}
+							onOpenChange={(open) => setActiveDialog(open ? { kind: "editRole" } : null)}
 							onSuccess={refreshUsers}
 						/>
 						<GrantCreditsDialog
 							userId={user.id}
 							userName={user.name}
 							currentCredits={user.tryoutCredits ?? 0}
-							open={isGrantCreditsDialogOpen}
-							onOpenChange={setIsGrantCreditsDialogOpen}
+							open={activeDialog?.kind === "grantCredits"}
+							onOpenChange={(open) => setActiveDialog(open ? { kind: "grantCredits" } : null)}
 							onSuccess={refreshUsers}
 						/>
 						<GrantPremiumDialog
 							userId={user.id}
 							userName={user.name}
 							currentPremiumExpiry={user.premiumExpiresAt}
-							open={isGrantPremiumDialogOpen}
-							onOpenChange={setIsGrantPremiumDialogOpen}
+							open={activeDialog?.kind === "grantPremium"}
+							onOpenChange={(open) => setActiveDialog(open ? { kind: "grantPremium" } : null)}
 							onSuccess={refreshUsers}
 						/>
 					</>

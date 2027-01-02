@@ -1,5 +1,4 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { type } from "arktype";
 import { useState } from "react";
 import {
 	AdminBackLink,
@@ -15,31 +14,34 @@ import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { gradeLabel } from "@/lib/formatter";
+import { parseOptionalString } from "@/lib/search-params";
 import { CreateContentDialog, DeleteContentDialog, EditContentDialog } from "../-components/content-dialogs";
 import { ContentRowSkeleton, ContentsList } from "../-components/contents-list";
 import { useReorderContents } from "../-hooks/use-reorder-contents";
 import { useSubjectContents } from "../-hooks/use-subject-contents";
 
-const searchSchema = type({
-	"q?": "string",
-	"after?": "string",
-});
-
 export const Route = createFileRoute("/admin/classes/$subjectId/")({
 	staticData: { breadcrumb: "Detail kelas", breadcrumbParent: { label: "Kelas", to: "/admin/classes" } },
-	validateSearch: searchSchema,
+	validateSearch: (search: Record<string, unknown>): { q?: string; after?: string } => ({
+		q: parseOptionalString(search.q),
+		after: parseOptionalString(search.after),
+	}),
 	remountDeps: ({ params }) => params,
 	component: RouteComponent,
 });
 
+type SubjectContentDialogState =
+	| { kind: "createContent" }
+	| { kind: "editContent"; content: ContentListItem }
+	| { kind: "deleteContent"; content: ContentListItem };
+
 function RouteComponent() {
 	const { subjectId, searchQuery, updateSearch, contents } = useSubjectContents();
 	const handleReorder = useReorderContents(subjectId);
-	const [createOpen, setCreateOpen] = useState(false);
-	const [editOpen, setEditOpen] = useState(false);
-	const [editingItem, setEditingItem] = useState<ContentListItem | null>(null);
-	const [deleteOpen, setDeleteOpen] = useState(false);
-	const [deletingItem, setDeletingItem] = useState<ContentListItem | null>(null);
+	const [activeDialog, setActiveDialog] = useState<SubjectContentDialogState | null>(null);
+	const closeDialog = (isOpen: boolean) => {
+		if (!isOpen) setActiveDialog(null);
+	};
 
 	if (contents.isPending && !contents.data) {
 		return (
@@ -82,7 +84,7 @@ function RouteComponent() {
 		<AdminPageRoot>
 			<AdminPageHeader
 				actions={
-					<Button size="xs" onClick={() => setCreateOpen(true)}>
+					<Button size="xs" onClick={() => setActiveDialog({ kind: "createContent" })}>
 						Tambah konten
 					</Button>
 				}
@@ -108,14 +110,8 @@ function RouteComponent() {
 						subjectId={subjectId}
 						searchQuery={searchQuery}
 						showCount={Boolean(searchQuery)}
-						onEdit={(item) => {
-							setEditingItem(item);
-							setEditOpen(true);
-						}}
-						onDelete={(item) => {
-							setDeletingItem(item);
-							setDeleteOpen(true);
-						}}
+						onEdit={(content) => setActiveDialog({ kind: "editContent", content })}
+						onDelete={(content) => setActiveDialog({ kind: "deleteContent", content })}
 						onReorder={handleReorder}
 					/>
 					<LoadMore query={contents} errorTitle="Konten berikutnya gagal dimuat">
@@ -124,9 +120,21 @@ function RouteComponent() {
 				</div>
 			</AdminPageContent>
 
-			<CreateContentDialog subjectId={subjectId} open={createOpen} onOpenChange={setCreateOpen} />
-			<EditContentDialog item={editingItem} open={editOpen} onOpenChange={setEditOpen} />
-			<DeleteContentDialog item={deletingItem} open={deleteOpen} onOpenChange={setDeleteOpen} />
+			<CreateContentDialog
+				subjectId={subjectId}
+				open={activeDialog?.kind === "createContent"}
+				onOpenChange={closeDialog}
+			/>
+			<EditContentDialog
+				item={activeDialog?.kind === "editContent" ? activeDialog.content : null}
+				open={activeDialog?.kind === "editContent"}
+				onOpenChange={closeDialog}
+			/>
+			<DeleteContentDialog
+				item={activeDialog?.kind === "deleteContent" ? activeDialog.content : null}
+				open={activeDialog?.kind === "deleteContent"}
+				onOpenChange={closeDialog}
+			/>
 		</AdminPageRoot>
 	);
 }

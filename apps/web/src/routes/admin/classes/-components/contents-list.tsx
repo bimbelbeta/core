@@ -2,6 +2,8 @@ import { FileTextIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { AdminRowActions, AdminRowDeleteItem } from "@/components/admin/admin-row-actions";
 import type { ContentListItem } from "@/components/classes/classes-types";
+import { prefetchYouTubePlayer } from "@/components/shared/prefetch-youtube-player";
+import { prefetchTiptapEditor } from "@/components/tiptap/prefetch-tiptap-editor";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -70,6 +72,14 @@ function ContentRow({
 }) {
 	const params = { subjectId: subjectId.toString(), contentId: item.id.toString() };
 	const firstLinkKey = CONTENT_LINKS.find(({ enabled }) => enabled(item))?.key ?? "video";
+	const prefetchContentEditor = (key: (typeof CONTENT_LINKS)[number]["key"]) => {
+		if (key === "notes") {
+			prefetchTiptapEditor();
+		} else if (key === "video") {
+			prefetchTiptapEditor();
+			prefetchYouTubePlayer();
+		}
+	};
 
 	return (
 		<Item variant="outline" size="sm" className="relative">
@@ -83,6 +93,8 @@ function ContentRow({
 						<Link
 							to={`/admin/classes/$subjectId/$contentId/${firstLinkKey}`}
 							params={params}
+							onMouseEnter={() => prefetchContentEditor(firstLinkKey)}
+							onFocus={() => prefetchContentEditor(firstLinkKey)}
 							className={tableRowLinkClass}
 						>
 							{item.title}
@@ -97,7 +109,14 @@ function ContentRow({
 								key={key}
 								variant={completed(item) ? "success" : "outline"}
 								className="relative z-10"
-								render={<Link to={`/admin/classes/$subjectId/$contentId/${key}`} params={params} />}
+								render={
+									<Link
+										to={`/admin/classes/$subjectId/$contentId/${key}`}
+										params={params}
+										onMouseEnter={() => prefetchContentEditor(key)}
+										onFocus={() => prefetchContentEditor(key)}
+									/>
+								}
 							>
 								{label}
 							</Badge>

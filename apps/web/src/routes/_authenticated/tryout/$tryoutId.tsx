@@ -170,7 +170,7 @@ function RouteComponent() {
 				</div>
 			)}
 
-			{isOnBreak && !timeUpNotice ? <TryoutBreak /> : <TryoutQuestions />}
+			{isOnBreak ? <TryoutBreak /> : data.currentSubtest ? <TryoutQuestions /> : null}
 
 			<TimeUpDialog kind={timeUpNotice?.kind ?? null} onContinue={handleTimeUpContinue} />
 		</div>
