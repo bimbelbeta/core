@@ -10,7 +10,7 @@ import {
 } from "@/lib/search-params";
 import { UsersListPage } from "./-components/users-list-page";
 
-interface UsersSearch extends PaginationSearchParams {
+interface UsersSearchParams extends PaginationSearchParams {
 	search?: string;
 	role?: Role;
 	isPremium?: boolean;
@@ -19,10 +19,10 @@ interface UsersSearch extends PaginationSearchParams {
 export const Route = createFileRoute("/admin/_superadmin/users/")({
 	staticData: { breadcrumb: "Pengguna" },
 	component: UsersListPage,
-	validateSearch: (search: Record<string, unknown>): UsersSearch => ({
-		...parsePaginationSearch(search),
-		search: parseOptionalString(search.search),
-		role: parseOptionalEnum(USER_ROLES, search.role),
-		isPremium: parseOptionalBoolean(search.isPremium),
+	validateSearch: (rawSearch: Record<string, unknown>): UsersSearchParams => ({
+		...parsePaginationSearch(rawSearch),
+		search: parseOptionalString(rawSearch.search),
+		role: parseOptionalEnum(USER_ROLES, rawSearch.role),
+		isPremium: parseOptionalBoolean(rawSearch.isPremium),
 	}),
 });

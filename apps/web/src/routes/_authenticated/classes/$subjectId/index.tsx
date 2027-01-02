@@ -28,16 +28,16 @@ import { SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
 import { parseOptionalEnum, parseOptionalString } from "@/lib/search-params";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
-type SubjectContentSearch = {
+type SubjectContentSearchParams = {
 	q?: string;
 	after?: string;
 	category?: SubjectCategory;
 };
 
-const validateSearch = (search: Record<string, unknown>): SubjectContentSearch => ({
-	q: parseOptionalString(search.q),
-	after: parseOptionalString(search.after),
-	category: parseOptionalEnum(SUBJECT_CATEGORIES, search.category),
+const validateSearch = (rawSearch: Record<string, unknown>): SubjectContentSearchParams => ({
+	q: parseOptionalString(rawSearch.q),
+	after: parseOptionalString(rawSearch.after),
+	category: parseOptionalEnum(SUBJECT_CATEGORIES, rawSearch.category),
 });
 
 export const Route = createFileRoute("/_authenticated/classes/$subjectId/")({

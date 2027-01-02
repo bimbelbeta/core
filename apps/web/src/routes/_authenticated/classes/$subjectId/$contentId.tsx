@@ -13,14 +13,14 @@ import { orpc } from "@/lib/orpc";
 import { parseOptionalEnum } from "@/lib/search-params";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 
-type ContentSearch = {
+type ContentSearchParams = {
 	from?: "dashboard";
 	category?: SubjectCategory;
 };
 
-const validateSearch = (search: Record<string, unknown>): ContentSearch => ({
-	from: search.from === "dashboard" ? "dashboard" : undefined,
-	category: parseOptionalEnum(SUBJECT_CATEGORIES, search.category),
+const validateSearch = (rawSearch: Record<string, unknown>): ContentSearchParams => ({
+	from: rawSearch.from === "dashboard" ? "dashboard" : undefined,
+	category: parseOptionalEnum(SUBJECT_CATEGORIES, rawSearch.category),
 });
 
 export const Route = createFileRoute("/_authenticated/classes/$subjectId/$contentId")({
@@ -72,20 +72,20 @@ function RouteComponent() {
 	const contentId = parseRouteParamToNumber(rawContentId);
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
-	const [premiumModalDismissed, setPremiumModalDismissed] = useState(false);
+	const [isPremiumModalDismissed, setIsPremiumModalDismissed] = useState(false);
 
 	const content = useQuery(orpc.subject.findContent.queryOptions({ input: { contentId } }));
 
 	useTrackContentView(contentId, Boolean(content.data));
 
 	const isForbiddenError = isDefinedError(content.error) && content.error.code === "FORBIDDEN";
-	const showPremiumModal = isForbiddenError && !premiumModalDismissed;
+	const showPremiumModal = isForbiddenError && !isPremiumModalDismissed;
 	const backToDashboard = from === "dashboard";
 	const subjectSearch = category ? { category } : undefined;
 	const preservedSearch = from || category ? { from, category } : undefined;
 
 	const handlePremiumModalClose = () => {
-		setPremiumModalDismissed(true);
+		setIsPremiumModalDismissed(true);
 		if (backToDashboard) {
 			void navigate({ to: "/dashboard" });
 			return;

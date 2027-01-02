@@ -5,7 +5,7 @@ import { ReferralListPage } from "./-components/referral-list-page";
 import { REFERRAL_STATUSES } from "./-utils";
 import type { ReferralStatus } from "./-utils";
 
-interface ReferralsSearch extends PaginationSearchParams {
+interface ReferralsSearchParams extends PaginationSearchParams {
 	search?: string;
 	status?: ReferralStatus;
 }
@@ -13,9 +13,9 @@ interface ReferralsSearch extends PaginationSearchParams {
 export const Route = createFileRoute("/admin/_superadmin/referrals/")({
 	staticData: { breadcrumb: "Kode referal" },
 	component: ReferralListPage,
-	validateSearch: (search: Record<string, unknown>): ReferralsSearch => ({
-		...parsePaginationSearch(search),
-		search: parseOptionalString(search.search),
-		status: parseOptionalEnum(REFERRAL_STATUSES, search.status),
+	validateSearch: (rawSearch: Record<string, unknown>): ReferralsSearchParams => ({
+		...parsePaginationSearch(rawSearch),
+		search: parseOptionalString(rawSearch.search),
+		status: parseOptionalEnum(REFERRAL_STATUSES, rawSearch.status),
 	}),
 });

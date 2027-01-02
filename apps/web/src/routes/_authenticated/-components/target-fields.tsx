@@ -100,7 +100,7 @@ export function StudyProgramField({
 			</Label>
 			<Select
 				value={(studyPrograms && value?.toString()) ?? ""}
-				onValueChange={(val) => onChange(Number.parseInt(val, 10))}
+				onValueChange={(selectedValue) => onChange(Number.parseInt(selectedValue, 10))}
 				disabled={isFetching || !studyPrograms?.items}
 			>
 				<SelectTrigger id={name} className="w-full">

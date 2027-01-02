@@ -44,13 +44,15 @@ const normalizeIdentifier = (raw: string) => {
 	return cleaned.includes("@") ? cleaned.toLowerCase() : cleaned;
 };
 
-const getAuthErrorMessage = (err: AuthError, viaEmail: boolean) => {
-	if (viaEmail && (err.status === 400 || err.status === 401)) return "Email atau password salah.";
-	if (err.status === 400 || err.status === 401 || err.status === 422) {
+const getAuthErrorMessage = (loginError: AuthError, viaEmail: boolean) => {
+	if (viaEmail && (loginError.status === 400 || loginError.status === 401)) return "Email atau password salah.";
+	if (loginError.status === 400 || loginError.status === 401 || loginError.status === 422) {
 		return "Username atau password salah. Coba masuk dengan email.";
 	}
-	if (err.status === 429) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
-	if (!err.status || err.status >= 500) return "Koneksi bermasalah. Periksa jaringan kamu lalu coba lagi.";
+	if (loginError.status === 429) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
+	if (!loginError.status || loginError.status >= 500) {
+		return "Koneksi bermasalah. Periksa jaringan kamu lalu coba lagi.";
+	}
 	return "Terjadi kesalahan. Coba lagi.";
 };
 
@@ -75,7 +77,7 @@ function SignInForm() {
 	});
 	const queryClient = useQueryClient();
 	const [error, setError] = useState<string | null>(null);
-	const [submitted, setSubmitted] = useState(false);
+	const [hasSubmitted, setHasSubmitted] = useState(false);
 
 	const navigateAfterSignIn = (role: string | undefined) => {
 		if (safeRedirect) {
@@ -94,7 +96,7 @@ function SignInForm() {
 		},
 		onSubmit: async ({ value }) => {
 			setError(null);
-			setSubmitted(true);
+			setHasSubmitted(true);
 			queryClient.removeQueries();
 			const identifier = normalizeIdentifier(value.identifier);
 			const viaEmail = identifier.includes("@");
@@ -102,7 +104,7 @@ function SignInForm() {
 			const callbacks = {
 				onSuccess: (ctx: { data?: { user?: { role?: string } } }) => navigateAfterSignIn(ctx.data?.user?.role),
 				onError: (ctx: { error: AuthError }) => {
-					setSubmitted(false);
+					setHasSubmitted(false);
 					setError(getAuthErrorMessage(ctx.error, viaEmail));
 				},
 			};
@@ -128,7 +130,7 @@ function SignInForm() {
 					);
 				}
 			} catch {
-				setSubmitted(false);
+				setHasSubmitted(false);
 				setError("Terjadi kesalahan saat masuk. Coba lagi.");
 			}
 		},
@@ -224,7 +226,7 @@ function SignInForm() {
 				<form.Subscribe>
 					{(state) => (
 						<Button
-							isPending={state.isSubmitting || submitted}
+							isPending={state.isSubmitting || hasSubmitted}
 							type="submit"
 							className="w-full"
 							disabled={!state.canSubmit || state.isSubmitting}

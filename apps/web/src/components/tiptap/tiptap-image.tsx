@@ -84,7 +84,7 @@ function getTouchMidpoint(first: Touch, second: Touch) {
 export function TiptapImage({ attrs, className, zoomable = false, errorDetail, errorAction }: TiptapImageProps) {
 	const [failedSrc, setFailedSrc] = useState<string | null>(null);
 	const [retryKey, setRetryKey] = useState(0);
-	const [viewerOpen, setViewerOpen] = useState(false);
+	const [isViewerOpen, setIsViewerOpen] = useState(false);
 
 	const src = typeof attrs.src === "string" ? attrs.src : "";
 	const alt = typeof attrs.alt === "string" ? attrs.alt : "";
@@ -118,7 +118,7 @@ export function TiptapImage({ attrs, className, zoomable = false, errorDetail, e
 		const dialogTitle = trimmedAlt ? `Pratinjau gambar: ${trimmedAlt}` : "Pratinjau gambar";
 
 		return (
-			<Dialog open={viewerOpen} onOpenChange={setViewerOpen}>
+			<Dialog open={isViewerOpen} onOpenChange={setIsViewerOpen}>
 				<DialogTrigger
 					render={
 						<button
@@ -138,7 +138,7 @@ export function TiptapImage({ attrs, className, zoomable = false, errorDetail, e
 					className="bg-primary-1000/90 fixed inset-0 m-0 flex h-dvh max-h-none w-full max-w-none flex-col overflow-hidden rounded-none border-0 p-0 whitespace-normal shadow-none ring-0 data-ending-style:scale-100 data-starting-style:scale-100 sm:max-w-none"
 				>
 					<DialogTitle className="sr-only">{dialogTitle}</DialogTitle>
-					<ImageViewerBody src={src} alt={alt} title={title} onClose={() => setViewerOpen(false)} />
+					<ImageViewerBody src={src} alt={alt} title={title} onClose={() => setIsViewerOpen(false)} />
 				</DialogContent>
 			</Dialog>
 		);

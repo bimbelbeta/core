@@ -23,7 +23,7 @@ type QuestionListItem = BodyOutputs["admin"]["tryout"]["questions"]["list"]["ite
 
 export function QuestionRow({ question }: { question: QuestionListItem }) {
 	const queryClient = useQueryClient();
-	const [deleteOpen, setDeleteOpen] = useState(false);
+	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
 	const deleteMutation = useMutation(
 		orpc.admin.tryout.questions.remove.mutationOptions({
@@ -85,11 +85,11 @@ export function QuestionRow({ question }: { question: QuestionListItem }) {
 					>
 						Buka soal
 					</AdminRowLinkItem>
-					<AdminRowDeleteItem onSelect={() => setDeleteOpen(true)}>Hapus soal</AdminRowDeleteItem>
+					<AdminRowDeleteItem onSelect={() => setIsDeleteDialogOpen(true)}>Hapus soal</AdminRowDeleteItem>
 				</AdminRowActions>
 				<AdminDeleteConfirm
-					open={deleteOpen}
-					onOpenChange={setDeleteOpen}
+					open={isDeleteDialogOpen}
+					onOpenChange={setIsDeleteDialogOpen}
 					title={`Hapus soal #${question.id}?`}
 					description="Soal ini akan dihapus permanen. Kamu tidak dapat membatalkan tindakan ini."
 					confirmLabel="Hapus soal"

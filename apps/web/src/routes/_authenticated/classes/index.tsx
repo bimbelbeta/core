@@ -15,15 +15,15 @@ import { buildSubjectSearchUpdates, useSubjectListQuery } from "@/hooks/use-subj
 import { parseOptionalEnum, parseOptionalString } from "@/lib/search-params";
 import { createMeta } from "@/lib/seo-utils";
 
-type ClassesSearch = {
+type ClassesSearchParams = {
 	q?: string;
 	category?: SubjectCategory;
 };
 
 export const Route = createFileRoute("/_authenticated/classes/")({
-	validateSearch: (search: Record<string, unknown>): ClassesSearch => ({
-		q: parseOptionalString(search.q),
-		category: parseOptionalEnum(SUBJECT_CATEGORIES, search.category),
+	validateSearch: (rawSearch: Record<string, unknown>): ClassesSearchParams => ({
+		q: parseOptionalString(rawSearch.q),
+		category: parseOptionalEnum(SUBJECT_CATEGORIES, rawSearch.category),
 	}),
 	head: () => ({
 		meta: createMeta({

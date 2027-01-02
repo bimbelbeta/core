@@ -13,7 +13,7 @@ import { TryoutsListPage } from "./-components/tryouts-list-page";
 const TRYOUT_SORTS = ["terbaru", "terlama"] as const;
 type TryoutSort = (typeof TRYOUT_SORTS)[number];
 
-interface TryoutsSearch extends PaginationSearchParams {
+interface TryoutsSearchParams extends PaginationSearchParams {
 	search?: string;
 	category?: SubjectCategory;
 	status?: TryoutStatus;
@@ -25,12 +25,12 @@ interface TryoutsSearch extends PaginationSearchParams {
 export const Route = createFileRoute("/admin/tryouts/")({
 	staticData: { breadcrumb: "Tryout" },
 	component: TryoutsListPage,
-	validateSearch: (search: Record<string, unknown>): TryoutsSearch => ({
-		...parsePaginationSearch(search),
-		search: parseOptionalString(search.search),
-		category: parseOptionalEnum(SUBJECT_CATEGORIES, search.category),
-		status: parseOptionalEnum(TRYOUT_STATUSES, search.status),
-		create: parseOptionalBoolean(search.create),
-		sort: parseOptionalEnum(TRYOUT_SORTS, search.sort),
+	validateSearch: (rawSearch: Record<string, unknown>): TryoutsSearchParams => ({
+		...parsePaginationSearch(rawSearch),
+		search: parseOptionalString(rawSearch.search),
+		category: parseOptionalEnum(SUBJECT_CATEGORIES, rawSearch.category),
+		status: parseOptionalEnum(TRYOUT_STATUSES, rawSearch.status),
+		create: parseOptionalBoolean(rawSearch.create),
+		sort: parseOptionalEnum(TRYOUT_SORTS, rawSearch.sort),
 	}),
 });

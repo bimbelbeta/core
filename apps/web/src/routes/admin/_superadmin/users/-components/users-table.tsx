@@ -32,6 +32,11 @@ import { EditRoleDialog } from "./edit-role-dialog";
 import { GrantCreditsDialog } from "./grant-credits-dialog";
 import { GrantPremiumDialog } from "./grant-premium-dialog";
 
+type UsersTableDialogState =
+	| { kind: "editRole"; userId: string }
+	| { kind: "grantCredits"; userId: string }
+	| { kind: "grantPremium"; userId: string };
+
 export function UsersTable() {
 	const now = useNow(60_000);
 	const queryClient = useQueryClient();
@@ -39,13 +44,9 @@ export function UsersTable() {
 	const { data, tableState, searchInput, role, isPremium, handleReset, handleNext, handlePrevious } = useUsersList();
 	const hasFilters = Boolean(searchInput || role || isPremium !== undefined);
 	const pageInfo = data?.pageInfo;
-	const [editRoleUserId, setEditRoleUserId] = useState<string | null>(null);
-	const [grantCreditsUserId, setGrantCreditsUserId] = useState<string | null>(null);
-	const [grantPremiumUserId, setGrantPremiumUserId] = useState<string | null>(null);
+	const [activeDialog, setActiveDialog] = useState<UsersTableDialogState | null>(null);
 
-	const editRoleUser = data?.items.find((user) => user.id === editRoleUserId) ?? null;
-	const grantCreditsUser = data?.items.find((user) => user.id === grantCreditsUserId) ?? null;
-	const grantPremiumUser = data?.items.find((user) => user.id === grantPremiumUserId) ?? null;
+	const activeUser = activeDialog ? (data?.items.find((user) => user.id === activeDialog.userId) ?? null) : null;
 
 	return (
 		<AdminTableRoot>
@@ -142,13 +143,13 @@ export function UsersTable() {
 										<AdminRowLinkItem render={<Link to="/admin/users/$userId" params={{ userId: user.id }} />}>
 											Buka pengguna
 										</AdminRowLinkItem>
-										<DropdownMenuItem onSelect={() => setEditRoleUserId(user.id)}>
+										<DropdownMenuItem onSelect={() => setActiveDialog({ kind: "editRole", userId: user.id })}>
 											<PencilSimpleIcon className="size-4" /> Ubah role
 										</DropdownMenuItem>
-										<DropdownMenuItem onSelect={() => setGrantCreditsUserId(user.id)}>
+										<DropdownMenuItem onSelect={() => setActiveDialog({ kind: "grantCredits", userId: user.id })}>
 											<PlusIcon className="size-4" /> Tambah kredit
 										</DropdownMenuItem>
-										<DropdownMenuItem onSelect={() => setGrantPremiumUserId(user.id)}>
+										<DropdownMenuItem onSelect={() => setActiveDialog({ kind: "grantPremium", userId: user.id })}>
 											<StarIcon className="size-4" /> Beri premium
 										</DropdownMenuItem>
 									</AdminRowActions>
@@ -159,41 +160,41 @@ export function UsersTable() {
 				</AdminTableBody>
 			</AdminTable>
 
-			{editRoleUser && (
+			{activeDialog?.kind === "editRole" && activeUser && (
 				<EditRoleDialog
-					key={editRoleUser.id}
-					userId={editRoleUser.id}
-					userName={editRoleUser.name}
-					currentRole={editRoleUser.role}
+					key={activeUser.id}
+					userId={activeUser.id}
+					userName={activeUser.name}
+					currentRole={activeUser.role}
 					open
 					onOpenChange={(open) => {
-						if (!open) setEditRoleUserId(null);
+						if (!open) setActiveDialog(null);
 					}}
 					onSuccess={refreshUsers}
 				/>
 			)}
-			{grantCreditsUser && (
+			{activeDialog?.kind === "grantCredits" && activeUser && (
 				<GrantCreditsDialog
-					key={grantCreditsUser.id}
-					userId={grantCreditsUser.id}
-					userName={grantCreditsUser.name}
-					currentCredits={grantCreditsUser.tryoutCredits}
+					key={activeUser.id}
+					userId={activeUser.id}
+					userName={activeUser.name}
+					currentCredits={activeUser.tryoutCredits}
 					open
 					onOpenChange={(open) => {
-						if (!open) setGrantCreditsUserId(null);
+						if (!open) setActiveDialog(null);
 					}}
 					onSuccess={refreshUsers}
 				/>
 			)}
-			{grantPremiumUser && (
+			{activeDialog?.kind === "grantPremium" && activeUser && (
 				<GrantPremiumDialog
-					key={grantPremiumUser.id}
-					userId={grantPremiumUser.id}
-					userName={grantPremiumUser.name}
-					currentPremiumExpiry={grantPremiumUser.premiumExpiresAt}
+					key={activeUser.id}
+					userId={activeUser.id}
+					userName={activeUser.name}
+					currentPremiumExpiry={activeUser.premiumExpiresAt}
 					open
 					onOpenChange={(open) => {
-						if (!open) setGrantPremiumUserId(null);
+						if (!open) setActiveDialog(null);
 					}}
 					onSuccess={refreshUsers}
 				/>

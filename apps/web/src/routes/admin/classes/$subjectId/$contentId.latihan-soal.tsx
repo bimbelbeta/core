@@ -28,7 +28,7 @@ function RouteComponent() {
 	const { question } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const queryClient = useQueryClient();
-	const [pickerOpen, setPickerOpen] = useState(false);
+	const [isPickerOpen, setIsPickerOpen] = useState(false);
 
 	const listOptions = orpc.admin.content.listPracticeQuestions.queryOptions({ input: { id: contentId } });
 	const practiceQuestions = useQuery(listOptions);
@@ -98,7 +98,7 @@ function RouteComponent() {
 							await clearMutation.mutateAsync({ id: contentId });
 						}}
 					/>
-					<Button variant="outline" size="xs" onClick={() => setPickerOpen(true)}>
+					<Button variant="outline" size="xs" onClick={() => setIsPickerOpen(true)}>
 						Tambah soal
 					</Button>
 				</AdminContentEditorActions>
@@ -109,7 +109,7 @@ function RouteComponent() {
 				owner="konten"
 				isPending={practiceQuestions.isPending}
 				emptyAction={
-					<Button size="xs" onClick={() => setPickerOpen(true)}>
+					<Button size="xs" onClick={() => setIsPickerOpen(true)}>
 						Tambah soal
 					</Button>
 				}
@@ -144,8 +144,8 @@ function RouteComponent() {
 			/>
 
 			<AdminQuestionPickerDialog
-				open={pickerOpen}
-				onOpenChange={setPickerOpen}
+				open={isPickerOpen}
+				onOpenChange={setIsPickerOpen}
 				title="Tambah latihan soal"
 				attachedIds={questions.map((question) => question.questionId)}
 				onAttach={async (questionId) => {

@@ -422,7 +422,7 @@ function HighlightPopover({ editor, isActive }: { editor: Editor; isActive: bool
 }
 
 function LinkPopover({ editor, isActive }: { editor: Editor; isActive: boolean }) {
-	const [linkOpen, setLinkOpen] = useState(false);
+	const [isLinkPopoverOpen, setIsLinkPopoverOpen] = useState(false);
 	const [linkUrl, setLinkUrl] = useState("");
 
 	const applyLink = () => {
@@ -432,14 +432,14 @@ function LinkPopover({ editor, isActive }: { editor: Editor; isActive: boolean }
 		} else {
 			editor.chain().focus().unsetLink().run();
 		}
-		setLinkOpen(false);
+		setIsLinkPopoverOpen(false);
 	};
 
 	return (
 		<Popover
-			open={linkOpen}
+			open={isLinkPopoverOpen}
 			onOpenChange={(open) => {
-				setLinkOpen(open);
+				setIsLinkPopoverOpen(open);
 				if (open) {
 					const href: unknown = editor.getAttributes("link").href;
 					setLinkUrl(typeof href === "string" ? href : "");
@@ -479,7 +479,7 @@ function LinkPopover({ editor, isActive }: { editor: Editor; isActive: boolean }
 						aria-label="Hapus link"
 						onClick={() => {
 							editor.chain().focus().unsetLink().run();
-							setLinkOpen(false);
+							setIsLinkPopoverOpen(false);
 						}}
 					>
 						<TrashIcon />
@@ -499,7 +499,7 @@ function ImagePopover({
 	onUploadStart: () => void;
 	onUploadEnd: () => void;
 }) {
-	const [imageOpen, setImageOpen] = useState(false);
+	const [isImagePopoverOpen, setIsImagePopoverOpen] = useState(false);
 	const [imageUrl, setImageUrl] = useState("");
 	const [imageSubmitState, setImageSubmitState] = useState<ImageSubmitState>({ status: "idle" });
 	const imageProbeIdRef = useRef(0);
@@ -513,7 +513,7 @@ function ImagePopover({
 	}, []);
 
 	const handleImageOpenChange = (open: boolean) => {
-		setImageOpen(open);
+		setIsImagePopoverOpen(open);
 		if (!open) {
 			imageProbeIdRef.current += 1;
 			uploadAbortControllerRef.current?.abort();
@@ -549,7 +549,7 @@ function ImagePopover({
 		}
 		setImageUrl("");
 		setImageSubmitState({ status: "idle" });
-		setImageOpen(false);
+		setIsImagePopoverOpen(false);
 	};
 
 	const handleFileSelected = async (file: File) => {
@@ -586,7 +586,7 @@ function ImagePopover({
 			}
 			setImageUrl("");
 			setImageSubmitState({ status: "idle" });
-			setImageOpen(false);
+			setIsImagePopoverOpen(false);
 		} catch {
 			if (imageProbeIdRef.current === requestId) {
 				setImageSubmitState({ status: "error", message: "Terjadi kesalahan saat mengunggah gambar." });
@@ -605,7 +605,7 @@ function ImagePopover({
 		imageSubmitState.status === "uploading";
 
 	return (
-		<Popover open={imageOpen} onOpenChange={handleImageOpenChange}>
+		<Popover open={isImagePopoverOpen} onOpenChange={handleImageOpenChange}>
 			<ToolbarButton render={<PopoverTrigger />} aria-label="Sisipkan gambar" title="Sisipkan gambar">
 				<ImageIcon />
 			</ToolbarButton>
@@ -1053,13 +1053,13 @@ export default function TiptapSimpleEditor({
 			activeBatchFilesRef.current += files.length;
 			sessionTotalFilesRef.current += files.length;
 
-			setUploadState((prev) => {
-				const wasIdle = prev.pendingCount + prev.compressingCount + prev.uploadingCount === 0;
+			setUploadState((currentState) => {
+				const wasIdle = currentState.pendingCount + currentState.compressingCount + currentState.uploadingCount === 0;
 				return {
-					pendingCount: prev.pendingCount + files.length,
-					compressingCount: prev.compressingCount,
-					uploadingCount: prev.uploadingCount,
-					errors: wasIdle ? [] : prev.errors,
+					pendingCount: currentState.pendingCount + files.length,
+					compressingCount: currentState.compressingCount,
+					uploadingCount: currentState.uploadingCount,
+					errors: wasIdle ? [] : currentState.errors,
 				};
 			});
 
@@ -1073,7 +1073,7 @@ export default function TiptapSimpleEditor({
 							if (phase === nextPhase) return;
 							const previousPhase = phase;
 							phase = nextPhase;
-							setUploadState((prev) => updateUploadPhaseCount(prev, previousPhase, nextPhase));
+							setUploadState((currentState) => updateUploadPhaseCount(currentState, previousPhase, nextPhase));
 						});
 
 						if (!uploaded.ok) {
@@ -1100,8 +1100,8 @@ export default function TiptapSimpleEditor({
 						if (activeBatchFilesRef.current === 0) {
 							sessionTotalFilesRef.current = 0;
 						}
-						setUploadState((prev) => {
-							const next = updateUploadPhaseCount(prev, finishedPhase);
+						setUploadState((currentState) => {
+							const next = updateUploadPhaseCount(currentState, finishedPhase);
 							if (uploadError) {
 								next.errors = [...next.errors, uploadError];
 							}
@@ -1145,7 +1145,7 @@ export default function TiptapSimpleEditor({
 				{FEATURE_FLAGS.directImageUpload && (
 					<EditorUploadStatus
 						state={uploadState}
-						onDismissErrors={() => setUploadState((prev) => ({ ...prev, errors: [] }))}
+						onDismissErrors={() => setUploadState((currentState) => ({ ...currentState, errors: [] }))}
 					/>
 				)}
 				<div className="min-h-0 flex-1 overflow-y-auto">

@@ -37,7 +37,7 @@ import type { PaginationSearchParams } from "@/lib/search-params";
 import { parseOptionalBoolean, parseOptionalString, parsePaginationSearch } from "@/lib/search-params";
 import { AddUniversityDialog } from "./-components/add-university-dialog";
 
-interface PassingGradesSearch extends PaginationSearchParams {
+interface PassingGradesSearchParams extends PaginationSearchParams {
 	search?: string;
 	isActive?: boolean;
 }
@@ -45,10 +45,10 @@ interface PassingGradesSearch extends PaginationSearchParams {
 export const Route = createFileRoute("/admin/passing-grades/")({
 	staticData: { breadcrumb: "Passing grade" },
 	component: RouteComponent,
-	validateSearch: (search: Record<string, unknown>): PassingGradesSearch => ({
-		...parsePaginationSearch(search),
-		search: parseOptionalString(search.search),
-		isActive: parseOptionalBoolean(search.isActive),
+	validateSearch: (rawSearch: Record<string, unknown>): PassingGradesSearchParams => ({
+		...parsePaginationSearch(rawSearch),
+		search: parseOptionalString(rawSearch.search),
+		isActive: parseOptionalBoolean(rawSearch.isActive),
 	}),
 });
 

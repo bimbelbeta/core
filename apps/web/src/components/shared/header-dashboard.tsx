@@ -66,12 +66,12 @@ export function HeaderDashboard() {
 	const routeLevel = useTryoutRouteLevel(location.pathname);
 	const { session } = useRouteContext({ from: "/_authenticated" });
 	const { confirmLogout } = useLogout();
-	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-	const [scrolled, setScrolled] = useState(false);
+	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+	const [isScrolled, setIsScrolled] = useState(false);
 	const isNavigating = useRouterState({ select: (state) => state.isLoading });
 
 	useEffect(() => {
-		const update = () => setScrolled(window.scrollY > 0);
+		const update = () => setIsScrolled(window.scrollY > 0);
 		update();
 		window.addEventListener("scroll", update, { passive: true });
 		return () => window.removeEventListener("scroll", update);
@@ -84,7 +84,7 @@ export function HeaderDashboard() {
 		<header
 			className={cn(
 				"pt-safe fixed inset-x-0 top-0 z-50 transition-colors duration-200 ease-(--ease-out) motion-reduce:transition-none",
-				scrolled ? "bg-white/70 shadow-xs backdrop-blur-md" : "bg-transparent",
+				isScrolled ? "bg-white/70 shadow-xs backdrop-blur-md" : "bg-transparent",
 			)}
 		>
 			<div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-8">
@@ -136,17 +136,17 @@ export function HeaderDashboard() {
 						size="icon-sm"
 						aria-label="Buka menu"
 						className="hit-area-1 md:hidden"
-						onClick={() => setMobileMenuOpen(true)}
+						onClick={() => setIsMobileMenuOpen(true)}
 					>
 						<ListIcon className="size-6" />
 					</Button>
 				</div>
 			</div>
 
-			<Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen} side="top">
+			<Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen} side="top">
 				<SheetContent variant="screen" showCloseButton={false}>
 					<div className="flex items-center justify-between">
-						<SheetTitle render={<Link to="/" onClick={() => setMobileMenuOpen(false)} />}>
+						<SheetTitle render={<Link to="/" onClick={() => setIsMobileMenuOpen(false)} />}>
 							<span className="text-2xl leading-none font-bold">
 								<span className="text-secondary-900">Bimbel</span>
 								<span className="text-tertiary-1000">Beta</span>
@@ -157,7 +157,7 @@ export function HeaderDashboard() {
 							size="icon-sm"
 							aria-label="Tutup menu"
 							className="hit-area-1"
-							onClick={() => setMobileMenuOpen(false)}
+							onClick={() => setIsMobileMenuOpen(false)}
 						>
 							<XIcon className="size-6" />
 						</Button>
@@ -176,7 +176,7 @@ export function HeaderDashboard() {
 									className={`hover:bg-accent active:bg-accent transition-press flex min-h-11 items-center rounded-md px-4 py-3 text-lg duration-150 ease-(--ease-out) active:scale-99 motion-reduce:transition-none ${
 										isActive ? "bg-secondary-100/50 text-secondary-800 font-bold" : "text-secondary-900 font-medium"
 									}`}
-									onClick={() => setMobileMenuOpen(false)}
+									onClick={() => setIsMobileMenuOpen(false)}
 								>
 									{link.name}
 								</Link>
@@ -188,7 +188,7 @@ export function HeaderDashboard() {
 						<Link
 							to="/profile"
 							className="hover:bg-accent active:bg-accent transition-press mb-4 flex items-center gap-3 rounded-md p-2 duration-150 ease-(--ease-out) active:scale-99 motion-reduce:transition-none"
-							onClick={() => setMobileMenuOpen(false)}
+							onClick={() => setIsMobileMenuOpen(false)}
 						>
 							<div className="bg-secondary-800 flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-normal text-white">
 								{userInitials}
@@ -204,7 +204,7 @@ export function HeaderDashboard() {
 							variant="destructive"
 							className="w-full justify-start"
 							onClick={() => {
-								setMobileMenuOpen(false);
+								setIsMobileMenuOpen(false);
 								void confirmLogout();
 							}}
 						>

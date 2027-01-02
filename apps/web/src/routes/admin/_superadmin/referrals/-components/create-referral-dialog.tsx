@@ -13,7 +13,7 @@ import { useDone } from "@/components/ui/use-done";
 import { orpc } from "@/lib/orpc";
 
 export function CreateReferralDialog({ onSuccess }: { onSuccess: () => Promise<void> }) {
-	const [open, setOpen] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 	const [code, setCode] = useState("");
 	const [premiumDays, setPremiumDays] = useState<number | null>(null);
 	const [maxUsages, setMaxUsages] = useState<number | null>(null);
@@ -27,7 +27,7 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => Promise<v
 			onSuccess: async () => {
 				await onSuccess();
 				await showDone("Kode referal dibuat");
-				setOpen(false);
+				setIsOpen(false);
 				setCode("");
 				setPremiumDays(null);
 				setMaxUsages(null);
@@ -56,18 +56,18 @@ export function CreateReferralDialog({ onSuccess }: { onSuccess: () => Promise<v
 
 	return (
 		<>
-			<Button size="xs" onClick={() => setOpen(true)} id="create-referral-btn">
+			<Button size="xs" onClick={() => setIsOpen(true)} id="create-referral-btn">
 				Buat kode referal
 			</Button>
 			<Dialog
-				open={open}
+				open={isOpen}
 				onOpenChange={(nextOpen) => {
 					if (!nextOpen) {
 						createMutation.reset();
 						setCodeError(null);
 						setPremiumDaysError(null);
 					}
-					setOpen(nextOpen);
+					setIsOpen(nextOpen);
 				}}
 			>
 				<DialogContent size="lg" aria-describedby={undefined}>

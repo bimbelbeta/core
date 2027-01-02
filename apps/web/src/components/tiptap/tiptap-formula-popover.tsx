@@ -100,7 +100,7 @@ function saveFormula(editor: Editor, latex: string, isBlock: boolean) {
 }
 
 export function FormulaPopover({ editor, isActive }: { editor: Editor; isActive: boolean }) {
-	const [open, setOpen] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 	const [anchor, setAnchor] = useState<Element | null>(null);
 	const [formula, setFormula] = useState(NEW_FORMULA);
 	const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -125,7 +125,7 @@ export function FormulaPopover({ editor, isActive }: { editor: Editor; isActive:
 							view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, position)));
 							setAnchor(element);
 							setFormula(readSelectedFormula(view.state));
-							setOpen(true);
+							setIsOpen(true);
 							return true;
 						},
 					},
@@ -140,7 +140,7 @@ export function FormulaPopover({ editor, isActive }: { editor: Editor; isActive:
 	const applyFormula = () => {
 		if (!canSave) return;
 		saveFormula(editor, latex.trim(), isBlock);
-		setOpen(false);
+		setIsOpen(false);
 	};
 
 	const insertTemplate = (template: (typeof FORMULA_TEMPLATES)[number]) => {
@@ -158,9 +158,9 @@ export function FormulaPopover({ editor, isActive }: { editor: Editor; isActive:
 
 	return (
 		<Popover
-			open={open}
+			open={isOpen}
 			onOpenChange={(nextOpen) => {
-				setOpen(nextOpen);
+				setIsOpen(nextOpen);
 				if (nextOpen) {
 					setAnchor(null);
 					setFormula(readSelectedFormula(editor.state));
@@ -269,7 +269,7 @@ export function FormulaPopover({ editor, isActive }: { editor: Editor; isActive:
 								title="Hapus rumus"
 								onClick={() => {
 									editor.chain().focus().deleteSelection().run();
-									setOpen(false);
+									setIsOpen(false);
 								}}
 							>
 								<TrashIcon />

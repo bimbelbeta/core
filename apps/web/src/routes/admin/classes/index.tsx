@@ -39,16 +39,21 @@ import { createMeta } from "@/lib/seo-utils";
 import { cn } from "@/lib/utils";
 import { useReorderSubjects } from "./-hooks/use-reorder-subjects";
 
-type AdminClassesSearch = {
+type AdminClassesSearchParams = {
 	q?: string;
 	category?: SubjectCategory;
 };
 
+type AdminClassesDialogState =
+	| { kind: "createSubject" }
+	| { kind: "editSubject"; subject: SubjectListItem }
+	| { kind: "deleteSubject"; subject: SubjectListItem };
+
 export const Route = createFileRoute("/admin/classes/")({
 	staticData: { breadcrumb: "Kelas" },
-	validateSearch: (search: Record<string, unknown>): AdminClassesSearch => ({
-		q: parseOptionalString(search.q),
-		category: parseOptionalEnum(SUBJECT_CATEGORIES, search.category),
+	validateSearch: (rawSearch: Record<string, unknown>): AdminClassesSearchParams => ({
+		q: parseOptionalString(rawSearch.q),
+		category: parseOptionalEnum(SUBJECT_CATEGORIES, rawSearch.category),
 	}),
 	head: () => ({
 		meta: createMeta({
@@ -61,10 +66,8 @@ export const Route = createFileRoute("/admin/classes/")({
 });
 
 function RouteComponent() {
-	const [createOpen, setCreateOpen] = useState(false);
 	const [isReordering, setIsReordering] = useState(false);
-	const [editingSubject, setEditingSubject] = useState<SubjectListItem | null>(null);
-	const [deletingSubject, setDeletingSubject] = useState<SubjectListItem | null>(null);
+	const [activeDialog, setActiveDialog] = useState<AdminClassesDialogState | null>(null);
 	const { session } = Route.useRouteContext();
 	const userRole = session?.user?.role;
 	const isAdmin = userRole === ROLES.ADMIN || userRole === ROLES.SUPER_ADMIN;
@@ -103,7 +106,7 @@ function RouteComponent() {
 											<ArrowsDownUpIcon /> Ubah urutan
 										</Button>
 									)}
-									<Button size="xs" onClick={() => setCreateOpen(true)}>
+									<Button size="xs" onClick={() => setActiveDialog({ kind: "createSubject" })}>
 										Tambah kelas
 									</Button>
 								</>
@@ -162,21 +165,17 @@ function RouteComponent() {
 					isEmpty={subjectsQuery.data?.items.length === 0}
 					onUpdateSearch={updateSearch}
 					onRetry={subjectsQuery.refetch}
-					onOpenCreate={() => setCreateOpen(true)}
-					onEdit={setEditingSubject}
-					onDelete={setDeletingSubject}
+					onOpenCreate={() => setActiveDialog({ kind: "createSubject" })}
+					onEdit={(subject) => setActiveDialog({ kind: "editSubject", subject })}
+					onDelete={(subject) => setActiveDialog({ kind: "deleteSubject", subject })}
 				/>
 			)}
 
 			{isAdmin && (
 				<SubjectDialogs
-					createOpen={createOpen}
-					onCreateOpenChange={setCreateOpen}
+					activeDialog={activeDialog}
+					onActiveDialogChange={setActiveDialog}
 					defaultCategory={activeFilter === "all" ? undefined : activeFilter}
-					editingSubject={editingSubject}
-					onCloseEdit={() => setEditingSubject(null)}
-					deletingSubject={deletingSubject}
-					onCloseDelete={() => setDeletingSubject(null)}
 				/>
 			)}
 		</AdminPageRoot>
@@ -348,41 +347,37 @@ function SubjectRow({
 }
 
 function SubjectDialogs({
-	createOpen,
-	onCreateOpenChange,
+	activeDialog,
+	onActiveDialogChange,
 	defaultCategory,
-	editingSubject,
-	onCloseEdit,
-	deletingSubject,
-	onCloseDelete,
 }: {
-	createOpen: boolean;
-	onCreateOpenChange: (open: boolean) => void;
+	activeDialog: AdminClassesDialogState | null;
+	onActiveDialogChange: (dialog: AdminClassesDialogState | null) => void;
 	defaultCategory?: SubjectCategory;
-	editingSubject: SubjectListItem | null;
-	onCloseEdit: () => void;
-	deletingSubject: SubjectListItem | null;
-	onCloseDelete: () => void;
 }) {
 	return (
 		<>
-			<CreateSubjectDialog open={createOpen} onOpenChange={onCreateOpenChange} defaultCategory={defaultCategory} />
-			{editingSubject && (
+			<CreateSubjectDialog
+				open={activeDialog?.kind === "createSubject"}
+				onOpenChange={(open) => onActiveDialogChange(open ? { kind: "createSubject" } : null)}
+				defaultCategory={defaultCategory}
+			/>
+			{activeDialog?.kind === "editSubject" && (
 				<EditSubjectDialog
-					open={Boolean(editingSubject)}
+					open
 					onOpenChange={(open) => {
-						if (!open) onCloseEdit();
+						if (!open) onActiveDialogChange(null);
 					}}
-					subject={editingSubject}
+					subject={activeDialog.subject}
 				/>
 			)}
-			{deletingSubject && (
+			{activeDialog?.kind === "deleteSubject" && (
 				<DeleteSubjectDialog
-					open={Boolean(deletingSubject)}
+					open
 					onOpenChange={(open) => {
-						if (!open) onCloseDelete();
+						if (!open) onActiveDialogChange(null);
 					}}
-					subject={deletingSubject}
+					subject={activeDialog.subject}
 				/>
 			)}
 		</>

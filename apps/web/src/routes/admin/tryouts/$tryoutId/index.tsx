@@ -35,7 +35,7 @@ import { TryoutSubtestsTab } from "./-components/tryout-subtests-tab";
 const TRYOUT_TABS = ["settings", "subtests", "attempts", "live", "access"] as const;
 type TryoutDetailTab = (typeof TRYOUT_TABS)[number];
 
-interface TryoutDetailSearch extends PaginationSearchParams {
+interface TryoutDetailSearchParams extends PaginationSearchParams {
 	tab?: TryoutDetailTab;
 	subtest?: number;
 	question?: number | "new";
@@ -49,16 +49,16 @@ interface TryoutDetailSearch extends PaginationSearchParams {
 
 export const Route = createFileRoute("/admin/tryouts/$tryoutId/")({
 	staticData: { breadcrumb: "Detail tryout", breadcrumbParent: { label: "Tryout", to: "/admin/tryouts" } },
-	validateSearch: (search: Record<string, unknown>): TryoutDetailSearch => ({
-		...parsePaginationSearch(search),
-		tab: parseOptionalEnum(TRYOUT_TABS, search.tab),
-		subtest: parseOptionalNumber(search.subtest),
-		question: search.question === "new" ? "new" : parseOptionalNumber(search.question),
-		fromPublishCheck: parseOptionalBoolean(search.fromPublishCheck),
-		search: parseOptionalString(search.search),
-		status: parseOptionalEnum(ATTEMPT_STATUS_FILTERS, search.status),
-		user: parseOptionalString(search.user),
-		attempt: parseOptionalNumber(search.attempt),
+	validateSearch: (rawSearch: Record<string, unknown>): TryoutDetailSearchParams => ({
+		...parsePaginationSearch(rawSearch),
+		tab: parseOptionalEnum(TRYOUT_TABS, rawSearch.tab),
+		subtest: parseOptionalNumber(rawSearch.subtest),
+		question: rawSearch.question === "new" ? "new" : parseOptionalNumber(rawSearch.question),
+		fromPublishCheck: parseOptionalBoolean(rawSearch.fromPublishCheck),
+		search: parseOptionalString(rawSearch.search),
+		status: parseOptionalEnum(ATTEMPT_STATUS_FILTERS, rawSearch.status),
+		user: parseOptionalString(rawSearch.user),
+		attempt: parseOptionalNumber(rawSearch.attempt),
 	}),
 	remountDeps: ({ params }) => params,
 	component: TryoutDetailPage,

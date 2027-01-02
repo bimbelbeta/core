@@ -54,7 +54,7 @@ const sortable = definePrimitive({
 				"data-dragging": part.api.reorder.dragging(state, part.key) ? "" : undefined,
 				"data-moving": part.api.reorder.moving(state, part.key) ? "" : undefined,
 			}),
-			bind: (el, part) => part.api.reorder.bind(el, part),
+			bind: (element, part) => part.api.reorder.bind(element, part),
 		}),
 		handle: slot<{ value?: string }>({
 			props: { value: { kind: "string", from: "item", required: true } },

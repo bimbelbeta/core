@@ -61,7 +61,7 @@ function GroupError({ heading, message }: { heading?: string; message: string })
 }
 
 export function AdminCommandPalette() {
-	const [open, setOpen] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 	const [query, setQuery] = useState("");
 	const [debouncedQuery, setDebouncedQuery] = useState("");
 	const { session } = useRouteContext({ from: "/admin" });
@@ -95,7 +95,7 @@ export function AdminCommandPalette() {
 	};
 
 	const handleOpenChange = (nextOpen: boolean) => {
-		setOpen(nextOpen);
+		setIsOpen(nextOpen);
 		if (!nextOpen) {
 			clearDebounce();
 			setQuery("");
@@ -108,7 +108,7 @@ export function AdminCommandPalette() {
 		go();
 	};
 
-	const canSearch = open && debouncedQuery.length > 0;
+	const canSearch = isOpen && debouncedQuery.length > 0;
 	const questionNumber = parseQuestionNumber(debouncedQuery);
 	const isExplicitQuestionId = /^#\d+$/.test(debouncedQuery);
 
@@ -210,7 +210,7 @@ export function AdminCommandPalette() {
 
 	return (
 		<CommandDialog
-			open={open}
+			open={isOpen}
 			onOpenChange={handleOpenChange}
 			trigger={
 				<DialogTrigger shortcut="mod+k" render={<Button variant="outline" size="xs" className="ml-auto shrink-0" />}>

@@ -22,7 +22,7 @@ import { parseOptionalEnum, parseOptionalString, parsePaginationSearch } from "@
 import { QuestionRow } from "./-components/question-row";
 import { useQuestionsSearch } from "./-hooks/use-questions-search";
 
-interface QuestionsSearch extends PaginationSearchParams {
+interface QuestionsSearchParams extends PaginationSearchParams {
 	search?: string;
 	type?: QuestionType;
 	category?: SubjectCategory;
@@ -32,12 +32,12 @@ interface QuestionsSearch extends PaginationSearchParams {
 export const Route = createFileRoute("/admin/questions/")({
 	staticData: { breadcrumb: "Bank soal" },
 	component: QuestionsListPage,
-	validateSearch: (search: Record<string, unknown>): QuestionsSearch => ({
-		...parsePaginationSearch(search),
-		search: parseOptionalString(search.search),
-		type: parseOptionalEnum(QUESTION_TYPES, search.type),
-		category: parseOptionalEnum(SUBJECT_CATEGORIES, search.category),
-		tag: parseOptionalString(search.tag),
+	validateSearch: (rawSearch: Record<string, unknown>): QuestionsSearchParams => ({
+		...parsePaginationSearch(rawSearch),
+		search: parseOptionalString(rawSearch.search),
+		type: parseOptionalEnum(QUESTION_TYPES, rawSearch.type),
+		category: parseOptionalEnum(SUBJECT_CATEGORIES, rawSearch.category),
+		tag: parseOptionalString(rawSearch.tag),
 	}),
 });
 

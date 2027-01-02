@@ -6,16 +6,16 @@ import { Button } from "@/components/ui/button";
 import { parseOptionalEnum, parseOptionalPositiveInt } from "@/lib/search-params";
 import { WrongQuestions } from "./-components/wrong-questions";
 
-type WrongQuestionsSearch = {
+type WrongQuestionsSearchParams = {
 	level?: TryoutLevel;
 	attemptId?: number;
 };
 
 export const Route = createFileRoute("/_authenticated/tryout/soal-salah")({
 	component: RouteComponent,
-	validateSearch: (search: Record<string, unknown>): WrongQuestionsSearch => ({
-		level: parseOptionalEnum(TRYOUT_LEVELS, search.level),
-		attemptId: parseOptionalPositiveInt(search.attemptId),
+	validateSearch: (rawSearch: Record<string, unknown>): WrongQuestionsSearchParams => ({
+		level: parseOptionalEnum(TRYOUT_LEVELS, rawSearch.level),
+		attemptId: parseOptionalPositiveInt(rawSearch.attemptId),
 	}),
 });
 

@@ -27,7 +27,7 @@ function SidebarProvider({
 	onOpenChange?: (open: boolean) => void;
 }) {
 	const isMobile = useIsMobile();
-	const [openMobile, setOpenMobile] = useState(false);
+	const [isMobileOpen, setIsMobileOpen] = useState(false);
 
 	const [_open, _setOpen] = useState(defaultOpen);
 	const open = openProp ?? _open;
@@ -44,7 +44,7 @@ function SidebarProvider({
 	};
 
 	const toggleSidebar = () => {
-		return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
+		return isMobile ? setIsMobileOpen((open) => !open) : setOpen((open) => !open);
 	};
 
 	useShortcut(`mod+${SIDEBAR_KEYBOARD_SHORTCUT}`, (event) => {
@@ -59,8 +59,8 @@ function SidebarProvider({
 		open,
 		setOpen,
 		isMobile,
-		openMobile,
-		setOpenMobile,
+		openMobile: isMobileOpen,
+		setOpenMobile: setIsMobileOpen,
 		toggleSidebar,
 	};
 

@@ -10,7 +10,7 @@ import {
 } from "@/lib/search-params";
 import { ProductsListPage } from "./-components/products-list-page";
 
-interface ProductsSearch extends PaginationSearchParams {
+interface ProductsSearchParams extends PaginationSearchParams {
 	search?: string;
 	variant?: ProductVariant;
 	includeDeleted?: boolean;
@@ -19,10 +19,10 @@ interface ProductsSearch extends PaginationSearchParams {
 export const Route = createFileRoute("/admin/_superadmin/products/")({
 	staticData: { breadcrumb: "Produk" },
 	component: ProductsListPage,
-	validateSearch: (search: Record<string, unknown>): ProductsSearch => ({
-		...parsePaginationSearch(search),
-		search: parseOptionalString(search.search),
-		variant: parseOptionalEnum(PRODUCT_VARIANTS, search.variant),
-		includeDeleted: parseOptionalBoolean(search.includeDeleted),
+	validateSearch: (rawSearch: Record<string, unknown>): ProductsSearchParams => ({
+		...parsePaginationSearch(rawSearch),
+		search: parseOptionalString(rawSearch.search),
+		variant: parseOptionalEnum(PRODUCT_VARIANTS, rawSearch.variant),
+		includeDeleted: parseOptionalBoolean(rawSearch.includeDeleted),
 	}),
 });
