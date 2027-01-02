@@ -173,8 +173,7 @@ export function createQuestionService({
 			return {
 				items: items.map((row) => ({
 					...row,
-					content: readTiptapContent(row.contentJson, row.content),
-					discussion: readTiptapContent(row.discussionJson, row.discussion),
+					content: readTiptapContent(row.content, typeof row.content === "string" ? row.content : ""),
 				})),
 				pageInfo,
 			};

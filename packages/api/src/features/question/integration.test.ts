@@ -61,6 +61,10 @@ describe("admin router", () => {
 				content: [{ type: "paragraph", content: [{ type: "text", text: `${id} multiple_choice` }] }],
 			});
 			expect(listedQuestion?.type).toBe("multiple_choice");
+			expect(listedQuestion).not.toHaveProperty("discussion");
+			expect(listedQuestion).not.toHaveProperty("discussionJson");
+			expect(listedQuestion).not.toHaveProperty("contentJson");
+			expect(listedQuestion).not.toHaveProperty("essayCorrectAnswer");
 
 			await call(
 				appRouter.admin.tryout.questions.update,
@@ -123,6 +127,60 @@ describe("admin router", () => {
 
 			await call(appRouter.admin.tryout.questions.remove, { id: created.id }, options);
 			expect(await db.select().from(question).where(eq(question.id, created.id))).toHaveLength(0);
+		});
+
+		test("searches questions with whitespace, punctuation, and category filters", async () => {
+			const marker = `qsearch-${crypto.randomUUID()}`;
+			const [mathRow] = await db
+				.insert(question)
+				.values({
+					type: "essay",
+					content: `${marker} alpha`,
+					contentJson: {
+						type: "doc",
+						content: [
+							{ type: "paragraph", content: [{ type: "text", text: `${marker} alpha` }] },
+							{ type: "paragraph", content: [{ type: "inlineMath", attrs: { latex: "\\frac{x}{2}" } }] },
+						],
+					},
+					discussion: "secret discussion",
+					discussionJson: {
+						type: "doc",
+						content: [{ type: "paragraph", content: [{ type: "text", text: "secret" }] }],
+					},
+					essayCorrectAnswer: "secret answer",
+					tags: ["utbk", "matematika"],
+				})
+				.returning({ id: question.id });
+			const [legacyRow] = await db
+				.insert(question)
+				.values({
+					type: "essay",
+					content: `${marker} ???`,
+					contentJson: null,
+					discussion: "",
+					discussionJson: null,
+					tags: ["literasi"],
+				})
+				.returning({ id: question.id });
+			if (!mathRow || !legacyRow) throw new Error("Gagal membuat data pengujian pencarian soal");
+			createdQuestionIds.push(mathRow.id, legacyRow.id);
+
+			const byLatex = await call(appRouter.admin.tryout.questions.list, { search: `${marker} frac` }, options);
+			expect(byLatex.items.map((item) => item.id)).toEqual([mathRow.id]);
+
+			const byCategory = await call(
+				appRouter.admin.tryout.questions.list,
+				{ search: marker, category: "utbk" },
+				options,
+			);
+			expect(byCategory.items.map((item) => item.id)).toEqual([mathRow.id]);
+
+			const byPunctuation = await call(appRouter.admin.tryout.questions.list, { search: "???" }, options);
+			expect(byPunctuation.items.some((item) => item.id === legacyRow.id)).toBe(true);
+
+			const byWhitespace = await call(appRouter.admin.tryout.questions.list, { search: "   ", limit: 10 }, options);
+			expect(byWhitespace.items.length).toBeGreaterThanOrEqual(2);
 		});
 
 		test("still returns NOT_FOUND for a bad question or choice id", async () => {
@@ -301,6 +359,43 @@ describe("question images", () => {
 			const previous = await list({ limit: 1, before: last.pageInfo.startCursor! });
 			expect(previous).toEqual(next);
 			expect(await list({ limit: 1, before: previous.pageInfo.startCursor! })).toEqual(first);
+		});
+
+		test("does not match stale owner preview, handles split text nodes and JSON escapes", async () => {
+			const sharedUrl = url("shared");
+			const spanUrl = url("span");
+			const escapedUrl = url("escaped");
+			await seed(doc(paragraph(`stale-owner-${marker}`), image(sharedUrl)), null);
+			const newestSharedId = await seed(doc(paragraph(`fresh-owner-${marker}`), image(sharedUrl)), null);
+			await seed(
+				doc(
+					{
+						type: "paragraph",
+						content: [
+							{ type: "text", text: "Alpha" },
+							{ type: "text", text: marker },
+						],
+					},
+					image(spanUrl),
+				),
+				null,
+			);
+			await seed(doc(paragraph(`say "hi" \\ ${marker}`), image(escapedUrl)), null);
+
+			expect(await list({ search: `stale-owner-${marker}` })).toEqual({
+				items: [],
+				pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null },
+			});
+			const fresh = await list({ search: `fresh-owner-${marker}` });
+			expect(fresh.items).toHaveLength(1);
+			expect(fresh.items[0]?.url).toBe(sharedUrl);
+			expect(fresh.items[0]?.questionId).toBe(newestSharedId);
+
+			const split = await list({ search: `Alpha ${marker}` });
+			expect(split.items.map((item) => item.url)).toEqual([spanUrl]);
+
+			const escaped = await list({ search: `"hi" \\ ${marker}` });
+			expect(escaped.items.map((item) => item.url)).toEqual([escapedUrl]);
 		});
 
 		test("returns an empty page when no URL matches", async () => {
