@@ -21,7 +21,7 @@ export function AuthShell({ backTo, children }: AuthShellProps) {
 				<Link
 					to={backTo}
 					aria-label="Kembali"
-					className="transition-press inline-flex size-11 items-center justify-center rounded-full bg-white/25 text-white duration-150 ease-(--ease-out) hover:bg-white/35 active:scale-95 motion-reduce:transition-none md:hidden"
+					className="transition-press inline-flex size-11 items-center justify-center rounded-full bg-white/25 text-white duration-150 ease-(--ease-out) hover:bg-white/35 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none active:scale-95 motion-reduce:transition-none md:hidden"
 				>
 					<CaretLeftIcon weight="bold" className="size-5" />
 				</Link>
@@ -71,15 +71,13 @@ export function AuthCard({ panel, mobileTitle, mobileDescription, title, descrip
 
 					<div className="pb-safe-6 flex flex-col justify-start px-6 pt-12 sm:px-8 md:col-span-7 md:justify-center md:p-10">
 						<div className="flex flex-col items-center gap-1.5 pb-3 text-center md:items-start md:text-left">
-							<Typography tone="primary" variant="display" as="h1" weight="bold" className="md:hidden">
-								<span className="text-neutral-1000">{mobileTitle.lead}</span> {mobileTitle.rest}
+							<Typography tone="primary" variant="display" as="h1" weight="bold">
+								<span className="block md:hidden">
+									<span className="text-neutral-1000">{mobileTitle.lead}</span> {mobileTitle.rest}
+								</span>
+								<span className="text-secondary-1000 text-page-title hidden font-bold md:block">{title}</span>
 							</Typography>
 							{mobileDescription && <Typography className="md:hidden">{mobileDescription}</Typography>}
-							<div className="text-secondary-1000 hidden md:block">
-								<Typography variant="page" as="h1" weight="bold">
-									{title}
-								</Typography>
-							</div>
 							<Typography tone="muted" className="hidden md:block">
 								{description}
 							</Typography>
