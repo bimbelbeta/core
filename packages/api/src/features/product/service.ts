@@ -31,6 +31,21 @@ export type UpdateProductInput = Partial<CreateProductInput> & {
 	productId: string;
 };
 
+const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+
+function validateFixedExpiryDate(month: number | null | undefined, day: number | null | undefined) {
+	if (!month || !day) {
+		throw new DomainError("BAD_REQUEST", "fixedExpiryMonth dan fixedExpiryDay wajib diisi untuk variant fixed_date");
+	}
+	if (!Number.isInteger(month) || month < 1 || month > 12) {
+		throw new DomainError("BAD_REQUEST", "fixedExpiryMonth harus antara 1 dan 12");
+	}
+	const maxDay = DAYS_IN_MONTH[month - 1];
+	if (!Number.isInteger(day) || day < 1 || !maxDay || day > maxDay) {
+		throw new DomainError("BAD_REQUEST", `fixedExpiryDay harus antara 1 dan ${maxDay ?? 31} untuk bulan ${month}`);
+	}
+}
+
 function productNotFound() {
 	return new DomainError("NOT_FOUND", "Produk tidak ditemukan");
 }
@@ -68,18 +83,7 @@ export function createProductService({ productRepository }: { productRepository:
 
 		async createProduct(input: CreateProductInput) {
 			if (input.variant === "fixed_date") {
-				if (!input.fixedExpiryMonth || !input.fixedExpiryDay) {
-					throw new DomainError(
-						"BAD_REQUEST",
-						"fixedExpiryMonth dan fixedExpiryDay wajib diisi untuk variant fixed_date",
-					);
-				}
-				if (input.fixedExpiryMonth < 1 || input.fixedExpiryMonth > 12) {
-					throw new DomainError("BAD_REQUEST", "fixedExpiryMonth harus antara 1 dan 12");
-				}
-				if (input.fixedExpiryDay < 1 || input.fixedExpiryDay > 31) {
-					throw new DomainError("BAD_REQUEST", "fixedExpiryDay harus antara 1 dan 31");
-				}
+				validateFixedExpiryDate(input.fixedExpiryMonth, input.fixedExpiryDay);
 			}
 
 			if (input.variant === "monthly") {
@@ -140,18 +144,7 @@ export function createProductService({ productRepository }: { productRepository:
 			if (effectiveVariant === "fixed_date") {
 				const month = input.fixedExpiryMonth ?? existing.fixedExpiryMonth;
 				const day = input.fixedExpiryDay ?? existing.fixedExpiryDay;
-				if (!month || !day) {
-					throw new DomainError(
-						"BAD_REQUEST",
-						"fixedExpiryMonth dan fixedExpiryDay wajib diisi untuk variant fixed_date",
-					);
-				}
-				if (month < 1 || month > 12) {
-					throw new DomainError("BAD_REQUEST", "fixedExpiryMonth harus antara 1-12");
-				}
-				if (day < 1 || day > 31) {
-					throw new DomainError("BAD_REQUEST", "fixedExpiryDay harus antara 1-31");
-				}
+				validateFixedExpiryDate(month, day);
 			}
 
 			if (effectiveVariant === "monthly") {
@@ -168,7 +161,11 @@ export function createProductService({ productRepository }: { productRepository:
 				}
 			}
 
-			const nextSlug = input.slug === null ? undefined : input.slug;
+			const nextSlug = input.slug === undefined || input.slug === null ? undefined : input.slug.trim();
+
+			if (nextSlug === "") {
+				throw new DomainError("BAD_REQUEST", "Slug tidak boleh kosong");
+			}
 
 			if (nextSlug && nextSlug !== existing.slug) {
 				const slugConflict = await productRepository.getProductBySlug(nextSlug);

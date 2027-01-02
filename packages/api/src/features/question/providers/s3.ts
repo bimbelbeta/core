@@ -5,9 +5,11 @@ const UPLOAD_URL_TTL_SECONDS = 300;
 export function createS3ImageStorage(getClient: () => Bun.S3Client): ImageStorage {
 	let cachedClient: Bun.S3Client | undefined;
 	return {
-		createUpload(key) {
+		createUpload(key, contentType) {
 			cachedClient ??= getClient();
-			const uploadUrl = cachedClient.file(key).presign({ method: "PUT", expiresIn: UPLOAD_URL_TTL_SECONDS });
+			const uploadUrl = cachedClient
+				.file(key)
+				.presign({ method: "PUT", expiresIn: UPLOAD_URL_TTL_SECONDS, type: contentType });
 			const { origin, pathname } = new URL(uploadUrl);
 			return { uploadUrl, url: `${origin}${pathname}` };
 		},

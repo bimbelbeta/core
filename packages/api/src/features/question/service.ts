@@ -1,5 +1,6 @@
 import { FEATURE_FLAGS } from "@bimbelbeta/contract/common/feature-flags";
 import type { FeatureFlags } from "@bimbelbeta/contract/common/feature-flags";
+import type { ImageMimeType } from "@bimbelbeta/contract/common/question";
 import { db } from "@bimbelbeta/db";
 import { computeRecalculatedScores } from "@/features/tryout/domain";
 import { createTryoutRepository } from "@/features/tryout/repository";
@@ -343,11 +344,11 @@ export function createQuestionService({
 				choices,
 			};
 		},
-		createImageUpload(input: { name: string }) {
+		createImageUpload(input: { name: string; type: ImageMimeType }) {
 			if (!featureFlags.directImageUpload) {
 				throw new DomainError("FORBIDDEN", "Unggah gambar langsung sedang dinonaktifkan");
 			}
-			return imageStorage.createUpload(buildImageKey(crypto.randomUUID(), input.name));
+			return imageStorage.createUpload(buildImageKey(crypto.randomUUID(), input.name), input.type);
 		},
 	};
 }

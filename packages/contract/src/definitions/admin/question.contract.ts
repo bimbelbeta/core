@@ -4,7 +4,7 @@ import { createSelectSchema } from "drizzle-orm/arktype";
 import { AdminChoiceSchema } from "@/common/choices";
 import { QuestionTypeSchema, SubjectCategorySchema } from "@/common/enums";
 import { PageInfoSchema, PaginationInputSchema } from "@/common/pagination";
-import { SimilarQuestionTextSchema } from "@/common/question";
+import { ImageMimeTypeSchema, SimilarQuestionTextSchema } from "@/common/question";
 import { MessageResponseSchema } from "@/common/response";
 import { oc } from "@/lib/contract-definition";
 
@@ -123,7 +123,7 @@ export const adminQuestionContract = {
 		.input(
 			type({
 				name: "0 < string <= 255",
-				type: /^image\/[\w.+-]+$/,
+				type: ImageMimeTypeSchema,
 				size: "0 < number.integer <= 5242880",
 			}),
 		)

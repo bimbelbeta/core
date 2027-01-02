@@ -103,7 +103,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 		validators: {
 			onChange: type({
 				name: "string >= 1",
-				price: type("number >= 0").configure({ message: "Isi harga produk" }),
+				price: type("number > 0").configure({ message: "Harga produk harus lebih dari 0" }),
 				variant: ProductVariantSchema,
 				"credits?": "number | null",
 				"durationDays?": "number | null",
@@ -156,7 +156,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 					{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi produk..." rows={4} />}
 				</form.AppField>
 				<form.AppField name="price">
-					{(field) => <field.NumberField label="Harga (IDR)" min={0} placeholder="100.000" />}
+					{(field) => <field.NumberField label="Harga (IDR)" min={1} placeholder="100.000" />}
 				</form.AppField>
 
 				<Separator />

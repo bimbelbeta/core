@@ -24,8 +24,8 @@ const ReferralListOutputSchema = type({
 
 const CreateReferralInputSchema = type({
 	code: AlphanumericCodeSchema.optional(),
-	premiumDays: "number > 0",
-	"maxUsages?": "number > 0 | null",
+	premiumDays: "number.integer > 0",
+	"maxUsages?": "number.integer > 0 | null",
 	"validUntil?": "Date | null",
 });
 

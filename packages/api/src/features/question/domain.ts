@@ -15,7 +15,7 @@ export type ImageUpload = {
 
 /** The port an object storage vendor must satisfy to accept question image uploads. */
 export type ImageStorage = {
-	createUpload(key: string): ImageUpload;
+	createUpload(key: string, contentType: string): ImageUpload;
 };
 
 export function buildImageKey(id: string, fileName: string) {
