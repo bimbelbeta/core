@@ -83,6 +83,8 @@ describe.skipIf(!enabled)("createContext with the session cookie cache", () => {
 		const response = await whoami(tokenOnly);
 
 		expect(await response.json()).toEqual({ role: "admin" });
-		expect(cookieNames(response)).toContain("better-auth.session_token");
+		const names = cookieNames(response);
+		expect(names).toContain("better-auth.session_token");
+		expect(new Set(names).size).toBe(names.length);
 	});
 });
