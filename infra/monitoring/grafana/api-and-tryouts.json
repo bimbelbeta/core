@@ -366,6 +366,24 @@
 					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route=~\"/rpc/admin/.*\"}[$__rate_interval]))",
 					"legendFormat": "Admin",
 					"refId": "D"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route=~\"/rpc/(transaction|credit|product|referral)/.*\"}[$__rate_interval]))",
+					"legendFormat": "Payments & Credits",
+					"refId": "E"
+				},
+				{
+					"datasource": {
+						"type": "prometheus",
+						"uid": "prometheus"
+					},
+					"expr": "sum(rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",http_route=\"/client-errors\"}[$__rate_interval]))",
+					"legendFormat": "Client Errors",
+					"refId": "F"
 				}
 			],
 			"title": "Traffic by area (Student vs Admin)",
@@ -817,9 +835,19 @@
 						"selected": false,
 						"text": "Admin",
 						"value": "/rpc/admin/.*"
+					},
+					{
+						"selected": false,
+						"text": "Payments & Credits",
+						"value": "/rpc/(transaction|credit|product|referral)/.*"
+					},
+					{
+						"selected": false,
+						"text": "Client Errors",
+						"value": "/client-errors"
 					}
 				],
-				"query": "All : .*, Tryout : /rpc/tryout/.*, Auth : /api/auth/.*, Learning : /rpc/(subject|university|userSettings)/.*, Admin : /rpc/admin/.*",
+				"query": "All : .*, Tryout : /rpc/tryout/.*, Auth : /api/auth/.*, Learning : /rpc/(subject|university|userSettings)/.*, Admin : /rpc/admin/.*, Payments & Credits : /rpc/(transaction|credit|product|referral)/.*, Client Errors : /client-errors",
 				"type": "custom"
 			},
 			{
