@@ -5,6 +5,7 @@ import type { Session } from "@/context";
 import type { CreditRepository } from "@/features/credit/repository";
 import { createProductRepository } from "@/features/product/repository";
 import type { ProductRepository } from "@/features/product/repository";
+import { createUserRepository } from "@/features/user/repository";
 import type { UserRepository } from "@/features/user/repository";
 import { DomainError } from "@/lib/domain-error";
 import { setSpanAttributes, withSpan } from "@/lib/tracing";
@@ -89,6 +90,7 @@ export type TransactionServiceDependencies<TNotification> = {
 		| "failExpiredPendingTransactions"
 	>;
 	productRepository: Pick<ProductRepository, "getProductBySlug">;
+	userRepository: Pick<UserRepository, "getUserById">;
 	paymentProvider: PaymentProvider<TNotification>;
 	returnUrl?: string;
 	process: (
@@ -102,6 +104,7 @@ export type TransactionServiceDependencies<TNotification> = {
 export function createTransactionService<TNotification>({
 	transactionRepository,
 	productRepository,
+	userRepository,
 	paymentProvider,
 	returnUrl,
 	process,
@@ -116,8 +119,12 @@ export function createTransactionService<TNotification>({
 			const plan = await productRepository.getProductBySlug(slug);
 			if (!plan || plan.deletedAt) throw new DomainError("NOT_FOUND", "Produk tidak ditemukan.");
 
-			if ((plan.variant === "fixed_date" || plan.variant === "monthly") && hasActivePremium(user.premiumExpiresAt)) {
-				throw new DomainError("UNPROCESSABLE_CONTENT", "Kamu sudah menjadi member premium.");
+			if (plan.variant === "fixed_date" || plan.variant === "monthly") {
+				const currentUser = await userRepository.getUserById(user.id);
+				if (!currentUser) throw new DomainError("NOT_FOUND", "Pengguna tidak ditemukan.");
+				if (hasActivePremium(currentUser.premiumExpiresAt)) {
+					throw new DomainError("UNPROCESSABLE_CONTENT", "Kamu sudah menjadi member premium.");
+				}
 			}
 
 			const orderId = `tx_${crypto.randomUUID()}`;
@@ -142,6 +149,18 @@ export function createTransactionService<TNotification>({
 					expiresAt,
 				});
 			} catch (error) {
+				await transactionRepository
+					.updateTransactionStatus(orderId, {
+						status: "failed",
+						failure: "provider_error",
+						detail: "Gagal membuat tautan pembayaran.",
+						providerTransactionId: null,
+						amountPaid: null,
+						paymentMethod: null,
+					})
+					.catch((updateError: unknown) => {
+						console.error("failed to mark transaction as failed after checkout error", updateError);
+					});
 				throw new DomainError("INTERNAL_SERVER_ERROR", "Pembayaran gagal diproses. Coba lagi.", { cause: error });
 			}
 		},
@@ -164,6 +183,10 @@ export function createTransactionService<TNotification>({
 			if (!existingTransaction) {
 				setSpanAttributes({ "payment.outcome": "not_found" });
 				return { status: "not_found" } as const;
+			}
+			if (existingTransaction.tx.paidAt) {
+				setSpanAttributes({ "payment.outcome": "already_processed" });
+				return { status: "already_processed" } as const;
 			}
 
 			let event: PaymentEvent;
@@ -261,6 +284,7 @@ export const transactionRepository = createTransactionRepository(db);
 export const transactionService = createTransactionService({
 	transactionRepository,
 	productRepository: createProductRepository(db),
+	userRepository: createUserRepository(db),
 	paymentProvider,
 	returnUrl: `${process.env.CORS_ORIGIN || "http://localhost:3000"}/premium`,
 	process: (options) =>

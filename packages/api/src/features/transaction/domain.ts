@@ -123,12 +123,18 @@ export type PaymentProvider<TNotification> = {
 	fetchStatus(orderId: string): Promise<PaymentEvent>;
 };
 
+const JAKARTA_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+function jakartaMidnight(year: number, month: number, day: number): Date {
+	return new Date(Date.UTC(year, month - 1, day) - JAKARTA_OFFSET_MS);
+}
+
 export function calculateFixedDateExpiry(purchaseDate: Date, month: number, day: number): Date {
-	const currentYear = purchaseDate.getFullYear();
-	const thisYearExpiry = new Date(currentYear, month - 1, day);
+	const currentYear = new Date(purchaseDate.getTime() + JAKARTA_OFFSET_MS).getUTCFullYear();
+	const thisYearExpiry = jakartaMidnight(currentYear, month, day);
 
 	if (purchaseDate > thisYearExpiry) {
-		return new Date(currentYear + 1, month - 1, day);
+		return jakartaMidnight(currentYear + 1, month, day);
 	}
 
 	return thisYearExpiry;
@@ -197,8 +203,13 @@ export function resolveNotificationOutcome(
 
 	if (event.status === "paid") {
 		const expected = existingTransaction.tx.grossAmount;
-		if (event.amountPaid && expected && Number(event.amountPaid) !== Number(expected)) {
-			return { action: "amount_mismatch", expected, received: event.amountPaid };
+		if (expected !== null && expected !== "") {
+			const rawAmountPaid = event.amountPaid?.trim();
+			const expectedAmount = Number(expected);
+			const receivedAmount = rawAmountPaid ? Number(rawAmountPaid) : Number.NaN;
+			if (!Number.isFinite(expectedAmount) || !Number.isFinite(receivedAmount) || receivedAmount !== expectedAmount) {
+				return { action: "amount_mismatch", expected, received: event.amountPaid ?? "" };
+			}
 		}
 
 		const userId = existingTransaction.tx.userId;

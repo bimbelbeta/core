@@ -110,8 +110,14 @@ function minutesUntil(deadline: Date): number {
 	return Math.max(1, Math.round((deadline.getTime() - Date.now()) / 60_000));
 }
 
+export function isMidtransProduction(env: Record<string, string | undefined> = process.env): boolean {
+	if (env.MIDTRANS_IS_PRODUCTION === "true") return true;
+	if (env.MIDTRANS_IS_PRODUCTION === "false") return false;
+	return env.NODE_ENV === "production";
+}
+
 function isProduction(): boolean {
-	return process.env.NODE_ENV === "production";
+	return isMidtransProduction();
 }
 
 let snap: Snap | null = null;
@@ -187,7 +193,8 @@ async function fetchStatus(orderId: string): Promise<PaymentEvent> {
 	const credentials = Buffer.from(`${getServerKey()}:`).toString("base64");
 	const host = isProduction() ? "api.midtrans.com" : "api.sandbox.midtrans.com";
 
-	const response = await fetch(`https://${host}/v2/${orderId}/status`, {
+	const encodedOrderId = encodeURIComponent(orderId);
+	const response = await fetch(`https://${host}/v2/${encodedOrderId}/status`, {
 		headers: { Authorization: `Basic ${credentials}`, "Content-Type": "application/json" },
 		signal: AbortSignal.timeout(10_000),
 	}).catch((error: unknown) => {
