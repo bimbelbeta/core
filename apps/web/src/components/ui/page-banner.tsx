@@ -22,6 +22,7 @@ function PageBanner({ title, description, image, backdrop, children }: PageBanne
 				<img
 					src={backdrop}
 					alt=""
+					decoding="async"
 					className="absolute inset-y-0 right-0 hidden h-full w-1/2 mask-l-from-67% object-cover select-none sm:block"
 				/>
 			)}

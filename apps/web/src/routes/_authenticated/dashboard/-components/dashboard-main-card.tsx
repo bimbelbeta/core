@@ -48,8 +48,9 @@ export function DashboardMainCard({
 				<div className="bg-primary-100 relative h-20 w-24 shrink-0 self-stretch overflow-hidden rounded-lg sm:h-auto sm:min-h-22 sm:w-36">
 					<img
 						src={src}
-						width={1280}
-						height={960}
+						width={640}
+						height={480}
+						decoding="async"
 						alt=""
 						className={cn("absolute max-w-none select-none", imageClassName)}
 					/>

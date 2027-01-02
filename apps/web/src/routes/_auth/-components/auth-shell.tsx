@@ -55,7 +55,7 @@ export function AuthCard({ panel, mobileTitle, mobileDescription, title, descrip
 	return (
 		<div className="relative mt-28 w-full md:mt-0 md:max-w-5xl">
 			<div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-full scale-160 md:hidden">
-				<Image src="/images/tos.webp" alt="" width={180} height={135} className="aspect-4/3" />
+				<Image src="/images/tos.webp" alt="" width={180} height={135} decoding="async" className="aspect-4/3" />
 			</div>
 
 			<Card variant="auth" className="relative z-10 w-full overflow-hidden">
@@ -112,6 +112,7 @@ function AuthHighlightPanel({ title, description, highlights }: AuthCardProps["p
 					src="/images/tos.webp"
 					alt=""
 					layout="fullWidth"
+					decoding="async"
 					className="block aspect-4/3 h-auto w-full translate-y-6 scale-125 object-cover object-bottom"
 				/>
 			</div>
