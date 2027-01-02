@@ -70,7 +70,6 @@ export const queryClient = new QueryClient({
 	queryCache: new QueryCache({
 		onError: (error, query) => {
 			if (!isDefinedError(error)) {
-				// eslint-disable-next-line no-console -- keep the raw message for debugging, not the toast
 				console.error(error);
 				reportError(error, getRpcErrorContext(error, "query"));
 			}
