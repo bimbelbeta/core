@@ -17,12 +17,12 @@ import { FilterMenu } from "@/components/ui/filter-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { Typography } from "@/components/ui/typography";
 import { QUESTION_TYPE_LABELS, SUBJECT_CATEGORY_LABELS } from "@/lib/schemas";
-import type { PaginationSearch } from "@/lib/search-params";
+import type { PaginationSearchParams } from "@/lib/search-params";
 import { parseOptionalEnum, parseOptionalString, parsePaginationSearch } from "@/lib/search-params";
 import { QuestionRow } from "./-components/question-row";
 import { useQuestionsSearch } from "./-hooks/use-questions-search";
 
-interface QuestionsSearch extends PaginationSearch {
+interface QuestionsSearch extends PaginationSearchParams {
 	search?: string;
 	type?: QuestionType;
 	category?: SubjectCategory;

@@ -30,15 +30,17 @@ export const Route = createFileRoute("/admin/classes/$subjectId/")({
 	component: RouteComponent,
 });
 
-type ActiveDialog =
-	{ kind: "create" } | { kind: "edit"; item: ContentListItem } | { kind: "delete"; item: ContentListItem };
+type SubjectContentDialogState =
+	| { kind: "createContent" }
+	| { kind: "editContent"; content: ContentListItem }
+	| { kind: "deleteContent"; content: ContentListItem };
 
 function RouteComponent() {
 	const { subjectId, searchQuery, updateSearch, contents } = useSubjectContents();
 	const handleReorder = useReorderContents(subjectId);
-	const [activeDialog, setActiveDialog] = useState<ActiveDialog | null>(null);
-	const closeDialog = (open: boolean) => {
-		if (!open) setActiveDialog(null);
+	const [activeDialog, setActiveDialog] = useState<SubjectContentDialogState | null>(null);
+	const closeDialog = (isOpen: boolean) => {
+		if (!isOpen) setActiveDialog(null);
 	};
 
 	if (contents.isPending && !contents.data) {
@@ -82,7 +84,7 @@ function RouteComponent() {
 		<AdminPageRoot>
 			<AdminPageHeader
 				actions={
-					<Button size="xs" onClick={() => setActiveDialog({ kind: "create" })}>
+					<Button size="xs" onClick={() => setActiveDialog({ kind: "createContent" })}>
 						Tambah konten
 					</Button>
 				}
@@ -108,8 +110,8 @@ function RouteComponent() {
 						subjectId={subjectId}
 						searchQuery={searchQuery}
 						showCount={Boolean(searchQuery)}
-						onEdit={(item) => setActiveDialog({ kind: "edit", item })}
-						onDelete={(item) => setActiveDialog({ kind: "delete", item })}
+						onEdit={(content) => setActiveDialog({ kind: "editContent", content })}
+						onDelete={(content) => setActiveDialog({ kind: "deleteContent", content })}
 						onReorder={handleReorder}
 					/>
 					<LoadMore query={contents} errorTitle="Konten berikutnya gagal dimuat">
@@ -118,15 +120,19 @@ function RouteComponent() {
 				</div>
 			</AdminPageContent>
 
-			<CreateContentDialog subjectId={subjectId} open={activeDialog?.kind === "create"} onOpenChange={closeDialog} />
+			<CreateContentDialog
+				subjectId={subjectId}
+				open={activeDialog?.kind === "createContent"}
+				onOpenChange={closeDialog}
+			/>
 			<EditContentDialog
-				item={activeDialog?.kind === "edit" ? activeDialog.item : null}
-				open={activeDialog?.kind === "edit"}
+				item={activeDialog?.kind === "editContent" ? activeDialog.content : null}
+				open={activeDialog?.kind === "editContent"}
 				onOpenChange={closeDialog}
 			/>
 			<DeleteContentDialog
-				item={activeDialog?.kind === "delete" ? activeDialog.item : null}
-				open={activeDialog?.kind === "delete"}
+				item={activeDialog?.kind === "deleteContent" ? activeDialog.content : null}
+				open={activeDialog?.kind === "deleteContent"}
 				onOpenChange={closeDialog}
 			/>
 		</AdminPageRoot>

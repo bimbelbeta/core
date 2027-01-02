@@ -19,17 +19,17 @@ import { TryoutTabs } from "./-components/tryout-tabs";
 const TRYOUT_TABS = ["guideline", "daftar", "passing-grade", "ranking", "hasil"] as const;
 type TryoutTab = (typeof TRYOUT_TABS)[number];
 
-type TryoutSearch = {
+type TryoutSearchParams = {
 	level?: TryoutLevel;
 	tab?: TryoutTab;
 	tryout?: number;
 };
 
 export const Route = createFileRoute("/_authenticated/tryout/")({
-	validateSearch: (search: Record<string, unknown>): TryoutSearch => ({
-		level: parseOptionalEnum(TRYOUT_LEVELS, search.level),
-		tab: parseOptionalEnum(TRYOUT_TABS, search.tab),
-		tryout: parseOptionalNumber(search.tryout),
+	validateSearch: (rawSearch: Record<string, unknown>): TryoutSearchParams => ({
+		level: parseOptionalEnum(TRYOUT_LEVELS, rawSearch.level),
+		tab: parseOptionalEnum(TRYOUT_TABS, rawSearch.tab),
+		tryout: parseOptionalNumber(rawSearch.tryout),
 	}),
 	head: () => ({
 		meta: createMeta({

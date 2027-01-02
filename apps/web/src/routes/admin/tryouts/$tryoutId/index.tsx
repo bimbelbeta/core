@@ -16,7 +16,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { orpc } from "@/lib/orpc";
-import type { PaginationSearch } from "@/lib/search-params";
+import type { PaginationSearchParams } from "@/lib/search-params";
 import {
 	parseOptionalBoolean,
 	parseOptionalEnum,
@@ -35,7 +35,7 @@ import { TryoutSubtestsTab } from "./-components/tryout-subtests-tab";
 const TRYOUT_TABS = ["settings", "subtests", "attempts", "live", "access"] as const;
 type TryoutDetailTab = (typeof TRYOUT_TABS)[number];
 
-interface TryoutDetailSearch extends PaginationSearch {
+interface TryoutDetailSearch extends PaginationSearchParams {
 	tab?: TryoutDetailTab;
 	subtest?: number;
 	question?: number | "new";

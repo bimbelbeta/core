@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import type { Button } from "@/components/ui/button";
+import { createLazyOverlayHost } from "./lazy-overlay-host";
 
 interface ConfirmDialogOptions {
 	title: string;
@@ -12,54 +13,16 @@ interface ConfirmDialogOptions {
 	action?: () => Promise<void> | void;
 }
 
-let confirmHostRequested = false;
-let confirmHostReady = false;
-const confirmHostListeners = new Set<() => void>();
-const confirmHostReadyResolvers = new Set<() => void>();
-
-function subscribeConfirmHost(listener: () => void) {
-	confirmHostListeners.add(listener);
-	return () => {
-		confirmHostListeners.delete(listener);
-	};
-}
-
-function isConfirmHostRequested() {
-	return confirmHostRequested;
-}
-
-function markConfirmHostReady() {
-	confirmHostReady = true;
-	for (const resolve of confirmHostReadyResolvers) {
-		resolve();
-	}
-	confirmHostReadyResolvers.clear();
-}
-
-function markConfirmHostUnmounted() {
-	confirmHostReady = false;
-}
-
-function ensureConfirmHost() {
-	if (!confirmHostRequested) {
-		confirmHostRequested = true;
-		for (const listener of confirmHostListeners) {
-			listener();
-		}
-	}
-	if (confirmHostReady) {
-		return Promise.resolve();
-	}
-	return new Promise<void>((resolve) => {
-		confirmHostReadyResolvers.add(resolve);
-	});
-}
+const confirmOverlayHost = createLazyOverlayHost();
 
 async function confirm(options: ConfirmDialogOptions) {
 	if (typeof window === "undefined") return false;
-	const [{ confirmController }] = await Promise.all([import("./confirm-controller"), ensureConfirmHost()]);
+	const [{ confirmController }] = await Promise.all([
+		import("./confirm-controller"),
+		confirmOverlayHost.ensureMounted(),
+	]);
 	return confirmController(options);
 }
 
-export { confirm, isConfirmHostRequested, markConfirmHostReady, markConfirmHostUnmounted, subscribeConfirmHost };
+export { confirm, confirmOverlayHost };
 export type { ConfirmDialogOptions };

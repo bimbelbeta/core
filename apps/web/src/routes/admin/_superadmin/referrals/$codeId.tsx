@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { PaginationSearch } from "@/lib/search-params";
+import type { PaginationSearchParams } from "@/lib/search-params";
 import { parseOptionalString, parsePaginationSearch } from "@/lib/search-params";
 import { ReferralDetailPage } from "./-components/referral-detail-page";
 
-interface ReferralDetailSearch extends PaginationSearch {
+interface ReferralDetailSearch extends PaginationSearchParams {
 	user?: string;
 }
 

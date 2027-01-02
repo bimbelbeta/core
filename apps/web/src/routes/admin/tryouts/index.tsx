@@ -1,7 +1,7 @@
 import { SUBJECT_CATEGORIES, TRYOUT_STATUSES } from "@bimbelbeta/contract/common/constants";
 import type { SubjectCategory, TryoutStatus } from "@bimbelbeta/contract/common/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import type { PaginationSearch } from "@/lib/search-params";
+import type { PaginationSearchParams } from "@/lib/search-params";
 import {
 	parseOptionalBoolean,
 	parseOptionalEnum,
@@ -13,7 +13,7 @@ import { TryoutsListPage } from "./-components/tryouts-list-page";
 const TRYOUT_SORTS = ["terbaru", "terlama"] as const;
 type TryoutSort = (typeof TRYOUT_SORTS)[number];
 
-interface TryoutsSearch extends PaginationSearch {
+interface TryoutsSearch extends PaginationSearchParams {
 	search?: string;
 	category?: SubjectCategory;
 	status?: TryoutStatus;

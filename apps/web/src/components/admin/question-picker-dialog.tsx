@@ -36,7 +36,7 @@ import { QuestionDetail } from "@/routes/admin/questions/-components/question-de
 
 type CategoryFilter = "all" | SubjectCategory;
 type TypeFilter = "all" | QuestionType;
-type AttachStatus = "attaching" | "added" | { error: unknown };
+type QuestionAttachState = { kind: "attaching" } | { kind: "added" } | { kind: "failed"; error: unknown };
 
 const isCategoryFilter = (value: string): value is CategoryFilter =>
 	value === "all" || SubjectCategorySchema.allows(value);
@@ -65,8 +65,8 @@ export function AdminQuestionPickerDialog({
 	const [search, setSearch] = useState("");
 	const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
 	const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
-	const [attachStatus, setAttachStatus] = useState<Record<number, AttachStatus>>({});
-	const [previewId, setPreviewId] = useState<number>();
+	const [attachStatusByQuestionId, setAttachStatusByQuestionId] = useState<Record<number, QuestionAttachState>>({});
+	const [previewedQuestionId, setPreviewedQuestionId] = useState<number>();
 
 	const { questions, isPending, isLoadingError, error, refetch, isFetchingNextPage, scrollRef, handleScroll } =
 		useInfiniteQuestions({
@@ -76,13 +76,16 @@ export function AdminQuestionPickerDialog({
 		});
 
 	const handleAttach = async (questionId: number) => {
-		setAttachStatus((prev) => ({ ...prev, [questionId]: "attaching" }));
+		setAttachStatusByQuestionId((currentMap) => ({ ...currentMap, [questionId]: { kind: "attaching" } }));
 		try {
 			await onAttach(questionId);
-			setAttachStatus((prev) => ({ ...prev, [questionId]: "added" }));
-			setPreviewId((prev) => (prev === questionId ? undefined : prev));
+			setAttachStatusByQuestionId((currentMap) => ({ ...currentMap, [questionId]: { kind: "added" } }));
+			setPreviewedQuestionId((currentId) => (currentId === questionId ? undefined : currentId));
 		} catch (attachError) {
-			setAttachStatus((prev) => ({ ...prev, [questionId]: { error: attachError } }));
+			setAttachStatusByQuestionId((currentMap) => ({
+				...currentMap,
+				[questionId]: { kind: "failed", error: attachError },
+			}));
 		}
 	};
 
@@ -95,18 +98,18 @@ export function AdminQuestionPickerDialog({
 	const handleOpenChange = (nextOpen: boolean) => {
 		if (!nextOpen) {
 			resetFilters();
-			setAttachStatus({});
+			setAttachStatusByQuestionId({});
 		}
 		onOpenChange(nextOpen);
 	};
 
 	const attachedIdSet = new Set(attachedIds);
 	const isQuestionAttached = (questionId: number) =>
-		attachedIdSet.has(questionId) || attachStatus[questionId] === "added";
-	const isQuestionAttaching = (questionId: number) => attachStatus[questionId] === "attaching";
+		attachedIdSet.has(questionId) || attachStatusByQuestionId[questionId]?.kind === "added";
+	const isQuestionAttaching = (questionId: number) => attachStatusByQuestionId[questionId]?.kind === "attaching";
 	const getQuestionAttachError = (questionId: number) => {
-		const status = attachStatus[questionId];
-		return typeof status === "object" ? status.error : undefined;
+		const attachState = attachStatusByQuestionId[questionId];
+		return attachState?.kind === "failed" ? attachState.error : undefined;
 	};
 
 	return (
@@ -114,53 +117,55 @@ export function AdminQuestionPickerDialog({
 			open={open}
 			onOpenChange={handleOpenChange}
 			onOpenChangeComplete={(isOpen) => {
-				if (!isOpen) setPreviewId(undefined);
+				if (!isOpen) setPreviewedQuestionId(undefined);
 			}}
 		>
 			<DialogContent size="full" className="sm:max-w-5xl">
 				<DialogHeader>
 					<div className="flex min-w-0 items-center gap-1">
-						{previewId !== undefined && (
+						{previewedQuestionId !== undefined && (
 							<Button
 								variant="ghost"
 								size="icon-xs"
 								aria-label="Kembali ke daftar soal"
-								onClick={() => setPreviewId(undefined)}
+								onClick={() => setPreviewedQuestionId(undefined)}
 								className="-my-1.5 -ml-2 shrink-0"
 							>
 								<ArrowLeftIcon />
 							</Button>
 						)}
 						<DialogTitle className="min-w-0">
-							<span className="block truncate">{previewId === undefined ? title : `Soal #${previewId}`}</span>
+							<span className="block truncate">
+								{previewedQuestionId === undefined ? title : `Soal #${previewedQuestionId}`}
+							</span>
 						</DialogTitle>
 					</div>
 				</DialogHeader>
 
-				{previewId !== undefined && (
+				{previewedQuestionId !== undefined && (
 					<>
 						<DialogBody variant="plain">
-							<QuestionDetail questionId={previewId} />
+							<QuestionDetail questionId={previewedQuestionId} />
 						</DialogBody>
 						<DialogFooter>
-							<ActionError error={getQuestionAttachError(previewId)} />
+							<ActionError error={getQuestionAttachError(previewedQuestionId)} />
 							<Button
 								size="xs"
-								isPending={isQuestionAttaching(previewId)}
-								disabled={isQuestionAttached(previewId)}
-								onClick={() => handleAttach(previewId)}
+								isPending={isQuestionAttaching(previewedQuestionId)}
+								disabled={isQuestionAttached(previewedQuestionId)}
+								onClick={() => handleAttach(previewedQuestionId)}
 							>
-								{isQuestionAttached(previewId) ? "Sudah ditambahkan" : "Tambah soal"}
+								{isQuestionAttached(previewedQuestionId) ? "Sudah ditambahkan" : "Tambah soal"}
 							</Button>
 						</DialogFooter>
 					</>
 				)}
 				{/* Stays laid out behind the preview, so going back keeps the search and the scroll position. */}
 				<DialogBody
-					inert={previewId !== undefined}
+					inert={previewedQuestionId !== undefined}
 					className={cn(
 						"overflow-hidden",
-						previewId !== undefined && "invisible absolute inset-x-1.5 top-12 bottom-1.5",
+						previewedQuestionId !== undefined && "invisible absolute inset-x-1.5 top-12 bottom-1.5",
 					)}
 				>
 					{description && <DialogDescription>{description}</DialogDescription>}
@@ -288,7 +293,7 @@ export function AdminQuestionPickerDialog({
 													variant="ghost"
 													size="icon-xs"
 													aria-label={`Lihat soal #${question.id}`}
-													onClick={() => setPreviewId(question.id)}
+													onClick={() => setPreviewedQuestionId(question.id)}
 												>
 													<EyeIcon />
 												</Button>

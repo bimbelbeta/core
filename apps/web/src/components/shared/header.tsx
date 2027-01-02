@@ -20,15 +20,15 @@ const navSections = [
 
 export default function Header() {
 	const session = authClient.useSession();
-	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-	const [hasOpenedMenu, setHasOpenedMenu] = useState(false);
-	const [scrolled, setScrolled] = useState(false);
+	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+	const [hasOpenedMobileMenu, setHasOpenedMobileMenu] = useState(false);
+	const [isScrolled, setIsScrolled] = useState(false);
 
 	useEffect(() => {
-		const update = () => setScrolled(window.scrollY > 8);
-		update();
-		window.addEventListener("scroll", update, { passive: true });
-		return () => window.removeEventListener("scroll", update);
+		const updateScrolledState = () => setIsScrolled(window.scrollY > 8);
+		updateScrolledState();
+		window.addEventListener("scroll", updateScrolledState, { passive: true });
+		return () => window.removeEventListener("scroll", updateScrolledState);
 	}, []);
 
 	const user = session.data?.user;
@@ -42,16 +42,16 @@ export default function Header() {
 				{ label: "Daftar", to: "/register" },
 				{ label: "Masuk", to: "/login" },
 			] as const);
-	const openMenu = () => {
-		setHasOpenedMenu(true);
-		setMobileMenuOpen(true);
+	const openMobileMenu = () => {
+		setHasOpenedMobileMenu(true);
+		setIsMobileMenuOpen(true);
 	};
 
 	return (
 		<header
 			className={cn(
 				"pt-safe fixed inset-x-0 top-0 z-50 transition-colors duration-200 ease-(--ease-out) motion-reduce:transition-none",
-				scrolled ? "bg-white/80 shadow-xs backdrop-blur-md" : "bg-transparent",
+				isScrolled ? "bg-white/80 shadow-xs backdrop-blur-md" : "bg-transparent",
 			)}
 		>
 			<div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 md:px-8">
@@ -81,17 +81,17 @@ export default function Header() {
 					onMouseEnter={prefetchMobileSheet}
 					onFocus={prefetchMobileSheet}
 					onTouchStart={prefetchMobileSheet}
-					onClick={openMenu}
+					onClick={openMobileMenu}
 				>
 					<ListIcon className="size-6" />
 				</Button>
 			</div>
 
-			{hasOpenedMenu && (
+			{hasOpenedMobileMenu && (
 				<Suspense fallback={null}>
 					<LazyHeaderMobileSheet
-						open={mobileMenuOpen}
-						onOpenChange={setMobileMenuOpen}
+						open={isMobileMenuOpen}
+						onOpenChange={setIsMobileMenuOpen}
 						navSections={navSections}
 						actions={actions}
 					/>

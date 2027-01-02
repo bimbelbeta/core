@@ -1,40 +1,40 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function parseOptionalString(value: unknown): string | undefined {
-	return typeof value === "string" ? value : undefined;
+export function parseOptionalString(rawValue: unknown): string | undefined {
+	return typeof rawValue === "string" ? rawValue : undefined;
 }
 
-export function parseOptionalEmail(value: unknown): string | undefined {
-	return typeof value === "string" && EMAIL_PATTERN.test(value) ? value : undefined;
+export function parseOptionalEmail(rawValue: unknown): string | undefined {
+	return typeof rawValue === "string" && EMAIL_PATTERN.test(rawValue) ? rawValue : undefined;
 }
 
-export function parseOptionalBoolean(value: unknown): boolean | undefined {
-	return typeof value === "boolean" ? value : undefined;
+export function parseOptionalBoolean(rawValue: unknown): boolean | undefined {
+	return typeof rawValue === "boolean" ? rawValue : undefined;
 }
 
-export function parseOptionalNumber(value: unknown): number | undefined {
-	return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+export function parseOptionalNumber(rawValue: unknown): number | undefined {
+	return typeof rawValue === "number" && Number.isFinite(rawValue) ? rawValue : undefined;
 }
 
-export function parseOptionalPositiveInt(value: unknown): number | undefined {
-	return typeof value === "number" && Number.isInteger(value) && value >= 1 ? value : undefined;
+export function parseOptionalPositiveInt(rawValue: unknown): number | undefined {
+	return typeof rawValue === "number" && Number.isInteger(rawValue) && rawValue >= 1 ? rawValue : undefined;
 }
 
-export function parseOptionalEnum<T extends string>(values: readonly T[], value: unknown): T | undefined {
-	if (typeof value !== "string") return undefined;
-	return values.find((item) => item === value);
+export function parseOptionalEnum<T extends string>(allowedValues: readonly T[], rawValue: unknown): T | undefined {
+	if (typeof rawValue !== "string") return undefined;
+	return allowedValues.find((allowedValue) => allowedValue === rawValue);
 }
 
-export interface PaginationSearch {
+export interface PaginationSearchParams {
 	after?: string;
 	before?: string;
 	limit?: number;
 }
 
-export function parsePaginationSearch(search: Record<string, unknown>): PaginationSearch {
+export function parsePaginationSearch(rawSearch: Record<string, unknown>): PaginationSearchParams {
 	return {
-		after: parseOptionalString(search.after),
-		before: parseOptionalString(search.before),
-		limit: parseOptionalPositiveInt(search.limit),
+		after: parseOptionalString(rawSearch.after),
+		before: parseOptionalString(rawSearch.before),
+		limit: parseOptionalPositiveInt(rawSearch.limit),
 	};
 }

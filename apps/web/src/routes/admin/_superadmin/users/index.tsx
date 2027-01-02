@@ -1,7 +1,7 @@
 import { USER_ROLES } from "@bimbelbeta/contract/common/constants";
 import type { Role } from "@bimbelbeta/contract/common/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import type { PaginationSearch } from "@/lib/search-params";
+import type { PaginationSearchParams } from "@/lib/search-params";
 import {
 	parseOptionalBoolean,
 	parseOptionalEnum,
@@ -10,7 +10,7 @@ import {
 } from "@/lib/search-params";
 import { UsersListPage } from "./-components/users-list-page";
 
-interface UsersSearch extends PaginationSearch {
+interface UsersSearch extends PaginationSearchParams {
 	search?: string;
 	role?: Role;
 	isPremium?: boolean;

@@ -33,11 +33,11 @@ import { useListSearch } from "@/hooks/use-list-search";
 import { formatDateMedium } from "@/lib/format-date";
 import { formatCount } from "@/lib/formatter";
 import { orpc } from "@/lib/orpc";
-import type { PaginationSearch } from "@/lib/search-params";
+import type { PaginationSearchParams } from "@/lib/search-params";
 import { parseOptionalBoolean, parseOptionalString, parsePaginationSearch } from "@/lib/search-params";
 import { AddUniversityDialog } from "./-components/add-university-dialog";
 
-interface PassingGradesSearch extends PaginationSearch {
+interface PassingGradesSearch extends PaginationSearchParams {
 	search?: string;
 	isActive?: boolean;
 }

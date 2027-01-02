@@ -1,7 +1,7 @@
 import { PRODUCT_VARIANTS } from "@bimbelbeta/contract/common/constants";
 import type { ProductVariant } from "@bimbelbeta/contract/common/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import type { PaginationSearch } from "@/lib/search-params";
+import type { PaginationSearchParams } from "@/lib/search-params";
 import {
 	parseOptionalBoolean,
 	parseOptionalEnum,
@@ -10,7 +10,7 @@ import {
 } from "@/lib/search-params";
 import { ProductsListPage } from "./-components/products-list-page";
 
-interface ProductsSearch extends PaginationSearch {
+interface ProductsSearch extends PaginationSearchParams {
 	search?: string;
 	variant?: ProductVariant;
 	includeDeleted?: boolean;

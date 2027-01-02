@@ -47,27 +47,27 @@ export const Route = createFileRoute("/admin/passing-grades/$universityId")({
 	component: RouteComponent,
 });
 
-type ActiveDialog =
-	| { kind: "add" }
-	| { kind: "edit"; program: UniversityProgram }
-	| { kind: "yearlyData"; programId: number }
-	| { kind: "unlink"; program: { id: number; name: string } }
-	| { kind: "delete"; program: { id: number; name: string } };
+type UniversityDialogState =
+	| { kind: "addProgram" }
+	| { kind: "editProgram"; program: UniversityProgram }
+	| { kind: "editYearlyData"; programId: number }
+	| { kind: "unlinkProgram"; program: { id: number; name: string } }
+	| { kind: "deleteStudyProgram"; program: { id: number; name: string } };
 
 function RouteComponent() {
 	const { universityId: rawUniversityId } = Route.useParams();
 	const universityId = parseRouteParamToNumber(rawUniversityId);
 	const queryClient = useQueryClient();
-	const [activeDialog, setActiveDialog] = useState<ActiveDialog | null>(null);
-	const unlinkingProgram = activeDialog?.kind === "unlink" ? activeDialog.program : null;
-	const closeDialog = (open: boolean) => {
-		if (!open) setActiveDialog(null);
+	const [activeDialog, setActiveDialog] = useState<UniversityDialogState | null>(null);
+	const unlinkingProgram = activeDialog?.kind === "unlinkProgram" ? activeDialog.program : null;
+	const closeDialog = (isOpen: boolean) => {
+		if (!isOpen) setActiveDialog(null);
 	};
 	const unlinkProgram = useMutation(
 		orpc.admin.university.universityPrograms.remove.mutationOptions({
 			onSuccess: async () => {
 				await queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() });
-				setActiveDialog((prev) => (prev?.kind === "unlink" ? null : prev));
+				setActiveDialog((currentDialog) => (currentDialog?.kind === "unlinkProgram" ? null : currentDialog));
 			},
 		}),
 	);
@@ -148,8 +148,8 @@ function RouteComponent() {
 						<AddProgramDialog
 							universityId={universityId}
 							onSuccess={() => setActiveDialog(null)}
-							open={activeDialog?.kind === "add"}
-							onOpenChange={(open) => setActiveDialog(open ? { kind: "add" } : null)}
+							open={activeDialog?.kind === "addProgram"}
+							onOpenChange={(isOpen) => setActiveDialog(isOpen ? { kind: "addProgram" } : null)}
 						/>
 					</>
 				}
@@ -202,7 +202,7 @@ function RouteComponent() {
 											Hapus pencarian
 										</Button>
 									) : (
-										<Button size="xs" onClick={() => setActiveDialog({ kind: "add" })}>
+										<Button size="xs" onClick={() => setActiveDialog({ kind: "addProgram" })}>
 											Tambah program studi
 										</Button>
 									)
@@ -216,7 +216,7 @@ function RouteComponent() {
 												type="button"
 												variant="link"
 												size="none"
-												onClick={() => setActiveDialog({ kind: "edit", program: prog })}
+												onClick={() => setActiveDialog({ kind: "editProgram", program: prog })}
 												className="max-w-full text-left wrap-anywhere whitespace-normal after:absolute after:inset-0 active:scale-none"
 											>
 												{prog.studyProgram.name}
@@ -250,16 +250,21 @@ function RouteComponent() {
 										</AdminTableCell>
 										<AdminTableActionsCell>
 											<AdminRowActions label={`Aksi program studi ${prog.studyProgram.name}`}>
-												<DropdownMenuItem onSelect={() => setActiveDialog({ kind: "edit", program: prog })}>
+												<DropdownMenuItem onSelect={() => setActiveDialog({ kind: "editProgram", program: prog })}>
 													<PencilSimpleIcon className="size-4" /> Edit program studi
 												</DropdownMenuItem>
-												<DropdownMenuItem onSelect={() => setActiveDialog({ kind: "yearlyData", programId: prog.id })}>
+												<DropdownMenuItem
+													onSelect={() => setActiveDialog({ kind: "editYearlyData", programId: prog.id })}
+												>
 													<CalendarBlankIcon className="size-4" /> Kelola data tahunan
 												</DropdownMenuItem>
 												<DropdownMenuItem
 													variant="destructive"
 													onSelect={() =>
-														setActiveDialog({ kind: "unlink", program: { id: prog.id, name: prog.studyProgram.name } })
+														setActiveDialog({
+															kind: "unlinkProgram",
+															program: { id: prog.id, name: prog.studyProgram.name },
+														})
 													}
 												>
 													<LinkBreakIcon className="size-4" /> Lepas dari universitas
@@ -267,7 +272,7 @@ function RouteComponent() {
 												<AdminRowDeleteItem
 													onSelect={() =>
 														setActiveDialog({
-															kind: "delete",
+															kind: "deleteStudyProgram",
 															program: { id: prog.studyProgram.id, name: prog.studyProgram.name },
 														})
 													}
@@ -285,15 +290,15 @@ function RouteComponent() {
 			</AdminPageContent>
 
 			<EditProgramDialog
-				universityProgram={activeDialog?.kind === "edit" ? activeDialog.program : null}
-				open={activeDialog?.kind === "edit"}
+				universityProgram={activeDialog?.kind === "editProgram" ? activeDialog.program : null}
+				open={activeDialog?.kind === "editProgram"}
 				onSuccess={() => queryClient.invalidateQueries({ queryKey: orpc.admin.university.key() })}
 				onOpenChange={closeDialog}
 			/>
 
 			<YearlyDataDialog
-				universityProgramId={activeDialog?.kind === "yearlyData" ? activeDialog.programId : null}
-				open={activeDialog?.kind === "yearlyData"}
+				universityProgramId={activeDialog?.kind === "editYearlyData" ? activeDialog.programId : null}
+				open={activeDialog?.kind === "editYearlyData"}
 				onOpenChange={closeDialog}
 			/>
 
@@ -309,7 +314,7 @@ function RouteComponent() {
 			/>
 
 			<DeleteStudyProgramConfirm
-				program={activeDialog?.kind === "delete" ? activeDialog.program : null}
+				program={activeDialog?.kind === "deleteStudyProgram" ? activeDialog.program : null}
 				onClose={() => setActiveDialog(null)}
 			/>
 		</AdminPageRoot>
