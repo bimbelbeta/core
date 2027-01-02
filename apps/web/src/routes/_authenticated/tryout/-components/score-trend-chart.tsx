@@ -22,7 +22,7 @@ export function ScoreTrendChart({ level }: { level: TryoutLevel }) {
 	const targetScore = level === "utbk" ? (target.data?.studyProgram?.averageScore ?? null) : null;
 	const points = scores.map((entry, index) => ({
 		...entry,
-		left: (index / (scores.length - 1)) * 100,
+		left: scores.length > 1 ? (index / (scores.length - 1)) * 100 : 50,
 		top: toTop(entry.score),
 	}));
 	const targetTop = targetScore === null ? null : toTop(targetScore);
@@ -138,14 +138,28 @@ export function ScoreTrendChart({ level }: { level: TryoutLevel }) {
 					)}
 				</div>
 				<div className="text-meta mt-4 flex h-4 justify-between text-neutral-700 tabular-nums">
-					{firstPoint && lastPoint && (
-						<>
-							<span>{formatDateMedium(firstPoint.date)}</span>
-							<span>{formatDateMedium(lastPoint.date)}</span>
-						</>
-					)}
+					{firstPoint &&
+						lastPoint &&
+						(points.length === 1 ? (
+							<span className="mx-auto">{formatDateMedium(firstPoint.date)}</span>
+						) : (
+							<>
+								<span>{formatDateMedium(firstPoint.date)}</span>
+								<span>{formatDateMedium(lastPoint.date)}</span>
+							</>
+						))}
 				</div>
 			</div>
+			{history.isPending ? (
+				<Skeleton className="h-4 w-56 max-w-full sm:hidden" aria-hidden />
+			) : (
+				lastPoint && (
+					<Typography variant="caption" className="sm:hidden" tabularNums>
+						Terakhir: <span className="text-foreground font-semibold">{formatScore(lastPoint.score)}</span> ·{" "}
+						{lastPoint.title} ({formatDateMedium(lastPoint.date)})
+					</Typography>
+				)
+			)}
 		</figure>
 	);
 }

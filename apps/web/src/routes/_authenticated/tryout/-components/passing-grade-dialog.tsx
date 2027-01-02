@@ -2,8 +2,10 @@ import { SmileySadIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
+import { LoadMore } from "@/components/shared/load-more";
 import { UniversityLogo } from "@/components/shared/university-logo";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -28,24 +30,36 @@ export function PassingGradeTable() {
 	const history = useQuery(orpc.tryout.history.queryOptions());
 	const studentAverage = getAverageScore(getOfficialScores(history.data ?? [], "utbk"), "utbk");
 
-	const { data, isPending, isLoadingError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
-		useInfiniteQuery(
-			orpc.university.listPrograms.infiniteOptions({
-				input: (pageParam) => ({
-					after: pageParam,
-					limit: 20,
-					search: searchQuery || undefined,
-				}),
-				getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
-				initialPageParam: initialPageParam(),
+	const programsQuery = useInfiniteQuery(
+		orpc.university.listPrograms.infiniteOptions({
+			input: (pageParam) => ({
+				after: pageParam,
+				limit: 20,
+				search: searchQuery || undefined,
 			}),
-		);
+			getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.endCursor : undefined),
+			initialPageParam: initialPageParam(),
+		}),
+	);
+
+	const {
+		data,
+		isPending,
+		isLoadingError,
+		error,
+		refetch,
+		hasNextPage,
+		fetchNextPage,
+		isFetching,
+		isFetchingNextPage,
+		isFetchNextPageError,
+	} = programsQuery;
 
 	const programs = data?.pages.flatMap((page) => page.items) ?? [];
 
 	const handleScroll = () => {
 		const el = scrollRef.current;
-		if (!el || isFetchingNextPage || !hasNextPage) return;
+		if (!el || isFetchingNextPage || isFetching || !hasNextPage) return;
 		if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) {
 			void fetchNextPage();
 		}
@@ -71,8 +85,10 @@ export function PassingGradeTable() {
 					<TableHeader>
 						<TableRow>
 							<TableHead>Program studi</TableHead>
-							<TableHead className="w-16 text-right sm:w-24">Rank</TableHead>
-							<TableHead className="w-36 text-right sm:w-44">Passing grade</TableHead>
+							<TableHead className="w-12 text-right sm:w-20">Rank</TableHead>
+							<TableHead className="w-20 text-right whitespace-normal sm:w-32 sm:whitespace-nowrap">
+								Passing grade
+							</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -105,8 +121,8 @@ export function PassingGradeTable() {
 									return (
 										<TableRow key={`${program.id}-${program.studyProgramId}`} className="relative cursor-pointer">
 											<TableCell className="whitespace-normal">
-												<div className="flex items-center gap-3">
-													<UniversityLogo logo={program.logo} />
+												<div className="flex items-center gap-2 sm:gap-3">
+													<UniversityLogo logo={program.logo} className="size-8 sm:size-10" />
 													<TableRowStack
 														title={
 															<button
@@ -145,7 +161,22 @@ export function PassingGradeTable() {
 						)}
 					</TableBody>
 				</Table>
+				<LoadMore query={programsQuery} errorTitle="Passing grade berikutnya gagal dimuat">
+					<span className="sr-only">Memuat program studi berikutnya</span>
+				</LoadMore>
 			</div>
+
+			{hasNextPage && !isFetchNextPageError && (
+				<Button
+					variant="outline-secondary"
+					size="sm"
+					className="self-center"
+					disabled={isFetchingNextPage || isFetching}
+					onClick={() => void fetchNextPage()}
+				>
+					{isFetchingNextPage ? "Memuat..." : "Muat program studi berikutnya"}
+				</Button>
+			)}
 
 			<ProgramDetailSheet
 				open={selectedProgram !== null}
@@ -166,8 +197,8 @@ function PassingGradeRowsSkeleton({ rows }: { rows: number }) {
 				// eslint-disable-next-line react/no-array-index-key -- skeleton items
 				<TableRow key={i.toString()}>
 					<TableCell className="whitespace-normal">
-						<div className="flex items-center gap-3">
-							<Skeleton className="size-10 shrink-0" />
+						<div className="flex items-center gap-2 sm:gap-3">
+							<Skeleton className="size-8 shrink-0 sm:size-10" />
 							<div className="min-w-0 flex-1">
 								<div className="flex h-5 items-center">
 									<Skeleton className="h-3.5 w-44 max-w-full" />
