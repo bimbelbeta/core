@@ -1,5 +1,5 @@
 import { defineRelationsPart, sql } from "drizzle-orm";
-import { boolean, char, customType, integer, jsonb, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { boolean, char, customType, index, integer, jsonb, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { app } from "@/schema/app";
 import { QUESTION_TYPES } from "@/schema/enum-values";
 
@@ -11,25 +11,32 @@ const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 export const QUESTION_TEXT_PATH =
 	'strict $.** ? (@.type() == "object").keyvalue() ? (@.key == "text" || @.key == "latex").value';
 
-export const question = app.table("question", {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	type: questionType("type").notNull().default("multiple_choice"),
-	// Plain-text content kept for backward compat during Tiptap migration.
-	// Migration complete when contentJson/discussionJson are non-null for all rows;
-	// at that point content/discussion columns can be dropped.
-	content: text("content").notNull(),
-	discussion: text("discussion").notNull(),
-	contentJson: jsonb("content_json"),
-	discussionJson: jsonb("discussion_json"),
-	// The distinct words of the content, stored because extracting them per search takes over a second on 20,000 rows.
-	contentWords: tsvector("content_words").generatedAlwaysAs(
-		sql`strip(CASE WHEN jsonb_typeof(content_json) = 'object' THEN jsonb_to_tsvector('simple', jsonb_path_query_array(content_json, '${sql.raw(QUESTION_TEXT_PATH)}'), '["string"]') ELSE to_tsvector('simple', content) END)`,
-	),
-	essayCorrectAnswer: text("essay_correct_answer"),
-	tags: text("tags").array(),
-	createdAt: timestamp("created_at").defaultNow(),
-	updatedAt: timestamp("updated_at").defaultNow(),
-});
+export const question = app.table(
+	"question",
+	{
+		id: integer().primaryKey().generatedAlwaysAsIdentity(),
+		type: questionType("type").notNull().default("multiple_choice"),
+		// Plain-text content kept for backward compat during Tiptap migration.
+		// Migration complete when contentJson/discussionJson are non-null for all rows;
+		// at that point content/discussion columns can be dropped.
+		content: text("content").notNull(),
+		discussion: text("discussion").notNull(),
+		contentJson: jsonb("content_json"),
+		discussionJson: jsonb("discussion_json"),
+		// The distinct words of the content, stored because extracting them per search takes over a second on 20,000 rows.
+		contentWords: tsvector("content_words").generatedAlwaysAs(
+			sql`strip(CASE WHEN jsonb_typeof(content_json) = 'object' THEN jsonb_to_tsvector('simple', jsonb_path_query_array(content_json, '${sql.raw(QUESTION_TEXT_PATH)}'), '["string"]') ELSE to_tsvector('simple', content) END)`,
+		),
+		essayCorrectAnswer: text("essay_correct_answer"),
+		tags: text("tags").array(),
+		createdAt: timestamp("created_at").defaultNow(),
+		updatedAt: timestamp("updated_at").defaultNow(),
+	},
+	(table) => [
+		index("idx_question_content_words").using("gin", table.contentWords),
+		index("idx_question_tags").using("gin", table.tags),
+	],
+);
 
 export const questionChoice = app.table(
 	"question_choice",

@@ -54,6 +54,10 @@ export const transaction = app.table(
 	(table) => [
 		index("idx_transaction_user_id").on(table.userId),
 		index("idx_transaction_product_id").on(table.productId),
+		index("idx_transaction_status_paid_at").on(table.status, table.paidAt),
+		index("idx_transaction_pending_expires_at")
+			.on(table.expiresAt)
+			.where(sql`${table.status} = 'pending' AND ${table.paidAt} IS NULL`),
 		check(
 			"transaction_success_is_paid",
 			sql`${table.status} <> 'success' OR (${table.paidAt} IS NOT NULL AND ${table.failureCode} IS NULL)`,
