@@ -7,6 +7,8 @@ import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import useCountdown from "../-hooks/use-countdown";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
+import { useTryoutStore } from "../-hooks/use-tryout-store";
+import { ExamShortcutsPopover } from "./exam-shortcuts-popover";
 import { QuestionGridToggle } from "./question-grid";
 
 const ONE_MINUTE_MS = 60_000;
@@ -43,6 +45,8 @@ export function QuestionHeader() {
 
 	const { questions, currentQuestion, currentQuestionIndex } = useExamQuestions();
 	const isDoubtful = currentQuestion?.userAnswer.isDoubtful ?? false;
+	const isQuestionGridOpen = useTryoutStore((state) => state.isQuestionGridOpen);
+	const setQuestionGridOpen = useTryoutStore((state) => state.setQuestionGridOpen);
 
 	const { data } = useQuery(
 		orpc.tryout.find.queryOptions({
@@ -76,8 +80,9 @@ export function QuestionHeader() {
 					</Badge>
 					<SubtestCountdownBadge />
 					<div className="max-sm:hidden">
-						<QuestionGridToggle size="xs" />
+						<QuestionGridToggle size="xs" open={isQuestionGridOpen} onOpenChange={setQuestionGridOpen} />
 					</div>
+					<ExamShortcutsPopover />
 				</div>
 			</div>
 			<Separator className="w-full" />

@@ -19,8 +19,9 @@ import { orpc } from "@/lib/orpc";
 import { parseRouteParamToNumber } from "@/lib/tanstack-router-utils";
 import { useExamQuestions } from "../-hooks/use-exam-questions";
 import { useExamUnit } from "../-hooks/use-exam-unit";
+import { useToggleRaguRagu } from "../-hooks/use-toggle-ragu-ragu";
 import { useTryoutStore } from "../-hooks/use-tryout-store";
-import { isAnswered, updateUserAnswer } from "../-utils/answers";
+import { isAnswered } from "../-utils/answers";
 
 export function QuestionFooter() {
 	const { tryoutId: rawTryoutId } = useParams({ from: "/_authenticated/tryout/$tryoutId" });
@@ -59,21 +60,7 @@ export function QuestionFooter() {
 		}),
 	);
 
-	const findQueryKey = orpc.tryout.find.queryKey({ input: { id: tryoutId } });
-	const flipDoubtful = (questionId: number) =>
-		queryClient.setQueryData(findQueryKey, (attempt) =>
-			updateUserAnswer(attempt, questionId, (userAnswer) => ({ ...userAnswer, isDoubtful: !userAnswer.isDoubtful })),
-		);
-
-	const toggleRaguRaguMutation = useMutation(
-		orpc.tryout.toggleRaguRagu.mutationOptions({
-			onMutate: async ({ questionId }) => {
-				await queryClient.cancelQueries({ queryKey: findQueryKey });
-				flipDoubtful(questionId);
-			},
-			onError: (_error, { questionId }) => flipDoubtful(questionId),
-		}),
-	);
+	const { toggleRaguRagu, isPending: isTogglingRaguRagu, error: raguRaguError } = useToggleRaguRagu();
 
 	const handleNext = () => {
 		if (nextQuestion) setCurrentQuestionId(nextQuestion.id);
@@ -85,20 +72,13 @@ export function QuestionFooter() {
 		submitSubtestMutation.mutate({ tryoutId, subtestId });
 	};
 
-	const handleRaguRagu = () => {
-		if (!currentQuestion || toggleRaguRaguMutation.isPending) return;
-		toggleRaguRaguMutation.mutate({ tryoutId, questionId: currentQuestion.id });
-	};
-
 	return (
 		<>
 			<div className="max-lg:bg-card/95 max-lg:pb-safe max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:shadow-md max-lg:backdrop-blur-sm">
 				<div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 max-lg:px-3 max-lg:py-3 max-lg:md:px-8">
 					{currentQuestion && (
 						<>
-							{toggleRaguRaguMutation.variables?.questionId === currentQuestion.id && (
-								<ActionError error={toggleRaguRaguMutation.error} className="basis-full justify-center" />
-							)}
+							<ActionError error={raguRaguError} className="basis-full justify-center" />
 							<Button
 								variant="outline-secondary"
 								className="pointer-coarse:hit-area-half"
@@ -114,8 +94,8 @@ export function QuestionFooter() {
 								<Toggle
 									variant="warning"
 									pressed={isDoubtful}
-									onPressedChange={() => handleRaguRagu()}
-									aria-busy={toggleRaguRaguMutation.isPending || undefined}
+									onPressedChange={() => toggleRaguRagu()}
+									aria-busy={isTogglingRaguRagu || undefined}
 									className="w-full pointer-coarse:min-h-11"
 								>
 									{isDoubtful ? <CheckSquareIcon /> : <SquareIcon />}
