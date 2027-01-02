@@ -1,46 +1,28 @@
-import { CaretDownIcon, CheckIcon, CheckSquareIcon, SquareIcon, XCircleIcon } from "@phosphor-icons/react";
+import {
+	CaretDownIcon,
+	CheckIcon,
+	CheckSquareIcon,
+	MinusCircleIcon,
+	SquareIcon,
+	XCircleIcon,
+} from "@phosphor-icons/react";
 import { TiptapRenderer, TiptapTextPreview } from "@/components/tiptap/tiptap-renderer";
+import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { IndexMarker } from "@/components/ui/index-marker";
 import { Typography } from "@/components/ui/typography";
 import { hasTiptapContent } from "@/lib/content-text";
-import type { BodyOutputs } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
+import { classifyReviewStatus } from "../-utils/review";
+import type { ReviewQuestionData, ReviewStatus } from "../-utils/review";
 
-type ReviewQuestion = BodyOutputs["tryout"]["review"]["questions"][number];
+export type { ReviewQuestionData };
 
-export type ReviewQuestionData = Pick<
-	ReviewQuestion,
-	"type" | "content" | "discussion" | "essayCorrectAnswer" | "choices"
-> & {
-	userAnswer: Pick<ReviewQuestion["userAnswer"], "selectedChoiceId" | "selectedChoiceIds" | "essayAnswer">;
+const STATUS_ARIA_LABELS: Record<ReviewStatus, string> = {
+	correct: "benar",
+	wrong: "salah",
+	unanswered: "belum dijawab",
 };
-
-function normalizeEssay(answer: string | null) {
-	return answer?.trim().toLowerCase() ?? "";
-}
-
-function isAnsweredCorrectly(question: ReviewQuestionData) {
-	const correctChoiceIds = question.choices.filter((choice) => choice.isCorrect).map((choice) => choice.id);
-
-	if (question.type === "essay") {
-		const answer = normalizeEssay(question.userAnswer.essayAnswer);
-		return answer.length > 0 && answer === normalizeEssay(question.essayCorrectAnswer);
-	}
-
-	if (question.type === "multiple_choice_complex") {
-		const selectedChoiceIds = new Set(question.userAnswer.selectedChoiceIds ?? []);
-		return (
-			correctChoiceIds.length > 0 &&
-			selectedChoiceIds.size === correctChoiceIds.length &&
-			correctChoiceIds.every((id) => selectedChoiceIds.has(id))
-		);
-	}
-
-	return (
-		question.userAnswer.selectedChoiceId !== null && correctChoiceIds.includes(question.userAnswer.selectedChoiceId)
-	);
-}
 
 export function QuestionReviewItem({
 	number,
@@ -48,6 +30,8 @@ export function QuestionReviewItem({
 	showVerdict = true,
 	answerLabel = "Jawaban kamu",
 	defaultOpen = false,
+	open,
+	onOpenChange,
 	emptyContentLabel,
 	emptyChoiceLabel,
 }: {
@@ -56,24 +40,39 @@ export function QuestionReviewItem({
 	showVerdict?: boolean;
 	answerLabel?: string;
 	defaultOpen?: boolean;
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
 	emptyContentLabel?: string;
 	emptyChoiceLabel?: string;
 }) {
-	const isCorrect = isAnsweredCorrectly(question);
+	const status = classifyReviewStatus(question);
+	const isCorrect = status === "correct";
+	const isDoubtful = Boolean(question.userAnswer.isDoubtful);
 	const hasContent = hasTiptapContent(question.content);
 
+	const triggerLabel = showVerdict
+		? `Soal ${number}, ${STATUS_ARIA_LABELS[status]}${isDoubtful ? ", ragu-ragu" : ""}`
+		: `Soal ${number}${isDoubtful ? ", ragu-ragu" : ""}`;
+
 	return (
-		<Collapsible defaultOpen={defaultOpen} className="group/review flex flex-col items-center">
+		<Collapsible
+			defaultOpen={defaultOpen}
+			open={open}
+			onOpenChange={onOpenChange}
+			className="group/review flex flex-col items-center"
+		>
 			<CollapsibleTrigger
 				render={
-					<button
-						type="button"
-						aria-label={`Soal ${number}, ${isCorrect ? "benar" : "salah"}`}
-						className="flex w-full flex-col items-center text-left"
-					/>
+					<button type="button" aria-label={triggerLabel} className="flex w-full flex-col items-center text-left" />
 				}
 			>
-				<ReviewHeader number={number} question={question} isCorrect={isCorrect} showVerdict={showVerdict} />
+				<ReviewHeader
+					number={number}
+					question={question}
+					status={status}
+					isDoubtful={isDoubtful}
+					showVerdict={showVerdict}
+				/>
 			</CollapsibleTrigger>
 
 			<CollapsibleContent className="self-stretch">
@@ -102,34 +101,56 @@ export function QuestionReviewItem({
 function ReviewHeader({
 	number,
 	question,
-	isCorrect,
+	status,
+	isDoubtful,
 	showVerdict,
 }: {
 	number: number;
 	question: ReviewQuestionData;
-	isCorrect: boolean;
+	status: ReviewStatus;
+	isDoubtful: boolean;
 	showVerdict: boolean;
 }) {
+	const isUnanswered = status === "unanswered";
+	const headerBgClass =
+		status === "correct"
+			? "bg-green-100"
+			: status === "wrong"
+				? "bg-red-100/40"
+				: "border border-b-0 bg-neutral-200/60";
+	const markerTone = !showVerdict || isUnanswered ? "default" : status;
+	const showBadges = isDoubtful || (showVerdict && isUnanswered);
+
 	return (
 		<>
 			<div
 				className={cn(
 					"text-neutral-1000 flex min-h-20 w-full items-center gap-4 px-4 py-2",
 					showVerdict
-						? ["rounded-t-lg", isCorrect ? "bg-green-100" : "bg-red-100/40"]
+						? ["rounded-t-lg", headerBgClass]
 						: "rounded-lg border bg-white group-data-open/review:rounded-b-none",
 				)}
 			>
-				<IndexMarker tone={!showVerdict ? "default" : isCorrect ? "correct" : "wrong"}>{number}</IndexMarker>
-				<div className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-medium">
-					<TiptapTextPreview content={question.content} fallback={`Soal ${number}`} />
+				<IndexMarker tone={markerTone}>{number}</IndexMarker>
+				<div className="flex min-w-0 flex-1 flex-col gap-1.5">
+					<div className="line-clamp-2 text-sm leading-snug font-medium">
+						<TiptapTextPreview content={question.content} fallback={`Soal ${number}`} />
+					</div>
+					{showBadges && (
+						<div className="flex flex-wrap items-center gap-1.5">
+							{showVerdict && isUnanswered && <Badge variant="secondary">Belum dijawab</Badge>}
+							{isDoubtful && <Badge variant="highlight">Ragu-ragu</Badge>}
+						</div>
+					)}
 				</div>
 				{!showVerdict ? (
 					<CaretDownIcon className="size-5 shrink-0 transition-transform duration-150 ease-(--ease-out) group-data-open/review:rotate-180" />
-				) : isCorrect ? (
+				) : status === "correct" ? (
 					<CheckIcon className="size-6 shrink-0" />
-				) : (
+				) : status === "wrong" ? (
 					<XCircleIcon className="size-6 shrink-0" />
+				) : (
+					<MinusCircleIcon className="text-muted-foreground size-6 shrink-0" />
 				)}
 			</div>
 			{showVerdict && (
