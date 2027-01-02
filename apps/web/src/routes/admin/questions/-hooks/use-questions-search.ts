@@ -32,6 +32,7 @@ export function useQuestionsSearch() {
 		handleTypeChange: (value: string) => setFilter("type", QuestionTypeSchema.allows(value) ? value : undefined),
 		handleCategoryChange: (value: string) =>
 			setFilter("category", SubjectCategorySchema.allows(value) ? value : undefined),
+		handleTagChange: (value: string | undefined) => setFilter("tag", value?.trim() || undefined),
 		handleNext,
 		handlePrevious,
 		handleReset: reset,

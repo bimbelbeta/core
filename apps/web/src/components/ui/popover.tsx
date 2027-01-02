@@ -2,14 +2,32 @@ import {
 	Popover as PopoverPrimitive,
 	PopoverClose as PopoverClosePrimitive,
 	PopoverContent as PopoverContentPrimitive,
+	PopoverTrigger as PopoverTriggerPrimitive,
 } from "@ui-sdk/react/popover";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
-import { popupSurface } from "./surfaces";
+import { popupSurface, searchSegment } from "./surfaces";
+import type { WithClassName } from "./surfaces";
 
 function Popover(props: ComponentProps<typeof PopoverPrimitive>) {
 	return <PopoverPrimitive presentation="auto" {...props} />;
+}
+
+function PopoverTrigger({
+	variant = "default",
+	className,
+	...props
+}: WithClassName<ComponentProps<typeof PopoverTriggerPrimitive>> & {
+	/** `segment` sits inside a search bar's `filters`. */
+	variant?: "default" | "segment";
+}) {
+	return (
+		<PopoverTriggerPrimitive
+			className={cn(variant === "segment" && [searchSegment, "[&_svg]:size-4 [&_svg]:shrink-0"], className)}
+			{...props}
+		/>
+	);
 }
 
 function PopoverContent({
@@ -46,5 +64,4 @@ function PopoverClose({
 	);
 }
 
-export { Popover, PopoverClose, PopoverContent };
-export { PopoverTrigger } from "@ui-sdk/react/popover";
+export { Popover, PopoverClose, PopoverContent, PopoverTrigger };
