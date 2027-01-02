@@ -181,7 +181,7 @@ function TryoutCard({ tryout, level }: TryoutCardProps) {
 		},
 		selesai: {
 			icon: CheckIcon,
-			label: typeof finishedAttempt?.score === "number" ? `Skor Akhir: ${formatScore(finishedAttempt.score)}` : null,
+			label: typeof finishedAttempt?.score === "number" ? `Skor akhir: ${formatScore(finishedAttempt.score)}` : null,
 		},
 		segera: { icon: CalendarBlankIcon, label: tryout.startsAt ? `Dibuka ${formatDateMedium(tryout.startsAt)}` : null },
 		berakhir: { icon: ClockIcon, label: "Masa aktif selesai" },

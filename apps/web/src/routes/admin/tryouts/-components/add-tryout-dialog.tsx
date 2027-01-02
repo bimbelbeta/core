@@ -82,7 +82,7 @@ export function AddTryoutDialog({
 				<form.Form className={modalFormSurface}>
 					<DialogBody>
 						<form.AppField name="title">
-							{(field) => <field.TextField label="Judul" placeholder="Judul tryoutmu..." />}
+							{(field) => <field.TextField label="Judul" placeholder="Contoh: Tryout UTBK #1" />}
 						</form.AppField>
 						<form.AppField name="description">
 							{(field) => <field.TextareaField label="Deskripsi" placeholder="Deskripsi tryout..." rows={3} />}

@@ -46,6 +46,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Spinner } from "@/components/ui/spinner";
 import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
+import { getErrorMessage } from "@/lib/error-message";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
 import { TIPTAP_EXTENSIONS } from "./extensions";
@@ -119,7 +120,8 @@ type ImageSubmitState =
 
 interface EditorUploadError {
 	id: number;
-	message: string;
+	fileName?: string;
+	reason: string;
 }
 
 interface EditorUploadState {
@@ -338,12 +340,16 @@ async function uploadQuestionImage(
 		}
 
 		onStatusChange?.("uploading");
+		let uploadRequestError: unknown;
 		const upload = await orpc.admin.tryout.questions.createImageUpload
 			.call(
 				{ name: compressedFile.name, size: compressedFile.size, type: compressedFile.type },
 				{ signal: controller.signal },
 			)
-			.catch(() => undefined);
+			.catch((error: unknown) => {
+				uploadRequestError = error;
+				return undefined;
+			});
 		if (signal?.aborted) {
 			return { ok: false, aborted: true };
 		}
@@ -351,7 +357,12 @@ async function uploadQuestionImage(
 			return { ok: false, error: UPLOAD_TIMEOUT_ERROR };
 		}
 		if (!upload) {
-			return { ok: false, error: "Gagal menyiapkan unggahan gambar." };
+			return {
+				ok: false,
+				error: uploadRequestError
+					? getErrorMessage(uploadRequestError)
+					: "Gagal menyiapkan unggahan gambar. Coba lagi beberapa saat.",
+			};
 		}
 
 		try {
@@ -363,7 +374,10 @@ async function uploadQuestionImage(
 			});
 
 			if (!putResponse.ok) {
-				return { ok: false, error: "Gagal mengunggah gambar ke server penyimpanan." };
+				return {
+					ok: false,
+					error: "Gagal mengunggah gambar ke server penyimpanan. Periksa koneksi internet lalu coba lagi.",
+				};
 			}
 
 			return { ok: true, url: upload.url };
@@ -376,7 +390,10 @@ async function uploadQuestionImage(
 					return { ok: false, error: UPLOAD_TIMEOUT_ERROR };
 				}
 			}
-			return { ok: false, error: "Gagal mengunggah gambar ke server penyimpanan." };
+			return {
+				ok: false,
+				error: "Gagal mengunggah gambar ke server penyimpanan. Periksa koneksi internet lalu coba lagi.",
+			};
 		}
 	} finally {
 		clearTimeout(timeoutId);
@@ -589,7 +606,10 @@ function ImagePopover({
 			setIsImagePopoverOpen(false);
 		} catch {
 			if (imageProbeIdRef.current === requestId) {
-				setImageSubmitState({ status: "error", message: "Terjadi kesalahan saat mengunggah gambar." });
+				setImageSubmitState({
+					status: "error",
+					message: "Gagal mengunggah gambar. Periksa koneksi internet lalu coba lagi.",
+				});
 			}
 		} finally {
 			if (uploadAbortControllerRef.current === abortController) {
@@ -895,8 +915,10 @@ function EditorUploadStatus({ state, onDismissErrors }: { state: EditorUploadSta
 					className="border-border bg-destructive/10 text-destructive flex shrink-0 items-start justify-between gap-2 border-b px-3 py-1.5 text-xs"
 				>
 					<div className="flex flex-col gap-0.5">
-						{state.errors.map((error) => (
-							<span key={error.id}>{error.message}</span>
+						{state.errors.map((uploadError) => (
+							<span key={uploadError.id}>
+								{uploadError.fileName ? `${uploadError.fileName}: ${uploadError.reason}` : uploadError.reason}
+							</span>
 						))}
 					</div>
 					<Button
@@ -1087,13 +1109,14 @@ export default function TiptapSimpleEditor({
 							});
 						}
 					} catch {
-						fileError = "Terjadi kesalahan saat mengunggah gambar.";
+						fileError = "Gagal mengunggah gambar. Periksa koneksi internet lalu coba lagi.";
 					} finally {
 						const finishedPhase = phase;
 						const uploadError = fileError
 							? {
 									id: nextErrorIdRef.current++,
-									message: sessionTotalFilesRef.current > 1 ? `${file.name}: ${fileError}` : fileError,
+									fileName: sessionTotalFilesRef.current > 1 ? file.name : undefined,
+									reason: fileError,
 								}
 							: undefined;
 						activeBatchFilesRef.current = Math.max(0, activeBatchFilesRef.current - 1);

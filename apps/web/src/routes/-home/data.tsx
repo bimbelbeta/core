@@ -158,31 +158,31 @@ export const HOME_PAGE_CONTENT = {
 			id: 2,
 			question: "Bagaimana cara bergabung dengan Bimbel Beta?",
 			answer:
-				"Anda bisa bergabung dengan memilih paket yang sesuai kebutuhan dan mengisi form pendaftaran melalui link yang tersedia. Setelah itu, Anda akan diarahkan ke grup belajar dan platform pembelajaran kami.",
+				"Kamu bisa bergabung dengan memilih paket yang sesuai kebutuhan dan mengisi form pendaftaran melalui link yang tersedia. Setelah itu, kamu akan diarahkan ke grup belajar dan platform pembelajaran kami.",
 		},
 		{
 			id: 3,
 			question: "Apakah ada jaminan tembus PTN?",
 			answer:
-				"Kami tidak memberikan jaminan tembus PTN karena hasil akhir sangat bergantung pada usaha dan konsistensi masing-masing siswa. Namun, kami menjamin sistem dan materi terbaik untuk memaksimalkan peluang kesuksesan Anda.",
+				"Kami tidak memberikan jaminan tembus PTN karena hasil akhir sangat bergantung pada usaha dan konsistensi masing-masing siswa. Namun, kami menjamin sistem dan materi terbaik untuk memaksimalkan peluang kesuksesanmu.",
 		},
 		{
 			id: 4,
 			question: "Berapa lama durasi program Bimbel Beta?",
 			answer:
-				"Program Bimbel Beta berlangsung hingga pelaksanaan UTBK. Anda memiliki akses penuh ke materi, kelas live, dan latihan soal selama periode tersebut dengan dukungan mentor dari UI, ITB, dan UGM.",
+				"Program Bimbel Beta berlangsung hingga pelaksanaan UTBK. Kamu memiliki akses penuh ke materi, kelas live, dan latihan soal selama periode tersebut dengan dukungan mentor dari UI, ITB, dan UGM.",
 		},
 		{
 			id: 5,
 			question: "Apakah materi bisa diakses kapan saja?",
 			answer:
-				"Untuk paket Ultimate Bundling, Anda memiliki akses full website 24/7. Paket lain memiliki keterbatasan akses tertentu. Live class diadakan 3 kali per minggu dengan jadwal yang terstruktur.",
+				"Untuk paket Ultimate Bundling, kamu memiliki akses full website 24/7. Paket lain memiliki keterbatasan akses tertentu. Live class diadakan 3 kali per minggu dengan jadwal yang terstruktur.",
 		},
 		{
 			id: 6,
 			question: "Bagaimana sistem mentoring di Bimbel Beta?",
 			answer:
-				"Sistem mentoring kami dibimbing langsung oleh mentor berpengalaman dan asik lulusan UI, UGM, dll. Anda akan mendapatkan bimbingan intensif, pemantauan progress belajar, dan habit tracker untuk memastikan konsistensi belajar.",
+				"Sistem mentoring kami dibimbing langsung oleh mentor berpengalaman dan asik lulusan UI, UGM, dll. Kamu akan mendapatkan bimbingan intensif, pemantauan progress belajar, dan habit tracker untuk memastikan konsistensi belajar.",
 		},
 	],
 } as const;

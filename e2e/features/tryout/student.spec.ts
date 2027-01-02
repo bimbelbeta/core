@@ -50,14 +50,14 @@ test.describe("attempt lifecycle", () => {
 		await expect(page.getByText("Tersimpan", { exact: true })).toBeVisible();
 
 		await page.getByRole("button", { name: "Selesai" }).click();
-		await page.getByRole("button", { name: "Ya, selesaikan" }).click();
+		await page.getByRole("button", { name: "Selesaikan mapel TKA" }).click();
 		await page.getByRole("button", { name: "Mulai sekarang" }).click();
 
 		await page.getByRole("radio", { name: "Fotosintesis" }).click();
 		await page.getByRole("button", { name: "Selanjutnya" }).click();
 		await page.getByRole("radio", { name: "Merkurius" }).click();
 		await page.getByRole("button", { name: "Selesai" }).click();
-		await page.getByRole("button", { name: "Ya, selesaikan" }).click();
+		await page.getByRole("button", { name: "Selesaikan tryout" }).click();
 
 		await expect(page).toHaveURL(/\/tryout\/results\/\d+/);
 		await expect(page.getByRole("heading", { name: /Tryout/, level: 1 })).toBeVisible();
@@ -100,7 +100,7 @@ test.describe("attempt lifecycle", () => {
 		await page.getByRole("textbox", { name: "Jawaban" }).fill("1");
 		await expect(page.getByText("Tersimpan", { exact: true })).toBeVisible();
 		await page.getByRole("button", { name: "Selesai" }).click();
-		await page.getByRole("button", { name: "Ya, selesaikan" }).click();
+		await page.getByRole("button", { name: "Selesaikan tryout" }).click();
 
 		await expect(page).toHaveURL(/\/tryout\/results\/\d+/);
 		await expect(page.getByRole("row", { name: "Subtest singkat 1.000" })).toBeVisible();

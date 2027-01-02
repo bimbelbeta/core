@@ -102,7 +102,7 @@ function SignUpForm() {
 				);
 			} catch {
 				setHasSubmitted(false);
-				setError("Terjadi kesalahan saat mendaftar. Coba lagi.");
+				setError("Gagal mendaftar. Periksa koneksi internet lalu coba lagi.");
 			}
 		},
 		validators: {

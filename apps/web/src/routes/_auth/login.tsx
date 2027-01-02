@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/error-message";
 import { parseOptionalString } from "@/lib/search-params";
 import { createMeta } from "@/lib/seo-utils";
 import { AuthFormField } from "./-components/auth-form-field";
@@ -29,8 +30,6 @@ export const Route = createFileRoute("/_auth/login")({
 	component: RouteComponent,
 });
 
-type AuthError = { status?: number; message?: string; statusText?: string };
-
 const ZERO_WIDTH = /[​-‍⁠﻿]/g;
 
 const HIGHLIGHTS = [
@@ -42,18 +41,6 @@ const HIGHLIGHTS = [
 const normalizeIdentifier = (raw: string) => {
 	const cleaned = raw.normalize("NFKC").replaceAll(ZERO_WIDTH, "").trim();
 	return cleaned.includes("@") ? cleaned.toLowerCase() : cleaned;
-};
-
-const getAuthErrorMessage = (loginError: AuthError, viaEmail: boolean) => {
-	if (viaEmail && (loginError.status === 400 || loginError.status === 401)) return "Email atau password salah.";
-	if (loginError.status === 400 || loginError.status === 401 || loginError.status === 422) {
-		return "Username atau password salah. Coba masuk dengan email.";
-	}
-	if (loginError.status === 429) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
-	if (!loginError.status || loginError.status >= 500) {
-		return "Koneksi bermasalah. Periksa jaringan kamu lalu coba lagi.";
-	}
-	return "Terjadi kesalahan. Coba lagi.";
 };
 
 function RouteComponent() {
@@ -103,9 +90,9 @@ function SignInForm() {
 
 			const callbacks = {
 				onSuccess: (ctx: { data?: { user?: { role?: string } } }) => navigateAfterSignIn(ctx.data?.user?.role),
-				onError: (ctx: { error: AuthError }) => {
+				onError: (ctx: { error: { status?: number; code?: string; message?: string } }) => {
 					setHasSubmitted(false);
-					setError(getAuthErrorMessage(ctx.error, viaEmail));
+					setError(getAuthErrorMessage(ctx.error, { viaEmail }));
 				},
 			};
 
@@ -131,7 +118,7 @@ function SignInForm() {
 				}
 			} catch {
 				setHasSubmitted(false);
-				setError("Terjadi kesalahan saat masuk. Coba lagi.");
+				setError("Gagal masuk. Periksa koneksi internet lalu coba lagi.");
 			}
 		},
 		validators: {
