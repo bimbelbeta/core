@@ -98,6 +98,16 @@ export const db = drizzle({
 	},
 });
 
-db.$client.on("error", (error) => console.error("[db pool]", error));
+db.$client.on("error", (error) => {
+	const detail =
+		error instanceof Error
+			? {
+					name: error.name,
+					message: error.message,
+					...("code" in error && typeof error.code === "string" ? { code: error.code } : null),
+				}
+			: String(error);
+	console.error(JSON.stringify({ level: "error", message: "db_pool", error: detail }));
+});
 
 export type DbClient = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
