@@ -36,6 +36,7 @@ import { QuestionDetail } from "@/routes/admin/questions/-components/question-de
 
 type CategoryFilter = "all" | SubjectCategory;
 type TypeFilter = "all" | QuestionType;
+type AttachStatus = "attaching" | "added" | { error: unknown };
 
 const isCategoryFilter = (value: string): value is CategoryFilter =>
 	value === "all" || SubjectCategorySchema.allows(value);
@@ -64,9 +65,7 @@ export function AdminQuestionPickerDialog({
 	const [search, setSearch] = useState("");
 	const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
 	const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
-	const [addedIds, setAddedIds] = useState<number[]>([]);
-	const [attachingIds, setAttachingIds] = useState<number[]>([]);
-	const [attachErrors, setAttachErrors] = useState<Record<number, unknown>>({});
+	const [attachStatus, setAttachStatus] = useState<Record<number, AttachStatus>>({});
 	const [previewId, setPreviewId] = useState<number>();
 
 	const { questions, isPending, isLoadingError, error, refetch, isFetchingNextPage, scrollRef, handleScroll } =
@@ -77,16 +76,14 @@ export function AdminQuestionPickerDialog({
 		});
 
 	const handleAttach = async (questionId: number) => {
-		setAttachingIds((prev) => [...prev, questionId]);
-		setAttachErrors((prev) => ({ ...prev, [questionId]: undefined }));
+		setAttachStatus((prev) => ({ ...prev, [questionId]: "attaching" }));
 		try {
 			await onAttach(questionId);
-			setAddedIds((prev) => [...prev, questionId]);
+			setAttachStatus((prev) => ({ ...prev, [questionId]: "added" }));
 			setPreviewId((prev) => (prev === questionId ? undefined : prev));
-		} catch (error) {
-			setAttachErrors((prev) => ({ ...prev, [questionId]: error }));
+		} catch (attachError) {
+			setAttachStatus((prev) => ({ ...prev, [questionId]: { error: attachError } }));
 		}
-		setAttachingIds((prev) => prev.filter((id) => id !== questionId));
 	};
 
 	const resetFilters = () => {
@@ -98,14 +95,19 @@ export function AdminQuestionPickerDialog({
 	const handleOpenChange = (nextOpen: boolean) => {
 		if (!nextOpen) {
 			resetFilters();
-			setAddedIds([]);
-			setAttachErrors({});
+			setAttachStatus({});
 		}
 		onOpenChange(nextOpen);
 	};
 
-	const attachingIdSet = new Set(attachingIds);
-	const attachedIdSet = new Set([...attachedIds, ...addedIds]);
+	const attachedIdSet = new Set(attachedIds);
+	const isQuestionAttached = (questionId: number) =>
+		attachedIdSet.has(questionId) || attachStatus[questionId] === "added";
+	const isQuestionAttaching = (questionId: number) => attachStatus[questionId] === "attaching";
+	const getQuestionAttachError = (questionId: number) => {
+		const status = attachStatus[questionId];
+		return typeof status === "object" ? status.error : undefined;
+	};
 
 	return (
 		<Dialog
@@ -141,14 +143,14 @@ export function AdminQuestionPickerDialog({
 							<QuestionDetail questionId={previewId} />
 						</DialogBody>
 						<DialogFooter>
-							<ActionError error={attachErrors[previewId]} />
+							<ActionError error={getQuestionAttachError(previewId)} />
 							<Button
 								size="xs"
-								isPending={attachingIdSet.has(previewId)}
-								disabled={attachedIdSet.has(previewId)}
+								isPending={isQuestionAttaching(previewId)}
+								disabled={isQuestionAttached(previewId)}
 								onClick={() => handleAttach(previewId)}
 							>
-								{attachedIdSet.has(previewId) ? "Sudah ditambahkan" : "Tambah soal"}
+								{isQuestionAttached(previewId) ? "Sudah ditambahkan" : "Tambah soal"}
 							</Button>
 						</DialogFooter>
 					</>
@@ -224,8 +226,8 @@ export function AdminQuestionPickerDialog({
 						) : (
 							<div className="divide-y">
 								{questions.map((question) => {
-									const isAttached = attachedIdSet.has(question.id);
-									const isAttaching = attachingIdSet.has(question.id);
+									const isAttached = isQuestionAttached(question.id);
+									const isAttaching = isQuestionAttaching(question.id);
 									const text = extractTextFromTiptap(question.content);
 									const hasImage = hasTiptapImage(question.content);
 									return (
@@ -291,7 +293,7 @@ export function AdminQuestionPickerDialog({
 													<EyeIcon />
 												</Button>
 											</div>
-											<ActionError error={attachErrors[question.id]} className="mx-3 mt-1.5 mb-2.5" />
+											<ActionError error={getQuestionAttachError(question.id)} className="mx-3 mt-1.5 mb-2.5" />
 										</div>
 									);
 								})}

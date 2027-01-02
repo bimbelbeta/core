@@ -6,19 +6,21 @@ import { getErrorMessage } from "@/lib/error-message";
 import { refreshSession } from "@/lib/get-user";
 import { orpc } from "@/lib/orpc";
 
+type ReferralStatus =
+	| { kind: "idle" }
+	| { kind: "localError"; message: string }
+	| { kind: "success"; data: { premiumExpiresAt: Date; premiumDays: number }; celebrating: boolean };
+
 export function useReferral() {
 	const queryClient = useQueryClient();
 	const router = useRouter();
 	const [code, setCodeState] = useState("");
-	const [localError, setLocalError] = useState<string | null>(null);
-	const [success, setSuccess] = useState<{ premiumExpiresAt: Date; premiumDays: number } | null>(null);
-	const [celebrate, setCelebrate] = useState(false);
+	const [status, setStatus] = useState<ReferralStatus>({ kind: "idle" });
 
 	const redeemMutation = useMutation(
 		orpc.referral.redeem.mutationOptions({
 			onSuccess: (res) => {
-				setSuccess(res);
-				setCelebrate(true);
+				setStatus({ kind: "success", data: res, celebrating: true });
 				setCodeState("");
 				void refreshSession(queryClient).then(() => router.invalidate());
 			},
@@ -27,8 +29,7 @@ export function useReferral() {
 
 	const setCode = (next: string) => {
 		setCodeState(next);
-		setLocalError(null);
-		setSuccess(null);
+		setStatus({ kind: "idle" });
 		redeemMutation.reset();
 	};
 
@@ -37,19 +38,24 @@ export function useReferral() {
 		const trimmed = code.trim();
 		if (!trimmed) return;
 		if (!/^[A-Za-z0-9]+$/.test(trimmed)) {
-			setLocalError("Kode hanya boleh berisi huruf dan angka.");
+			setStatus({ kind: "localError", message: "Kode hanya boleh berisi huruf dan angka." });
 			return;
 		}
 		redeemMutation.mutate({ code: trimmed });
 	};
 
+	const dismissCelebration = () => {
+		setStatus((prev) => (prev.kind === "success" ? { ...prev, celebrating: false } : prev));
+	};
+
 	return {
 		code,
 		setCode,
-		error: localError ?? (redeemMutation.error && getErrorMessage(redeemMutation.error)),
-		success,
-		celebrate,
-		dismissCelebration: () => setCelebrate(false),
+		error:
+			status.kind === "localError" ? status.message : redeemMutation.error && getErrorMessage(redeemMutation.error),
+		success: status.kind === "success" ? status.data : null,
+		celebrate: status.kind === "success" && status.celebrating,
+		dismissCelebration,
 		isPending: redeemMutation.isPending,
 		handleSubmit,
 	};

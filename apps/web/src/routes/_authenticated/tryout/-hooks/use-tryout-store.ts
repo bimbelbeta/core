@@ -81,7 +81,7 @@ export const useTryoutStore = create<TryoutStore>()(
 
 			forgetAttempt: (attemptId) => {
 				store.persist.setOptions({ name: draftStorageName(attemptId) });
-				set({ currentQuestionId: null });
+				set({ currentQuestionId: null, drafts: {}, rejections: {} });
 				store.persist.clearStorage();
 			},
 		}),
