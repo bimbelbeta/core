@@ -70,7 +70,8 @@
 import type { QuestionType, TryoutCategory } from "@bimbelbeta/contract/common/enums";
 import { differs, oracleProperty, pass, violation } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
-import fc from "fast-check";
+import { array, boolean, constantFrom, integer, option, record, string } from "fast-check";
+import type { Arbitrary } from "fast-check";
 import {
 	calcTotalScore,
 	calcTryoutMaxScore,
@@ -125,17 +126,17 @@ type ScoreMapHistory = {
 	correctOffset: number;
 };
 
-const scoreMapHistoryArb: fc.Arbitrary<ScoreMapHistory> = fc.record({
-	mapKind: fc.constantFrom("null", "undefined", "record"),
-	entries: fc.array(
-		fc.record({
-			key: fc.integer({ min: 0, max: 30 }),
-			score: fc.integer({ min: 0, max: 1000 }),
+const scoreMapHistoryArb: Arbitrary<ScoreMapHistory> = record({
+	mapKind: constantFrom("null", "undefined", "record"),
+	entries: array(
+		record({
+			key: integer({ min: 0, max: 30 }),
+			score: integer({ min: 0, max: 1000 }),
 		}),
 		{ minLength: 0, maxLength: 8 },
 	),
-	totalCount: fc.integer({ min: 0, max: 30 }),
-	correctOffset: fc.integer({ min: 0, max: 30 }),
+	totalCount: integer({ min: 0, max: 30 }),
+	correctOffset: integer({ min: 0, max: 30 }),
 });
 
 oracleProperty({
@@ -285,9 +286,9 @@ type ComplexChoiceHistory = {
 	selectedIds: number[];
 };
 
-const complexChoiceHistoryArb: fc.Arbitrary<ComplexChoiceHistory> = fc.record({
-	choiceFlags: fc.array(fc.boolean(), { minLength: 0, maxLength: 6 }),
-	selectedIds: fc.array(fc.integer({ min: 1, max: 7 }), { minLength: 0, maxLength: 8 }),
+const complexChoiceHistoryArb: Arbitrary<ComplexChoiceHistory> = record({
+	choiceFlags: array(boolean(), { minLength: 0, maxLength: 6 }),
+	selectedIds: array(integer({ min: 1, max: 7 }), { minLength: 0, maxLength: 8 }),
 });
 
 oracleProperty({
@@ -393,11 +394,11 @@ type EssayHistory = {
 	correctText: string;
 };
 
-const essayHistoryArb: fc.Arbitrary<EssayHistory> = fc.record({
-	userKind: fc.constantFrom("string", "null", "undefined"),
-	correctKind: fc.constantFrom("string", "null", "undefined"),
-	userText: fc.string({ minLength: 0, maxLength: 24 }),
-	correctText: fc.string({ minLength: 0, maxLength: 24 }),
+const essayHistoryArb: Arbitrary<EssayHistory> = record({
+	userKind: constantFrom("string", "null", "undefined"),
+	correctKind: constantFrom("string", "null", "undefined"),
+	userText: string({ minLength: 0, maxLength: 24 }),
+	correctText: string({ minLength: 0, maxLength: 24 }),
 });
 
 oracleProperty({
@@ -515,8 +516,8 @@ type TotalScoreHistory = {
 	scores: number[];
 };
 
-const totalScoreHistoryArb: fc.Arbitrary<TotalScoreHistory> = fc.record({
-	scores: fc.array(fc.integer({ min: 0, max: 1000 }), { minLength: 0, maxLength: 10 }),
+const totalScoreHistoryArb: Arbitrary<TotalScoreHistory> = record({
+	scores: array(integer({ min: 0, max: 1000 }), { minLength: 0, maxLength: 10 }),
 });
 
 oracleProperty({
@@ -598,12 +599,12 @@ type MaxScoreHistory = {
 	subtests: MaxScoreSubtest[];
 };
 
-const maxScoreHistoryArb: fc.Arbitrary<MaxScoreHistory> = fc.record({
-	subtests: fc.array(
-		fc.record({
-			hasMap: fc.boolean(),
-			fullScore: fc.integer({ min: 0, max: 1000 }),
-			questionCount: fc.integer({ min: 0, max: 30 }),
+const maxScoreHistoryArb: Arbitrary<MaxScoreHistory> = record({
+	subtests: array(
+		record({
+			hasMap: boolean(),
+			fullScore: integer({ min: 0, max: 1000 }),
+			questionCount: integer({ min: 0, max: 30 }),
 		}),
 		{ minLength: 0, maxLength: 6 },
 	),
@@ -701,14 +702,14 @@ type TkaSubtestScoreHistory = {
 	correctOffset: number;
 };
 
-const tkaCategoryArb: fc.Arbitrary<TkaCategory> = fc.constantFrom("sd", "smp", "sma");
+const tkaCategoryArb: Arbitrary<TkaCategory> = constantFrom("sd", "smp", "sma");
 
-const tkaSubtestScoreHistoryArb: fc.Arbitrary<TkaSubtestScoreHistory> = fc.record({
+const tkaSubtestScoreHistoryArb: Arbitrary<TkaSubtestScoreHistory> = record({
 	category: tkaCategoryArb,
-	hasMap: fc.boolean(),
-	mappedScore: fc.integer({ min: 0, max: 1000 }),
-	totalCount: fc.integer({ min: 0, max: 40 }),
-	correctOffset: fc.integer({ min: 0, max: 40 }),
+	hasMap: boolean(),
+	mappedScore: integer({ min: 0, max: 1000 }),
+	totalCount: integer({ min: 0, max: 40 }),
+	correctOffset: integer({ min: 0, max: 40 }),
 });
 
 oracleProperty({
@@ -804,14 +805,14 @@ type TkaTotalAndMaxHistory = {
 	subtests: MaxScoreSubtest[];
 };
 
-const tkaTotalAndMaxHistoryArb: fc.Arbitrary<TkaTotalAndMaxHistory> = fc.record({
+const tkaTotalAndMaxHistoryArb: Arbitrary<TkaTotalAndMaxHistory> = record({
 	category: tkaCategoryArb,
-	scoreHundredths: fc.array(fc.integer({ min: 0, max: 10_000 }), { minLength: 0, maxLength: 8 }),
-	subtests: fc.array(
-		fc.record({
-			hasMap: fc.boolean(),
-			fullScore: fc.integer({ min: 0, max: 1000 }),
-			questionCount: fc.integer({ min: 0, max: 30 }),
+	scoreHundredths: array(integer({ min: 0, max: 10_000 }), { minLength: 0, maxLength: 8 }),
+	subtests: array(
+		record({
+			hasMap: boolean(),
+			fullScore: integer({ min: 0, max: 1000 }),
+			questionCount: integer({ min: 0, max: 30 }),
 		}),
 		{ minLength: 0, maxLength: 6 },
 	),
@@ -930,38 +931,38 @@ type AttemptScoringHistory = {
 	attemptAnswers: (GeneratedAnswerSpec[] | null)[];
 };
 
-const attemptScoringHistoryArb: fc.Arbitrary<AttemptScoringHistory> = fc.record({
-	category: fc.constantFrom("utbk", "sd", "smp", "sma"),
-	includeTryoutRow: fc.boolean(),
-	questions: fc.array(
-		fc.record({
-			type: fc.constantFrom("multiple_choice", "multiple_choice_complex", "essay"),
-			essayCorrect: fc.constantFrom("abc", "  Foo ", ""),
-			choiceFlags: fc.array(fc.boolean(), { minLength: 0, maxLength: 4 }),
-			presentInQuestionMap: fc.boolean(),
-			hasChoicesInMap: fc.boolean(),
+const attemptScoringHistoryArb: Arbitrary<AttemptScoringHistory> = record({
+	category: constantFrom("utbk", "sd", "smp", "sma"),
+	includeTryoutRow: boolean(),
+	questions: array(
+		record({
+			type: constantFrom("multiple_choice", "multiple_choice_complex", "essay"),
+			essayCorrect: constantFrom("abc", "  Foo ", ""),
+			choiceFlags: array(boolean(), { minLength: 0, maxLength: 4 }),
+			presentInQuestionMap: boolean(),
+			hasChoicesInMap: boolean(),
 		}),
 		{ minLength: 0, maxLength: 6 },
 	),
-	subtests: fc.array(
-		fc.record({
-			questionIndices: fc.array(fc.integer({ min: 0, max: 5 }), { minLength: 0, maxLength: 4 }),
-			attempted: fc.boolean(),
-			hasMap: fc.boolean(),
-			mappedOneScore: fc.integer({ min: 0, max: 1000 }),
+	subtests: array(
+		record({
+			questionIndices: array(integer({ min: 0, max: 5 }), { minLength: 0, maxLength: 4 }),
+			attempted: boolean(),
+			hasMap: boolean(),
+			mappedOneScore: integer({ min: 0, max: 1000 }),
 		}),
 		{ minLength: 0, maxLength: 4 },
 	),
-	attemptAnswers: fc.array(
-		fc.option(
-			fc.array(
-				fc.record({
-					questionIndex: fc.integer({ min: 0, max: 5 }),
-					mcCorrect: fc.boolean(),
-					selectedChoiceIds: fc.option(fc.array(fc.integer({ min: 1, max: 5 }), { minLength: 0, maxLength: 4 }), {
+	attemptAnswers: array(
+		option(
+			array(
+				record({
+					questionIndex: integer({ min: 0, max: 5 }),
+					mcCorrect: boolean(),
+					selectedChoiceIds: option(array(integer({ min: 1, max: 5 }), { minLength: 0, maxLength: 4 }), {
 						nil: null,
 					}),
-					essayText: fc.constantFrom("ABC", " foo  ", "wrong", ""),
+					essayText: constantFrom("ABC", " foo  ", "wrong", ""),
 				}),
 				{ minLength: 0, maxLength: 6 },
 			),
