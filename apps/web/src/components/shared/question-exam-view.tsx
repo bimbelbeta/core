@@ -1,5 +1,5 @@
 import type { QuestionType } from "@bimbelbeta/contract/common/enums";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, XIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { TiptapRenderer } from "@/components/tiptap/tiptap-renderer";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 const ESSAY_MAX_CHARACTERS = 15;
+
+export type AnswerChoiceFeedback = "correct" | "incorrect" | "missed";
 
 export interface ExamChoice {
 	id: number;
@@ -78,6 +80,10 @@ export function AnswerPanelView({
 	isSavingEssay = false,
 	showSavedEssayStatus = true,
 	emptyChoiceLabel,
+	disabled = false,
+	choiceFeedback,
+	essayFeedback,
+	essayMaxLength = ESSAY_MAX_CHARACTERS,
 	onSelectChoice,
 	onToggleComplexChoice,
 	onEssayChange,
@@ -91,10 +97,16 @@ export function AnswerPanelView({
 	isSavingEssay?: boolean;
 	showSavedEssayStatus?: boolean;
 	emptyChoiceLabel?: string;
+	disabled?: boolean;
+	choiceFeedback?: Record<number, AnswerChoiceFeedback>;
+	essayFeedback?: "correct" | "incorrect";
+	essayMaxLength?: number | null;
 	onSelectChoice: (choiceId: number) => void;
 	onToggleComplexChoice: (choiceId: number) => void;
 	onEssayChange: (value: string) => void;
 }) {
+	const hasFeedbackSlot = choiceFeedback !== undefined;
+
 	return (
 		<div className="flex h-full min-h-0 min-w-0 flex-col">
 			<div
@@ -107,9 +119,10 @@ export function AnswerPanelView({
 				{type === "multiple_choice" ? (
 					<RadioGroup
 						aria-label="Pilih satu jawaban"
+						disabled={disabled}
 						value={selectedChoiceId === null ? null : String(selectedChoiceId)}
 						onValueChange={(nextValue) => {
-							if (!nextValue) return;
+							if (disabled || !nextValue) return;
 							onSelectChoice(Number(nextValue));
 						}}
 					>
@@ -121,6 +134,9 @@ export function AnswerPanelView({
 								content={choice.content}
 								emptyChoiceLabel={emptyChoiceLabel}
 								selected={selectedChoiceId === choice.id}
+								disabled={disabled}
+								feedback={choiceFeedback?.[choice.id]}
+								reserveFeedbackSlot={hasFeedbackSlot}
 							/>
 						))}
 					</RadioGroup>
@@ -129,6 +145,8 @@ export function AnswerPanelView({
 						choices={choices}
 						selectedIds={new Set(selectedChoiceIds)}
 						emptyChoiceLabel={emptyChoiceLabel}
+						disabled={disabled}
+						choiceFeedback={choiceFeedback}
 						onToggle={onToggleComplexChoice}
 					/>
 				) : (
@@ -136,6 +154,9 @@ export function AnswerPanelView({
 						value={essayAnswer}
 						isSaving={isSavingEssay}
 						showSavedStatus={showSavedEssayStatus}
+						disabled={disabled}
+						feedback={essayFeedback}
+						maxLength={essayMaxLength}
 						onChange={onEssayChange}
 					/>
 				)}
@@ -148,11 +169,17 @@ function EssayAnswerView({
 	value,
 	isSaving = false,
 	showSavedStatus = true,
+	disabled = false,
+	feedback,
+	maxLength = ESSAY_MAX_CHARACTERS,
 	onChange,
 }: {
 	value: string;
 	isSaving?: boolean;
 	showSavedStatus?: boolean;
+	disabled?: boolean;
+	feedback?: "correct" | "incorrect";
+	maxLength?: number | null;
 	onChange: (value: string) => void;
 }) {
 	return (
@@ -161,13 +188,15 @@ function EssayAnswerView({
 				aria-label="Jawaban"
 				placeholder="Tuliskan jawabanmu di sini"
 				value={value}
-				maxLength={ESSAY_MAX_CHARACTERS}
+				disabled={disabled}
+				tone={feedback ?? "default"}
+				maxLength={maxLength ?? undefined}
 				onChange={(event) => onChange(event.target.value.trimStart())}
 				className="min-h-37.5"
 			/>
 			<div className="text-muted-foreground flex min-h-4 items-center justify-between gap-2 text-xs">
 				<span className="shrink-0 tabular-nums">
-					{value.length}/{ESSAY_MAX_CHARACTERS} karakter
+					{typeof maxLength === "number" ? `${value.length}/${maxLength} karakter` : `${value.length} karakter`}
 				</span>
 				{showSavedStatus &&
 					(isSaving ? (
@@ -190,36 +219,68 @@ function ChoiceText({ content, emptyChoiceLabel }: { content: string; emptyChoic
 	return <span className="min-w-0 flex-1 wrap-anywhere whitespace-normal">{content}</span>;
 }
 
+function FeedbackIcon({ feedback }: { feedback?: AnswerChoiceFeedback }) {
+	if (feedback === "correct" || feedback === "missed") {
+		return <CheckIcon weight="bold" className="size-4 text-green-800" aria-hidden="true" />;
+	}
+	if (feedback === "incorrect") {
+		return <XIcon weight="bold" className="size-4 text-red-800" aria-hidden="true" />;
+	}
+	return null;
+}
+
 function ComplexAnswerOptions({
 	choices,
 	selectedIds,
 	emptyChoiceLabel,
+	disabled = false,
+	choiceFeedback,
 	onToggle,
 }: {
 	choices: ExamChoice[];
 	selectedIds: Set<number>;
 	emptyChoiceLabel?: string;
+	disabled?: boolean;
+	choiceFeedback?: Record<number, AnswerChoiceFeedback>;
 	onToggle: (choiceId: number) => void;
 }) {
 	return (
-		<fieldset className="flex flex-col gap-3">
+		<fieldset disabled={disabled} className="flex flex-col gap-3">
 			<legend className="mb-3 text-sm font-medium">Pilih semua jawaban yang benar</legend>
 			{choices.map((choice) => {
 				const isSelected = selectedIds.has(choice.id);
+				const feedback = choiceFeedback?.[choice.id];
+				const variant =
+					feedback === "correct"
+						? "success"
+						: feedback === "incorrect"
+							? "destructive"
+							: feedback === "missed"
+								? "missed"
+								: "outline";
+
 				return (
 					<Item
 						key={choice.id}
-						variant="outline"
-						selected={isSelected}
+						variant={variant}
+						selected={feedback ? false : isSelected}
+						locked={disabled}
 						size="lg"
-						className="relative w-full min-w-0 cursor-(--cursor-interactive) touch-manipulation flex-nowrap items-start justify-between text-left"
+						className={cn(
+							"relative w-full min-w-0 touch-manipulation flex-nowrap items-start justify-between text-left",
+							!disabled && "cursor-(--cursor-interactive)",
+						)}
 						render={(props) => <label {...props}>{props.children}</label>}
 					>
 						<ChoiceText content={choice.content} emptyChoiceLabel={emptyChoiceLabel} />
 						<Checkbox
 							variant="lg"
+							tone={feedback ?? "default"}
 							checked={isSelected}
-							onCheckedChange={() => onToggle(choice.id)}
+							disabled={disabled}
+							onCheckedChange={() => {
+								if (!disabled) onToggle(choice.id);
+							}}
 							className="shrink-0"
 						/>
 					</Item>
@@ -235,30 +296,57 @@ function AnswerOption({
 	content,
 	emptyChoiceLabel,
 	selected,
+	disabled = false,
+	feedback,
+	reserveFeedbackSlot = false,
 }: {
 	choiceId: number;
 	code: string;
 	content: string;
 	emptyChoiceLabel?: string;
 	selected: boolean;
+	disabled?: boolean;
+	feedback?: AnswerChoiceFeedback;
+	reserveFeedbackSlot?: boolean;
 }) {
+	const variant =
+		feedback === "correct"
+			? "success"
+			: feedback === "incorrect"
+				? "destructive"
+				: feedback === "missed"
+					? "missed"
+					: "outline";
+
 	return (
 		<Item
-			variant="outline"
-			selected={selected}
+			variant={variant}
+			selected={feedback ? false : selected}
+			locked={disabled}
 			size="lg"
-			className="w-full min-w-0 cursor-(--cursor-interactive) touch-manipulation flex-nowrap text-start"
-			render={(props) => <Radio {...props} data-slot="radio" value={String(choiceId)} />}
+			className={cn(
+				"w-full min-w-0 touch-manipulation flex-nowrap text-start",
+				!disabled && "cursor-(--cursor-interactive)",
+			)}
+			render={(props) => <Radio {...props} data-slot="radio" value={String(choiceId)} disabled={disabled} />}
 		>
 			<span
 				className={cn(
 					"border-foreground/20 shrink-0 rounded-xs border px-2.5 py-0.5 text-sm font-medium transition-colors duration-100 ease-(--ease-out) motion-reduce:transition-none",
-					selected && "bg-primary text-primary-foreground",
+					feedback === "correct" && "border-green-800 bg-green-800 text-white",
+					feedback === "incorrect" && "border-red-800 bg-red-800 text-white",
+					feedback === "missed" && "border-green-800/60 bg-green-100/60 text-green-800",
+					!feedback && selected && "bg-primary text-primary-foreground",
 				)}
 			>
 				{code}
 			</span>
 			<ChoiceText content={content} emptyChoiceLabel={emptyChoiceLabel} />
+			{reserveFeedbackSlot && (
+				<span className="flex size-5 shrink-0 items-center justify-center">
+					<FeedbackIcon feedback={feedback} />
+				</span>
+			)}
 		</Item>
 	);
 }
