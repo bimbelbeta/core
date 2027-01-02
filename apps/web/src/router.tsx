@@ -6,9 +6,13 @@ import NotFound from "./components/shared/not-found";
 import { rememberSearch } from "./lib/last-search";
 import { orpc, queryClient } from "./lib/orpc";
 import { reportUncaughtErrors } from "./lib/report-error";
+import { initWebVitals } from "./lib/web-vitals";
 import { routeTree } from "./routeTree.gen";
 
-if (typeof window !== "undefined") reportUncaughtErrors();
+if (typeof window !== "undefined") {
+	reportUncaughtErrors();
+	initWebVitals();
+}
 
 export const getRouter = () => {
 	const router = createTanStackRouter({
