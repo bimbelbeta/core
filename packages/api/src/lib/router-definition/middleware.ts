@@ -4,7 +4,14 @@ import { createRatelimitMiddleware } from "@orpc/experimental-ratelimit";
 import type { Session } from "@/context";
 import { bareImplementer } from "@/lib/router-definition/base";
 import { assertAdmin, assertSuperAdmin } from "@/lib/router-definition/guards";
-import { getFreeRatelimiter, getNoOpRatelimiter, getPremiumRatelimiter } from "@/lib/router-definition/rate-limiter";
+import {
+	getFreeRatelimiter,
+	getNoOpRatelimiter,
+	getPremiumRatelimiter,
+	getReferralRedeemRatelimiter,
+	getTransactionNotificationRatelimiter,
+	getTransactionSubscribeRatelimiter,
+} from "@/lib/router-definition/rate-limiter";
 
 // Runs after requireAuth, which guarantees a session.
 export const rateLimit = createRatelimitMiddleware<{ session: Session }>({
@@ -14,6 +21,21 @@ export const rateLimit = createRatelimitMiddleware<{ session: Session }>({
 		return hasActivePremium(context.session.user.premiumExpiresAt) ? getPremiumRatelimiter() : getFreeRatelimiter();
 	},
 	key: ({ context }) => context.session.user.id,
+});
+
+export const referralRedeemRateLimit = createRatelimitMiddleware<{ session: Session }>({
+	limiter: () => getReferralRedeemRatelimiter(),
+	key: ({ context }) => `referral-redeem:${context.session.user.id}`,
+});
+
+export const transactionSubscribeRateLimit = createRatelimitMiddleware<{ session: Session }>({
+	limiter: () => getTransactionSubscribeRatelimiter(),
+	key: ({ context }) => `transaction-subscribe:${context.session.user.id}`,
+});
+
+export const transactionNotificationRateLimit = createRatelimitMiddleware<{ clientIp?: string }>({
+	limiter: () => getTransactionNotificationRatelimiter(),
+	key: ({ context }) => `transaction-notification:${context.clientIp ?? "unknown"}`,
 });
 
 export const requireAdmin = bareImplementer.middleware(async ({ context, next, errors }) => {

@@ -128,11 +128,13 @@ async function handleOrpc(
 	request: Request,
 	handler: Pick<typeof rpcHandler | typeof apiHandler, "handle">,
 	prefix: `/${string}`,
+	remoteIp?: string,
 ): Promise<Response | undefined> {
 	const setCookies: string[] = [];
 	const context = await createContext({
 		headers: request.headers,
 		setCookie: (cookie) => setCookies.push(cookie),
+		remoteIp,
 	});
 
 	const result = await handler.handle(request, {
@@ -188,7 +190,7 @@ async function checkReadiness(): Promise<Response> {
 }
 
 /** Returns `undefined` when no route matches. */
-async function routeRequest(request: Request, pathname: string): Promise<Response | undefined> {
+async function routeRequest(request: Request, pathname: string, remoteIp?: string): Promise<Response | undefined> {
 	const { method } = request;
 
 	if (pathname === "/" && method === "GET") {
@@ -210,12 +212,12 @@ async function routeRequest(request: Request, pathname: string): Promise<Respons
 	if (pathname === "/web-vitals" && method === "POST") return receiveWebVital(request);
 
 	if (pathname === "/rpc" || pathname.startsWith("/rpc/")) {
-		const response = await handleOrpc(request, rpcHandler, "/rpc");
+		const response = await handleOrpc(request, rpcHandler, "/rpc", remoteIp);
 		if (response) return response;
 	}
 
 	if (pathname === "/api-reference" || pathname.startsWith("/api-reference/")) {
-		const response = await handleOrpc(request, apiHandler, "/api-reference");
+		const response = await handleOrpc(request, apiHandler, "/api-reference", remoteIp);
 		if (response) return response;
 	}
 
@@ -260,9 +262,9 @@ Bun.cron("*/5 * * * *", () =>
 	}),
 );
 
-async function handleRequest(request: Request, pathname: string): Promise<Response | undefined> {
+async function handleRequest(request: Request, pathname: string, remoteIp?: string): Promise<Response | undefined> {
 	try {
-		return await routeRequest(request, pathname);
+		return await routeRequest(request, pathname, remoteIp);
 	} catch (error) {
 		reportError("request", error);
 		return new Response("Internal Server Error", { status: 500 });
@@ -290,12 +292,15 @@ const port = Number(process.env.PORT) || 3001;
 
 const server = Bun.serve({
 	port,
-	async fetch(request) {
+	async fetch(request, serverInstance) {
 		const { method } = request;
 		const pathname = getPathname(request.url);
 		if (method === "OPTIONS") return handlePreflight(request);
+		const remoteIp = serverInstance.requestIP(request)?.address;
 		// Uptime checks hit these every few seconds and would drown out real traffic.
-		if (pathname === "/" || pathname === "/ready") return (await handleRequest(request, pathname)) ?? notFound();
+		if (pathname === "/" || pathname === "/ready") {
+			return (await handleRequest(request, pathname, remoteIp)) ?? notFound();
+		}
 
 		const parentContext = propagation.extract(context.active(), request.headers, headersGetter);
 		const requestId = getRequestId(request);
@@ -303,7 +308,7 @@ const server = Bun.serve({
 			const start = performance.now();
 			const spanContext = span.spanContext();
 			const traceId = isSpanContextValid(spanContext) ? spanContext.traceId : undefined;
-			const routed = await handleRequest(request, pathname);
+			const routed = await handleRequest(request, pathname, remoteIp);
 			const response = applyResponseHeaders(request, routed ?? notFound(), { requestId, traceId });
 			const { status } = response;
 			const path = getSafePath(pathname);
