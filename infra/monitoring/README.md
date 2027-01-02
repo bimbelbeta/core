@@ -30,7 +30,16 @@ In Explore, pick Tempo and search with TraceQL. Every API call has a `call_proce
 { span.rpc.method = "tryout.submitTryout" && status = error }
 ```
 
-`tryout.startSubtest`, `submitSubtest`, `submitTryout`, and `toggleRaguRagu` do not carry `attempt.id`: search those by email and `tryout.id`.
+`attempt.id` is recorded on exam mutations (`tryout.startSubtest`, `tryout.submitSubtest`, `tryout.submitTryout`, `tryout.saveAnswer`, and `tryout.toggleRaguRagu`) once the attempt is resolved. Scoring runs in a `tryout.score_attempt` child span with `attempt.id` and `tryout.category`.
+
+Payment and cron spans carry business-flow attributes and child spans:
+
+```traceql
+{ span.order.id = "tx_…" }
+{ name = "payment.fetch_status" && span.payment.provider = "midtrans" }
+{ span.rpc.method = "transaction.notification" && span.payment.outcome = "process_success" }
+{ name = "cron.sweep_expired_attempts" || name = "cron.sweep_expired_transactions" }
+```
 
 ## Finding a browser error
 

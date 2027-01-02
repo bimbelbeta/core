@@ -81,7 +81,11 @@ class BundledPgInstrumentation extends PgInstrumentation {
 if (process.env.OTEL_EXPORTER_OTLP_ENDPOINT) {
 	context.setGlobalContextManager(new AsyncLocalStorageContextManager());
 	const provider = new TracerProvider({
-		resource: resourceFromAttributes({ "service.name": "api" }),
+		resource: resourceFromAttributes({
+			"service.name": "api",
+			"service.version": process.env.APP_VERSION ?? "unknown",
+			"deployment.environment.name": process.env.NODE_ENV ?? "development",
+		}),
 		spanProcessors: [new BatchSpanProcessor({ exporter: new OTLPTraceExporter() })],
 	});
 	trace.setGlobalTracerProvider(provider);

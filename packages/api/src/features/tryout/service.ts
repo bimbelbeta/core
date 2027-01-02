@@ -27,6 +27,7 @@ import {
 	decodeRankingPage,
 } from "@/lib/pagination/cursor";
 import type { PageInput } from "@/lib/pagination/cursor";
+import { setSpanAttributes, withSpan } from "@/lib/tracing";
 import { pickDefined } from "@/lib/utils";
 import {
 	areScoringMapsEqual,
@@ -253,9 +254,20 @@ async function calculateAndSaveScores(
 	attemptId: number,
 	context?: AttemptScoringContext,
 ) {
-	const scores = await calculateScores(tryoutRepository, attemptId, context);
-	await tryoutRepository.updateAttemptScores(attemptId, scores);
-	return scores;
+	return withSpan(
+		"tryout.score_attempt",
+		{
+			attributes: {
+				"attempt.id": attemptId,
+				"tryout.category": context?.category,
+			},
+		},
+		async () => {
+			const scores = await calculateScores(tryoutRepository, attemptId, context);
+			await tryoutRepository.updateAttemptScores(attemptId, scores);
+			return scores;
+		},
+	);
 }
 
 async function applyTimelineMutations(
@@ -378,6 +390,7 @@ export function createTryoutService({
 			tryoutRepository.writeAnswerInActiveSubtest({ tryoutId, attemptId, questionId, userId, now: new Date() }, write),
 		);
 		if (!scope) throw new DomainError("BAD_REQUEST", "Tidak ada pengerjaan yang aktif");
+		setSpanAttributes({ "attempt.id": scope.attemptId });
 		if (scope.breakActive) throw new DomainError("BAD_REQUEST", "Subtest belum dimulai");
 		if (scope.subtestId === null) {
 			throw new DomainError("BAD_REQUEST", scope.hasBreak ? "Subtest belum dimulai" : "Tidak ada subtest yang aktif");
@@ -1549,6 +1562,7 @@ export function createTryoutService({
 					await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(tryoutId, userId);
 					const attempt = await tryoutRepository.getAttemptForSubtestStartByTryoutIdAndUserId(tryoutId, userId);
 					if (!attempt) throw new DomainError("BAD_REQUEST", "Kamu belum memulai tryout ini");
+					setSpanAttributes({ "attempt.id": attempt.id });
 					if (attempt.isRevoked) throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
 					if (!attempt.tryout) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
@@ -1628,11 +1642,16 @@ export function createTryoutService({
 					await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(input.tryoutId, userId);
 					const attempt = await tryoutRepository.getAttemptForSubmissionByTryoutIdAndUserId(input.tryoutId, userId);
 					if (!attempt) throw new DomainError("BAD_REQUEST", "Gagal menemukan pengerjaan tryout.");
+					setSpanAttributes({ "attempt.id": attempt.id });
 					if (attempt.isRevoked) throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
 					if (!attempt.tryout) throw new DomainError("NOT_FOUND", "Tryout tidak ditemukan");
 
 					const plan = planSubmitSubtest(toTimelineInput(attempt, attempt.tryout.subtests), input.subtestId, now);
 					if (plan.kind === "invalid") throw new DomainError("BAD_REQUEST", "Subtest tidak aktif");
+					setSpanAttributes({
+						"tryout.completed": plan.kind === "completed",
+						"tryout.auto_completed": plan.autoCompletedByTimer,
+					});
 
 					const applied =
 						plan.mutations.length > 0
@@ -1667,10 +1686,17 @@ export function createTryoutService({
 					await tryoutRepository.lockAttemptByTryoutIdAndUserIdForUpdate(input.tryoutId, userId);
 					const attempt = await tryoutRepository.getAttemptForSubmissionByTryoutIdAndUserId(input.tryoutId, userId);
 					if (!attempt) throw new DomainError("BAD_REQUEST", "Gagal menemukan pengerjaan tryout.");
+					setSpanAttributes({ "attempt.id": attempt.id });
 					if (attempt.isRevoked) throw new DomainError("FORBIDDEN", "Pengerjaan telah dibatalkan");
 					if (attempt.status === "finished") {
+						setSpanAttributes({ "tryout.completed": true });
 						return { success: true as const, score: attempt.score ?? 0 };
 					}
+
+					setSpanAttributes({
+						"tryout.completed": true,
+						"tryout.auto_completed": false,
+					});
 
 					await tryoutRepository.applyTimelineWrites(attempt.id, {
 						...NO_TIMELINE_WRITES,

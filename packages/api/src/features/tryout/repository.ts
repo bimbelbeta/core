@@ -77,6 +77,7 @@ export type ActiveAnswerTarget = {
 export type ActiveAnswerWrite = { kind: "answer"; fields: AnswerFields } | { kind: "toggleDoubtful" };
 
 export type ActiveAnswerScope = {
+	attemptId: number;
 	hasBreak: boolean;
 	breakActive: boolean;
 	subtestId: number | null;
@@ -839,6 +840,7 @@ export function createTryoutRepository(client: DbClient) {
 		return client
 			.with(attempt, subtest, written)
 			.select({
+				attemptId: attempt.id,
 				hasBreak: attempt.hasBreak,
 				breakActive: attempt.breakActive,
 				subtestId: subtest.subtestId,
