@@ -214,7 +214,7 @@ export function createQuestionService({
 					discussion: content.discussionText,
 					discussionJson: content.discussionJson,
 					essayCorrectAnswer,
-					tags: input.tags ?? [],
+					tags: input.tags ?? existing.tags,
 				});
 				if (!updated) throw new DomainError("NOT_FOUND", "Soal tidak ditemukan");
 				if (type === "essay") {
@@ -318,6 +318,15 @@ export function createQuestionService({
 		},
 		async removeChoice(input: { id: number }) {
 			await withTransaction(async ({ questionRepository, tryoutRepository }) => {
+				const existing = await questionRepository.getChoiceById(input.id);
+				if (!existing) throw new DomainError("NOT_FOUND", "Pilihan jawaban tidak ditemukan");
+				const parentQuestion = await questionRepository.getQuestionById(existing.questionId);
+				if (parentQuestion) {
+					const siblings = await questionRepository.getChoicesByQuestionId(existing.questionId);
+					const remaining = siblings.filter((choice) => choice.id !== existing.id);
+					const invalid = validateQuestion({ type: parentQuestion.type, choices: remaining });
+					if (invalid) throw new DomainError("BAD_REQUEST", QUESTION_VALIDATION_MESSAGES[invalid.status]);
+				}
 				const tryoutIds = await tryoutRepository.getAffectedTryoutIdsByChoiceId(input.id);
 				const removed = await questionRepository.deleteChoice(input.id);
 				if (!removed) throw new DomainError("NOT_FOUND", "Pilihan jawaban tidak ditemukan");

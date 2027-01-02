@@ -256,6 +256,10 @@ export function createSubjectRepository(client: DbClient) {
 		return row;
 	}
 
+	async function getSubjectIds(): Promise<{ id: number }[]> {
+		return client.select({ id: subject.id }).from(subject);
+	}
+
 	async function getSubjectRefById(subjectId: number): Promise<{ id: number } | undefined> {
 		const [row] = await client.select({ id: subject.id }).from(subject).where(eq(subject.id, subjectId)).limit(1);
 		return row;
@@ -280,6 +284,7 @@ export function createSubjectRepository(client: DbClient) {
 		await reorderRows(client, {
 			table: subject,
 			idColumn: subject.id,
+			orderColumn: subject.order,
 			where: inArray(
 				subject.id,
 				items.map((item) => item.id),
@@ -423,6 +428,7 @@ export function createSubjectRepository(client: DbClient) {
 		getNextContentBySubjectIdAndOrder,
 		getPracticeQuestionLinksByContentId,
 		getContentRefById,
+		getSubjectIds,
 		getSubjectRefById,
 		createSubject,
 		updateSubject,

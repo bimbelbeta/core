@@ -8,6 +8,7 @@ import { readTiptapContent } from "@/lib/content-utils";
 import { DomainError, withErrorFallback } from "@/lib/domain-error";
 import { buildOrderIdCursorPage, decodeOrderIdPage } from "@/lib/pagination/cursor";
 import type { PageInput } from "@/lib/pagination/cursor";
+import { assertReorderItemsMatch } from "@/lib/reorder";
 import { pickDefined } from "@/lib/utils";
 import { validateGradeLevel } from "./domain";
 import { createSubjectRepository } from "./repository";
@@ -291,7 +292,16 @@ export function createSubjectService({ subjectRepository, questionRepository }: 
 		},
 
 		async reorderSubjects(input: { items: { id: number; order: number }[] }) {
-			await subjectRepository.updateSubjectOrders(input.items);
+			await subjectRepository.transaction(async (subjectRepository) => {
+				const existing = await subjectRepository.getSubjectIds();
+				assertReorderItemsMatch(
+					existing.map((row) => row.id),
+					input.items,
+					"Daftar kelas sudah berubah. Muat ulang halaman lalu coba lagi.",
+				);
+				if (input.items.length === 0) return;
+				await subjectRepository.updateSubjectOrders(input.items);
+			});
 			return { message: "Urutan kelas berhasil diperbarui" };
 		},
 	};
