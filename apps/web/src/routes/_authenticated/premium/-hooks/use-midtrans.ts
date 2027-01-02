@@ -4,6 +4,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { refreshSession } from "@/lib/get-user";
 import { orpc } from "@/lib/orpc";
+import { reportError } from "@/lib/report-error";
 
 type MidtransSnap = {
 	pay: (
@@ -64,6 +65,7 @@ export function useMidtrans() {
 			if (data.token) {
 				const snap = window.snap;
 				if (!snap) {
+					reportError(new Error("Midtrans Snap script not loaded"), { source: "payment" });
 					showError("Layanan pembayaran belum siap. Muat ulang halaman lalu coba lagi.");
 					return;
 				}
@@ -77,6 +79,7 @@ export function useMidtrans() {
 						showStatus("Menunggu pembayaran.");
 					},
 					onError: () => {
+						reportError(new Error("Midtrans Snap payment error"), { source: "payment" });
 						showError("Pembayaran gagal diproses. Coba metode pembayaran lain atau ulangi.");
 					},
 					onClose: () => {

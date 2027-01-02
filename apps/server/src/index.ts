@@ -7,7 +7,8 @@ import { arkTypeToJsonSchemaConverter } from "@bimbelbeta/api/lib/openapi";
 import { appRouter } from "@bimbelbeta/api/routers/index";
 import { auth } from "@bimbelbeta/auth";
 import { db } from "@bimbelbeta/db";
-import { SpanKind, SpanStatusCode } from "@opentelemetry/api";
+import { context, isSpanContextValid, propagation, SpanKind, SpanStatusCode } from "@opentelemetry/api";
+import type { TextMapGetter } from "@opentelemetry/api";
 import { RatelimitHandlerPlugin } from "@orpc/experimental-ratelimit";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
@@ -20,8 +21,15 @@ import { log } from "./logger";
 import { traceProcedure } from "./request-tracing";
 
 const CORS_ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
-const CORS_ALLOW_HEADERS = "Content-Type, Authorization, Content-Length";
+const CORS_ALLOW_HEADERS = "Content-Type, Authorization, Content-Length, traceparent, tracestate, x-request-id";
+const CORS_EXPOSE_HEADERS = "X-Server-Time, x-trace-id, x-request-id";
 const CORS_MAX_AGE = "86400";
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
+
+const headersGetter: TextMapGetter<Headers> = {
+	keys: (carrier) => [...carrier.keys()],
+	get: (carrier, key) => carrier.get(key) ?? undefined,
+};
 
 const allowedOrigins = new Set([
 	process.env.CORS_ORIGIN || "http://localhost:3000",
@@ -35,7 +43,7 @@ const allowedOrigins = new Set([
 function setCorsHeaders(headers: Headers, origin: string, isPreflight = false) {
 	headers.set("Access-Control-Allow-Origin", origin);
 	headers.set("Access-Control-Allow-Credentials", "true");
-	headers.set("Access-Control-Expose-Headers", "X-Server-Time");
+	headers.set("Access-Control-Expose-Headers", CORS_EXPOSE_HEADERS);
 	headers.set("X-Server-Time", String(Date.now()));
 	if (isPreflight) {
 		headers.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
@@ -47,18 +55,30 @@ function setCorsHeaders(headers: Headers, origin: string, isPreflight = false) {
 	}
 }
 
-function applyCors(request: Request, response: Response): Response {
+function getRequestId(request: Request) {
+	const incoming = request.headers.get("x-request-id")?.trim();
+	return incoming && REQUEST_ID_PATTERN.test(incoming) ? incoming : crypto.randomUUID();
+}
+
+function applyResponseHeaders(
+	request: Request,
+	response: Response,
+	{ requestId, traceId }: { requestId: string; traceId?: string },
+): Response {
 	const origin = request.headers.get("origin");
-	if (!origin || !allowedOrigins.has(origin)) {
-		return response;
-	}
+	const allowCors = Boolean(origin && allowedOrigins.has(origin));
+	const writeHeaders = (headers: Headers) => {
+		headers.set("x-request-id", requestId);
+		if (traceId) headers.set("x-trace-id", traceId);
+		if (allowCors && origin) setCorsHeaders(headers, origin);
+	};
 
 	try {
-		setCorsHeaders(response.headers, origin);
+		writeHeaders(response.headers);
 		return response;
 	} catch {
 		const cloned = new Response(response.body, response);
-		setCorsHeaders(cloned.headers, origin);
+		writeHeaders(cloned.headers);
 		return cloned;
 	}
 }
@@ -231,10 +251,14 @@ const server = Bun.serve({
 		// Uptime checks hit this every few seconds and would drown out real traffic.
 		if (pathname === "/") return (await handleRequest(request, pathname)) ?? notFound();
 
-		return tracer.startActiveSpan(method, { kind: SpanKind.SERVER }, async (span) => {
+		const parentContext = propagation.extract(context.active(), request.headers, headersGetter);
+		const requestId = getRequestId(request);
+		return tracer.startActiveSpan(method, { kind: SpanKind.SERVER }, parentContext, async (span) => {
 			const start = performance.now();
+			const spanContext = span.spanContext();
+			const traceId = isSpanContextValid(spanContext) ? spanContext.traceId : undefined;
 			const routed = await handleRequest(request, pathname);
-			const response = applyCors(request, routed ?? notFound());
+			const response = applyResponseHeaders(request, routed ?? notFound(), { requestId, traceId });
 			const { status } = response;
 			const path = getSafePath(pathname);
 			const route = getRoute(path, routed);
@@ -243,9 +267,10 @@ const server = Bun.serve({
 				"http.request.method": method,
 				"http.route": route,
 				"http.response.status_code": status,
+				"request.id": requestId,
 			});
 			if (status >= 500) span.setStatus({ code: SpanStatusCode.ERROR });
-			log("info", "request", { method, path, status, durationMs: Math.round(performance.now() - start) });
+			log("info", "request", { method, path, status, requestId, durationMs: Math.round(performance.now() - start) });
 			span.end();
 			return response;
 		});
