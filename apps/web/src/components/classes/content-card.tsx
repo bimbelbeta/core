@@ -160,9 +160,10 @@ export function ContentCardSkeleton({ index }: { index: number }) {
 				</div>
 			</div>
 
-			<div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+			<div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
 				<Skeleton className="h-11 sm:w-46" />
 				<Skeleton className="h-11 sm:w-46" />
+				<Skeleton className="col-span-2 h-11 sm:w-46" />
 			</div>
 		</Card>
 	);
