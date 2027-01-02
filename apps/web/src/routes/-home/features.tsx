@@ -37,6 +37,8 @@ function FeatureOne() {
 				alt="Ilustrasi latihan soal dengan feedback instan"
 				width={516}
 				height={242}
+				loading="lazy"
+				decoding="async"
 				className="mx-auto mt-auto aspect-516/242 w-4/5"
 			/>
 		</div>
@@ -61,6 +63,8 @@ function FeatureTwo() {
 					alt="Ilustrasi simulasi UTBK dan ranking nasional"
 					width={566}
 					height={228}
+					loading="lazy"
+					decoding="async"
 					className="aspect-566/228 w-full"
 				/>
 			</div>
@@ -87,6 +91,8 @@ function FeatureThree() {
 					alt="Ilustrasi materi video dan modul terstruktur"
 					width={725}
 					height={350}
+					loading="lazy"
+					decoding="async"
 					className="aspect-725/350 w-full"
 				/>
 			</div>

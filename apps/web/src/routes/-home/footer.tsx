@@ -17,6 +17,8 @@ export default function Footer() {
 					alt=""
 					width={623}
 					height={400}
+					loading="lazy"
+					decoding="async"
 					className="absolute inset-0 size-full object-cover object-top xl:-translate-y-1/10"
 				/>
 			</div>
@@ -86,6 +88,8 @@ export default function Footer() {
 									width={111}
 									height={15}
 									sizes="60%"
+									loading="lazy"
+									decoding="async"
 									className="h-2.5 w-auto md:h-3"
 								/>
 							</a>

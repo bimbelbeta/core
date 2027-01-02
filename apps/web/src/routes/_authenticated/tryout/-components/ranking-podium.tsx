@@ -9,27 +9,27 @@ export const MEDAL_BY_RANK: Record<number, Medal> = { 1: "gold", 2: "silver", 3:
 
 const MEDAL_STYLES = {
 	gold: {
-		disc: "/images/ranking/disc-gold.svg",
-		ring: "/images/ranking/ring-gold.svg",
-		digit: "text-gold-600",
+		discFill: "var(--color-gold-400)",
+		ringFill: "#FBD25F",
+		digit: "text-gold-900",
 		pillar: "from-gold-100 to-gold-200 h-36 sm:h-68",
 		name: "text-gold-800",
 		plate: "text-gold-800",
 		base: "bg-gold-300",
 	},
 	silver: {
-		disc: "/images/ranking/disc-silver.svg",
-		ring: "/images/ranking/ring-silver.svg",
-		digit: "text-silver-600",
+		discFill: "var(--color-silver-400)",
+		ringFill: "#D8E0E6",
+		digit: "text-silver-900",
 		pillar: "from-silver-100 to-silver-200 h-28 sm:h-50",
 		name: "text-silver-800",
 		plate: "text-silver-800",
 		base: "bg-silver-300",
 	},
 	bronze: {
-		disc: "/images/ranking/disc-bronze.svg",
-		ring: "/images/ranking/ring-bronze.svg",
-		digit: "text-bronze-600",
+		discFill: "var(--color-bronze-400)",
+		ringFill: "#F2986C",
+		digit: "text-bronze-900",
 		pillar: "from-bronze-100 to-bronze-200 h-24 sm:h-40",
 		name: "text-bronze-800",
 		plate: "text-bronze-800",
@@ -127,22 +127,54 @@ function MedalBadge({ medal, rank }: { medal: Medal; rank: number }) {
 
 	return (
 		<div aria-hidden className="relative h-23 w-19.5 shrink-0">
-			<img
-				alt=""
+			<svg
+				preserveAspectRatio="none"
 				width={20}
 				height={44}
-				src="/images/ranking/ribbon-left.svg"
-				className="absolute top-10 left-5 h-11 w-5"
-			/>
-			<img
-				alt=""
+				viewBox="0 0 19.448 43.758"
+				fill="none"
+				className="text-primary-500 absolute top-10 left-5 h-11 w-5 overflow-visible"
+			>
+				<path d="M3.6465 0H19.448V43.758L9.724 37.0728L0 43.758L3.6465 0Z" fill="currentColor" />
+			</svg>
+			<svg
+				preserveAspectRatio="none"
 				width={20}
 				height={44}
-				src="/images/ranking/ribbon-right.svg"
-				className="absolute top-10 left-9.5 h-11 w-5"
-			/>
-			<img alt="" width={64} height={64} src={style.disc} className="absolute top-0 left-1.75 size-16" />
-			<img alt="" width={50} height={50} src={style.ring} className="absolute top-1.75 left-3.5 size-12.5" />
+				viewBox="0 0 19.448 43.758"
+				fill="none"
+				className="text-primary-400 absolute top-10 left-9.5 h-11 w-5 overflow-visible"
+			>
+				<path d="M15.8015 0H0V43.758L9.724 37.0728L19.448 43.758L15.8015 0Z" fill="currentColor" />
+			</svg>
+			<svg
+				preserveAspectRatio="none"
+				width={64}
+				height={64}
+				viewBox="0 0 63.206 63.206"
+				fill="none"
+				className="absolute top-0 left-1.75 size-16 overflow-visible"
+			>
+				<circle cx="31.603" cy="31.603" r="31.603" fill={style.discFill} />
+			</svg>
+			<svg
+				preserveAspectRatio="none"
+				width={50}
+				height={50}
+				viewBox="0 0 49.8355 49.8355"
+				fill="none"
+				className="absolute top-1.75 left-3.5 size-12.5 overflow-visible"
+			>
+				<circle
+					cx="24.9177"
+					cy="24.9177"
+					r="24.1581"
+					fill={style.ringFill}
+					fillOpacity="0.35"
+					strokeWidth="1.51938"
+					stroke={style.ringFill}
+				/>
+			</svg>
 			<span
 				className={cn(
 					"absolute top-0 left-1.75 flex size-16 items-center justify-center text-3xl font-bold",
@@ -151,27 +183,45 @@ function MedalBadge({ medal, rank }: { medal: Medal; rank: number }) {
 			>
 				{rank}
 			</span>
-			<img
-				alt=""
+			<svg
+				preserveAspectRatio="none"
 				width={12}
 				height={12}
-				src="/images/ranking/sparkle-large.svg"
-				className="absolute top-2 left-4 size-3"
-			/>
-			<img
-				alt=""
+				viewBox="0 0 12.155 12.155"
+				fill="none"
+				className="absolute top-2 left-4 size-3 overflow-visible text-white"
+			>
+				<path
+					d="M6.0775 0L7.65765 4.49735L12.155 6.0775L7.65765 7.65765L6.0775 12.155L4.49735 7.65765L0 6.0775L4.49735 4.49735L6.0775 0Z"
+					fill="currentColor"
+				/>
+			</svg>
+			<svg
+				preserveAspectRatio="none"
 				width={12}
 				height={12}
-				src="/images/ranking/sparkle-large.svg"
-				className="absolute top-11 left-13 size-3"
-			/>
-			<img
-				alt=""
+				viewBox="0 0 12.155 12.155"
+				fill="none"
+				className="absolute top-11 left-13 size-3 overflow-visible text-white"
+			>
+				<path
+					d="M6.0775 0L7.65765 4.49735L12.155 6.0775L7.65765 7.65765L6.0775 12.155L4.49735 7.65765L0 6.0775L4.49735 4.49735L6.0775 0Z"
+					fill="currentColor"
+				/>
+			</svg>
+			<svg
+				preserveAspectRatio="none"
 				width={6}
 				height={6}
-				src="/images/ranking/sparkle-small.svg"
-				className="absolute top-1 left-7 size-1.5"
-			/>
+				viewBox="0 0 5.46975 5.46975"
+				fill="none"
+				className="absolute top-1 left-7 size-1.5 overflow-visible text-white"
+			>
+				<path
+					d="M2.73487 0L3.44594 2.02381L5.46975 2.73487L3.44594 3.44594L2.73487 5.46975L2.02381 3.44594L0 2.73487L2.02381 2.02381L2.73487 0Z"
+					fill="currentColor"
+				/>
+			</svg>
 		</div>
 	);
 }

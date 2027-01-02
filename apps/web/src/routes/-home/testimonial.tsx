@@ -107,6 +107,8 @@ function TestimonialCard({ testimonial }: { testimonial: (typeof testimonials)[n
 					alt={`Foto ${testimonial.name || testimonial.title}`}
 					width={53}
 					height={53}
+					loading="lazy"
+					decoding="async"
 					className="bg-primary-100 size-12 shrink-0 rounded-full object-cover object-top lg:size-13.25"
 				/>
 				<div className="min-w-0 flex-1">
